@@ -91,9 +91,10 @@ them. If a change has no effect a user could notice, it is not in the notes.
    a fixed release build, a new distributable).
 
 6. **Note which platforms each surviving change affects.** Campfire ships four builds from one codebase, and every one
-   shows the same message, which names no platform (Writing the changelog). A change in `commonMain` is everywhere; one
-   under `app/<platform>` or in a `<platform>Main` source set usually is not, so its bullet is worded to stay true
-   everywhere (a fix said by what now works, a feature by the thing it adds, home screen widgets) or left out.
+   shows the same in-app message and store notes, which name no platform (Writing the changelog). A change in
+   `commonMain` is everywhere; one under `app/<platform>` or in a `<platform>Main` source set usually is not, so its
+   bullet is worded to stay true everywhere (a fix said by what now works, a feature by the thing it adds, home screen
+   widgets) or left out, and the GitHub notes may add where it applies.
 
 7. **Draft the changelog in English and have the user approve it in the conversation.** Write the bullets by
    **Writing the changelog** below: at most six, each a bold headline and a one-sentence description, sorted by
@@ -230,7 +231,8 @@ them. If a change has no effect a user could notice, it is not in the notes.
 
 The in-app message, the GitHub notes and the stores' block are one changelog in three formats: the same
 bullets, in the same order, with the same wording (the stores' block may drop bullets to fit, never reword
-them longer). These rules apply to all three.
+them longer). These rules apply to all three, but for the GitHub notes' licence to name platforms (Style — the GitHub
+release body).
 
 **Six bullets at most**, however big the release. A patch has one to three. When there are more than six
 candidates, merge the related ones (one bullet per area, not per commit) and drop the least important rather than
@@ -271,10 +273,10 @@ bullet, even with room left; four strong bullets beat six where the last two dil
 - **Don't undersell**: a change that alters how people use the app every day is said plainly at the top,
   with its real benefit, not buried as `small improvements to the editor`. A new capability is called new.
 - Address the user as `you` where it reads naturally; no `we`, no developer vocabulary, no version numbers.
-- **No bullet names a platform** (Android, iOS, macOS, Windows, Linux, the web, or a system version such as
+- **No bullet of the in-app message or the stores' blocks names a platform** (Android, iOS, macOS, Windows, Linux, the web, or a system version such as
   `Android 12`): every platform's store and app shows the same message, so a platform's name reads as noise or as a
   promise to everyone else. Say what changed without it (`Shuffle works reliably`, not `Shuffle works on Android`),
-  or leave out a change only one platform meets when it cannot be said that way.
+  or leave out a change only one platform meets when it cannot be said that way. The GitHub notes are the exception.
 
 **Never claim more than the app does — say a feature's limits.** Read each headline as a user who has not
 seen the diff: if it makes them expect something the app does not do, the description says what it does not do
@@ -308,6 +310,9 @@ Mirror the existing releases:
   headings.
 - **The bullets of Writing the changelog**, at most six, in the same order and words as the in-app message,
   each `- **Headline**: description.` — the headline with no trailing period, the description one sentence.
+- **They may say more than the in-app message**: the GitHub notes alone may name the platforms a change is limited
+  to (`Shuffle works on Android, and deleted songs no longer linger on Android 12 and older.`) and add a detail the
+  message has no room for, the headline and the rest of the sentence staying the message's.
 - **Plain language, the user's vocabulary.** "Sync your library through your own Dropbox folder", not
   "Implement `SyncEngine` batching". Name features the way the app names them in Settings.
 - **Link where a link helps** — the web build (`[here](https://campfire-songbook.com/app/)`), the
