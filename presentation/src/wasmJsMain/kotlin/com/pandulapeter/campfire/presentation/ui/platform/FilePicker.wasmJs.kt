@@ -108,9 +108,14 @@ internal object WebFilePicker : FilePicker {
 
     /**
      * A link has no download to fall back to, so a share the browser refused (a lost press, another share still open, a
-     * payload it does not take) throws for the caller to report instead of passing for a dismissal.
+     * payload it does not take) throws for the caller to report instead of passing for a dismissal. Only a bare address goes
+     * as the share's `url`: a sentence there is resolved against the page's own address, and the sheet's Copy then copies
+     * that made-up link, so anything else goes as its `text`.
      */
-    override suspend fun shareText(text: String, subject: String) = when (val result = shareUrl(url = text, title = subject).await<JsString>().toString()) {
+    override suspend fun shareText(text: String, subject: String) = when (
+        val result = (if (text.isBareLink()) shareUrl(url = text, title = subject) else sharePlainText(text = text, title = subject))
+            .await<JsString>().toString()
+    ) {
         SHARED -> true
         DISMISSED -> false
         else -> throw IllegalStateException("The browser refused to share the link (${result.removePrefix(REFUSED_PREFIX)}).")
@@ -170,6 +175,16 @@ private fun shareUrl(url: String, title: String): Promise<JsString> = js(
         function (error) { return error && error.name === 'AbortError' ? 'dismissed' : 'refused:' + (error && error.name); }
     )"""
 )
+
+/** Resolves as [shareUrl] does. */
+private fun sharePlainText(text: String, title: String): Promise<JsString> = js(
+    """navigator.share({ text: text, title: title }).then(
+        function () { return 'shared'; },
+        function (error) { return error && error.name === 'AbortError' ? 'dismissed' : 'refused:' + (error && error.name); }
+    )"""
+)
+
+private fun String.isBareLink() = none { it.isWhitespace() } && (startsWith("https://") || startsWith("http://"))
 
 /**
  * Resolves with the picked files (of the kinds [accept] lists, as an `<input>`'s `accept`, where it is not empty), or

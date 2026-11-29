@@ -29,7 +29,8 @@ The web shell (page-side quirks: `app/web/CLAUDE.md`).
 - An archive or PDF is downloaded or shared as its OPFS `File` (read from disk, never copied into the heap) and left
   there, since the download may still be reading it: the next export of the name replaces it, a launch empties the folder.
 - A link the browser refuses to share (anything but the user closing the sheet) throws from `shareText`, so the screen
-  says the share failed; a refused file is downloaded instead.
+  says the share failed; a refused file is downloaded instead. Only a bare address is shared as the `url`: a sentence
+  there is resolved against the page's address, and the sheet's Copy copies that made-up link.
 - Shared links come from the list `index.html` keeps of the address's fragment and of what other tabs hand over, one
   entry at a time, removed only after it reached `CampfireApp`'s `shareLinks`.
 
