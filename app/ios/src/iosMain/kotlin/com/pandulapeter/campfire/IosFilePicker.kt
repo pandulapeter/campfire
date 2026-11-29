@@ -220,12 +220,12 @@ internal class IosFilePicker(
         }
     }
 
-    /** An address goes out as an `NSURL`, which the targets that take one (Messages, Mail, AirDrop) show as a link. */
+    /** A bare address goes out as an `NSURL` (a link in Messages, Mail, AirDrop), a sentence as text: iOS 17 would encode it into one. */
     override suspend fun shareText(text: String, subject: String): Boolean = withContext(Dispatchers.Main) {
         val host = viewController()
         // Refused with nothing but a log line while another sheet is up, as a file's share is.
         if (host.presentedViewController != null) return@withContext false
-        host.presentShareSheet(item = NSURL.URLWithString(text) ?: text) {}
+        host.presentShareSheet(item = text.takeIf { it.startsWith("https://") && it.none(Char::isWhitespace) }?.let(NSURL::URLWithString) ?: text) {}
         true
     }
 
