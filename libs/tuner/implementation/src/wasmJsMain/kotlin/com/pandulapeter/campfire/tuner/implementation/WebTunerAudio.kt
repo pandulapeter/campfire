@@ -66,15 +66,12 @@ private fun installTunerAudio(): Unit = js(
         };
         tuner.fadeOut = function (tone, at, fadeSeconds) {
             var gain = tone.gain.gain;
-            // Held where the fade-in has got to at that moment, to the sample. Firefox has no cancelAndHoldAtTime, and
-            // there the ramp is cut at the same point by ending a ramp of its own there: from the fade-in's start while
-            // it is still rising, else level from its end.
-            if (gain.cancelAndHoldAtTime) {
-                gain.cancelAndHoldAtTime(at);
-            } else {
-                gain.cancelScheduledValues(at);
-                gain.linearRampToValueAtTime(Math.min(1, Math.max(0, (at - tone.startAt) / fadeSeconds)), at);
-            }
+            // Held where the fade-in has got to at that moment, to the sample, by ending a ramp there: from the fade-in's
+            // start while it is still rising, else level from its end. cancelAndHoldAtTime cannot do it: Firefox lacks
+            // it, and Chrome adds no event at that moment once the fade-in has ended, so the fade-out would ramp from the
+            // fade-in's end instead, the gain stepping to near silence as soon as it is scheduled.
+            gain.cancelScheduledValues(at);
+            gain.linearRampToValueAtTime(Math.min(1, Math.max(0, (at - tone.startAt) / fadeSeconds)), at);
             gain.linearRampToValueAtTime(0, at + fadeSeconds);
             tone.source.stop(at + fadeSeconds * 2);
             tuner.releaseUntil = Math.max(tuner.releaseUntil, at + fadeSeconds * 2);
