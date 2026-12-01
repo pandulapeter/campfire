@@ -10,14 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScroller
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScrolling
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.PageStepper
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
-import androidx.compose.foundation.ScrollState
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -47,10 +43,11 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 /**
  * The songs of the song details screen and the step buttons drawn over them, which are drawn over the pager rather
  * than over each page, so there is one pair of them that stays where it is while the songs slide past under it. A
- * composable of its own for the same reason as [SongDetailsAppBar]; the current page's scroll and stepper are read
- * through lambdas, since the screen keeps them in state that only the reads here and in its keys should follow.
+ * composable of its own for the same reason as [SongDetailsAppBar]; the current page's scroll and stepper are read from
+ * [SongDetailsSteps.current] where they are used, since the screen keeps them in state that only the reads here and in
+ * its keys should follow.
  *
- * A song laid out in one column that scrolls by itself ([isContinuous]) has no step buttons and no dots: their column
+ * A song laid out in one column that scrolls by itself ([SongDetailsSteps.isContinuous]) has no step buttons and no dots: their column
  * holds the controls of the scroll instead ([AutoScrollControls]). Songs turned a column at a time have them in a row
  * along the bottom instead ([StepControls]).
  */
@@ -59,6 +56,7 @@ internal fun SongDetailsPager(
     modifier: Modifier,
     contentPadding: PaddingValues,
     songTextStore: SongTextStore,
+    lyricsModels: SongLyricsModelCache,
     overrides: PlayingOverrides,
     preferencesController: PreferencesController,
     fontScaleController: FontScaleController,
@@ -69,8 +67,6 @@ internal fun SongDetailsPager(
     pageKey: (Song) -> String,
     songs: List<Song>,
     pagerState: PagerState,
-    pageStepper: PageStepper,
-    pageScrollStates: SnapshotStateMap<Int, ScrollState>,
     dock: SongDockState,
     songTimings: SnapshotStateMap<String, SongTiming>,
     isReadOnly: Boolean,
@@ -82,17 +78,7 @@ internal fun SongDetailsPager(
     pageContentPadding: PaddingValues,
     chordDiagrams: ChordDiagrams?,
     isViewportSettled: () -> Boolean,
-    currentPageScrollState: () -> ScrollState?,
-    currentPageStepper: () -> SongStepper?,
-    canStepBackInSong: Boolean,
-    canStepForwardInSong: Boolean,
-    hasPreviousSongToStepTo: Boolean,
-    hasNextSongToStepTo: Boolean,
-    stepBack: (from: Int?) -> Unit,
-    stepForward: (from: Int?) -> Unit,
-    isContinuous: Boolean,
-    autoScrolling: SongAutoScrolling,
-    onCurrentPage: (ScrollState, SongStepper, SongAutoScroller) -> Unit,
+    steps: SongDetailsSteps,
 ) = if (songs.isEmpty()) {
     // The library has not been read yet (or the screen is on its way out, see SongDetailsScreen, or a preview's import
     // is being written under an activity created again), so there is nothing to page through; a pager with no pages
@@ -103,19 +89,20 @@ internal fun SongDetailsPager(
         .stepOnTap(
             pagerState = pagerState,
             isMovingFreely = {
-                currentPageScrollState()?.isScrollInProgress == true && currentPageStepper()?.isStepping != true ||
-                    pagerState.isScrollInProgress && !pageStepper.isStepping
+                steps.current.scrollState?.isScrollInProgress == true && steps.current.stepper?.isStepping != true ||
+                    pagerState.isScrollInProgress && !steps.pageStepper.isStepping
             },
-            isStepping = { currentPageStepper()?.isStepping == true },
-            stepOrigin = { currentPageStepper()?.origin },
-            stepsAcross = { currentPageStepper()?.takeIf { it.isAcross }?.readsLeftwards },
-            onStep = { direction, from -> if (direction < 0) stepBack(from) else stepForward(from) },
+            isStepping = { steps.current.stepper?.isStepping == true },
+            stepOrigin = { steps.current.stepper?.origin },
+            stepsAcross = { steps.current.stepper?.takeIf { it.isAcross }?.readsLeftwards },
+            onStep = { direction, from -> if (direction < 0) steps.stepBack(from) else steps.stepForward(from) },
         ),
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val pagePadding = pageContentPadding.only(start = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING_UNDER_APP_BAR)
     SongPages(
         songTextStore = songTextStore,
+        lyricsModels = lyricsModels,
         overrides = overrides,
         preferencesController = preferencesController,
         fontScaleController = fontScaleController,
@@ -126,7 +113,7 @@ internal fun SongDetailsPager(
         pageKey = pageKey,
         songs = songs,
         pagerState = pagerState,
-        pageScrollStates = pageScrollStates,
+        pageScrollStates = steps.pageScrollStates,
         dock = dock,
         songTimings = songTimings,
         isReadOnly = isReadOnly,
@@ -138,26 +125,26 @@ internal fun SongDetailsPager(
         pageContentPadding = pagePadding,
         chordDiagrams = chordDiagrams,
         isViewportSettled = isViewportSettled,
-        onCurrentPage = onCurrentPage,
+        onCurrentPage = steps::onCurrentPage,
     )
     val controlsPadding = stepControlsPadding(pagePadding, layoutDirection)
     val coroutineScope = rememberCoroutineScope()
     StepControls(
-        isNudging = isContinuous,
-        isRow = !isContinuous && preferencesController.userPreferences.collectAsStateWithLifecycle().value?.pageTurn == PageTurn.COLUMN,
-        stepper = currentPageStepper(),
-        canStepBackInSong = canStepBackInSong,
-        canStepForwardInSong = canStepForwardInSong,
-        hasPreviousSong = hasPreviousSongToStepTo,
-        hasNextSong = hasNextSongToStepTo,
+        isNudging = steps.isContinuous,
+        isRow = !steps.isContinuous && preferencesController.userPreferences.collectAsStateWithLifecycle().value?.pageTurn == PageTurn.COLUMN,
+        stepper = steps.current.stepper,
+        canStepBackInSong = steps.canStepBackInSong,
+        canStepForwardInSong = steps.canStepForwardInSong,
+        hasPreviousSong = steps.hasPreviousSongToStepTo,
+        hasNextSong = steps.hasNextSongToStepTo,
         contentPadding = controlsPadding,
-        onStepBack = { stepBack(null) },
-        onStepForward = { stepForward(null) },
-        onBackToTop = { coroutineScope.scrollBackToTop(currentPageScrollState(), "a long press on the step back button") },
+        onStepBack = { steps.stepBack(null) },
+        onStepForward = { steps.stepForward(null) },
+        onBackToTop = { coroutineScope.scrollBackToTop(steps.current.scrollState, "a long press on the step back button") },
     )
     AutoScrollControls(
-        isVisible = isContinuous,
-        autoScrolling = autoScrolling,
+        isVisible = steps.isContinuous,
+        autoScrolling = steps.autoScrolling,
         contentPadding = controlsPadding,
     )
 }

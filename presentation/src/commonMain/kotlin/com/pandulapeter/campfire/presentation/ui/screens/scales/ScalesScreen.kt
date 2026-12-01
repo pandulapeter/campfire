@@ -102,7 +102,7 @@ internal fun ScalesScreen(
     viewModel: CampfireViewModel,
     contentPadding: PaddingValues,
 ) {
-    val state = viewModel.scaleLibrary
+    val state = viewModel.chordTools.scales
     val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
     val spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()

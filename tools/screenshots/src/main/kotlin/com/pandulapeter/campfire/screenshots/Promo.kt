@@ -215,7 +215,7 @@ internal val promoShots: List<PromoShot> by lazy {
                 id = "chords",
                 uiMode = UserPreferences.UiMode.DARK,
                 preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.KEYBOARD.id)) },
-                prepare = { viewModel.chordLibrary.keyIndex = KEY_A },
+                prepare = { viewModel.chordTools.chords.keyIndex = KEY_A },
                 drive = {
                     viewModel.selectTopLevelDestination(CampfireDestination.Chords)
                     settle()
@@ -235,7 +235,7 @@ internal val promoShots: List<PromoShot> by lazy {
                 id = "scales",
                 uiMode = UserPreferences.UiMode.DARK,
                 preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.GUITAR.id)) },
-                prepare = { viewModel.scaleLibrary.keyIndex = KEY_A },
+                prepare = { viewModel.chordTools.scales.keyIndex = KEY_A },
                 drive = {
                     viewModel.selectTopLevelDestination(CampfireDestination.Scales)
                     settle()

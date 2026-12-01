@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import com.pandulapeter.campfire.presentation.ui.chrome.toolsItemDestination
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -110,8 +109,6 @@ import com.pandulapeter.campfire.presentation.ui.sync.SyncConsentOrigins
 import com.pandulapeter.campfire.presentation.ui.sync.showSyncConsentAnswer
 import com.pandulapeter.campfire.presentation.ui.sync.syncConsentOriginOf
 import com.pandulapeter.campfire.presentation.ui.playing.Capos
-import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryState
-import com.pandulapeter.campfire.presentation.ui.scales.ScaleLibraryState
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportController
 import com.pandulapeter.campfire.presentation.ui.screens.export.onBeforeDialogChange
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportUseCases
@@ -151,6 +148,8 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorUseCases
 import com.pandulapeter.campfire.presentation.ui.pictures.LibrarySongImages
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.pictures.loadSizesOf
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
+import com.pandulapeter.campfire.presentation.ui.chords.ChordToolStates
 import com.pandulapeter.campfire.presentation.ui.songView.model.inferredKeyOfText
 import kotlinx.coroutines.Dispatchers
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
@@ -284,8 +283,8 @@ class CampfireViewModel(
         songsSearch = { songListState.songsSearch },
         setlistsSearch = { setlistsController.setlistsSearch },
         importReportSearch = { importReportState.search },
-        chordLibrary = { chordLibrary },
-        scaleLibrary = { scaleLibrary },
+        chordLibrary = { chordTools.chords },
+        scaleLibrary = { chordTools.scales },
         // The view model's copy of the preferences, which is what the onboarding's pages draw their dots from.
         onboardingSteps = { onboardingSteps(userPreferences.value) },
         topLevelDestinations = { preferencesController.topLevelDestinations.value },
@@ -316,14 +315,7 @@ class CampfireViewModel(
 
     internal val songSelection: SongSelection = SongSelection(scope = viewModelScope, backStack = navigator.backStack, screenData = libraryState.screenData)
 
-    /** The key the Chords and the Scales tabs both list, see [ChordLibraryState.keyIndex]. */
-    private val libraryKeyIndex = mutableIntStateOf(0)
-
-    /** Where the Chords tab was left, see [ChordLibraryState]. */
-    internal val chordLibrary = ChordLibraryState(keyIndex = libraryKeyIndex)
-
-    /** Where the Scales tab was left, see [ScaleLibraryState]. */
-    internal val scaleLibrary = ScaleLibraryState(keyIndex = libraryKeyIndex)
+    internal val chordTools = ChordToolStates()
 
     internal val fontScaleController: FontScaleController = FontScaleController(
         scope = viewModelScope,
@@ -377,6 +369,8 @@ class CampfireViewModel(
     internal val songImages = LibrarySongImages(viewModelScope, songTextUseCases.getImageSize::invoke, songTextUseCases.getImage::invoke, songTextUseCases.getImageChanges(), songTextUseCases.readImageSize::invoke, songTextUseCases.getStagedImage::invoke)
 
     internal val pictureWork = PictureWork()
+
+    internal val songLyricsModels = SongLyricsModelCache()
 
     internal val songTextStore: SongTextStore = SongTextStore(
         scope = viewModelScope,

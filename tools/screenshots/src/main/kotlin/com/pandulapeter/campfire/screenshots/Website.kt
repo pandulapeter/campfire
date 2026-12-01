@@ -135,7 +135,7 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
                 id = "phone-scales",
                 uiMode = UserPreferences.UiMode.DARK,
                 preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.GUITAR.id)) },
-                prepare = { viewModel.scaleLibrary.keyIndex = KEY_A },
+                prepare = { viewModel.chordTools.scales.keyIndex = KEY_A },
                 drive = {
                     viewModel.selectTopLevelDestination(CampfireDestination.Scales)
                     settle()

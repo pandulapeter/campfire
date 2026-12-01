@@ -19,6 +19,8 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
  * and degrees, and the picture sizes. A changed preference makes a different key and the old entry simply ages out;
  * nothing is ever served for inputs it was not built of. A field added to [SongLyricsInputs] joins the key by itself,
  * while a value the page's build reads from anywhere but its inputs would break this.
+ * The view model holds one for its life, never pruned with `SongTextStore`'s texts (which is about not reading files
+ * again): one whose text changed or left simply ages out.
  *
  * It keeps [capacity] models, the least recently read leaving first, and never one cut short by [LayoutBudget] (a
  * songbook), the only kind large enough to matter; an ordinary song's model is a few times its text. Read and written

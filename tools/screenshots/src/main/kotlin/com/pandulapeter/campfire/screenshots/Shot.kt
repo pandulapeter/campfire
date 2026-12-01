@@ -387,7 +387,7 @@ internal val shots = listOf(
         id = "06-scales",
         uiMode = UserPreferences.UiMode.DARK,
         preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.GUITAR.id)) },
-        prepare = { viewModel.scaleLibrary.keyIndex = KEY_A },
+        prepare = { viewModel.chordTools.scales.keyIndex = KEY_A },
         drive = {
             viewModel.selectTopLevelDestination(CampfireDestination.Scales)
             settle()

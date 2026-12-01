@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayi
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetronomeTool
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import com.pandulapeter.campfire.presentation.ui.songView.model.buildsModelInPlace
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.Orientation
@@ -68,7 +69,6 @@ import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
-import com.pandulapeter.campfire.presentation.ui.songView.SongModelBuild
 
 /**
  * The pages of [SongDetailsPager], one song each, with the one beside the current page on either side composed ahead of
@@ -86,6 +86,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongModelBuild
 @Composable
 internal fun SongPages(
     songTextStore: SongTextStore,
+    lyricsModels: SongLyricsModelCache,
     overrides: PlayingOverrides,
     preferencesController: PreferencesController,
     fontScaleController: FontScaleController,
@@ -120,8 +121,7 @@ internal fun SongPages(
     // only so that nothing writes to a song file that is not there yet, so its diagrams open their sheets.
     val canPickChordShapes = !isPerformanceModeEnabled && (importPreview != null || !isReadOnly)
     val tabs = rememberTabReading(userPreferences)
-    val isQuiet = rememberIsSongScreenQuiet(pagerState)
-    val modelBuild = remember(songTextStore, importPreview == null, isQuiet) { SongModelBuild(songTextStore.lyricsModels.takeIf { importPreview == null }, isQuiet) }
+    val modelBuild = rememberSongModelBuild(lyricsModels.takeIf { importPreview == null }, pagerState)
     val showsDegrees = SongSections.of(userPreferences).areDegreesShown
     val scaleSuggestions = rememberScaleSuggestions(dialogHost = dialogHost, userPreferences = userPreferences)
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS

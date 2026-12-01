@@ -101,7 +101,7 @@ internal fun ChordsScreen(
     viewModel: CampfireViewModel,
     contentPadding: PaddingValues,
 ) {
-    val state = viewModel.chordLibrary
+    val state = viewModel.chordTools.chords
     val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
     val spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
