@@ -73,6 +73,8 @@ import com.pandulapeter.campfire.tuner.api.model.TunerState
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteOctave
+import com.pandulapeter.campfire.presentation.ui.tuner.model.shownNoteName
 
 /**
  * What the tuner hears, as the instrument the page is: the note, as large as the display is wide, with its octave

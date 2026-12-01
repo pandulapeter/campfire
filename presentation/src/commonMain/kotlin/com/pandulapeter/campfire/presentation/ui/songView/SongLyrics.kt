@@ -64,7 +64,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_key_change
 import com.pandulapeter.campfire.presentation.ui.components.scaled
-import com.pandulapeter.campfire.presentation.ui.instrument.tunings
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 

@@ -73,6 +73,9 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabC
 import com.pandulapeter.campfire.presentation.ui.songView.songControlHeight
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningLabel
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.isStandard
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 
 /**
  * The instrument in the player's hands and its tuning as one tonal pill of two halves split by a stepper's divider, each

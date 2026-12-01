@@ -19,6 +19,9 @@ import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
+import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
 
 class ChordSelectionTest {
 

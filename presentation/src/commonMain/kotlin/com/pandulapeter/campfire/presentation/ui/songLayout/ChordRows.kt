@@ -9,8 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songLayout
 
-import com.pandulapeter.campfire.presentation.ui.chords.MAX_SONG_CHORDS
-
+import com.pandulapeter.campfire.presentation.ui.chords.model.MAX_SONG_CHORDS
 /**
  * Where each row of a Chords section's diagrams starts when the section is [width] wide, as the index of its first
  * cell: the cells in their order, [gap] apart, as few rows as the width allows and a cell wider than [width] a row of

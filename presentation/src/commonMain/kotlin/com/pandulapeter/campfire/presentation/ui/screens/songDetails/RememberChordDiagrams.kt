@@ -14,9 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
-import com.pandulapeter.campfire.presentation.ui.instrument.chordTuning
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentTuning
-import com.pandulapeter.campfire.presentation.ui.instrument.storedChordShapes
+import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
 /**
  * What the dock's diagrams of every page are drawn with, null where the diagrams are off. One for the whole pager, since

@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
-import com.pandulapeter.campfire.presentation.ui.instrument.tunings
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import java.io.File

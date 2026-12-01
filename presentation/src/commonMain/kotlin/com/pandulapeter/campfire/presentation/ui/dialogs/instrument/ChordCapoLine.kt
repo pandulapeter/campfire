@@ -17,10 +17,9 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_capo
 import com.pandulapeter.campfire.presentation.resources.song_details_chord_shape_capo
 import com.pandulapeter.campfire.presentation.resources.song_details_chord_sounding_capo
-import com.pandulapeter.campfire.presentation.ui.chords.SongChord
-import com.pandulapeter.campfire.presentation.ui.chords.movedDownBy
-import com.pandulapeter.campfire.presentation.ui.chords.shownChordName
-
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.movedDownBy
+import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
 /**
  * The shape [chord] is fingered as and the capo it is played above, named under the title where there is a capo: the
  * shape by its chord's name in the reader's notation, and the capo alone in a numbering, where a step names no shape.

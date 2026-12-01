@@ -29,10 +29,10 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentLabel
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentTuning
-import com.pandulapeter.campfire.presentation.ui.instrument.tuningStringsLabel
-import com.pandulapeter.campfire.presentation.ui.instrument.tunings
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tuningStringsLabel
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningLabel
 

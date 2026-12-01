@@ -54,7 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.scales_search_no_scale
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.screens.ChordToolPage
 import com.pandulapeter.campfire.presentation.ui.chords.LibraryKeyStepper
-import com.pandulapeter.campfire.presentation.ui.chords.shownChordName
+import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
 import com.pandulapeter.campfire.presentation.ui.components.QueryBackHandler
 import com.pandulapeter.campfire.presentation.ui.components.pinnedSearchField
 import com.pandulapeter.campfire.presentation.ui.components.pinnedSearchPageTopEdge
@@ -73,7 +73,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedLazyGridState
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.scaleLibraryCapo
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.scales.label

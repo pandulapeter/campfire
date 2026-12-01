@@ -56,6 +56,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.segmentShap
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteNameWithOctave
 
 /**
  * One segment per string of [tuning], in the order the tuning is written and numbered down to the first, each named by

@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlin.math.roundToInt
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 
 /**
  * How wide a one-line [InstrumentPill] is with its names uncut, before it is laid out: its [instrument]'s name and its

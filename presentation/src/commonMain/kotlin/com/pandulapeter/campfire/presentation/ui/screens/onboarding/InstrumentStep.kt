@@ -35,7 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_me
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_strings
 import com.pandulapeter.campfire.presentation.resources.onboarding_instrument_title
 import com.pandulapeter.campfire.presentation.ui.instrument.InstrumentPill
-import com.pandulapeter.campfire.presentation.ui.instrument.tuningStringsLabel
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tuningStringsLabel
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**

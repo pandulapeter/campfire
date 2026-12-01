@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.chordpro.scales.ScaleGroup
 import com.pandulapeter.campfire.chordpro.scales.Scales
 import com.pandulapeter.campfire.chordpro.scales.SongScaleGroups
 import com.pandulapeter.campfire.chordpro.scales.SongScaleSuggestions
-import com.pandulapeter.campfire.presentation.ui.chords.movedBy
+import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections

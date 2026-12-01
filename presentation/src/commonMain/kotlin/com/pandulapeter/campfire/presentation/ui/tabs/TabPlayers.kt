@@ -14,9 +14,9 @@ import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.instrument.isTwelveString
-import com.pandulapeter.campfire.presentation.ui.instrument.tunings
-import com.pandulapeter.campfire.presentation.ui.tuner.noteName
+import com.pandulapeter.campfire.presentation.ui.instrument.model.isTwelveString
+import com.pandulapeter.campfire.presentation.ui.instrument.model.tunings
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteName
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**

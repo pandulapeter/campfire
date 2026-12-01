@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.chords
+package com.pandulapeter.campfire.presentation.ui.chords.model
 
 /**
  * The keys a song's chords are in, in the standard notation: [home], the key the Chords section's cells are labelled

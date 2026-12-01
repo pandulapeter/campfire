@@ -30,8 +30,8 @@ import com.pandulapeter.campfire.presentation.resources.song_image_not_found
 import com.pandulapeter.campfire.presentation.ui.chords.chordTuningLabel
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.localization.plainTextResource
-import com.pandulapeter.campfire.presentation.ui.instrument.chordTuning
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentLabel
+import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 import com.pandulapeter.campfire.presentation.ui.print.LABELLED_LABEL
 import com.pandulapeter.campfire.presentation.ui.print.LABELLED_VALUE
 import com.pandulapeter.campfire.presentation.ui.print.PrintLabels

@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.tuner_note_sharp_letter
 import com.pandulapeter.campfire.presentation.resources.tuner_note_sharp_syllable
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteName
+import com.pandulapeter.campfire.presentation.ui.tuner.model.spokenNoteNameWithOctave
 
 /** [spokenNoteNameWithOctave] in the app's language: the solfège syllables take the sign's name, letters a suffix. */
 @Composable

@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.drawnConta
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
 
 /**
  * The key of the Chords and the Scales tabs, stepped a semitone at a time in the pill the editor transposes a song with,

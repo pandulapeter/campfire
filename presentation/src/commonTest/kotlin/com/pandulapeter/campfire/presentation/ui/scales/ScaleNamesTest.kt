@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import com.pandulapeter.campfire.presentation.ui.scales.model.displayedDegree
 
 class ScaleNamesTest {
 

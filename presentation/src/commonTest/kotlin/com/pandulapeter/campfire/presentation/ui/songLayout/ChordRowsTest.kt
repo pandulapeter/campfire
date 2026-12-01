@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songLayout
 
-import com.pandulapeter.campfire.presentation.ui.chords.MAX_SONG_CHORDS
+import com.pandulapeter.campfire.presentation.ui.chords.model.MAX_SONG_CHORDS
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

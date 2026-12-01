@@ -21,13 +21,13 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
-import com.pandulapeter.campfire.presentation.ui.instrument.chordTuning
-import com.pandulapeter.campfire.presentation.ui.instrument.withInstrument
-import com.pandulapeter.campfire.presentation.ui.instrument.withTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.withInstrument
+import com.pandulapeter.campfire.presentation.ui.instrument.model.withTuning
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.LibraryPersistence
-import com.pandulapeter.campfire.presentation.ui.scales.ScaleLabels
+import com.pandulapeter.campfire.presentation.ui.scales.model.ScaleLabels
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

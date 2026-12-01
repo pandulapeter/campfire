@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 
 /**
  * One chord of the Chords tab, and of the scale sheet's chords: its name in the chords' accent color over its diagram,

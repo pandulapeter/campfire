@@ -48,6 +48,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 import com.pandulapeter.campfire.presentation.ui.songView.songControlHeight
 import com.pandulapeter.campfire.tuner.api.Pitch
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteName
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteNameWithOctave
 
 /**
  * The frequency of A4 everything is tuned from, stepped by a hertz or typed the way the tempo is (and reset to 440 from

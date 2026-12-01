@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.instrument
 
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.playsWithoutCapo
+import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 
 /**
  * The fret the Chords tab's shapes are fingered above ([UserPreferences.toolCapo]), or null where the tab draws nothing

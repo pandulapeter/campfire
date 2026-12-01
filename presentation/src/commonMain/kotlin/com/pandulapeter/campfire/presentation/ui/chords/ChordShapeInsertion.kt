@@ -18,9 +18,8 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProHeader
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.instrument.chordInstrument
-import com.pandulapeter.campfire.presentation.ui.instrument.isTwelveString
-
+import com.pandulapeter.campfire.presentation.ui.instrument.model.chordInstrument
+import com.pandulapeter.campfire.presentation.ui.instrument.model.isTwelveString
 /**
  * One edit of the editor's text: [text] inserted at [offset], and the selection afterwards from [selectionStart] to
  * [selectionEnd], the two equal for a caret.

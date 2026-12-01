@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.tuner_tuning_modal
 import com.pandulapeter.campfire.presentation.resources.tuner_tuning_open
 import com.pandulapeter.campfire.presentation.resources.tuner_tuning_standard
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
+import com.pandulapeter.campfire.presentation.ui.tuner.model.shownNoteName
 
 /**
  * The name of [tuning] on its chip, its instrument named above it: "Drop D", or "Standard" for the one most are strung in.

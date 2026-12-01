@@ -16,9 +16,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentDescription
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentLabel
-
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentDescription
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 /**
  * Every instrument the app knows, as a list rather than a segmented control: how many strings each has is under its
  * name, and an instrument the diagrams cannot be drawn for says so before it is picked ([instrumentDescription]). How it

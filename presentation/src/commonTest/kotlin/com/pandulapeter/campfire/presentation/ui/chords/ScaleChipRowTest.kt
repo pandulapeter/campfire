@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chords
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 
 class ScaleChipRowTest {
 

@@ -16,10 +16,9 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.scales.ScaleChord
 import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
-import com.pandulapeter.campfire.presentation.ui.chords.SongChord
-import com.pandulapeter.campfire.presentation.ui.chords.movedBy
-import com.pandulapeter.campfire.presentation.ui.chords.shownChordName
-
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
+import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
 /** One chord of the scale sheet's rows: the degree it stands on, over the chord as the Chords tab draws it. */
 @Immutable
 internal data class ScaleSheetChord(

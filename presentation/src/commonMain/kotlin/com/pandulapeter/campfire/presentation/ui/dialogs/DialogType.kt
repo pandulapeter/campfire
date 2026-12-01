@@ -20,8 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.state.online.SongDetailsLookupController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
-import com.pandulapeter.campfire.presentation.ui.chords.SongChord
-
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 sealed interface DialogType {
     /**
      * The export screen over one [song], a [setlist], or [songs] ticked in the selection mode, which are several songs in

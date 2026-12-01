@@ -23,10 +23,10 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.chords.SongChord
-import com.pandulapeter.campfire.presentation.ui.chords.hasSongChords
-import com.pandulapeter.campfire.presentation.ui.chords.songChordsOf
-import com.pandulapeter.campfire.presentation.ui.chords.withSearchedShapes
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
+import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
+import com.pandulapeter.campfire.presentation.ui.chords.model.withSearchedShapes
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import kotlinx.coroutines.Dispatchers

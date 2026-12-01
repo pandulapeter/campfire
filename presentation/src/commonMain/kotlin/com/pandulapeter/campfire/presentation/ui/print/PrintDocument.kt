@@ -22,10 +22,10 @@ import com.pandulapeter.campfire.presentation.ui.chords.ChordDiagramGeometry
 import com.pandulapeter.campfire.presentation.ui.chords.chordDiagramGeometryOf
 import com.pandulapeter.campfire.presentation.ui.chords.emptyChordDiagramGeometryOf
 import com.pandulapeter.campfire.presentation.ui.chords.selectShape
-import com.pandulapeter.campfire.presentation.ui.chords.namedAsShapes
-import com.pandulapeter.campfire.presentation.ui.chords.songChordsOf
-import com.pandulapeter.campfire.presentation.ui.chords.groupedByKey
-import com.pandulapeter.campfire.presentation.ui.chords.withDegrees
+import com.pandulapeter.campfire.presentation.ui.chords.model.namedAsShapes
+import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
+import com.pandulapeter.campfire.presentation.ui.chords.model.groupedByKey
+import com.pandulapeter.campfire.presentation.ui.chords.model.withDegrees
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleAnalysis

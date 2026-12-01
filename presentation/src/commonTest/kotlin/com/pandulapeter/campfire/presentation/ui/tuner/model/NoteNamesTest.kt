@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.tuner
+package com.pandulapeter.campfire.presentation.ui.tuner.model
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import kotlin.test.Test

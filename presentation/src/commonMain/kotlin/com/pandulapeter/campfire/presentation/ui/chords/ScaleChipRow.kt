@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.scales.PlayableScales
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_chord_scales
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 
 /**
  * The end of a chord's sheet: the scales to play over it on its root ([PlayableScales.over]), each a

@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.scales.ScaleGroup
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import com.pandulapeter.campfire.chordpro.scales.SongScaleSuggestions
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.chords.ChordKeys
+import com.pandulapeter.campfire.presentation.ui.chords.model.ChordKeys
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 
 /**

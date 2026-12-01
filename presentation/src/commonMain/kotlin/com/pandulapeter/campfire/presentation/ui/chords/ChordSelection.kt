@@ -13,6 +13,8 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
 
 /** The shape a chord is drawn with, and where it came from. */
 @Immutable

@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.instrument
+package com.pandulapeter.campfire.presentation.ui.instrument.model
 
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -35,7 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.instrument_strings_six_p
 import com.pandulapeter.campfire.presentation.resources.instrument_strings_six
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.instrument_violin
-import com.pandulapeter.campfire.presentation.ui.tuner.shownNoteName
+import com.pandulapeter.campfire.presentation.ui.tuner.model.shownNoteName
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import org.jetbrains.compose.resources.StringResource
 

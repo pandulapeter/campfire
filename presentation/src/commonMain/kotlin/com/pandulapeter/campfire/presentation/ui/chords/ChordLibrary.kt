@@ -15,6 +15,9 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
+import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
 
 /**
  * What a key lists after its root, in the standard notation: the chords a chart uses, the everyday ones first and the

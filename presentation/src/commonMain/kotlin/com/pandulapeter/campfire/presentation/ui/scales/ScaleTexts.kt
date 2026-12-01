@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.presentation.resources.scales_sheet_title
 import com.pandulapeter.campfire.presentation.resources.scales_steps_augmented
 import com.pandulapeter.campfire.presentation.resources.scales_steps_half
 import com.pandulapeter.campfire.presentation.resources.scales_steps_whole
-import com.pandulapeter.campfire.presentation.ui.chords.shownChordName
-
+import com.pandulapeter.campfire.presentation.ui.chords.model.shownChordName
+import com.pandulapeter.campfire.presentation.ui.scales.model.shownScaleNoteNames
 /** The name of [scale] as it stands alone, or its id where this version has none for it. */
 @Composable
 internal fun scaleName(scale: Scale) = standaloneScaleName(scaleTitleName(scale))

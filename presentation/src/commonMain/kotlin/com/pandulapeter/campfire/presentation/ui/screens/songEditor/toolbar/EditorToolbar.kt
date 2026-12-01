@@ -87,8 +87,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.song_editor_tab_any_instrument
 import com.pandulapeter.campfire.presentation.ui.chords.chordShapeInstruments
-import com.pandulapeter.campfire.presentation.ui.instrument.chordInstrument
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentLabel
+import com.pandulapeter.campfire.presentation.ui.instrument.model.chordInstrument
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.keyShortcut
 import com.pandulapeter.campfire.presentation.ui.tabs.sheetMusicInstruments

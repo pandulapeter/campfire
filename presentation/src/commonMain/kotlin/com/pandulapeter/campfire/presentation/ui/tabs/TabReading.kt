@@ -24,9 +24,8 @@ import com.pandulapeter.campfire.presentation.resources.tab_notice_octave_up
 import com.pandulapeter.campfire.presentation.resources.tab_notice_other_instrument
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.localization.plainTextResource
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentLabel
-import com.pandulapeter.campfire.presentation.ui.instrument.instrumentTuning
-
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
+import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 /**
  * How the tabs of a song are shown to one reader: the [player] they are chosen for and moved to, and the [labels] what
  * was done to them is said in. The [player] also picks the notation written for an instrument (`{start_of_abc-piano}`).

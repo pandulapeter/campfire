@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.tuner
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
+import com.pandulapeter.campfire.presentation.ui.tuner.model.shownNoteName
 
 /**
  * What a tuning is called, apart from the words around its note: the note is a MIDI number rather than a letter, so that

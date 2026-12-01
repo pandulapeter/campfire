@@ -38,8 +38,7 @@ import androidx.compose.ui.util.lerp
 import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.scales.Scale
 import com.pandulapeter.campfire.presentation.ui.scales.SCALE_NOTE_LEAD_MILLIS
-import com.pandulapeter.campfire.presentation.ui.scales.displayedDegree
-
+import com.pandulapeter.campfire.presentation.ui.scales.model.displayedDegree
 /**
  * The degrees in one line. While the scale plays, a circle stands behind [playingDegree] and slides from degree to
  * degree, each note sounding as the circle reaches it, the degree under it turning to the colour drawn on the circle; it
