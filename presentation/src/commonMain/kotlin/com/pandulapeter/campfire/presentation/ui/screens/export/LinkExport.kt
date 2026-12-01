@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.print.qrCodeFileName
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
-import com.pandulapeter.campfire.presentation.ui.share.qrCodePng
+import com.pandulapeter.campfire.presentation.ui.print.qrCodePng
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import kotlinx.coroutines.launch

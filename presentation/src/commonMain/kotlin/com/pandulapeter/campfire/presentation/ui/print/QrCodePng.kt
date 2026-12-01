@@ -7,12 +7,10 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.share
+package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.data.formats.zip.Deflater
-import com.pandulapeter.campfire.presentation.ui.print.PrintBytes
-import com.pandulapeter.campfire.presentation.ui.print.crc32
-import com.pandulapeter.campfire.presentation.ui.print.deflateZlib
+import com.pandulapeter.campfire.presentation.ui.share.QrCode
 
 /**
  * [code] as a 1-bit grayscale PNG, [moduleSize] pixels to a module, black on white, inside the quiet zone of four
