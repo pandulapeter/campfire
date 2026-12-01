@@ -15,7 +15,8 @@
   next time the editor saves it.
 - **A text is read in the notation it is declared in**, except that `H`/`h` makes a standard text German, and Latin
   needs no declaring (no Latin name is a standard chord). `ChordProNotation.read` is the one reading path. A lowercase
-  root is minor, a lowercase bass a note.
+  root is minor, a lowercase bass a note. A Latin root in lowercase (`[fa]`, `[sibm]`) is read only where the place says
+  chord (a bracket, a grid cell, a key, `isLowercaseRead`), never by a reader guessing which words of a row are chords.
 - **Shown chords draw `♯` and `♭`** (`withAccidentalSigns`, after `toNotation`); anything typed, stored, copied, or
   exported keeps `#` and `b`, and every reader takes both.
 - Tab string names follow the notation; a system that could not come back exactly is left as written.

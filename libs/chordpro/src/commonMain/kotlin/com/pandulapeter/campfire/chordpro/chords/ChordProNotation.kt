@@ -117,7 +117,7 @@ public object ChordProNotation {
      */
     public fun withAccidentalSigns(name: String): String {
         if (ChordProNashville.isDegree(name)) return name.replace('#', SHARP_SIGN).replace('b', FLAT_SIGN)
-        if (!ChordProChordNames.isChordName(name) && ChordProChordNames.latinExpanded(name) == null) return name
+        if (!ChordProChordNames.isChordName(name) && ChordProChordNames.latinExpanded(name, isLowercaseRead = true) == null) return name
         // A root is a capital (`H` included) or a Latin name, so a lowercase `b` is a note only where a bass is written.
         return name.mapIndexed { index, char ->
             when {
@@ -189,7 +189,7 @@ public object ChordProNotation {
         } else {
             ChordProChordRewriter.keepingLowercaseMinors { name -> shownName(fromWritten(name), to) }
         }
-        val rename = { name: String -> ChordProChordNames.latinExpanded(name)?.let { shownName(withAsciiAccidentals(it), to) } ?: renameWritten(name) }
+        val rename = { name: String -> ChordProChordNames.latinExpanded(name, isLowercaseRead = true)?.let { shownName(withAsciiAccidentals(it), to) } ?: renameWritten(name) }
         // The names of a staff's strings are read in the notation the text is declared in, never guessed from its
         // chords: a German chart's `B|` is the B flat only where it was typed in German.
         val namesFrom = if (from.isNumbering) ChordNotation.STANDARD else from
@@ -210,7 +210,7 @@ public object ChordProNotation {
      * folded and nothing else changed.
      */
     internal fun read(name: String, isGerman: Boolean): String {
-        ChordProChordNames.latinExpanded(name)?.let { return withAsciiAccidentals(it) }
+        ChordProChordNames.latinExpanded(name, isLowercaseRead = true)?.let { return withAsciiAccidentals(it) }
         val expanded = ChordProChordNames.lowercaseMinorExpanded(name) ?: name
         return withAsciiAccidentals(if (isGerman) fromGerman(expanded) else expanded)
     }
@@ -286,9 +286,9 @@ public object ChordProNotation {
      * `H`, a Latin name in a comment or a label only counts where another one does: they do not vote, see
      * [ChordProChordRewriter.rewriteChords]. A definition's name is no prose, so it counts on its own.
      */
-    private fun hasLatinName(song: ChordProSong) = ChordProChordRewriter.anyWrittenChordName(song) { ChordProChordNames.latinExpanded(it) != null } ||
-        song.metadata.definitions.any { ChordProChordNames.latinExpanded(it.name) != null } ||
-        song.metadata.key?.let { key -> ChordProChordRewriter.renameKey(key) { ChordProChordNames.latinExpanded(it) ?: it } != key } == true
+    private fun hasLatinName(song: ChordProSong) = ChordProChordRewriter.anyWrittenChordName(song) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) != null } ||
+        song.metadata.definitions.any { ChordProChordNames.latinExpanded(it.name, isLowercaseRead = true) != null } ||
+        song.metadata.key?.let { key -> ChordProChordRewriter.renameKey(key) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) ?: it } != key } == true
 
     /**
      * The rewrite of each stretch of [song] in [notation], by the offset a `{transpose}` moved it by, or null where the

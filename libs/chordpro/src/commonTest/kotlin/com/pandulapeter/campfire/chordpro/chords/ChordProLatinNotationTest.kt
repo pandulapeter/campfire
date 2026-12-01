@@ -68,6 +68,43 @@ class ChordProLatinNotationTest {
     }
 
     @Test
+    fun `a lowercase Latin name is read only where a chord stands by its place`() {
+        assertEquals("F", ChordProChordNames.latinExpanded("fa", isLowercaseRead = true))
+        assertEquals("Am", ChordProChordNames.latinExpanded("lam", isLowercaseRead = true))
+        assertEquals("Bbm", ChordProChordNames.latinExpanded("sibm", isLowercaseRead = true))
+        assertEquals("Gm", ChordProChordNames.latinExpanded("solm", isLowercaseRead = true))
+        assertEquals("C", ChordProChordNames.latinExpanded("dó", isLowercaseRead = true))
+        assertEquals("D/f#", ChordProChordNames.latinExpanded("re/fa#", isLowercaseRead = true))
+        listOf("fa", "lam", "sibm").forEach { assertNull(ChordProChordNames.latinExpanded(it), it) }
+        listOf("solo", "lame", "dolor", "mix", "fA", "la la").forEach { assertNull(ChordProChordNames.latinExpanded(it, isLowercaseRead = true), it) }
+    }
+
+    @Test
+    fun `no lowercase Latin name is a standard chord or a lowercase minor`() {
+        generatedNames().forEach { name ->
+            val latin = ChordProNotation.toLatin(name)
+            val noteLength = ChordProChordNames.latinNoteLength(latin)!!
+            val lowercase = latin.substring(0, noteLength).lowercase() + latin.substring(noteLength)
+            assertEquals(name, ChordProChordNames.latinExpanded(lowercase, isLowercaseRead = true), lowercase)
+            assertTrue(!ChordProChordNames.isChordName(lowercase), lowercase)
+            assertNull(ChordProChordNames.lowercaseMinorExpanded(lowercase), lowercase)
+        }
+    }
+
+    @Test
+    fun `a lowercase Latin file is read and moved in the standard notation`() {
+        val song = ChordProParser.parse("{key: fa}\nNo te preo[fa]cupes, la [lam]voy a [sibm]ver")
+
+        assertEquals("F", song.metadata.key)
+        assertEquals(listOf("F", "Am", "Bbm"), song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }
+            .filterIsInstance<ChordProLine.Lyrics>().flatMap { line -> line.chords.map { it.name } })
+        assertEquals("[F]la [Am]la", ChordProNotation.convertText("[fa]la [lam]la", ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals(ChordProChords.parse("Bbm"), ChordProChords.parse("sibm"))
+        assertEquals(listOf("G", "Bm"), ChordProTransposer.transpose(ChordProParser.parse("[fa]la [lam]la"), 2).blocks.filterIsInstance<ChordProBlock.Section>()
+            .flatMap { it.lines }.filterIsInstance<ChordProLine.Lyrics>().flatMap { line -> line.chords.map { it.name } })
+    }
+
+    @Test
     fun `no name is a chord in both the standard and the Latin reading`() {
         val latin = generatedNames().map { ChordProNotation.toLatin(it) }
         generatedNames().forEach { name -> assertNull(ChordProChordNames.latinExpanded(name), name) }

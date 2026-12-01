@@ -117,19 +117,25 @@ public object ChordProChordNames {
     /**
      * [word] as the chord a Latin name stands for — `Lam` is `Am`, `Sib7` is `Bb7`, `DO/MI` is `C/E`, `Re/fa#` is
      * `D/f#`, `(Sol)` is `(G)` — or null for anything else. The root is read in title case or in capitals (`Do`, `DO`,
-     * and the accented `Dó`, `Ré`, `Fá` and `Lá`), never in lowercase, which is how a word is written; the bass note
-     * after the last `/` in any case, as a standard one is (see [bassNoteEnd]).
+     * and the accented `Dó`, `Ré`, `Fá` and `Lá`), and in lowercase (`fa`, `sib`, `lam`) only where [isLowercaseRead]:
+     * a lowercase `la`, `mi`, or `si` is how a word is written, so only a reader of what is a chord by its place (a
+     * bracket, a grid cell, a key) takes it, never one that guesses which words of a row are chords. The bass note after
+     * the last `/` is read in any case, as a standard one is (see [bassNoteEnd]).
      *
      * No name is a chord in both readings, which is what lets this be asked of every name a file holds: a standard
      * chord that starts like a Latin note would need an `o`, an `e`, an `i` or an `a` right after its letter, and
      * `ChordProChordNamesTest` sweeps every quality and alteration there is to keep it so — a sign written `o` for a
      * diminished chord would make `Do` both C and D diminished.
      */
-    public fun latinExpanded(word: String): String? {
+    public fun latinExpanded(word: String, isLowercaseRead: Boolean = false): String? {
         val name = unwrapped(word)
         // A cheap refusal first, since this is asked of every name of every file that is read.
-        if (name.firstOrNull()?.let { it in LATIN_INITIALS } != true || name.getOrNull(1)?.let { it in LATIN_SECOND_LETTERS } != true) return null
-        val (letter, length) = latinNoteAt(name, 0, isAnyCase = false) ?: return null
+        if (name.firstOrNull()?.let { it in LATIN_INITIALS || isLowercaseRead && it.uppercaseChar() in LATIN_INITIALS } != true ||
+            name.getOrNull(1)?.let { it in LATIN_SECOND_LETTERS } != true
+        ) {
+            return null
+        }
+        val (letter, length) = latinNoteAt(name, 0, isAnyCase = false, isLowercaseRead = isLowercaseRead) ?: return null
         var rest = name.substring(length)
         val slash = rest.lastIndexOf('/')
         if (slash >= 0) {
@@ -158,10 +164,12 @@ public object ChordProChordNames {
     public fun latinNoteLength(key: String): Int? = latinNoteAt(key, 0, isAnyCase = false)?.second
 
     /** The standard letter of the Latin note [text] spells at [index], and its length, or null where it spells none. */
-    private fun latinNoteAt(text: String, index: Int, isAnyCase: Boolean): Pair<Char, Int>? {
+    private fun latinNoteAt(text: String, index: Int, isAnyCase: Boolean, isLowercaseRead: Boolean = false): Pair<Char, Int>? {
         latinNotes.forEach { (spelling, letter) ->
             val candidate = text.substring(index, (index + spelling.length).coerceAtMost(text.length))
-            if (candidate == spelling || candidate == spelling.uppercase() || (isAnyCase && candidate.lowercase() == spelling.lowercase())) {
+            if (candidate == spelling || candidate == spelling.uppercase() || (isLowercaseRead && candidate == spelling.lowercase()) ||
+                (isAnyCase && candidate.lowercase() == spelling.lowercase())
+            ) {
                 return letter to spelling.length
             }
         }

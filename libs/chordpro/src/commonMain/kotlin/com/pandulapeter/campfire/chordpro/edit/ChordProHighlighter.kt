@@ -409,7 +409,7 @@ public object ChordProHighlighter {
     /** Whether the transposition moves this bracket's content, a lowercase minor (`a` for `Am`) and a Latin name included. */
     private fun String.isMovedChordName() = ChordProChordNames.isChordName(this) ||
         ChordProChordNames.lowercaseMinorExpanded(this) != null ||
-        ChordProChordNames.latinExpanded(this) != null
+        ChordProChordNames.latinExpanded(this, isLowercaseRead = true) != null
 
     /**
      * The token of a bracket that starts [offset] characters into the text, trimmed and with an empty one left out,

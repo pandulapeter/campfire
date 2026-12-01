@@ -153,7 +153,7 @@ internal object ChordProChordRewriter {
         val note = text.substring(0, noteEnd)
         return ChordProChordNames.isChordName(note) ||
             ChordProChordNames.lowercaseMinorExpanded(note) != null ||
-            ChordProChordNames.latinExpanded(note) != null ||
+            ChordProChordNames.latinExpanded(note, isLowercaseRead = true) != null ||
             centralEuropeanNote.matches(note)
     }
 
