@@ -112,6 +112,7 @@ include(
     ":libs:tuner:implementation",
     ":presentation",
     ":presentation:design-system",
+    ":presentation:feature:export",
     ":presentation:feature:settings",
     ":presentation:foundation",
     ":presentation:music",

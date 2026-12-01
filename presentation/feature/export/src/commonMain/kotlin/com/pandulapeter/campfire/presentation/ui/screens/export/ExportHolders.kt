@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class ExportHolders(
+data class ExportHolders(
     val dialogHost: DialogHost,
     val exportController: ExportController,
     val fontScaleController: FontScaleController,

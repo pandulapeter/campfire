@@ -81,7 +81,7 @@ import kotlinx.coroutines.withContext
  * @param effectiveCapoOf The fret a song is capoed at where it is opened, see `PlayingOverrides.effectiveCapoOf`.
  * @param pendingWrites What the export options are written by once they have held still, and on the way out.
  */
-internal class ExportController(
+class ExportController(
     private val scope: CoroutineScope,
     private val dialogHost: DialogHost,
     private val messageSink: MessageSink,

@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
  * opened again in the next moment finds the options it left, and its Save, Share and options do nothing once it is no
  * longer the dialog on screen. Registered by the view model with the dialog host.
  */
-internal fun ExportController.onBeforeDialogChange(
+fun ExportController.onBeforeDialogChange(
     previousDialog: DialogType?,
     dialogType: DialogType?,
     forgetShareCreation: (ShareTarget) -> Unit,

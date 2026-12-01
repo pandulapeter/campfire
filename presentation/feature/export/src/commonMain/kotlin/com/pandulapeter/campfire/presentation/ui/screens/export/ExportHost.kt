@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.collectLatest
  * follow a destination being pushed over them: 0 while it is away, 1 while it covers them.
  */
 @Stable
-internal class ExportTransition {
+class ExportTransition {
 
     val progress = Animatable(0f)
 }
@@ -54,7 +54,7 @@ internal class ExportTransition {
  * place close it the way they close a sheet.
  */
 @Composable
-internal fun ExportHost(
+fun ExportHost(
     holders: ExportHolders,
     transition: ExportTransition,
 ) {
