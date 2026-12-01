@@ -111,7 +111,8 @@ ui_test_args() {
     dirs=$(echo "$1" | sed -nE "s#^presentation/src/[^/]+/kotlin/(.+)/[^/]+\.kt\$#\1#p; s#^$root/(.+)/[^/]+\.kt\$#\1#p" | sort -u)
     for dir in $dirs; do
         for test in "$root/$dir"/*Test.kt; do
-            [ -e "$test" ] || continue
+            # A helper named like a test (AppTest.kt) holds none, and a filter matching no test fails the run.
+            [ -e "$test" ] && grep -q '@Test' "$test" || continue
             class=${test#"$root/"}
             printf ' --tests %s' "$(echo "${class%.kt}" | tr / .)"
         done
