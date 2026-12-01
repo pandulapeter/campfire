@@ -32,8 +32,8 @@ public object ChordProChordLinesAbove {
 
     /**
      * [text] with every line of chords placed over a lyric set into that lyric, each chord before the character its name
-     * starts over (a name starting one column into a word goes before the word, since a chord is never meant between a
-     * word's first two letters), and one past the lyric's end after it, a space apart. Null where there is none.
+     * starts over (one whose bracket stands over a word's first letter goes before the word, since a chord is never meant
+     * between a word's first two letters), and one past the lyric's end after it, a space apart. Null where there is none.
      */
     public fun merged(text: String): String? {
         val lines = ChordProLines.splitLines(text)
