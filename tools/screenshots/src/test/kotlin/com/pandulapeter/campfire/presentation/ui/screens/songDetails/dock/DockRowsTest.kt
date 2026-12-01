@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.opensPlayingSheet
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
@@ -50,13 +51,15 @@ internal class DockRowsTest {
     }
 
     @Test
-    fun `a song without chords has the metronome panel for its dock, as with the diagrams and scale suggestions off`() = runAppTest(
+    fun `a song without chords has the card and the tempo chip for its dock on a phone, as with the diagrams and scale suggestions off`() = runAppTest(
         songs = listOf(SPOKEN_SONG_FILE),
     ) {
         tap(hasText(SPOKEN_SONG_TITLE) and hasClickAction())
         waitForIdle()
-        onNode(opensTempoSheet()).assertDoesNotExist()
-        onNode(hasContentDescription(string(Res.string.song_details_tempo_increase))).assertExists()
+        onNode(opensTempoSheet()).assertExists()
+        val start = onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(start.left >= 0f && start.right <= TestWindow.PHONE.width.value, "Play at $start is not within the window.")
+        onNode(hasContentDescription(string(Res.string.song_details_tempo_increase))).assertDoesNotExist()
     }
 
     @Test

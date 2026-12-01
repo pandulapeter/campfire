@@ -16,11 +16,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 
 /**
@@ -66,4 +71,24 @@ internal fun StepperValueRoom(
         }
     }
     if (isResettable) Spacer(Modifier.width(stepperResetMarkWidth(fontScale = fontScale, isPressable = isResetPressable)))
+}
+
+/**
+ * How wide [StepperValueRoom] lays itself out for the same arguments, measured as text before anything is drawn, for a
+ * caller that decides a layout by a stepper's width. Kept beside it so that the two cannot drift apart unnoticed.
+ */
+@Composable
+internal fun stepperValueRoomWidth(
+    values: List<String>,
+    style: TextStyle,
+    isResettable: Boolean,
+    isResetPressable: Boolean,
+    fontScale: Float,
+): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val widest = remember(measurer, values, style, density) {
+        with(density) { values.maxOfOrNull { measurer.measure(text = it, style = style, softWrap = false).size.width.toDp() } ?: 0.dp }
+    }
+    return if (isResettable) widest + stepperResetMarkWidth(fontScale = fontScale, isPressable = isResetPressable) else widest
 }

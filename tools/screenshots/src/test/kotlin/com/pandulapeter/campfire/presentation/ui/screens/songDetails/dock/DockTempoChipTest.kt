@@ -89,8 +89,12 @@ internal class DockTempoChipTest {
     }
 
     @Test
-    fun `without diagrams and scale suggestions the dock is the metronome panel too`() = runAppTest(
-        extraPreferences = mapOf("areChordDiagramsEnabled" to JsonPrimitive(false), "areScaleSuggestionsEnabled" to JsonPrimitive(false)),
+    fun `without diagrams, scale suggestions, and the dock's tuner the dock is the metronome panel too, without the card`() = runAppTest(
+        extraPreferences = mapOf(
+            "areChordDiagramsEnabled" to JsonPrimitive(false),
+            "areScaleSuggestionsEnabled" to JsonPrimitive(false),
+            "isDockTunerEnabled" to JsonPrimitive(false),
+        ),
     ) {
         openSong()
         onNode(opensTempoSheet()).assertDoesNotExist()

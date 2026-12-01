@@ -64,8 +64,9 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   then no dock. No row, no dock. With the metronome alone (neither diagrams nor scale suggestions) the row is the
   metronome panel (`DockMetronomePanel`): stepper with Tap, a bar as wide as the rest leaves with its accents tapped in
   place, play / stop. **An instrument without shapes** (Other, the violin) has no diagrams but keeps the instrument card,
-  one line, the way back to an instrument with them (`DockRows.hasInstrumentChip`, with the diagrams on): it starts the one row (the scale strip and the tempo chip, else beside the metronome panel, else a row of its
-  own), never a side panel. **The diagrams switched off** keep that card the same way while it holds the tuner (the
+  one line, the way back to an instrument with them (`DockRows.hasInstrumentChip`, with the diagrams on): it starts the one row (the scale strip and the tempo chip; else beside the metronome panel where the panel's stepper,
+  beats, and play / stop fit beside it, else with the tempo chip as the controls' row; else a row of its own), never a
+  side panel. **The diagrams switched off** keep that card the same way while it holds the tuner (the
   Dock's Tuner switch on, `rememberChordDiagrams`): the switch takes the diagrams, not the tuner and its instrument. **A song with no diagram to
   draw** keeps that card too (`DockRows.forSong`): the instrument, its tuning, and the tuner are the player's, not the
   song's.
@@ -79,7 +80,10 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   widths measured as text, `dockLineCardWidth`, `dockTempoChipWidth`; the chips' one-line width measured by the chip
   row by song, kept in `dockFacts`, drawn unseen until known where it decides, and data arriving only when first known,
   a later change being the reader's, which glides): the controls then take a row of their own under the scale
-  row, nothing between them (`DockControlsRow`; never in a short window). Over a setlist's pager bar, controls with
+  row, nothing between them (`DockControlsRow`; never in a short window). They take that row in place of the metronome
+  panel too where the panel's least width (`dockMetronomePanelMinWidth`: stepper with Tap,
+  `METRONOME_PANEL_MIN_BEATS_WIDTH` of beats, play / stop) does not fit beside the card (`metronomePanelFitsBesideCard`;
+  one row, so short windows too), as a phone's: the chip holds play and stop, its sheet the stepper and accents. Over a setlist's pager bar, controls with
   nothing between them move onto it around its buttons (`DockPagerBarCard`, `DockPagerBarTempo`, staged as a row is):
   the card alone always, cut short past `SETLIST_CONTROLS_MIN_WIDTH`, the card and the tempo chip in place of the
   metronome panel where all fit (`controlsFitPagerBar`); never the tempo chip alone, which would leave the bar lopsided.

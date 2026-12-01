@@ -38,3 +38,11 @@ internal fun scalesFitBesideControls(widths: DockControlWidths, rowWidth: Dp, sc
  */
 internal fun controlsFitPagerBar(widths: DockControlWidths, rowWidth: Dp) =
     widths.tempoChip == 0.dp || widths.roomBetween(rowWidth) >= SETLIST_CONTROLS_MIN_WIDTH
+
+/**
+ * Whether the metronome panel, at least [panelMinWidth] wide (`dockMetronomePanelMinWidth`), fits beside the instrument
+ * card ([widths]) in the dock's one row [rowWidth] wide: where it does not, the card and the tempo chip stand as the
+ * controls' row instead (`dockLayoutOf`), so that play and stop are never squeezed out. Always without a card.
+ */
+internal fun metronomePanelFitsBesideCard(widths: DockControlWidths, rowWidth: Dp, panelMinWidth: Dp) =
+    widths.card == 0.dp || rowWidth - widths.card - DOCK_ITEM_GAP >= panelMinWidth

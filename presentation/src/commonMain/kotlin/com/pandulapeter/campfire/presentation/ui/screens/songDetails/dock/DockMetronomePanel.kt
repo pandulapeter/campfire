@@ -32,13 +32,15 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.ui.metronome.BeatRow
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
+import com.pandulapeter.campfire.presentation.ui.metronome.tempoStepperWidth
 
 /**
  * The dock where the metronome is all it holds (neither diagrams nor scale suggestions): the metronome panel itself,
  * [height] tall, since there is room for it, padded in from the screen's edges by [horizontalPadding]: the tempo stepper
  * with Tap (read only mode's number alone, which sets nothing), the bar as a row of beats as wide as the rest leaves,
  * whose accents are tapped in place (not in read only mode, where they would be written), and play and stop at the end;
- * after [start] where it is given (the one-line instrument card of an instrument without shapes).
+ * after [start] where it is given (the one-line instrument card, only where the panel's least width fits beside it,
+ * `metronomePanelFitsBesideCard`).
  */
 @Composable
 internal fun DockMetronomePanel(
@@ -103,6 +105,24 @@ internal fun DockMetronomePanel(
     )
     DockPlayStop(isPlaying = panel.isPlaying, onClick = metronome.onPlayStop)
 }
+
+/**
+ * How narrow the metronome panel can be and still be one ([DockMetronomePanel]): the tempo stepper with Tap at the
+ * interface's text size, a row of beats a finger can tap an accent in ([METRONOME_PANEL_MIN_BEATS_WIDTH]), and play and
+ * stop, with their gaps. The stepper is counted in read only mode too, whose number alone is narrower, so that switching
+ * the mode never moves the card.
+ */
+@Composable
+internal fun dockMetronomePanelMinWidth(): Dp =
+    tempoStepperWidth() + DOCK_ITEM_GAP + METRONOME_PANEL_MIN_BEATS_WIDTH + DOCK_ITEM_GAP + DOCK_END_BUTTON_WIDTH
+
+/**
+ * The beats' least room in the panel: a bar of four about 22 dp each with their gaps, a fingertip's; a 6/8 bar's six get
+ * about 13 dp each, still a row of accents to tap. Also the slack that keeps play and stop in the row should the stepper
+ * or the card be laid out a few dp wider than measured, since the beats are the panel's only weighted child, measured
+ * with whatever the rest leaves.
+ */
+internal val METRONOME_PANEL_MIN_BEATS_WIDTH = 96.dp
 
 private val BEATS_INSET = 4.dp
 private val BEAT_GAP = 3.dp

@@ -27,10 +27,11 @@ internal enum class DockTier { FULL_DIAGRAMS, SMALL_DIAGRAMS, CHORD_CHIPS }
 
 /**
  * Where the dock's controls (the instrument card and the tempo chip) stand: at the ends of its row of chords ([ROW]: the
- * diagram row, the one row, or the metronome panel); on a row of their own under the scale row ([OWN_ROW]), where the
+ * diagram row, the one row, or the metronome panel); on a row of their own ([OWN_ROW]): under the scale row, where the
  * scale chips are too wide for the room between them, which is then left empty rather than scrolling a few chips through
- * a gap; or at the ends of the setlist's pager bar ([PAGER_BAR]), around its controls, where nothing else would stand
- * between them.
+ * a gap, or in place of the metronome panel, where its stepper, beats, and play and stop have no room beside the card;
+ * or at the ends of the setlist's pager bar ([PAGER_BAR]), around its controls, where nothing else would stand between
+ * them.
  */
 internal enum class DockControlsPlace { ROW, OWN_ROW, PAGER_BAR }
 
@@ -125,8 +126,10 @@ internal fun dockBudgetOf(windowHeight: Dp, turnsByColumn: Boolean, hasPagerBar:
  *
  * Without diagrams the controls end the one row, unless the scale chips are wider than the room between them
  * ([scalesFitBesideControls] false, never in [isOneRow]'s windows, which spare no row), when they take a row of their own
- * under the scale row ([DockControlsPlace.OWN_ROW]); and with a setlist's pager bar they move onto it where nothing would
- * stand between them in the dock ([controlsFitPagerBar], which says whether the bar has the room).
+ * under the scale row ([DockControlsPlace.OWN_ROW]); with a setlist's pager bar they move onto it where nothing would
+ * stand between them in the dock ([controlsFitPagerBar], which says whether the bar has the room); and with the metronome
+ * alone they take that row in place of the metronome panel where the panel has no room beside the card
+ * ([metronomePanelFitsBesideCard] false), one row tall, so in [isOneRow]'s windows too.
  */
 internal fun dockLayoutOf(
     rows: DockRows,
@@ -136,6 +139,7 @@ internal fun dockLayoutOf(
     bottomPadding: Dp = DOCK_VERTICAL_PADDING,
     scalesFitBesideControls: Boolean = true,
     controlsFitPagerBar: Boolean = false,
+    metronomePanelFitsBesideCard: Boolean = true,
 ): DockLayout? {
     if (rows.isEmpty) return null
     val padding = DOCK_VERTICAL_PADDING + bottomPadding
@@ -143,6 +147,7 @@ internal fun dockLayoutOf(
     if (!rows.hasChordRow) {
         val hasControls = rows.hasInstrumentCard || rows.hasTempo
         val isScaleRowApart = rows.hasScaleRow && hasControls && !scalesFitBesideControls && !isOneRow
+        val isPanelApart = rows.isMetronomeOnly && rows.hasInstrumentCard && !metronomePanelFitsBesideCard
         return when {
             // Only with the card, which a pager bar holding the tempo chip alone would leave lopsided.
             controlsFitPagerBar && rows.hasInstrumentCard && (!rows.hasScaleRow || isScaleRowApart) -> oneRow.copy(
@@ -150,6 +155,8 @@ internal fun dockLayoutOf(
                 controls = DockControlsPlace.PAGER_BAR,
             )
             isScaleRowApart -> oneRow.copy(height = oneRow.height + DOCK_ROW_GAP + rowHeight, controls = DockControlsPlace.OWN_ROW)
+            // In place of the panel, as tall: the card and the tempo chip, play and stop in the chip.
+            isPanelApart -> oneRow.copy(controls = DockControlsPlace.OWN_ROW)
             else -> oneRow
         }
     }

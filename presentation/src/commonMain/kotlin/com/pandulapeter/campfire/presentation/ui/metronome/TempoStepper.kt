@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -34,11 +35,15 @@ import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decre
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_BUTTON_LENGTH
 import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_ICON_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_SEGMENT_PADDING
+import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_VALUE_MIN_WIDTH
 import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
 import com.pandulapeter.campfire.presentation.ui.components.controls.StepperEntry
+import com.pandulapeter.campfire.presentation.ui.components.controls.stepperValueRoomWidth
+import com.pandulapeter.campfire.presentation.ui.components.controls.stepperValueStyle
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import org.jetbrains.compose.resources.painterResource
 
@@ -73,7 +78,7 @@ internal fun TempoStepper(
     fontScale = fontScale,
     height = height,
     valueKey = valueKey,
-    widestValues = listOf(MetronomePattern.BPM_RANGE.first.toString(), MetronomePattern.BPM_RANGE.last.toString()),
+    widestValues = WIDEST_TEMPOS,
     isDefault = isDefault,
     decreaseIcon = painterResource(Res.drawable.ic_subtract),
     decreaseLabel = stringResource(Res.string.song_details_tempo_decrease),
@@ -89,6 +94,27 @@ internal fun TempoStepper(
     entry = StepperEntry(number = bpm, range = MetronomePattern.BPM_RANGE, onEntered = onSet),
     trailing = { TapTempoSegment(fontScale = fontScale, onTempo = onSet) },
 )
+
+/**
+ * How wide [TempoStepper] is laid out unscaled, with its typed entry, its reset, and Tap, before it is drawn: what
+ * [Stepper] lays out for it (the two buttons, the value's room at least [STEPPER_VALUE_MIN_WIDTH] wide as `StepperField`
+ * keeps it, and the divider) and [TapTempoSegment]'s padding and icon.
+ */
+@Composable
+internal fun tempoStepperWidth(): Dp = STEPPER_BUTTON_LENGTH * 2 +
+    maxOf(
+        STEPPER_VALUE_MIN_WIDTH,
+        stepperValueRoomWidth(
+            values = WIDEST_TEMPOS,
+            style = stepperValueStyle(fontScale = 1f),
+            isResettable = true,
+            isResetPressable = true,
+            fontScale = 1f,
+        ),
+    ) + DividerDefaults.Thickness + STEPPER_SEGMENT_PADDING * 2 + STEPPER_ICON_SIZE
+
+/** The widest tempos the stepper shows, the ends of the range, whose room its value keeps. */
+private val WIDEST_TEMPOS = listOf(MetronomePattern.BPM_RANGE.first.toString(), MetronomePattern.BPM_RANGE.last.toString())
 
 /**
  * Tap tempo as the last segment of the tempo stepper's own pill, see [TempoStepper]. It is as tall as the pill and

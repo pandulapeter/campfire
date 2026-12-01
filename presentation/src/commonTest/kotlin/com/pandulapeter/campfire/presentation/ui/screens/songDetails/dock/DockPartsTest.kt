@@ -65,5 +65,10 @@ internal class DockPartsTest {
             setOf(DockPart.METRONOME_PANEL_WITH_CARD),
             partsOf(DockRows(hasChordRow = false, hasScaleRow = false, hasTempo = true, hasInstrumentChip = true)),
         )
+        val cardAndTempo = DockRows(hasChordRow = false, hasScaleRow = false, hasTempo = true, hasInstrumentChip = true)
+        assertEquals(
+            setOf(DockPart.CONTROLS_ROW, DockPart.CONTROLS_ROW_CARD, DockPart.CONTROLS_ROW_TEMPO),
+            dockPartsOf(cardAndTempo, dockLayoutOf(cardAndTempo, 1000.dp, isOneRow = false, metronomePanelFitsBesideCard = false)),
+        )
     }
 }

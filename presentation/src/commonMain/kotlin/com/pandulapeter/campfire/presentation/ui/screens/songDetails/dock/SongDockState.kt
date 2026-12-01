@@ -148,6 +148,7 @@ internal fun rememberSongDock(
     val rowWidth = windowSize.width - contentPadding.calculateStartPadding(layoutDirection) - endInset - PAGE_HORIZONTAL_PADDING * 2
     val scalesFit = scalesFitBesideControls(controlWidths, rowWidth, songRows.scalesWidth)
     val fitsPagerBar = hasPagerBar && controlsFitPagerBar(controlWidths, rowWidth)
+    val panelFits = metronomePanelFitsBesideCard(controlWidths, rowWidth, dockMetronomePanelMinWidth())
     val isOneRow = windowSize.height < SHORT_WINDOW_HEIGHT || isImportPreview
     val layout = if (isSidePanel) {
         dockLayoutOf(rows = rowsUnder, budget = 0.dp, isOneRow = true, rowHeight = rowHeight, bottomPadding = bottomPadding)
@@ -160,6 +161,7 @@ internal fun rememberSongDock(
             bottomPadding = bottomPadding,
             scalesFitBesideControls = scalesFit,
             controlsFitPagerBar = fitsPagerBar,
+            metronomePanelFitsBesideCard = panelFits,
         )?.copy(areControlsCompact = areControlsCompact)
     }
     // Only where the scale chips' width can move the controls, so that nowhere else are they drawn a frame late.

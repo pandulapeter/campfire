@@ -23,8 +23,17 @@ internal class DockControlsPlaceTest {
     private val cardOnly = cardAndTempo.copy(hasTempo = false)
     private val oneRow = checkNotNull(dockLayoutOf(cardScalesTempo, 1000.dp, isOneRow = false))
 
-    private fun layoutOf(rows: DockRows, scalesFit: Boolean = true, fitsPagerBar: Boolean = false, isOneRow: Boolean = false) =
-        checkNotNull(dockLayoutOf(rows, 1000.dp, isOneRow = isOneRow, scalesFitBesideControls = scalesFit, controlsFitPagerBar = fitsPagerBar))
+    private fun layoutOf(rows: DockRows, scalesFit: Boolean = true, fitsPagerBar: Boolean = false, isOneRow: Boolean = false, panelFits: Boolean = true) =
+        checkNotNull(
+            dockLayoutOf(
+                rows,
+                1000.dp,
+                isOneRow = isOneRow,
+                scalesFitBesideControls = scalesFit,
+                controlsFitPagerBar = fitsPagerBar,
+                metronomePanelFitsBesideCard = panelFits,
+            ),
+        )
 
     @Test
     fun `scale chips too wide for the room between the controls get a row of their own over them`() {
@@ -95,5 +104,33 @@ internal class DockControlsPlaceTest {
         val needed = 150.dp + 130.dp + DOCK_ITEM_GAP * 2 + SETLIST_CONTROLS_MIN_WIDTH
         assertTrue(controlsFitPagerBar(widths, rowWidth = needed))
         assertFalse(controlsFitPagerBar(widths, rowWidth = needed - 1.dp))
+    }
+
+    @Test
+    fun `the card and the tempo chip stand as the controls' row in place of a metronome panel with no room beside the card`() {
+        listOf(false, true).forEach { isOneRow ->
+            val layout = layoutOf(cardAndTempo, panelFits = false, isOneRow = isOneRow)
+            assertEquals(DockControlsPlace.OWN_ROW, layout.controls)
+            assertEquals(checkNotNull(dockLayoutOf(cardAndTempo, 1000.dp, isOneRow = isOneRow)).height, layout.height)
+            assertEquals(setOf(DockPart.CONTROLS_ROW, DockPart.CONTROLS_ROW_CARD, DockPart.CONTROLS_ROW_TEMPO), dockPartsOf(cardAndTempo, layout))
+        }
+    }
+
+    @Test
+    fun `the pager bar still takes the card and the tempo chip first where they fit there`() =
+        assertEquals(DockControlsPlace.PAGER_BAR, layoutOf(cardAndTempo, fitsPagerBar = true, panelFits = false).controls)
+
+    @Test
+    fun `the metronome panel without a card never gives way`() {
+        val tempoOnly = cardAndTempo.copy(hasInstrumentChip = false)
+        assertEquals(setOf(DockPart.METRONOME_PANEL), dockPartsOf(tempoOnly, layoutOf(tempoOnly, panelFits = false)))
+    }
+
+    @Test
+    fun `the metronome panel fits beside the card only with its least width to spare`() {
+        val widths = DockControlWidths(card = 176.dp, tempoChip = 157.dp)
+        assertTrue(metronomePanelFitsBesideCard(widths, rowWidth = 176.dp + DOCK_ITEM_GAP + 300.dp, panelMinWidth = 300.dp))
+        assertFalse(metronomePanelFitsBesideCard(widths, rowWidth = 176.dp + DOCK_ITEM_GAP + 299.dp, panelMinWidth = 300.dp))
+        assertTrue(metronomePanelFitsBesideCard(DockControlWidths(card = 0.dp, tempoChip = 157.dp), rowWidth = 100.dp, panelMinWidth = 300.dp))
     }
 }

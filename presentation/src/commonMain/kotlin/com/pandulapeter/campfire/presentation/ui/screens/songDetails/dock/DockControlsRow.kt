@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 
 /**
- * The dock's controls on a row of their own under the scale row, which was too wide for the room between them: the
- * one-line instrument card at its start and the chip-high tempo chip at its end, as they stand in the one row, with
+ * The dock's controls on a row of their own: under the scale row, which was too wide for the room between them, or in
+ * place of a metronome panel with no room beside the card: the one-line instrument card at its start and the chip-high tempo chip at its end, as they stand in the one row, with
  * nothing between them. It stands on the dock's bottom. Of its [parts] only the [visible] ones are drawn, each fading
  * and growing in from its end ([DockRowEnd]); the row itself is no more than a place for them.
  */

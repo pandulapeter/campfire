@@ -49,9 +49,9 @@ internal enum class DockPart {
 
 /**
  * The parts the dock's rows under the song draw for [rows] laid out as [layout] (none without a layout): the metronome
- * panel where the click is all they hold, else the chip row (the one row, or the scale row over the diagrams or the
- * controls' own row) and the diagram row or the controls' row, each with what stands at its ends, as `SongDock` draws
- * them; or the controls on the setlist's pager bar, under the scale row alone if any.
+ * panel where the click is all they hold and it has room beside the card, else the chip row (the one row, or the scale
+ * row over the diagrams or the controls' own row) and the diagram row or the controls' row, each with what stands at its
+ * ends, as `SongDock` draws them; or the controls on the setlist's pager bar, under the scale row alone if any.
  */
 internal fun dockPartsOf(rows: DockRows, layout: DockLayout?): Set<DockPart> {
     if (layout == null) return emptySet()
