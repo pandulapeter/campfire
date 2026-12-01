@@ -16,7 +16,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(project(":presentation:foundation"))
+                implementation(project(":presentation:design-system"))
                 implementation(project(":domain:api"))
                 // The deflater the PDF and the QR code's PNG compress with, the same one the zip writer uses.
                 implementation(project(":data:formats"))

@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":domain:api"))
     implementation(project(":libs:metronome:api"))
     implementation(project(":presentation"))
+    implementation(project(":presentation:design-system"))
     implementation(project(":presentation:foundation"))
     implementation(project(":presentation:resources"))
     implementation(project(":libs:tuner:api"))

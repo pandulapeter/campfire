@@ -1,0 +1,55 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.components.songCard
+
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScroller
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+
+/** Whether the window is a phone held upright, whose song cards give their text every dp they can spare. */
+internal val isNarrowSongCardWindow: Boolean
+    @Composable get() = LocalWindowInfo.current.containerDpSize.width < NARROW_SONG_CARD_WINDOW_WIDTH
+
+/**
+ * How far a song card's text, or its cover, starts from the card's edge: as far as a three-line card's cover stands from
+ * its top and bottom, so that the cover sits evenly in its corner.
+ */
+internal val SONG_CARD_CONTENT_PADDING = 8.dp
+
+/** Below this window width a song card's title gets a second line and its values a narrower gap. */
+private val NARROW_SONG_CARD_WINDOW_WIDTH = 480.dp
+
+/** Facing card edges each contribute 4dp, matching the 4dp above and below each card. */
+fun songCardPadding(itemIndex: Int, columnCount: Int): PaddingValues {
+    val column = itemIndex % columnCount
+    return PaddingValues(
+        start = if (column == 0) SONG_CARD_OUTER_PADDING else SONG_CARD_INNER_PADDING,
+        end = if (column == columnCount - 1) SONG_CARD_OUTER_PADDING else SONG_CARD_INNER_PADDING,
+        top = SONG_CARD_VERTICAL_PADDING,
+        bottom = SONG_CARD_VERTICAL_PADDING,
+    )
+}
+
+/** The room between a card and the edge of the list, or the [FastScroller]'s column, on its outer side. */
+val SONG_CARD_OUTER_PADDING = 8.dp
+
+/**
+ * Where the text of a song card starts, measured from the edge of the list: what a list's own rows between the cards (a
+ * section header, a setlist's description) start their text at too, so the list reads down one line. It is the page
+ * padding every other screen starts its content at, so a list's text lines up with theirs.
+ */
+val SONG_CARD_TEXT_KEYLINE = SONG_CARD_OUTER_PADDING + SONG_CARD_CONTENT_PADDING
+
+private val SONG_CARD_INNER_PADDING = 4.dp
+
+/** The room a card keeps above and below itself, half of the gap between two rows of cards. */
+val SONG_CARD_VERTICAL_PADDING = 4.dp

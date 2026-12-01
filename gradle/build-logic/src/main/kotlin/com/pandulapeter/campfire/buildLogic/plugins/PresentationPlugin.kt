@@ -42,7 +42,12 @@ class PresentationPlugin : Plugin<Project> {
                 implementation(project(":libs:chordpro"))
                 COMMON_LIBRARIES.forEach { alias -> implementation(libs.findLibrary(alias).get()) }
                 if (path.startsWith(FEATURE)) {
-                    implementation(project(":presentation:songview"))
+                    implementation(project(":presentation:song-view"))
+                }
+            }
+            if (path != TESTING) {
+                sourceSets.getByName("commonTest").dependencies {
+                    implementation(project(TESTING))
                 }
             }
         }
@@ -74,6 +79,7 @@ class PresentationPlugin : Plugin<Project> {
     private companion object {
         const val RESOURCES_PROPERTY = "campfire.presentationResources"
         const val SHELL = ":presentation"
+        const val TESTING = ":presentation:testing"
         const val FEATURE = ":presentation:feature:"
         val COMMON_LIBRARIES = listOf(
             "androidx-lifecycle-runtime-compose",

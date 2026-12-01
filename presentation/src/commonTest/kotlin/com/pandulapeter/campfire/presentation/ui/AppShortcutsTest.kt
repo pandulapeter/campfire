@@ -13,6 +13,7 @@ import androidx.compose.ui.input.key.Key
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class AppShortcutsTest {
@@ -86,4 +87,23 @@ class AppShortcutsTest {
 
     private fun shortcut(key: Key, isCtrlOrMeta: Boolean = false, isShift: Boolean = false, isAlt: Boolean = false) =
         appShortcutOf(key, isCtrlOrMeta = isCtrlOrMeta, isShift = isShift, isAlt = isAlt)
+
+    @Test
+    fun `no two shortcuts heard in one place share their keys - Shift telling apart only the ones that look at it`() {
+        KeyShortcut.entries.forEach { first ->
+            KeyShortcut.entries.filter { second ->
+                second.ordinal > first.ordinal &&
+                    (second.scopes.any { it in first.scopes } || appShortcutOf(first) != null || appShortcutOf(second) != null)
+            }.forEach { second ->
+                val sharedKeys = (first.chord.alternates + first.chord.key).intersect(second.chord.alternates + second.chord.key)
+                val isShiftShared = listOf(true, false).any { isShift ->
+                    sharedKeys.any { key ->
+                        first.chord.matches(key, isCtrlOrMeta = first.chord.isCommand, isShift = isShift, isAlt = false) &&
+                            second.chord.matches(key, isCtrlOrMeta = first.chord.isCommand, isShift = isShift, isAlt = false)
+                    }
+                }
+                assertFalse(isShiftShared, "${first.name} and ${second.name}")
+            }
+        }
+    }
 }
