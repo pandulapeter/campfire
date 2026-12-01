@@ -9,7 +9,7 @@
 -->
 # :libs:chordpro
 
-The ChordPro format and the reading of ABC tunes into it (chord sheets are converted by `:libs:chordsheet`). **No
+The ChordPro format and the reading of ABC tunes into it (chord sheets are converted by `:libs:chord-sheet`). **No
 dependencies at all**, not even Koin: stateless `object`s called directly. Everything is pure and tested in
 `commonTest`; rules pinned by a test are not repeated here.
 

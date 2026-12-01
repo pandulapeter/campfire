@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetPageLines
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
-import com.pandulapeter.campfire.pagesong.PageLineScores
+import com.pandulapeter.campfire.pageSong.PageLineScores
 import kotlinx.coroutines.CancellationException
 
 /** A document's lines scored by a [PageCropper], by which the chord sheet converter crops each of its songs. */

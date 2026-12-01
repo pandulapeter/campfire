@@ -9,9 +9,9 @@
  */
 package com.pandulapeter.campfire.domain.api.importing
 
-import com.pandulapeter.campfire.pagesong.PageLine
-import com.pandulapeter.campfire.pagesong.PageLineScores
-import com.pandulapeter.campfire.pagesong.PageSong
+import com.pandulapeter.campfire.pageSong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLineScores
+import com.pandulapeter.campfire.pageSong.PageSong
 
 /**
  * Finds the song among the lines of a text that came from a web page or another app (a paste, a drop, a share), or of a
@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.pagesong.PageSong
  * calls to action around it, or a document's running headers and page numbers. It only ever answers which lines to keep
  * or how sure it is of each, never a line's text, so nothing it decides can change what the song says.
  *
- * Provided by `:presentation`, which ships the page models' weights (`:libs:pagesong`) as resources the domain cannot
+ * Provided by `:presentation`, which ships the page models' weights (`:libs:page-song`) as resources the domain cannot
  * read: one trained with structure marks, for lines that came with them, and one trained without, for everything else.
  * The weights are large, so an implementation reads each once, on its first need, and never on the main thread.
  */

@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.pandulapeter.campfire.baselineprofile"
+    namespace = "com.pandulapeter.campfire.baselineProfile"
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()

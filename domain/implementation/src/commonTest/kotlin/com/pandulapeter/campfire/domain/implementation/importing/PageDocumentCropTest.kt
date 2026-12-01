@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.domain.implementation.importing
 
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.pagesong.PageLineScores
+import com.pandulapeter.campfire.pageSong.PageLineScores
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

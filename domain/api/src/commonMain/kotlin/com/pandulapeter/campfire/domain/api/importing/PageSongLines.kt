@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.importing
 
-import com.pandulapeter.campfire.pagesong.PageCrop
+import com.pandulapeter.campfire.pageSong.PageCrop
 
 /**
  * Where a page's song is among its lines, as [PageCropper.songLinesOf] found it. Every index is a position in the lines

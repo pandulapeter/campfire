@@ -8,7 +8,7 @@
 
 """
 Trains the page model the app ships on every labelled page and document (no fold held out: the gate has already judged
-the recipe) and writes it in the format `:libs:pagesong` reads, then the fixtures its tests check the Kotlin forward
+the recipe) and writes it in the format `:libs:page-song` reads, then the fixtures its tests check the Kotlin forward
 pass and line features against. The app ships two: one trained with the pages' structure marks, for a page it read
 itself, and one with `--no-marks`, for a paste and a document, which the marked one crops worse.
 

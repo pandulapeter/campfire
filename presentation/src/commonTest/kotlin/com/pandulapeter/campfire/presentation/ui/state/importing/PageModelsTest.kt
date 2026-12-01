@@ -9,8 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
-import com.pandulapeter.campfire.pagesong.PageLine
-import com.pandulapeter.campfire.pagesong.PageLineMarks
+import com.pandulapeter.campfire.pageSong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLineMarks
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

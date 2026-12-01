@@ -65,14 +65,14 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
         data:model                    domain models
   libs:*                              code that knows nothing of the app: depends on other libs:* modules only
     chordpro                          dependency-free ChordPro parser, transposer, chords, tabs, scales, ABC reading
-      chordsheet                      chord sheets (text, PDF, Word lines) converted into ChordPro
-    pagesong                          the page model: which lines of a page or a document are the song, run in plain Kotlin
+      chord-sheet                     chord sheets (text, PDF, Word lines) converted into ChordPro
+    page-song                         the page model: which lines of a page or a document are the song, run in plain Kotlin
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
     tuner:api / :implementation       pitch detection, tones, mic input
   tools:baseline-profile              Baseline Profile generator for app:android, run by hand
   tools:screenshots                   store screenshots and UI tests: the desktop build rendered offscreen
-  tools/page-model                    trains the page model :libs:pagesong runs, over a private corpus (Python)
+  tools/page-model                    trains the page model :libs:page-song runs, over a private corpus (Python)
   tools/promo-video                   the promo video: Remotion over Promo.kt's footage, with the owner's recording
   tools/fonts                         draws ♭ ♮ ♯ into the bundled Inter and ♮ into JetBrains Mono, which lack them;
                                       extracts abc2svg's music glyphs for the notation drawing
@@ -121,7 +121,7 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
   `iosMain` / `wasmJsMain`, JVM code shared by Android and desktop in `jvmSharedMain`. The four platform `:app:*`
   modules, `:tools:baseline-profile`, and `:tools:screenshots` are single-platform; every other module is
   multiplatform.
-- `:libs:chordpro`, `:libs:chordsheet`, `:libs:pagesong`, and the `api` modules of `:libs:abc`, `:libs:metronome`, and
+- `:libs:chordpro`, `:libs:chord-sheet`, `:libs:page-song`, and the `api` modules of `:libs:abc`, `:libs:metronome`, and
   `:libs:tuner` use `explicitApi()`. Layers are crossed through `mapper/` packages. The rest of the code style (JVM-free
   shared code, `Impl` naming, Material 3 Expressive only, never M2) is the `code-style` skill's; formatting, license
   headers, and file sizes are enforced by Spotless and the `.github/scripts` checks.
@@ -252,7 +252,7 @@ One line each; the detail is in the file named (`ui/` = `presentation/src/common
 - Printing and export: `ui/screens/export`, `ui/print`.
 - Documents are converted locally to ChordPro, never uploaded or kept, each song first cropped by the page model to
   its lines (a running header, a page number, a printed page's address and date left out): `data/formats`,
-  `chordsheet`, `pagesong`.
+  `chord-sheet`, `page-song`.
 - Other apps' songs and backups are translated locally (SongbookPro, OpenSong and OpenSongApp, OnSong, JSON exports),
   their sets into setlists (an OpenSong set's songs found in its archive, else by title), and ABC tunes into one song
   each with a chord grid and the tune kept; backups are read as archives:
@@ -264,14 +264,14 @@ One line each; the detail is in the file named (`ui/` = `presentation/src/common
   the rendering arrives or where it fails, in the song's transposition and chord notation: `abc`, `ui/notation`,
   `ui/songView`, `ui/print`.
 - Files use standard chord notation; German, Latin, Nashville, and Roman are display (German and Latin also input, and
-  Roman for an import that names its key): `chordpro`, `chordsheet`.
+  Roman for an import that names its key): `chordpro`, `chord-sheet`.
 - The editor always opens over its song's details screen (a pasted or shared new song's once saved): `ui/navigation`.
 - Nothing from outside is written before Import, and every song can be read first: a batch that is one song opens its
   preview, anything more the review, whose song rows open the same preview; existing files are skipped, collisions
   numbered or replaced after confirmation: `ui/screens/songDetails`, `domain/implementation`.
 - A pasted, dropped, or shared chord sheet that is one new song opens the editor on it, a drop or share in read only
   mode included, with a share's page title, else placeholders, for a missing title and artist; its page clutter is
-  cropped on the device by the page model (`:libs:pagesong`), and **Use the whole page** brings it back; nothing is
+  cropped on the device by the page model (`:libs:page-song`), and **Use the whole page** brings it back; nothing is
   written before Save, which needs a title; a shared or pasted page's address alone (a call to action around it
   included) is read once on the device where Pages from links allows it (Android, iOS, desktop); a page left unread
   (no web view, or the read failed) opens steps for copying it from the browser, the web's also offering the app, and a

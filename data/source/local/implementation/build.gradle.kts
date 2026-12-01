@@ -37,7 +37,7 @@ kotlin {
             api(project(":data:source:local:api"))
             implementation(project(":data:formats"))
             implementation(project(":libs:chordpro"))
-            implementation(project(":libs:chordsheet"))
+            implementation(project(":libs:chord-sheet"))
             implementation(libs.kotlin.coroutines)
             implementation(libs.kotlin.datetime)
             implementation(libs.kotlin.serialization.json)
@@ -51,7 +51,7 @@ kotlin {
             implementation(project(":data:sync:implementation"))
             implementation(project(":domain:implementation"))
             // ImportCorpusTest scores documents cropped by the page model the app ships.
-            implementation(project(":libs:pagesong"))
+            implementation(project(":libs:page-song"))
         }
         wasmJsMain.dependencies {
             // The Origin Private File System is reached through the browser APIs, see OpfsFileStorage.kt.

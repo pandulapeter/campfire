@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 import com.pandulapeter.campfire.data.model.sync.SystemBrowser
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
-import com.pandulapeter.campfire.pagesong.PageLine
-import com.pandulapeter.campfire.pagesong.PageLineScores
+import com.pandulapeter.campfire.pageSong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLineScores
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Single
 

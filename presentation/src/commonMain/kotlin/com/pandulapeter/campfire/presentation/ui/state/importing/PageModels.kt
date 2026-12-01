@@ -9,8 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
-import com.pandulapeter.campfire.pagesong.PageLine
-import com.pandulapeter.campfire.pagesong.PageSong
+import com.pandulapeter.campfire.pageSong.PageLine
+import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

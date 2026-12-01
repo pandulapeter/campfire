@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetPageLines
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.source.local.implementation.source.DocumentLocalSourceImpl
-import com.pandulapeter.campfire.pagesong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLine
 import java.io.File
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking

@@ -10,7 +10,7 @@
 
 # tools/page-model
 
-The trainer of the page model `:libs:pagesong` runs: which lines of a web page or a document are the song, its title,
+The trainer of the page model `:libs:page-song` runs: which lines of a web page or a document are the song, its title,
 its artist, its details, or clutter. Python over a private corpus folder outside git, run by hand, never in CI, and
 not a Gradle module. Of what it makes, only the shipped weights and the golden test fixtures reach the repository. Each
 script's docstring says what it reads and writes; this file is the order they run in and how a model is judged.
@@ -77,18 +77,18 @@ Two folders feed it, both named in `local.properties`:
 
 ## How a model is judged
 
-- **The gate decides** (`libs/pagesong/CLAUDE.md`): a retrain ships only when its held-out scores on pages and on
+- **The gate decides** (`libs/page-song/CLAUDE.md`): a retrain ships only when its held-out scores on pages and on
   documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how many song pages the crop beats keeping everything on, mean line F1,
   pages and lines of the song lost, pages with no song told as such, and title and artist hits. Its `unsure` crop is
   the rule the app runs (`CropRule.kt`). Each run overwrites `.runs/`, so keep the last report aside to compare.
 - `PageCorpusTest` (`:domain:implementation`) shows what the shipped models do, held out only for pages added after
   it was trained, and fails only on loose sanity bounds.
-- The golden tests in `:libs:pagesong` prove only that Kotlin computes what PyTorch does.
+- The golden tests in `:libs:page-song` prove only that Kotlin computes what PyTorch does.
 
 ## Changing the model
 
 `lines.py` (`visible`, `features`, and their patterns) and `model.py` (`hashed`, `PageModel`) are the definition the app ports. A
-change there is ported to `:libs:pagesong` in the same change, the fixtures rewritten
-(`export.py --fixtures <folder>`, its `tiny.bin` and `golden.json` copied into `libs/pagesong/src/desktopTest/resources`),
+change there is ported to `:libs:page-song` in the same change, the fixtures rewritten
+(`export.py --fixtures <folder>`, its `tiny.bin` and `golden.json` copied into `libs/page-song/src/desktopTest/resources`),
 and the model gated and exported again, since the shipped weights no longer match. A change to the weights' layout
 also bumps `VERSION` in `export.py` and what `PageModelWeights` accepts.

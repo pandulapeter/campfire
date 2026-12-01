@@ -18,7 +18,7 @@ kotlin {
             api(project(":domain:api"))
             implementation(project(":data:repository:api"))
             implementation(project(":data:formats"))
-            implementation(project(":libs:chordsheet"))
+            implementation(project(":libs:chord-sheet"))
             implementation(libs.kotlin.coroutines)
         }
         // PageCorpusTest reads the page corpus's labelled pages.

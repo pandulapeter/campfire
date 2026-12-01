@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
-import com.pandulapeter.campfire.pagesong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 

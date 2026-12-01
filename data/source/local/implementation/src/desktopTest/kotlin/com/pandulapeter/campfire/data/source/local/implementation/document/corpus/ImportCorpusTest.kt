@@ -18,8 +18,8 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.source.local.implementation.source.DocumentLocalSourceImpl
-import com.pandulapeter.campfire.pagesong.PageLineSource
-import com.pandulapeter.campfire.pagesong.PageSong
+import com.pandulapeter.campfire.pageSong.PageLineSource
+import com.pandulapeter.campfire.pageSong.PageSong
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue

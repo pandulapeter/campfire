@@ -58,12 +58,12 @@ model, which `ui/ScreenHolders.kt` builds; everything else is handed the holders
   editor text, and the onboarding; replaces an editor with nothing unsaved; and holds the queue until no editor is left,
   so texts arriving together (an iOS inbox drained at once) open one after another.
 - A paste, and a drop on Android and the desktop, is read with its HTML flavour too, and is that HTML's chord sheet
-  where it draws chords the plain text lost (`pastedText`, `:libs:chordsheet`'s `ChordSheetHtml`), else the text as it
+  where it draws chords the plain text lost (`pastedText`, `:libs:chord-sheet`'s `ChordSheetHtml`), else the text as it
   is. The web's Paste button reads `clipboard.read()` (`readText()` only where there is no `read()`, never after a
   refused one, which would ask twice); iOS reads `public.html` or Safari's web archive in a single `items` access, since
   each access may ask Allow Paste.
 - A share's subject (a page title) fills in, selected, the title the text does not declare, and the artist only from
-  `<title> Chords by <artist>` (`:libs:chordsheet`'s `PageTitle.of`): a bare " by " or a dash is never split. A cropped
+  `<title> Chords by <artist>` (`:libs:chord-sheet`'s `PageTitle.of`): a bare " by " or a dash is never split. A cropped
   page's own title and artist lines, read by the same rule (`SongEntry.pageTitle` / `pageArtist`), come first, field by
   field (`pageHeaderOver`); Use the whole page, which keeps those lines, gets only the subject's.
 - A blank, links-only (an address, alone or beside a one-line title), or over-8 MB paste or share is a snackbar before

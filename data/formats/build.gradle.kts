@@ -17,7 +17,7 @@ kotlin {
             api(project(":data:model"))
             implementation(project(":libs:chordpro"))
             // The extractors build the chord sheet the converter reads, and return it.
-            api(project(":libs:chordsheet"))
+            api(project(":libs:chord-sheet"))
             // The extractors give way and rethrow a cancellation on long documents.
             implementation(libs.kotlin.coroutines)
         }

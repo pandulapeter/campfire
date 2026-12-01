@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
 import com.pandulapeter.campfire.domain.api.importing.pageTextLinesOf
-import com.pandulapeter.campfire.pagesong.PageLineSource
-import com.pandulapeter.campfire.pagesong.PageSong
+import com.pandulapeter.campfire.pageSong.PageLineSource
+import com.pandulapeter.campfire.pageSong.PageSong
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test

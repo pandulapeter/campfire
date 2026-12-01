@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.domain.api.importing
 
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
-import com.pandulapeter.campfire.pagesong.PageLine
-import com.pandulapeter.campfire.pagesong.PageLineMarks as PageModelLineMarks
+import com.pandulapeter.campfire.pageSong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLineMarks as PageModelLineMarks
 
 /**
  * A page's [text] as the lines [PageCropper.songLinesOf] reads, split as the import splits it (`lines()`), each with its

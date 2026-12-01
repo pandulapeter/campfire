@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.data.model.importing
 /**
  * What a web page's own structure says of one line of the text read from it, which the text drops: the marks the app's
  * page read (and the iOS share extension's) writes beside each line of `text.split('\n')`, for the page model
- * (`:libs:pagesong`'s `PageLineMarks`). A line the read could not align with the page, or one with nothing printed, has
+ * (`:libs:page-song`'s `PageLineMarks`). A line the read could not align with the page, or one with nothing printed, has
  * none (null in the list).
  *
  * @param size the line's font size over the page body's.

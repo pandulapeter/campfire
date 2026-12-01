@@ -11,16 +11,16 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
-import com.pandulapeter.campfire.pagesong.PageLine
-import com.pandulapeter.campfire.pagesong.PageLineScores
-import com.pandulapeter.campfire.pagesong.PageLineSource
+import com.pandulapeter.campfire.pageSong.PageLine
+import com.pandulapeter.campfire.pageSong.PageLineScores
+import com.pandulapeter.campfire.pageSong.PageLineSource
 import com.pandulapeter.campfire.presentation.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
 
 /**
- * The page models (`:libs:pagesong`, [PageModels]) over the weights shipped in `composeResources/files`: a page whose
+ * The page models (`:libs:page-song`, [PageModels]) over the weights shipped in `composeResources/files`: a page whose
  * lines came with their structure marks is cropped by the model trained with them, everything else by the plain one.
  * Where no model can run, every page is converted whole, as it was before the model ([songLinesOf] throws, since its null
  * means a page with no song).
