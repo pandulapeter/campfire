@@ -89,7 +89,7 @@ class DemoSongTabsTest {
     private fun ChordProSong.notices() = blocks.filterIsInstance<ChordProBlock.Comment>().filter { it.isInTabOrGrid }.map { it.text }.filter { it in NOTICES || it.endsWith("hidden") }
 
     private companion object {
-        val DEMO_SONG = File("src/commonMain/composeResources/files/demo/traditional_american-house_of_the_rising_sun.cho")
+        val DEMO_SONG = File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/files/demo/traditional_american-house_of_the_rising_sun.cho")
         val LABELS = TabNoticeLabels(
             octaveUp = "up",
             octaveDown = "down",

@@ -8,7 +8,7 @@
 
 """
 Subsets a script face to the code point ranges its row of the script-face table names, and writes it where the app
-reads it from: `presentation/src/commonMain/composeResources/font/<resource>.ttf`.
+reads it from: `presentation/resources/src/commonMain/composeResources/font/<resource>.ttf`.
 
 The table is `scriptFaces` in `ScriptFaces.kt` (`:presentation`'s `ui/theme`), one `ScriptFace(...)` per script Inter
 and JetBrains Mono lack, each naming its ranges as `0x0590..0x05FF` and its file as `Res.font.<resource>`. This script
@@ -33,7 +33,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TABLE = ROOT / "presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/theme/ScriptFaces.kt"
-FONTS = ROOT / "presentation/src/commonMain/composeResources/font"
+FONTS = ROOT / "presentation/resources/src/commonMain/composeResources/font"
 
 
 def rows(table):

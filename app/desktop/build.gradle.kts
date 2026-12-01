@@ -598,9 +598,10 @@ fun org.jetbrains.compose.desktop.application.dsl.AbstractPlatformSettings.chord
         fileAssociation(mimeType = "text/plain", extension = extension, description = "ChordPro song")
     }
 
-// The app is a friend of :presentation so that the training run (`TrainingRun.kt`) can drive the view model, opening a
-// song and a sheet, which the archive it records would otherwise lack.
+// The app is a friend of :presentation and the modules it is split into, so that the training run (`TrainingRun.kt`) can
+// drive the view model, opening a song and a sheet, which the archive it records would otherwise lack.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-    val presentation = configurations.compileClasspath.map { classpath -> classpath.files.filter { it.invariantSeparatorsPath.contains("/presentation/build/") } }
+    val presentationDirectory = rootProject.file("presentation").invariantSeparatorsPath + "/"
+    val presentation = configurations.compileClasspath.map { classpath -> classpath.files.filter { it.invariantSeparatorsPath.startsWith(presentationDirectory) } }
     compilerOptions.freeCompilerArgs.addAll(presentation.map { files -> files.map { "-Xfriend-paths=${it.absolutePath}" } })
 }

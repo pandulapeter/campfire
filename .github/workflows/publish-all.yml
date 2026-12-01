@@ -123,7 +123,9 @@ jobs:
           git fetch --depth=1 origin "refs/tags/$PREVIOUS_TAG:refs/tags/$PREVIOUS_TAG"
           git show "refs/tags/$PREVIOUS_TAG:gradle.properties" > "$RUNNER_TEMP/previous.properties"
           # The app's languages then, its values-* folders, so that one added since gets its store listings made.
-          LANGUAGES=$(git ls-tree -d --name-only "refs/tags/$PREVIOUS_TAG:presentation/src/commonMain/composeResources" \
+          # A tag from before :presentation was split keeps them in the module's own folder.
+          LANGUAGES=$( (git ls-tree -d --name-only "refs/tags/$PREVIOUS_TAG:presentation/resources/src/commonMain/composeResources" 2>/dev/null \
+            || git ls-tree -d --name-only "refs/tags/$PREVIOUS_TAG:presentation/src/commonMain/composeResources") \
             | sed -n -e 's/^values$/en/p' -e 's/^values-//p' | paste -sd, -)
           echo "languages=$LANGUAGES" >> "$GITHUB_OUTPUT"
           echo "The app's languages at $PREVIOUS_TAG: $LANGUAGES"

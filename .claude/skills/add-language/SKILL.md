@@ -120,7 +120,7 @@ Rewrap any line pushed past ~120 columns.
 
 ## 5. Translate the strings
 
-`presentation/src/commonMain/composeResources/values/strings.xml` is ~1,600 lines; translate it in parallel chunks.
+`presentation/resources/src/commonMain/composeResources/values/strings.xml` is ~1,600 lines; translate it in parallel chunks.
 
 1. Split it: `python3 $L split <scratchpad>/<code>`. It prints the chunks (`en_N.xml`) and where each translation goes
    (`xx_N.xml`).
@@ -166,7 +166,7 @@ Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Locrian, harmonic, melodic, penta
 > same slice, line for line, with only the text of `<string>` and `<item>` elements translated. Edit nothing in the
 > repository.
 >
-> Context: the full English file is `presentation/src/commonMain/composeResources/values/strings.xml`; the Hungarian
+> Context: the full English file is `presentation/resources/src/commonMain/composeResources/values/strings.xml`; the Hungarian
 > and Romanian translations (`values-hu`, `values-ro`, same keys and order) show how tricky strings were handled. Read
 > the XML comments above strings. Whenever a string's use is unclear (a button or a title, what `%1$s` holds), grep
 > `Res.string.<key>` or `Res.plurals.<key>` in `presentation/src/commonMain/kotlin`.
@@ -207,7 +207,7 @@ language written from the left.
 ## 7. Build and verify
 
 ```
-./gradlew spotlessApply :presentation:generateTranslateFile --rerun-tasks
+./gradlew spotlessApply :presentation:resources:generateTranslateFile --rerun-tasks
 python3 $L wiring <code> <EnglishName>
 ./gradlew desktopTest :tools:screenshots:compileTestKotlin :app:desktop:compileKotlin spotlessCheck
 ./gradlew :tools:screenshots:test

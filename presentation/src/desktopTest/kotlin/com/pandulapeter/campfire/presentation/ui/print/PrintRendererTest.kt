@@ -464,7 +464,7 @@ internal class PrintRendererTest {
 
     @Test fun `a Hebrew text and a mixed Hebrew and Latin one measure as laid out in the bundled Hebrew face`() {
         val hebrew = scriptFaces.single { it.script == "Hebrew" }
-        val hebrewFamily = FontFamily(Font("noto_sans_hebrew_regular", File("src/commonMain/composeResources/font/noto_sans_hebrew_regular.ttf").readBytes()))
+        val hebrewFamily = FontFamily(Font("noto_sans_hebrew_regular", File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/noto_sans_hebrew_regular.ttf").readBytes()))
         val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
         val renderer = PrintRenderer(measurer, scriptFontFamilies = listOf(hebrew to hebrewFamily))
         val textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, fontFeatureSettings = "liga=0")

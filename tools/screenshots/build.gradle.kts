@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":domain:api"))
     implementation(project(":libs:metronome:api"))
     implementation(project(":presentation"))
+    implementation(project(":presentation:resources"))
     implementation(project(":libs:tuner:api"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)
@@ -45,10 +46,12 @@ kotlin {
     jvmToolchain(libs.versions.jvmTarget.get().toInt())
 }
 
-// The tool is a friend of :presentation, so a shot can reach the state the screens keep internal (a list's scroll
-// position, the filter's codes) rather than the app's API being widened for a tool no build ships.
+// The tool is a friend of :presentation and every module it is split into, so a shot can reach the state the screens
+// keep internal (a list's scroll position, the filter's codes) rather than the app's API being widened for a tool no
+// build ships.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-    val presentation = configurations.compileClasspath.map { classpath -> classpath.files.filter { it.invariantSeparatorsPath.contains("/presentation/build/") } }
+    val presentationDirectory = rootProject.file("presentation").invariantSeparatorsPath + "/"
+    val presentation = configurations.compileClasspath.map { classpath -> classpath.files.filter { it.invariantSeparatorsPath.startsWith(presentationDirectory) } }
     compilerOptions.freeCompilerArgs.addAll(presentation.map { files -> files.map { "-Xfriend-paths=${it.absolutePath}" } })
 }
 

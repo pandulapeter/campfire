@@ -67,7 +67,7 @@ tasks.named<Test>("desktopTest") {
     systemProperty("campfire.pageCorpus", pageCorpus)
     inputs.property("pageCorpus", pageCorpus)
     // The plain model :presentation ships, which ImportCorpusTest crops the corpus's documents with as the app does.
-    val pageModelWeights = rootProject.file("presentation/src/commonMain/composeResources/files/page-model.bin")
+    val pageModelWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model.bin")
     systemProperty("pageModelWeights", pageModelWeights.absolutePath)
     inputs.files(pageModelWeights).withPropertyName("pageModelWeights")
     val sharedCopyParitySeeds = project.property("campfire.sharedCopyParitySeeds").toString()

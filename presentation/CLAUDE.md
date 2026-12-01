@@ -101,18 +101,3 @@ model, which `ui/ScreenHolders.kt` builds; everything else is handed the holders
   oversized name, never a review for it). A picture beside anything else, or with
   the songs off, is reported as skipped. A review row counts the pictures its song brings and the ones it names but
   leaves out.
-
-## Strings
-
-- `localization/ApplyLanguagePreference.kt` maps the preference to `AppLocale` (a system code through `:libs:chordpro`'s
-  `LanguageCodes`, Android's `iw` being `he`) and sets `currentLanguage` as it is composed, not in an effect, so the
-  first frame is already in the language and its direction.
-- **The layout direction is the app language's** (`AppLanguage.layoutDirection`), never the system's: `CampfireApp`
-  provides `LocalLayoutDirection` once, from `currentLanguage`. The shells provide none.
-- The `com.hyperether.localization` plugin's `generateTranslateFile` declares only the resources folder *path* as input,
-  so `build.gradle.kts` registers the `strings.xml` files too; without that, new strings render as "???" until a clean
-  build. A new `values-xx` folder needs a clean build to regenerate `AppLocale` (the rest: the `add-language` skill).
-- Plurals go through `pluralTextResource` because the plugin's own selector knows no language's rule
-  (`localization/PluralRules.kt` holds CLDR's; every `AppLocale` needs a row, a test says so).
-- Isolation marks (`TextIsolation.kt`) draw as nothing but are characters, so a text that is written, printed, or typed
-  into a field takes the `plain…` variant, and the PDF's text layer drops them.

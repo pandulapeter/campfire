@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
  * interface written from the right would be drawn from the left once.
  */
 @Composable
-internal fun ApplyLanguagePreference(language: AppLanguage?) {
+fun ApplyLanguagePreference(language: AppLanguage?) {
     val resolved = resolvedAppLocale(language = language, systemLanguage = LocalLocale.current.language)
     if (currentLanguage.value != resolved) currentLanguage.value = resolved
 }

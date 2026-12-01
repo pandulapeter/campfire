@@ -108,7 +108,7 @@ gradle_queued() {
 # The whole suite takes minutes and stays in CI; these few are what a change to a screen most often breaks unnoticed.
 ui_test_args() {
     root=tools/screenshots/src/test/kotlin
-    dirs=$(echo "$1" | sed -nE "s#^presentation/src/[^/]+/kotlin/(.+)/[^/]+\.kt\$#\1#p; s#^$root/(.+)/[^/]+\.kt\$#\1#p" | sort -u)
+    dirs=$(echo "$1" | sed -nE "s#^presentation/([^/]+/)*src/[^/]+/kotlin/(.+)/[^/]+\.kt\$#\2#p; s#^$root/(.+)/[^/]+\.kt\$#\1#p" | sort -u)
     for dir in $dirs; do
         for test in "$root/$dir"/*Test.kt; do
             # A helper named like a test (AppTest.kt) holds none, and a filter matching no test fails the run.

@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
  * [AppLanguage.layoutDirection]: the app's language decides it, never the system's, so a switch in Settings turns the
  * layout with the texts.
  */
-internal val AppLocale.layoutDirection
+val AppLocale.layoutDirection
     get() = when (appLanguage.layoutDirection) {
         AppLanguage.Direction.LEFT_TO_RIGHT -> LayoutDirection.Ltr
         AppLanguage.Direction.RIGHT_TO_LEFT -> LayoutDirection.Rtl

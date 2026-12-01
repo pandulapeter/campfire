@@ -23,7 +23,7 @@ class ScriptFaceFilesTest {
     fun `every bundled script face holds only its row's characters, and a part of each of its ranges`() {
         scriptFaces.forEach { face ->
             val name = Res.allFontResources.entries.single { it.value == face.font }.key
-            val bytes = File("src/commonMain/composeResources/font/$name.ttf").readBytes()
+            val bytes = File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/$name.ttf").readBytes()
             val typeface = FontMgr.default.makeFromData(Data.makeFromBytes(bytes))!!
             // Every code point but the surrogates, which are no characters, and which Skia aborts on.
             val codePoints = ((0..0xD7FF) + (0xE000..0x10FFFF)).toIntArray()

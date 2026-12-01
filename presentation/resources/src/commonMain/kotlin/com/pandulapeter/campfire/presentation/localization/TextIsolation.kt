@@ -19,13 +19,13 @@ package com.pandulapeter.campfire.presentation.localization
 internal fun String.isolated() = if (isEmpty()) this else "$FIRST_STRONG_ISOLATE$this$POP_DIRECTIONAL_ISOLATE"
 
 /** [this] in a left-to-right isolate (U+2066 … U+2069), for music (a list of note names) in a sentence of any direction. */
-internal fun String.isolatedLeftToRight() = if (isEmpty()) this else "$LEFT_TO_RIGHT_ISOLATE$this$POP_DIRECTIONAL_ISOLATE"
+fun String.isolatedLeftToRight() = if (isEmpty()) this else "$LEFT_TO_RIGHT_ISOLATE$this$POP_DIRECTIONAL_ISOLATE"
 
 /**
  * [this] joined with [separator], each part [isolated], so that a separator between two parts of another direction than
  * the line's (an artist and an album in Hebrew under an English interface) stays between them.
  */
-internal fun Iterable<String>.joinIsolated(separator: String) = joinToString(separator) { it.isolated() }
+fun Iterable<String>.joinIsolated(separator: String) = joinToString(separator) { it.isolated() }
 
 private const val LEFT_TO_RIGHT_ISOLATE = '⁦'
 private const val FIRST_STRONG_ISOLATE = '⁨'

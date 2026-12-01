@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.PluralStringResource
  * The template of [key] that reads [count] in [locale], its placeholders unfilled, the item picked by [pluralItemOf]
  * from the language's rule; a key the language lacks is read from the English table, as every other lookup is.
  */
-internal fun pluralTemplate(key: PluralStringResource, count: Int, locale: AppLocale): String =
+fun pluralTemplate(key: PluralStringResource, count: Int, locale: AppLocale): String =
     (locale.plurals[key.key] ?: AppLocale.DEFAULT.plurals[key.key])?.let { pluralItemOf(it, locale.code, count) } ?: MISSING
 
 /**

@@ -34,10 +34,10 @@ tasks.named<Test>("desktopTest") {
     inputs.property("pageCorpus", pageCorpus)
     if (pageCorpus.isNotBlank()) inputs.files(fileTree(pageCorpus) { include("pages/**", "labels/**") }).withPropertyName("pageCorpusPages")
     // The two models :presentation ships, which PageCorpusTest runs over the corpus's labelled pages as the app chooses them.
-    val pageModelWeights = rootProject.file("presentation/src/commonMain/composeResources/files/page-model.bin")
+    val pageModelWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model.bin")
     systemProperty("pageModelWeights", pageModelWeights.absolutePath)
     inputs.files(pageModelWeights).withPropertyName("pageModelWeights")
-    val pageModelMarkedWeights = rootProject.file("presentation/src/commonMain/composeResources/files/page-model-marked.bin")
+    val pageModelMarkedWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model-marked.bin")
     systemProperty("pageModelMarkedWeights", pageModelMarkedWeights.absolutePath)
     inputs.files(pageModelMarkedWeights).withPropertyName("pageModelMarkedWeights")
 }

@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.resources.list_with_last
  * ([Res.string.list_with_last]).
  */
 @Composable
-internal fun listText(items: List<String>) = when (items.size) {
+fun listText(items: List<String>) = when (items.size) {
     0 -> ""
     1 -> items.single()
     2 -> textResource(Res.string.list_of_two, items[0], items[1])

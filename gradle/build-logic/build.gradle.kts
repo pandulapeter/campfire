@@ -49,6 +49,10 @@ gradlePlugin {
             id = "campfire-compose-library"
             implementationClass = "com.pandulapeter.campfire.buildLogic.plugins.ComposeLibraryPlugin"
         }
+        register("presentation") {
+            id = "campfire-presentation"
+            implementationClass = "com.pandulapeter.campfire.buildLogic.plugins.PresentationPlugin"
+        }
         register("koin") {
             id = "campfire-koin"
             implementationClass = "com.pandulapeter.campfire.buildLogic.plugins.KoinPlugin"

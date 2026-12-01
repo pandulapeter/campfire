@@ -19,6 +19,10 @@ invalidate the main build.
   module is not built with the Compose compiler, so otherwise a new parse would recompose every line of a song. Name
   each class individually, never a wildcard, and leave `kotlin.collections` out; `:libs:chordpro`'s
   `ComposeStabilityListTest` checks the names against its public classes.
+- `campfire-presentation` is every `:presentation` module's: the Compose library setup, Koin, the libraries nearly
+  every screen reads, and the `campfire.presentationResources` system property tests read fonts and files by. On a
+  `:presentation:feature:*` module it adds the shared modules and fails the configuration on a dependency on another
+  feature or on the shell.
 - `campfire-koin` applies in either order with the above (`pluginManager.withPlugin`). The root `build.gradle.kts`
   keeps its `apply false` so the extension type comes from one classloader.
 - `campfire-style`: the library plugins apply it; plain `:app:*` modules and `:tools:screenshots` name it in their own

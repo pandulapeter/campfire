@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.StringResource
  * wrote (a store's name, the version), keep using `stringResource`.
  */
 @Composable
-internal fun textResource(key: StringResource, vararg texts: String) =
+fun textResource(key: StringResource, vararg texts: String) =
     LocalizedStrings.getFormatted(key, locale = currentLanguage.value).withTexts(*texts)
 
 /**
@@ -37,7 +37,7 @@ internal fun textResource(key: StringResource, vararg texts: String) =
  * filled later. Its texts go in as they are, since the isolating marks would be written, printed, or typed over.
  */
 @Composable
-internal fun plainTextResource(key: StringResource, vararg texts: String) =
+fun plainTextResource(key: StringResource, vararg texts: String) =
     LocalizedStrings.getFormatted(key, locale = currentLanguage.value).withPlainTexts(*texts)
 
 /**
@@ -46,16 +46,16 @@ internal fun plainTextResource(key: StringResource, vararg texts: String) =
  * `count.toString()` as the first text.
  */
 @Composable
-internal fun pluralTextResource(key: PluralStringResource, quantity: Int, vararg texts: String) =
+fun pluralTextResource(key: PluralStringResource, quantity: Int, vararg texts: String) =
     pluralTemplate(key, quantity, currentLanguage.value).withTexts(*texts)
 
 /** [pluralTextResource] for a sentence that does not stay on the screen, as [plainTextResource] is. */
 @Composable
-internal fun plainPluralTextResource(key: PluralStringResource, quantity: Int, vararg texts: String) =
+fun plainPluralTextResource(key: PluralStringResource, quantity: Int, vararg texts: String) =
     pluralTemplate(key, quantity, currentLanguage.value).withPlainTexts(*texts)
 
 /** Fills the `%N$s` and `%N$d` placeholders of a template with [texts], each [isolated], as [textResource] does. */
-internal fun String.withTexts(vararg texts: String) = withPlainTexts(*Array(texts.size) { texts[it].isolated() })
+fun String.withTexts(vararg texts: String) = withPlainTexts(*Array(texts.size) { texts[it].isolated() })
 
 /** Fills the `%N$s` and `%N$d` placeholders of a template with [texts], leaving one that names no text as it is written. */
 internal fun String.withPlainTexts(vararg texts: String) = TEXT_PLACEHOLDER.replace(this) { match ->

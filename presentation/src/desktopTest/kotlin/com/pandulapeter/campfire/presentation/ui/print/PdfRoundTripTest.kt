@@ -142,6 +142,6 @@ class PdfRoundTripTest {
      * built without them falls back on, differ from one operating system to the next, and so would what is tested.
      */
     private fun bundledFontFamily(vararg faces: Pair<String, FontWeight>) = FontFamily(
-        faces.map { (name, weight) -> Font(identity = name, data = File("src/commonMain/composeResources/font/$name.ttf").readBytes(), weight = weight) },
+        faces.map { (name, weight) -> Font(identity = name, data = File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/$name.ttf").readBytes(), weight = weight) },
     )
 }

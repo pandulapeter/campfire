@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 ROOT = "com.pandulapeter.campfire.presentation"
-SOURCES = re.compile(r"^presentation/src/(\w+)/kotlin/(.+\.kt)$")
+SOURCES = re.compile(r"^presentation/(?:[\w-]+/)*?src/(\w+)/kotlin/(.+\.kt)$")
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 IMPORT = re.compile(r"^import\s+(" + re.escape(ROOT) + r"(?:\.[\w`]+)*)", re.MULTILINE)
 
@@ -183,9 +183,9 @@ def read_file(path):
 
 
 def known_packages(read):
-    """Every package declared under presentation/src plus the table's own (resources is generated and declares none)."""
+    """Every package declared in :presentation's modules plus the table's own (resources is generated and declares none)."""
     packages = table_packages()
-    for path in git("ls-files", "-z", "--", "presentation/src").split("\0"):
+    for path in git("ls-files", "-z", "--", "presentation").split("\0"):
         if path.endswith(".kt") and os.path.isfile(path):
             found = PACKAGE.search(read(path))
             if found:

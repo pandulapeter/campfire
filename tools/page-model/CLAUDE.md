@@ -62,7 +62,7 @@ Two folders feed it, both named in `local.properties`:
    since the crop keeps it anyway (`tab_lines`, `CropRule.kt`'s staff rule, which the gate scores with). Writes `.runs/gate.txt`, `gate.tsv`, `lost.txt` (each song line a crop lost),
    and `predictions.json`, which `--rescore` scores again without training.
 7. **Export**, twice: `export.py <corpus> --synthetic <import corpus> --weights
-   presentation/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the same with
+   presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the same with
    `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe trained once on
    every labelled page and document, its weights quantized and written where the app reads them (`PageCropperImpl`,
    each read once on its first need). A model trained with marks crops pages read with them better but pastes and

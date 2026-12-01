@@ -32,13 +32,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-RESOURCES = ROOT / "presentation/src/commonMain/composeResources"
+RESOURCES = ROOT / "presentation/resources/src/commonMain/composeResources"
 ENGLISH = RESOURCES / "values/strings.xml"
 FONTS = sorted(p for p in (RESOURCES / "font").glob("*.ttf") if p.name.startswith(("inter_", "jetbrains_mono_")))
 
 PRESENTATION = ROOT / "presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation"
+LOCALIZATION = ROOT / "presentation/resources/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/localization"
 SCRIPT_FACES = PRESENTATION / "ui/theme/ScriptFaces.kt"
-PLURAL_RULES = PRESENTATION / "localization/PluralRules.kt"
+PLURAL_RULES = LOCALIZATION / "PluralRules.kt"
 LANGUAGES = ROOT / "libs/chordpro/src/commonMain/kotlin/com/pandulapeter/campfire/chordpro/language"
 APP_LANGUAGE = "data/model/src/commonMain/kotlin/com/pandulapeter/campfire/data/model/preferences/AppLanguage.kt"
 STORE_LISTINGS = ROOT / ".github/scripts/store_listings.py"
@@ -361,7 +362,7 @@ def check_wiring(code, english_name):
     checks += [(f"documentation/store-listings/{store}/en.md", rf"\b{english_name}\b[^\n]*, switchable inside the app") for store in stores if store != "screenshot-texts"]
     checks += [(f"documentation/store-listings/{store}/{code}.md", r"(?m)^## ") for store in stores]
     checks += [("app/desktop/AppxManifest.xml", rf'<Resource Language="{code}" />')]
-    checks += [(str((PRESENTATION / "localization/PluralTables.kt").relative_to(ROOT)), rf"AppLocale\.{code.upper()} -> {strings_object}\.plurals")]
+    checks += [(str((LOCALIZATION / "PluralTables.kt").relative_to(ROOT)), rf"AppLocale\.{code.upper()} -> {strings_object}\.plurals")]
     direction = "RIGHT_TO_LEFT" if is_right_to_left(code) else "LEFT_TO_RIGHT"
     checks += [(APP_LANGUAGE, rf'\b{enum}\("{code}", Direction\.{direction}\),')]
     if direction == "RIGHT_TO_LEFT":
@@ -392,9 +393,9 @@ def check_wiring(code, english_name):
     new_share = ROOT / f"{ios}/ShareExtension/{code}.lproj/Localizable.strings"
     if not new_share.exists() or shares(english_share) != shares(new_share):
         errors.append(f"{new_share.relative_to(ROOT)}: must hold exactly en.lproj's keys")
-    generated = ROOT / f"presentation/build/generated/compose/resourceGenerator/kotlin/commonCustomResClass/com/pandulapeter/campfire/presentation/localization/{strings_object}.kt"
+    generated = ROOT / f"presentation/resources/build/generated/compose/resourceGenerator/kotlin/commonCustomResClass/com/pandulapeter/campfire/presentation/localization/{strings_object}.kt"
     if not generated.exists():
-        errors.append(f"{strings_object}.kt is not generated yet: run ./gradlew :presentation:generateTranslateFile --rerun-tasks")
+        errors.append(f"{strings_object}.kt is not generated yet: run ./gradlew :presentation:resources:generateTranslateFile --rerun-tasks")
     listings = subprocess.run([sys.executable, str(ROOT / ".github/scripts/check_store_listings.py")], capture_output=True, text=True)
     errors += listings.stdout.splitlines()
     report(errors, [])

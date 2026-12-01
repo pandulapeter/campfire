@@ -22,7 +22,7 @@ class OpenSourceComponentsTest {
         openSourceComponents.forEach { component ->
             listOfNotNull(component.licenseFile, component.noticeFile).forEach { path ->
                 component.builds.forEach { build ->
-                    val found = listOf("commonMain", sourceSetOf(build)).map { File("src/$it/composeResources", path) }.firstOrNull { it.isFile }
+                    val found = listOf("commonMain", sourceSetOf(build)).map { File(System.getProperty("campfire.presentationResources"), "$it/composeResources/$path") }.firstOrNull { it.isFile }
                     assertTrue(found != null && found.readText().isNotBlank(), "$path for ${build.name}")
                 }
             }

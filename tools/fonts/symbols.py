@@ -28,8 +28,8 @@ width, as its own flat and sharp are.
 Rerunning it replaces the glyphs it drew, so it is run again on any new subset of either font:
 
     pip install fonttools skia-pathops
-    python3 tools/fonts/symbols.py presentation/src/commonMain/composeResources/font/inter_*.ttf \
-        presentation/src/commonMain/composeResources/font/jetbrains_mono_*.ttf
+    python3 tools/fonts/symbols.py presentation/resources/src/commonMain/composeResources/font/inter_*.ttf \
+        presentation/resources/src/commonMain/composeResources/font/jetbrains_mono_*.ttf
 
 Neither font's license reserves a font name, so the modified files keep theirs.
 """

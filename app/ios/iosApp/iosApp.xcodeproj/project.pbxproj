@@ -161,9 +161,9 @@
 		C4F3000A2E80000000000028 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F3000A2E80000000000029 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F3000A2E8000000000002A /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/Localizable.strings; sourceTree = "<group>"; };
-		C4F3000A2E80000000000014 /* inter_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_regular.ttf; path = ../../../presentation/src/commonMain/composeResources/font/inter_regular.ttf; sourceTree = SOURCE_ROOT; };
-		C4F3000A2E80000000000016 /* inter_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_medium.ttf; path = ../../../presentation/src/commonMain/composeResources/font/inter_medium.ttf; sourceTree = SOURCE_ROOT; };
-		C4F3000A2E80000000000018 /* inter_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_bold.ttf; path = ../../../presentation/src/commonMain/composeResources/font/inter_bold.ttf; sourceTree = SOURCE_ROOT; };
+		C4F3000A2E80000000000014 /* inter_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_regular.ttf; path = ../../../presentation/resources/src/commonMain/composeResources/font/inter_regular.ttf; sourceTree = SOURCE_ROOT; };
+		C4F3000A2E80000000000016 /* inter_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_medium.ttf; path = ../../../presentation/resources/src/commonMain/composeResources/font/inter_medium.ttf; sourceTree = SOURCE_ROOT; };
+		C4F3000A2E80000000000018 /* inter_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_bold.ttf; path = ../../../presentation/resources/src/commonMain/composeResources/font/inter_bold.ttf; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */

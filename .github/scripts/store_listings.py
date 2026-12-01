@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LISTINGS = ROOT / "documentation/store-listings"
-RESOURCES = ROOT / "presentation/src/commonMain/composeResources"
+RESOURCES = ROOT / "presentation/resources/src/commonMain/composeResources"
 
 STORES = ["google-play", "app-store", "mac-app-store", "microsoft-store"]
 

@@ -69,7 +69,7 @@ them. If a change has no effect a user could notice, it is not in the notes.
    ```
    Pay particular attention to two files, because they say what a user will *see*:
    ```bash
-   git diff <last tag>..HEAD -- presentation/src/commonMain/composeResources/values/strings.xml
+   git diff -M <last tag>..HEAD -- presentation/src/commonMain/composeResources/values/strings.xml presentation/resources/src/commonMain/composeResources/values/strings.xml
    git diff <last tag>..HEAD --stat -- presentation domain data libs app
    ```
    New or changed strings are almost always a new feature, a new setting or a new message worth a bullet.
@@ -119,7 +119,7 @@ them. If a change has no effect a user could notice, it is not in the notes.
    one more for each `values-*` folder beside it. List them rather than assuming which exist, since languages are
    added over time:
    ```bash
-   ls -d presentation/src/commonMain/composeResources/values*/strings.xml
+   ls -d presentation/resources/src/commonMain/composeResources/values*/strings.xml
    ```
 
    Store each bullet on one line as `• **Headline** Description` (the literal `• `, the headline between `**`
@@ -395,7 +395,8 @@ all of them are always written:
   `true` or `false` stops the release. Mention them when reporting back.
 - **`screenshots`** renders every store image, the website's screenshots, and the README banners from the tag and
   publishes them (`.github/CLAUDE.md`). Write **`true`** when a language was added since the last release (a
-  `values-*` folder the previous tag lacks: `git ls-tree -d --name-only <previous tag>:presentation/src/commonMain/composeResources`)
+  `values-*` folder the previous tag lacks: `git ls-tree -d --name-only <previous tag>:presentation/resources/src/commonMain/composeResources`, or
+  `presentation/src/commonMain/composeResources` for a tag from before `:presentation` was split)
   — **`false` then stops the release before any build** — or when the release changes what any shot shows (a screen,
   a string on one, the library in `tools/screenshots/library/`, `Shot.kt`, `Website.kt`, `Banners.kt`,
   `Compositions.kt`, or the `screenshot-texts`); else **`false`**. Say which and why when reporting back. With a new
