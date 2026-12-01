@@ -1039,6 +1039,9 @@
     <string name="song_editor_page_cropped">עומס הדף הוסר</string>
     <string name="song_editor_use_whole_page">שימוש בדף כולו</string>
     <string name="song_editor_keep_cropped">השארת השיר בלבד</string>
+    <string name="song_editor_chord_lines_above">אקורדים מעל המילים</string>
+    <string name="song_editor_move_chords_into_lyrics">העבר אל המילים</string>
+    <string name="song_editor_keep_chord_lines">השאר כך</string>
     <string name="song_editor_insert_chord">אקורד</string>
     <string name="song_editor_insert_annotation">הערה מעל השורה</string>
     <string name="song_editor_format_bold">מודגש</string>

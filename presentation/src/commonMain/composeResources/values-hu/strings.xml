@@ -996,6 +996,9 @@
     <string name="song_editor_page_cropped">Az oldal fölösleges részei kihagyva</string>
     <string name="song_editor_use_whole_page">A teljes oldal használata</string>
     <string name="song_editor_keep_cropped">Csak a dal megtartása</string>
+    <string name="song_editor_chord_lines_above">Akkordok a szöveg fölött</string>
+    <string name="song_editor_move_chords_into_lyrics">Beírás a szövegbe</string>
+    <string name="song_editor_keep_chord_lines">Maradjon így</string>
     <string name="song_editor_insert_chord">Akkord</string>
     <string name="song_editor_insert_annotation">Annotáció</string>
     <string name="song_editor_format_bold">Félkövér</string>

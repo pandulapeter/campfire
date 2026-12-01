@@ -1031,6 +1031,9 @@
     <string name="song_editor_page_cropped">Usunięto zbędne elementy strony</string>
     <string name="song_editor_use_whole_page">Użyj całej strony</string>
     <string name="song_editor_keep_cropped">Zachowaj tylko piosenkę</string>
+    <string name="song_editor_chord_lines_above">Akordy nad tekstem</string>
+    <string name="song_editor_move_chords_into_lyrics">Wstaw do tekstu</string>
+    <string name="song_editor_keep_chord_lines">Zostaw tak</string>
     <string name="song_editor_insert_chord">Akord</string>
     <string name="song_editor_insert_annotation">Adnotacja</string>
     <string name="song_editor_format_bold">Pogrubienie</string>

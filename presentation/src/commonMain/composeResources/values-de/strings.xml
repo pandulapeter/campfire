@@ -997,6 +997,9 @@
     <string name="song_editor_page_cropped">Seitenballast entfernt</string>
     <string name="song_editor_use_whole_page">Ganze Seite verwenden</string>
     <string name="song_editor_keep_cropped">Nur das Lied behalten</string>
+    <string name="song_editor_chord_lines_above">Akkorde über dem Text</string>
+    <string name="song_editor_move_chords_into_lyrics">In den Text setzen</string>
+    <string name="song_editor_keep_chord_lines">So belassen</string>
     <string name="song_editor_insert_chord">Akkord</string>
     <string name="song_editor_insert_annotation">Anmerkung</string>
     <string name="song_editor_format_bold">Fett</string>

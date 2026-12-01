@@ -324,7 +324,7 @@ internal fun LoadedSongEditor(
                 }
             },
         )
-        WholePageBanner(editorSession.wholePage, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
+        EditorBanners(editorSession.wholePage, text, textFieldState, contentPadding, isCompact = isTypingInShortWindow, isUnderToolbar = isToolbarShown)
         val abcProblems = rememberAbcProblems(text)
         val editor: @Composable (Modifier) -> Unit = { paneModifier ->
             ChordProTextField(

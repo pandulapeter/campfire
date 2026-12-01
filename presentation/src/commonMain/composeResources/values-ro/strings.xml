@@ -1041,6 +1041,9 @@
     <string name="song_editor_page_cropped">Elementele inutile ale paginii au fost eliminate</string>
     <string name="song_editor_use_whole_page">Folosește toată pagina</string>
     <string name="song_editor_keep_cropped">Păstrează doar cântecul</string>
+    <string name="song_editor_chord_lines_above">Acorduri deasupra versurilor</string>
+    <string name="song_editor_move_chords_into_lyrics">Mută în versuri</string>
+    <string name="song_editor_keep_chord_lines">Păstrează așa</string>
     <string name="song_editor_insert_chord">Acord</string>
     <string name="song_editor_insert_annotation">Adnotare</string>
     <string name="song_editor_format_bold">Aldin</string>

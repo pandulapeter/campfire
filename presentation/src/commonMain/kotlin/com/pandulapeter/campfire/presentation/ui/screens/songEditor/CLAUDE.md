@@ -60,6 +60,10 @@ key leaves numbers nothing to count from.
   over lyrics converted (headings as sections, no title guessed) unless it lands in a tab, a grid, or delegated
   notation; then the whole song is prettified, caret kept (tested). One undo step with the paste; never the editor's
   own edits; nothing past 50,000 characters.
+- **Chords above the lyrics** (`ChordLinesAboveBanner`): bracketed chords typed on a line of their own, spaced out over
+  a lyric (`:libs:chordpro`'s `ChordProChordLinesAbove`), bring a card under the bar, laid out as Use the whole page's,
+  whose action sets them into the lyric lines (one undo step) and whose close button keeps them for this editor. Asked,
+  never done: an indented row of chords may be an instrumental bar. Not looked for past 50,000 characters.
 - A change of the whole text into the whole text is first narrowed to what differs: the web reports a typed character
   that way, which would otherwise read as a paste of the song. A paste over the whole text (Select all) cannot be told
   from a keystroke, so it loses the lines it shares with the old text at either end.

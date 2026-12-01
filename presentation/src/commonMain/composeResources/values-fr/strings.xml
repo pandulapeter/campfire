@@ -1002,6 +1002,9 @@
     <string name="song_editor_page_cropped">Éléments superflus de la page retirés</string>
     <string name="song_editor_use_whole_page">Utiliser toute la page</string>
     <string name="song_editor_keep_cropped">Ne garder que la chanson</string>
+    <string name="song_editor_chord_lines_above">Accords au-dessus des paroles</string>
+    <string name="song_editor_move_chords_into_lyrics">Placer dans les paroles</string>
+    <string name="song_editor_keep_chord_lines">Laisser tel quel</string>
     <string name="song_editor_insert_chord">Accord</string>
     <string name="song_editor_insert_annotation">Annotation</string>
     <string name="song_editor_format_bold">Gras</string>

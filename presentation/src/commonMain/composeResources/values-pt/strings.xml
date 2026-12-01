@@ -999,6 +999,9 @@
     <string name="song_editor_page_cropped">Elementos supérfluos da página removidos</string>
     <string name="song_editor_use_whole_page">Usar a página inteira</string>
     <string name="song_editor_keep_cropped">Manter só a música</string>
+    <string name="song_editor_chord_lines_above">Acordes acima da letra</string>
+    <string name="song_editor_move_chords_into_lyrics">Passar para a letra</string>
+    <string name="song_editor_keep_chord_lines">Deixar como está</string>
     <string name="song_editor_insert_chord">Acorde</string>
     <string name="song_editor_insert_annotation">Anotação</string>
     <string name="song_editor_format_bold">Negrito</string>

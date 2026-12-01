@@ -997,6 +997,9 @@
     <string name="song_editor_page_cropped">Page clutter removed</string>
     <string name="song_editor_use_whole_page">Use the whole page</string>
     <string name="song_editor_keep_cropped">Keep only the song</string>
+    <string name="song_editor_chord_lines_above">Chords above the lyrics</string>
+    <string name="song_editor_move_chords_into_lyrics">Move into lyrics</string>
+    <string name="song_editor_keep_chord_lines">Keep as written</string>
     <string name="song_editor_insert_chord">Chord</string>
     <string name="song_editor_insert_annotation">Annotation</string>
     <string name="song_editor_format_bold">Bold</string>
