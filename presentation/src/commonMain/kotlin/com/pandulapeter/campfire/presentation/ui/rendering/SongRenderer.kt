@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProLanguages
+import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -144,8 +145,13 @@ class SongRenderer(
 
     private fun keyOnly(key: String) = ChordProSong(metadata = ChordProMetadata(key = key), blocks = emptyList())
 
-    /** Formats the current editor draft without saving it or changing its chord notation. */
-    fun prettifyText(text: String) = ChordProPrettifier.prettify(text)
+    /**
+     * Formats the current editor draft without saving it or changing its chord notation, its chords written on a line
+     * above a lyric set into it (`ChordProChordLinesAbove`): the editor's Prettify is where they are moved once the
+     * card offering it was closed. Only this asked-for formatting moves them, never the one after a paste, since such a
+     * line may be an instrumental bar.
+     */
+    fun prettifyText(text: String) = ChordProPrettifier.prettify(ChordProChordLinesAbove.merged(text) ?: text)
 
     /**
      * Transposes the chords of the editor's text in place, leaving everything else exactly as it was. Unlike the
