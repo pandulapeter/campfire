@@ -255,7 +255,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.Songs>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         topLevelScreen {
                             SongsScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.songsHolders(),
                                 layout = listLayout,
                                 contentPadding = shellContentPadding,
                             )
@@ -264,7 +264,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.Setlists>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         topLevelScreen {
                             SetlistsScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.setlistsHolders(),
                                 layout = listLayout,
                                 contentPadding = shellContentPadding,
                             )
@@ -274,7 +274,7 @@ internal fun CampfireScreens(
                         topLevelScreen {
                             toolScreen {
                                 MetronomeScreen(
-                                    viewModel = viewModel,
+                                    holders = viewModel.metronomeHolders(),
                                     layout = settingsLayout,
                                     scrollPosition = viewModel.navigator.metronomeScrollPosition,
                                     contentPadding = shellContentPadding,
@@ -286,7 +286,7 @@ internal fun CampfireScreens(
                         topLevelScreen {
                             toolScreen {
                                 TunerScreen(
-                                    viewModel = viewModel,
+                                    holders = viewModel.tunerHolders(),
                                     layout = settingsLayout,
                                     scrollPosition = viewModel.navigator.tunerScrollPosition,
                                     contentPadding = shellContentPadding,
@@ -298,7 +298,7 @@ internal fun CampfireScreens(
                         topLevelScreen {
                             toolScreen {
                                 ChordsScreen(
-                                    viewModel = viewModel,
+                                    holders = viewModel.chordsHolders(),
                                     contentPadding = shellContentPadding,
                                 )
                             }
@@ -308,7 +308,7 @@ internal fun CampfireScreens(
                         topLevelScreen {
                             toolScreen {
                                 ScalesScreen(
-                                    viewModel = viewModel,
+                                    holders = viewModel.scalesHolders(),
                                     contentPadding = shellContentPadding,
                                 )
                             }
@@ -317,7 +317,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.Settings>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         topLevelScreen {
                             SettingsScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.settingsHolders(),
                                 layout = settingsLayout,
                                 contentPadding = shellContentPadding,
                                 urlOpener = urlOpener,
@@ -328,7 +328,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.SongEditor>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
                         cardScreen {
                             SongEditorScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.songEditorHolders(),
                                 destination = destination,
                                 windowSize = windowSize,
                                 contentPadding = songEditorContentPadding,
@@ -340,7 +340,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.ImportReport>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         cardScreen {
                             ImportReportScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.importReportHolders(),
                                 // Its search is typed into, so its list ends above the keyboard as the editor's text does.
                                 contentPadding = songEditorContentPadding,
                                 onBack = viewModel.navigator::navigateBack,
@@ -350,7 +350,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.Onboarding>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
                         cardScreen {
                             OnboardingScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.onboardingHolders(),
                                 destination = destination,
                             )
                         }
@@ -358,7 +358,7 @@ internal fun CampfireScreens(
                     entry<CampfireDestination.SongDetails>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
                         cardScreen {
                             SongDetailsScreen(
-                                viewModel = viewModel,
+                                holders = viewModel.songDetailsHolders(),
                                 destination = destination,
                                 settledWidth = settledSongDetailsWidth,
                                 contentPadding = songDetailsContentPadding,

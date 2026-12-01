@@ -65,7 +65,7 @@ internal fun BoxScope.CampfireOverlays(
         onSelected = viewModel::selectTopLevelDestination,
     )
     ExportHost(
-        viewModel = viewModel,
+        holders = viewModel.exportHolders(),
         transition = exportTransition,
     )
     // Not while the update required screen covers the app: every one of these is a window of its own on Android,

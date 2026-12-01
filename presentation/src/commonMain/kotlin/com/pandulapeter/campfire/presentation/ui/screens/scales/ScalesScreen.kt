@@ -61,7 +61,6 @@ import com.pandulapeter.campfire.presentation.ui.components.pinnedSearchPageTopE
 import com.pandulapeter.campfire.presentation.ui.components.rememberPinnedSearchFocus
 import com.pandulapeter.campfire.presentation.ui.scales.scaleName
 import com.pandulapeter.campfire.presentation.ui.scales.scaleTitle
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.chords.libraryKeys
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_GROUP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.TOOL_PAGE_PADDING
@@ -99,11 +98,11 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 @Composable
 internal fun ScalesScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: ScalesHolders,
     contentPadding: PaddingValues,
 ) {
-    val state = viewModel.chordTools.scales
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val state = holders.chordTools.scales
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     val spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
@@ -120,14 +119,14 @@ internal fun ScalesScreen(
     val familyScrollState = rememberRetainedScrollState(state.familyScrollPosition)
     val familyLabels = listOf(stringResource(Res.string.scale_family_common)) + ScaleFamily.entries.map { stringResource(it.label) }
     ScrollToTopOnRequest(
-        requests = viewModel.navigator.scrollToTopRequests,
+        requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Scales,
         gridState = gridState,
-        onSelectDestination = viewModel::selectTopLevelDestination,
+        onSelectDestination = holders.selectTopLevelDestination,
     )
     val searchFocus = rememberPinnedSearchFocus(gridState)
     val searchPlaceholder = stringResource(Res.string.scales_search)
-    ChordToolPage(modifier = modifier, contentPadding = contentPadding, showDialog = viewModel.dialogHost::showDialog) {
+    ChordToolPage(modifier = modifier, contentPadding = contentPadding, showDialog = holders.dialogHost::showDialog) {
         LazyVerticalGrid(
             modifier = Modifier
                 .fillMaxSize()
@@ -149,7 +148,7 @@ internal fun ScalesScreen(
             horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
             verticalArrangement = Arrangement.spacedBy(CELL_GAP),
         ) {
-            controlsItem(viewModel = viewModel, instrument = instrument, instrumentTuning = instrumentTuning, notation = notation, capo = shownCapo)
+            controlsItem(holders = holders, instrument = instrument, instrumentTuning = instrumentTuning, notation = notation, capo = shownCapo)
             pinnedSearchField(
                 modifier = searchFocus,
                 gridState = gridState,
@@ -196,18 +195,18 @@ internal fun ScalesScreen(
                     instrument = instrument,
                     instrumentTuning = instrumentTuning,
                     capo = capo,
-                    onClick = { viewModel.dialogHost.showDialog(DialogType.Scale(scaleId = scale.id, rootName = rootName, capo = capo)) },
+                    onClick = { holders.dialogHost.showDialog(DialogType.Scale(scaleId = scale.id, rootName = rootName, capo = capo)) },
                 )
             }
         }
     }
-    val visibleDialog by viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
     QueryBackHandler(query = query, isDialogShown = visibleDialog != null, onCleared = { state.query = "" })
 }
 
 /** The controls' item, the instrument and the capo, each opening its sheet or written at once as the app-wide preference. */
 private fun LazyGridScope.controlsItem(
-    viewModel: CampfireViewModel,
+    holders: ScalesHolders,
     instrument: UserPreferences.Instrument,
     instrumentTuning: InstrumentTuning?,
     notation: ChordNotation,
@@ -218,9 +217,9 @@ private fun LazyGridScope.controlsItem(
         instrumentTuning = instrumentTuning,
         notation = notation,
         capo = capo,
-        onCapoStep = viewModel.preferencesController::stepToolCapo,
-        onCapoReset = viewModel.preferencesController::resetToolCapo,
-        showDialog = viewModel.dialogHost::showDialog,
+        onCapoStep = holders.preferencesController::stepToolCapo,
+        onCapoReset = holders.preferencesController::resetToolCapo,
+        showDialog = holders.dialogHost::showDialog,
     )
 }
 

@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists_create_setlist
 import com.pandulapeter.campfire.presentation.resources.setlists_new_setlist
 import com.pandulapeter.campfire.presentation.resources.setlists_search
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
@@ -56,42 +55,42 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 internal fun SetlistsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: SetlistsHolders,
     layout: ListLayout,
     contentPadding: PaddingValues,
 ) {
-    val listState = rememberRetainedLazyGridState(viewModel.setlistsController.setlistsScrollPosition)
-    val isPerformanceModeEnabled by viewModel.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
-    val setlistsPlaceholder by viewModel.setlistsController.setlistsPlaceholder.collectAsStateWithLifecycle()
-    val listedSetlists by viewModel.setlistsController.setlistsWithSongs.collectAsStateWithLifecycle()
+    val listState = rememberRetainedLazyGridState(holders.setlistsController.setlistsScrollPosition)
+    val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val setlistsPlaceholder by holders.setlistsController.setlistsPlaceholder.collectAsStateWithLifecycle()
+    val listedSetlists by holders.setlistsController.setlistsWithSongs.collectAsStateWithLifecycle()
     // The read rather than the placeholder: an import into a library with no setlists shows the loading placeholder
     // too, and the bar keyed on that would be built afresh as the import ends, an open search field with it.
     val isAwaitingSetlists = setlistsPlaceholder == Placeholder.LOADING && !listedSetlists.isLibraryRead
-    val visibleDialog by viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
     val keyboardController = LocalSoftwareKeyboardController.current
     // Not saveable: returning to this screen always starts in browsing mode.
-    val reorderingSetlistFileName = viewModel.setlistsController.reorderingSetlistFileName
-    val isScreenActive by remember(viewModel) { derivedStateOf { viewModel.navigator.backStack.lastOrNull() == CampfireDestination.Setlists } }
+    val reorderingSetlistFileName = holders.setlistsController.reorderingSetlistFileName
+    val isScreenActive by remember(holders) { derivedStateOf { holders.navigator.backStack.lastOrNull() == CampfireDestination.Setlists } }
     val isReordering = reorderingSetlistFileName != null && isScreenActive && !isPerformanceModeEnabled
-    val isSearchOpen by viewModel.setlistsController.setlistsSearch.isOpen.collectAsStateWithLifecycle()
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val isSearchOpen by holders.setlistsController.setlistsSearch.isOpen.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     LaunchedEffect(isSearchOpen) {
-        if (isSearchOpen) viewModel.setlistsController.reorderingSetlistFileName = null
+        if (isSearchOpen) holders.setlistsController.reorderingSetlistFileName = null
     }
     LaunchedEffect(userPreferences?.setlistSortingMode) {
-        viewModel.setlistsController.reorderingSetlistFileName = null
+        holders.setlistsController.reorderingSetlistFileName = null
     }
     val columnCount = layout.columnCount
     HideKeyboardWhenScrolledDown(listState, isEnabled = visibleDialog == null)
-    SetlistRevealEffect(listState, listedSetlists, isPerformanceModeEnabled, viewModel.setlistsController)
-    LaunchedEffect(viewModel, listState) {
+    SetlistRevealEffect(listState, listedSetlists, isPerformanceModeEnabled, holders.setlistsController)
+    LaunchedEffect(holders, listState) {
         // Latest, for the reason the settings screen gives.
-        viewModel.navigator.scrollToTopRequests.collectLatest { if (it.destination == CampfireDestination.Setlists) listState.animateScrollToTop() }
+        holders.navigator.scrollToTopRequests.collectLatest { if (it.destination == CampfireDestination.Setlists) listState.animateScrollToTop() }
     }
     // See the songs screen: how far the app bar's buttons reach in over a pinned header, which it narrows to clear.
     var appBarReach by remember { mutableStateOf(0.dp) }
     val appBarReveal = animateAppBarReveal(
-        searchState = viewModel.setlistsController.setlistsSearch,
+        searchState = holders.setlistsController.setlistsSearch,
         isShownWithoutSearch = setlistsPlaceholder != null,
     )
     // Built lazily and read only while the lists lay out, so that the bar's spring moves the headers and the scroller
@@ -104,17 +103,17 @@ internal fun SetlistsScreen(
         list = {
             SetlistList(
                 modifier = Modifier.fillMaxSize().underAppBar { appBarReveal.value },
-                setlistsController = viewModel.setlistsController,
-                libraryState = viewModel.libraryState,
-                userPreferencesFlow = viewModel.userPreferences,
-                preferencesController = viewModel.preferencesController,
-                playingOverridesFlow = viewModel.overrides.playingOverrides,
-                dialogHost = viewModel.dialogHost,
-                editorSession = viewModel.editorSession,
-                songFilesController = viewModel.songFilesController,
-                importController = viewModel.importController,
-                songRenderer = viewModel.songRenderer,
-                navigator = viewModel.navigator,
+                setlistsController = holders.setlistsController,
+                libraryState = holders.libraryState,
+                userPreferencesFlow = holders.userPreferences,
+                preferencesController = holders.preferencesController,
+                playingOverridesFlow = holders.overrides.playingOverrides,
+                dialogHost = holders.dialogHost,
+                editorSession = holders.editorSession,
+                songFilesController = holders.songFilesController,
+                importController = holders.importController,
+                songRenderer = holders.songRenderer,
+                navigator = holders.navigator,
                 listState = listState,
                 columnCount = columnCount,
                 contentPadding = contentPadding.withoutTopInset(),
@@ -123,10 +122,10 @@ internal fun SetlistsScreen(
                 isReordering = isReordering,
                 isScreenActive = isScreenActive,
                 onReorderingSetlistChanged = {
-                    viewModel.setlistsController.reorderingSetlistFileName = it
+                    holders.setlistsController.reorderingSetlistFileName = it
                     if (it != null) {
                         keyboardController?.hide()
-                        viewModel.setlistsController.setlistsSearch.close()
+                        holders.setlistsController.setlistsSearch.close()
                     }
                 },
             )
@@ -138,7 +137,7 @@ internal fun SetlistsScreen(
                 contentPadding = contentPadding.withoutTopInset(),
                 appBarReveal = { appBarReveal.value },
                 placeholder = stringResource(Res.string.setlists_search),
-                searchState = viewModel.setlistsController.setlistsSearch,
+                searchState = holders.setlistsController.setlistsSearch,
                 isSearchEnabled = !isReordering,
                 onReachChanged = { appBarReach = it },
                 areClosedSearchActionsShown = !isPerformanceModeEnabled && setlistsPlaceholder.allowsNewItemMenu,
@@ -147,9 +146,9 @@ internal fun SetlistsScreen(
                     NewItemMenu(
                         contentDescription = stringResource(Res.string.setlists_new_setlist),
                         createLabel = stringResource(Res.string.setlists_create_setlist),
-                        onCreate = { viewModel.dialogHost.showDialog(DialogType.NewSetlist) },
-                        onImport = viewModel.importController::importFiles,
-                        onItemSelected = { viewModel.setlistsController.reorderingSetlistFileName = null },
+                        onCreate = { holders.dialogHost.showDialog(DialogType.NewSetlist) },
+                        onImport = holders.importController::importFiles,
+                        onItemSelected = { holders.setlistsController.reorderingSetlistFileName = null },
                         isEnabled = !isReordering,
                     )
                 },
@@ -157,8 +156,8 @@ internal fun SetlistsScreen(
                     SetlistSortMenu(
                         modifier = Modifier.overlappingAction(),
                         selected = userPreferences?.setlistSortingMode,
-                        onSelected = viewModel.setlistsController::setSetlistSortingMode,
-                        onSortingModeChanged = { viewModel.setlistsController.reorderingSetlistFileName = null },
+                        onSelected = holders.setlistsController::setSetlistSortingMode,
+                        onSortingModeChanged = { holders.setlistsController.reorderingSetlistFileName = null },
                         isEnabled = !isReordering,
                     )
                 },
@@ -169,6 +168,6 @@ internal fun SetlistsScreen(
     NavigationBackHandler(
         state = backGesture,
         isBackEnabled = isReordering && visibleDialog == null && !LocalOverlayState.current.isAnyMenuOpen,
-        onBackCompleted = { viewModel.setlistsController.reorderingSetlistFileName = null },
+        onBackCompleted = { holders.setlistsController.reorderingSetlistFileName = null },
     )
 }

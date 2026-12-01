@@ -9,8 +9,8 @@
 -->
 # Plan: `:presentation` split into feature modules
 
-**Status:** step 1 done (2026-12-01): the packages import only down the target modules, as `check_layers.py`
-checks. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
+**Status:** steps 1 and 2 done (2026-12-01): the packages import only down the target modules, and only the `ui`
+package takes the view model (each screen its `*Holders`), as `check_layers.py` checks. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
 tests, one Gradle module) becomes a few shared modules named by what they hold and one module per feature, so that a
 feature's code, tests, and `CLAUDE.md` sit together and the module graph, not a script, says what may use what. Build
 speed is not the goal: since `kotlin.internal.incremental.enableUnsafeOptimizationsForMultiplatform` (5caed83ce) an edit

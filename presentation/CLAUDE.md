@@ -36,9 +36,10 @@ prefix listed; an unlisted `ui.*` package is state.
 | shell | the `ui` package itself, `chrome` |
 
 A file imports its own module and those listed before it only; a feature imports no other feature (it opens one by
-its destination) and nothing of the shell. A declaration a lower module needs moves down, or is passed in. Only a
-destination's entry file (`*Screen.kt` directly in `ui.screens.<a>`, or `ExportHost.kt`) and the `ui` package import
-`ui.CampfireViewModel`, which the script checks; everything else is handed the holders, state, and callbacks it uses.
+its destination) and nothing of the shell. A declaration a lower module needs moves down, or is passed in. Only the
+`ui` package imports `ui.CampfireViewModel`, which the script checks: a destination's entry file (`*Screen.kt` directly
+in `ui.screens.<a>`, or `ExportHost.kt`) takes its screen's `*Holders`, the holders and callbacks it uses of the view
+model, which `ui/ScreenHolders.kt` builds; everything else is handed the holders, state, and callbacks it uses.
 
 ## Text and document imports
 

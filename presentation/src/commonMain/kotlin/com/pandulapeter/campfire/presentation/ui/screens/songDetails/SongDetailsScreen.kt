@@ -61,7 +61,6 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
@@ -91,26 +90,26 @@ import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandl
 @Composable
 internal fun SongDetailsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: SongDetailsHolders,
     destination: CampfireDestination.SongDetails,
     settledWidth: Dp,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val setlists by viewModel.libraryState.setlists.collectAsStateWithLifecycle()
-    val songTexts by viewModel.songTextStore.songTexts.collectAsStateWithLifecycle()
-    val transpositions by viewModel.overrides.transpositions.collectAsStateWithLifecycle()
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val setlists by holders.libraryState.setlists.collectAsStateWithLifecycle()
+    val songTexts by holders.songTextStore.songTexts.collectAsStateWithLifecycle()
+    val transpositions by holders.overrides.transpositions.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     // Only what is drawn over the screen, which the keys are then meant for instead.
-    val visibleDialog by viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
-    val isPerformanceModeEnabled by viewModel.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     // A preview of songs an import has not written yet is read only like performance mode, since nothing of it is the
     // library's to change: its pages are the plan's, see ImportPreviewState.
-    val importPreview = rememberImportPreviewState(importReport = viewModel.importReportState.importReport, destination = destination, libraryImages = viewModel.songImages)
+    val importPreview = rememberImportPreviewState(importReport = holders.importReportState.importReport, destination = destination, libraryImages = holders.songImages)
     val isImportPreview = destination.importPreview != null
     val isReadOnly = isImportPreview || isPerformanceModeEnabled || setlists.any { it.fileName == destination.setlistFileName && it.isArchived }
-    val songsBeingRenamed by viewModel.songTextStore.songsBeingRenamed.collectAsStateWithLifecycle()
-    val songLookup by viewModel.libraryState.songLookup.collectAsStateWithLifecycle()
+    val songsBeingRenamed by holders.songTextStore.songsBeingRenamed.collectAsStateWithLifecycle()
+    val songLookup by holders.libraryState.songLookup.collectAsStateWithLifecycle()
     val librarySongs = rememberLibrarySongs(destination, songLookup, songsBeingRenamed)
     val resolvedSongs = if (isImportPreview) importPreview?.songs else librarySongs
     val songs = resolvedSongs.orEmpty()
@@ -121,7 +120,7 @@ internal fun SongDetailsScreen(
     val songTimings = remember { mutableStateMapOf<String, SongTiming>() }
     val currentSong = songs.getOrNull(pagerState.currentPage)
     SongDetailsEffects(
-        viewModel = viewModel,
+        holders = holders,
         destination = destination,
         importPreview = importPreview,
         resolvedSongs = resolvedSongs,
@@ -148,7 +147,7 @@ internal fun SongDetailsScreen(
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true
     val openCurrentSongInfo = rememberOpenSongInfo(
-        viewModel = viewModel,
+        holders = holders,
         song = currentSong?.takeIf { !isImportPreview },
         songText = currentSong?.let { songTexts[it.fileName] },
         isReadOnly = isReadOnly,
@@ -156,18 +155,18 @@ internal fun SongDetailsScreen(
     )
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val layoutDirection = LocalLayoutDirection.current
-    val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = viewModel.songTextStore.dockFacts, onTunerClicked = viewModel::openTunerSheet.takeIf { tools.isTunerInCard })
+    val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = holders.songTextStore.dockFacts, onTunerClicked = holders.openTunerSheet.takeIf { tools.isTunerInCard })
     // The side panel covers the end inset for what stands beside it, which keeps only what of it is still its own.
     val songPadding = remember(contentPadding, dock) { PaddingBesidePanel(contentPadding) { dock.panelWidth } }
-    val isUncovered = isSongDetailsUncovered(visibleDialog, viewModel.navigator.backStack.lastOrNull())
+    val isUncovered = isSongDetailsUncovered(visibleDialog, holders.navigator.backStack.lastOrNull())
     val steps = rememberSongDetailsSteps(
         pagerState = pagerState,
         songs = songs,
         currentSong = currentSong,
         userPreferences = userPreferences,
-        cover = autoScrollCoverOf(visibleDialog, viewModel.navigator.backStack.lastOrNull()),
-        playback = viewModel.navigator.autoScrollPlayback,
-        writeSpeed = viewModel.preferencesController::setAutoScrollSpeed,
+        cover = autoScrollCoverOf(visibleDialog, holders.navigator.backStack.lastOrNull()),
+        playback = holders.navigator.autoScrollPlayback,
+        writeSpeed = holders.preferencesController::setAutoScrollSpeed,
         isNextSongAsked = destination.setlistFileName != null && !isImportPreview,
     )
 
@@ -189,24 +188,24 @@ internal fun SongDetailsScreen(
                 isUncovered = isUncovered,
                 stepActions = steps.stepActions,
                 onToggleAutoScroll = steps.autoScrolling::togglePlaying.takeIf { steps.isContinuous },
-                songActions = rememberSongActionHandler(viewModel.editorSession, viewModel.songFilesController, viewModel.dialogHost),
+                songActions = rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost),
                 librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview },
                 setlistFileName = destination.setlistFileName,
                 importPreview = importPreview,
-                importController = viewModel.importController,
-                playingKeys = SongPlayingKeys(overrides = viewModel.overrides, areChordsShown = shouldShowChords, isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
+                importController = holders.importController,
+                playingKeys = SongPlayingKeys(overrides = holders.overrides, areChordsShown = shouldShowChords, isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
             ),
     ) {
         SongDetailsAppBar(
-            editorSession = viewModel.editorSession,
-            songFilesController = viewModel.songFilesController,
-            dialogHost = viewModel.dialogHost,
-            playingOverridesFlow = viewModel.overrides.playingOverrides,
-            songTextStore = viewModel.songTextStore,
-            songRenderer = viewModel.songRenderer,
-            libraryState = viewModel.libraryState,
-            fontScaleController = viewModel.fontScaleController,
-            onTunerClicked = viewModel::openTunerSheet,
+            editorSession = holders.editorSession,
+            songFilesController = holders.songFilesController,
+            dialogHost = holders.dialogHost,
+            playingOverridesFlow = holders.overrides.playingOverrides,
+            songTextStore = holders.songTextStore,
+            songRenderer = holders.songRenderer,
+            libraryState = holders.libraryState,
+            fontScaleController = holders.fontScaleController,
+            onTunerClicked = holders.openTunerSheet,
             destination = destination,
             currentSong = currentSong,
             isReadOnly = isReadOnly,
@@ -229,26 +228,26 @@ internal fun SongDetailsScreen(
         // only keep the padding that is still theirs to apply.
         val pagerBarCover = if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp
         val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - pagerBarCover).coerceAtLeast(0.dp)
-        val metronome = rememberDockMetronome(viewModel.metronomeController, viewModel.libraryState, viewModel.songTextStore)
+        val metronome = rememberDockMetronome(holders.metronomeController, holders.libraryState, holders.songTextStore)
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
                 PagesAbovePreviewBar(
                     modifier = Modifier.weight(1f).fillMaxWidth().readAfterDock(),
                     baseBottom = baseBottom,
-                    bar = { PreviewCard(viewModel, importPreview, pagerState.currentPage, songPadding, baseBottom) },
+                    bar = { PreviewCard(holders, importPreview, pagerState.currentPage, songPadding, baseBottom) },
                 ) { bottomPadding ->
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
                     CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current)) {
                         SongDetailsPager(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = songPadding,
-                            songTextStore = viewModel.songTextStore,
-                            lyricsModels = viewModel.songLyricsModels,
-                            overrides = viewModel.overrides,
-                            preferencesController = viewModel.preferencesController,
-                            fontScaleController = viewModel.fontScaleController,
-                            songRenderer = viewModel.songRenderer,
-                            dialogHost = viewModel.dialogHost,
+                            songTextStore = holders.songTextStore,
+                            lyricsModels = holders.songLyricsModels,
+                            overrides = holders.overrides,
+                            preferencesController = holders.preferencesController,
+                            fontScaleController = holders.fontScaleController,
+                            songRenderer = holders.songRenderer,
+                            dialogHost = holders.dialogHost,
                             destination = destination,
                             importPreview = importPreview,
                             pageKey = pageKey,
@@ -297,17 +296,17 @@ internal fun SongDetailsScreen(
 /** [SongDetailsPreviewBar] for [importPreview] on the page the pager is on ([currentPage]), padded by [contentPadding]. */
 @Composable
 private fun PreviewCard(
-    viewModel: CampfireViewModel,
+    holders: SongDetailsHolders,
     importPreview: ImportPreviewState?,
     currentPage: Int,
     contentPadding: PaddingValues,
     baseBottom: Dp,
 ) = SongDetailsPreviewBar(
-    importController = viewModel.importController,
-    importReportState = viewModel.importReportState,
+    importController = holders.importController,
+    importReportState = holders.importReportState,
     importPreview = importPreview,
     currentPage = currentPage,
-    isAddingToReview = viewModel.importController.isAddingToReview.collectAsStateWithLifecycle().value,
+    isAddingToReview = holders.importController.isAddingToReview.collectAsStateWithLifecycle().value,
     contentPadding = contentPadding,
     layoutDirection = LocalLayoutDirection.current,
     baseBottom = baseBottom,
@@ -363,7 +362,7 @@ private fun SetlistPagerBar(
  */
 @Composable
 private fun SongDetailsEffects(
-    viewModel: CampfireViewModel,
+    holders: SongDetailsHolders,
     destination: CampfireDestination.SongDetails,
     importPreview: ImportPreviewState?,
     resolvedSongs: List<Song>?,
@@ -377,19 +376,19 @@ private fun SongDetailsEffects(
     val isImportPreview = destination.importPreview != null
     val songs = resolvedSongs.orEmpty()
     LaunchedEffect(resolvedSongs?.isEmpty()) {
-        if (shouldCloseSongDetails(isImportPreview, resolvedSongs, viewModel.navigator.backStack.lastOrNull(), destination)) onBack()
+        if (shouldCloseSongDetails(isImportPreview, resolvedSongs, holders.navigator.backStack.lastOrNull(), destination)) onBack()
     }
     CloseImportPreviewWithoutReview(
-        importReport = viewModel.importReportState.importReport,
-        backStack = viewModel.navigator.backStack,
+        importReport = holders.importReportState.importReport,
+        backStack = holders.navigator.backStack,
         destination = destination,
         importPreview = importPreview,
         onBack = onBack,
     )
-    if (!isImportPreview) AskForSongLayoutOnce(showIfNoneIsShown = viewModel.dialogHost::showIfNoneIsShown, userPreferences = userPreferences)
+    if (!isImportPreview) AskForSongLayoutOnce(showIfNoneIsShown = holders.dialogHost::showIfNoneIsShown, userPreferences = userPreferences)
     FollowPager(
-        onPageSettled = viewModel.navigator::onSongDetailsPageSettled,
-        onPageChanged = viewModel.metronomeController::onSongDetailsPageChanged,
+        onPageSettled = holders.navigator::onSongDetailsPageSettled,
+        onPageChanged = holders.metronomeController::onSongDetailsPageChanged,
         destination = destination,
         songs = songs,
         pagerState = pagerState,
@@ -397,25 +396,25 @@ private fun SongDetailsEffects(
     )
     if (!isImportPreview) {
         AskForChordNamesOnce(
-            preferencesController = viewModel.preferencesController,
-            playingOverrides = viewModel.overrides.playingOverrides,
-            songTextStore = viewModel.songTextStore,
-            dialogHost = viewModel.dialogHost,
-            backStack = viewModel.navigator.backStack,
-            songRenderer = viewModel.songRenderer,
+            preferencesController = holders.preferencesController,
+            playingOverrides = holders.overrides.playingOverrides,
+            songTextStore = holders.songTextStore,
+            dialogHost = holders.dialogHost,
+            backStack = holders.navigator.backStack,
+            songRenderer = holders.songRenderer,
             song = songs.getOrNull(currentPage),
             destination = destination,
         )
     }
     if (importPreview != null) {
         InferImportPreviewKeys(
-            inferredKeys = viewModel.songTextStore.inferredKeys,
-            importReport = viewModel.importReportState.importReport,
+            inferredKeys = holders.songTextStore.inferredKeys,
+            importReport = holders.importReportState.importReport,
             importPreview = importPreview,
             currentPage = currentPage,
         )
     } else if (!isImportPreview) {
-        LoadSongTexts(songTextStore = viewModel.songTextStore, songs = songs, currentPage = currentPage, songTexts = songTexts)
+        LoadSongTexts(songTextStore = holders.songTextStore, songs = songs, currentPage = currentPage, songTexts = songTexts)
     }
 }
 
@@ -428,15 +427,15 @@ private fun SongDetailsEffects(
  */
 @Composable
 private fun rememberOpenSongInfo(
-    viewModel: CampfireViewModel,
+    holders: SongDetailsHolders,
     song: Song?,
     songText: String?,
     isReadOnly: Boolean,
     areAttachmentsEnabled: Boolean,
 ): (() -> Unit)? {
     val hasSongInfo = remember(songText, isReadOnly, areAttachmentsEnabled) {
-        isReadOnly && songText?.let { viewModel.songMetadataEditing.hasSongInfo(it, areAttachmentsEnabled) } == true
+        isReadOnly && songText?.let { holders.songMetadataEditing.hasSongInfo(it, areAttachmentsEnabled) } == true
     }
     if (song == null || songText == null || (isReadOnly && !hasSongInfo)) return null
-    return { viewModel.dialogHost.showDialog(DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName))) }
+    return { holders.dialogHost.showDialog(DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName))) }
 }

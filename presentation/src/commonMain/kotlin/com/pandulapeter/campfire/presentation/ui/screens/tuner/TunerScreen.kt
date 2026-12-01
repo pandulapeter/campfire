@@ -40,7 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.tuner.api.model.TunerState
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
@@ -91,17 +90,17 @@ import com.pandulapeter.campfire.tuner.api.model.TunerListening
 @Composable
 internal fun TunerScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: TunerHolders,
     layout: PageWidthLayout,
     scrollPosition: ScrollPosition,
     contentPadding: PaddingValues,
 ) {
     // The state changes with every reading, thirty times a second, so it is handed down as a State for the display to
     // read, and the rest of the page only reads what changes with a note or a setting.
-    val state = viewModel.tunerController.tunerState.collectAsStateWithLifecycle()
-    val config by viewModel.tunerController.tunerConfig.collectAsStateWithLifecycle()
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
-    val hasTurnedOnMicrophone by viewModel.tunerController.hasTurnedOnMicrophone.collectAsStateWithLifecycle()
+    val state = holders.tunerController.tunerState.collectAsStateWithLifecycle()
+    val config by holders.tunerController.tunerConfig.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
+    val hasTurnedOnMicrophone by holders.tunerController.hasTurnedOnMicrophone.collectAsStateWithLifecycle()
     val notation = (userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation()
     val permission = rememberMicrophonePermission()
     val status = permission.status
@@ -115,23 +114,23 @@ internal fun TunerScreen(
     val tone by remember { derivedStateOf { state.value.tone } }
     val issue by remember { derivedStateOf { (state.value.listening as? TunerListening.Hearing)?.issue } }
     val heardNote by remember { derivedStateOf { (state.value.listening as? TunerListening.Hearing)?.reading?.note } }
-    val tunedNotes by viewModel.tunerController.tunedNotes.collectAsStateWithLifecycle()
-    val mode = viewModel.tunerController.tunerSettings.collectAsStateWithLifecycle().value.mode
+    val tunedNotes by holders.tunerController.tunedNotes.collectAsStateWithLifecycle()
+    val mode = holders.tunerController.tunerSettings.collectAsStateWithLifecycle().value.mode
     TunerListeningEffect(
         canListen = canListenWithoutTap(status = permission.status, hasRequested = hasRequested),
-        onListeningChanged = viewModel.tunerController::setTunerListening,
+        onListeningChanged = holders.tunerController::setTunerListening,
     )
     TunerAskOnOpenEffect(
         notice = notice,
-        consumeOpenedByTap = viewModel.tunerController::consumeOpenedByTap,
-        ask = permission.request ?: viewModel.tunerController::requestMicrophone,
+        consumeOpenedByTap = holders.tunerController::consumeOpenedByTap,
+        ask = permission.request ?: holders.tunerController::requestMicrophone,
     )
     val scrollState = rememberRetainedScrollState(scrollPosition)
     ScrollToTopOnRequest(
-        requests = viewModel.navigator.scrollToTopRequests,
+        requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Tuner,
         scrollState = scrollState,
-        onSelectDestination = viewModel::selectTopLevelDestination,
+        onSelectDestination = holders.selectTopLevelDestination,
     )
     Column(
         // A tuner is used with both hands on the instrument, and a screen that dims and locks stops the listening.
@@ -147,10 +146,10 @@ internal fun TunerScreen(
                 isModeEnabled = notice?.isMissingPermission != true,
                 referencePitch = config.referencePitch,
                 isReferenceTonePlaying = tone == REFERENCE_NOTE,
-                onInstrumentClicked = { viewModel.dialogHost.showDialog(DialogType.Instrument) },
-                onTuningClicked = { viewModel.dialogHost.showDialog(DialogType.Tuning) },
-                onReferencePitchChanged = { value -> viewModel.tunerController.updateTunerSettings { copy(referencePitch = value) } },
-                onToggleReferenceTone = { viewModel.tunerController.toggleTunerTone(REFERENCE_NOTE) },
+                onInstrumentClicked = { holders.dialogHost.showDialog(DialogType.Instrument) },
+                onTuningClicked = { holders.dialogHost.showDialog(DialogType.Tuning) },
+                onReferencePitchChanged = { value -> holders.tunerController.updateTunerSettings { copy(referencePitch = value) } },
+                onToggleReferenceTone = { holders.tunerController.toggleTunerTone(REFERENCE_NOTE) },
             )
         }
         TunerModeLine(
@@ -158,7 +157,7 @@ internal fun TunerScreen(
             mode = mode,
             isShown = userPreferences?.instrumentTuning != null,
             isEnabled = notice?.isMissingPermission != true,
-            onModeSelected = { value -> viewModel.tunerController.updateTunerSettings { copy(mode = value) } },
+            onModeSelected = { value -> holders.tunerController.updateTunerSettings { copy(mode = value) } },
         )
         CenteredTunerDisplay(
             isShown = notice == null,
@@ -183,7 +182,7 @@ internal fun TunerScreen(
                         notice = shownNotice,
                         permission = permission,
                         hasStrings = config.tuning != null,
-                        onListen = viewModel.tunerController::requestMicrophone,
+                        onListen = holders.tunerController::requestMicrophone,
                     )
                 }
                 TunerInputIssueMessage(issue = issue, permission = permission)
@@ -194,7 +193,7 @@ internal fun TunerScreen(
                     heardNote = heardNote,
                     tunedNotes = tunedNotes,
                     isTitled = false,
-                    onToggleTone = viewModel.tunerController::toggleTunerTone,
+                    onToggleTone = holders.tunerController::toggleTunerTone,
                 )
             },
         )

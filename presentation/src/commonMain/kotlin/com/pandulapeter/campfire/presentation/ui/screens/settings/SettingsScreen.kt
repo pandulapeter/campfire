@@ -39,7 +39,6 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.sync.SyncOutcome
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.screens.withoutTopInset
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -77,34 +76,34 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun SettingsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: SettingsHolders,
     layout: PageWidthLayout,
     contentPadding: PaddingValues,
     urlOpener: (String) -> Unit,
 ) {
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     // A tab that cannot work is left out, and an address that names it, or a tab whose feature is switched off while it
     // is open, opens the first tab.
     val tabs = settingsTabs(userPreferences = userPreferences)
     LaunchedEffect(tabs) {
-        snapshotFlow { viewModel.navigator.settingsTab }.collect { if (it !in tabs) viewModel.navigator.settingsTab = SettingsTab.HOME }
+        snapshotFlow { holders.navigator.settingsTab }.collect { if (it !in tabs) holders.navigator.settingsTab = SettingsTab.HOME }
     }
-    val scrollStates = SettingsTab.entries.map { rememberRetainedScrollState(viewModel.navigator.settingsSession.pages.getValue(it)) }
+    val scrollStates = SettingsTab.entries.map { rememberRetainedScrollState(holders.navigator.settingsSession.pages.getValue(it)) }
     val coroutineScope = rememberCoroutineScope()
     val scrollTabToTop = { tab: SettingsTab -> coroutineScope.launch { scrollStates[tab.ordinal].animateScrollTo(0) }; Unit }
-    LaunchedEffect(viewModel, scrollStates) {
+    LaunchedEffect(holders, scrollStates) {
         // Latest rather than plain collect: a finger that touches the page while it scrolls takes the scroll over, and
         // the animation it interrupts ends in a CancellationException, which inside a plain collect would end the whole
         // collector, and every later press of the item with it, without a word. collectLatest runs each request in a
         // child of its own, so an interruption ends that request alone.
         // A tab scrolled down is first taken to its top, and only a tab already there goes on to the first tab.
-        viewModel.navigator.scrollToTopRequests.collectLatest {
+        holders.navigator.scrollToTopRequests.collectLatest {
             if (it.destination == CampfireDestination.Settings) {
-                val currentScrollState = scrollStates[viewModel.navigator.settingsTab.ordinal]
+                val currentScrollState = scrollStates[holders.navigator.settingsTab.ordinal]
                 if (currentScrollState.canScrollBackward) {
                     currentScrollState.animateScrollTo(0)
-                } else if (viewModel.navigator.settingsTab != SettingsTab.HOME) {
-                    viewModel.navigator.settingsTab = SettingsTab.HOME
+                } else if (holders.navigator.settingsTab != SettingsTab.HOME) {
+                    holders.navigator.settingsTab = SettingsTab.HOME
                     scrollStates[SettingsTab.HOME.ordinal].animateScrollTo(0)
                 }
             }
@@ -116,8 +115,8 @@ internal fun SettingsScreen(
     val backGesture = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     NavigationBackHandler(
         state = backGesture,
-        isBackEnabled = viewModel.navigator.isSettingsBackToHome,
-        onBackCompleted = viewModel.navigator::navigateBack,
+        isBackEnabled = holders.navigator.isSettingsBackToHome,
+        onBackCompleted = holders.navigator::navigateBack,
     )
     // How far a predictive back gesture towards the first tab has come, or null while there is none: both layouts preview
     // the step with it, so that the drag says what letting go will do, and the animation that follows a release picks
@@ -130,11 +129,11 @@ internal fun SettingsScreen(
                 ?.progress
         }
     }
-    val isImporting by viewModel.importController.isImporting.collectAsStateWithLifecycle()
-    val isPerformanceModeEnabled by viewModel.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val isImporting by holders.importController.isImporting.collectAsStateWithLifecycle()
+    val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     // Read through a derived state, so that a run reporting every file it moves recomposes the sync section alone
     // rather than the whole screen for the one thing the tabs want to know about it.
-    val syncState = viewModel.syncController.syncState.collectAsStateWithLifecycle()
+    val syncState = holders.syncController.syncState.collectAsStateWithLifecycle()
     val isSyncAnswerPending by remember(syncState) {
         derivedStateOf { (syncState.value as? SyncState.Connected)?.lastOutcome is SyncOutcome.DeletionsNeedConfirmation }
     }
@@ -155,16 +154,16 @@ internal fun SettingsScreen(
                 SettingsCategoryPane(
                     modifier = Modifier.padding(contentPadding.only(start = true, top = true)),
                     tabs = tabs,
-                    selectedTab = viewModel.navigator.settingsTab,
+                    selectedTab = holders.navigator.settingsTab,
                     badgedTab = badgedTab,
                     isKeyboard = userPreferences?.instrument == UserPreferences.Instrument.KEYBOARD,
-                    onTabSelected = { if (it == viewModel.navigator.settingsTab) scrollTabToTop(it) else viewModel.navigator.settingsTab = it },
+                    onTabSelected = { if (it == holders.navigator.settingsTab) scrollTabToTop(it) else holders.navigator.settingsTab = it },
                 )
                 // Seekable, so that a back gesture can hold the fade to the first tab at the fraction the finger has
                 // reached; letting go carries it on to the first tab, and a cancelled gesture fades back from there.
-                val pageTransition = remember { SeekableTransitionState(viewModel.navigator.settingsTab) }
+                val pageTransition = remember { SeekableTransitionState(holders.navigator.settingsTab) }
                 LaunchedEffect(pageTransition) {
-                    snapshotFlow { viewModel.navigator.settingsTab to backProgress() }.collectLatest { (tab, progress) ->
+                    snapshotFlow { holders.navigator.settingsTab to backProgress() }.collectLatest { (tab, progress) ->
                         if (progress != null && tab != SettingsTab.HOME) {
                             pageTransition.seekTo(fraction = progress, targetState = SettingsTab.HOME)
                         } else {
@@ -177,7 +176,7 @@ internal fun SettingsScreen(
                     animationSpec = fadeSpec,
                 ) { tab ->
                     SettingsTabContent(
-                        viewModel = viewModel,
+                        holders = holders,
                         tab = tab,
                         scrollState = scrollStates[tab.ordinal],
                         contentPadding = contentPadding.only(top = true, bottom = true, extraEnd = endPadding),
@@ -190,7 +189,7 @@ internal fun SettingsScreen(
             }
         } else {
             SettingsTabPager(
-                navigator = viewModel.navigator,
+                navigator = holders.navigator,
                 tabs = tabs,
                 badgedTab = badgedTab,
                 contentPadding = contentPadding,
@@ -198,7 +197,7 @@ internal fun SettingsScreen(
                 onSelectedTabPressed = scrollTabToTop,
             ) { tab ->
                 SettingsTabContent(
-                    viewModel = viewModel,
+                    holders = holders,
                     tab = tab,
                     scrollState = scrollStates[tab.ordinal],
                     contentPadding = contentPadding.withoutTopInset(),
@@ -215,7 +214,7 @@ internal fun SettingsScreen(
 /** One [SettingsTabPage] with the sections of its [tab], each handed the parts of the view model it uses. */
 @Composable
 private fun SettingsTabContent(
-    viewModel: CampfireViewModel,
+    holders: SettingsHolders,
     tab: SettingsTab,
     scrollState: ScrollState,
     contentPadding: PaddingValues,
@@ -230,54 +229,54 @@ private fun SettingsTabContent(
         when (tab) {
             SettingsTab.GENERAL -> GeneralPreferencesPage(
                 userPreferences = userPreferences,
-                preferencesController = viewModel.preferencesController,
+                preferencesController = holders.preferencesController,
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
-                showDialog = viewModel.dialogHost::showDialog,
+                showDialog = holders.dialogHost::showDialog,
             )
-            SettingsTab.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = viewModel.preferencesController)
+            SettingsTab.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = holders.preferencesController)
             SettingsTab.CHORDS -> ChordsPreferencesPage(
                 userPreferences = userPreferences,
-                preferencesController = viewModel.preferencesController,
-                showDialog = viewModel.dialogHost::showDialog,
+                preferencesController = holders.preferencesController,
+                showDialog = holders.dialogHost::showDialog,
             )
-            SettingsTab.METRONOME -> MetronomePlaybackSection(metronomeController = viewModel.metronomeController)
+            SettingsTab.METRONOME -> MetronomePlaybackSection(metronomeController = holders.metronomeController)
             SettingsTab.LIBRARY -> {
                 SyncSection(
-                    syncController = viewModel.syncController,
-                    showDialog = viewModel.dialogHost::showDialog,
-                    onConnectSyncProvider = viewModel::connectSyncProvider,
+                    syncController = holders.syncController,
+                    showDialog = holders.dialogHost::showDialog,
+                    onConnectSyncProvider = holders.connectSyncProvider,
                 )
                 LibrarySections(
-                    firstRunController = viewModel.firstRunController,
-                    showDialog = viewModel.dialogHost::showDialog,
-                    onImportFiles = viewModel.importController::importFiles,
-                    onExportLibrary = viewModel.exportController::exportLibrary,
-                    librarySummary = viewModel.libraryState.librarySummary,
-                    libraryPersistence = viewModel.preferencesController.libraryPersistence,
-                    coverArtCacheSize = viewModel.coverArtSearchController.coverArtCacheSize,
+                    firstRunController = holders.firstRunController,
+                    showDialog = holders.dialogHost::showDialog,
+                    onImportFiles = holders.importController::importFiles,
+                    onExportLibrary = holders.exportLibrary,
+                    librarySummary = holders.libraryState.librarySummary,
+                    libraryPersistence = holders.preferencesController.libraryPersistence,
+                    coverArtCacheSize = holders.coverArtSearchController.coverArtCacheSize,
                     isImporting = isImporting,
                     isPerformanceModeEnabled = isPerformanceModeEnabled,
                 ) {
                     SharingSections(
-                        controller = viewModel.shareLinkController,
-                        syncController = viewModel.syncController,
-                        libraryState = viewModel.libraryState,
-                        showDialog = viewModel.dialogHost::showDialog,
-                        sendMessage = viewModel.messageSink::sendMessage,
-                        selectedTab = { viewModel.navigator.settingsTab },
-                        onConnectSyncProvider = viewModel::connectSyncProvider,
+                        controller = holders.shareLinkController,
+                        syncController = holders.syncController,
+                        libraryState = holders.libraryState,
+                        showDialog = holders.dialogHost::showDialog,
+                        sendMessage = holders.messageSink::sendMessage,
+                        selectedTab = { holders.navigator.settingsTab },
+                        onConnectSyncProvider = holders.connectSyncProvider,
                     )
                 }
             }
             SettingsTab.FEATURES -> FeaturesSections(
-                preferencesController = viewModel.preferencesController,
+                preferencesController = holders.preferencesController,
                 userPreferences = userPreferences,
-                isPageLoadingSupported = viewModel.pastedSongController.isPageLoadingSupported,
+                isPageLoadingSupported = holders.pastedSongController.isPageLoadingSupported,
             )
             SettingsTab.ABOUT -> AboutSections(
-                showDialog = viewModel.dialogHost::showDialog,
-                onOnboardingClicked = viewModel::openOnboarding,
-                onShareLink = viewModel.exportController::shareLink,
+                showDialog = holders.dialogHost::showDialog,
+                onOnboardingClicked = holders.openOnboarding,
+                onShareLink = holders.shareLink,
                 urlOpener = urlOpener,
             )
         }

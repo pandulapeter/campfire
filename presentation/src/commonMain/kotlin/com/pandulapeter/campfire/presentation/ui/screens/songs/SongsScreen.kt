@@ -56,7 +56,6 @@ import com.pandulapeter.campfire.presentation.resources.songs_filter
 import com.pandulapeter.campfire.presentation.resources.songs_filter_active
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.songs_search
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.appBar.PillIconButton
 import com.pandulapeter.campfire.presentation.ui.components.HideKeyboardWhenScrolledDown
@@ -88,24 +87,24 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun SongsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: SongsHolders,
     layout: ListLayout,
     contentPadding: PaddingValues,
 ) {
-    val isSearchOpen by viewModel.songListState.songsSearch.isOpen.collectAsStateWithLifecycle()
-    val songGroups by viewModel.songListState.songGroups.collectAsStateWithLifecycle()
-    val placeholder by viewModel.songListState.songsPlaceholder.collectAsStateWithLifecycle()
-    val isPerformanceModeEnabled by viewModel.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
-    val visibleDialog = viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
-    val isSongFilterActive by viewModel.songListState.isSongFilterActive.collectAsStateWithLifecycle()
-    val hasSongFilters by viewModel.songListState.hasSongFilters.collectAsStateWithLifecycle()
-    val listState = rememberRetainedLazyGridState(viewModel.songListState.songsScrollPosition)
-    val isEditingSongs by viewModel.selectionEditing.isEditingSongs.collectAsStateWithLifecycle()
+    val isSearchOpen by holders.songListState.songsSearch.isOpen.collectAsStateWithLifecycle()
+    val songGroups by holders.songListState.songGroups.collectAsStateWithLifecycle()
+    val placeholder by holders.songListState.songsPlaceholder.collectAsStateWithLifecycle()
+    val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val visibleDialog = holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val isSongFilterActive by holders.songListState.isSongFilterActive.collectAsStateWithLifecycle()
+    val hasSongFilters by holders.songListState.hasSongFilters.collectAsStateWithLifecycle()
+    val listState = rememberRetainedLazyGridState(holders.songListState.songsScrollPosition)
+    val isEditingSongs by holders.selectionEditing.isEditingSongs.collectAsStateWithLifecycle()
     // Snapshot state, read here so that a tick recomposes the screen it changes and nothing above it.
-    val selection = viewModel.songSelection.selectedSongFileNames
-    val isSelecting = selection != null && viewModel.songSelection.isSongSelecting && !isPerformanceModeEnabled
+    val selection = holders.songSelection.selectedSongFileNames
+    val isSelecting = selection != null && holders.songSelection.isSongSelecting && !isPerformanceModeEnabled
     val shownSongGroups = if (isSelecting) {
-        key(viewModel.songSelection.session) { rememberSongGroupsWithSelection(songGroups, selection, viewModel.songSelection.selectAllCount) }
+        key(holders.songSelection.session) { rememberSongGroupsWithSelection(songGroups, selection, holders.songSelection.selectAllCount) }
     } else {
         songGroups
     }
@@ -116,24 +115,24 @@ internal fun SongsScreen(
     val overlayState = LocalOverlayState.current
     val badgeRecession = songFilterBackRecession(
         isBackEnabled = { isSongFilterActive && !isSelecting && !isSearchOpen && visibleDialog.value == null &&
-            !overlayState.isAnyMenuOpen && viewModel.navigator.backStack.size == 1 },
+            !overlayState.isAnyMenuOpen && holders.navigator.backStack.size == 1 },
         isSongFilterActive = isSongFilterActive,
-        onBackCompleted = viewModel.songListState::clearSongFilter,
+        onBackCompleted = holders.songListState::clearSongFilter,
     )
     HideKeyboardUnderNoDialog(listState = listState, visibleDialog = visibleDialog)
-    LaunchedEffect(viewModel, listState) {
+    LaunchedEffect(holders, listState) {
         // Latest, for the reason the settings screen gives.
-        viewModel.navigator.scrollToTopRequests.collectLatest { if (it.destination == CampfireDestination.Songs) listState.animateScrollToTop() }
+        holders.navigator.scrollToTopRequests.collectLatest { if (it.destination == CampfireDestination.Songs) listState.animateScrollToTop() }
     }
     // A sync run can take the last tag out of the library under an open sheet, which would leave it empty.
     LaunchedEffect(hasSongFilters) {
-        if (!hasSongFilters && visibleDialog.value == DialogType.SongFilters) viewModel.dialogHost.dismissDialog()
+        if (!hasSongFilters && visibleDialog.value == DialogType.SongFilters) holders.dialogHost.dismissDialog()
     }
     // The widest the app bar's buttons reach in over the list, which a pinned header keeps clear of - nothing once
     // the bar has filled in and moved the list down under itself.
     var appBarReach by remember { mutableStateOf(0.dp) }
     val appBarReveal = animateAppBarReveal(
-        searchState = viewModel.songListState.songsSearch,
+        searchState = holders.songListState.songsSearch,
         // The ranked results of a search come in one group with no header, and a placeholder has none either.
         isShownWithoutSearch = placeholder != null || shownSongGroups.groups.none { it.header != null },
     )
@@ -156,21 +155,21 @@ internal fun SongsScreen(
             list = {
                 SongList(
                     modifier = Modifier.fillMaxSize().underAppBar { 1f - appBarOverlap().coverage },
-                    songListState = viewModel.songListState,
-                    libraryState = viewModel.libraryState,
-                    userPreferencesFlow = viewModel.userPreferences,
-                    preferencesController = viewModel.preferencesController,
-                    playingOverridesFlow = viewModel.overrides.playingOverrides,
-                    dialogHost = viewModel.dialogHost,
-                    editorSession = viewModel.editorSession,
-                    songFilesController = viewModel.songFilesController,
-                    importController = viewModel.importController,
-                    pastedSongController = viewModel.pastedSongController,
-                    firstRunController = viewModel.firstRunController,
-                    randomPicksDraw = viewModel.randomPicksDraw,
-                    songSelection = viewModel.songSelection,
-                    navigator = viewModel.navigator,
-                    songRenderer = viewModel.songRenderer,
+                    songListState = holders.songListState,
+                    libraryState = holders.libraryState,
+                    userPreferencesFlow = holders.userPreferences,
+                    preferencesController = holders.preferencesController,
+                    playingOverridesFlow = holders.overrides.playingOverrides,
+                    dialogHost = holders.dialogHost,
+                    editorSession = holders.editorSession,
+                    songFilesController = holders.songFilesController,
+                    importController = holders.importController,
+                    pastedSongController = holders.pastedSongController,
+                    firstRunController = holders.firstRunController,
+                    randomPicksDraw = holders.randomPicksDraw,
+                    songSelection = holders.songSelection,
+                    navigator = holders.navigator,
+                    songRenderer = holders.songRenderer,
                     listState = listState,
                     placeholder = placeholder,
                     isSearchOpen = isSearchOpen,
@@ -192,7 +191,7 @@ internal fun SongsScreen(
                     contentPadding = contentPadding.withoutTopInset(),
                     appBarReveal = appBarProgress,
                     placeholder = stringResource(Res.string.songs_search),
-                    searchState = viewModel.songListState.songsSearch,
+                    searchState = holders.songListState.songsSearch,
                     onReachChanged = { appBarReach = it },
                     areClosedSearchActionsShown = isSelecting || !isPerformanceModeEnabled && placeholder.allowsNewItemMenu,
                     // The search is where most of a selection is put together, so its menu stays while the search is open.
@@ -200,7 +199,7 @@ internal fun SongsScreen(
                     areClosedSearchActionsDetached = !isSelecting,
                     closedSearchActions = {
                         ClosedSearchActions(
-                            viewModel = viewModel,
+                            holders = holders,
                             isSelecting = isSelecting,
                             songGroups = songGroups,
                             selection = selection,
@@ -212,7 +211,7 @@ internal fun SongsScreen(
                     actions = {
                         // Read here rather than by the screen, so that a preference changing recomposes the bar's
                         // actions alone.
-                        val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+                        val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
                         SongSortMenu(
                             modifier = Modifier.overlappingAction(),
                             selected = userPreferences?.sortingMode,
@@ -222,7 +221,7 @@ internal fun SongsScreen(
                                     songGroups = shownSongGroups,
                                     isRevealed = !isSearchOpen, isReselected = sortingMode == userPreferences?.sortingMode,
                                 )
-                                viewModel.preferencesController.setSortingMode(sortingMode)
+                                holders.preferencesController.setSortingMode(sortingMode)
                             },
                         )
                         // The last tag leaving the library takes the filters with it while the list is being looked at,
@@ -235,7 +234,7 @@ internal fun SongsScreen(
                             SongFiltersAction(
                                 isSongFilterActive = isSongFilterActive,
                                 badgeRecession = badgeRecession,
-                                onClick = { viewModel.dialogHost.showDialog(DialogType.SongFilters) },
+                                onClick = { holders.dialogHost.showDialog(DialogType.SongFilters) },
                             )
                         }
                     },
@@ -245,7 +244,7 @@ internal fun SongsScreen(
     }
     SelectionBackHandler(
         isBackEnabled = { isSelecting && !isSearchOpen && visibleDialog.value == null && !overlayState.isAnyMenuOpen },
-        onBackCompleted = viewModel.songSelection::end,
+        onBackCompleted = holders.songSelection::end,
     )
 }
 
@@ -268,7 +267,7 @@ private fun SelectionBackHandler(isBackEnabled: () -> Boolean, onBackCompleted: 
 /** The New button, or in the selection mode the selection's menu, which the bar's closed search shows. */
 @Composable
 private fun ClosedSearchActions(
-    viewModel: CampfireViewModel,
+    holders: SongsHolders,
     isSelecting: Boolean,
     songGroups: SongGroups,
     selection: Set<String>?,
@@ -287,7 +286,7 @@ private fun ClosedSearchActions(
     },
 ) { isShowingSelectionMenu ->
     if (isShowingSelectionMenu) {
-        val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+        val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
         val listedFileNames = remember(songGroups) { songGroups.listedFileNames }
         val ticked = selection.orEmpty()
         SongSelectionMenu(
@@ -296,20 +295,20 @@ private fun ClosedSearchActions(
             hasSelection = ticked.isNotEmpty(),
             areActionsEnabled = ticked.isNotEmpty() && !isEditingSongs,
             areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
-            onSelectAll = { viewModel.songSelection.select(listedFileNames) },
-            onDeselectAll = viewModel.songSelection::deselectAll,
-            onChooseSetlists = viewModel::showSelectionSetlists,
-            onManageTags = viewModel::showSelectionTags,
-            onManageLanguages = viewModel::showSelectionLanguages,
-            onExport = viewModel::exportSelection,
+            onSelectAll = { holders.songSelection.select(listedFileNames) },
+            onDeselectAll = holders.songSelection::deselectAll,
+            onChooseSetlists = holders.showSelectionSetlists,
+            onManageTags = holders.showSelectionTags,
+            onManageLanguages = holders.showSelectionLanguages,
+            onExport = holders.exportSelection,
         )
     } else {
         NewItemMenu(
             contentDescription = stringResource(Res.string.songs_new_song),
             createLabel = stringResource(Res.string.songs_create_song),
-            onCreate = { viewModel.dialogHost.showDialog(DialogType.NewSong) },
-            onImport = viewModel.importController::importFiles,
-            onPaste = { viewModel.pastedSongController.newSongFromClipboard(clipboardReader) },
+            onCreate = { holders.dialogHost.showDialog(DialogType.NewSong) },
+            onImport = holders.importController::importFiles,
+            onPaste = { holders.pastedSongController.newSongFromClipboard(clipboardReader) },
         )
     }
 }

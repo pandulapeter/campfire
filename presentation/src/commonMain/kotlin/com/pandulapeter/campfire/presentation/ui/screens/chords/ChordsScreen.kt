@@ -56,7 +56,6 @@ import com.pandulapeter.campfire.presentation.ui.components.QueryBackHandler
 import com.pandulapeter.campfire.presentation.ui.components.pinnedSearchField
 import com.pandulapeter.campfire.presentation.ui.components.pinnedSearchPageTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.rememberPinnedSearchFocus
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryCell
 import com.pandulapeter.campfire.presentation.ui.chords.LibraryKeyStepper
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
@@ -98,11 +97,11 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun ChordsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: ChordsHolders,
     contentPadding: PaddingValues,
 ) {
-    val state = viewModel.chordTools.chords
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val state = holders.chordTools.chords
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     val spelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
@@ -138,14 +137,14 @@ internal fun ChordsScreen(
     }
     val gridState = rememberRetainedLazyGridState(state.scrollPosition)
     ScrollToTopOnRequest(
-        requests = viewModel.navigator.scrollToTopRequests,
+        requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Chords,
         gridState = gridState,
-        onSelectDestination = viewModel::selectTopLevelDestination,
+        onSelectDestination = holders.selectTopLevelDestination,
     )
     val searchFocus = rememberPinnedSearchFocus(gridState)
     val searchPlaceholder = stringResource(Res.string.chords_search)
-    ChordToolPage(modifier = modifier, contentPadding = contentPadding, showDialog = viewModel.dialogHost::showDialog) {
+    ChordToolPage(modifier = modifier, contentPadding = contentPadding, showDialog = holders.dialogHost::showDialog) {
         LazyVerticalGrid(
             modifier = Modifier
                 .fillMaxSize()
@@ -173,9 +172,9 @@ internal fun ChordsScreen(
                     instrumentTuning = userPreferences?.instrumentTuning,
                     notation = notation,
                     capo = shownCapo,
-                    onCapoStep = viewModel.preferencesController::stepToolCapo,
-                    onCapoReset = viewModel.preferencesController::resetToolCapo,
-                    showDialog = viewModel.dialogHost::showDialog,
+                    onCapoStep = holders.preferencesController::stepToolCapo,
+                    onCapoReset = holders.preferencesController::resetToolCapo,
+                    showDialog = holders.dialogHost::showDialog,
                 )
             }
             pinnedSearchField(
@@ -232,7 +231,7 @@ internal fun ChordsScreen(
                                     chord = chord,
                                     tuning = heldTuning,
                                     selection = selection,
-                                    onClick = { if (isCurrent) viewModel.dialogHost.showDialog(DialogType.ChordReference(chord)) },
+                                    onClick = { if (isCurrent) holders.dialogHost.showDialog(DialogType.ChordReference(chord)) },
                                 )
                             }
                         }
@@ -254,7 +253,7 @@ internal fun ChordsScreen(
             }
         }
     }
-    val visibleDialog by viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
     QueryBackHandler(query = query, isDialogShown = visibleDialog != null, onCleared = { state.query = "" })
 }
 

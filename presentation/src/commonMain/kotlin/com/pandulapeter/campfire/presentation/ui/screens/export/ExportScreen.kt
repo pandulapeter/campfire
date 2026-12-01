@@ -69,7 +69,6 @@ import com.pandulapeter.campfire.presentation.resources.print_share
 import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.share_send
 import com.pandulapeter.campfire.presentation.resources.songs_selection_count
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
@@ -101,22 +100,22 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExportScreen(
-    viewModel: CampfireViewModel,
+    holders: ExportHolders,
     dialog: DialogType.Export,
 ) {
-    val preferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val preferences by holders.userPreferences.collectAsStateWithLifecycle()
     val initialSettings = preferences?.printSettings ?: return
-    val formats = exportFormatsOf(dialog, isSyncAvailable = viewModel.syncController.syncProviders.isNotEmpty())
+    val formats = exportFormatsOf(dialog, isSyncAvailable = holders.syncController.syncProviders.isNotEmpty())
     val state = rememberExportState(dialog) { pickedFormat ->
         openingSettingsOf(
-            stored = viewModel.exportController.pendingPrintSettings.value ?: initialSettings,
+            stored = holders.exportController.pendingPrintSettings.value ?: initialSettings,
             dialog = dialog,
             pickedFormat = pickedFormat,
             formats = formats,
         )
     }
-    val exportProgress by viewModel.exportController.pdfExportProgress.collectAsStateWithLifecycle()
-    val isFileTransferActive by viewModel.exportController.isFileTransferActive.collectAsStateWithLifecycle()
+    val exportProgress by holders.exportController.pdfExportProgress.collectAsStateWithLifecycle()
+    val isFileTransferActive by holders.exportController.isFileTransferActive.collectAsStateWithLifecycle()
     val filePicker = LocalFilePicker.current
     // Null on the web until the faces of other scripts are in, which holds the layout back rather than lay it out twice.
     val scriptFontFamilies = scriptFontFamilies()
@@ -127,7 +126,7 @@ internal fun ExportScreen(
     LaunchedEffect(dialog, state.attempt) {
         state.failed = false
         try {
-            state.source = viewModel.exportController.preparePrintSource(dialog, tabNoticeLabels, labels.sections)
+            state.source = holders.exportController.preparePrintSource(dialog, tabNoticeLabels, labels.sections)
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
@@ -176,7 +175,7 @@ internal fun ExportScreen(
     // The screen stays composed while it slides away, after its settings were flushed and its drawing cancelled, so
     // nothing tapped in that moment may change an option or start an export. Equality, since an equal export opened
     // again during the slide is this one.
-    val visibleDialog by viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
     val isOpen = visibleDialog == dialog
     val update: (PrintSettings) -> Unit = update@{
         if (!isOpen) return@update
@@ -184,7 +183,7 @@ internal fun ExportScreen(
         if (normalized != state.settings) {
             if (normalized.format != state.settings.format) state.pickedFormat = normalized.format
             state.settings = normalized
-            viewModel.exportController.setPrintSettings(normalized)
+            holders.exportController.setPrintSettings(normalized)
         }
     }
     val isFiles = state.settings.format == PrintSettings.Format.FILES
@@ -194,11 +193,11 @@ internal fun ExportScreen(
     val isFirstShownAtOnce = state.pickedFormat == null
     val link = shareTargetOf(dialog)?.let { target ->
         rememberLinkExport(
-            shareLinkController = viewModel.shareLinkController,
-            syncController = viewModel.syncController,
-            exportController = viewModel.exportController,
-            messageSink = viewModel.messageSink,
-            onConnectSyncProvider = viewModel::connectSyncProvider,
+            shareLinkController = holders.shareLinkController,
+            syncController = holders.syncController,
+            exportController = holders.exportController,
+            messageSink = holders.messageSink,
+            onConnectSyncProvider = holders.connectSyncProvider,
             dialog = dialog,
             target = target,
             title = dialog.setlist?.title ?: dialog.song?.title.orEmpty(),
@@ -251,7 +250,7 @@ internal fun ExportScreen(
             requestedExport = null
             laidOut?.document?.let { snapshot ->
                 // From the screen's own settings, which the saved preferences may not have caught up with yet.
-                viewModel.exportController.exportPdf(
+                holders.exportController.exportPdf(
                     filePicker = filePicker,
                     fileName = pdfFileName(state.source!!),
                     dialog = dialog,
@@ -269,13 +268,13 @@ internal fun ExportScreen(
             when {
                 isLink -> if (request == ExportRequest.SHARE) link?.onShare?.invoke() else link?.onSaveQrCode?.invoke()
                 isFiles -> asPlayedFilesOf(state.source, state.settings).let { asPlayed ->
-                    viewModel.exportController.exportFiles(filePicker, dialog, isShare = request == ExportRequest.SHARE, rewrite = asPlayed::rewritten)
+                    holders.exportController.exportFiles(filePicker, dialog, isShare = request == ExportRequest.SHARE, rewrite = asPlayed::rewritten)
                 }
                 else -> requestedExport = request
             }
         }
     }
-    val close = { viewModel.dialogHost.dismissSheet(dialog) }
+    val close = { holders.dialogHost.dismissSheet(dialog) }
     val isShareOffered = remember(filePicker, state.settings.format, state.source) {
         canShareExport(filePicker, state.settings.format, state.source)
     }
@@ -373,7 +372,7 @@ internal fun ExportScreen(
                                         renderer = renderer,
                                         pageFit = pageFit,
                                         pagerState = pagerState,
-                                        magnifications = viewModel.fontScaleController.printPreviewMagnifications,
+                                        magnifications = holders.fontScaleController.printPreviewMagnifications,
                                         onPageViewChanged = {
                                             // A new zoom or pan gesture takes over from the automatic reset.
                                             pageResetAnimation?.cancel()
@@ -460,7 +459,7 @@ internal fun ExportScreen(
                         onClick = { action ->
                             when (action) {
                                 is ExportButtonAction.Link -> link?.onAction?.invoke(action.action)
-                                is ExportButtonAction.Save -> if (action.progress != null) viewModel.exportController.cancelPdfExport() else requestExport(ExportRequest.SAVE)
+                                is ExportButtonAction.Save -> if (action.progress != null) holders.exportController.cancelPdfExport() else requestExport(ExportRequest.SAVE)
                             }
                         },
                     )

@@ -54,7 +54,6 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
@@ -77,13 +76,13 @@ import kotlinx.coroutines.flow.filterNotNull
  */
 @Composable
 internal fun OnboardingScreen(
-    viewModel: CampfireViewModel,
+    holders: OnboardingHolders,
     destination: CampfireDestination.Onboarding,
 ) {
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
-    val importReport by viewModel.importReportState.importReport.collectAsStateWithLifecycle()
-    val steps = viewModel.onboardingSteps(userPreferences)
-    val currentStep = viewModel.navigator.onboardingStep
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
+    val importReport by holders.importReportState.importReport.collectAsStateWithLifecycle()
+    val steps = holders.onboardingSteps(userPreferences)
+    val currentStep = holders.navigator.onboardingStep
     val currentSteps by rememberUpdatedState(steps)
     val pagerState = rememberPagerState(initialPage = steps.indexOf(currentStep).coerceAtLeast(0)) { currentSteps.size }
     // Claims the back gesture while there is a page to go back to, rather than leaving it to the back stack's handler,
@@ -93,8 +92,8 @@ internal fun OnboardingScreen(
     val backGesture = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     NavigationBackHandler(
         state = backGesture,
-        isBackEnabled = viewModel.navigator.isOnboardingBackToPreviousStep,
-        onBackCompleted = viewModel.navigator::navigateBack,
+        isBackEnabled = holders.navigator.isOnboardingBackToPreviousStep,
+        onBackCompleted = holders.navigator::navigateBack,
     )
     val backProgress = remember(backGesture) {
         {
@@ -109,7 +108,7 @@ internal fun OnboardingScreen(
     // to the page before, which the handler has just made the step, or back where it was for a cancelled gesture.
     val pagerFollowingStep = remember { PagerFollowingStep() }
     LaunchedEffect(pagerState) {
-        snapshotFlow { viewModel.navigator.onboardingStep to (backProgress() != null) }.collectLatest { (step, isGestureInProgress) ->
+        snapshotFlow { holders.navigator.onboardingStep to (backProgress() != null) }.collectLatest { (step, isGestureInProgress) ->
             pagerFollowingStep.isMoving = true
             try {
                 pagerState.followStep(page = currentSteps.indexOf(step).coerceAtLeast(0), isGestureInProgress = isGestureInProgress, backProgress = backProgress)
@@ -123,7 +122,7 @@ internal fun OnboardingScreen(
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
             val step = currentSteps.getOrNull(page)
-            if (!pagerFollowingStep.isMoving && step != null && step != viewModel.navigator.onboardingStep) viewModel.navigator.showOnboardingStepIfOpen(step)
+            if (!pagerFollowingStep.isMoving && step != null && step != holders.navigator.onboardingStep) holders.navigator.showOnboardingStepIfOpen(step)
         }
     }
     BoxWithConstraints(
@@ -133,7 +132,7 @@ internal fun OnboardingScreen(
         val sideMargin = onboardingSideMargin(maxWidth)
         val bottomMargin = onboardingBottomMargin(width = maxWidth, height = maxHeight)
         val isLast = nextOnboardingStep(currentStep, steps) == null
-        val lastPageFooter = rememberOnboardingClipboardLinkFooter(viewModel.firstRunController)
+        val lastPageFooter = rememberOnboardingClipboardLinkFooter(holders.firstRunController)
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -159,7 +158,7 @@ internal fun OnboardingScreen(
                 ) { page ->
                     steps.getOrNull(page)?.let { step ->
                         OnboardingPagerPage(
-                            viewModel = viewModel,
+                            holders = holders,
                             pagerState = pagerState,
                             page = page,
                             step = step,
@@ -188,9 +187,9 @@ internal fun OnboardingScreen(
                 isOpenedFromSettings = destination.isOpenedFromSettings,
                 isImportWaiting = importReport != null,
                 sideMargin = sideMargin,
-                onBack = viewModel.navigator::navigateBack,
-                onClose = viewModel.navigator::closeOnboarding,
-                onNext = { viewModel.navigator.showNextOnboardingStep(screenAfter = viewModel.importReportState.screenAfterOnboarding()) },
+                onBack = holders.navigator::navigateBack,
+                onClose = holders.navigator::closeOnboarding,
+                onNext = { holders.navigator.showNextOnboardingStep(screenAfter = holders.importReportState.screenAfterOnboarding()) },
             )
         }
     }
@@ -225,7 +224,7 @@ private class PagerFollowingStep(var isMoving: Boolean = false)
  */
 @Composable
 private fun OnboardingPagerPage(
-    viewModel: CampfireViewModel,
+    holders: OnboardingHolders,
     pagerState: PagerState,
     page: Int,
     step: OnboardingStep,
@@ -246,7 +245,7 @@ private fun OnboardingPagerPage(
         LocalOnboardingPageScrollState provides scrollState,
     ) {
         OnboardingStepPage(
-            viewModel = viewModel,
+            holders = holders,
             step = step,
             markModifier = Modifier.onGloballyPositioned { markTops[step] = it.positionInRoot().y },
             isCompact = isCompact,
@@ -299,12 +298,12 @@ private fun BoxScope.OnboardingMarkLayer(
 /** The page of one step, with the settings it reads and the setters it writes through. */
 @Composable
 private fun OnboardingStepPage(
-    viewModel: CampfireViewModel,
+    holders: OnboardingHolders,
     step: OnboardingStep,
     markModifier: Modifier,
     isCompact: Boolean,
 ) {
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     val features = OnboardingFeatures(
         areChordsEnabled = userPreferences?.areChordsEnabled != false,
         isMetronomeEnabled = userPreferences?.isMetronomeEnabled != false,
@@ -317,7 +316,7 @@ private fun OnboardingStepPage(
             markModifier = markModifier,
             language = userPreferences?.language,
             isCompact = isCompact,
-            onLanguageClicked = { viewModel.dialogHost.showDialog(DialogType.AppLanguage) },
+            onLanguageClicked = { holders.dialogHost.showDialog(DialogType.AppLanguage) },
         )
 
         OnboardingStep.LOOK -> LookStep(
@@ -326,9 +325,9 @@ private fun OnboardingStepPage(
             themeColor = userPreferences?.themeColor,
             backgroundWarmth = userPreferences?.backgroundWarmth ?: 0,
             isCompact = isCompact,
-            onUiModeSelected = viewModel.preferencesController::setUiMode,
-            onThemeColorSelected = viewModel.preferencesController::setThemeColor,
-            onBackgroundWarmthChanged = viewModel.preferencesController::setBackgroundWarmth,
+            onUiModeSelected = holders.preferencesController::setUiMode,
+            onThemeColorSelected = holders.preferencesController::setThemeColor,
+            onBackgroundWarmthChanged = holders.preferencesController::setBackgroundWarmth,
         )
 
         OnboardingStep.INSTRUMENT -> InstrumentStep(
@@ -338,18 +337,18 @@ private fun OnboardingStepPage(
             chordTuning = userPreferences?.chordTuning(),
             notation = (notation ?: UserPreferences.Notation.STANDARD).toChordNotation(),
             isCompact = isCompact,
-            onInstrumentClicked = { viewModel.dialogHost.showDialog(DialogType.Instrument) },
-            onTuningClicked = { viewModel.dialogHost.showDialog(DialogType.Tuning) },
+            onInstrumentClicked = { holders.dialogHost.showDialog(DialogType.Instrument) },
+            onTuningClicked = { holders.dialogHost.showDialog(DialogType.Tuning) },
         )
 
         OnboardingStep.FEATURES -> FeaturesStep(
             markModifier = markModifier,
             features = features,
             isCompact = isCompact,
-            onChordsEnabledChange = viewModel.preferencesController::setChordsWithDiagramsEnabled,
-            onMetronomeEnabledChange = viewModel.preferencesController::setMetronomeEnabled,
-            onTunerEnabledChange = viewModel.preferencesController::setTunerEnabled,
-            onScalesEnabledChange = viewModel.preferencesController::setScalesWithSuggestionsEnabled,
+            onChordsEnabledChange = holders.preferencesController::setChordsWithDiagramsEnabled,
+            onMetronomeEnabledChange = holders.preferencesController::setMetronomeEnabled,
+            onTunerEnabledChange = holders.preferencesController::setTunerEnabled,
+            onScalesEnabledChange = holders.preferencesController::setScalesWithSuggestionsEnabled,
         )
 
         OnboardingStep.NOTATION -> NotationStep(
@@ -357,19 +356,19 @@ private fun OnboardingStepPage(
             selected = notation,
             accidentals = userPreferences?.chordSpelling?.accidentals,
             isCompact = isCompact,
-            onSelected = viewModel.preferencesController::setNotation,
+            onSelected = holders.preferencesController::setNotation,
         )
 
         OnboardingStep.SYNC -> {
-            val syncState by viewModel.syncController.syncState.collectAsStateWithLifecycle()
+            val syncState by holders.syncController.syncState.collectAsStateWithLifecycle()
             SyncStep(
                 markModifier = markModifier,
                 syncState = syncState,
                 isCompact = isCompact,
                 onConnect = { completionPage ->
-                    viewModel.syncController.offeredSyncProvider?.let { viewModel.connectSyncProvider(it, completionPage) }
+                    holders.syncController.offeredSyncProvider?.let { holders.connectSyncProvider(it, completionPage) }
                 },
-                onCancel = viewModel.syncController::cancelSyncConnection,
+                onCancel = holders.syncController::cancelSyncConnection,
             )
         }
     }

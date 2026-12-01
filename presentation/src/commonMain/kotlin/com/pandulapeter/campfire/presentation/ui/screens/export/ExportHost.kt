@@ -29,7 +29,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.components.endwardTranslation
 import com.pandulapeter.campfire.presentation.ui.components.slideFractionSpec
@@ -56,10 +55,10 @@ internal class ExportTransition {
  */
 @Composable
 internal fun ExportHost(
-    viewModel: CampfireViewModel,
+    holders: ExportHolders,
     transition: ExportTransition,
 ) {
-    val visibleDialog by viewModel.dialogHost.visibleDialog.collectAsStateWithLifecycle()
+    val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()
     val target = visibleDialog as? DialogType.Export
     // The export on screen, which outlives the dialog for as long as the screen takes to slide away. One export
     // replacing another is the same screen with what it reads starting over, not a second one sliding in.
@@ -77,7 +76,7 @@ internal fun ExportHost(
             state = backGesture,
             onBackCompleted = {
                 closedByGesture = target
-                viewModel.dialogHost.dismissSheet(target)
+                holders.dialogHost.dismissSheet(target)
             },
         )
     }
@@ -117,7 +116,7 @@ internal fun ExportHost(
                     )
                 },
         ) {
-            ExportScreen(viewModel, dialog)
+            ExportScreen(holders, dialog)
         }
     }
 }

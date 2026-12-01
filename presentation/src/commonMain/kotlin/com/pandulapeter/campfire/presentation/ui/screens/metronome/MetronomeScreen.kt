@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.presentation.resources.metronome_audio_unavaila
 import com.pandulapeter.campfire.presentation.resources.metronome_audio_waiting
 import com.pandulapeter.campfire.presentation.resources.metronome_group_rhythm
 import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
@@ -62,36 +61,36 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.PageWidthLayout
 @Composable
 internal fun MetronomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: MetronomeHolders,
     layout: PageWidthLayout,
     scrollPosition: ScrollPosition,
     contentPadding: PaddingValues,
 ) {
-    val playback by viewModel.metronomeController.metronomePlayback.collectAsStateWithLifecycle()
+    val playback by holders.metronomeController.metronomePlayback.collectAsStateWithLifecycle()
     val isPlaying = playback is MetronomePlayback.Playing
     val scrollState = rememberRetainedScrollState(scrollPosition)
     ScrollToTopOnRequest(
-        requests = viewModel.navigator.scrollToTopRequests,
+        requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Metronome,
         scrollState = scrollState,
-        onSelectDestination = viewModel::selectTopLevelDestination,
+        onSelectDestination = holders.selectTopLevelDestination,
     )
     Column(
         // A metronome is practised with both hands on the instrument, and a screen that dims and locks takes the beat row
         // with it.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
     ) {
-        val panel = rememberMetronomePanelState(viewModel.metronomeController, viewModel.libraryState, viewModel.songTextStore)
+        val panel = rememberMetronomePanelState(holders.metronomeController, holders.libraryState, holders.songTextStore)
         MetronomePanel(
             // Where the list screens' bar would stand, so that the play button is on the New button's spot, as the Tuner
             // tab's reference tone is.
             modifier = Modifier.padding(top = NEW_ITEM_BUTTON_TOP_INSET),
             isPlaying = panel.isPlaying,
             beatLevels = panel.beatLevels,
-            beats = viewModel.metronomeController.metronomeBeats,
+            beats = holders.metronomeController.metronomeBeats,
             isFlashEnabled = panel.isFlashEnabled,
-            onBeatLevelsChanged = { levels -> viewModel.metronomeController.setBeatLevels(panel.timeSignature, levels) },
-            onPlayStop = viewModel.metronomeController::toggleMetronome,
+            onBeatLevelsChanged = { levels -> holders.metronomeController.setBeatLevels(panel.timeSignature, levels) },
+            onPlayStop = holders.metronomeController::toggleMetronome,
             // As wide as the page under it and centered as it is, so that the bar starts and ends where the rows it heads do.
             pageMaxWidth = layout.animatedPageMaxWidth(sections = 2),
             contentPadding = contentPadding.only(start = true, end = true),
@@ -105,11 +104,11 @@ internal fun MetronomeScreen(
             isCentered = true,
             section = {
                 MetronomeBarOptions(
-                    viewModel = viewModel,
+                    holders = holders,
                     playback = playback,
                 )
             },
-            secondSection = { MetronomePlaybackSection(metronomeController = viewModel.metronomeController) },
+            secondSection = { MetronomePlaybackSection(metronomeController = holders.metronomeController) },
         )
     }
 }
@@ -121,10 +120,10 @@ internal fun MetronomeScreen(
  */
 @Composable
 private fun MetronomeBarOptions(
-    viewModel: CampfireViewModel,
+    holders: MetronomeHolders,
     playback: MetronomePlayback,
 ) = SettingsSection(title = stringResource(Res.string.metronome_group_rhythm)) {
-    val settings by viewModel.metronomeController.metronomeSettings.collectAsStateWithLifecycle()
+    val settings by holders.metronomeController.metronomeSettings.collectAsStateWithLifecycle()
     AnimatedSettingsRow(value = (playback as? MetronomePlayback.Playing)?.audioIssue) { issue ->
         SettingsMessage(
             text = stringResource(
@@ -138,7 +137,7 @@ private fun MetronomeBarOptions(
     }
     TempoSetting(
         bpm = settings.bpm,
-        onBpmChanged = { value -> viewModel.metronomeController.updateMetronomeSettings { copy(bpm = MetronomePattern.coerceBpm(value)) } },
+        onBpmChanged = { value -> holders.metronomeController.updateMetronomeSettings { copy(bpm = MetronomePattern.coerceBpm(value)) } },
     )
     SettingsSubsection(
         title = stringResource(Res.string.metronome_time_signature),
@@ -147,7 +146,7 @@ private fun MetronomeBarOptions(
     ) {
         TimeSignaturePicker(
             timeSignature = settings.timeSignatureOrDefault,
-            onChange = { value -> viewModel.metronomeController.updateMetronomeSettings { copy(timeSignature = value.toString()) } },
+            onChange = { value -> holders.metronomeController.updateMetronomeSettings { copy(timeSignature = value.toString()) } },
         )
     }
 }

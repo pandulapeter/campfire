@@ -90,16 +90,15 @@ class CheckLayersTest(unittest.TestCase):
         self.assertEqual([], problems(MAIN + "ui/navigation/Navigator.kt", text, PACKAGES, view_model_rule=False))
         self.assertEqual(1, len(problems(MAIN + "ui/navigation/Navigator.kt", text, PACKAGES, view_model_rule=True)))
 
-    def test_with_the_view_model_rule_on_a_destination_entry_file_takes_the_view_model(self):
+    def test_with_the_view_model_rule_on_not_even_a_screen_takes_the_view_model(self):
         text = source("ui.screens.songs", "ui.CampfireViewModel")
-        self.assertEqual([], problems(MAIN + "ui/screens/songs/SongsScreen.kt", text, PACKAGES, view_model_rule=True))
-        self.assertEqual(1, len(problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES, view_model_rule=True)))
+        self.assertEqual(1, len(problems(MAIN + "ui/screens/songs/SongsScreen.kt", text, PACKAGES, view_model_rule=True)))
 
     def test_the_view_model_rule_is_on_and_lets_the_ui_package_take_the_view_model(self):
         self.assertEqual([], problems(MAIN + "ui/CampfireApp.kt", source("ui", "ui.CampfireViewModel"), PACKAGES))
         failures = problems(MAIN + "ui/messages/Messages.kt", source("ui.messages", "ui.CampfireViewModel"), PACKAGES)
         self.assertEqual(1, len(failures))
-        self.assertIn("only a destination's entry file", failures[0])
+        self.assertIn("only the ui package itself", failures[0])
 
     def test_a_test_source_file_is_not_judged(self):
         text = source("ui.components.songCard", "ui.navigation.CampfireDestination")

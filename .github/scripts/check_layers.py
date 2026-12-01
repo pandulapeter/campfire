@@ -12,10 +12,9 @@ Keeps the imports inside `:presentation` pointing one way: down the modules it i
 
 A package belongs to the module of the longest prefix listed in LAYERS (one marked exact matches only itself); a `ui.*`
 package not listed is state. A file may import its own module and lower ones only, in the order of ORDER, every feature
-module being one rank; a feature imports no other feature. `ui.CampfireViewModel` is imported only by a destination's
-entry file (`*Screen.kt` or `ExportHost.kt` directly in a `ui.screens.<a>` package) and by the `ui` package itself (the
-shells and the app's own effects); everything else is handed what it uses. VIEW_MODEL_RULE switches that rule, on for
-the tree.
+module being one rank; a feature imports no other feature. `ui.CampfireViewModel` is imported only by the `ui` package
+itself (the shells, the app's own effects, and the builders of each screen's holders); everything else is handed what
+it uses. VIEW_MODEL_RULE switches that rule, on for the tree.
 
 Only main source sets are judged: tests import shared helpers from wherever they sit, which is no layering of the app.
 Each judged file has every import judged, so that nothing is stored and no list of exceptions is kept; the tree is
@@ -140,15 +139,6 @@ def resolved(imported, packages):
     return best
 
 
-def is_entry_file(path, package):
-    name = os.path.basename(path)
-    return (
-        package.startswith(f"{ROOT}.ui.screens.")
-        and package.count(".") == f"{ROOT}.ui.screens.x".count(".")
-        and (name.endswith("Screen.kt") or name == "ExportHost.kt")
-    )
-
-
 def is_judged(path):
     match = SOURCES.match(path)
     return bool(match) and not match.group(1).lower().endswith("test")
@@ -166,10 +156,9 @@ def problems(path, text, packages, view_model_rule=VIEW_MODEL_RULE):
     result = []
     for imported in IMPORT.findall(text):
         if imported == VIEW_MODEL:
-            if view_model_rule and package != f"{ROOT}.ui" and not is_entry_file(path, package):
-                result.append(f"{path}: imports {imported}; only a destination's entry file (*Screen.kt or "
-                              "ExportHost.kt in a ui.screens.<screen> package) or the ui package itself takes the view "
-                              "model, pass the rest what it uses.")
+            if view_model_rule and package != f"{ROOT}.ui":
+                result.append(f"{path}: imports {imported}; only the ui package itself takes the view model, hand a "
+                              "screen the holders it uses (its *Holders class).")
             continue
         target = resolved(imported, packages)
         if target is None:

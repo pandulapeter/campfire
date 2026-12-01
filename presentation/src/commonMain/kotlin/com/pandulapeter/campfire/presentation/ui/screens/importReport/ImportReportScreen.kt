@@ -63,7 +63,6 @@ import com.pandulapeter.campfire.presentation.resources.import_review_title
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
 import com.pandulapeter.campfire.presentation.resources.import_status_stopped
 import com.pandulapeter.campfire.presentation.resources.import_status_title
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
@@ -82,35 +81,35 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
  */
 @Composable
 internal fun ImportReportScreen(
-    viewModel: CampfireViewModel,
+    holders: ImportReportHolders,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val current by viewModel.importReportState.importReport.collectAsStateWithLifecycle()
+    val current by holders.importReportState.importReport.collectAsStateWithLifecycle()
     // The screen is still composed while it slides away, after the view model has let go of what it showed.
     var report by remember { mutableStateOf(current) }
     current?.let { report = it }
     val shown = report ?: return
-    val progress by viewModel.importController.importProgress.collectAsStateWithLifecycle()
-    val isAddingToReview by viewModel.importController.isAddingToReview.collectAsStateWithLifecycle()
-    val songs by viewModel.libraryState.allSongs.collectAsStateWithLifecycle()
-    val setlists by viewModel.libraryState.setlists.collectAsStateWithLifecycle()
-    val isPerformanceModeEnabled by viewModel.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
-    val areSongsEnabled by viewModel.preferencesController.areSongsEnabled.collectAsStateWithLifecycle()
-    val userPreferences by viewModel.userPreferences.collectAsStateWithLifecycle()
+    val progress by holders.importController.importProgress.collectAsStateWithLifecycle()
+    val isAddingToReview by holders.importController.isAddingToReview.collectAsStateWithLifecycle()
+    val songs by holders.libraryState.allSongs.collectAsStateWithLifecycle()
+    val setlists by holders.libraryState.setlists.collectAsStateWithLifecycle()
+    val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val areSongsEnabled by holders.preferencesController.areSongsEnabled.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     val warning = importFeatureWarning(
         areSongsEnabled = areSongsEnabled,
         areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
         hasSetlists = (shown as? ImportReport.Review)?.plan?.setlists?.isNotEmpty() == true ||
             (shown as? ImportReport.Finished)?.result?.importedSetlistFileNames?.isNotEmpty() == true,
     )
-    val searchState = viewModel.importReportState.search
+    val searchState = holders.importReportState.search
     val query by searchState.activeQuery.collectAsStateWithLifecycle("")
     // Read through the state rather than off the stage, so that a tick recomposes the rows and the counts that read
     // it rather than everything the stage is handed to.
     val choices = remember { { (report as? ImportReport.Review)?.choices ?: ImportChoices() } }
     val plan = (shown as? ImportReport.Review)?.plan
-    val normalizeForSearch = remember { foldedOnce(viewModel.songRenderer::normalizeForSearch) }
+    val normalizeForSearch = remember { foldedOnce(holders.songRenderer::normalizeForSearch) }
     val reviewSections = remember(plan, songs, setlists) { plan?.let { importReviewSections(it, songs, setlists) }.orEmpty() }
     val matchingReviewSections = remember(reviewSections, query) { reviewSections.matchingReview(query, normalizeForSearch) }
     val importCount by remember(plan) { derivedStateOf { plan?.takeIf { it.hasEntriesToChoose }?.let { importReviewSummary(it, choices()).importCount } } }
@@ -156,7 +155,7 @@ internal fun ImportReportScreen(
                     ) {
                         ImportLoadingContent(
                             progress = progress ?: ImportProgress(ImportProgress.Phase.UNPACKING),
-                            onCancel = viewModel.importController::cancelImportPreparation,
+                            onCancel = holders.importController::cancelImportPreparation,
                         )
                     }
 
@@ -164,7 +163,7 @@ internal fun ImportReportScreen(
                         modifier = Modifier.fillMaxSize().padding(contentPadding.only(bottom = true)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        ImportFailedContent(failure = stage, onCopyPage = { viewModel.dialogHost.showDialog(DialogType.PageLink(it)) })
+                        ImportFailedContent(failure = stage, onCopyPage = { holders.dialogHost.showDialog(DialogType.PageLink(it)) })
                     }
 
                     is ImportReport.Review -> ReportList(
@@ -176,18 +175,18 @@ internal fun ImportReportScreen(
                             choices = choices,
                             warning = warning,
                             sharedLinkUpdateCount = stage.sharedLinkUpdateCount,
-                            onEditTags = { viewModel.dialogHost.showDialog(DialogType.ImportTags) },
+                            onEditTags = { holders.dialogHost.showDialog(DialogType.ImportTags) },
                         )
                         if (reviewSections.isNotEmpty()) searchField(searchState = searchState, listState = listState, index = REVIEW_HEADER_ITEM_COUNT)
                         reviewSections(
                             sections = matchingReviewSections,
                             isFiltered = query.isNotBlank(),
                             choices = choices,
-                            onEntriesChosenChange = viewModel.importReportState::setImportEntriesChosen,
-                            onConflictResolutionSelected = viewModel.importReportState::setImportConflictResolution,
-                            onGroupConflictResolutionSelected = viewModel.importReportState::setImportGroupConflictResolution,
-                            onOpenSong = (viewModel.navigator::openReportedSong).takeIf { areSongsEnabled },
-                            onOpenPreview = (viewModel.importReportState::openReviewPreview).takeIf { areSongsEnabled },
+                            onEntriesChosenChange = holders.importReportState::setImportEntriesChosen,
+                            onConflictResolutionSelected = holders.importReportState::setImportConflictResolution,
+                            onGroupConflictResolutionSelected = holders.importReportState::setImportGroupConflictResolution,
+                            onOpenSong = (holders.navigator::openReportedSong).takeIf { areSongsEnabled },
+                            onOpenPreview = (holders.importReportState::openReviewPreview).takeIf { areSongsEnabled },
                         )
                     }
 
@@ -212,8 +211,8 @@ internal fun ImportReportScreen(
                             sections = matchingResultSections,
                             isFiltered = query.isNotBlank(),
                             isPerformanceModeEnabled = isPerformanceModeEnabled,
-                            onOpenSong = (viewModel.navigator::openReportedSong).takeIf { areSongsEnabled },
-                            onEditSong = { viewModel.editorSession.openEditor(it) },
+                            onOpenSong = (holders.navigator::openReportedSong).takeIf { areSongsEnabled },
+                            onEditSong = { holders.editorSession.openEditor(it) },
                         )
                     }
                 }
@@ -227,8 +226,8 @@ internal fun ImportReportScreen(
                 importCount = importCount,
                 isImportEnabled = !isAddingToReview,
                 isKeyboardVisible = isKeyboardVisible,
-                onImport = viewModel.importController::confirmImport,
-                onRetry = viewModel.importController::retryImport,
+                onImport = holders.importController::confirmImport,
+                onRetry = holders.importController::retryImport,
                 onDone = onBack,
             )
         }

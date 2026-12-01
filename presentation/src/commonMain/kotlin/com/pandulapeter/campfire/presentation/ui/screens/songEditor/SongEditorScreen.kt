@@ -36,7 +36,6 @@ import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.song_details_no_data
 import com.pandulapeter.campfire.presentation.resources.song_details_no_data_hint
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
 import com.pandulapeter.campfire.presentation.ui.components.EmptyStateAction
@@ -63,15 +62,15 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun SongEditorScreen(
     modifier: Modifier = Modifier,
-    viewModel: CampfireViewModel,
+    holders: SongEditorHolders,
     destination: CampfireDestination.SongEditor,
     windowSize: WindowSize,
     contentPadding: PaddingValues,
     urlOpener: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val songTexts by viewModel.songTextStore.songTexts.collectAsStateWithLifecycle()
-    val failedSongFileNames by viewModel.songTextStore.failedSongFileNames.collectAsStateWithLifecycle()
+    val songTexts by holders.songTextStore.songTexts.collectAsStateWithLifecycle()
+    val failedSongFileNames by holders.songTextStore.failedSongFileNames.collectAsStateWithLifecycle()
     // The text the field starts from, taken once. What the file holds afterwards is only ever compared with what has
     // been typed: an editor that followed songTexts would be taken apart, the field and the draft with it, by a
     // sync run deleting the file or a rescan failing to read it - the two moments the draft is the only copy left.
@@ -85,35 +84,35 @@ internal fun SongEditorScreen(
     //
     // The field is in the editor's notation, so every text of the file it is compared with or replaced by is too.
     var hasOpened by rememberSaveable(destination.fileName) { mutableStateOf(false) }
-    val notation = viewModel.editorSession.editorNotation
-    val editorTextOf = remember(notation) { { text: String -> viewModel.songRenderer.editorTextOf(text, notation) } }
+    val notation = holders.editorSession.editorNotation
+    val editorTextOf = remember(notation) { { text: String -> holders.songRenderer.editorTextOf(text, notation) } }
     var initialText by remember(destination.fileName) {
         mutableStateOf(
             // Not before the draft a previous run left has been looked at: an Android process restored on a long document
             // gets its text from there, and the field's saved state is only read once, as the loaded editor composes.
-            if (viewModel.editorSession.isEditorDraftRecoveryPending.value) {
+            if (holders.editorSession.isEditorDraftRecoveryPending.value) {
                 null
             } else {
-                viewModel.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf)
-                    ?: viewModel.editorSession.retainedEditorField(destination.fileName)?.let { "" }
+                holders.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf)
+                    ?: holders.editorSession.retainedEditorField(destination.fileName)?.let { "" }
             }
         )
     }
     // A song that has no file yet has nothing to read: its text is the draft's, and the field is compared with none.
     LaunchedEffect(destination.fileName) {
-        if (!destination.isNewSong) viewModel.songTextStore.loadSongContent(destination.fileName).join()
-        viewModel.editorSession.editorDraftRecovery.await()
+        if (!destination.isNewSong) holders.songTextStore.loadSongContent(destination.fileName).join()
+        holders.editorSession.editorDraftRecovery.await()
         if (initialText == null && (hasOpened || destination.isNewSong)) {
-            initialText = viewModel.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf) ?: ""
+            initialText = holders.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf) ?: ""
         }
-        initialText = initialText ?: viewModel.songTextStore.songTexts.mapNotNull { it[destination.fileName] }.first().let(editorTextOf)
+        initialText = initialText ?: holders.songTextStore.songTexts.mapNotNull { it[destination.fileName] }.first().let(editorTextOf)
         hasOpened = true
     }
     // Read only mode takes in no picture, as it changes nothing else: an editor is open in it only on a shared text.
-    val isPerformanceModeEnabled by viewModel.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val isPerformanceModeEnabled by holders.preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     val filePicker = LocalFilePicker.current
     val imageMenuState = rememberOverflowMenuState()
-    val isAttachmentsEnabled = viewModel.userPreferences.collectAsStateWithLifecycle().value?.isAttachmentsEnabled != false
+    val isAttachmentsEnabled = holders.userPreferences.collectAsStateWithLifecycle().value?.isAttachmentsEnabled != false
     val imagePick = remember(isPerformanceModeEnabled, isAttachmentsEnabled, destination.fileName, filePicker) {
         if (isPerformanceModeEnabled) {
             null
@@ -122,10 +121,10 @@ internal fun SongEditorScreen(
                 canPickPhotos = filePicker.canPickPhotos,
                 menuState = imageMenuState,
                 onPick = { source ->
-                    viewModel.editorSession.images.pickImages(destination.fileName) { filePicker.pickPictures(source, isMultiple = true) }
+                    holders.editorSession.images.pickImages(destination.fileName) { filePicker.pickPictures(source, isMultiple = true) }
                 },
-                onLink = { viewModel.dialogHost.showDialog(DialogType.PictureLink(destination.fileName)) },
-                onAttach = if (isAttachmentsEnabled) ({ viewModel.editorSession.images.attach(destination.fileName, filePicker::pickAttachment) }) else null,
+                onLink = { holders.dialogHost.showDialog(DialogType.PictureLink(destination.fileName)) },
+                onAttach = if (isAttachmentsEnabled) ({ holders.editorSession.images.attach(destination.fileName, filePicker::pickAttachment) }) else null,
             )
         }
     }
@@ -139,17 +138,17 @@ internal fun SongEditorScreen(
             SongNotLoadedPane(
                 contentPadding = contentPadding,
                 hasFailed = destination.fileName in failedSongFileNames,
-                onRetry = { viewModel.songTextStore.loadSongContent(destination.fileName) },
+                onRetry = { holders.songTextStore.loadSongContent(destination.fileName) },
                 onClose = onBack,
             )
         } else {
             LoadedSongEditor(
-                editorSession = viewModel.editorSession,
-                songTexts = viewModel.songTextStore.songTexts,
-                songRenderer = viewModel.songRenderer,
-                songMetadataEditing = viewModel.songMetadataEditing,
-                userPreferencesFlow = viewModel.userPreferences,
-                dialogHost = viewModel.dialogHost,
+                editorSession = holders.editorSession,
+                songTexts = holders.songTextStore.songTexts,
+                songRenderer = holders.songRenderer,
+                songMetadataEditing = holders.songMetadataEditing,
+                userPreferencesFlow = holders.userPreferences,
+                dialogHost = holders.dialogHost,
                 destination = destination,
                 initialText = text,
                 hasSavedText = songTexts[destination.fileName] != null,
