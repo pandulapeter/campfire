@@ -90,7 +90,13 @@ function finish(code, message) {
     }
     chrome.kill('SIGKILL');
     server.close();
-    rmSync(profile, { recursive: true, force: true });
+    // A killed Chrome's helpers may still be writing the profile for a moment, and a temporary folder left behind is
+    // no reason to fail a check that has already been decided.
+    try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch {
+        // The runner's temporary folder is discarded with it.
+    }
     process.exit(code);
 }
 
