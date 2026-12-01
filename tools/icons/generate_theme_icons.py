@@ -9,18 +9,18 @@
 """
 Writes every app icon Campfire ships, in every theme color the app offers, out of the orange ones drawn by hand.
 
-    python3 app/generate_theme_icons.py
+    python3 tools/icons/generate_theme_icons.py
 
 Run from anywhere, with Pillow and NumPy installed (and on a Mac, for `iconutil`), after any of the sources in
-`app/icons` has changed; the output is committed. The sources are the only icons that are drawn: `ios/` is the iOS
-icon's light, dark and tinted appearance, `appIcon.icns` and `appIcon.ico` the packaged macOS and Windows icons,
-`app_icon.png` the round one of the desktop windows and Linux, and `icon-192.png` the web's. Every other icon is one of
-those with its orange moved to the seed of a palette (see MaterialColorSchemes.kt, whose seeds SEEDS repeats), in
-Oklab so that the move keeps what the eye reads as the same lightness and saturation. A pixel is moved in proportion to
-how much orange it has, so the white of the mark, the shadows and the dark icon's near-black stay what they are while
-the fills, gradients and glows follow the color. No icon ends up more saturated than the orange one, though, whatever
-its seed: the seeds are chosen for their palettes rather than their icons, and the loudest of them would be louder
-than the rest of the set.
+`tools/icons/sources` (beside this script) has changed; the output is committed. The sources are the only icons that
+are drawn: `ios/` is the iOS icon's light, dark and tinted appearance, `appIcon.icns` and `appIcon.ico` the packaged
+macOS and Windows icons, `app_icon.png` the round one of the desktop windows and Linux, and `icon-192.png` the web's.
+Every other icon is one of those with its orange moved to the seed of a palette (see MaterialColorSchemes.kt, whose
+seeds SEEDS repeats), in Oklab so that the move keeps what the eye reads as the same lightness and saturation. A pixel
+is moved in proportion to how much orange it has, so the white of the mark, the shadows and the dark icon's near-black
+stay what they are while the fills, gradients and glows follow the color. No icon ends up more saturated than the
+orange one, though, whatever its seed: the seeds are chosen for their palettes rather than their icons, and the
+loudest of them would be louder than the rest of the set.
 
 The app's own icon, and so every packaged one, is the promotional material's purple to orange gradient: its orange is
 moved to the color the gradient has at that pixel's place along the diagonal, which is read off the background of
@@ -51,8 +51,8 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCES = os.path.join(ROOT, 'app/icons')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources')
 IOS_ASSETS = os.path.join(ROOT, 'app/ios/iosApp/iosApp/AppIcons.xcassets')
 WEB_RESOURCES = os.path.join(ROOT, 'app/web/src/wasmJsMain/resources')
 DESKTOP_DRAWABLES = os.path.join(ROOT, 'app/desktop/src/main/composeResources/drawable')

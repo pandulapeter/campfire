@@ -96,5 +96,5 @@ measured), so a string uses no visible character the bundled files lack; a new o
   icon, web favicon, a running Linux app's window icon. Not Windows (the Store package draws the taskbar) or the Mac
   Dock (a runtime icon is flat, without the system's clear, tinted, or dark styles). `isAppIconThemed` turns it off.
 - Every packaged icon is the diagonal gradient of the app's purple and orange. Android's launcher and Play icons are
-  drawn as they are; every other is the hand-drawn orange one in `app/icons`, recolored by `app/generate_theme_icons.py`
-  (outputs committed).
+  drawn as they are; every other is the hand-drawn orange one in `tools/icons/sources`, recolored by
+  `tools/icons/generate_theme_icons.py` (outputs committed).

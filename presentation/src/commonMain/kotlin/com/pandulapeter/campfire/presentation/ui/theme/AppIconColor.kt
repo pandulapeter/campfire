@@ -21,10 +21,10 @@ val UserPreferences?.appIconThemeColor
 
 /**
  * The color of the app icon that goes with a theme color, the one the platforms name their icon files by (its
- * [UserPreferences.ThemeColor.id]). Every color the app offers has an icon of its own, generated from the hand-drawn orange ones
- * by `app/generate_theme_icons.py`, except [UserPreferences.ThemeColor.SYSTEM]: only Android honors it, and has an icon
- * the system colors for it (see `AppIconSwitcher` in `:app:android`), and everywhere else the theme falls back to the
- * app's own palette, so the icon does too. So does a preference that has not been read yet.
+ * [UserPreferences.ThemeColor.id]). Every color the app offers has an icon of its own, generated from the hand-drawn
+ * orange ones by `tools/icons/generate_theme_icons.py`, except [UserPreferences.ThemeColor.SYSTEM]: only Android honors
+ * it, and has an icon the system colors for it (see `AppIconSwitcher` in `:app:android`), and everywhere else the theme
+ * falls back to the app's own palette, so the icon does too. So does a preference that has not been read yet.
  *
  * A new theme color needs an icon on every platform: a seed in that script, an alternate icon name in the Xcode
  * project, a launcher alias in the Android manifest, and an entry in the desktop's `AppIcon.kt` and Android's switcher.

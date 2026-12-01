@@ -34,7 +34,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.koin.android)
-    baselineProfile(project(":app:baselineprofile"))
+    baselineProfile(project(":tools:baselineprofile"))
 }
 
 android {

@@ -54,7 +54,6 @@ depends on `api` modules and gets wiring through Koin.
 
 ```
 app:android / desktop / ios / web     entry points, platform chrome, "open with" and share intents
-  app:baselineprofile                 Baseline Profile generator for app:android, run by hand
   app:di                              the Koin application; the one place every module is named
   presentation                        CampfireViewModel, Navigation 3 back stack, theme, every screen, strings
   domain:api / :implementation        use cases (single-method interfaces)
@@ -71,12 +70,14 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
     tuner:api / :implementation       pitch detection, tones, mic input
+  tools:baselineprofile               Baseline Profile generator for app:android, run by hand
   tools:screenshots                   store screenshots and UI tests: the desktop build rendered offscreen
   tools/page-model                    trains the page model :libs:pagesong runs, over a private corpus (Python)
   tools/promo-video                   the promo video: Remotion over Promo.kt's footage, with the owner's recording
   tools/fonts                         draws ♭ ♮ ♯ into the bundled Inter and ♮ into JetBrains Mono, which lack them;
                                       extracts abc2svg's music glyphs for the notation drawing
   tools/abc2svg                       rebuilds the bundled abc2svg and its music glyphs from a release tag
+  tools/icons                         every shipped icon in every theme color, recolored from the hand-drawn orange ones
 ```
 
 `campfire-library` fails the build when a `:libs:*` module depends on a project outside `:libs:` (`gradle/build-logic`).
@@ -118,7 +119,7 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 - Modules apply the convention plugins in `gradle/build-logic`. Platform code goes in `androidMain` / `desktopMain` /
   `iosMain` / `wasmJsMain`, JVM code shared by Android and desktop in `jvmSharedMain`. The four platform `:app:*`
-  modules, `:app:baselineprofile`, and `:tools:screenshots` are single-platform; every other module is multiplatform.
+  modules, `:tools:baselineprofile`, and `:tools:screenshots` are single-platform; every other module is multiplatform.
 - `:libs:chordpro`, `:libs:chordsheet`, `:libs:pagesong`, and the `api` modules of `:libs:abc`, `:libs:metronome`, and
   `:libs:tuner` use `explicitApi()`. Layers are crossed through `mapper/` packages. The rest of the code style (JVM-free
   shared code, `Impl` naming, Material 3 Expressive only, never M2) is the `code-style` skill's; formatting, license
@@ -383,7 +384,7 @@ same way.
 Commands:
 
 - `./gradlew :app:android:assembleDebug` (from the IDE, "Android", never "Default Activity")
-- `./gradlew :app:android:generateBaselineProfile` on an emulator; the output is committed (`app/baselineprofile`).
+- `./gradlew :app:android:generateBaselineProfile` on an emulator; the output is committed (`app/android/src/main/generated`).
 - `./gradlew :app:desktop:run`; `:app:desktop:packageDistributionForCurrentOS` for installers
 - `./gradlew :app:ios:linkDebugFrameworkIosSimulatorArm64`; run from Xcode (`app/ios/iosApp/iosApp.xcodeproj`) or the
   `xcodebuild` line in `app/ios/CLAUDE.md`, then `xcrun simctl install/launch`

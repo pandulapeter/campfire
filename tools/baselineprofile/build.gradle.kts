@@ -28,7 +28,7 @@ android {
     targetProjectPath = ":app:android"
 }
 
-// The profile is recorded on whatever device is connected (the local emulator, see app/baselineprofile/CLAUDE.md),
+// The profile is recorded on whatever device is connected (the local emulator, see tools/baselineprofile/CLAUDE.md),
 // never on CI.
 baselineProfile {
     useConnectedDevices = true

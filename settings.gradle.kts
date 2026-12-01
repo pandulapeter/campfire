@@ -86,7 +86,6 @@ gradle.beforeProject {
 rootProject.name = "Campfire"
 include(
     ":app:android",
-    ":app:baselineprofile",
     ":app:desktop",
     ":app:di",
     ":app:ios",
@@ -112,5 +111,6 @@ include(
     ":libs:tuner:api",
     ":libs:tuner:implementation",
     ":presentation",
+    ":tools:baselineprofile",
     ":tools:screenshots",
 )
