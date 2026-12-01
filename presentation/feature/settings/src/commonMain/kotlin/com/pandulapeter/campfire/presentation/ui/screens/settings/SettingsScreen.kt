@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingsScreen(
+fun SettingsScreen(
     modifier: Modifier = Modifier,
     holders: SettingsHolders,
     layout: PageWidthLayout,

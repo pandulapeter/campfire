@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /** The features the shortcuts listed depend on, as [preferencesController] has them, for the sheet and the shells' lists. */
 @Composable
-internal fun shortcutFeatures(preferencesController: PreferencesController): ShortcutFeatures {
+fun shortcutFeatures(preferencesController: PreferencesController): ShortcutFeatures {
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val isReadOnly by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     return ShortcutFeatures(

@@ -70,7 +70,7 @@ import kotlinx.coroutines.flow.StateFlow
  * choosing to continue without it, and one that comes back waits for unsaved text again.
  */
 @Composable
-internal fun AppUpdateGate(
+fun AppUpdateGate(
     modifier: Modifier = Modifier,
     isAppOnScreenFlow: StateFlow<Boolean>,
     hasUnsavedEditorChangesFlow: StateFlow<Boolean>,

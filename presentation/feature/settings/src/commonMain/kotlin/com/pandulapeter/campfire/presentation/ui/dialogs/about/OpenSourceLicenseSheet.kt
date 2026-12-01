@@ -47,7 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
  * thousands of lines, which one text would lay out whole before the sheet could open.
  */
 @Composable
-internal fun OpenSourceLicenseSheet(
+fun OpenSourceLicenseSheet(
     onDismiss: () -> Unit,
     dialog: DialogType.OpenSourceLicense,
     urlOpener: (String) -> Unit,

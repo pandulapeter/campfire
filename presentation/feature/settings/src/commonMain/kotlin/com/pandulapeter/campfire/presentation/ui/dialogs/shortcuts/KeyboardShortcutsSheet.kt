@@ -69,7 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * Ctrl / Cmd + slash or `?` from anywhere, and from Settings → About where there is a keyboard.
  */
 @Composable
-internal fun KeyboardShortcutsSheet(
+fun KeyboardShortcutsSheet(
     preferencesController: PreferencesController,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(

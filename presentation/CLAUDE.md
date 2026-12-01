@@ -17,29 +17,23 @@ local sources.
   with the photo library too), a `Flow` of files the OS handed over ("open with", share), and drops; Android's also
   shared texts, iOS's the share extension's `InboxShare`s.
 
-## Package layers
+## Modules
 
-The packages are grouped into the modules `:presentation` is being split into
-(`documentation/plans/presentation-feature-modules.md`); `.github/scripts/check_layers.py` holds the table and fails a
-commit whose imports go up it (main source sets only, tests import from anywhere). A package belongs to the longest
-prefix listed; an unlisted `ui.*` package is state.
+`:presentation` is the shell: the `ui` package itself (`CampfireApp`, `CampfireScreens`, the view model, the holders
+each screen gets) and `chrome`, on top of the shared modules and one module per feature. The shared modules, each
+depending on the one before it (`api`, so a module sees all of them below it): `resources`, `foundation`,
+`design-system`, `state`, `music`, and `song-view` (each module's `CLAUDE.md` says what it holds). `:presentation:testing`
+holds what the tests of several modules share. `.github/scripts/check_layers.py` holds which package belongs to which
+module and fails an import up the order or across features, which the module graph now also refuses.
 
-| Module | Packages (under `ui.` unless rooted) |
-|---|---|
-| resources | `resources`, `localization` |
-| foundation | the root package itself (`Module.kt`, the generated version), `mapper`, `theme`, `platform`, `search`, `progress` |
-| designsystem | `components`, `settingsPage` |
-| state | everything else shared: `state`, `navigation`, `messages`, `launch`, `fontScale`, `playing`, `rendering`, `songInfo`, `pictures`, `sync`, `share`, `firstRun`, `tabs`, the `dialogs` package itself and its `sheet`, `forms`, `pickers`, and `labels`, and the music models (`instrument.model`, `chords.model`, `tuner.model`, `scales.model`) |
-| music | `chords`, `instrument`, `scales`, `tuner`, `metronome`, `preferences`, `dialogs.instrument`, `dialogs.scales` |
-| songview | `songView`, `songLayout`, `notation`, `print`, the `screens` package itself |
-| a feature each | each `screens.<screen>`, and `dialogs.playing` and `dialogs.songDisplay` (song details), `dialogs.pageLink` (import report), `dialogs.lookup`, `dialogs.about`, `dialogs.shortcuts`, and `update` (settings), `widget`, `shortcuts`, `spreadTheWord` with `dialogs.spreadTheWord` |
-| shell | the `ui` package itself, `chrome` |
-
-A file imports its own module and those listed before it only; a feature imports no other feature (it opens one by
-its destination) and nothing of the shell. A declaration a lower module needs moves down, or is passed in. Only the
-`ui` package imports `ui.CampfireViewModel`, which the script checks: a destination's entry file (`*Screen.kt` directly
-in `ui.screens.<a>`, or `ExportHost.kt`) takes its screen's `*Holders`, the holders and callbacks it uses of the view
-model, which `ui/ScreenHolders.kt` builds; everything else is handed the holders, state, and callbacks it uses.
+**A feature** is `presentation/feature/<name>` (`:presentation:feature:<name>`, dashed), applying
+`campfire-presentation`, which hands it the shared modules through `song-view` and fails a dependency on another feature
+or on the shell. Its packages keep their names. Its destination's entry file (`*Screen.kt` directly in
+`ui.screens.<a>`, or `ExportHost.kt`) takes its screen's `*Holders`, which the shell's `ui/ScreenHolders.kt` builds from
+the view model, and the shell registers it in `CampfireScreens` and depends on the module; a feature opens another by
+its destination. A feature with Koin definitions has a `@Module @ComponentScan` object of its own, named in `:app:di`.
+Its tests sit in it; a test that drives the shell or two features sits in the shell. Its `CLAUDE.md` says what it holds;
+its packages keep theirs. Only the `ui` package imports `ui.CampfireViewModel`, which the script checks.
 
 ## Text and document imports
 

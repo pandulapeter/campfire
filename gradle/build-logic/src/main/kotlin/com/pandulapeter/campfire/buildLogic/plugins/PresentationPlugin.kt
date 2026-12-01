@@ -67,7 +67,7 @@ class PresentationPlugin : Plugin<Project> {
         configurations.configureEach {
             val configurationName = name
             dependencies.configureEach {
-                if (this is ProjectDependency && (this.path == SHELL || this.path.startsWith(FEATURE))) {
+                if (this is ProjectDependency && this.path != featurePath && (this.path == SHELL || this.path.startsWith(FEATURE))) {
                     throw GradleException(
                         "$featurePath depends on ${this.path} in $configurationName, but a feature may depend on neither another feature nor the shell.",
                     )

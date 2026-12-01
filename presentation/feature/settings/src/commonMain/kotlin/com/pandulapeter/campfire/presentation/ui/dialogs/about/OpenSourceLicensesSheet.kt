@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.painterResource
  * draws the desktop build as the other platforms) leaves the entry with its links alone.
  */
 @Composable
-internal fun OpenSourceLicensesSheet(
+fun OpenSourceLicensesSheet(
     dialogHost: DialogHost,
 ) = CampfireBottomSheet(
     title = stringResource(Res.string.settings_open_source_licenses),

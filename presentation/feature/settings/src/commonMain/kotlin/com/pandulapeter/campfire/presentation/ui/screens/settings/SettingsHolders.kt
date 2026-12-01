@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class SettingsHolders(
+data class SettingsHolders(
     val coverArtSearchController: CoverArtSearchController,
     val dialogHost: DialogHost,
     val firstRunController: FirstRunController,

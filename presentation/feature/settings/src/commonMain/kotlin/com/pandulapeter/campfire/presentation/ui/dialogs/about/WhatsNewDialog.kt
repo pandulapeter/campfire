@@ -45,7 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.CloseWhenRequested
  * release or larger interface text.
  */
 @Composable
-internal fun WhatsNewDialog(
+fun WhatsNewDialog(
     onDismiss: () -> Unit,
 ) {
     CloseWhenRequested(onDismiss)
