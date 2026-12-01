@@ -36,7 +36,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.shortcut_find_on
-import com.pandulapeter.campfire.presentation.ui.chrome.label
+import com.pandulapeter.campfire.presentation.ui.navigation.label
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyNames

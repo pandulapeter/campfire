@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.screenShortcutOf
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SETTINGS_TAB_ROW_MAX_WIDTH
+import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 /**
  * The switch between the tools behind the Tools item of the navigation bar or of a rail too short for every item (see

@@ -52,6 +52,7 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 @OptIn(ExperimentalTestApi::class)
 internal class ChromeUnderCardTest {

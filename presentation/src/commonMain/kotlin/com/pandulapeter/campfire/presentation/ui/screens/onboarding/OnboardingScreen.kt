@@ -58,10 +58,10 @@ import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
-import com.pandulapeter.campfire.presentation.ui.chrome.contentEdges
+import com.pandulapeter.campfire.presentation.ui.components.contentEdges
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.chrome.withMinTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull

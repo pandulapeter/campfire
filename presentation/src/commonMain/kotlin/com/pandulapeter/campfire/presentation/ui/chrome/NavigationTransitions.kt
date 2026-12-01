@@ -156,16 +156,6 @@ private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.onboardin
 internal fun backgroundSlideOffset(fullSlideOffset: Int) = (fullSlideOffset * BACKGROUND_SLIDE_FRACTION).roundToInt()
 
 /**
- * A horizontal translation of [distance] pixels towards the end edge, for the slides drawn by hand in a graphics layer
- * (the export screen's), which unlike [AnimatedContentTransitionScope.SlideDirection.End] are not resolved against the
- * layout direction by Compose.
- */
-internal fun endwardTranslation(distance: Float, layoutDirection: LayoutDirection) = when (layoutDirection) {
-    LayoutDirection.Ltr -> distance
-    LayoutDirection.Rtl -> -distance
-}
-
-/**
  * The theme's default spatial spring, made to settle once the card is within a pixel of where it lands. The theme's
  * spring carries no visibility threshold, so on an [IntOffset] it runs on to a hundredth of a pixel: a screen that
  * has not moved a whole pixel for the last third of a second is still counted as moving, and [ScreenSurface] takes
@@ -184,16 +174,6 @@ private fun MotionScheme.slideSpec() = when (val spec = defaultSpatialSpec<IntOf
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun MotionScheme.veilSpec() = when (val spec = defaultSpatialSpec<Color>()) {
     is SpringSpec -> spring<Color>(stiffness = spec.stiffness)
-    else -> spec
-}
-
-/**
- * [slideSpec] for a slide animated as the fraction of the width it has covered rather than as an offset, which keeps
- * the two on the same curve. It settles within a thousandth of the width, a pixel or less on any window it is seen in.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun MotionScheme.slideFractionSpec() = when (val spec = defaultSpatialSpec<Float>()) {
-    is SpringSpec -> spring(dampingRatio = spec.dampingRatio, stiffness = spec.stiffness, visibilityThreshold = SLIDE_FRACTION_THRESHOLD)
     else -> spec
 }
 
@@ -258,5 +238,3 @@ private const val BACKGROUND_SLIDE_FRACTION = 0.12f
 private const val ONBOARDING_FINISH_APP_SCALE = 0.9f
 private const val ONBOARDING_FINISH_ONBOARDING_SCALE = 1.15f
 private val ONBOARDING_CONTENT_KEY = CampfireDestination.Onboarding(isOpenedFromSettings = false).contentKey
-
-private const val SLIDE_FRACTION_THRESHOLD = 0.001f

@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 @OptIn(ExperimentalTestApi::class)
 internal class LayoutDirectionTest {

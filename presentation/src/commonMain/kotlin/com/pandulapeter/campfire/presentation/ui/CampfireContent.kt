@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.chrome.NavigationChrome
 import com.pandulapeter.campfire.presentation.ui.chrome.NavigationChromeScaffold
 import com.pandulapeter.campfire.presentation.ui.chrome.railCapacityIn
 import com.pandulapeter.campfire.presentation.ui.chrome.rememberChromeLayers
-import com.pandulapeter.campfire.presentation.ui.chrome.withMinTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize

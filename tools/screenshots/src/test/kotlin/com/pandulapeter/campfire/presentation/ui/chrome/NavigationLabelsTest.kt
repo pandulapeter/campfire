@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 @OptIn(ExperimentalTestApi::class)
 internal class NavigationLabelsTest {

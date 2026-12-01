@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.chrome
+package com.pandulapeter.campfire.presentation.ui.navigation
 
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chords
@@ -17,10 +17,9 @@ import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.resources.tuner
-import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import org.jetbrains.compose.resources.StringResource
 
-/** The name of a top level screen: its item in the navigation chrome, and its button among the tools ([ToolsButtonGroup]). */
+/** The name of a top level screen: its item in the navigation chrome, and its button among the tools (`ToolsButtonGroup`). */
 internal val CampfireDestination.TopLevel.label: StringResource
     get() = when (this) {
         CampfireDestination.Songs -> Res.string.songs

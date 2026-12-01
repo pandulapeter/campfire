@@ -14,7 +14,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
-import com.pandulapeter.campfire.presentation.ui.chrome.endwardTranslation
+import com.pandulapeter.campfire.presentation.ui.components.endwardTranslation
 import kotlin.math.abs
 
 /**

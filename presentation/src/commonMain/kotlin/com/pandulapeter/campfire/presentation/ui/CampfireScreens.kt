@@ -24,11 +24,11 @@ import com.pandulapeter.campfire.presentation.ui.chrome.TopLevelScreenSurface
 import com.pandulapeter.campfire.presentation.ui.chrome.RailCapacity
 import com.pandulapeter.campfire.presentation.ui.chrome.groupedTools
 import com.pandulapeter.campfire.presentation.ui.chrome.backgroundSlideOffset
-import com.pandulapeter.campfire.presentation.ui.chrome.contentEdges
-import com.pandulapeter.campfire.presentation.ui.chrome.withMinTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.contentEdges
+import com.pandulapeter.campfire.presentation.ui.components.withMinTopEdge
 import com.pandulapeter.campfire.presentation.ui.chrome.coveredScreenScrim
 import com.pandulapeter.campfire.presentation.ui.chrome.coveredScreenScrimColor
-import com.pandulapeter.campfire.presentation.ui.chrome.endwardTranslation
+import com.pandulapeter.campfire.presentation.ui.components.endwardTranslation
 import com.pandulapeter.campfire.presentation.ui.chrome.navigationTransition
 import com.pandulapeter.campfire.presentation.ui.chrome.predictivePopTransition
 import androidx.compose.foundation.layout.Box
