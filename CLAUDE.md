@@ -70,7 +70,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
     tuner:api / :implementation       pitch detection, tones, mic input
-  tools:baselineprofile               Baseline Profile generator for app:android, run by hand
+  tools:baseline-profile              Baseline Profile generator for app:android, run by hand
   tools:screenshots                   store screenshots and UI tests: the desktop build rendered offscreen
   tools/page-model                    trains the page model :libs:pagesong runs, over a private corpus (Python)
   tools/promo-video                   the promo video: Remotion over Promo.kt's footage, with the owner's recording
@@ -119,7 +119,8 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 - Modules apply the convention plugins in `gradle/build-logic`. Platform code goes in `androidMain` / `desktopMain` /
   `iosMain` / `wasmJsMain`, JVM code shared by Android and desktop in `jvmSharedMain`. The four platform `:app:*`
-  modules, `:tools:baselineprofile`, and `:tools:screenshots` are single-platform; every other module is multiplatform.
+  modules, `:tools:baseline-profile`, and `:tools:screenshots` are single-platform; every other module is
+  multiplatform.
 - `:libs:chordpro`, `:libs:chordsheet`, `:libs:pagesong`, and the `api` modules of `:libs:abc`, `:libs:metronome`, and
   `:libs:tuner` use `explicitApi()`. Layers are crossed through `mapper/` packages. The rest of the code style (JVM-free
   shared code, `Impl` naming, Material 3 Expressive only, never M2) is the `code-style` skill's; formatting, license

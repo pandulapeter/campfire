@@ -186,7 +186,7 @@ them. If a change has no effect a user could notice, it is not in the notes.
    code change made while preparing the release must be in place by then; if anything under `presentation`, `app` or
    the shared modules changes after a recording (a fix the listings review turns up, a new string key), record it
    again. Run it with
-   `run_in_background` and keep reviewing; check its result when it reports back. Follow `tools/baselineprofile/CLAUDE.md`'s recording procedure:
+   `run_in_background` and keep reviewing; check its result when it reports back. Follow `tools/baseline-profile/CLAUDE.md`'s recording procedure:
    use an English emulator (boot `Resizable_Experimental` if needed), wait for it to finish booting, and select it
    explicitly with `ANDROID_SERIAL` when several devices are connected. Uninstall `com.pandulapeter.campfire` only
    from that recording emulator if present, to start with a fresh library and avoid signing conflicts; never

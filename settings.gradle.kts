@@ -111,6 +111,6 @@ include(
     ":libs:tuner:api",
     ":libs:tuner:implementation",
     ":presentation",
-    ":tools:baselineprofile",
+    ":tools:baseline-profile",
     ":tools:screenshots",
 )

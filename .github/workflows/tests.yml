@@ -159,7 +159,7 @@ jobs:
         run: >-
           bash .github/scripts/gradlew_retrying.sh --continue
           :app:android:assembleDebug
-          :tools:baselineprofile:compileNonMinifiedReleaseKotlin
+          :tools:baseline-profile:compileNonMinifiedReleaseKotlin
           :app:desktop:proguardReleaseJars
           :app:desktop:compileWebViewHelper
           :app:web:wasmJsBrowserDistribution
