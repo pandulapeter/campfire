@@ -101,8 +101,8 @@ val toolchainLauncher: Provider<JavaLauncher> = if (isJetBrainsRuntimeMissing) {
 
 /**
  * A `run` is a debug build, apart from an installed one: `desktopDataDirectory()` (`:data:model`) gives it a sibling data
- * folder, so it keeps a library and a single-instance guard of its own. `runDistributable` starts the image's own launcher,
- * which no property reaches, so it shares the installed build's folder.
+ * folder, so it keeps a library and a single-instance guard of its own. `runRelease` is the release build as it ships, and
+ * `runDistributable` starts the image's own launcher, which no property reaches: both share the installed build's folder.
  */
 tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
     systemProperty("campfire.debug", "true")

@@ -88,8 +88,10 @@ only.
   sockets.
 - **A `run` is a debug build** (`-Dcampfire.debug=true`, set by the `run` task alone): its data is the sibling
   `Campfire Debug` (`campfire-debug` on Linux), with its own guard and log, so it runs beside an installed build. It
-  registers no `campfire://` scheme, so a link reaches it as `--args` or pasted. `runDistributable` starts the image's
-  launcher, which no property reaches, and shares the installed build's folder.
+  registers no `campfire://` scheme, so a link reaches it as `--args` or pasted. `runRelease` (the Desktop
+  Release run configuration) is the release build as it ships, and `runDistributable` starts the image's launcher, which
+  no property reaches: both share the installed build's folder, library, sync, and guard, so with the installed app open
+  they hand over to it and exit.
 
 ## Packaging
 
