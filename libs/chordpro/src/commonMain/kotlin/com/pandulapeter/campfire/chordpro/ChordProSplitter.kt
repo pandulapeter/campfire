@@ -39,7 +39,8 @@ public object ChordProSplitter {
      * endings: LF throughout, and no blank lines at either end. Two texts with the same comparable form are the same
      * song as a file, which is the question an import asks of a part [split] handed it and the file already on disk.
      * The chords are folded into the standard notation as well, since an import writes them that way: a German chart
-     * imported again is the file it became the first time, and the same as one written before that was so. So is every
+     * imported again is the file it became the first time (unless that was before a placed row of chords kept its
+     * columns through the conversion), and the same as one written before that was so. So is every
      * directive outside an environment handed to another program, into one spelling
      * ([ChordProDirectives.canonicalDirective]): a short name, a missing space or a capital is how a file was typed, not
      * what it says.

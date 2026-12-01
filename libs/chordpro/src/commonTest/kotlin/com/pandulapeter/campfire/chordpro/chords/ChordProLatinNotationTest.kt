@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.chords
 
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.edit.ChordProHighlighter
 import com.pandulapeter.campfire.chordpro.edit.ChordProHighlighter.TokenType
 import com.pandulapeter.campfire.chordpro.ChordProParser
@@ -252,5 +253,50 @@ class ChordProLatinNotationTest {
         assertEquals(ChordProChords.parse("Bb7"), ChordProChords.parse("Sib7"))
         assertEquals(listOf("Do", "Mi", "Sol"), ChordProChords.noteNames(ChordProChords.parse("C")!!, ChordNotation.LATIN))
         assertEquals(listOf("C", "E", "G"), ChordProChords.noteNames(ChordProChords.parse("C")!!, ChordNotation.NASHVILLE))
+    }
+
+    @Test
+    fun `a placed row of Latin chords keeps its columns in the standard notation`() {
+        val converted = ChordProNotation.convertText("   [do]     [sol]   [lam]   [fa]\nNo te preocupes mi amor dulce", ChordNotation.STANDARD, ChordNotation.STANDARD)
+
+        assertEquals("   [C]      [G]     [Am]    [F]\nNo te preocupes mi amor dulce", converted)
+        assertEquals("No [C]te preocup[G]es mi am[Am]or dulce [F]", ChordProChordLinesAbove.merged(converted))
+    }
+
+    @Test
+    fun `a row that is not placed is rewritten in place`() {
+        assertEquals("[C] [G]\nNo te preocupes", ChordProNotation.convertText("[do] [sol]\nNo te preocupes", ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals("No [C]te preo[G]cupes", ChordProNotation.convertText("No [do]te preo[sol]cupes", ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals("   [*Intro]   [G]", ChordProNotation.convertText("   [*Intro]   [sol]", ChordNotation.STANDARD, ChordNotation.STANDARD))
+    }
+
+    @Test
+    fun `a placed row converted to a notation and back is returned as it was`() {
+        listOf(
+            Triple("   [C]      [G]     [Am]    [F]", "   [Do]     [Sol]   [Lam]   [Fa]", "   [C]      [G]     [Am]    [F]"),
+            Triple("    [Bb]  [F]   [Bbm7]   [Eb]", "    [Sib] [Fa]  [Sibm7]  [Mib]", "    [B]   [F]   [Bm7]    [Eb]"),
+            Triple("  [C]\t[G]  [D]", "  [Do]\t[Sol]  [Re]", "  [C]\t[G]  [D]"),
+            Triple("[C] [G]", "[Do] [Sol]", "[C] [G]"),
+        ).forEach { (row, latin, german) ->
+            assertEquals(latin, ChordProNotation.convertText(row, ChordNotation.STANDARD, ChordNotation.LATIN), row)
+            assertEquals(row, ChordProNotation.convertText(latin, ChordNotation.LATIN, ChordNotation.STANDARD), row)
+            assertEquals(german, ChordProNotation.convertText(row, ChordNotation.STANDARD, ChordNotation.GERMAN), row)
+            assertEquals(row, ChordProNotation.convertText(german, ChordNotation.GERMAN, ChordNotation.STANDARD), row)
+        }
+    }
+
+    @Test
+    fun `a placed row stays placed where a longer name eats its gap`() {
+        val converted = ChordProNotation.convertText("[G]  [Am]", ChordNotation.STANDARD, ChordNotation.LATIN)
+
+        assertEquals("[Sol]  [Lam]", converted)
+        assertTrue(ChordProChordLinesAbove.hasChordLinesAbove("$converted\nHello world"))
+    }
+
+    @Test
+    fun `a Latin field comes back from the file as it was typed`() {
+        val file = ChordProNotation.convertText("[Sol]  [Lam] [Fa]", ChordNotation.LATIN, ChordNotation.STANDARD)
+
+        assertEquals("[Sol]  [Lam] [Fa]", ChordProNotation.convertText(file, ChordNotation.STANDARD, ChordNotation.LATIN))
     }
 }

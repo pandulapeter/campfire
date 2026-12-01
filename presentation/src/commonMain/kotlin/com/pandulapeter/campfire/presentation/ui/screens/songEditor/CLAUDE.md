@@ -38,7 +38,7 @@ and revert all edit the field (one undo step each).
 letters and only the preview numbers: correcting a `{key}` would otherwise move every chord at Save, and a half-typed
 key leaves numbers nothing to count from.
 
-- Tab string names convert with the chords, columns kept; a file opened and saved unedited is byte-for-byte unchanged.
+- Tab string names and a placed row of bracketed chords convert with the chords, columns kept; a file opened and saved unedited is byte-for-byte unchanged.
 - Field-vs-file comparisons (unsaved state, draft reopened) are made in the field's notation; the stored draft is in the
   file's, so it survives a notation change.
 - A chord typed in an alternative spelling is saved one way, and the save brings the field to what was written.

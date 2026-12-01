@@ -954,6 +954,21 @@ class ChordProTransposerTest {
         assertEquals("[C#]la".length, ChordProTransposer.transposedOffset("[C]la", "[C#]la", 100))
     }
 
+    @Test
+    fun `a placed row of chords keeps its columns through a transposition`() {
+        val row = "   [C]      [G]     [Am]    [F]"
+        val transposed = ChordProTransposer.transposeText(row, 1, preferFlats = true)
+
+        assertEquals("   [Db]     [Ab]    [Bbm]   [Gb]", transposed)
+        assertEquals(row, ChordProTransposer.transposeText(transposed, -1, preferFlats = false))
+    }
+
+    @Test
+    fun `a caret in a placed row stays before the chord it stood before and after the one it followed`() {
+        assertEquals(7, ChordProTransposer.transposedOffset("  [C]  [G]", "  [Db] [Ab]", 7))
+        assertEquals(6, ChordProTransposer.transposedOffset("  [C]  [G]", "  [Db] [Ab]", 5))
+    }
+
     /** The transposition of [before] and where [offset] maps to in it, always against the transposer's own output. */
     private fun transposed(before: String, semitones: Int, offset: Int): Pair<String, Int> {
         val after = ChordProTransposer.transposeText(before, semitones, preferFlats = false)

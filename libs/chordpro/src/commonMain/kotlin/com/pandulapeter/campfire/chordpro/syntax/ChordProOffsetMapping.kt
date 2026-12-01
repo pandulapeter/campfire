@@ -84,7 +84,12 @@ internal object ChordProOffsetMapping {
                 val oldRange = bracket.range
                 val newRange = afterBrackets[index].range
                 when {
-                    column <= oldRange.first -> return column + shift
+                    // Measured back from the bracket ahead, since a placed row of chords takes the spaces before it from
+                    // or gives them to the name before; on any other line this is the column moved by the growth so far.
+                    column <= oldRange.first -> {
+                        val newPreviousEnd = if (index > 0) afterBrackets[index - 1].range.last else -1
+                        return maxOf(newPreviousEnd + 1, newRange.first - (oldRange.first - column))
+                    }
                     // Right before the "]" is after the whole chord name, which is where it stays.
                     column == oldRange.last -> return newRange.last
                     column < oldRange.last -> return (newRange.first + (column - oldRange.first)).coerceAtMost(newRange.last)

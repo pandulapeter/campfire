@@ -72,7 +72,11 @@ public object ChordProChordLinesAbove {
         return chordLines
     }
 
-    private fun isPlacedChordLine(line: String): Boolean {
+    /**
+     * Whether [line] is only bracketed chords and whitespace, placed over a lyric by its spacing. Notation conversion and
+     * transposition ask it too, to keep such a row's columns.
+     */
+    internal fun isPlacedChordLine(line: String): Boolean {
         val brackets = ChordProDirectives.brackets(line)
         if (brackets.isEmpty()) return false
         var outside = 0

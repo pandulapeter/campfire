@@ -164,7 +164,9 @@ public object ChordProNotation {
     }
 
     /**
-     * Rewrites the chords of a raw document written in [from] in [to], leaving every other character where it was.
+     * Rewrites the chords of a raw document written in [from] in [to], leaving every other character where it was, but
+     * the spaces of a row of bracketed chords placed over a lyric (indented, or two of them two spaces apart), which move
+     * so that each bracket keeps its column.
      * A text read from a file is converted from [ChordNotation.STANDARD], a text somebody typed in their own notation
      * from that one, which is what makes it unambiguous (see [ChordNotation]). Whatever it is converted to, the chords
      * come out with ASCII accidentals, which is how the standard notation is written: so converting a text from the
@@ -174,7 +176,8 @@ public object ChordProNotation {
      *
      * Converting a text out of a notation and back into it returns it, apart from that folding of the accidentals, a
      * German `Bb`, which is read as the B flat its writer meant rather than as a double flat, and a lowercase minor
-     * taken through the Latin notation, which has no lowercase spelling to keep it in (`a` comes back as `Am`).
+     * taken through the Latin notation, which has no lowercase spelling to keep it in (`a` comes back as `Am`), and a
+     * placed row a longer name does not fit in, which comes back with its later chords moved, still placed.
      */
     public fun convertText(text: String, from: ChordNotation, to: ChordNotation): String {
         val written = if (from == ChordNotation.GERMAN) null else ChordProParser.parseAsWritten(text)

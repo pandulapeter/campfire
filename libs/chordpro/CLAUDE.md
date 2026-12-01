@@ -21,7 +21,8 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
 - **Text edits keep every other byte.** Tags, languages, links, cover, metadata fields, transposition, and notation
-  conversion edit the text, not the model, since the result is written straight back to the user's file.
+  conversion edit the text, not the model, since the result is written straight back to the user's file, but a placed
+  row of bracketed chords, whose spaces move so each bracket keeps its column.
   `ChordProLines.joinLines` keeps the file's line separator and trailing line break.
 - **A song is read with its first `MAX_TAGS` tags and `MAX_LANGUAGES` languages**; the file keeps the rest, and no edit
   drops them: `ChordProTags.addTag` scans the lines, and a language edit starts from `ChordProLanguages.declaredIn`,

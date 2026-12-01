@@ -12,7 +12,9 @@
 - **Every file and the model are in `STANDARD`** (`C D E F G A B`, `#`, `b`); German and Latin are ways of showing and
   typing, Nashville and Roman of showing only. Conversion happens only at two boundaries: `toNotation` (last rendering
   step) and `convertText` (the editor's field). An import writes standard; a file arriving otherwise is normalized the
-  next time the editor saves it.
+  next time the editor saves it. `convertText` keeps every bracket of a placed row of chords (`isPlacedChordLine`) in its
+  column, moving the spaces after it; a row a longer name does not fit in comes back with its later chords moved, still
+  placed.
 - **A text is read in the notation it is declared in**, except that `H`/`h` makes a standard text German, and Latin
   needs no declaring (no Latin name is a standard chord). `ChordProNotation.read` is the one reading path. A lowercase
   root is minor, a lowercase bass a note. A Latin root in lowercase (`[fa]`, `[sibm]`) is read only where the place says

@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabRetuner
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.model.ChordDefinition
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -300,7 +301,7 @@ internal object ChordProChordRewriter {
                 environment == TAB -> tabLineIndices += index
                 environment == GRID -> lines[index] = rewriteGridLine(rawLine, line.trimmed, rename)
                 environment in ChordProEnvironments.delegateEnvironments -> Unit
-                else -> lines[index] = rewriteLyricsLineChords(rawLine, rename)
+                else -> lines[index] = rewriteLineChords(rawLine, rename)
             }
         }
         lines.rewriteTab(tabLineIndices, rewriteTab) // An environment the file never closes.
@@ -336,6 +337,43 @@ internal object ChordProChordRewriter {
         is ChordProLine.Tab -> line.copy(label = line.label?.let { rewriteLyricsLineChords(it, rename) })
 
         is ChordProLine.Verbatim, ChordProLine.Blank -> line
+    }
+
+    /** [rewriteLyricsLineChords], except that a placed row of chords keeps each bracket in its column where its spaces allow. */
+    private fun rewriteLineChords(rawLine: String, rename: (String) -> String): String {
+        val rewritten = rewriteLyricsLineChords(rawLine, rename)
+        if (rewritten == rawLine || !ChordProChordLinesAbove.isPlacedChordLine(rawLine)) return rewritten
+        return keepingBracketColumns(original = rawLine, rewritten = rewritten)
+    }
+
+    /**
+     * [rewritten], a placed row of chords whose names changed length, with the spaces after each bracket taken or added so
+     * that every bracket starts in the column it did in [original], at least a space apart. A row whose every gap of two
+     * spaces was eaten by a longer name gets its first such gap back at two, since a row that is no longer placed would
+     * read as an instrumental bar, and the next rewrite would let its chords slide. A gap holding anything but spaces (a
+     * tab) leaves [rewritten] as it is. In a row of brackets and spaces an index is a column: chord names are BMP
+     * characters.
+     */
+    private fun keepingBracketColumns(original: String, rewritten: String): String {
+        val originalBrackets = ChordProDirectives.brackets(original)
+        val rewrittenBrackets = ChordProDirectives.brackets(rewritten)
+        if (originalBrackets.size != rewrittenBrackets.size) return rewritten
+        val gaps = originalBrackets.zipWithNext()
+        if (gaps.any { (previous, next) -> original.substring(previous.range.last + 1, next.range.first).any { it != ' ' } }) return rewritten
+        fun build(widenedGap: Int) = buildString(original.length) {
+            append(original, 0, originalBrackets.first().range.first)
+            rewrittenBrackets.forEachIndexed { index, bracket ->
+                append(rewritten, bracket.range.first, bracket.range.last + 1)
+                if (index < rewrittenBrackets.lastIndex) {
+                    val minimum = if (index == widenedGap) 2 else 1
+                    repeat(maxOf(minimum, originalBrackets[index + 1].range.first - length)) { append(' ') }
+                }
+            }
+            append(original, originalBrackets.last().range.last + 1, original.length)
+        }
+        val built = build(widenedGap = -1)
+        if (ChordProChordLinesAbove.isPlacedChordLine(built)) return built
+        return build(widenedGap = gaps.indexOfFirst { (previous, next) -> next.range.first - previous.range.last > 2 })
     }
 
     /** Applies [rename] to every `[chord]` of a raw line, leaving the annotations, the empty brackets and the text. */

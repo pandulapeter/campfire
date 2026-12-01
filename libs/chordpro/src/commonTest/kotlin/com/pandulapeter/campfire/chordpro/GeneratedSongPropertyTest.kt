@@ -57,7 +57,11 @@ internal class GeneratedSongPropertyTest {
             val up = ChordProTransposer.transposeText(text, semitones)
             val back = ChordProTransposer.transposeText(up, -semitones)
             assertEquals(pitches(ChordProParser.parse(text)), pitches(ChordProParser.parse(back)), "By $semitones, back as:\n$back")
-            assertEquals(lyrics(ChordProParser.parse(text)), lyrics(ChordProParser.parse(back)), "By $semitones, back as:\n$back")
+            assertEquals(
+                lyrics(ChordProParser.parse(text).withChordRowSpacingFolded()),
+                lyrics(ChordProParser.parse(back).withChordRowSpacingFolded()),
+                "By $semitones, back as:\n$back",
+            )
         }
     }
 
@@ -235,17 +239,21 @@ internal class GeneratedSongPropertyTest {
     }
 
     /**
-     * [this] with the spaces of every tab line but a staff line folded: a row of chord names in a tab keeps each name in
-     * its column, which a longer name can only do by taking a space next to it, and the way back cannot tell whether it
-     * took one (`Eb G` and `Eb  G` are both `Mib Sol`), so a cramped row's spacing does not come back.
+     * [this] with the spaces of every tab line but a staff line folded, and those of every line of bracketed chords alone
+     * (its chords kept in order, at no column): a row of chord names in a tab, and a placed row of bracketed chords, keeps
+     * each name in its column, which a longer name can only do by taking a space next to it, and the way back cannot tell
+     * whether it took one (`Eb G` and `Eb  G` are both `Mib Sol`), so a cramped row's spacing does not come back.
      */
     private fun ChordProSong.withChordRowSpacingFolded(): ChordProSong = copy(blocks = blocks.map { it.withChordRowSpacingFolded() })
 
     private fun ChordProBlock.withChordRowSpacingFolded(): ChordProBlock = when (this) {
         is ChordProBlock.Section -> copy(
             lines = lines.map { line ->
-                if (line !is ChordProLine.Tab || ChordProTokens.isStaffLine(line.text)) line
-                else line.copy(text = line.text.split(' ').filter { it.isNotEmpty() }.joinToString(" "))
+                when {
+                    line is ChordProLine.Lyrics && line.text.isBlank() -> line.copy(text = "", chords = line.chords.map { it.copy(position = 0) })
+                    line !is ChordProLine.Tab || ChordProTokens.isStaffLine(line.text) -> line
+                    else -> line.copy(text = line.text.split(' ').filter { it.isNotEmpty() }.joinToString(" "))
+                }
             },
         )
         is ChordProBlock.ChorusRecall -> copy(blocks = blocks.map { it.withChordRowSpacingFolded() })
