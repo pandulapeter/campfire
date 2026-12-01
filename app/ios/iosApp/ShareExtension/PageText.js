@@ -20,6 +20,15 @@ function readPage() {
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
     (document.head || document.documentElement).appendChild(shown);
+    // A modal open over the page as it loads (a consent form, a site's onboarding with a made-up song of its own) is no
+    // part of it, so it is left out of the read, unless it holds most of what the page says.
+    const modals = Array.prototype.filter.call(document.querySelectorAll('[aria-modal="true"]'), (element) => !element.parentElement || !element.parentElement.closest('[aria-modal="true"]'));
+    try { document.querySelectorAll(':modal').forEach((element) => { if (modals.indexOf(element) < 0) modals.push(element); }); } catch (unsupported) {}
+    if (modals.length && document.body) {
+        let modalText = 0;
+        for (const element of modals) modalText += (element.innerText || '').trim().length;
+        if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
+    }
     const sentinels = [];
     try {
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s)?(?:m|min|maj|dim|aug|sus|add|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;

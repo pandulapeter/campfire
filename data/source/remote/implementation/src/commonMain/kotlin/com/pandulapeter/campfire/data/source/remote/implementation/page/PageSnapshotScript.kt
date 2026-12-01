@@ -19,6 +19,10 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * scrolls into view: `innerText` leaves such an element out, and a page the web view never scrolls (Cifra Club sets its
  * song in blocks like that) would otherwise arrive without its song.
  *
+ * A modal open as the page loads (`aria-modal`, or a dialog shown as one: a consent form, Cifra Club's onboarding with a
+ * made-up song in five chord notations) is hidden for the read, which then leaves it out, unless its text is half the
+ * page's or more: a page whose song is shown in a modal still arrives with it.
+ *
  * A chord a page sets inline, in an element of its own drawn above the syllable it falls on (moved up by its style, as
  * Polish and Czech songbooks do), would reach `innerText` glued into the word (`potrzeDbuję`), losing the chord and the
  * word both. Such an element is told by what is drawn, never by a site's class name: it holds a chord's name alone,
@@ -55,6 +59,15 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
     (document.head || document.documentElement).appendChild(shown);
+    // A modal open over the page as it loads (a consent form, a site's onboarding with a made-up song of its own) is no
+    // part of it, so it is left out of the read, unless it holds most of what the page says.
+    const modals = Array.prototype.filter.call(document.querySelectorAll('[aria-modal="true"]'), (element) => !element.parentElement || !element.parentElement.closest('[aria-modal="true"]'));
+    try { document.querySelectorAll(':modal').forEach((element) => { if (modals.indexOf(element) < 0) modals.push(element); }); } catch (unsupported) {}
+    if (modals.length && document.body) {
+        let modalText = 0;
+        for (const element of modals) modalText += (element.innerText || '').trim().length;
+        if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
+    }
     const sentinels = [];
     try {
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s)?(?:m|min|maj|dim|aug|sus|add|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
