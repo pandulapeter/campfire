@@ -27,7 +27,8 @@ kotlin {
             // The click is the app's rather than a screen's, and is handed a complete pattern by the view model.
             implementation(project(":libs:metronome:api"))
             implementation(project(":libs:tuner:api"))
-            implementation(libs.androidx.navigation3.ui)
+            // The destinations are Navigation 3 keys, which every module that opens one sees.
+            api(libs.androidx.navigation3.ui)
             // The cover images, decoded from the bytes GetCoverArtUseCase hands over.
             implementation(libs.coil.compose)
             // The one place the shared UI needs a calendar: the local date and time of the last sync.

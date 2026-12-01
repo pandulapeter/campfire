@@ -113,6 +113,7 @@ include(
     ":presentation",
     ":presentation:design-system",
     ":presentation:foundation",
+    ":presentation:music",
     ":presentation:resources",
     ":presentation:state",
     ":presentation:testing",
