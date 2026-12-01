@@ -80,7 +80,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
  * yet; leaving it while the import is written lets that finish on its own, see `ImportController.onImportReportLeft`.
  */
 @Composable
-internal fun ImportReportScreen(
+fun ImportReportScreen(
     holders: ImportReportHolders,
     contentPadding: PaddingValues,
     onBack: () -> Unit,

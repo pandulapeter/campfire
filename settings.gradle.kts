@@ -113,6 +113,7 @@ include(
     ":presentation",
     ":presentation:design-system",
     ":presentation:feature:export",
+    ":presentation:feature:import-report",
     ":presentation:feature:settings",
     ":presentation:foundation",
     ":presentation:music",

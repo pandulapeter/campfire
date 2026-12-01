@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class ImportReportHolders(
+data class ImportReportHolders(
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
     val importController: ImportController,

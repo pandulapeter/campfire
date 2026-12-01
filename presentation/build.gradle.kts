@@ -18,6 +18,7 @@ kotlin {
             dependencies {
                 // The view model hands out the shared modules' holders, so their types are part of this module's API.
                 api(project(":presentation:song-view"))
+                implementation(project(":presentation:feature:import-report"))
                 implementation(project(":presentation:feature:export"))
                 implementation(project(":presentation:feature:settings"))
                 implementation(project(":domain:api"))

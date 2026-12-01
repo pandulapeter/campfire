@@ -61,7 +61,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  *   where it does not, the sheet stays up and a message in it says why.
  */
 @Composable
-internal fun PageLinkSheet(
+fun PageLinkSheet(
     address: String,
     isAppOffered: Boolean,
     onOpenPage: () -> Unit,

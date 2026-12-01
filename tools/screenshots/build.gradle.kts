@@ -28,6 +28,7 @@ dependencies {
     implementation(project(":presentation"))
     // The shots and tests drive screens by their state, which lives in the features.
     implementation(project(":presentation:feature:export"))
+    implementation(project(":presentation:feature:import-report"))
     implementation(project(":libs:tuner:api"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)
