@@ -31,7 +31,8 @@ internal object ChordSheetMetadata {
         val match = metadata.matchEntire(text.trim()) ?: unlabelledMetadata.matchEntire(text.trim())?.takeIf {
             val value = it.groupValues[2].trim()
             when (it.groupValues[1].lowercase()) {
-                "tempo" -> value.first().isDigit()
+                // A number of beats alone: `Tempo 4: Batida normal` (Cifra Club's strumming patterns) names a beat of the bar.
+                "tempo" -> unlabelledTempo.matches(value)
                 "time" -> timeSignature.matches(value)
                 in keyLabels -> isChordOrLatinName(ascii(value))
                 in capoLabels -> value.replace(capoPreposition, "").let { it.firstOrNull()?.isDigit() == true || romanCapo.matches(it.uppercase()) }
@@ -236,6 +237,7 @@ internal object ChordSheetMetadata {
     internal val timingNames = setOf("tempo", "time")
     private val labelGap = Regex("\\s{2,}")
     private val bpm = Regex("^([0-9]+)\\s+BPM$", RegexOption.IGNORE_CASE)
+    private val unlabelledTempo = Regex("^[0-9]+(\\s*BPM)?$", RegexOption.IGNORE_CASE)
 
     /** What [labelledRow] names a transposition, which no directive is written for. */
     internal const val TRANSPOSITION = "transposition"
