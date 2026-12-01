@@ -74,7 +74,7 @@ import org.jetbrains.compose.resources.painterResource
  * is answered at once from its memory and drops out again.
  */
 @Composable
-internal fun CoverArtSearchSheet(
+fun CoverArtSearchSheet(
     coverArtSearchController: CoverArtSearchController,
     dialogHost: DialogHost,
     setSongCoverArt: (target: SongEditTarget, url: String?) -> Unit,

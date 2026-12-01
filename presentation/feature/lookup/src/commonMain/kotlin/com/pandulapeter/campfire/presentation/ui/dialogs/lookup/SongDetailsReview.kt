@@ -72,7 +72,7 @@ internal fun Map<Field, String>.withSongDetails(rows: List<SongDetailsReviewRow>
     .associate { row -> row.field to if (row.field == Field.DURATION) durationDigitsOf(row.suggested) else row.suggested }
 
 /** The metadata form [this] lookup was put up over, holding [draft], as a hand-over of its own (see [DialogType.SongMetadata.fillCount]). */
-internal fun DialogType.SongDetailsLookup.filledForm(draft: Map<Field, String>) = DialogType.SongMetadata(
+fun DialogType.SongDetailsLookup.filledForm(draft: Map<Field, String>) = DialogType.SongMetadata(
     song = song,
     values = values,
     target = target,

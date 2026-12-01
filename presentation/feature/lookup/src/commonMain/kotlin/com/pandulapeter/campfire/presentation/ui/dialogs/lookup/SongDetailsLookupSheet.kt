@@ -75,7 +75,7 @@ import com.pandulapeter.campfire.presentation.ui.state.online.songDetailsQueryOf
  * here. Everything but the header scrolls, the fields first, since they are set once and the results need the room.
  */
 @Composable
-internal fun SongDetailsLookupSheet(
+fun SongDetailsLookupSheet(
     songDetailsLookupController: SongDetailsLookupController,
     fillSongMetadata: (dialog: DialogType.SongDetailsLookup, draft: Map<ChordProMetadataFields.Field, String>) -> Unit,
     onDismiss: () -> Unit,
