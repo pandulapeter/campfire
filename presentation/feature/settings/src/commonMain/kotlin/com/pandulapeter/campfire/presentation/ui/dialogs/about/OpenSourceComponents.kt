@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
  *   has one.
  * @property builds The builds that ship it.
  */
-internal data class OpenSourceComponent(
+data class OpenSourceComponent(
     val name: String,
     val holder: String,
     val url: String,
@@ -83,7 +83,7 @@ private fun apache(name: String, holder: String, url: String, builds: Set<AppBui
 )
 
 /** Campfire first, under its own license, then everything it is built with, by name. */
-internal val openSourceComponents = listOf(
+val openSourceComponents = listOf(
     OpenSourceComponent(
         name = "Campfire",
         holder = "Péter Pandula",

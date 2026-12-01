@@ -29,7 +29,7 @@ internal suspend fun readLicenseTexts(components: List<OpenSourceComponent>) = w
 }
 
 /** This entry's NOTICE, where it has one, then its license, out of [texts] as [readLicenseTexts] read them. */
-internal fun OpenSourceComponent.licenseTexts(texts: Map<String, List<String>>) =
+fun OpenSourceComponent.licenseTexts(texts: Map<String, List<String>>) =
     listOfNotNull(noticeFile, licenseFile).flatMap { texts[it].orEmpty() }
 
 /**
