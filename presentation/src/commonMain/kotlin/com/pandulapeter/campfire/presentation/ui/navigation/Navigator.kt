@@ -22,8 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryState
-import com.pandulapeter.campfire.presentation.ui.scales.ScaleLibraryState
+import com.pandulapeter.campfire.presentation.ui.components.ToolSearch
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
@@ -52,8 +51,8 @@ internal class Navigator(
     private val songsSearch: () -> SearchState,
     private val setlistsSearch: () -> SearchState,
     importReportSearch: () -> SearchState,
-    chordLibrary: () -> ChordLibraryState,
-    scaleLibrary: () -> ScaleLibraryState,
+    chordLibrary: () -> ToolSearch,
+    scaleLibrary: () -> ToolSearch,
     private val onboardingSteps: () -> List<OnboardingStep>,
     private val topLevelDestinations: () -> List<CampfireDestination.TopLevel>,
     private val userPreferences: () -> UserPreferences?,
