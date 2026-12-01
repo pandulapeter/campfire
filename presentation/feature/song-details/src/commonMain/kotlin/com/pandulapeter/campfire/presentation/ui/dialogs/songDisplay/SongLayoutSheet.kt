@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.preferences.SongLayoutChoices
  * without Confirm (back, Escape) is asked again over the next song, its pick lasting until its song is closed.
  */
 @Composable
-internal fun SongLayoutSheet(
+fun SongLayoutSheet(
     preferencesController: PreferencesController,
     onDismiss: () -> Unit,
 ) {

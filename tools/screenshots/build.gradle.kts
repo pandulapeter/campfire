@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":presentation:feature:scales"))
     implementation(project(":presentation:feature:setlists"))
     implementation(project(":presentation:feature:shortcuts"))
+    implementation(project(":presentation:feature:song-details"))
     implementation(project(":presentation:feature:songs"))
     implementation(project(":presentation:feature:spread-the-word"))
     implementation(project(":presentation:feature:tuner"))

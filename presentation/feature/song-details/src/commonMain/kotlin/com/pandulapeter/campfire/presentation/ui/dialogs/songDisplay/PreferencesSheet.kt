@@ -43,7 +43,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * buttons that pick another ([PreferencesFrame]), which stay pinned at the bottom of the sheet.
  */
 @Composable
-internal fun PreferencesSheet(
+fun PreferencesSheet(
     preferencesController: PreferencesController,
     metronomeController: MetronomeController,
     dialogHost: DialogHost,

@@ -64,7 +64,7 @@ import kotlinx.coroutines.flow.StateFlow
  * ([onTunerClicked], [tunerKeyShortcut]) with the Tuner feature on, as it does over the song.
  */
 @Composable
-internal fun PlayingSheet(
+fun PlayingSheet(
     allSongs: StateFlow<List<Song>>,
     songTextStore: SongTextStore,
     preferencesController: PreferencesController,

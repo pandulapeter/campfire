@@ -49,7 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
  * a sheet put away without Confirm (back, Escape) is asked again.
  */
 @Composable
-internal fun ChordNamesSheet(
+fun ChordNamesSheet(
     preferencesController: PreferencesController,
     onDismiss: () -> Unit,
     dialog: DialogType.ChordNames,

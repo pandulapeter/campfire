@@ -88,7 +88,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandl
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SongDetailsScreen(
+fun SongDetailsScreen(
     modifier: Modifier = Modifier,
     holders: SongDetailsHolders,
     destination: CampfireDestination.SongDetails,

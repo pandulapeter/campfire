@@ -66,7 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
  * [tunerKeyShortcut]) with the Tuner feature on, which stops the click, as it does over the song.
  */
 @Composable
-internal fun TempoSheet(
+fun TempoSheet(
     libraryState: LibraryState,
     songTextStore: SongTextStore,
     preferencesController: PreferencesController,

@@ -123,6 +123,7 @@ include(
     ":presentation:feature:setlists",
     ":presentation:feature:settings",
     ":presentation:feature:shortcuts",
+    ":presentation:feature:song-details",
     ":presentation:feature:songs",
     ":presentation:feature:spread-the-word",
     ":presentation:feature:tuner",
