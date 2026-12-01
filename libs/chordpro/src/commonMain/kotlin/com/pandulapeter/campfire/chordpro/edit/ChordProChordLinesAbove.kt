@@ -97,11 +97,13 @@ public object ChordProChordLinesAbove {
         return result.toString()
     }
 
-    /** Where a chord whose name starts at [nameColumn] goes into [lyric]: before the word it starts one column into. */
+    /**
+     * Where a chord whose name starts at [nameColumn] goes into [lyric]: before the word it starts one column into, a
+     * word of one letter (`I`, `a`) too.
+     */
     private fun column(lyric: String, nameColumn: Int): Int {
         val previous = nameColumn - 1
         val isWordStart = previous < lyric.length && !lyric[previous].isWhitespace() && (previous == 0 || lyric[previous - 1].isWhitespace())
-        val isInsideWord = nameColumn < lyric.length && !lyric[nameColumn].isWhitespace()
-        return if (isWordStart && isInsideWord) previous else nameColumn
+        return if (isWordStart) previous else nameColumn
     }
 }

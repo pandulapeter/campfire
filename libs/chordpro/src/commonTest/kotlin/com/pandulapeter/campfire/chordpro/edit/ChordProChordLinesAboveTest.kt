@@ -52,6 +52,12 @@ class ChordProChordLinesAboveTest {
     }
 
     @Test
+    fun `a chord whose bracket stands over a word of one letter goes before it`() {
+        assertEquals("[G]I love yo[C]u so", ChordProChordLinesAbove.merged("[G]     [C]\nI love you so"))
+        assertEquals("Yo [Am]y a mi amor", ChordProChordLinesAbove.merged("   [Am]\nYo y a mi amor"))
+    }
+
+    @Test
     fun `chords past the end of the lyric follow it a space apart`() {
         assertEquals("Hello [G] [C]", ChordProChordLinesAbove.merged("        [G]  [C]\nHello"))
     }
