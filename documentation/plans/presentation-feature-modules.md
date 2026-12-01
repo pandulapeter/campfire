@@ -9,7 +9,8 @@
 -->
 # Plan: `:presentation` split into feature modules
 
-**Status:** not started. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
+**Status:** step 1 done (2026-12-01): the packages import only down the target modules, as `check_layers.py`
+checks. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
 tests, one Gradle module) becomes a few shared modules named by what they hold and one module per feature, so that a
 feature's code, tests, and `CLAUDE.md` sit together and the module graph, not a script, says what may use what. Build
 speed is not the goal: since `kotlin.internal.incremental.enableUnsafeOptimizationsForMultiplatform` (5caed83ce) an edit
@@ -63,16 +64,19 @@ An import graph of every main source set, packages grouped as below:
 
 ## Target modules
 
-Names are a proposal; step 1 settles the placements the cycles decide.
+Placements as step 1 settled them: the sheet frame, the launch, and the font scale depend on the dialog host and the
+navigation, so they are state; the Preferences pages draw the music tools, so they are music; the music values state
+reads (instruments and tunings, a song's chords and keys, note names, scale labels, tab reading) are `.model` packages
+and `tabs` in state; the screens' shared helpers draw the Preferences pill, so the `screens` package is songview's.
 
 | Module | Packages (under `ui.` unless rooted) |
 |---|---|
 | `:presentation:resources` | `resources`, `localization` (the plugin's tables), the strings, fonts, drawables, and files |
-| `:presentation:foundation` | root package (`ApplicationScope`, generated version), `mapper`, `theme`, `platform`, `search`, `fontScale`, `progress`, `launch` |
-| `:presentation:designsystem` | `components`, `settingsPage`, `dialogs.sheet` |
-| `:presentation:state` | `state`, `navigation`, `messages`, the `dialogs` package itself, `dialogs.forms`, `dialogs.pickers`, `dialogs.labels`, `playing`, `songInfo`, `pictures`, `rendering`, `preferences`, `sync`, `share`, `firstRun`, the `screens` package itself |
-| `:presentation:music` | `chords`, `instrument`, `dialogs.instrument`, `scales`, `dialogs.scales`, `tuner`, `metronome`, `tabs` |
-| `:presentation:songview` | `songView`, `songLayout`, `notation`, `print` |
+| `:presentation:foundation` | root package (`ApplicationScope`, generated version), `mapper`, `theme`, `platform`, `search`, `progress` |
+| `:presentation:designsystem` | `components`, `settingsPage` |
+| `:presentation:state` | `state`, `navigation`, `messages`, `launch`, `fontScale`, the `dialogs` package itself, `dialogs.sheet`, `dialogs.forms`, `dialogs.pickers`, `dialogs.labels`, `playing`, `songInfo`, `pictures`, `rendering`, `sync`, `share`, `firstRun`, `tabs`, `instrument.model`, `chords.model`, `tuner.model`, `scales.model` |
+| `:presentation:music` | `chords`, `instrument`, `dialogs.instrument`, `scales`, `dialogs.scales`, `tuner`, `metronome`, `preferences` |
+| `:presentation:songview` | `songView`, `songLayout`, `notation`, `print`, the `screens` package itself |
 | `:presentation:feature:songs` | `screens.songs` |
 | `:presentation:feature:setlists` | `screens.setlists` |
 | `:presentation:feature:songdetails` | `screens.songDetails`, `dialogs.playing`, `dialogs.songDisplay` |

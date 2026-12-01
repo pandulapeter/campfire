@@ -19,21 +19,26 @@ local sources.
 
 ## Package layers
 
-A file imports its own layer and lower ones only; `.github/scripts/check_layers.py` holds the table and fails a commit
-that breaks it (main source sets only, tests import from anywhere). A package belongs to the longest prefix listed;
-every other `ui.*` package is app.
+The packages are grouped into the modules `:presentation` is being split into
+(`documentation/plans/presentation-feature-modules.md`); `.github/scripts/check_layers.py` holds the table and fails a
+commit whose imports go up it (main source sets only, tests import from anywhere). A package belongs to the longest
+prefix listed; an unlisted `ui.*` package is state.
 
-| Layer | Packages |
+| Module | Packages (under `ui.` unless rooted) |
 |---|---|
-| foundation | the root package itself (`Module.kt`, the generated version), `localization`, `mapper`, `resources`, `ui.theme`, `ui.platform`, `ui.search` |
-| components | `ui.components`, `ui.settingsPage` |
-| app | everything else under `ui.`: `state`, `navigation`, the `ui.dialogs` package itself, `ui.dialogs.sheet`, `metronome`, `chords`, `songView`, … |
-| surfaces | `ui.screens`, `ui.chrome`, every other `ui.dialogs.<sub>`, the `ui` package itself |
+| resources | `resources`, `localization` |
+| foundation | the root package itself (`Module.kt`, the generated version), `mapper`, `theme`, `platform`, `search`, `progress` |
+| designsystem | `components`, `settingsPage` |
+| state | everything else shared: `state`, `navigation`, `messages`, `launch`, `fontScale`, `playing`, `rendering`, `songInfo`, `pictures`, `sync`, `share`, `firstRun`, `tabs`, the `dialogs` package itself and its `sheet`, `forms`, `pickers`, and `labels`, and the music models (`instrument.model`, `chords.model`, `tuner.model`, `scales.model`) |
+| music | `chords`, `instrument`, `scales`, `tuner`, `metronome`, `preferences`, `dialogs.instrument`, `dialogs.scales` |
+| songview | `songView`, `songLayout`, `notation`, `print`, the `screens` package itself |
+| a feature each | each `screens.<screen>`, and `dialogs.playing` and `dialogs.songDisplay` (song details), `dialogs.pageLink` (import report), `dialogs.lookup`, `dialogs.about`, `dialogs.shortcuts`, and `update` (settings), `widget`, `shortcuts`, `spreadTheWord` with `dialogs.spreadTheWord` |
+| shell | the `ui` package itself, `chrome` |
 
-A file under `ui.screens.<a>` imports nothing of another screen's package (`ui.screens` itself, which holds what several
-screens share, is allowed). A declaration a lower layer needs moves down, or is passed in. Only a destination's entry
-file (`*Screen.kt` directly in `ui.screens.<a>`, or `ExportHost.kt`) and the `ui` package import `ui.CampfireViewModel`,
-which the script checks; everything else is handed the holders, state, and callbacks it uses.
+A file imports its own module and those listed before it only; a feature imports no other feature (it opens one by
+its destination) and nothing of the shell. A declaration a lower module needs moves down, or is passed in. Only a
+destination's entry file (`*Screen.kt` directly in `ui.screens.<a>`, or `ExportHost.kt`) and the `ui` package import
+`ui.CampfireViewModel`, which the script checks; everything else is handed the holders, state, and callbacks it uses.
 
 ## Text and document imports
 

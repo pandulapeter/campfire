@@ -40,23 +40,40 @@ class CheckLayersTest(unittest.TestCase):
         failures = problems(MAIN + "ui/components/songCard/SongCard.kt", text, PACKAGES)
         self.assertEqual(1, len(failures))
         self.assertIn("ui.navigation.CampfireDestination", failures[0])
-        self.assertIn("components may not import app", failures[0])
+        self.assertIn("designsystem may not import state", failures[0])
 
-    def test_a_screen_may_not_import_another_screen(self):
+    def test_a_feature_may_not_import_another_feature(self):
         text = source("ui.screens.songs", "ui.screens.setlists.SetlistRow")
         failures = problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES)
         self.assertEqual(1, len(failures))
-        self.assertIn("the screen songs may not import the screen setlists", failures[0])
+        self.assertIn("the feature:songs may not import the feature:setlists", failures[0])
+
+    def test_a_feature_may_import_every_shared_module_but_not_the_shell(self):
+        text = source("ui.screens.songs", "ui.screens.rememberSongActions", "ui.navigation.CampfireDestination",
+                      "ui.components.songCard.SongCard")
+        self.assertEqual([], problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES))
+        failures = problems(MAIN + "ui/screens/songs/SongList.kt", source("ui.screens.songs", "ui.chrome.Rail"), PACKAGES)
+        self.assertEqual(1, len(failures))
+        self.assertIn("feature:songs may not import shell", failures[0])
+
+    def test_the_music_models_sit_below_the_state_their_packages_are_named_after(self):
+        text = source("ui.state", "ui.chords.model.SongChord")
+        self.assertEqual([], problems(MAIN + "ui/state/State.kt", text, PACKAGES | {f"{ROOT}.ui.chords.model"}))
+        failures = problems(MAIN + "ui/state/State.kt", source("ui.state", "ui.chords.ChordDiagram"), PACKAGES)
+        self.assertEqual(1, len(failures))
+        self.assertIn("state may not import music", failures[0])
 
     def test_a_screen_may_import_the_screens_package_itself(self):
         text = source("ui.screens.songs", "ui.screens.rememberSongActions")
         self.assertEqual([], problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES))
 
-    def test_a_dialog_subpackage_is_a_surface_and_the_dialogs_package_is_app(self):
+    def test_a_dialog_subpackage_belongs_to_its_own_module(self):
         self.assertEqual([], problems(MAIN + "ui/dialogs/forms/Form.kt", source("ui.dialogs.forms", "ui.dialogs.DialogType"),
                                       PACKAGES))
-        self.assertEqual(1, len(problems(MAIN + "ui/dialogs/Host.kt", source("ui.dialogs", "ui.dialogs.forms.Form"),
-                                         PACKAGES)))
+        failures = problems(MAIN + "ui/dialogs/Host.kt", source("ui.dialogs", "ui.dialogs.lookup.LookupSheet"),
+                            PACKAGES | {f"{ROOT}.ui.dialogs.lookup"})
+        self.assertEqual(1, len(failures))
+        self.assertIn("state may not import feature:lookup", failures[0])
 
     def test_the_root_packages_match_exactly(self):
         self.assertEqual([], problems(MAIN + "ui/theme/Theme.kt", source("ui.theme", "CAMPFIRE_VERSION_NAME"), PACKAGES))
@@ -66,7 +83,7 @@ class CheckLayersTest(unittest.TestCase):
         text = source("ui.components.songCard", "ui.state.songs.songItemKey")
         failures = problems(MAIN + "ui/components/songCard/SongCard.kt", text, PACKAGES)
         self.assertEqual(1, len(failures))
-        self.assertIn("components may not import app", failures[0])
+        self.assertIn("designsystem may not import state", failures[0])
 
     def test_the_view_model_rule_only_judges_the_view_model_while_on(self):
         text = source("ui.navigation", "ui.CampfireViewModel")

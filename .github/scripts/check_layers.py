@@ -7,14 +7,15 @@
 # https://mozilla.org/MPL/2.0/.
 
 """
-Keeps the imports inside `:presentation` pointing one way: down its four package layers (presentation/CLAUDE.md).
+Keeps the imports inside `:presentation` pointing one way: down the modules it is being split into
+(documentation/plans/presentation-feature-modules.md, presentation/CLAUDE.md), so the split moves packages, not code.
 
-A file may import its own layer and lower ones only. A package belongs to the longest prefix listed in LAYERS (the root
-packages match exactly, never as a prefix); every `ui.*` package not listed is app. A file under `ui.screens.<a>`
-imports nothing under `ui.screens.<b>` for another screen (the `ui.screens` package itself, which holds what several
-screens share, is allowed). `ui.CampfireViewModel` is imported only by a destination's entry file (`*Screen.kt` or
-`ExportHost.kt` directly in a `ui.screens.<a>` package) and by the `ui` package itself (the shells and the app's own
-effects); everything else is handed what it uses. VIEW_MODEL_RULE switches that rule, on for the tree.
+A package belongs to the module of the longest prefix listed in LAYERS (one marked exact matches only itself); a `ui.*`
+package not listed is state. A file may import its own module and lower ones only, in the order of ORDER, every feature
+module being one rank; a feature imports no other feature. `ui.CampfireViewModel` is imported only by a destination's
+entry file (`*Screen.kt` or `ExportHost.kt` directly in a `ui.screens.<a>` package) and by the `ui` package itself (the
+shells and the app's own effects); everything else is handed what it uses. VIEW_MODEL_RULE switches that rule, on for
+the tree.
 
 Only main source sets are judged: tests import shared helpers from wherever they sit, which is no layering of the app.
 Each judged file has every import judged, so that nothing is stored and no list of exceptions is kept; the tree is
@@ -36,23 +37,70 @@ SOURCES = re.compile(r"^presentation/src/(\w+)/kotlin/(.+\.kt)$")
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 IMPORT = re.compile(r"^import\s+(" + re.escape(ROOT) + r"(?:\.[\w`]+)*)", re.MULTILINE)
 
-ORDER = ("foundation", "components", "app", "surfaces")
+FEATURE = "feature"
 
-# (package relative to ROOT, layer, matched exactly). "" is ROOT itself.
+ORDER = ("resources", "foundation", "designsystem", "state", "music", "songview", FEATURE, "shell")
+
+# (package relative to ROOT, module, matched exactly). "" is ROOT itself; a feature's module is "feature:<name>".
 LAYERS = (
     ("", "foundation", True),
-    ("localization", "foundation", False),
+    ("localization", "resources", False),
+    ("resources", "resources", False),
     ("mapper", "foundation", False),
-    ("resources", "foundation", False),
     ("ui.theme", "foundation", False),
     ("ui.platform", "foundation", False),
     ("ui.search", "foundation", False),
-    ("ui.components", "components", False),
-    ("ui.settingsPage", "components", False),
-    ("ui.screens", "surfaces", False),
-    ("ui.chrome", "surfaces", False),
-    ("ui.dialogs.sheet", "app", False),
-    ("ui", "surfaces", True),
+    ("ui.progress", "foundation", False),
+    ("ui.components", "designsystem", False),
+    ("ui.settingsPage", "designsystem", False),
+    ("ui.dialogs", "state", True),
+    ("ui.dialogs.sheet", "state", False),
+    ("ui.dialogs.forms", "state", False),
+    ("ui.dialogs.pickers", "state", False),
+    ("ui.dialogs.labels", "state", False),
+    ("ui.tabs", "state", False),
+    ("ui.instrument.model", "state", False),
+    ("ui.tuner.model", "state", False),
+    ("ui.chords.model", "state", False),
+    ("ui.scales.model", "state", False),
+    ("ui.chords", "music", False),
+    ("ui.instrument", "music", False),
+    ("ui.dialogs.instrument", "music", False),
+    ("ui.scales", "music", False),
+    ("ui.dialogs.scales", "music", False),
+    ("ui.tuner", "music", False),
+    ("ui.metronome", "music", False),
+    ("ui.preferences", "music", False),
+    ("ui.screens", "songview", True),
+    ("ui.songView", "songview", False),
+    ("ui.songLayout", "songview", False),
+    ("ui.notation", "songview", False),
+    ("ui.print", "songview", False),
+    ("ui.screens.songs", "feature:songs", False),
+    ("ui.screens.setlists", "feature:setlists", False),
+    ("ui.screens.songDetails", "feature:songdetails", False),
+    ("ui.dialogs.playing", "feature:songdetails", False),
+    ("ui.dialogs.songDisplay", "feature:songdetails", False),
+    ("ui.screens.songEditor", "feature:editor", False),
+    ("ui.screens.export", "feature:export", False),
+    ("ui.screens.importReport", "feature:importreport", False),
+    ("ui.dialogs.pageLink", "feature:importreport", False),
+    ("ui.dialogs.lookup", "feature:lookup", False),
+    ("ui.screens.settings", "feature:settings", False),
+    ("ui.dialogs.about", "feature:settings", False),
+    ("ui.dialogs.shortcuts", "feature:settings", False),
+    ("ui.update", "feature:settings", False),
+    ("ui.screens.onboarding", "feature:onboarding", False),
+    ("ui.screens.metronome", "feature:metronome", False),
+    ("ui.screens.tuner", "feature:tuner", False),
+    ("ui.screens.chords", "feature:chords", False),
+    ("ui.screens.scales", "feature:scales", False),
+    ("ui.widget", "feature:widget", False),
+    ("ui.shortcuts", "feature:shortcuts", False),
+    ("ui.spreadTheWord", "feature:spreadtheword", False),
+    ("ui.dialogs.spreadTheWord", "feature:spreadtheword", False),
+    ("ui", "shell", True),
+    ("ui.chrome", "shell", False),
 )
 
 VIEW_MODEL_RULE = True
@@ -60,7 +108,7 @@ VIEW_MODEL = f"{ROOT}.ui.CampfireViewModel"
 
 
 def layer_of(package):
-    """The layer of a fully qualified package of :presentation."""
+    """The module of a fully qualified package of :presentation."""
     relative = package[len(ROOT) + 1:] if package.startswith(ROOT + ".") else "" if package == ROOT else None
     if relative is None:
         return None
@@ -71,9 +119,11 @@ def layer_of(package):
             best = (prefix, layer)
     if best is not None:
         return best[1]
-    if relative.startswith("ui.dialogs."):
-        return "surfaces"
-    return "app" if relative.startswith("ui.") else "foundation"
+    return "state" if relative.startswith("ui.") else "foundation"
+
+
+def rank(layer):
+    return ORDER.index(FEATURE if layer.startswith(FEATURE + ":") else layer)
 
 
 def table_packages():
@@ -88,12 +138,6 @@ def resolved(imported, packages):
             if best is None or len(package) > len(best):
                 best = package
     return best
-
-
-def screen_of(package):
-    """`a` for a package under `ui.screens.<a>`, None elsewhere (`ui.screens` itself included)."""
-    prefix = f"{ROOT}.ui.screens."
-    return package[len(prefix):].split(".")[0] if package.startswith(prefix) else None
 
 
 def is_entry_file(path, package):
@@ -131,14 +175,12 @@ def problems(path, text, packages, view_model_rule=VIEW_MODEL_RULE):
         if target is None:
             continue
         target_layer = layer_of(target)
-        if ORDER.index(target_layer) > ORDER.index(layer):
+        if layer.startswith(FEATURE + ":") and target_layer.startswith(FEATURE + ":") and target_layer != layer:
+            result.append(f"{path}: imports {imported}; the {layer} may not import the {target_layer}, move the "
+                          "declaration to a shared module or open the other feature by its destination.")
+        elif rank(target_layer) > rank(layer):
             result.append(f"{path}: imports {imported}; {layer} may not import {target_layer}, move the declaration "
                           "down or pass it in.")
-            continue
-        own, other = screen_of(package), screen_of(target)
-        if own is not None and other is not None and own != other:
-            result.append(f"{path}: imports {imported}; the screen {own} may not import the screen {other}, move the "
-                          "declaration to a shared package.")
     return result
 
 
