@@ -9,13 +9,34 @@
 -->
 # Plan: `:presentation` split into feature modules
 
-**Status:** steps 1 and 2 done (2026-12-01): the packages import only down the target modules, and only the `ui`
-package takes the view model (each screen its `*Holders`), as `check_layers.py` checks. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
+**Status:** paused after steps 1 and 2 (landed 2026-12-01, last commit `accaf18f6`); step 3 is next, and the
+handover below says where to start. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
 tests, one Gradle module) becomes a few shared modules named by what they hold and one module per feature, so that a
 feature's code, tests, and `CLAUDE.md` sit together and the module graph, not a script, says what may use what. Build
 speed is not the goal: since `kotlin.internal.incremental.enableUnsafeOptimizationsForMultiplatform` (5caed83ce) an edit
 compiles in about 4 s, and a split mostly helps clean builds and the pre-commit hook's test run. `ui/` is
 `presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/`, as in the root `CLAUDE.md`.
+
+## Handover (2026-12-01)
+
+- **Done.** Step 1: every package imports only down the target modules' order, and `check_layers.py` holds that order
+  (`LAYERS`, each package prefix to its module; a feature is `feature:<name>`), failing an import up it or from one
+  feature into another; it passes on the whole tree. Step 2: each destination's entry file takes its screen's
+  `*Holders` data class (in its own package), built by `ui/ScreenHolders.kt`; only the `ui` package imports
+  `CampfireViewModel`. Holders are data classes rather than loose parameters because several entry functions were
+  already at the size limit.
+- **Controllers left in shared packages, on purpose.** Of the feature-named controllers, only `SelectionEditing` had
+  one feature as its only user (moved to `screens.songs`). `SongSelection`, `RandomPicksDraw`, `TunerController`,
+  `SongLyricsModelCache`, `LibrarySongImages`, and `ExportController` are used by shared code or the shell too, so they
+  stay where they are. `ExportController` sits in `screens.export` but the shell builds it and Settings reaches it only
+  through two function fields of `SettingsHolders`, so it moves with the export feature in step 5.
+- **The project is stable**: `main` builds on every platform and every test passes; nothing of step 3 has started,
+  and no branch or worktree is left over. The import graph script was a scratchpad file and is gone; `check_layers.py`
+  now answers the same question.
+- **Where step 3 starts**: the first risk below. Create `:presentation:resources` alone, move `resources`,
+  `localization`, and `composeResources` into it with `publicResClass = true`, and check strings (a translated
+  language included), fonts, and drawables on Android, iOS, the desktop, and the web before any other package moves;
+  if the hyperether plugin cannot generate its tables from another module, that changes the table above.
 
 ## Starting point (measured 2026-11-27)
 
