@@ -40,8 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockCo
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
 import com.pandulapeter.campfire.presentation.ui.tuner.tunerAction
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesContext
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPage
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import org.jetbrains.compose.resources.painterResource

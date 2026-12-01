@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Constraints
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalSheetHeightLag
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.settingsPage.MAX_COLUMN_WIDTH
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /**
  * The Preferences sheet's [content] with the buttons that pick its page ([PreferencesPageButtons]) pinned under it: the

@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /**
  * The Preferences' pages as a connected button group, the way the tools behind the Tools item are switched: it reads as

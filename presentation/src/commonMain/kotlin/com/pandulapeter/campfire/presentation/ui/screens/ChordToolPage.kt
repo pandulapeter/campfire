@@ -20,8 +20,8 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTT
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesContext
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPage
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPill
 
 /**

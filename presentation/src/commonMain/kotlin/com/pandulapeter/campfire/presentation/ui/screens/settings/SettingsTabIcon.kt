@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_folder
 import com.pandulapeter.campfire.presentation.resources.ic_info
 import com.pandulapeter.campfire.presentation.resources.ic_toggle_on
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPage
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPageIcon
 import org.jetbrains.compose.resources.painterResource
 

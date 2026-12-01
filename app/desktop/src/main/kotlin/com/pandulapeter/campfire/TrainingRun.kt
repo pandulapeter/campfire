@@ -15,8 +15,8 @@ import androidx.compose.runtime.withFrameNanos
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.data.model.library.desktopDataDirectory
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesContext
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPage
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull

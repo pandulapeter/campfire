@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.preferences
+package com.pandulapeter.campfire.presentation.ui.dialogs
 
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 

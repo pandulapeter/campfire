@@ -30,8 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesContent
 import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesFrame
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPage
-import com.pandulapeter.campfire.presentation.ui.preferences.preferencesPages
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
+import com.pandulapeter.campfire.presentation.ui.dialogs.preferencesPages
 import com.pandulapeter.campfire.presentation.ui.preferences.shownPreferencesPage
 import kotlinx.coroutines.launch
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController

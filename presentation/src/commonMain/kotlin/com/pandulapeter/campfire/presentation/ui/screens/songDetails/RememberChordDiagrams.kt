@@ -17,8 +17,7 @@ import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.instrument.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.instrumentTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.storedChordShapes
-import com.pandulapeter.campfire.presentation.ui.preferences.SongSections
-
+import com.pandulapeter.campfire.presentation.ui.state.SongSections
 /**
  * What the dock's diagrams of every page are drawn with, null where the diagrams are off. One for the whole pager, since
  * nothing in it belongs to one song: the instrument, the tuning, and the player's shapes are the same wherever a song is

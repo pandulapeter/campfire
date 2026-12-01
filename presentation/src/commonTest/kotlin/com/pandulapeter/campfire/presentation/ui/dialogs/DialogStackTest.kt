@@ -14,8 +14,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.lookup.filledForm
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.chordpro.model.Chord
 import com.pandulapeter.campfire.presentation.ui.chords.SongChord
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesContext
-import com.pandulapeter.campfire.presentation.ui.preferences.PreferencesPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

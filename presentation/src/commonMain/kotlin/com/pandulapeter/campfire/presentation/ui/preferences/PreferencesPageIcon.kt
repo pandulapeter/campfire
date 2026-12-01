@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.ChordsIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /** The icon of the screen a page is about, the one its navigation item has; General has Settings' own. */
 @Composable

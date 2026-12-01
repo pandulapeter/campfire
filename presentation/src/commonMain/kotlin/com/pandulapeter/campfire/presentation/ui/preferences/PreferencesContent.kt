@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSection
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /**
  * The page of the Preferences sheet that is picked, the same component Settings shows as the tab of that name,
