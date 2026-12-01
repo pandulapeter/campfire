@@ -7,24 +7,25 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.metronome
+package com.pandulapeter.campfire.presentation.ui.screens.tuner
 
 import androidx.compose.runtime.Immutable
-import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
-import com.pandulapeter.campfire.presentation.ui.state.LibraryState
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
+import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
+import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the Metronome screen uses of the view model, which the shell hands it so that no file of the screen takes the view
+ * What the Tuner screen uses of the view model, which the shell hands it so that no file of the screen takes the view
  * model itself.
  */
 @Immutable
-internal data class MetronomeHolders(
-    val libraryState: LibraryState,
-    val metronomeController: MetronomeController,
+data class TunerHolders(
+    val dialogHost: DialogHost,
     val navigator: Navigator,
-    val songTextStore: SongTextStore,
+    val tunerController: TunerController,
+    val userPreferences: StateFlow<UserPreferences?>,
     val selectTopLevelDestination: (CampfireDestination.TopLevel) -> Unit,
 )

@@ -96,7 +96,7 @@ import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
  * are a fixed list and each diagram is arithmetic, so the first frame is already the page.
  */
 @Composable
-internal fun ScalesScreen(
+fun ScalesScreen(
     modifier: Modifier = Modifier,
     holders: ScalesHolders,
     contentPadding: PaddingValues,

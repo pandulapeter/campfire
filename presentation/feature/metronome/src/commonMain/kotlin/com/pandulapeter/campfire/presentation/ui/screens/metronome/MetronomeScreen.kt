@@ -59,7 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.PageWidthLayout
  * Nothing here changes a song or a setlist, so performance mode leaves all of it in place.
  */
 @Composable
-internal fun MetronomeScreen(
+fun MetronomeScreen(
     modifier: Modifier = Modifier,
     holders: MetronomeHolders,
     layout: PageWidthLayout,

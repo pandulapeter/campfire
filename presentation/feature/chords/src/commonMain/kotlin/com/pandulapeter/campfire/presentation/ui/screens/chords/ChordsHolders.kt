@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class ChordsHolders(
+data class ChordsHolders(
     val chordTools: ChordToolStates,
     val dialogHost: DialogHost,
     val navigator: Navigator,

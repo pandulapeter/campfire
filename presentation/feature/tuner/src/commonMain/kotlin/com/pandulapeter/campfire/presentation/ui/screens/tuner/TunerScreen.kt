@@ -88,7 +88,7 @@ import com.pandulapeter.campfire.tuner.api.model.TunerListening
  * button.
  */
 @Composable
-internal fun TunerScreen(
+fun TunerScreen(
     modifier: Modifier = Modifier,
     holders: TunerHolders,
     layout: PageWidthLayout,

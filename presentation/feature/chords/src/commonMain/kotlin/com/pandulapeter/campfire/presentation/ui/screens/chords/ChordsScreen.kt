@@ -95,7 +95,7 @@ import kotlinx.coroutines.withContext
  * row of diagrams under the keyboard; only the search line stays, which is the way to any chord the key leaves out.
  */
 @Composable
-internal fun ChordsScreen(
+fun ChordsScreen(
     modifier: Modifier = Modifier,
     holders: ChordsHolders,
     contentPadding: PaddingValues,
