@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.platform.PictureAttempt
 import com.pandulapeter.campfire.presentation.ui.platform.PictureEncoding
+import com.pandulapeter.campfire.presentation.ui.platform.pictureAttemptsFor
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

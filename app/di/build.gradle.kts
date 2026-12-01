@@ -24,6 +24,7 @@ kotlin {
             implementation(project(":libs:metronome:implementation"))
             implementation(project(":libs:tuner:implementation"))
             implementation(project(":presentation"))
+            implementation(project(":presentation:foundation"))
             // The start function takes and returns Koin's own types, which the entry points calling it have to see.
             api(libs.koin.core)
             implementation(libs.kotlin.coroutines)

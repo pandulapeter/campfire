@@ -9,14 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.pictures
 
-import com.pandulapeter.campfire.data.formats.image.ImageFormat
 import com.pandulapeter.campfire.data.formats.image.ImageFormats
 import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.ui.platform.PictureAttempt
-import com.pandulapeter.campfire.presentation.ui.platform.PictureEncoding
+import com.pandulapeter.campfire.presentation.ui.platform.pictureAttemptsFor
 
 /**
  * Makes a picture the user adds themselves (the editor's Image button, a picture opened, shared, or dropped alone, or a
@@ -63,24 +62,3 @@ internal class PictureFitter(
         ImageRefusal.NOT_AN_IMAGE -> false
     }
 }
-
-/**
- * The encodings a picture of [source] format is tried in, in order, each tried only where the one before came out over
- * the limit: a PNG first where the picture came as a PNG, GIF, or WebP, which may hold transparency or line art, then a
- * JPEG (a photo's natural format, the PNG's transparency flattened onto white), then smaller and smaller JPEGs. Bounded,
- * so a picture no attempt fits stays refused rather than shrinking to a thumbnail.
- */
-internal fun pictureAttemptsFor(source: ImageFormat?): List<PictureAttempt> {
-    val jpegs = listOf(
-        PictureAttempt(encoding = PictureEncoding.JPEG, quality = JPEG_QUALITY, scale = 1f),
-        PictureAttempt(encoding = PictureEncoding.JPEG, quality = JPEG_QUALITY, scale = SMALLER),
-        PictureAttempt(encoding = PictureEncoding.JPEG, quality = LOWER_JPEG_QUALITY, scale = SMALLER),
-        PictureAttempt(encoding = PictureEncoding.JPEG, quality = LOWER_JPEG_QUALITY, scale = SMALLER * SMALLER),
-    )
-    val isLossless = source == ImageFormat.PNG || source == ImageFormat.GIF || source == ImageFormat.WEBP
-    return if (isLossless) listOf(PictureAttempt(encoding = PictureEncoding.PNG, quality = 1f, scale = 1f)) + jpegs else jpegs
-}
-
-private const val JPEG_QUALITY = 0.85f
-private const val LOWER_JPEG_QUALITY = 0.8f
-private const val SMALLER = 0.75f

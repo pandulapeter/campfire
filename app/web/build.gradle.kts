@@ -33,6 +33,7 @@ kotlin {
         wasmJsMain.dependencies {
             implementation(project(":app:di"))
             implementation(project(":presentation"))
+            implementation(project(":presentation:foundation"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }

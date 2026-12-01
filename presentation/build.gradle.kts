@@ -12,33 +12,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// The app version is declared in gradle.properties; this makes it visible to the shared UI.
-val generateVersionFile = tasks.register("generateVersionFile") {
-    val versionName = project.property("campfire.versionName").toString()
-    val outputDirectory = layout.buildDirectory.dir("generated/version/kotlin")
-    inputs.property("versionName", versionName)
-    outputs.dir(outputDirectory)
-    doLast {
-        outputDirectory.get().asFile.resolve("com/pandulapeter/campfire/presentation").let { directory ->
-            directory.mkdirs()
-            directory.resolve("CampfireVersion.kt").writeText(
-                """
-                package com.pandulapeter.campfire.presentation
-
-                internal const val CAMPFIRE_VERSION_NAME = "$versionName"
-
-                """.trimIndent()
-            )
-        }
-    }
-}
-
 kotlin {
     sourceSets {
         commonMain {
-            kotlin.srcDir(generateVersionFile)
             dependencies {
-                implementation(project(":presentation:resources"))
+                implementation(project(":presentation:foundation"))
                 implementation(project(":domain:api"))
                 // The deflater the PDF and the QR code's PNG compress with, the same one the zip writer uses.
                 implementation(project(":data:formats"))
