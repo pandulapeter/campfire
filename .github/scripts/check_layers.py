@@ -16,7 +16,7 @@ module being one rank; a feature imports no other feature. `ui.CampfireViewModel
 itself (the shells, the app's own effects, and the builders of each screen's holders); everything else is handed what
 it uses. VIEW_MODEL_RULE switches that rule, on for the tree.
 
-Only main source sets are judged: tests import shared helpers from wherever they sit, which is no layering of the app.
+Only main source sets are judged, :presentation:testing's not either: tests import shared helpers from wherever they sit, which is no layering of the app.
 Each judged file has every import judged, so that nothing is stored and no list of exceptions is kept; the tree is
 clean, and a change keeps it so.
 
@@ -32,6 +32,8 @@ import subprocess
 import sys
 
 ROOT = "com.pandulapeter.campfire.presentation"
+# The helpers tests share, which are test code whatever source set they sit in.
+TESTING = "presentation/testing/"
 SOURCES = re.compile(r"^presentation/(?:[\w-]+/)*?src/(\w+)/kotlin/(.+\.kt)$")
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 IMPORT = re.compile(r"^import\s+(" + re.escape(ROOT) + r"(?:\.[\w`]+)*)", re.MULTILINE)
@@ -141,7 +143,7 @@ def resolved(imported, packages):
 
 def is_judged(path):
     match = SOURCES.match(path)
-    return bool(match) and not match.group(1).lower().endswith("test")
+    return bool(match) and not match.group(1).lower().endswith("test") and not path.startswith(TESTING)
 
 
 def problems(path, text, packages, view_model_rule=VIEW_MODEL_RULE):

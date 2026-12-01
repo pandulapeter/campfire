@@ -32,7 +32,6 @@ kotlin {
             implementation(project(":domain:api"))
             implementation(project(":libs:metronome:api"))
             implementation(project(":presentation"))
-            implementation(project(":presentation:foundation"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }

@@ -41,7 +41,6 @@ dependencies {
     implementation(project(":app:di"))
     implementation(project(":data:model"))
     implementation(project(":presentation"))
-    implementation(project(":presentation:foundation"))
     implementation(libs.compose.components.resources)
     implementation(compose.desktop.currentOs)
     implementation(libs.jbr.api)

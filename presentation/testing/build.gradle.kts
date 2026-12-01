@@ -13,3 +13,11 @@ plugins {
 
 // What the tests of several :presentation modules share: stand-ins for use cases and fixtures. Never a dependency of
 // main code; every module's tests get it from campfire-presentation.
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":presentation:state"))
+        }
+    }
+}

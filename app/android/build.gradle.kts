@@ -22,7 +22,6 @@ dependencies {
     implementation(project(":domain:api"))
     implementation(project(":libs:metronome:api"))
     implementation(project(":presentation"))
-    implementation(project(":presentation:foundation"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.browser)
     // The home screen widgets, which RemoteViews draw: Glance writes them in Compose's terms, the colors in Material 3's.

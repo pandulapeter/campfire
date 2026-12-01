@@ -247,7 +247,7 @@ private fun ImportReport.title(progress: ImportProgress?) = stringResource(
         ImportReport.Importing -> Res.string.import_progress_title
         is ImportReport.Finished -> when {
             result == null -> Res.string.import_failed
-            result.isFailed -> Res.string.import_status_stopped
+            result?.isFailed == true -> Res.string.import_status_stopped
             else -> Res.string.import_status_title
         }
     },

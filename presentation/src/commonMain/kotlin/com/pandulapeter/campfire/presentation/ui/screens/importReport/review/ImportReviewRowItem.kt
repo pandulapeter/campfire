@@ -258,8 +258,8 @@ private val ImportReviewRow.openableLibraryFileName get() = libraryFileName?.tak
 
 /** "Artist - Title" where the header names both, the title alone where it names no artist, and the file name otherwise. */
 @Composable
-private fun ImportReviewRow.headline() = when {
-    title == null -> fileName
-    subtitle == null -> title
-    else -> textResource(Res.string.songs_artist_and_title, subtitle, title)
+private fun ImportReviewRow.headline(): String {
+    val title = title ?: return fileName
+    val subtitle = subtitle ?: return title
+    return textResource(Res.string.songs_artist_and_title, subtitle, title)
 }

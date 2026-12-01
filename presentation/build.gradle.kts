@@ -16,7 +16,8 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(project(":presentation:design-system"))
+                // The view model hands out the shared modules' holders, so their types are part of this module's API.
+                api(project(":presentation:state"))
                 implementation(project(":domain:api"))
                 // The deflater the PDF and the QR code's PNG compress with, the same one the zip writer uses.
                 implementation(project(":data:formats"))

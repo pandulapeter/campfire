@@ -114,6 +114,7 @@ include(
     ":presentation:design-system",
     ":presentation:foundation",
     ":presentation:resources",
+    ":presentation:state",
     ":presentation:testing",
     ":tools:baseline-profile",
     ":tools:screenshots",

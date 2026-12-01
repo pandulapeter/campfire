@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.domain.implementation.DomainModule
 import com.pandulapeter.campfire.metronome.implementation.MetronomeModule
 import com.pandulapeter.campfire.presentation.PresentationFoundationModule
 import com.pandulapeter.campfire.presentation.ui.PresentationModule
+import com.pandulapeter.campfire.presentation.ui.state.PresentationStateModule
 import com.pandulapeter.campfire.tuner.implementation.TunerModule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +48,7 @@ import org.koin.plugin.module.dsl.startKoin
         MetronomeModule::class,
         PresentationFoundationModule::class,
         PresentationModule::class,
+        PresentationStateModule::class,
         TunerModule::class,
     ],
 )
