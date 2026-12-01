@@ -70,14 +70,17 @@ public object ChordProChordLinesAbove {
 
     private fun isPlacedChordLine(line: String): Boolean {
         val brackets = ChordProDirectives.brackets(line)
-        if (brackets.isEmpty() || brackets.any { !isChord(it.content) }) return false
+        if (brackets.isEmpty()) return false
         var outside = 0
         brackets.forEach { bracket ->
             if (line.substring(outside, bracket.range.first).any { !it.isWhitespace() }) return false
             outside = bracket.range.last + 1
         }
         if (line.substring(outside).any { !it.isWhitespace() }) return false
-        return line.first().isWhitespace() || brackets.zipWithNext().any { (a, b) -> b.range.first - a.range.last > 2 }
+        val isPlaced = line.first().isWhitespace() || brackets.zipWithNext().any { (a, b) -> b.range.first - a.range.last > 2 }
+        // Read last: every line of a song written in ChordPro has brackets, and reading each as a chord name is the
+        // one costly question here, asked of the whole text on every keystroke.
+        return isPlaced && brackets.all { isChord(it.content) }
     }
 
     private fun isChord(name: String) = name.isNotEmpty() && name.none(Char::isWhitespace) &&

@@ -61,12 +61,14 @@ internal fun ColumnScope.ChordLinesAboveBanner(
     isUnderToolbar: Boolean,
 ) {
     var isDismissed by rememberSaveable { mutableStateOf(false) }
-    val hasChordLinesAbove by remember(text) {
-        derivedStateOf { text.value.length <= LONG_DOCUMENT_LENGTH && ChordProChordLinesAbove.hasChordLinesAbove(text.value) }
+    val isOffered by remember(text) {
+        derivedStateOf {
+            !isDismissed && text.value.length <= LONG_DOCUMENT_LENGTH && ChordProChordLinesAbove.hasChordLinesAbove(text.value)
+        }
     }
     val gap by animateDpAsState(if (isCompact) 0.dp else 8.dp)
     val topGap by animateDpAsState(if (isCompact || isUnderToolbar) 0.dp else 4.dp)
-    AnimatedVisibility(visible = hasChordLinesAbove && !isDismissed) {
+    AnimatedVisibility(visible = isOffered) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
