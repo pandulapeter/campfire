@@ -24,9 +24,10 @@ import sys
 
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 # The supertypes whose subclasses a library makes through their no-argument constructor.
-# Anywhere among the supertypes on the class's line, after whatever constructor it declares.
+# Anywhere among the supertypes, on the class's line or the indented ones a long header wraps onto, after whatever
+# constructor it declares.
 REFLECTED = re.compile(
-    r"\bclass\s+(\w+)(?:\s+(?:@\w+\s+)?(?:\w+\s+)?constructor)?\s*(?:\([^)]*\))?\s*:[^{\n]*?\bActionCallback\b"
+    r"\bclass\s+(\w+)(?:\s+(?:@\w+\s+)?(?:\w+\s+)?constructor)?\s*(?:\([^)]*\))?\s*:(?:[^{\n]|\n[ \t])*?\bActionCallback\b"
 )
 
 

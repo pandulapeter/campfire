@@ -24,19 +24,33 @@ internal class RandomPicksWidget : GlanceAppWidget()
 internal class Refresh internal constructor() : WidgetAction(), ActionCallback {
 
 class NamedCallback(val callback: ActionCallback)
+
+internal class Wrapped internal constructor() :
+    WidgetAction(),
+    ActionCallback {
+    val unrelated = 1
+}
+
+internal class Unrelated : GlanceAppWidget() {
+    val callback: ActionCallback = ShuffleAction()
+}
 """
 SHUFFLE = "com.pandulapeter.campfire.widget.ShuffleAction"
 TURN_PAGE = "com.pandulapeter.campfire.widget.TurnPage"
 REFRESH = "com.pandulapeter.campfire.widget.Refresh"
+WRAPPED = "com.pandulapeter.campfire.widget.Wrapped"
 
 
 class ReflectedConstructorsTest(unittest.TestCase):
 
     def test_every_action_callback_is_found_by_its_full_name(self):
-        self.assertEqual([SHUFFLE, TURN_PAGE, REFRESH], reflected_classes([SOURCE]))
+        self.assertEqual([SHUFFLE, TURN_PAGE, REFRESH, WRAPPED], reflected_classes([SOURCE]))
 
     def test_a_callback_behind_another_supertype_or_a_declared_constructor_is_found(self):
         self.assertIn(REFRESH, reflected_classes([SOURCE]))
+
+    def test_a_callback_on_a_wrapped_line_of_supertypes_is_found(self):
+        self.assertIn(WRAPPED, reflected_classes([SOURCE]))
 
     def test_a_class_kept_by_name_alone_is_reported(self):
         seeds = f"{SHUFFLE}\n{TURN_PAGE}\n{TURN_PAGE}: TurnPage()\n"
