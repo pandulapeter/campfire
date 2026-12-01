@@ -49,7 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
 import com.pandulapeter.campfire.presentation.ui.playing.shownSongOf
 import com.pandulapeter.campfire.presentation.ui.playing.songReadingOf
 import com.pandulapeter.campfire.presentation.ui.playing.withCapo
-import com.pandulapeter.campfire.presentation.ui.songView.model.inferredKeyOfText
+import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import com.pandulapeter.campfire.presentation.ui.print.PdfExportProgress
 import com.pandulapeter.campfire.presentation.ui.print.PrintSong
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource

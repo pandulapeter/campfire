@@ -26,7 +26,6 @@ import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeTextUseCase
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
-import com.pandulapeter.campfire.presentation.ui.songView.model.inferredKeyOf
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import org.koin.core.annotation.Single
 

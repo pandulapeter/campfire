@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
-import com.pandulapeter.campfire.presentation.ui.songView.model.inferredKeyOfText
-import com.pandulapeter.campfire.presentation.ui.songView.model.writtenKeyOfText
+import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
+import com.pandulapeter.campfire.presentation.ui.rendering.writtenKeyOfText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

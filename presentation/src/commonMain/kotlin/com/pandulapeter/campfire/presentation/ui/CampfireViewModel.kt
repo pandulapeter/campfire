@@ -150,7 +150,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.pictures.loadSizesOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
 import com.pandulapeter.campfire.presentation.ui.chords.ChordToolStates
-import com.pandulapeter.campfire.presentation.ui.songView.model.inferredKeyOfText
+import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import kotlinx.coroutines.Dispatchers
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import kotlinx.coroutines.flow.MutableStateFlow

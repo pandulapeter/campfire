@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 /**
  * A song ready to be laid out: what [SongLyrics] draws, which can be built on any thread (see [prepareSongLyrics]).
@@ -130,7 +131,7 @@ internal class SongLyricsModel(
  * model built on the main thread.
  * @param suggestsScales Whether the scales the song is played over are worked out ([songScaleGroupsOf]), for its Scales
  * section: a walk over every chord, so done here, with the chords on only, and never for a songbook (over
- * [LayoutBudget.MAX_CUT_SECTION_COUNT] sections) or a song playing over `SongScaleGroups.MAX_PLAYED_CHORDS` chords (the
+ * [MAX_CUT_SECTION_COUNT] sections) or a song playing over `SongScaleGroups.MAX_PLAYED_CHORDS` chords (the
  * `:libs:chordpro` side's gate), where it grows past what the main thread can spare.
  * @param showsDegrees Whether each chord of the Chords section is labelled with the step of the key it stands on
  * ([withDegrees]), counted against [chordKeysOf]'s keys, the home the same walk finds first.
@@ -165,7 +166,7 @@ internal fun prepareSongLyrics(
     } else {
         emptyList()
     }
-    val isSongbook = standardSong.blocks.count { it is ChordProBlock.Section } > LayoutBudget.MAX_CUT_SECTION_COUNT
+    val isSongbook = standardSong.blocks.count { it is ChordProBlock.Section } > MAX_CUT_SECTION_COUNT
     val degreesShown = showsDegrees && collected.isNotEmpty() && !notation.isNumbering
     // One walk answers the Scales section, the keys the chords are grouped by, and the degrees, so that a page pays for it
     // once; the grouping needs it whether or not degrees are shown, since a song naming no key has no home without it.

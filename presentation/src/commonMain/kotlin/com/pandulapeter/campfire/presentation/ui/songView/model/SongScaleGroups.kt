@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.model.movedBy
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songLayout.header
 import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
+import com.pandulapeter.campfire.presentation.ui.rendering.homeKeyOf
 
 /**
  * One group of a song's Scales section: the sections it is for, named as the page heads them, and the scales they share.

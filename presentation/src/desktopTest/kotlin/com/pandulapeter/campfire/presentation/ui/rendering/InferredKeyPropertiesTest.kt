@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.songView.model
+package com.pandulapeter.campfire.presentation.ui.rendering
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Notation
-import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import java.io.File
 import kotlin.random.Random
 import kotlin.test.Test

@@ -35,6 +35,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 class RenderSectionsTest {
 
@@ -549,7 +550,7 @@ class RenderSectionsTest {
             labels = labels,
             suggestsScales = true,
         ).scaleGroups
-        assertEquals(1, groupsOf(LayoutBudget.MAX_CUT_SECTION_COUNT).size)
-        assertTrue(groupsOf(LayoutBudget.MAX_CUT_SECTION_COUNT + 1).isEmpty())
+        assertEquals(1, groupsOf(MAX_CUT_SECTION_COUNT).size)
+        assertTrue(groupsOf(MAX_CUT_SECTION_COUNT + 1).isEmpty())
     }
 }

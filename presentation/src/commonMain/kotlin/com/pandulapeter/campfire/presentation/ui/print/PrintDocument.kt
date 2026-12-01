@@ -27,13 +27,13 @@ import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
 import com.pandulapeter.campfire.presentation.ui.chords.model.groupedByKey
 import com.pandulapeter.campfire.presentation.ui.chords.model.withDegrees
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleAnalysis
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleGroup
 import com.pandulapeter.campfire.presentation.ui.songView.model.chordKeysOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.songScaleAnalysisOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.songScaleGroupsOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongAsPlayed
+import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 /**
  * What a PDF is made of, read once when the export screen opens: a snapshot, so that the preview and the file agree even
@@ -188,7 +188,7 @@ internal fun printScaleGroupsOf(
     songScaleGroupsOf(song, labels, notation, it, inferredKey, namedSong = namedSong, nameCapo = nameCapo, namedInferredKey = namedInferredKey)
 }.orEmpty()
 
-private val ChordProSong.isSongbook get() = blocks.count { it is ChordProBlock.Section } > LayoutBudget.MAX_CUT_SECTION_COUNT
+private val ChordProSong.isSongbook get() = blocks.count { it is ChordProBlock.Section } > MAX_CUT_SECTION_COUNT
 
 /**
  * How a text is set: [size] in PDF points, [monospace] for the grids and preformatted text whose characters have to
