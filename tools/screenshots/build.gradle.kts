@@ -32,6 +32,7 @@ dependencies {
     implementation(project(":presentation:feature:lookup"))
     implementation(project(":presentation:feature:onboarding"))
     implementation(project(":presentation:feature:setlists"))
+    implementation(project(":presentation:feature:songs"))
     implementation(project(":libs:tuner:api"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)

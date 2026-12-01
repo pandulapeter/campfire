@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class SongsHolders(
+data class SongsHolders(
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
     val firstRunController: FirstRunController,

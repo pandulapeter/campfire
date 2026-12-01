@@ -85,7 +85,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-internal fun SongsScreen(
+fun SongsScreen(
     modifier: Modifier = Modifier,
     holders: SongsHolders,
     layout: ListLayout,

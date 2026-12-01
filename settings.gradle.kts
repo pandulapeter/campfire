@@ -118,6 +118,7 @@ include(
     ":presentation:feature:onboarding",
     ":presentation:feature:setlists",
     ":presentation:feature:settings",
+    ":presentation:feature:songs",
     ":presentation:foundation",
     ":presentation:music",
     ":presentation:resources",

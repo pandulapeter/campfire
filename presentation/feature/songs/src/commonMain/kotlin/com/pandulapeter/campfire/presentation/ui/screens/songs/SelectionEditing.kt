@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.update
  * left half ticked is left alone in every file, and a label nobody offered - one another device synced in meanwhile -
  * stays where it is.
  */
-internal class SelectionEditing(
+class SelectionEditing(
     scope: CoroutineScope,
     private val messageSink: MessageSink,
     private val editSongs: EditSongsUseCase,
