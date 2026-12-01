@@ -24,6 +24,10 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
  * A line of chords is taken for one written over a lyric only where its spacing places them: it is indented, or two of
  * its chords stand two spaces apart or more. `[Am] [G]` above a verse is how an instrumental bar is written, and stays.
  * The lyric under it is a line of words with no chord of its own, outside a tab, a grid, and a delegated environment.
+ *
+ * Columns are the editor field's: a tab is one, an emoji two, a combining mark none. A chord is never inserted inside a
+ * markup tag, a character reference, a surrogate pair, or between a letter and its marks ([ChordProLyricColumns]); one
+ * before a word goes before the tags that open it.
  */
 public object ChordProChordLinesAbove {
 
@@ -87,26 +91,15 @@ public object ChordProChordLinesAbove {
         ChordProChordNames.isChordName(ChordProNotation.read(name, isGerman = ChordProNotation.isGermanName(name)))
 
     private fun mergedLine(chords: String, lyric: String): String {
-        val placed = ChordProDirectives.brackets(chords).map { bracket -> column(lyric, bracket.range.first + 1) to "[${bracket.content}]" }
-        val result = StringBuilder(lyric.trimEnd())
-        // From the last, so that every insertion leaves the columns of the ones still to be made where they were.
-        placed.asReversed().forEach { (column, chord) ->
-            if (column >= lyric.trimEnd().length) {
-                result.insert(lyric.trimEnd().length, " $chord")
-            } else {
-                result.insert(column, chord)
-            }
+        val trimmed = lyric.trimEnd()
+        val atoms = ChordProLyricColumns.atoms(trimmed)
+        // In a row of brackets and whitespace (isPlacedChordLine), every index is a column.
+        val placed = ChordProDirectives.brackets(chords).map { bracket -> ChordProLyricColumns.chordIndex(atoms, bracket.range.first) to "[${bracket.content}]" }
+        val result = StringBuilder(trimmed)
+        // From the last, so that every insertion leaves the indexes of the ones still to be made where they were.
+        placed.asReversed().forEach { (index, chord) ->
+            if (index == null) result.insert(trimmed.length, " $chord") else result.insert(index, chord)
         }
         return result.toString()
-    }
-
-    /**
-     * Where a chord whose name starts at [nameColumn] goes into [lyric]: before the word it starts one column into, a
-     * word of one letter (`I`, `a`) too.
-     */
-    private fun column(lyric: String, nameColumn: Int): Int {
-        val previous = nameColumn - 1
-        val isWordStart = previous < lyric.length && !lyric[previous].isWhitespace() && (previous == 0 || lyric[previous - 1].isWhitespace())
-        return if (isWordStart) previous else nameColumn
     }
 }

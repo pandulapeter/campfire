@@ -85,6 +85,69 @@ class ChordProChordLinesAboveTest {
     }
 
     @Test
+    fun `a combining accent stays with its letter`() {
+        assertEquals(
+            "A\u0301rvi\u0301[Am]ztu\u030Bro\u030B tu\u0308ko\u0308[Dm]rfu\u0301ro\u0301ge\u0301p [E]",
+            ChordProChordLinesAbove.merged("   [Am]      [Dm]     [E]\nA\u0301rvi\u0301ztu\u030Bro\u030B tu\u0308ko\u0308rfu\u0301ro\u0301ge\u0301p"),
+        )
+    }
+
+    @Test
+    fun `a niqqud takes no column of its own`() {
+        assertEquals(
+            "\u05E9\u05B8\u05C1\u05DC\u05D5\u05B9[Am]\u05DD \u05E2\u05B2\u05DC\u05B5\u05D9\u05DB\u05B6\u05DD [E]",
+            ChordProChordLinesAbove.merged(
+                "  [Am]   [E]\n\u05E9\u05B8\u05C1\u05DC\u05D5\u05B9\u05DD \u05E2\u05B2\u05DC\u05B5\u05D9\u05DB\u05B6\u05DD",
+            ),
+        )
+    }
+
+    @Test
+    fun `an emoji takes two columns and is never split`() {
+        assertEquals("ab[G]\uD83D\uDE00c", ChordProChordLinesAbove.merged("  [G]\nab\uD83D\uDE00c"))
+        assertEquals("ab\uD83D\uDE00[G]c", ChordProChordLinesAbove.merged("   [G]\nab\uD83D\uDE00c"))
+        assertEquals(
+            "I \uD83D\uDE00 love[G] the sun[C] today",
+            ChordProChordLinesAbove.merged("        [G]     [C]\nI \uD83D\uDE00 love the sun today"),
+        )
+    }
+
+    @Test
+    fun `a chord never lands inside a markup tag`() {
+        assertEquals("<b>Hello[G]</b> world", ChordProChordLinesAbove.merged("         [G]\n<b>Hello</b> world"))
+        assertEquals("[G]<b>Hello[C]</b> world", ChordProChordLinesAbove.merged("   [G]   [C]\n<b>Hello</b> world"))
+        assertEquals("[G]<b>Hel[C]lo</b> world", ChordProChordLinesAbove.merged("[G]  [C]\n<b>Hello</b> world"))
+        assertEquals(
+            "I [D]<span weight=\"bold\">wal[A]k</span> the line",
+            ChordProChordLinesAbove.merged("  [D]                   [A]\nI <span weight=\"bold\">walk</span> the line"),
+        )
+    }
+
+    @Test
+    fun `a chord over a one-letter word in bold goes before its tag`() {
+        assertEquals("[G]<b>I</b> love", ChordProChordLinesAbove.merged("   [G]\n<b>I</b> love"))
+    }
+
+    @Test
+    fun `a chord never lands inside a character reference`() {
+        assertEquals("Tom [G]&amp; Jerry", ChordProChordLinesAbove.merged("     [G]\nTom &amp; Jerry"))
+    }
+
+    @Test
+    fun `an angle bracket that is no tag is counted as lyrics`() {
+        assertEquals("<int[G]ro> [C]one", ChordProChordLinesAbove.merged("   [G]  [C]\n<intro> one"))
+    }
+
+    @Test
+    fun `a tab is one column as the field draws it`() {
+        assertEquals(
+            "Th[C]ere [G]is a house in New Orleans",
+            ChordProChordLinesAbove.merged("\t[C]\t\t[G]\nThere is a house in New Orleans"),
+        )
+        assertFalse(ChordProChordLinesAbove.hasChordLinesAbove("[Am]\t[F]\nThere is a house in New Orleans"))
+    }
+
+    @Test
     fun `every other byte of the text is kept`() {
         assertEquals("a\r\nHello [G]world\r\nb\r\n", ChordProChordLinesAbove.merged("a\r\n      [G]\r\nHello world\r\nb\r\n"))
     }
