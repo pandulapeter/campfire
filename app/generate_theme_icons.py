@@ -53,7 +53,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = os.path.join(ROOT, 'app/icons')
-IOS_ASSETS = os.path.join(ROOT, 'app/ios/iosApp/iosApp/Assets.xcassets')
+IOS_ASSETS = os.path.join(ROOT, 'app/ios/iosApp/iosApp/AppIcons.xcassets')
 WEB_RESOURCES = os.path.join(ROOT, 'app/web/src/wasmJsMain/resources')
 DESKTOP_DRAWABLES = os.path.join(ROOT, 'app/desktop/src/main/composeResources/drawable')
 DESKTOP_RESOURCES = os.path.join(ROOT, 'app/desktop/src/main/resources')
