@@ -40,7 +40,7 @@ import kotlin.time.Clock
  * @param backStack The back stack as the app starts with it, restored or not; later changes arrive in [onBackStackChanged].
  * @param today The device's local date, in days since 1970-01-01.
  */
-internal class SpreadTheWordController(
+class SpreadTheWordController(
     private val scope: CoroutineScope,
     private val dialogHost: DialogHost,
     backStack: List<CampfireDestination>,

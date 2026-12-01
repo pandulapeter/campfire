@@ -80,7 +80,7 @@ import org.jetbrains.compose.resources.PluralStringResource
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WidgetSnapshotEffect(
+fun WidgetSnapshotEffect(
     screenData: StateFlow<DataState<ScreenData>>,
     preferencesController: PreferencesController,
     files: WidgetFiles,

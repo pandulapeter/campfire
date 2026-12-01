@@ -50,7 +50,7 @@ import org.jetbrains.compose.resources.painterResource
  *   nothing about rating either.
  */
 @Composable
-internal fun SpreadTheWordDialog(
+fun SpreadTheWordDialog(
     rateStoreName: StringResource?,
     onShare: () -> Unit,
     onRate: () -> Unit,

@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * was last given, even after the app is gone.
  */
 @Composable
-internal fun LauncherShortcutsEffect(
+fun LauncherShortcutsEffect(
     preferencesController: PreferencesController,
     onChanged: (LauncherShortcuts) -> Unit,
 ) {
