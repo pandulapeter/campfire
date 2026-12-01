@@ -13,8 +13,9 @@ import androidx.compose.ui.unit.Dp
 
 /**
  * What a song read gave song details' dock ([SongTextStore.dockFacts]): whether it has a chord diagram to draw
- * ([hasChords]) and a scale to suggest ([hasScales]), and how wide its scale chips are in one line ([scalesWidth]), each
- * null until a page drawing it has said.
+ * ([hasChords]) and a scale to suggest ([hasScales]), and how wide its scale chips were in one line when last measured
+ * ([scalesWidth]), the dock's guess on a song's first frame until its page says, each null until a page drawing it has
+ * said.
  */
 internal data class SongDockFacts(
     val hasChords: Boolean? = null,

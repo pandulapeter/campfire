@@ -93,11 +93,11 @@ internal fun SelectableChip(
                 },
             )
             .defaultMinSize(minHeight = FilterChipDefaults.Height)
-            .padding(horizontal = CHIP_PADDING),
+            .padding(horizontal = SELECTABLE_CHIP_PADDING),
         verticalAlignment = Alignment.CenterVertically,
         content = { content(contentColor) },
     )
 }
 
 /** What a Material filter chip keeps between its border and its label, and between the check and the label. */
-private val CHIP_PADDING = 16.dp
+internal val SELECTABLE_CHIP_PADDING = 16.dp

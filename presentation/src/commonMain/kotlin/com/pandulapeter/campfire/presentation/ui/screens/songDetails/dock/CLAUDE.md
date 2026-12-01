@@ -76,10 +76,12 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   column, 48 and 40 over a pager bar), else smaller. The owner chose diagrams on an upright phone at the cost of up to
   two pages on a long song, and its 8 dp padding at one more in some cases, which `PageCountTest` holds.
 - **Where the controls stand** (`DockControlsPlace`): without diagrams the instrument card and the tempo chip end the one
-  row, unless the song's scale chips are wider than the room between them (`scalesFitBesideControls`: the controls'
-  widths measured as text, `dockLineCardWidth`, `dockTempoChipWidth`; the chips' one-line width measured by the chip
-  row by song, kept in `dockFacts`, drawn unseen until known where it decides, and data arriving only when first known,
-  a later change being the reader's, which glides): the controls then take a row of their own under the scale
+  row, unless the song's scale chips are wider than the room between them (`scalesFitBesideControls`: every width
+  measured as text before layout, the controls' (`dockLineCardWidth`, `dockTempoChipWidth`) and the chips' one line
+  (`dockScaleChipsWidth`, from the scales the song's page hands up); a song opened again starts from the width it last
+  had (`dockFacts`), the page's first on a screen being data arriving and a later change (a transposition, a language, a
+  text size) the reader's, which glides; a switch that brings the scale row holds the dock as it is until the page has
+  the song's scales (`isWaitingForScales`), then stages once, straight to where they go): the controls then take a row of their own under the scale
   row, nothing between them (`DockControlsRow`; never in a short window). They take that row in place of the metronome
   panel too where the panel's least width (`dockMetronomePanelMinWidth`: stepper with Tap,
   `METRONOME_PANEL_MIN_BEATS_WIDTH` of beats, play / stop) does not fit beside the card (`metronomePanelFitsBesideCard`;

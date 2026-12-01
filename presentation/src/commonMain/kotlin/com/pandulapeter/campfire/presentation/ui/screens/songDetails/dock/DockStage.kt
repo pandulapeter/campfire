@@ -104,20 +104,26 @@ internal class DockStaged(val rows: DockRows, val layout: DockLayout?, val parts
  * (`rememberStagedSongFrame`): what leaves fades out with the old layout held, the new layout is then drawn (its height and
  * the rows' places gliding to it, which the pages' grid waits for), and what arrives fades in once they have come to rest.
  * A change of the layout alone (a window resized, which brings or takes no part) is drawn at once and glides, and where
- * [snaps] says the change is a song's page saying what it has, data arriving, everything is drawn at once.
+ * [snaps] says the change is a song's page saying what it has, data arriving, everything is drawn at once; and while
+ * [holds] (the song's scale chips on their way after a switch) nothing changes until they are there, as the song's page
+ * itself keeps its frame until its model is built (`rememberStagedSongFrame`).
  */
 @Composable
-internal fun rememberDockStage(rows: DockRows, layout: DockLayout?, snaps: Boolean): DockStaged {
-    val parts = dockPartsOf(rows, layout)
-    val stage = remember { DockStage(rows, layout, parts) }
+internal fun rememberDockStage(rows: DockRows, layout: DockLayout?, snaps: Boolean, holds: Boolean = false): DockStaged {
+    val stage = remember { DockStage(rows, layout, dockPartsOf(rows, layout)) }
+    // Held while the song's scale chips are on their way, so that a switch's change stages once, straight to where the
+    // chips go, rather than gliding to a guess.
+    val askedRows = if (holds) stage.heldRows else rows
+    val askedLayout = if (holds) stage.heldLayout else layout
+    val parts = dockPartsOf(askedRows, askedLayout)
     if (snaps) {
         stage.laidOut = parts
         stage.arrived = parts
     }
     val isLeaving = parts != stage.laidOut
     if (!isLeaving) {
-        stage.heldRows = rows
-        stage.heldLayout = layout
+        stage.heldRows = askedRows
+        stage.heldLayout = askedLayout
     }
     LaunchedEffect(parts) {
         if (stage.laidOut != parts) {
@@ -129,12 +135,12 @@ internal fun rememberDockStage(rows: DockRows, layout: DockLayout?, snaps: Boole
         }
         stage.arrived = parts
     }
-    stage.targetLayout = layout
+    stage.targetLayout = askedLayout
     val visible = stage.arrived intersect parts
     return if (isLeaving) {
         DockStaged(rows = stage.heldRows, layout = stage.heldLayout, parts = stage.laidOut, visible = visible, snaps = snaps)
     } else {
-        DockStaged(rows = rows, layout = layout, parts = parts, visible = visible, snaps = snaps)
+        DockStaged(rows = askedRows, layout = askedLayout, parts = parts, visible = visible, snaps = snaps)
     }
 }
 

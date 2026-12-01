@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import com.pandulapeter.campfire.presentation.ui.songView.title
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleChipBlock
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleGroup
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,7 +50,6 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
     val groups = content.model.scaleGroups
     if (groups.isEmpty()) return
     val section = remember(groups) { RenderSection.Scales(groups) }
-    val isGrouped = groups.size > 1
     val other = stringResource(Res.string.song_details_scales_other)
     val groupsOnScreen = order.groupsOnScreen
     val groupOrder = order.groupOrder
@@ -62,11 +63,7 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
                     .onSizeChanged { order.scaleWidths.record(row, index, it.width) }
                     .graphicsLayer { this.alpha = alpha }
             }
-            val title = when {
-                row.exception != null -> row.exception.title()
-                isGrouped -> groups[row.groupIndex].takeIf { !it.isHome }?.title(other)
-                else -> null
-            }
+            val title = dockScaleRowTitle(row = row, groups = groups, other = other)
             if (title != null) {
                 Text(
                     modifier = rowModifier(-1).semantics { heading() },
@@ -98,4 +95,16 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
             }
         }
     }
+}
+
+/**
+ * The title [row] of [groups] stands under in the dock's line of scale chips, [other] naming a group of no key of its
+ * own: a chord worth a scale of its own's ("Over E7"), else a group's but the home group's where there are several, else
+ * none. [DockScaleChips] draws it and `dockScaleChipsWidth` measures it, so that the two cannot tell different titles.
+ */
+@Composable
+internal fun dockScaleRowTitle(row: ScaleChipBlock, groups: List<SongScaleGroup>, other: String): String? = when {
+    row.exception != null -> row.exception.title()
+    groups.size > 1 -> groups[row.groupIndex].takeIf { !it.isHome }?.title(other)
+    else -> null
 }

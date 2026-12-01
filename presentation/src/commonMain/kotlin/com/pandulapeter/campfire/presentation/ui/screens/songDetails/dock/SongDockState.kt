@@ -44,9 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
  * [visibleParts] of them faded in, [rememberDockStage]: [staged]), the [height] the rows take from the bottom of the screen (the bottom
  * inset included where they cover it) and the [panelWidth] the panel takes from its end (the end inset included), each
  * followed as it animates to a new one, which the pages' grid waits for ([isSettled]). Each
- * page composed puts what the dock draws for it in [pages]; until the width of the song's scale chips is known where it
- * decides the layout ([isScalesWidthPending]) its scale chips are drawn unseen, as they may yet move to a row of their
- * own. The instrument card ends in the tuner where [onTunerClicked] is given (the Dock's Tuner switch and the Tuner feature on).
+ * page composed puts what the dock draws for it in [pages]. The instrument card ends in the tuner where [onTunerClicked] is given (the Dock's Tuner switch and the Tuner feature on).
  */
 internal class SongDockState(
     val rows: DockRows,
@@ -57,7 +55,6 @@ internal class SongDockState(
     val panelTarget: Dp,
     animatedPanelWidth: State<Dp>,
     val pages: DockPages,
-    val isScalesWidthPending: Boolean,
     val onTunerClicked: (() -> Unit)?,
 ) {
     val contents get() = pages.contents
@@ -118,10 +115,10 @@ internal fun rememberSongDock(
         // while the card holds the tuner (rememberChordDiagrams).
         hasInstrumentChip = chordDiagrams != null && chordDiagrams.tuning == null,
     )
-    val pages = remember { DockPages(songKeyOf) }
-    pages.songKeyOf = songKeyOf
+    val pages = remember { DockPages() }
     val songKey = songKeyOf(targetPage)
-    val songRows = rememberSongRows(switchedRows, pages.contents[targetPage], songKey?.let { pages.scalesWidths[it] }, songKey, songText, dockFacts)
+    val content = pages.contents[targetPage]
+    val songRows = rememberSongRows(switchedRows, content, dockScaleChipsWidth(content), songKey, songText, dockFacts)
     val rows = songRows.rows
     val turnsByColumn = userPreferences?.songLayout != SongLayout.CONTINUOUS && userPreferences?.pageTurn == PageTurn.COLUMN
     val windowSize = LocalWindowInfo.current.containerDpSize
@@ -167,7 +164,13 @@ internal fun rememberSongDock(
     // Only where the scale chips' width can move the controls, so that nowhere else are they drawn a frame late.
     val isScalesWidthDeciding = !isSidePanel && !isOneRow && !rows.hasChordRow && rows.hasScaleRow && (rows.hasInstrumentCard || rows.hasTempo)
     val panelLayout = remember(rows, rowHeight, isSidePanel) { if (isSidePanel) dockPanelLayoutOf(rows, rowHeight) else null }
-    val staged = rememberDockStage(rows = rowsUnder, layout = layout, snaps = songRows.isDataArriving)
+    val staged = rememberDockStage(
+        rows = rowsUnder,
+        layout = layout,
+        snaps = songRows.isDataArriving,
+        // Only where the chips' width can move the controls: elsewhere the row's place does not wait on it.
+        holds = isScalesWidthDeciding && songRows.isWaitingForScales,
+    )
     // A setlist's pager bar, under both the rows and the side panel, covers the bottom inset for them.
     val target = staged.layout?.let { it.height + if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding() } ?: 0.dp
     val panelTarget = if (panelLayout == null) 0.dp else panelWidth + endInset
@@ -180,7 +183,6 @@ internal fun rememberSongDock(
         panelTarget = panelTarget,
         animatedPanelWidth = animateDockDp(panelTarget, snaps = songRows.isDataArriving),
         pages = pages,
-        isScalesWidthPending = isScalesWidthDeciding && songRows.scalesWidth == null,
         onTunerClicked = onTunerClicked,
     )
 }
@@ -190,10 +192,13 @@ internal fun rememberSongDock(
  * what it has ([DockRows.forSong]): what its page last said, kept in [facts] for the screen opened on it again; before
  * that, what its [songText] says at a glance (whether it has chords, which a song of chords has scales for too), so that
  * the dock is right on the song's first frame and its page laid out once; else the last song's while its text has not
- * been read, or the switches' alone before any song is known. The width of its scale chips its page measured
- * ([scalesWidth]) is kept the same way. [SongRows.isDataArriving] where the rows changed, or that width became known,
- * while neither the song nor the switches did: the song's page saying what it has, data arriving rather than a change
- * the reader made, which is then not animated. A known width changing (a transposition, a text size) is the reader's.
+ * been read, or the switches' alone before any song is known. The width of its scale chips ([scalesWidth]) is measured
+ * from the scales its page handed up (`dockScaleChipsWidth`) and kept the same way, the stored one being only the first
+ * frame's guess for a song opened again. [SongRows.isDataArriving] where the rows changed, or the page's first width on
+ * this screen came, while neither the song nor the switches did: the song's page saying what it has, data arriving
+ * rather than a change the reader made, which is then not animated. A later change of the width (a transposition, a
+ * language, a text size) is the reader's, as is the width a switch's scales bring: [SongRows.isWaitingForScales] while
+ * those are not on the page yet ([isWaitingForScales]).
  */
 @Composable
 private fun rememberSongRows(
@@ -211,11 +216,12 @@ private fun rememberSongRows(
         val hasChords = hasSongChords(ChordProParser.parse(songText), ChordNotation.STANDARD)
         facts[songKey] = SongDockFacts(hasChords = hasChords, hasScales = hasChords)
     }
-    if (songKey != null && (content != null || scalesWidth != null)) {
+    if (songKey != null && content != null) {
         val stored = facts[songKey] ?: SongDockFacts()
         val updated = SongDockFacts(
-            hasChords = content?.hasChordCells ?: stored.hasChords,
-            hasScales = content?.hasScaleSuggestions ?: stored.hasScales,
+            hasChords = content.hasChordCells ?: stored.hasChords,
+            hasScales = content.hasScaleSuggestions ?: stored.hasScales,
+            // The page's own width replaces the guess, so the song opened again starts from what it last was.
             scalesWidth = scalesWidth ?: stored.scalesWidth,
         )
         if (updated != stored) facts[songKey] = updated
@@ -224,18 +230,26 @@ private fun rememberSongRows(
     val rows = remember(switchedRows, songFacts?.hasChords, songFacts?.hasScales) {
         switchedRows.forSong(hasChords = songFacts?.hasChords ?: true, hasScales = songFacts?.hasScales ?: true)
     }
-    val isScalesWidthArriving = known.facts?.scalesWidth == null && songFacts?.scalesWidth != null
+    val isWaitingForScales = isWaitingForScales(rows.hasScaleRow, hasContent = content != null, hasPageScales = content?.scaleSuggestions != null)
+    val isScalesWidthArriving = isScalesWidthArriving(
+        isMeasured = scalesWidth != null,
+        isSameSong = songKey == known.songKey,
+        wasMeasuredForSong = songKey != null && songKey == known.measuredSongKey,
+        wasWaitingForScales = known.wasWaitingForScales,
+    )
     val isDataArriving = (rows != known.rows || isScalesWidthArriving) &&
         songKey == known.songKey && switchedRows == known.switchedRows
     known.facts = songFacts
     known.rows = rows
     known.songKey = songKey
     known.switchedRows = switchedRows
-    return SongRows(rows = rows, scalesWidth = songFacts?.scalesWidth, isDataArriving = isDataArriving)
+    if (scalesWidth != null) known.measuredSongKey = songKey
+    known.wasWaitingForScales = isWaitingForScales
+    return SongRows(rows = rows, scalesWidth = scalesWidth ?: songFacts?.scalesWidth, isWaitingForScales = isWaitingForScales, isDataArriving = isDataArriving)
 }
 
 /** The dock's rows for a song and the width of its scale chips, see [rememberSongRows]. */
-private class SongRows(val rows: DockRows, val scalesWidth: Dp?, val isDataArriving: Boolean)
+private class SongRows(val rows: DockRows, val scalesWidth: Dp?, val isWaitingForScales: Boolean, val isDataArriving: Boolean)
 
 /** What [rememberSongRows] last decided, and for what. Not a state: it is written and read in the same composition. */
 private class KnownSongRows(
@@ -243,6 +257,8 @@ private class KnownSongRows(
     var rows: DockRows? = null,
     var songKey: String? = null,
     var switchedRows: DockRows? = null,
+    var measuredSongKey: String? = null,
+    var wasWaitingForScales: Boolean = false,
 )
 
 /**

@@ -116,10 +116,7 @@ private fun DockRowsBox(dock: SongDockState, metronome: DockMetronome, hold: Doc
                 visible = dock.visibleParts,
                 horizontalPadding = horizontalPadding,
                 isBesidePanel = dock.isSidePanel,
-                // The page turned away from keeps its chips: only the song's own page waits for their width.
-                areScalesMeasured = page != targetPage || !dock.isScalesWidthPending,
                 snaps = dock.snaps,
-                onScalesWidth = { width -> dock.pages.recordScalesWidth(page, width) },
             )
         }
     }
@@ -151,9 +148,7 @@ private fun DockRowsOf(
     visible: Set<DockPart>,
     horizontalPadding: PaddingValues,
     isBesidePanel: Boolean,
-    areScalesMeasured: Boolean,
     snaps: Boolean,
-    onScalesWidth: (Dp) -> Unit,
 ) = Box(modifier = Modifier.fillMaxSize()) {
     // The chip row's in either layout, so that the scale chips keep their place as the rows switch between one row and
     // two (the side panel coming or going).
@@ -205,9 +200,7 @@ private fun DockRowsOf(
             horizontalPadding = horizontalPadding,
             scrollState = rowScroll,
             isBesidePanel = isBesidePanel,
-            areScalesMeasured = areScalesMeasured,
             snaps = snaps,
-            onScalesWidth = onScalesWidth,
         )
     }
     if (DockPart.CONTROLS_ROW in parts) {

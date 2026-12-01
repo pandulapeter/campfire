@@ -24,9 +24,10 @@ internal class DockControlWidths(val card: Dp, val tempoChip: Dp) {
 }
 
 /**
- * Whether the song's scale chips, [scalesWidth] wide in one line (null before its page has drawn them, when they are
- * taken to fit), fit between the controls ([widths]) in the dock's one row [rowWidth] wide: where they do not, a row
- * of their own shows them whole rather than a few at a time through a gap (`dockLayoutOf`).
+ * Whether the song's scale chips, [scalesWidth] wide in one line (null for a song never seen with its scales, before its
+ * page hands them up, when they are taken to fit), fit between the controls ([widths]) in the dock's one row [rowWidth]
+ * wide: where they do not, a row of their own shows them whole rather than a few at a time through a gap
+ * (`dockLayoutOf`).
  */
 internal fun scalesFitBesideControls(widths: DockControlWidths, rowWidth: Dp, scalesWidth: Dp?) =
     scalesWidth == null || scalesWidth <= widths.roomBetween(rowWidth)

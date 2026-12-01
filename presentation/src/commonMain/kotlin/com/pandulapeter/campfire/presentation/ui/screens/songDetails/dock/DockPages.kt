@@ -10,22 +10,13 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.ui.unit.Dp
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 
 /**
  * What the pages composed hand the dock: each page's [contents] and its stepper, which says where its reader is headed
- * ([steppers]), by its index, and how wide each song's scale chips are in one line ([scalesWidths]), by the song's key
- * ([songKeyOf] a page's, kept current by the screen), so that a setlist whose pages shift never gives one song another's.
+ * ([steppers]), by its index.
  */
-internal class DockPages(var songKeyOf: (Int) -> String?) {
+internal class DockPages {
     val contents = mutableStateMapOf<Int, DockContent>()
     val steppers = mutableStateMapOf<Int, SongStepper>()
-    val scalesWidths = mutableStateMapOf<String, Dp>()
-
-    /** Keeps how wide the scale chips of the song on [page] are, read as they are measured. */
-    fun recordScalesWidth(page: Int, width: Dp) {
-        val key = songKeyOf(page) ?: return
-        if (scalesWidths[key] != width) scalesWidths[key] = width
-    }
 }
