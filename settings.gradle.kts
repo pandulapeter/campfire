@@ -115,6 +115,7 @@ include(
     ":presentation:foundation",
     ":presentation:music",
     ":presentation:resources",
+    ":presentation:song-view",
     ":presentation:state",
     ":presentation:testing",
     ":tools:baseline-profile",

@@ -1,0 +1,296 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView.model
+
+import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
+import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
+import com.pandulapeter.campfire.presentation.ui.songView.rememberSongLyricsModel
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.language.textDirection
+import com.pandulapeter.campfire.chordpro.scales.SongKeys
+import com.pandulapeter.campfire.chordpro.scales.SongScaleGroups
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
+import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
+import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
+import com.pandulapeter.campfire.presentation.ui.chords.model.groupedByKey
+import com.pandulapeter.campfire.presentation.ui.chords.model.namedAsShapes
+import com.pandulapeter.campfire.presentation.ui.chords.model.withDegrees
+import com.pandulapeter.campfire.presentation.ui.chords.model.withSearchedShapes
+import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
+import com.pandulapeter.campfire.presentation.ui.pictures.imageSizesOf
+import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
+
+/**
+ * A song ready to be laid out: what [SongLyrics] draws, which can be built on any thread (see [prepareSongLyrics]).
+ *
+ * @param isCut Whether [sections] stop short of the end of [song], see [LayoutBudget].
+ * @param shouldShowChords False for lyrics-only mode, see [prepareSongLyrics].
+ * @param notation The notation [song] is written in, which decides what is a chord in the brackets of a comment.
+ * @param chordTuning The tuning [chords] were collected for, which their pending shapes are looked for in.
+ * @param hasChords Whether the song has a chord the Chords section could draw on some instrument, which [chords] does not
+ * say where there was no tuning to collect them for (an instrument without shapes): the instrument and tuning pill still
+ * heads the song's first section then ([RenderSection.Metadata.instrumentPill]), since it is what brings the diagrams
+ * back.
+ * @param notationChords How the chords over the lyrics are named, which an engraved ABC tune's chord symbols follow.
+ * @param shapesKey The key of the shapes the page names its chords by under a capo, which the dock's key chip names
+ * ("Em", "Capo 2"); null where the chords are named as they sound (see `ShapeNames`).
+ * @param isCapoShown False where the key chip leaves the capo out, see `SongPlayback.isCapoShownFor`.
+ * @param textDirection The one direction the song's body is laid out in, whatever the interface's (see
+ * `ChordProSong.textDirection`): a walk over its lyrics, so made with the model, off the main thread, rather than per frame.
+ */
+class SongLyricsModel(
+    val song: ChordProSong,
+    val sections: List<RenderSection>,
+    val isCut: Boolean,
+    val shouldShowChords: Boolean,
+    val notation: ChordNotation = ChordNotation.STANDARD,
+    val chords: List<SongChord> = emptyList(),
+    val chordTuning: ChordTuning? = null,
+    val hasChords: Boolean = chords.isNotEmpty(),
+    val scaleGroups: List<SongScaleGroup> = emptyList(),
+    val notationChords: NotationChordSpelling = NotationChordSpelling.AS_WRITTEN,
+    val textDirection: WritingDirection = song.textDirection,
+    val shapesKey: String? = null,
+    val isCapoShown: Boolean = true,
+) {
+
+    /** Whether some chord's shape is still to be looked for, see [withSearchedShapes]. */
+    val hasPendingShapes get() = chords.any { it.isShapePending }
+
+    /**
+     * This model with its pending shapes found: the very same song and sections, so that only the Chords section is
+     * measured again, at the size it already had.
+     */
+    fun withSearchedShapes() = SongLyricsModel(
+        song = song,
+        sections = sections,
+        isCut = isCut,
+        shouldShowChords = shouldShowChords,
+        notation = notation,
+        chords = chordTuning?.let { chords.withSearchedShapes(it) } ?: chords,
+        chordTuning = chordTuning,
+        hasChords = hasChords,
+        scaleGroups = scaleGroups,
+        notationChords = notationChords,
+        textDirection = textDirection,
+        shapesKey = shapesKey,
+        isCapoShown = isCapoShown,
+    )
+}
+
+/**
+ * Builds the sections of [song] the way [SongLyrics] lays them out. It touches nothing but its arguments, so it is
+ * run away from the main thread: it is a pass over the whole song that would otherwise land on the frame being waited
+ * for, after a transposition or a pause in typing.
+ *
+ * @param shouldShowChords False for lyrics-only mode, which drops the chords, the sections that are nothing else and
+ * the key, capo, tempo and time of the metadata section.
+ * @param showsTiming Whether a change of tempo or time signature further down the song is a line of its own that starts
+ * a page ([RenderSection.Timing]): false with the metronome switched off, which lays the song out as if it had none.
+ * @param chordTuning The tuning the song's chords are collected for its Chords section in (see [songChordsOf]),
+ * which is the slow part of that section and so belongs here; null where the song has no such section.
+ * @param notation The notation [song] is written in.
+ * @param standardSong [song] before it was written in [notation], which its chords are read from, and before an override
+ * of its capo: the scales read the file's own, which says how its `{key}` is meant ([SongKeys]).
+ * @param inferredKey The key [standardSong]'s chords suggest where its file names none, in the standard notation and in
+ * the frame of its chords: what a numbering counts them from (`ChordProNotation.toNotation`'s `fallbackKey`), so that the
+ * Chords and Scales sections name a chord as the page does.
+ * @param shapeCapo The fret the Chords section's shapes are fingered above, see [songChordsOf]'s `capo`.
+ * @param namedSong [standardSong] as the page names its chords where that is [nameCapo] semitones below what sounds (the
+ * shapes fingered above the capo, `SongPlayback.nameCapoFor`), which the Chords section's names are then read from
+ * ([namedAsShapes]), as are the chords the Scales section names; everything else of a chord, its notes, its shape, and
+ * its degree, and the scales themselves stay the sounding song's.
+ * @param namedInferredKey [inferredKey] in the frame of [namedSong].
+ * @param shapesKey The key of the shapes the page names, which the dock's key chip names, see
+ * [SongLyricsModel.shapesKey].
+ * @param isCapoShown See [SongLyricsModel.isCapoShown].
+ * @param searchesShapes False to leave the shapes only the search finds for [SongLyricsModel.withSearchedShapes], for a
+ * model built on the main thread.
+ * @param suggestsScales Whether the scales the song is played over are worked out ([songScaleGroupsOf]), for its Scales
+ * section: a walk over every chord, so done here, with the chords on only, and never for a songbook (over
+ * [MAX_CUT_SECTION_COUNT] sections) or a song playing over `SongScaleGroups.MAX_PLAYED_CHORDS` chords (the
+ * `:libs:chordpro` side's gate), where it grows past what the main thread can spare.
+ * @param showsDegrees Whether each chord of the Chords section is labelled with the step of the key it stands on
+ * ([withDegrees]), counted against [chordKeysOf]'s keys, the home the same walk finds first.
+ * @param imageSizes What each picture the song names was read as, see [RenderSection.Image].
+ */
+fun prepareSongLyrics(
+    song: ChordProSong,
+    shouldShowChords: Boolean,
+    labels: DefaultSectionLabels,
+    showsTiming: Boolean = true,
+    chordTuning: ChordTuning? = null,
+    notation: ChordNotation = ChordNotation.STANDARD,
+    standardSong: ChordProSong = song,
+    inferredKey: String? = null,
+    searchesShapes: Boolean = true,
+    suggestsScales: Boolean = false,
+    showsDegrees: Boolean = false,
+    shapeCapo: Int = 0,
+    namedSong: ChordProSong = standardSong,
+    nameCapo: Int = 0,
+    namedInferredKey: String? = inferredKey,
+    shapesKey: String? = null,
+    notationChords: NotationChordSpelling = NotationChordSpelling.AS_WRITTEN,
+    isCapoShown: Boolean = true,
+    imageSizes: Map<String, SongImageSize> = emptyMap(),
+): SongLyricsModel {
+    val sectionBlocks = mutableListOf<IntRange>()
+    val (fitted, isCut) = LayoutBudget.fit(song.toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, sectionBlocks))
+    val sections = fitted.withoutEmptyTimings()
+    val collected = if (shouldShowChords && chordTuning != null) {
+        songChordsOf(standardSong, notation, chordTuning, searchesShapes = searchesShapes, capo = shapeCapo, inferredKey = inferredKey)
+    } else {
+        emptyList()
+    }
+    val isSongbook = standardSong.blocks.count { it is ChordProBlock.Section } > MAX_CUT_SECTION_COUNT
+    val degreesShown = showsDegrees && collected.isNotEmpty() && !notation.isNumbering
+    // One walk answers the Scales section, the keys the chords are grouped by, and the degrees, so that a page pays for it
+    // once; the grouping needs it whether or not degrees are shown, since a song naming no key has no home without it.
+    val analysis = if (shouldShowChords && !isSongbook && (suggestsScales || collected.isNotEmpty())) songScaleAnalysisOf(standardSong, labels) else null
+    val keys = if (collected.isNotEmpty()) chordKeysOf(standardSong, analysis, isSongbook) else null
+    val grouped = collected.groupedByKey(keys, notation, nameCapo)
+    val chords = (if (degreesShown) grouped.withDegrees(keys, notation) else grouped).namedAsShapes(namedSong, notation, nameCapo, namedInferredKey)
+    return SongLyricsModel(
+        song = song,
+        sections = sections,
+        isCut = isCut,
+        shouldShowChords = shouldShowChords,
+        notation = notation,
+        chords = chords,
+        chordTuning = chordTuning,
+        // The chords collected answer it where there are any, which spares the first model of a page, built in the frame
+        // being waited for, a second walk over the song's chords; none collected is not an answer, since there may have
+        // been no tuning to collect them for, or more chords than a section draws.
+        hasChords = shouldShowChords && (chords.isNotEmpty() || hasSongChords(standardSong, notation, inferredKey)),
+        scaleGroups = if (analysis != null && suggestsScales) songScaleGroupsOf(
+            song = standardSong,
+            labels = labels,
+            notation = notation,
+            analysis = analysis,
+            inferredKey = inferredKey,
+            namedSong = namedSong,
+            nameCapo = nameCapo,
+            namedInferredKey = namedInferredKey,
+            // The sections are the shown song's and the groups the standard one's, the same blocks written another way.
+            sectionBlocks = if (song.blocks.size == standardSong.blocks.size) shownSectionBlocks(fitted, sections, sectionBlocks) else emptyList(),
+        ) else emptyList(),
+        notationChords = notationChords,
+        shapesKey = shapesKey,
+        isCapoShown = isCapoShown,
+    )
+}
+
+/**
+ * The [ranges] of blocks each of [shown] was made from, [shown] being [sections] (whose [ranges] they are, one each) with
+ * some left out ([withoutEmptyTimings]).
+ */
+private fun shownSectionBlocks(sections: List<RenderSection>, shown: List<RenderSection>, ranges: List<IntRange>): List<IntRange> {
+    var next = 0
+    return sections.indices.mapNotNull { index -> ranges[index].takeIf { shown.getOrNull(next) === sections[index] }?.also { next++ } }
+}
+
+/**
+ * [this] without the changes of tempo or time signature that no line of the song follows before the next one or the
+ * end: one after the last line, one whose stretch lyrics-only mode emptied, or one [LayoutBudget] cut off from what it
+ * was written above. Each would start a page with nothing on it but itself.
+ */
+internal fun List<RenderSection>.withoutEmptyTimings(): List<RenderSection> {
+    if (none { it is RenderSection.Timing }) return this
+    var isFollowedByLines = false
+    return asReversed().filter { section ->
+        when (section) {
+            is RenderSection.Timing -> isFollowedByLines.also { isFollowedByLines = false }
+            is RenderSection.Lines -> true.also { isFollowedByLines = true }
+            else -> true
+        }
+    }.asReversed()
+}
+
+/**
+ * Where the stretches of a song's sections start ([starts], 0 and every change some line of the song comes before) and
+ * the section each change is in force from ([timingSections], one per [RenderSection.Timing] in order: its own section,
+ * or 0 for a change written before the song's first line, which is played from the first page).
+ */
+internal class TimingStretches(val starts: IntArray, val timingSections: List<Int>)
+
+/**
+ * The stretches of [sections]: 0, and every change some line of the song comes before, each of which starts a page and is
+ * in force from its own section. A change written before the song's first line - inside an opening `{start_of_verse}`,
+ * or under a comment above it - starts none, since its stretch would hold the song's metadata alone: it stands in place
+ * on the first page, as it does in the preview and the PDF, and is in force from section 0, so the click plays it from
+ * the song's first page.
+ */
+internal fun timingStretchesOf(sections: List<RenderSection>): TimingStretches {
+    val starts = mutableListOf(0)
+    val timingSections = mutableListOf<Int>()
+    var hasSeenLines = false
+    sections.forEachIndexed { index, section ->
+        when (section) {
+            is RenderSection.Lines -> hasSeenLines = true
+            is RenderSection.Timing -> if (hasSeenLines) {
+                timingSections += index
+                if (index > 0) starts += index
+            } else {
+                timingSections += 0
+            }
+            else -> Unit
+        }
+    }
+    return TimingStretches(starts = starts.toIntArray(), timingSections = timingSections)
+}
+
+/** Everything a [SongLyricsModel] is built from, see [rememberSongLyricsModel]. */
+data class SongLyricsInputs(
+    val text: String,
+    val transposition: Int,
+    val spelling: UserPreferences.ChordSpelling,
+    val shouldShowChords: Boolean,
+    val labels: DefaultSectionLabels,
+    val tabCapo: Int = 0,
+    val tempoOverride: Int? = null,
+    val capoOverride: Int? = null,
+    val isCapoShown: Boolean = true,
+    val shapeCapo: Int = 0,
+    val shapeNames: ShapeNames? = null,
+    val inferredChordsKey: String? = null,
+    val inferredKey: String? = null,
+    val showsTiming: Boolean = true,
+    val chordTuning: ChordTuning? = null,
+    val tabs: TabReading? = null,
+    val suggestsScales: Boolean = false,
+    val showsDegrees: Boolean = false,
+    /** What each picture [text] names was read as ([imageSizesOf]), only those, so that a picture read for another song builds nothing again. */
+    val imageSizes: Map<String, SongImageSize> = emptyMap(),
+)
+
+/**
+ * Whether a page's first model is built in place, so that it never shows an empty frame: the page is on screen or
+ * headed for, or it is the one before the target page, which a step back from the top of a song scrolls to its end
+ * at the moment of the press - a page with no model yet has no end to scroll to.
+ */
+fun buildsModelInPlace(page: Int, currentPage: Int, targetPage: Int, isVisible: Boolean) =
+    page == currentPage || page == targetPage || page == targetPage - 1 || isVisible

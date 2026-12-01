@@ -103,8 +103,11 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
  * none. [DockScaleChips] draws it and `dockScaleChipsWidth` measures it, so that the two cannot tell different titles.
  */
 @Composable
-internal fun dockScaleRowTitle(row: ScaleChipBlock, groups: List<SongScaleGroup>, other: String): String? = when {
-    row.exception != null -> row.exception.title()
-    groups.size > 1 -> groups[row.groupIndex].takeIf { !it.isHome }?.title(other)
-    else -> null
+internal fun dockScaleRowTitle(row: ScaleChipBlock, groups: List<SongScaleGroup>, other: String): String? {
+    val exception = row.exception
+    return when {
+        exception != null -> exception.title()
+        groups.size > 1 -> groups[row.groupIndex].takeIf { !it.isHome }?.title(other)
+        else -> null
+    }
 }

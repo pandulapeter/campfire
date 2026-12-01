@@ -9,8 +9,9 @@
 -->
 # Plan: `:presentation` split into feature modules
 
-**Status:** paused after steps 1 and 2 (landed 2026-12-01, last commit `accaf18f6`); step 3 is next, and the
-handover below says where to start. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
+**Status:** steps 1–3 landed (2026-12-01): the shared modules are `:presentation:resources`, `foundation`,
+`design-system`, `state`, `music`, and `song-view` (dashed like the rest of the repository's module folders), with
+`:presentation:testing` for the helpers tests share; steps 4 and 5 (the features) are in progress. The goal is architecture and readability: `:presentation` (126k lines of shared code, 37k of
 tests, one Gradle module) becomes a few shared modules named by what they hold and one module per feature, so that a
 feature's code, tests, and `CLAUDE.md` sit together and the module graph, not a script, says what may use what. Build
 speed is not the goal: since `kotlin.internal.incremental.enableUnsafeOptimizationsForMultiplatform` (5caed83ce) an edit

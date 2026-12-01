@@ -70,7 +70,7 @@ internal fun keyChipTextOf(controls: SongPlayingControls?, model: SongLyricsMode
             capo = capo,
             opensPlaying = controls.onPlayingClicked != null,
             transposition = keyControl?.takeIf { it.transposition != 0 && !it.key.isNullOrBlank() }?.let { transpositionLabel(it.transposition, null) },
-            namesShapes = capo != null && controls.capo.namesShapes,
+            namesShapes = capo != null && controls.capo?.namesShapes == true,
             isSemitones = keyControl != null && keyControl.key.isNullOrBlank(),
         )
     }
