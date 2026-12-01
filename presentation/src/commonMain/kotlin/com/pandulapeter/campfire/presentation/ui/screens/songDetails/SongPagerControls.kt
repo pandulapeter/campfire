@@ -52,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_song_positi
 import com.pandulapeter.campfire.presentation.resources.song_details_step_again
 import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockEndsLayout
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.dockRowHeight
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -100,7 +101,8 @@ internal fun SongPagerControls(
                 bottom = contentPadding.calculateBottomPadding(),
             )
             .fillMaxWidth()
-            .height(PAGER_CONTROLS_HEIGHT),
+            // The dock's controls the bar holds are a dock row high, which the largest text sizes make taller than the bar.
+            .height(maxOf(PAGER_CONTROLS_HEIGHT, dockRowHeight())),
         minMiddleRoom = SETLIST_CONTROLS_MIN_WIDTH,
         start = start,
         middle = {
