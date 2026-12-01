@@ -360,7 +360,8 @@ same way.
   campfire.dropbox.appKey=...
   ```
 - **Debug builds are apps of their own**, told apart by their build, never by sniffing: Android's `.debug` ID with the
-  sign-in scheme `campfire-debug`, iOS's `com.pandulapeter.campfire.debug` (`Debug.xcconfig`), the desktop `run`'s
+  sign-in scheme `campfire-debug`, iOS's `com.pandulapeter.campfire.debug` with the URL scheme `campfire-debug` (`Debug.xcconfig`; its
+  sign-in stays on `campfire://oauth`), the desktop `run`'s
   `Campfire Debug` data folder, the web dev server's own origin. Owner steps: `campfire-debug://oauth` among the Dropbox
   app's redirect URIs, the iOS debug App IDs and group (`app/ios/CLAUDE.md`), and the debug App ID in the website's
   `apple-app-site-association`.

@@ -2,3 +2,4 @@
 
 BUNDLE_ID=com.pandulapeter.campfire
 APP_DISPLAY_NAME=Campfire
+CAMPFIRE_URL_SCHEME=campfire

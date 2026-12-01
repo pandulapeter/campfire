@@ -47,7 +47,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   is ignored anyway, so it isn't reported as a failed import. URLs are read in order, one at a time, off the main
   thread; an unreadable file is passed on empty (reported as skipped).
 - **Shared links** reach `openUrl` too: the Universal Link (`https://campfire-songbook.com/s/…`, which a SwiftUI app
-  gets in `.onOpenURL`; never add `.onContinueUserActivity` beside it, or a link imports twice) and `campfire://s/…`.
+  gets in `.onOpenURL`; never add `.onContinueUserActivity` beside it, or a link imports twice) and `campfire://s/…`
+  (the store app's only: the debug build gets one pasted, or as the Universal Link).
   Which address is one is `ShareLinks.isLinkAddress`, on the text, since `NSURL.path` gives `/s/` as `/s`. One
   `ShareLinks.parse` doesn't read only brings the app forward, and no other non-file URL is read (NSData would download
   it). `iosApp.entitlements` names `applinks:campfire-songbook.com`, so the App ID needs the Associated Domains
@@ -162,8 +163,10 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 
 ## `Info.plist`
 
-- `CFBundleURLTypes` declares `campfire`: `ASWebAuthenticationSession` doesn't need it, but it is Dropbox's registered
-  redirect URI.
+- `CFBundleURLTypes` declares `$(CAMPFIRE_URL_SCHEME)`: `campfire` (Release), Dropbox's registered redirect URI and the
+  landing page's shared links (`ASWebAuthenticationSession` doesn't need it), and `campfire-debug` in Debug, so a
+  `campfire://` link always opens the store app; the debug app still signs in on `campfire://oauth`, which the session
+  hands back to it whatever claims the scheme.
 - `ITSAppUsesNonExemptEncryption` `false` (system HTTPS, SHA-256, and Keychain are exempt); adding encryption changes
   it, and the Mac `macos/export-compliance.plist` too.
 - `UIFileSharingEnabled` + `LSSupportsOpeningDocumentsInPlace` put the library (in Documents; the preferences are not)
@@ -214,8 +217,9 @@ and the Kotlin runtime's calls are the app's to declare. After updating any of t
 - Team id and app name are in `iosApp/Configuration/Config.xcconfig`; **change the team there, not in Xcode's Signing
   tab**, which writes a literal over `$(TEAM_ID)`. The project's Debug and Release configurations are based on
   `Debug.xcconfig` and `Release.xcconfig`, which include it and set the bundle id and the name shown under the icon
-  (`APP_DISPLAY_NAME`, all three targets'): Debug is `com.pandulapeter.campfire.debug`, "Campfire Debug", an app of its
-  own beside the App Store one (its own library, preferences, Keychain item, App Group, and widgets). The App Group,
+  (`APP_DISPLAY_NAME`, all three targets') and the URL scheme (`CAMPFIRE_URL_SCHEME`): Debug is
+  `com.pandulapeter.campfire.debug`, "Campfire Debug", an app of its own beside the App Store one (its own library,
+  preferences, Keychain item, App Group, widgets, and URL scheme). The App Group,
   the extensions' IDs, and the Kotlin side's group lookup follow from `BUNDLE_ID`.
 - **Debug signing on a device** needs the App IDs `…campfire.debug`, `…debug.widgets`, and `…debug.ShareExtension`
   with the App Groups and Associated Domains capabilities, and the group `group.com.pandulapeter.campfire.debug`

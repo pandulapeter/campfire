@@ -90,8 +90,10 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!--
-	     The scheme the sync service redirects to after the user has given consent in Safari. It matches
-	     REDIRECT_SCHEME in :data:source:remote:implementation, and is the only URL Campfire claims that is not a file.
+	     campfire in Release: the scheme of the Dropbox redirect URI (CAMPFIRE_OAUTH_REDIRECT, campfire://oauth) and of
+	     the landing page's shared links (campfire://s/…). The debug build declares campfire-debug instead, so the store
+	     app is the one a campfire:// link opens; its sign-in still works, since ASWebAuthenticationSession hands the
+	     redirect back to the app that started it whatever claims the scheme.
 	-->
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -102,7 +104,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>campfire</string>
+				<string>$(CAMPFIRE_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
