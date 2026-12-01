@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.songs.RandomPicksDraw
-import com.pandulapeter.campfire.presentation.ui.state.songs.SelectionEditing
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongListState
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongSelection
