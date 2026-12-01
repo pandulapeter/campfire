@@ -53,7 +53,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-internal fun SetlistsScreen(
+fun SetlistsScreen(
     modifier: Modifier = Modifier,
     holders: SetlistsHolders,
     layout: ListLayout,

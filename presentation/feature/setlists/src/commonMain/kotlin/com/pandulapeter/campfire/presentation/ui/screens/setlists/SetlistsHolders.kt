@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class SetlistsHolders(
+data class SetlistsHolders(
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
     val importController: ImportController,
