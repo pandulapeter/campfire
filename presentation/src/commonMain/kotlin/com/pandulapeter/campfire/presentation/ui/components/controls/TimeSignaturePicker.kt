@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.metronome
+package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,10 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_beat_unit_decr
 import com.pandulapeter.campfire.presentation.resources.metronome_beat_unit_increase
 import com.pandulapeter.campfire.presentation.resources.metronome_beats_decrease
 import com.pandulapeter.campfire.presentation.resources.metronome_beats_increase
-import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
-import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
-import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
 import org.jetbrains.compose.resources.painterResource
 
 /**
