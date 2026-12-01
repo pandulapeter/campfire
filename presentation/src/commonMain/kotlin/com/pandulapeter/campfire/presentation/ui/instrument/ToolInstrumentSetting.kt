@@ -42,7 +42,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_GAP
-import com.pandulapeter.campfire.presentation.ui.songView.songControlHeight
+import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 
 /**

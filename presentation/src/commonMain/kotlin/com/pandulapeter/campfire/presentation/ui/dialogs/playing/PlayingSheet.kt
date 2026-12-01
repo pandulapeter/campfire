@@ -48,7 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.songView.firstSection.CapoControls
+import com.pandulapeter.campfire.presentation.ui.instrument.CapoControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.TranspositionControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController

@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.runtime.LaunchedEffect
-import com.pandulapeter.campfire.presentation.ui.songView.songControlHeight
+import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding

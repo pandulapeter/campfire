@@ -70,7 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeE
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.drawnContainerColor
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
-import com.pandulapeter.campfire.presentation.ui.songView.songControlHeight
+import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
 import com.pandulapeter.campfire.presentation.ui.tuner.tuningLabel
 import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.isStandard

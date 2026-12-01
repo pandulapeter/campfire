@@ -32,8 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeE
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
-import com.pandulapeter.campfire.presentation.ui.songView.firstSection.CapoControls
-import com.pandulapeter.campfire.presentation.ui.songView.songControlHeight
+import com.pandulapeter.campfire.presentation.ui.components.controls.songControlHeight
 
 /**
  * The capo of the Chords and the Scales tabs, right after their instrument's pill (`ToolInstrumentSetting`'s trailing

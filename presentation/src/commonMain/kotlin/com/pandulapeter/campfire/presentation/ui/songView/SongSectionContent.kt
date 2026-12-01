@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.notation.describedAs
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 import kotlin.math.ceil
+import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERTICAL_PADDING
 
 /**
  * The optional header of a section followed by its lines, with the chords drawn above the lyrics.

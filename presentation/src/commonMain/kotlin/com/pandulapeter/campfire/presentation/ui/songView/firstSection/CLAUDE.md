@@ -14,7 +14,7 @@
 The song's first section, which only the editor's preview draws, and what sets the values it says, which song details'
 app bar, dock, and sheets use. Song details draws none of the section: its app bar's key chip (`screens/songDetails`)
 names the key and capo, its Playing sheet (`dialogs/playing`) holding the transposition and capo steppers
-(`TranspositionControls`, `CapoControls`), and its dock (`screens/songDetails/dock`) the tempo on its tempo chip, whose
+(`TranspositionControls`, `instrument/CapoControls`), and its dock (`screens/songDetails/dock`) the tempo on its tempo chip, whose
 Tempo sheet holds the tempo stepper (`metronome/TempoStepper`); the values and what steps them are
 `rememberSongPlayingControls`'s (`SongPlayingControls`).
 
