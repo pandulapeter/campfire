@@ -20,15 +20,23 @@ class ShuffleAction : ActionCallback {
 internal class TurnPage() : androidx.glance.appwidget.action.ActionCallback
 
 internal class RandomPicksWidget : GlanceAppWidget()
+
+internal class Refresh internal constructor() : WidgetAction(), ActionCallback {
+
+class NamedCallback(val callback: ActionCallback)
 """
 SHUFFLE = "com.pandulapeter.campfire.widget.ShuffleAction"
 TURN_PAGE = "com.pandulapeter.campfire.widget.TurnPage"
+REFRESH = "com.pandulapeter.campfire.widget.Refresh"
 
 
 class ReflectedConstructorsTest(unittest.TestCase):
 
     def test_every_action_callback_is_found_by_its_full_name(self):
-        self.assertEqual([SHUFFLE, TURN_PAGE], reflected_classes([SOURCE]))
+        self.assertEqual([SHUFFLE, TURN_PAGE, REFRESH], reflected_classes([SOURCE]))
+
+    def test_a_callback_behind_another_supertype_or_a_declared_constructor_is_found(self):
+        self.assertIn(REFRESH, reflected_classes([SOURCE]))
 
     def test_a_class_kept_by_name_alone_is_reported(self):
         seeds = f"{SHUFFLE}\n{TURN_PAGE}\n{TURN_PAGE}: TurnPage()\n"
