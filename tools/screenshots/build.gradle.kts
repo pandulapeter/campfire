@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":presentation:feature:export"))
     implementation(project(":presentation:feature:import-report"))
     implementation(project(":presentation:feature:lookup"))
+    implementation(project(":presentation:feature:onboarding"))
     implementation(project(":libs:tuner:api"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)

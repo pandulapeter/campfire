@@ -35,7 +35,7 @@ import kotlin.random.Random
  * used at once; [onFinished] is called once they have all burnt out.
  */
 @Composable
-internal fun OnboardingCelebration(
+fun OnboardingCelebration(
     modifier: Modifier = Modifier,
     isCelebrating: Boolean,
     onFinished: () -> Unit,

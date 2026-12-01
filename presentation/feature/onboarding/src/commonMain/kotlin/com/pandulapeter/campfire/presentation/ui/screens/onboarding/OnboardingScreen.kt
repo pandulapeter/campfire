@@ -75,7 +75,7 @@ import kotlinx.coroutines.flow.filterNotNull
  * finger as a pager's do, and a predictive back gesture moves them the same way.
  */
 @Composable
-internal fun OnboardingScreen(
+fun OnboardingScreen(
     holders: OnboardingHolders,
     destination: CampfireDestination.Onboarding,
 ) {

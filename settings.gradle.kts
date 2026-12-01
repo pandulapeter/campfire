@@ -115,6 +115,7 @@ include(
     ":presentation:feature:export",
     ":presentation:feature:import-report",
     ":presentation:feature:lookup",
+    ":presentation:feature:onboarding",
     ":presentation:feature:settings",
     ":presentation:foundation",
     ":presentation:music",

@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
  * model itself.
  */
 @Immutable
-internal data class OnboardingHolders(
+data class OnboardingHolders(
     val dialogHost: DialogHost,
     val firstRunController: FirstRunController,
     val importReportState: ImportReportState,
