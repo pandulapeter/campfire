@@ -10,8 +10,8 @@
 # tests, the large-archive import test, the build logic's tests, the storage contract in headless Chrome and on the iOS
 # simulator, the Node tests of the web build's storage worker and offline support, and every Python script's tests
 # (test_*.py); the checks the pre-commit hook runs too (license headers, store listings, regular expressions, iOS-tested
-# test names, file and function sizes, presentation layers, and sync seams); and a compilation of every platform's
-# code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
+# test names, file and function sizes, presentation modules' packages, and sync seams); and a compilation of every
+# platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
 # started as they ship: Android's on an emulator, the desktop's ProGuarded app image, and the web's in headless Chrome.
 # Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
 # documentation/, and by publish-all.yml before it starts a single store build, so a failing test or a platform that
@@ -92,9 +92,10 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "$BASE"
           python3 .github/scripts/check_sizes.py --base "$BASE"
-      # Every file a pull request or a push changes in :presentation imports only its own package layer and lower ones
-      # (presentation/CLAUDE.md); the pre-commit hook judges every commit the same way.
-      - name: Check the presentation layers' imports
+      # Every file a pull request or a push changes in :presentation's modules declares a package of its own module, and
+      # only the shell's ui package takes the view model (presentation/CLAUDE.md); the pre-commit hook judges every
+      # commit the same way.
+      - name: Check the presentation modules' packages
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}

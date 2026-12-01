@@ -12,7 +12,7 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/check_layers.py\" --hook",
-            "statusMessage": "Checking the presentation layers' imports"
+            "statusMessage": "Checking the presentation modules' packages"
           },
           {
             "type": "command",

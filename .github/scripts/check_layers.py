@@ -7,16 +7,16 @@
 # https://mozilla.org/MPL/2.0/.
 
 """
-Keeps the imports inside `:presentation` pointing one way: down the modules it is being split into
-(documentation/plans/presentation-feature-modules.md, presentation/CLAUDE.md), so the split moves packages, not code.
+Keeps the two rules of :presentation's modules (presentation/CLAUDE.md) that their dependency graph cannot say; the
+graph itself keeps imports going down the shared modules and a feature from another feature or the shell.
 
-A package belongs to the module of the longest prefix listed in LAYERS (one marked exact matches only itself); a `ui.*`
-package not listed is state. A file may import its own module and lower ones only, in the order of ORDER, every feature
-module being one rank; a feature imports no other feature. `ui.CampfireViewModel` is imported only by the `ui` package
-itself (the shells, the app's own effects, and the builders of each screen's holders); everything else is handed what
-it uses. VIEW_MODEL_RULE switches that rule, on for the tree.
+- A package lives in one module: a file declares a package no other module's main code declares, since a file put in
+  the wrong module compiles there and splits its package. Tests are left out (a test that drives a higher module's code
+  sits in that module, in its own package), and so is :presentation:testing, which is test code.
+- `ui.CampfireViewModel` is imported only by the `ui` package itself (the shells, the app's own effects, and the
+  builders of each screen's holders); everything else is handed what it uses. Only the shell sees the view model, so
+  this judges its `chrome` package.
 
-Only main source sets are judged, :presentation:testing's not either: tests import shared helpers from wherever they sit, which is no layering of the app.
 Each judged file has every import judged, so that nothing is stored and no list of exceptions is kept; the tree is
 clean, and a change keeps it so.
 
@@ -32,146 +32,41 @@ import subprocess
 import sys
 
 ROOT = "com.pandulapeter.campfire.presentation"
-# The helpers tests share, which are test code whatever source set they sit in.
-TESTING = "presentation/testing/"
-SOURCES = re.compile(r"^presentation/(?:[\w-]+/)*?src/(\w+)/kotlin/(.+\.kt)$")
+# The module folder and the source set of a Kotlin file of :presentation or one of its modules.
+SOURCES = re.compile(r"^(presentation(?:/[\w-]+)*?)/src/(\w+)/kotlin/.+\.kt$")
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
 IMPORT = re.compile(r"^import\s+(" + re.escape(ROOT) + r"(?:\.[\w`]+)*)", re.MULTILINE)
+# The helpers tests share, which are test code whatever source set they sit in.
+TESTING = "presentation/testing"
 
-FEATURE = "feature"
-
-ORDER = ("resources", "foundation", "designsystem", "state", "music", "songview", FEATURE, "shell")
-
-# (package relative to ROOT, module, matched exactly). "" is ROOT itself; a feature's module is "feature:<name>".
-LAYERS = (
-    ("", "foundation", True),
-    ("localization", "resources", False),
-    ("resources", "resources", False),
-    ("mapper", "foundation", False),
-    ("ui.theme", "foundation", False),
-    ("ui.platform", "foundation", False),
-    ("ui.search", "foundation", False),
-    ("ui.progress", "foundation", False),
-    ("ui.components", "designsystem", False),
-    ("ui.settingsPage", "designsystem", False),
-    ("ui.dialogs", "state", True),
-    ("ui.dialogs.sheet", "state", False),
-    ("ui.dialogs.forms", "state", False),
-    ("ui.dialogs.pickers", "state", False),
-    ("ui.dialogs.labels", "state", False),
-    ("ui.tabs", "state", False),
-    ("ui.instrument.model", "state", False),
-    ("ui.tuner.model", "state", False),
-    ("ui.chords.model", "state", False),
-    ("ui.scales.model", "state", False),
-    ("ui.chords", "music", False),
-    ("ui.instrument", "music", False),
-    ("ui.dialogs.instrument", "music", False),
-    ("ui.scales", "music", False),
-    ("ui.dialogs.scales", "music", False),
-    ("ui.tuner", "music", False),
-    ("ui.metronome", "music", False),
-    ("ui.preferences", "music", False),
-    ("ui.screens", "songview", True),
-    ("ui.songView", "songview", False),
-    ("ui.songLayout", "songview", False),
-    ("ui.notation", "songview", False),
-    ("ui.print", "songview", False),
-    ("ui.screens.songs", "feature:songs", False),
-    ("ui.screens.setlists", "feature:setlists", False),
-    ("ui.screens.songDetails", "feature:songdetails", False),
-    ("ui.dialogs.playing", "feature:songdetails", False),
-    ("ui.dialogs.songDisplay", "feature:songdetails", False),
-    ("ui.screens.songEditor", "feature:editor", False),
-    ("ui.screens.export", "feature:export", False),
-    ("ui.screens.importReport", "feature:importreport", False),
-    ("ui.dialogs.pageLink", "feature:importreport", False),
-    ("ui.dialogs.lookup", "feature:lookup", False),
-    ("ui.screens.settings", "feature:settings", False),
-    ("ui.dialogs.about", "feature:settings", False),
-    ("ui.dialogs.shortcuts", "feature:settings", False),
-    ("ui.update", "feature:settings", False),
-    ("ui.screens.onboarding", "feature:onboarding", False),
-    ("ui.screens.metronome", "feature:metronome", False),
-    ("ui.screens.tuner", "feature:tuner", False),
-    ("ui.screens.chords", "feature:chords", False),
-    ("ui.screens.scales", "feature:scales", False),
-    ("ui.widget", "feature:widget", False),
-    ("ui.shortcuts", "feature:shortcuts", False),
-    ("ui.spreadTheWord", "feature:spreadtheword", False),
-    ("ui.dialogs.spreadTheWord", "feature:spreadtheword", False),
-    ("ui", "shell", True),
-    ("ui.chrome", "shell", False),
-)
-
-VIEW_MODEL_RULE = True
 VIEW_MODEL = f"{ROOT}.ui.CampfireViewModel"
 
 
-def layer_of(package):
-    """The module of a fully qualified package of :presentation."""
-    relative = package[len(ROOT) + 1:] if package.startswith(ROOT + ".") else "" if package == ROOT else None
-    if relative is None:
-        return None
-    best = None
-    for prefix, layer, exact in LAYERS:
-        matches = relative == prefix if exact else relative == prefix or relative.startswith(prefix + ".")
-        if matches and (best is None or len(prefix) > len(best[0])):
-            best = (prefix, layer)
-    if best is not None:
-        return best[1]
-    return "state" if relative.startswith("ui.") else "foundation"
-
-
-def rank(layer):
-    return ORDER.index(FEATURE if layer.startswith(FEATURE + ":") else layer)
-
-
-def table_packages():
-    return {ROOT if not prefix else f"{ROOT}.{prefix}" for prefix, _, _ in LAYERS}
-
-
-def resolved(imported, packages):
-    """The longest known package that prefixes an import, or None for one outside :presentation's packages."""
-    best = None
-    for package in packages:
-        if imported == package or imported.startswith(package + "."):
-            if best is None or len(package) > len(best):
-                best = package
-    return best
-
-
-def is_judged(path):
+def module_of(path):
+    """The module folder of a judged file of :presentation, or None for a test, the test helpers, or any other file."""
     match = SOURCES.match(path)
-    return bool(match) and not match.group(1).lower().endswith("test") and not path.startswith(TESTING)
+    if not match or match.group(1) == TESTING or match.group(2).lower().endswith("test"):
+        return None
+    return match.group(1)
 
 
-def problems(path, text, packages, view_model_rule=VIEW_MODEL_RULE):
-    """The failures of one source file's imports."""
-    if not is_judged(path):
+def problems(path, text, modules_by_package):
+    """The failures of one source file: its package declared by another module, or the view model imported."""
+    module = module_of(path)
+    if module is None:
         return []
     found = PACKAGE.search(text)
     if not found or not (found.group(1) == ROOT or found.group(1).startswith(ROOT + ".")):
         return []
     package = found.group(1)
-    layer = layer_of(package)
     result = []
-    for imported in IMPORT.findall(text):
-        if imported == VIEW_MODEL:
-            if view_model_rule and package != f"{ROOT}.ui":
-                result.append(f"{path}: imports {imported}; only the ui package itself takes the view model, hand a "
-                              "screen the holders it uses (its *Holders class).")
-            continue
-        target = resolved(imported, packages)
-        if target is None:
-            continue
-        target_layer = layer_of(target)
-        if layer.startswith(FEATURE + ":") and target_layer.startswith(FEATURE + ":") and target_layer != layer:
-            result.append(f"{path}: imports {imported}; the {layer} may not import the {target_layer}, move the "
-                          "declaration to a shared module or open the other feature by its destination.")
-        elif rank(target_layer) > rank(layer):
-            result.append(f"{path}: imports {imported}; {layer} may not import {target_layer}, move the declaration "
-                          "down or pass it in.")
+    others = sorted(modules_by_package.get(package, set()) - {module})
+    if others:
+        result.append(f"{path}: declares {package}, which {', '.join(others)} holds; a package lives in one module, "
+                      "move the file there.")
+    if package != f"{ROOT}.ui" and VIEW_MODEL in IMPORT.findall(text):
+        result.append(f"{path}: imports {VIEW_MODEL}; only the ui package itself takes the view model, hand a screen "
+                      "the holders it uses (its *Holders class).")
     return result
 
 
@@ -184,22 +79,26 @@ def read_file(path):
         return file.read()
 
 
-def known_packages(read):
-    """Every package declared in :presentation's modules plus the table's own (resources is generated and declares none)."""
-    packages = table_packages()
+def modules_by_package(read, judged_paths=()):
+    """The modules whose main code declares each package, from the files git knows, judged files left out (their own
+    package is what is being judged, and a moved file would otherwise count at its old place)."""
+    result = {}
+    skipped = set(judged_paths)
     for path in git("ls-files", "-z", "--", "presentation").split("\0"):
-        if path.endswith(".kt") and os.path.isfile(path):
-            found = PACKAGE.search(read(path))
-            if found:
-                packages.add(found.group(1))
-    return packages
+        module = module_of(path)
+        if module is None or path in skipped or not os.path.isfile(path):
+            continue
+        found = PACKAGE.search(read(path))
+        if found:
+            result.setdefault(found.group(1), set()).add(module)
+    return result
 
 
 def judged(paths, read):
-    packages = known_packages(read_file)
+    packages = modules_by_package(read_file, paths)
     failures = []
     for path in paths:
-        if is_judged(path):
+        if module_of(path) is not None:
             text = read(path)
             if text is not None:
                 failures.extend(problems(path, text, packages))

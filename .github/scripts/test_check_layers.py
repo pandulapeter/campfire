@@ -8,17 +8,17 @@
 
 import unittest
 
-from check_layers import ROOT, problems, table_packages
+from check_layers import ROOT, module_of, problems
 
-MAIN = "presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/"
-PACKAGES = table_packages() | {
-    f"{ROOT}.ui.components.songCard",
-    f"{ROOT}.ui.navigation",
-    f"{ROOT}.ui.state.songs",
-    f"{ROOT}.ui.dialogs",
-    f"{ROOT}.ui.dialogs.forms",
-    f"{ROOT}.ui.screens.songs",
-    f"{ROOT}.ui.screens.setlists",
+KOTLIN = "src/commonMain/kotlin/com/pandulapeter/campfire/presentation/"
+SHELL = "presentation/" + KOTLIN
+SONGS = "presentation/feature/songs/" + KOTLIN
+STATE = "presentation/state/" + KOTLIN
+MODULES = {
+    f"{ROOT}.ui": {"presentation"},
+    f"{ROOT}.ui.chrome": {"presentation"},
+    f"{ROOT}.ui.screens.songs": {"presentation/feature/songs"},
+    f"{ROOT}.ui.navigation": {"presentation/state"},
 }
 
 
@@ -30,84 +30,39 @@ def source(package, *imports):
 
 class CheckLayersTest(unittest.TestCase):
 
-    def test_an_import_of_the_same_or_a_lower_layer_passes(self):
-        text = source("ui.state.songs", "ui.navigation.CampfireDestination", "ui.components.songCard.SongCard",
-                      "ui.theme.CampfireTheme", "localization.stringResource", "resources.Res")
-        self.assertEqual([], problems(MAIN + "ui/state/songs/SongList.kt", text, PACKAGES))
+    def test_a_file_of_a_package_its_own_module_holds_passes(self):
+        text = source("ui.screens.songs", "ui.navigation.CampfireDestination")
+        self.assertEqual([], problems(SONGS + "ui/screens/songs/SongList.kt", text, MODULES))
 
-    def test_an_import_of_a_higher_layer_fails_naming_both_layers(self):
-        text = source("ui.components.songCard", "ui.navigation.CampfireDestination")
-        failures = problems(MAIN + "ui/components/songCard/SongCard.kt", text, PACKAGES)
+    def test_a_file_of_a_package_another_module_holds_fails_naming_that_module(self):
+        failures = problems(SHELL + "ui/screens/songs/SongList.kt", source("ui.screens.songs"), MODULES)
         self.assertEqual(1, len(failures))
-        self.assertIn("ui.navigation.CampfireDestination", failures[0])
-        self.assertIn("designsystem may not import state", failures[0])
+        self.assertIn("presentation/feature/songs holds", failures[0])
 
-    def test_a_feature_may_not_import_another_feature(self):
-        text = source("ui.screens.songs", "ui.screens.setlists.SetlistRow")
-        failures = problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES)
-        self.assertEqual(1, len(failures))
-        self.assertIn("the feature:songs may not import the feature:setlists", failures[0])
+    def test_a_new_package_passes_in_any_module(self):
+        self.assertEqual([], problems(STATE + "ui/state/fresh/Fresh.kt", source("ui.state.fresh"), MODULES))
 
-    def test_a_feature_may_import_every_shared_module_but_not_the_shell(self):
-        text = source("ui.screens.songs", "ui.screens.rememberSongActions", "ui.navigation.CampfireDestination",
-                      "ui.components.songCard.SongCard")
-        self.assertEqual([], problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES))
-        failures = problems(MAIN + "ui/screens/songs/SongList.kt", source("ui.screens.songs", "ui.chrome.Rail"), PACKAGES)
-        self.assertEqual(1, len(failures))
-        self.assertIn("feature:songs may not import shell", failures[0])
-
-    def test_the_music_models_sit_below_the_state_their_packages_are_named_after(self):
-        text = source("ui.state", "ui.chords.model.SongChord")
-        self.assertEqual([], problems(MAIN + "ui/state/State.kt", text, PACKAGES | {f"{ROOT}.ui.chords.model"}))
-        failures = problems(MAIN + "ui/state/State.kt", source("ui.state", "ui.chords.ChordDiagram"), PACKAGES)
-        self.assertEqual(1, len(failures))
-        self.assertIn("state may not import music", failures[0])
-
-    def test_a_screen_may_import_the_screens_package_itself(self):
-        text = source("ui.screens.songs", "ui.screens.rememberSongActions")
-        self.assertEqual([], problems(MAIN + "ui/screens/songs/SongList.kt", text, PACKAGES))
-
-    def test_a_dialog_subpackage_belongs_to_its_own_module(self):
-        self.assertEqual([], problems(MAIN + "ui/dialogs/forms/Form.kt", source("ui.dialogs.forms", "ui.dialogs.DialogType"),
-                                      PACKAGES))
-        failures = problems(MAIN + "ui/dialogs/Host.kt", source("ui.dialogs", "ui.dialogs.lookup.LookupSheet"),
-                            PACKAGES | {f"{ROOT}.ui.dialogs.lookup"})
-        self.assertEqual(1, len(failures))
-        self.assertIn("state may not import feature:lookup", failures[0])
-
-    def test_the_root_packages_match_exactly(self):
-        self.assertEqual([], problems(MAIN + "ui/theme/Theme.kt", source("ui.theme", "CAMPFIRE_VERSION_NAME"), PACKAGES))
-        self.assertEqual(1, len(problems(MAIN + "ui/theme/Theme.kt", source("ui.theme", "ui.CampfireApp"), PACKAGES)))
-
-    def test_a_top_level_function_import_is_judged_by_its_package(self):
-        text = source("ui.components.songCard", "ui.state.songs.songItemKey")
-        failures = problems(MAIN + "ui/components/songCard/SongCard.kt", text, PACKAGES)
-        self.assertEqual(1, len(failures))
-        self.assertIn("designsystem may not import state", failures[0])
-
-    def test_the_view_model_rule_only_judges_the_view_model_while_on(self):
-        text = source("ui.navigation", "ui.CampfireViewModel")
-        self.assertEqual([], problems(MAIN + "ui/navigation/Navigator.kt", text, PACKAGES, view_model_rule=False))
-        self.assertEqual(1, len(problems(MAIN + "ui/navigation/Navigator.kt", text, PACKAGES, view_model_rule=True)))
-
-    def test_with_the_view_model_rule_on_not_even_a_screen_takes_the_view_model(self):
-        text = source("ui.screens.songs", "ui.CampfireViewModel")
-        self.assertEqual(1, len(problems(MAIN + "ui/screens/songs/SongsScreen.kt", text, PACKAGES, view_model_rule=True)))
-
-    def test_the_view_model_rule_is_on_and_lets_the_ui_package_take_the_view_model(self):
-        self.assertEqual([], problems(MAIN + "ui/CampfireApp.kt", source("ui", "ui.CampfireViewModel"), PACKAGES))
-        failures = problems(MAIN + "ui/messages/Messages.kt", source("ui.messages", "ui.CampfireViewModel"), PACKAGES)
+    def test_the_ui_package_takes_the_view_model_and_the_rest_of_the_shell_does_not(self):
+        self.assertEqual([], problems(SHELL + "ui/CampfireApp.kt", source("ui", "ui.CampfireViewModel"), MODULES))
+        failures = problems(SHELL + "ui/chrome/Rail.kt", source("ui.chrome", "ui.CampfireViewModel"), MODULES)
         self.assertEqual(1, len(failures))
         self.assertIn("only the ui package itself", failures[0])
 
     def test_a_test_source_file_is_not_judged(self):
-        text = source("ui.components.songCard", "ui.navigation.CampfireDestination")
-        path = "presentation/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/components/songCard/SongCardTest.kt"
-        self.assertEqual([], problems(path, text, PACKAGES))
+        path = "presentation/state/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songs/X.kt"
+        self.assertEqual([], problems(path, source("ui.screens.songs", "ui.CampfireViewModel"), MODULES))
+
+    def test_the_shared_test_helpers_are_not_judged(self):
+        path = "presentation/testing/" + KOTLIN + "ui/screens/songs/Fake.kt"
+        self.assertIsNone(module_of(path))
+        self.assertEqual([], problems(path, source("ui.screens.songs"), MODULES))
+
+    def test_the_module_of_a_file_is_the_folder_before_its_source_set(self):
+        self.assertEqual("presentation", module_of(SHELL + "ui/CampfireApp.kt"))
+        self.assertEqual("presentation/feature/song-details", module_of("presentation/feature/song-details/" + KOTLIN + "X.kt"))
 
     def test_a_file_outside_presentation_is_not_judged(self):
-        text = source("ui.components.songCard", "ui.navigation.CampfireDestination")
-        self.assertEqual([], problems("tools/screenshots/src/main/kotlin/Shot.kt", text, PACKAGES))
+        self.assertEqual([], problems("tools/screenshots/src/main/kotlin/Shot.kt", source("ui.screens.songs"), MODULES))
 
 
 if __name__ == "__main__":
