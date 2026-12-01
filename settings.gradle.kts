@@ -112,6 +112,7 @@ include(
     ":libs:tuner:implementation",
     ":presentation",
     ":presentation:design-system",
+    ":presentation:feature:editor",
     ":presentation:feature:export",
     ":presentation:feature:import-report",
     ":presentation:feature:lookup",

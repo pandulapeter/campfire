@@ -60,7 +60,7 @@ import org.jetbrains.compose.resources.painterResource
  * what lets that question be answered - and the save be finished - after the screen is gone.
  */
 @Composable
-internal fun SongEditorScreen(
+fun SongEditorScreen(
     modifier: Modifier = Modifier,
     holders: SongEditorHolders,
     destination: CampfireDestination.SongEditor,

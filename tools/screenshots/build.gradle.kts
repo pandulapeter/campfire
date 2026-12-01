@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":libs:metronome:api"))
     implementation(project(":presentation"))
     // The shots and tests drive screens by their state, which lives in the features.
+    implementation(project(":presentation:feature:editor"))
     implementation(project(":presentation:feature:export"))
     implementation(project(":presentation:feature:import-report"))
     implementation(project(":presentation:feature:lookup"))
