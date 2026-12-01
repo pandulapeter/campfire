@@ -47,9 +47,11 @@ An import graph of every main source set, packages grouped as below:
   package, and `git log --follow` stay as they are; a package may span modules only while a step is in flight.
 - **One resources module.** Strings, fonts, and drawables stay in one module with `publicResClass = true`, so
   translations, the `add-language` skill, and the string checks do not change. Per-feature strings are out of scope.
-- **Features get their state injected, not reached through the view model.** A feature's controllers move into its
-  module and are Koin definitions there; `CampfireViewModel` keeps only what several features share (navigation,
-  dialogs, preferences, the library). A destination's entry file takes the shared holders it needs as parameters.
+- **Features own their state; the view model builds it.** A feature's controllers move into its module, but the view
+  model, which stays in the shell above every feature, still builds them on its scope with the narrow lambdas it passes
+  today, so no lifetime or wiring changes (decided 2026-12-01 over Koin definitions, which would have needed a Koin
+  view-model scope and every shared holder made a scoped definition). A destination's entry file takes the holders it
+  uses as parameters from `CampfireScreens`, never the view model.
 - **The shell stays `:presentation`.** `CampfireApp`, `CampfireScreens` (the Navigation 3 `entryProvider` registers
   each feature's entries), the trimmed `CampfireViewModel`, and `chrome` stay there, so the `:app:*` modules and
   `:tools:screenshots` keep depending on one module.
@@ -107,12 +109,12 @@ step. The import graph script (step 1) is rerun after each to show what is left.
    takes from `print`, what `instrument` takes from `songView`. Move the four screens' `chrome` imports into
    `designsystem`'s packages or pass them in. Extend `check_layers.py`'s table to the target modules' order so the
    untangled graph stays so until the modules enforce it.
-2. **Trim `CampfireViewModel` (2–3 days).** Move each feature-only controller (`tunerController`,
-   `metronomeController`, `exportController`, `importReportState`, `importController`, `editorSession`,
-   `pastedSongController`, `shareLinkController`, `songMetadataEditing`, …) into a Koin definition its destination's
-   entry file asks for, keeping their lifetimes (app-wide ones stay `@Single`; a run that belongs to the app, like
-   sync, stays out of any screen's scope). The view model keeps the shared holders. The UI tests cover the behaviour;
-   no new fakes.
+2. **Entry files without the view model (1–2 days).** Each destination's entry file (`*Screen.kt`, `ExportHost.kt`) takes
+   the holders, state, and callbacks it uses as parameters, which `CampfireScreens` hands it from the view model; a
+   view model function a screen calls becomes a holder's or a lambda passed in. Each feature-only controller
+   (`tunerController`, `exportController`, `importReportState`, `editorSession`, …) moves into its feature's package
+   where it is in a shared one, still built by the view model. `check_layers.py`'s view model rule then lets only the
+   `ui` package import it. The UI tests cover the behaviour; no new fakes.
 3. **Shared modules (2 days).** Create `campfire-feature` and the six shared modules, move their packages (`git mv`,
    packages unchanged), make public what crosses a boundary, and move each `@Single`/`@Factory` into its module's
    `@Module` object, named in `:app:di`. Set `publicResClass = true`. Move `UseCaseStubs` and the other shared test
@@ -129,7 +131,7 @@ step. The import graph script (step 1) is rerun after each to show what is left.
 7. **Look at `state` again.** With the features out, decide whether it reads as one module or splits further (library,
    navigation, dialogs), by the same rule: only where it makes the code easier to read.
 
-About 10–12 working days in total, mostly in sequence: moved files conflict with any other work in `:presentation`,
+About 9–11 working days in total, mostly in sequence: moved files conflict with any other work in `:presentation`,
 so each step lands quickly, and other sessions rebase over it.
 
 ## Risks and open questions
