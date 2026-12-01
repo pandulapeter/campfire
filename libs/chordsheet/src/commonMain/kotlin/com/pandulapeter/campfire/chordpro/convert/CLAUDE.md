@@ -102,7 +102,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   row, after the last, or alone between blank lines: between two lyrics they are as likely sung. `Author:` alone stays,
   and goes only glued into a row beside a site's value (`52Difficulty:`). A list of the chords the song plays, one a
   line (`ChordSheetChordList`), goes only corroborated: three or more, each once, all played in the song, outside it
-  and under no heading, with a short label right above it naming chords in an app language. A line before the song
+  and under no heading, with a short label right above it naming chords in an app language; heading the song, a
+  blank line or a detail (`Tono: C`) follows it, never a lyric. A composer's or lyricist's credit with a colon ending
+  the song after a blank line (`Composición:`) is read there; any other detail past the header stays. A line before the song
   that is just its title and artist (`Artist - Title`, the header's or a caller's `knownTitle`, a page's header; one
   with no artist, `Artist: Title`, by its two names) goes too.
 - **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web; a title

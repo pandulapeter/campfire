@@ -181,7 +181,7 @@ internal object ChordSheetMetadata {
 
     /** The composer and lyricist labels of the app's languages besides English, which `{composer}` and `{lyricist}` hold. */
     private val composerLabels = setOf(
-        "composi\u00e7\u00e3o", "compositor", "komponist", "compositeur", "compositore", "zeneszerz\u0151", "compozitor", "kompozytor",
+        "composi\u00e7\u00e3o", "composici\u00f3n", "compositor", "komponist", "compositeur", "compositore", "zeneszerz\u0151", "compozitor", "kompozytor",
         "skladatel", "\u05dc\u05d7\u05df",
     )
     private val lyricistLabels = setOf(

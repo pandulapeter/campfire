@@ -104,6 +104,10 @@ class ChordSheetSiteDetailsTest {
         val result = convert("Time signature: 6/8\nLetra y música: Someone\nComposição: Another\n\nG      C\nHello world")
         assertTrue(result.startsWith("{time: 6/8}\n{artist: Someone}\n{composer: Another}\n"), result)
         assertTrue(convert("Words and Music: Someone\n\nG      C\nHello world").startsWith("{artist: Someone}\n"))
+        // A long song's composer credited under it, as Cifra Club credits every song, is read there too.
+        val verses = List(12) { "G      C\nHello world\n" }.joinToString("\n")
+        assertTrue(convert("$verses\n\nComposición: Another").contains("{composer: Another}"))
+        assertTrue(convert("$verses\n\nComposer: Another\nG      C\nHello again").contains("Composer: Another"))
     }
 
     @Test
@@ -156,6 +160,10 @@ class ChordSheetSiteDetailsTest {
         for (label in listOf("Chords in the song", "Akkordok a dalban", "Acordes:")) {
             assertTrue(convert("$label\nAm\nC\nF\nG$song").startsWith("{start_of_grid}"), label)
         }
+        // A detail of the song right under the list leaves it a list, and is read as the detail it is.
+        val keyed = convert("A#\nA#m\nAm\nC\nF\nG\nTono: C\nIntro\n\nF        Am\nNo te preocupes\nA#   A#m\nmi amor\nC        G\nla voy a ver")
+        assertEquals("C", ChordProParser.parse(keyed).metadata.key, keyed)
+        assertFalse(keyed.contains("[G]Tono") || keyed.contains("A#\n"), keyed)
         // A run naming a chord twice, one the song never plays, or one under a heading is the song's own.
         for (run in listOf("Am\nC\nAm", "Am\nC\nD", "Outro:\nAm\nC\nF")) {
             assertTrue(convert("$song\n\n$run").contains("[C]"), run)

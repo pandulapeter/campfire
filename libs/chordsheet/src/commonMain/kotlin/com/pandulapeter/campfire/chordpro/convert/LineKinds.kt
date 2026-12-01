@@ -149,14 +149,33 @@ internal object LineKinds {
         }
     }
 
+    /**
+     * A detail in the song's header, a copyright or CCLI line anywhere, or a credit of its composer or lyricist ending it
+     * ([isFooterCredit]); any other detail past the header is as likely sung.
+     */
     private fun metadata(context: Context, index: Int): Evidence? {
         val features = context.features[index]
         return (
             ChordSheetProfile.isInHeader(index) && (features.metadata?.second?.isNotBlank() == true || features.headerRow != null) ||
+                isFooterCredit(context, index) ||
                 features.metadata?.first == "copyright" || features.metadata?.first == ChordSheetSiteDetails.CCLI ||
                 features.bodyRow != null
             ).gives(LineKind.METADATA)
     }
+
+    /**
+     * A composer's or lyricist's credit labelled with a colon (`Composição: Someone`, which Cifra Club prints under every
+     * song) after a blank line, with only blank lines and such credits after it: a song's last words are never a label,
+     * a colon, and a name.
+     */
+    private fun isFooterCredit(context: Context, index: Int): Boolean {
+        fun isCredit(at: Int) = context.lines[at].text.contains(':') &&
+            context.features[at].metadata?.takeIf { it.second.isNotBlank() }?.first in footerCredits
+        return isCredit(index) && context.lines.getOrNull(index - 1)?.text?.isBlank() == true &&
+            (index + 1..context.lines.lastIndex).all { context.lines[it].text.isBlank() || isCredit(it) }
+    }
+
+    private val footerCredits = setOf("composer", "lyricist")
 
     /**
      * A note to the player in parentheses on a line of its own right over a staff or the chord row naming its bars
