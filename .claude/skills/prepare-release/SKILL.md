@@ -385,7 +385,7 @@ all of them are always written:
 - **No markdown**: no links, no bold, no backticks. Plain `-` bullets and plain text only. Nothing in the
   block may contain `-->`.
 - **`play-store update-priority`** is Play's in-app update priority. Always write it, with **0** unless the user asked for something else, so the user can see
-  it and change it before publishing; what each number does is in `:presentation`'s `ui/update/CLAUDE.md`.
+  it and change it before publishing; what each number does is in `:presentation:feature:settings`' `ui/update/CLAUDE.md`.
   Never pick a number above 0 on your own; mention the line when reporting back, so a release that fixes
   something serious can be raised before it is published.
 - **`<store> submit`** says, per store, whether the release is sent for review (`true`) or only uploaded and left

@@ -18,4 +18,7 @@ package's rules are in its own `CLAUDE.md`; the text and document imports are `p
 
 - `PresentationStateModule` (`ui/state/Module.kt`) scans the whole `ui` tree of this module: its definitions (the
   renderer, the use case bundles, `ImportWork`, `PageCropperImpl`) sit in several packages.
+- **One module on purpose**: its dialogs, back stack, and holders import each other both ways (the dialog host names
+  the destinations, the holders open dialogs, a song's info is a dialog's and a holder's), so splitting it would cut
+  cycles rather than make the code easier to read. A package that stops being part of such a cycle may leave.
 - A test that drives code of a module above this one (a song view, a feature) sits in that module, in its own package.

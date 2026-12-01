@@ -36,9 +36,9 @@ RESOURCES = ROOT / "presentation/resources/src/commonMain/composeResources"
 ENGLISH = RESOURCES / "values/strings.xml"
 FONTS = sorted(p for p in (RESOURCES / "font").glob("*.ttf") if p.name.startswith(("inter_", "jetbrains_mono_")))
 
-PRESENTATION = ROOT / "presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation"
 LOCALIZATION = ROOT / "presentation/resources/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/localization"
-SCRIPT_FACES = PRESENTATION / "ui/theme/ScriptFaces.kt"
+SCRIPT_FACES = ROOT / "presentation/foundation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/theme/ScriptFaces.kt"
+LANGUAGE_NAMES = ROOT / "presentation/design-system/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/components/preferences"
 PLURAL_RULES = LOCALIZATION / "PluralRules.kt"
 LANGUAGES = ROOT / "libs/chordpro/src/commonMain/kotlin/com/pandulapeter/campfire/chordpro/language"
 APP_LANGUAGE = "data/model/src/commonMain/kotlin/com/pandulapeter/campfire/data/model/preferences/AppLanguage.kt"
@@ -333,7 +333,7 @@ def check_wiring(code, english_name):
     enum = english_name.upper().replace(" ", "_")
     key = "settings_user_interface_language_" + english_name.lower().replace(" ", "_")
     strings_object = "Strings" + code.capitalize()
-    presentation = str((PRESENTATION / "ui/components/preferences").relative_to(ROOT))
+    presentation = str(LANGUAGE_NAMES.relative_to(ROOT))
     ios = "app/ios/iosApp"
     checks = [
         (f"{presentation}/AppLanguageNames.kt", rf"import com\.pandulapeter\.campfire\.presentation\.resources\.{key}\n"),

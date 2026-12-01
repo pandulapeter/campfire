@@ -10,7 +10,7 @@
 # Plan: multiple carets in the editor, as IntelliJ has them
 
 **Status:** not started; the first step is a spike. Written against the code on 2026-10-26 (56b49ba78). `editor/` is
-`presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songEditor/`.
+`presentation/feature/editor/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songEditor/`.
 
 The editor gets IntelliJ's multiple carets and selections: carets added by mouse and keyboard, column (block)
 selection, typing, deleting, moving, and pasting at every caret, and the toolbar's writes at every caret. The main

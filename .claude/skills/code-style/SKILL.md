@@ -8,7 +8,7 @@ description: Code style, commenting, and documentation conventions for the Campf
 Conventions for matching the pre-established style of this codebase. Architecture, the module graph,
 the build, the coding conventions and a one-line index of the product rules are in the root `CLAUDE.md`;
 the release pipeline is in `.github/CLAUDE.md`; everything else is in the nearest directory-scoped
-`CLAUDE.md` (each module's, each `:presentation` source set's, and those of the packages that need one).
+`CLAUDE.md` (each module's, each shell source set's, and those of the packages that need one).
 This skill is about how the code reads.
 
 ## License header
@@ -85,7 +85,8 @@ wrong or undo it".
   `expect`/`actual`, with every platform's actual in the same change (one in `jvmSharedMain` serves Android
   and desktop); an `expect` a platform lacks does not build.
 - Implementation classes are `internal` and named `<Interface>Impl`; Compose components in
-  `:presentation` are `internal` too. Use cases are `operator fun invoke`.
+  `:presentation`'s modules are `internal` too, unless another module of it uses them. Use cases are
+  `operator fun invoke`.
 - **Never give a defaulted parameter to the constructor of a `@Single` / `@Factory` / `@KoinViewModel`
   class, or to a `@Single` module function.** The Koin compiler plugin runs with `skipDefaultValues = true`:
   such a parameter compiles, passes `:app:di`'s graph check and silently gets its default in production.
@@ -118,9 +119,9 @@ wrong or undo it".
   `ui.metronome`, `ui.playing`, `ui.search`, `ui.songLayout`, …) rather than being imported out of the
   screen that first used it. A full screen lives under `ui.screens` even if it is shown over the app
   (`ui.screens.export`), and `ui.dialogs` holds dialog and sheet content. Tests sit in the package of the
-  code they test. The packages are grouped into the modules `:presentation` is being split into, which import
-  only downwards (`presentation/CLAUDE.md`), as `.github/scripts/check_layers.py` checks after every edit, before every
-  commit, and in CI.
+  code they test. The packages live in the modules `:presentation` is split into (`presentation/CLAUDE.md`): a
+  feature's in its own module, what a second feature needs in a shared one, each package in one module, as
+  `.github/scripts/check_layers.py` checks after every edit, before every commit, and in CI.
 - **No god objects.** When a class gains a responsibility unrelated to the ones it has, give that
   responsibility a collaborator of its own instead of another dozen members. A facade such as
   `CampfireViewModel` builds its holders and exposes them as `internal val`s, which screens call directly; logic it
@@ -195,7 +196,7 @@ wrong or undo it".
   language of `TEXTS` in `app/web/src/wasmJsMain/resources/index.html`.
 - Formatted strings are always called with their arguments (`%1$s`, `%1$d`); never concatenate a literal
   with a value. A sentence that takes text somebody else wrote — a title, a tag, a header value, a file
-  or account name, a chord or a key — is read with `textResource(Res.string.x, text)` (`:presentation`'s
+  or account name, a chord or a key — is read with `textResource(Res.string.x, text)` (`:presentation:resources`'
   `localization/TextResource.kt`) instead: the plugin's formatter scans its own output a second time, and
   the `% s` in `100% sure` is a format specifier to it, and `textResource` puts each text in a direction isolate.
   Text that leaves the screen (a field's first value, the PDF, a template filled later) takes
@@ -251,7 +252,7 @@ wrong or undo it".
 ## Keep the CLAUDE.md files in sync
 
 - **After a significant change, update the relevant `CLAUDE.md`** — the nearest directory-scoped one: the
-  module's own, or inside `:presentation` the one of the package or source set the change is in (a screen's
+  module's own, or inside `:presentation`'s modules the one of the package or source set the change is in (a screen's
   behavior goes into `ui/screens/<screen>/CLAUDE.md`, a shared component's into `ui/components/CLAUDE.md`,
   a rule several `:presentation` packages share into `ui/CLAUDE.md`). The root `CLAUDE.md` changes only for a coding
   convention, the architecture, the library layout, the build, or a line of its `## Product rules` index;

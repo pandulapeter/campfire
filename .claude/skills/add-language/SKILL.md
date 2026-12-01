@@ -130,7 +130,7 @@ Rewrap any line pushed past ~120 columns.
 3. Start one subagent per chunk, all in one message, `model: "opus"`, `subagent_type: "general-purpose"`,
    `run_in_background: true`, each with the brief below filled in.
 4. Read each agent's list of doubts. Look up how each doubtful key is used (`grep -rn "Res.string.<key>\b"` in
-   `presentation/src/commonMain/kotlin`) and fix the ones that are wrong once the file is joined.
+   `presentation`, every module of it) and fix the ones that are wrong once the file is joined.
 5. Join: `python3 $L join <code> <scratchpad>/<code>` writes `values-<code>/strings.xml`.
 6. The store listings: one subagent (`model: "opus"`) writes `documentation/store-listings/<store>/<code>.md` for each
    of the four stores, translated from `<store>/en.md` the way the other languages' files are (read one first: which
@@ -169,7 +169,7 @@ Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Locrian, harmonic, melodic, penta
 > Context: the full English file is `presentation/resources/src/commonMain/composeResources/values/strings.xml`; the Hungarian
 > and Romanian translations (`values-hu`, `values-ro`, same keys and order) show how tricky strings were handled. Read
 > the XML comments above strings. Whenever a string's use is unclear (a button or a title, what `%1$s` holds), grep
-> `Res.string.<key>` or `Res.plurals.<key>` in `presentation/src/commonMain/kotlin`.
+> `Res.string.<key>` or `Res.plurals.<key>` in `presentation` (every module of it).
 >
 > Structure (a script checks this): the same lines, keys, order, and blank lines; every XML comment exactly as it is,
 > in English. Keep every placeholder (`%1$s`, `%2$d`, `{completed}`), which you may reorder, and `\n`, `<b>`/`<i>`/`<u>`,

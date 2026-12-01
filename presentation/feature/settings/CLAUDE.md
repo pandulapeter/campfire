@@ -14,3 +14,6 @@ Settings (`ui/screens/settings`: its tabs, the Features, Library, and About page
 shortcuts sheet (`ui/dialogs/shortcuts`), and the update gate (`ui/update`, Play's in-app update flow on Android).
 Each package's rules are in its own `CLAUDE.md`. The export screen Settings opens is the export feature's, reached
 through two function fields of `SettingsHolders`.
+
+- `update/AppUpdate.android.kt` lives here rather than in `:app:android` because a composable can get the activity, a
+  result launcher, and the lifecycle itself.

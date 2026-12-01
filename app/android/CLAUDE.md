@@ -101,12 +101,12 @@
   `provideGlance` once 55 minutes old (the hourly `updatePeriodMillis` alarm repeats from itself, not from the draw).
   Its pick count and tag and language filter are in its state too, set by `RandomPicksWidgetConfigurationActivity`.
 - **The setup screens** (`WidgetConfigurationActivity`, `android:configure`, `reconfigurable`; own task affinity, out of
-  Recents, so they never raise the app) show `:presentation`'s `SetlistWidgetSetup` and `RandomPicksWidgetSetup`; only
+  Recents, so they never raise the app) show `:presentation:feature:widget`'s `SetlistWidgetSetup` and `RandomPicksWidgetSetup`; only
   their Done writes the widget's state. A snapshot without the setup texts (none yet, or an older app's) adds the widget
   as it is.
 - **An app update leaves every placed widget in its loading layout**, and the snapshot it then writes is usually the
   file as it was, so both receivers hear `MY_PACKAGE_REPLACED` and redraw (`refreshAllAsync`).
-- **Add to home screen** (a setlist's menu, `SetlistWidgetPinner` from `:presentation`'s `ui/platform`, offered where
+- **Add to home screen** (a setlist's menu, `SetlistWidgetPinner` from `:presentation:foundation`'s `ui/platform`, offered where
   `isRequestPinAppWidgetSupported`): `SetlistWidgetPinning` asks the launcher, whose popup places the widget without
   the configuration screen, and `SetlistWidgetPinnedReceiver` (its mutable callback, given the new widget's id) pins it.
 - Setlist: `SetlistWidgetConfigurationActivity` keeps the file name (none for Next gig) in the widget's state. Today is `LocalDate.now()`; the receiver also hears `DATE_CHANGED`, `TIME_SET`, and
@@ -126,7 +126,7 @@
 
 `RECORD_AUDIO` is asked only by a tap that opens a tuner; `android.hardware.microphone` is not required, so Play still
 offers the app without one. BIND_GET_INSTALL_REFERRER_SERVICE comes from Play's Install Referrer library: IPC to the
-Play Store app only, read on a first launch (`presentation/src/androidMain/CLAUDE.md`).
+Play Store app only, read on a first launch (`presentation/foundation/src/androidMain/CLAUDE.md`).
 
 ## `sync/CampfireSyncService`
 

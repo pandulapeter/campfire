@@ -32,7 +32,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-TABLE = ROOT / "presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/theme/ScriptFaces.kt"
+TABLE = ROOT / "presentation/foundation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/theme/ScriptFaces.kt"
 FONTS = ROOT / "presentation/resources/src/commonMain/composeResources/font"
 
 

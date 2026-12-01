@@ -63,7 +63,7 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - `cleanImportInbox()` runs when the scene goes to the background, **not at start**: a cold start's file is already in
   the inbox before it is handed over, so it couldn't be told from a leftover. It passes over an inbox copy still being
   received (below).
-- **Archives are staged** (`ArchiveReceiving.ios.kt` in `:presentation`), the graph
+- **Archives are staged** (`ArchiveReceiving.ios.kt` in `:presentation:foundation`), the graph
   started first (`startProcess`, also from `openUrl` and `drainShareInbox`, which a cold start may call before the view
   controller is made):
   `openUrl` queues an archive by its name at once, its copy in its batch's job rather than on the inbox's queue (an
@@ -155,8 +155,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - What a widget shows comes from the snapshot, in the app's language and direction. The gallery's names and
   descriptions, Edit Widget's words, and the line shown before the app has written a snapshot are the extension's
   `Localizable.strings`, keyed by their English text, in every app language. Inter through `UIAppFonts`, referencing
-  `:presentation`'s font files, by PostScript name (`Inter Medium` is a family of its own); the snapshot's theme
-  as `WidgetColors` in the environment (its palette and fixed half), else the app's purple as `AccentColor` and the
+  `:presentation:resources`' font files, by PostScript name (`Inter Medium` is a family of its own); the snapshot's
+  theme as `WidgetColors` in the environment (its palette and fixed half), else the app's purple as `AccentColor` and the
   system's widget background.
 - Signed like the share extension: App ID `<bundle id>.widgets` with the App Group, its own App Store profile
   (`.github/CLAUDE.md`).
@@ -180,7 +180,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   PNG, JPEG, GIF, WebP, HEIC, and HEIF are a `Viewer` at `Alternate` too, named by the extension's rule: a photo
   alone is a new song.
 - `CFBundleLocalizations` tells UIKit which languages the app speaks (Compose resources are invisible to iOS); without
-  it system UI stays English and Settings offers no per-app language. Keep in step with `:presentation`'s `values-*`.
+  it system UI stays English and Settings offers no per-app language. Keep in step with `:presentation:resources`'
+  `values-*`.
   Each language also needs `<lang>.lproj/InfoPlist.strings` (the microphone prompt; a variant group).
 - `UIBackgroundModes` `audio` is for the metronome; the session is active only while a click plays (what App Review
   checks). The tuner adds only `NSMicrophoneUsageDescription`, never listening out of sight.

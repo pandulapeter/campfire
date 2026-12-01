@@ -22,7 +22,7 @@ weights' bytes to `PageSong`, which only answers line indices and never changes 
   them (a paste, a line the read could not align), as training also saw every marked page without its marks.
 - **Two weights files, one format**: the app ships a model trained with the marks, for a page read with them, and one
   trained without (`export.py --no-marks`), for everything else, since the marked one crops pastes and documents worse
-  (`PageCropperImpl` in `:presentation` chooses). The plain one's mark inputs were zero in all its training, so it is
+  (`PageCropperImpl` in `:presentation:state` chooses). The plain one's mark inputs were zero in all its training, so it is
   never handed marks.
 - **Python is the definition.** `tools/page-model/lines.py` (`visible`, `features`, its patterns) and `model.py`
   (`hashed`, `PageModel`) are what the model was trained on; a change there is ported here in the same change and the

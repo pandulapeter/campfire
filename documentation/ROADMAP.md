@@ -11,12 +11,6 @@
 
 What's planned for Campfire, grouped by area.
 
-## In progress
-- **`:presentation` split into feature modules**: one module per feature and a few shared ones named by what they hold,
-  for architecture and readability, with the module graph enforcing what the layers script checks today. Paused
-  after steps 1 and 2; step 3 (the shared modules) is next.
-  Plan: [presentation-feature-modules.md](plans/presentation-feature-modules.md)
-
 ## Short-term
 
 - Add Slovak, Ukrainian and Dutch translations

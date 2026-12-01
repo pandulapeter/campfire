@@ -11,8 +11,8 @@
 
 **Status:** not started; step 1 is a spike that decides how the Chromecast receiver is drawn. The goal is a second screen
 (a projector, a TV, a monitor) that everyone sees, showing the song's lyrics (or lyrics and chords) in big text, while
-the app stays the controller. `ui/` is `presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/`,
-as in the root `CLAUDE.md`.
+the app stays the controller. `ui/` is the `com.pandulapeter.campfire.presentation.ui` package, in whichever
+`:presentation` module holds it, as in the root `CLAUDE.md`.
 
 ## Decisions
 

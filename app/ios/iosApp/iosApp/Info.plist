@@ -18,7 +18,7 @@
 	<!-- The languages the app speaks. Its strings are Compose resources, which iOS cannot see, so without this the
 	     bundle is English only: the system UI drawn for the app (the sign-in alert, the document picker, the share
 	     sheet, the notification prompt) stays English on a Hungarian iPhone, and Settings offers no language for
-	     it. Keep in step with the values-* folders of :presentation's composeResources. -->
+	     it. Keep in step with the values-* folders of :presentation:resources' composeResources. -->
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

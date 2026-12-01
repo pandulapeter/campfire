@@ -83,7 +83,7 @@ test('the worker sends a screen\'s address to the form the site\'s 404 page prod
 test('the worker and the development server know every first segment the app writes', () => {
     const routesOf = file => JSON.parse(fs.readFileSync(file, 'utf8').match(/var ROUTES = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
     const browserRoutes = fs.readFileSync(
-        path.join(__dirname, '../../../presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/navigation/BrowserRoutes.kt'),
+        path.join(__dirname, '../../../presentation/state/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/navigation/BrowserRoutes.kt'),
         'utf8',
     );
     // Every segment constant starts an address but the bare root, an editor's trailing "edit", and "preferences" and

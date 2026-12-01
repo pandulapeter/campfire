@@ -41,8 +41,8 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   a first change, then until nothing has changed for a quarter of a second, measured on a grayscale thumbnail of one
   sample per 4 dp square, so a caret or a spinner does not keep it waiting. `settle(milliseconds)` is only for a shot
   that times something (a beat, a press). A shot whose state comes from the view model waits for that state.
-- **Looking like the platform**: `PlatformImpersonation` (`:presentation`'s desktop source set) supplies the platform's
-  answers; insets go through `LocalPlatformWindowInsets` (an internal Compose API). The app's scene is only its window,
+- **Looking like the platform**: `PlatformImpersonation` (`:presentation:foundation`'s desktop source set) supplies the
+  platform's answers; insets go through `LocalPlatformWindowInsets` (an internal Compose API). The app's scene is only its window,
   the system chrome a full-screen scene laid over it: a dialog (every bottom sheet) is a layer as large as its scene,
   so it would otherwise cover a taskbar, a shelf, or a menu bar. A shot's touches are in the screen's pixels.
 - Fonts: the app is drawn in the fonts it bundles; only the system chrome takes the platform's: Roboto, Open Sans

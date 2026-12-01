@@ -9,11 +9,11 @@
 -->
 # :presentation
 
-The whole UI plus the thin per-platform shells. Depends on `:domain:api` and `:libs:chordpro`, never on repositories or
-local sources.
+The UI's shell, the thin per-platform shells, and (in the modules below it) the rest of the UI. Every module of it
+depends on `:domain:api` and `:libs:chordpro`, never on repositories or local sources.
 
 - **Shells** (the `ui` package of each platform source set) only do what common Compose cannot; anything non-trivial
-  belongs in `commonMain` (`expect`/`actual`, `ui/platform/`). Each provides `LocalFilePicker` (on Android and iOS
+  belongs in `commonMain` (`expect`/`actual`, `:presentation:foundation`'s `ui/platform/`). Each provides `LocalFilePicker` (on Android and iOS
   with the photo library too), a `Flow` of files the OS handed over ("open with", share), and drops; Android's also
   shared texts, iOS's the share extension's `InboxShare`s.
 
@@ -23,8 +23,9 @@ local sources.
 each screen gets) and `chrome`, on top of the shared modules and one module per feature. The shared modules, each
 depending on the one before it (`api`, so a module sees all of them below it): `resources`, `foundation`,
 `design-system`, `state`, `music`, and `song-view` (each module's `CLAUDE.md` says what it holds). `:presentation:testing`
-holds what the tests of several modules share. `.github/scripts/check_layers.py` holds which package belongs to which
-module and fails an import up the order or across features, which the module graph now also refuses.
+holds what the tests of several modules share. The module graph refuses an import up that order or from one feature
+into another; `.github/scripts/check_layers.py` keeps what the graph cannot say: each package lives in one module, and
+only the shell's `ui` package takes the view model.
 
 **A feature** is `presentation/feature/<name>` (`:presentation:feature:<name>`, dashed), applying
 `campfire-presentation`, which hands it the shared modules through `song-view` and fails a dependency on another feature
@@ -33,7 +34,7 @@ or on the shell. Its packages keep their names. Its destination's entry file (`*
 the view model, and the shell registers it in `CampfireScreens` and depends on the module; a feature opens another by
 its destination. A feature with Koin definitions has a `@Module @ComponentScan` object of its own, named in `:app:di`.
 Its tests sit in it; a test that drives the shell or two features sits in the shell. Its `CLAUDE.md` says what it holds;
-its packages keep theirs. Only the `ui` package imports `ui.CampfireViewModel`, which the script checks.
+its packages keep theirs.
 
 ## Text and document imports
 

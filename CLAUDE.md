@@ -55,7 +55,15 @@ depends on `api` modules and gets wiring through Koin.
 ```
 app:android / desktop / ios / web     entry points, platform chrome, "open with" and share intents
   app:di                              the Koin application; the one place every module is named
-  presentation                        CampfireViewModel, Navigation 3 back stack, theme, every screen, strings
+  presentation                        the shell: CampfireApp, CampfireViewModel, the Navigation 3 screens, chrome
+    presentation:feature:*            one module per screen or feature: settings, songs, song-details, editor, …
+    presentation:song-view            a song drawn: the song view, its layout, notation, the PDF
+    presentation:music                chords, instruments, scales, tuner, metronome, the Preferences pages
+    presentation:state                the holders, back stack, dialogs, import, sync, and the music models
+    presentation:design-system        the app's own controls and the settings page frame
+    presentation:foundation           theme and fonts, the platforms' answers, mappers, search, progress
+    presentation:resources            strings in every language, fonts, drawables, files, localization
+    presentation:testing              what the tests of several presentation modules share
   domain:api / :implementation        use cases (single-method interfaces)
     data:repository:api / :implementation
     data:sync:implementation          the sync engine, planner, index, synced preferences, shared links
@@ -179,7 +187,8 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 ## Product rules
 
-One line each; the detail is in the file named (`ui/` = `presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/`).
+One line each; the detail is in the file named (`ui/` = the `com.pandulapeter.campfire.presentation.ui` package, in
+whichever `:presentation` module holds it: `presentation/CLAUDE.md`).
 
 - Setlists show every song they name regardless of filters; archive, description, date, countdown live in the file:
   `ui/screens/setlists`.
@@ -312,8 +321,8 @@ One line each; the detail is in the file named (`ui/` = `presentation/src/common
 - **Cover art** and **song details lookup** (`data/source/remote/implementation`, `data/repository/implementation`,
   `ui/dialogs`): lookup only fills the form's draft; Save is the only write.
 - **Updates** (`ui/update`): Play in-app updates on Android only; the release's `updatePriority` is the policy.
-- **Web** (`app/web`, `presentation/src/wasmJsMain`): library in OPFS, one tab owns it, addresses mirror the back
-  stack, works offline.
+- **Web** (`app/web`, the `wasmJsMain` source sets of `:presentation`'s modules): library in OPFS, one tab owns it,
+  addresses mirror the back stack, works offline.
 
 ## Tests
 

@@ -19,11 +19,6 @@
   later drag. An archive (picked, dropped, or opened with) is received from
   `Files.newInputStream`, never `FileInputStream`, which Windows opens without delete sharing. Dropped text is a pasted song, only where `isNewSongDropAvailable` (read only mode
   too); a file list wins.
-- Links go through `java.awt.Desktop`, falling back to `open`, `rundll32`, or `xdg-open` where AWT has no desktop or
-  `browse` fails. On macOS and Windows anything but a web page (the microphone and sound settings pages) always uses the
-  system command, since `browse` hands every address to the default browser. The same opener is the
-  `DesktopSystemBrowser` the sync authorizer uses.
-- File picker: a name typed without extension gets the offered one back, unless a file already has that name.
 
 ## Warm-up (`ui/SongViewWarmUp.kt`)
 
