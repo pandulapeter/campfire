@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.zip
 
+import com.pandulapeter.campfire.data.formats.document.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.data.formats.document.assertTakesTimeInProportion
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import kotlinx.coroutines.CompletableDeferred
@@ -176,7 +177,7 @@ internal class StreamingInflaterTest {
     }
 
     @Test
-    fun `a highly repetitive stream inflates in time proportional to its output`() = runTest {
+    fun `a highly repetitive stream inflates in time proportional to its output`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         assertTakesTimeInProportion(
             wholeSize = 16 shl 20,
             inputOf = { size -> ByteArray(size).let { it to deflate(it) } },

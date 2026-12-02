@@ -16,18 +16,22 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTime
 
 class PdfFileTest {
     @Test
-    fun `recovery scan over many unterminated streams is fast`() {
-        val text = buildString {
-            append("%PDF-1.7\n")
-            repeat(20_000) { append("$it 0 obj\n<< /A 1 >>\nstream\nab\n") }
+    fun `recovery scan over many unterminated streams takes time in proportion to them`() {
+        // A scan looking for each stream's end from its start reads the rest of the file once per stream.
+        assertTakesTimeInProportion(
+            wholeSize = 20_000,
+            inputOf = { count ->
+                buildString {
+                    append("%PDF-1.7\n")
+                    repeat(count) { append("$it 0 obj\n<< /A 1 >>\nstream\nab\n") }
+                }.encodeToByteArray()
+            },
+        ) { bytes ->
+            assertFails { PdfFile(bytes).catalog() }
         }
-        val elapsed = measureTime { assertFails { PdfFile(text.encodeToByteArray()).catalog() } }
-        assertTrue(elapsed < 2.seconds, "Took $elapsed")
     }
 
     @Test
@@ -40,29 +44,47 @@ class PdfFileTest {
 
     @Test
     fun `a length pointing into shared whitespace is linear`() {
-        val placeholder = "0000000000"
-        val header = "%PDF-1.7\n"
-        val objects = List(5_000) { "$it 0 obj\n<< /Length $placeholder >>\nstream\nab\nendstream\nendobj\n" }
-        val blockStart = header.length + objects.sumOf { it.length }
-        var offset = header.length
-        val text = buildString {
-            append(header)
-            for (item in objects) {
-                val dataStart = offset + item.indexOf("stream\n") + "stream\n".length
-                append(item.replace(placeholder, (blockStart - dataStart).toString().padStart(placeholder.length, '0')))
-                offset += item.length
-            }
-            append(" ".repeat(2 shl 20))
-            append("x")
+        // Every length points at the start of one block of whitespace growing with the number of streams (2 MB for the
+        // whole file), so a scan walking all of it for each stream grows with the square of their number.
+        assertTakesTimeInProportion(
+            wholeSize = 5_000,
+            inputOf = { count ->
+                val placeholder = "0000000000"
+                val header = "%PDF-1.7\n"
+                val objects = List(count) { "$it 0 obj\n<< /Length $placeholder >>\nstream\nab\nendstream\nendobj\n" }
+                val blockStart = header.length + objects.sumOf { it.length }
+                var offset = header.length
+                buildString {
+                    append(header)
+                    for (item in objects) {
+                        val dataStart = offset + item.indexOf("stream\n") + "stream\n".length
+                        append(item.replace(placeholder, (blockStart - dataStart).toString().padStart(placeholder.length, '0')))
+                        offset += item.length
+                    }
+                    append(" ".repeat(count * 420))
+                    append("x")
+                }.encodeToByteArray()
+            },
+        ) { bytes ->
+            PdfFile(bytes)
         }
-        val elapsed = measureTime { PdfFile(text.encodeToByteArray()) }
-        // Quadratic is 5,000 lengths each scanning 2 MB, minutes; the bound leaves a slow CI runner room (2.9 s on Windows).
-        assertTrue(elapsed < 10.seconds, "Took $elapsed")
     }
 
     @Test
     fun `object stream headers are read once and an unlisted object is not there`() {
-        val count = 20_000
+        // Reading the stream's header again for each object it holds grows with the square of their number.
+        assertTakesTimeInProportion(wholeSize = 20_000, inputOf = { count -> objectStreamFile(count) to count }) { (bytes, count) ->
+            val file = PdfFile(bytes)
+            for (number in 3 until count + 3) file.resolve(PdfReference(number))
+        }
+        assertNull(PdfFile(objectStreamFile(20_000)).resolve(PdfReference(3)))
+    }
+
+    /**
+     * A file whose cross-reference stream puts objects 3 to [count] + 2 in one object stream, whose header names
+     * objects numbered from 100,001 instead.
+     */
+    private fun objectStreamFile(count: Int): ByteArray {
         var bytes = "%PDF-1.7\n".encodeToByteArray()
         val catalog = bytes.size
         bytes += "1 0 obj\n<< /Type /Catalog >>\nendobj\n".encodeToByteArray()
@@ -81,13 +103,7 @@ class PdfFileTest {
         rows += compressed + row(1, xref, 0)
         bytes += "$xrefNumber 0 obj\n<< /Type /XRef /Root 1 0 R /Size ${xrefNumber + 1} /W [1 4 2] /Length ${rows.size} >>\nstream\n".encodeToByteArray() +
             rows + "\nendstream\nendobj\nstartxref\n$xref\n%%EOF\n".encodeToByteArray()
-        val file: PdfFile
-        val elapsed = measureTime {
-            file = PdfFile(bytes)
-            for (number in 3 until count + 3) file.resolve(PdfReference(number))
-        }
-        assertTrue(elapsed < 2.seconds, "Took $elapsed")
-        assertNull(file.resolve(PdfReference(3)))
+        return bytes
     }
 
     @Test

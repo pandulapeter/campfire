@@ -330,6 +330,9 @@ whichever `:presentation` module holds it: `presentation/CLAUDE.md`).
 Pure logic is tested in `commonTest`, run on the desktop target; UI tests drive the whole app offscreen on the desktop
 JVM; a release is still checked by hand. Add or update tests with every change to tested logic.
 
+A test guarding against quadratic work compares times within its own run (its input against a sixty-fourth of it,
+`assertTakesTimeInProportion`), never with a fixed bound: the iOS simulator runs debug test binaries (`.github`).
+
 ```
 ./gradlew desktopTest                      # every module's commonTest, on the desktop target
 ./gradlew -p gradle :build-logic:test      # packaging helpers

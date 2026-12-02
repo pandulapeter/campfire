@@ -41,6 +41,11 @@ internal fun Project.configureKotlinMultiplatform(
         testLogging.exceptionFormat = TestExceptionFormat.FULL
     }
     runDeviceTestsOneModuleAtATime()
+    val testBuildType = when (val value = property("campfire.iosTestBuildType")) {
+        "debug" -> NativeBuildType.DEBUG
+        "release" -> NativeBuildType.RELEASE
+        else -> error("campfire.iosTestBuildType is \"$value\", not debug or release.")
+    }
     extension.apply {
         jvmToolchain {
             languageVersion.set(JavaLanguageVersion.of(libs.version("jvmTarget").toInt()))
@@ -69,13 +74,16 @@ internal fun Project.configureKotlinMultiplatform(
         }
         jvm("desktop")
         iosArm64()
-        // The common tests run on the simulator from a test binary built as the app's release framework is, with
-        // Kotlin/Native's optimizations on: that is the code that ships, and a debug binary runs them five times slower
-        // still, past the time bounds of the tests that guard against quadratic work (written against the JVM's speed).
+        // The common tests run on the simulator from a debug test binary, Kotlin's default, unless campfire.iosTestBuildType
+        // asks for one built as the app's release framework is, with Kotlin/Native's optimizations on: the code that ships,
+        // but a link several times longer per module, which only CI's runs from scratch (a release's, the weekly one) pay.
+        // The tests that guard against quadratic work compare times within one run, so they hold on either.
         iosSimulatorArm64 {
-            binaries.test(listOf(NativeBuildType.RELEASE))
-            testRuns.named("test") {
-                setExecutionSourceFrom(binaries.getTest(NativeBuildType.RELEASE))
+            if (testBuildType != NativeBuildType.DEBUG) {
+                binaries.test(listOf(testBuildType))
+                testRuns.named("test") {
+                    setExecutionSourceFrom(binaries.getTest(testBuildType))
+                }
             }
         }
         wasmJs {

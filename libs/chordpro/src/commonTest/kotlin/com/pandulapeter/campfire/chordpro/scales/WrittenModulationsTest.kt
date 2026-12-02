@@ -10,13 +10,11 @@
 package com.pandulapeter.campfire.chordpro.scales
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 class WrittenModulationsTest {
 
@@ -84,12 +82,12 @@ class WrittenModulationsTest {
 
     @Test
     fun `a file of nothing but recalls of a short chorus - some of them transposed - is read in linear time`() {
-        val recalls = "{chorus}\n".repeat(50_000)
-        val song = parse(section("chorus", "C G"), recalls, "{transpose: 2}", recalls)
-        val start = TimeSource.Monotonic.markNow()
-
-        SongScaleSuggestions.of(song)
-
-        assertTrue(start.elapsedNow() < 5.seconds, start.elapsedNow().toString())
+        // A recall compared with every section before it grows with the square of their number.
+        assertTakesTimeInProportion(
+            wholeSize = 50_000,
+            inputOf = { count -> "{chorus}\n".repeat(count).let { recalls -> parse(section("chorus", "C G"), recalls, "{transpose: 2}", recalls) } },
+        ) { song ->
+            SongScaleSuggestions.of(song)
+        }
     }
 }

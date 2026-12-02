@@ -122,7 +122,7 @@ class PdfRunningLinesTest {
     }
 
     @Test
-    fun `a top margin of page numbers between lines of text takes time in proportion to them`() = runTest {
+    fun `a top margin of page numbers between lines of text takes time in proportion to them`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         assertTakesTimeInProportion(
             wholeSize = 120_000,
             inputOf = { size ->

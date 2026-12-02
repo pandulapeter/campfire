@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.zip
 
+import com.pandulapeter.campfire.data.formats.document.TIMED_TEST_TIMEOUT
 import com.pandulapeter.campfire.data.formats.document.assertTakesTimeInProportion
 import com.pandulapeter.campfire.data.formats.zip.RealWriterArchives.LARGE_AFTER
 import com.pandulapeter.campfire.data.formats.zip.RealWriterArchives.LARGE_BEFORE
@@ -303,7 +304,7 @@ internal class ZipReaderZip64Test {
     }
 
     @Test
-    fun `a directory of ZIP64 records is walked in time in proportion to its size`() = runTest {
+    fun `a directory of ZIP64 records is walked in time in proportion to its size`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val all = setOf(UNCOMPRESSED_SIZE, COMPRESSED_SIZE, LOCAL_HEADER_OFFSET)
         assertTakesTimeInProportion(
             wholeSize = 64_000,
@@ -322,7 +323,7 @@ internal class ZipReaderZip64Test {
     }
 
     @Test
-    fun `the longest extra fields are walked in time in proportion to their size`() = runTest {
+    fun `the longest extra fields are walked in time in proportion to their size`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         // Each record's extra field is as long as the format allows, its ZIP64 block behind thousands of empty ones.
         val padding = ByteArrayBuilder().apply { repeat(16_380) { u16(0x5455); u16(0) } }.build()
         assertTakesTimeInProportion(

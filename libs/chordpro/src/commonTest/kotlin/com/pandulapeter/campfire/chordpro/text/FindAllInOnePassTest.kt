@@ -9,11 +9,9 @@
  */
 package com.pandulapeter.campfire.chordpro.text
 
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.time.TimeSource
-import kotlin.time.measureTime
 
 class FindAllInOnePassTest {
 
@@ -38,11 +36,8 @@ class FindAllInOnePassTest {
     @Test
     fun `a line of many words takes time in proportion to its length`() {
         val regex = Regex("\\S+")
-        val part = List(1_000) { "a" }.joinToString(" ")
-        val whole = List(64_000) { "a" }.joinToString(" ")
-        regex.findAllInOnePass(part).count()
-        val parts = List(5) { TimeSource.Monotonic.measureTime { regex.findAllInOnePass(part).count() } }
-        val wholes = List(5) { TimeSource.Monotonic.measureTime { regex.findAllInOnePass(whole).count() } }
-        assertTrue(wholes.min() < parts.min() * 512, "${wholes.min()} for the whole line, ${parts.min()} for a sixty-fourth of it")
+        assertTakesTimeInProportion(wholeSize = 64_000, inputOf = { words -> List(words) { "a" }.joinToString(" ") }) { line ->
+            regex.findAllInOnePass(line).count()
+        }
     }
 }

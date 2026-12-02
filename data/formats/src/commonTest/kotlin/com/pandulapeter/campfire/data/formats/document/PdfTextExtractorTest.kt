@@ -19,8 +19,6 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTime
 
 class PdfTextExtractorTest {
     @Test
@@ -45,35 +43,41 @@ class PdfTextExtractorTest {
             repeat(30_000) { append("[(A) -600000] TJ ") }
             append("ET")
         }
-        val bytes = PdfTestWriter.song(content)
-        val elapsed = measureTime { assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) } }
-        // Unbudgeted padding is 30,000 gaps of 600,000 spaces each, never finishing; the bound leaves a slow CI runner room
-        // (3.1 s on Windows).
-        assertTrue(elapsed < 10.seconds, "Took $elapsed")
+        // A gap is padded with at most a thousand spaces, so unbudgeted padding costs memory (30 million spaces here, a
+        // billion at the glyph budget) more than time, and the refusal is what shows it is charged.
+        assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(PdfTestWriter.song(content)) }
     }
 
     @Test
-    fun `many font selections of a large font are fast`() = runTest {
-        val font = "/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 0 /Widths [${"600 ".repeat(90_000)}]"
-        val bytes = PdfTestWriter.song("BT 50 700 Td " + "/F1 10 Tf ".repeat(100_000) + "(hi) Tj ET", font)
-        val text: String
-        val elapsed = measureTime { text = PdfTextExtractor.extract(bytes).pages.single().lines.single().spans.joinToString("") { it.text } }
-        assertEquals("hi", text)
-        assertTrue(elapsed < 3.seconds, "Took $elapsed")
+    fun `many font selections of a large font are fast`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        fun document(widths: Int) = PdfTestWriter.song(
+            "BT 50 700 Td " + "/F1 10 Tf ".repeat(100_000) + "(hi) Tj ET",
+            "/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 0 /Widths [${"600 ".repeat(widths)}]",
+        )
+        assertEquals("hi", PdfTextExtractor.extract(document(90_000)).pages.single().lines.single().spans.joinToString("") { it.text })
+        // The font is read once, so sixteen times its widths add only their own reading to the hundred thousand
+        // selections; a selection reading them again grows with them.
+        assertTakesTimeCapped(wholeSize = 90_000, inputOf = ::document) { PdfTextExtractor.extract(it) }
     }
 
     @Test
-    fun `a form invoked many times hits the work budget`() = runTest {
-        val writer = PdfTestWriter()
-        writer.add("<< /Type /Catalog /Pages 2 0 R >>")
-        writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /X 6 0 R >> >> >>")
-        writer.add("<< /Type /Page /Parent 2 0 R /Contents 5 0 R >>")
-        writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
-        writer.stream("BT /F1 10 Tf 50 700 Td (hi) Tj ET " + "/X Do ".repeat(40))
-        writer.stream(" ".repeat(5_000_000), "/Type /XObject /Subtype /Form")
-        val bytes = writer.write()
-        val elapsed = measureTime { assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) } }
-        assertTrue(elapsed < 5.seconds, "Took $elapsed")
+    fun `a form invoked many times hits the work budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        // Forty invocations of five megabytes are past the budget already; sixteen times as many stop at the same one.
+        assertTakesTimeCapped(
+            wholeSize = 640,
+            inputOf = { invocations ->
+                val writer = PdfTestWriter()
+                writer.add("<< /Type /Catalog /Pages 2 0 R >>")
+                writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> /XObject << /X 6 0 R >> >> >>")
+                writer.add("<< /Type /Page /Parent 2 0 R /Contents 5 0 R >>")
+                writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
+                writer.stream("BT /F1 10 Tf 50 700 Td (hi) Tj ET " + "/X Do ".repeat(invocations))
+                writer.stream(" ".repeat(5_000_000), "/Type /XObject /Subtype /Form")
+                writer.write()
+            },
+        ) { bytes ->
+            assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) }
+        }
     }
 
     @Test
@@ -92,22 +96,35 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `shared contents are charged before they are copied`() = runTest {
-        val writer = PdfTestWriter()
-        val pages = 50
-        writer.add("<< /Type /Catalog /Pages 2 0 R >>")
-        writer.add("<< /Type /Pages /Kids [${(1..pages).joinToString(" ") { "${it + 3} 0 R" }}] /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> >>")
-        writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
-        repeat(pages) { writer.add("<< /Type /Page /Parent 2 0 R /Contents ${pages + 4} 0 R >>") }
-        writer.stream("BT /F1 10 Tf 50 400 Td (hi) Tj ET".padEnd(3_000_000))
-        val bytes = writer.write()
-        val elapsed = measureTime { assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) } }
-        assertTrue(elapsed < 5.seconds, "Took $elapsed")
+    fun `shared contents are charged before they are copied`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        // Fifty pages sharing three megabytes are past the budget already; sixteen times as many stop at the same page.
+        assertTakesTimeCapped(
+            wholeSize = 800,
+            inputOf = { pages ->
+                val writer = PdfTestWriter()
+                writer.add("<< /Type /Catalog /Pages 2 0 R >>")
+                writer.add("<< /Type /Pages /Kids [${(1..pages).joinToString(" ") { "${it + 3} 0 R" }}] /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> >>")
+                writer.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>")
+                repeat(pages) { writer.add("<< /Type /Page /Parent 2 0 R /Contents ${pages + 4} 0 R >>") }
+                writer.stream("BT /F1 10 Tf 50 400 Td (hi) Tj ET".padEnd(3_000_000))
+                writer.write()
+            },
+        ) { bytes ->
+            assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) }
+        }
     }
 
     @Test
-    fun `many streams sharing one far endstream hit the input budget`() = runTest {
-        val streams = 200
+    fun `many streams sharing one far endstream hit the input budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        // A hundred and twenty ranges of a megabyte are past the budget already; sixteen times as many stop at the same
+        // one. Fewer pages than the 2,000 a document may have, which would refuse it before reading any.
+        assertTakesTimeCapped(wholeSize = 1_920, inputOf = ::farEndstreamFile) { bytes ->
+            assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) }
+        }
+    }
+
+    /** A file of as many pages as [streams], each with a stream whose range runs to the one endstream at its end. */
+    private fun farEndstreamFile(streams: Int): ByteArray {
         val objects = mutableListOf(
             "<< /Type /Catalog /Pages 2 0 R >>",
             "<< /Type /Pages /Kids [${(1..streams).joinToString(" ") { "${it + 2} 0 R" }}] /MediaBox [0 0 612 792] >>",
@@ -123,9 +140,7 @@ class PdfTextExtractorTest {
         builder.append("xref\n0 ${offsets.size + 1}\n0000000000 65535 f \n")
         offsets.forEach { builder.append("${it.toString().padStart(10, '0')} 00000 n \n") }
         builder.append("trailer\n<< /Size ${offsets.size + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
-        val bytes = builder.toString().encodeToByteArray()
-        val elapsed = measureTime { assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) } }
-        assertTrue(elapsed < 5.seconds, "Took $elapsed")
+        return builder.toString().encodeToByteArray()
     }
 
     @Test
@@ -191,7 +206,7 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `many full width rows split quickly`() = runTest {
+    fun `many full width rows split quickly`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val rows = 14_000
         val height = rows * 12 + 100
         fun page(fullWidthRows: Boolean) = PdfTestWriter.song(
@@ -211,11 +226,8 @@ class PdfTextExtractorTest {
         // Measured against the same page without the full-width rows, on the same machine and in the same run, since a CI runner
         // is several times slower than a developer's machine: re-filtering every glyph per full-width row made this page about
         // twenty times slower than that one, the single pass about as slow.
-        lines(unsplit)
-        val splitLines: List<String>
-        val unsplitElapsed = measureTime { lines(unsplit) }
-        val splitElapsed = measureTime { splitLines = lines(split) }
-        assertTrue(splitElapsed < unsplitElapsed * 4, "Took $splitElapsed, against $unsplitElapsed without the full-width rows")
+        assertTakesTimeLikeItsTwin(split, unsplit, times = 4) { lines(it) }
+        val splitLines = lines(split)
         assertEquals("W".repeat(80), splitLines.first())
         assertEquals("L".repeat(30), splitLines[1])
     }
@@ -234,19 +246,24 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `many fonts sharing one width array hit the document budget`() = runTest {
-        val fonts = 20
-        val writer = PdfTestWriter()
-        writer.add("<< /Type /Catalog /Pages 2 0 R >>")
-        writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] /Resources << /Font << ${(1..fonts).joinToString(" ") { "/F$it ${it + 4} 0 R" }} >> >> >>")
-        writer.add("<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>")
-        writer.stream("BT 50 700 Td " + (1..fonts).joinToString(" ") { "/F$it 10 Tf <0001> Tj" } + " ET")
-        repeat(fonts) { writer.add("<< /Type /Font /Subtype /Type0 /BaseFont /Font$it /Encoding /Identity-H /DescendantFonts [${fonts + 5} 0 R] >>") }
-        writer.add("<< /Type /Font /Subtype /CIDFontType2 /W ${fonts + 6} 0 R >>")
-        writer.add("[0 65535 500]")
-        val bytes = writer.write()
-        val elapsed = measureTime { assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) } }
-        assertTrue(elapsed < 5.seconds, "Took $elapsed")
+    fun `many fonts sharing one width array hit the document budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        // Twenty fonts writing 65,536 widths each are past the budget already; sixteen times as many stop at the same one.
+        assertTakesTimeCapped(
+            wholeSize = 320,
+            inputOf = { fonts ->
+                val writer = PdfTestWriter()
+                writer.add("<< /Type /Catalog /Pages 2 0 R >>")
+                writer.add("<< /Type /Pages /Kids [3 0 R] /MediaBox [0 0 612 792] /Resources << /Font << ${(1..fonts).joinToString(" ") { "/F$it ${it + 4} 0 R" }} >> >> >>")
+                writer.add("<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>")
+                writer.stream("BT 50 700 Td " + (1..fonts).joinToString(" ") { "/F$it 10 Tf <0001> Tj" } + " ET")
+                repeat(fonts) { writer.add("<< /Type /Font /Subtype /Type0 /BaseFont /Font$it /Encoding /Identity-H /DescendantFonts [${fonts + 5} 0 R] >>") }
+                writer.add("<< /Type /Font /Subtype /CIDFontType2 /W ${fonts + 6} 0 R >>")
+                writer.add("[0 65535 500]")
+                writer.write()
+            },
+        ) { bytes ->
+            assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) }
+        }
     }
 
     @Test
@@ -486,14 +503,20 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `ToUnicode ranges of entries that are not UTF-16 hit the document budget`() = runTest {
+    fun `ToUnicode ranges of entries that are not UTF-16 hit the document budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        // A hundred ranges of 65,536 entries each are past the budget already; sixteen times as many stop at the same one.
         val font = "/Type /Font /Subtype /Type0 /BaseFont /FreeSerif /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R"
-        val bytes = PdfTestWriter.song("BT /F1 10 Tf 50 700 Td <0001> Tj ET", font, extra = { writer ->
-            writer.add("<< /Type /Font /Subtype /CIDFontType2 >>")
-            writer.stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 100 beginbfrange " + "<0000> <FFFF> <41> ".repeat(100) + "endbfrange")
-        })
-        val elapsed = measureTime { assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) } }
-        assertTrue(elapsed < 5.seconds, "Took $elapsed")
+        assertTakesTimeCapped(
+            wholeSize = 1_600,
+            inputOf = { ranges ->
+                PdfTestWriter.song("BT /F1 10 Tf 50 700 Td <0001> Tj ET", font, extra = { writer ->
+                    writer.add("<< /Type /Font /Subtype /CIDFontType2 >>")
+                    writer.stream("1 begincodespacerange <0000> <FFFF> endcodespacerange $ranges beginbfrange " + "<0000> <FFFF> <41> ".repeat(ranges) + "endbfrange")
+                })
+            },
+        ) { bytes ->
+            assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) }
+        }
     }
 
     @Test

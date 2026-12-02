@@ -22,7 +22,8 @@
 # A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code that did
 # not change since (.github/actions/setup-jdk; a test's platform is among its inputs, gradle/build-logic), and only a
 # push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time.
-# A release's run and a weekly one read no build cache and save none: everything is compiled and tested afresh.
+# A release's run and a weekly one read no build cache and save none: everything is compiled and tested afresh, the iOS
+# tests from optimized binaries, as the app ships, rather than the debug ones a push or a pull request links quickly.
 
 name: 'Run all tests'
 
@@ -335,12 +336,17 @@ jobs:
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
       # Every module's common tests on Kotlin/Native, whose strings, regular expressions, and standard library differ
       # from the JVM's in ways desktopTest cannot show, and the iOS ones beside them (the file storage contract over the
-      # Foundation calls the app makes), on the simulator Kotlin boots by default, from optimized test binaries
-      # (gradle/build-logic). The unqualified task runs in every module that has tests, so a module that gains tests is
-      # covered without a change here; --continue reports every module's failures. Not in the pre-commit hook: each
-      # module's test link takes a minute or more.
+      # Foundation calls the app makes), on the simulator Kotlin boots by default. A push or a pull request runs them from
+      # debug test binaries, whose links are quick; a run from scratch (a release's, the weekly one), which nobody waits
+      # on, from optimized ones, as the app ships (campfire.iosTestBuildType, gradle/build-logic): linking every module's
+      # optimized test binary takes the three-core runner well over an hour. The tests that guard against quadratic work
+      # compare times within one run, so they hold on either. The unqualified task runs in every module that has tests,
+      # so a module that gains tests is covered without a change here; --continue reports every module's failures. Not in
+      # the pre-commit hook: each module's test link takes a minute or more.
       - name: Run the tests on the iOS simulator
-        run: bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue
+        env:
+          IOS_TEST_BUILD_TYPE: ${{ env.CAMPFIRE_BUILD_CACHE == 'off' && 'release' || 'debug' }}
+        run: bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE"
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
       - name: Upload failed iOS test reports

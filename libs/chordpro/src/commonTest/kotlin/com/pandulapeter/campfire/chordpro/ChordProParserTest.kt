@@ -26,8 +26,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 class ChordProParserTest {
 
@@ -472,12 +470,12 @@ class ChordProParserTest {
 
     @Test
     fun `blank lines before a run of comments do not slow the parse down`() {
-        val text = "{soc}\n" + "\n".repeat(150_000) + "{c:x}\n".repeat(150_000) + "{eoc}"
-        val start = TimeSource.Monotonic.markNow()
+        fun text(lines: Int) = "{soc}\n" + "\n".repeat(lines) + "{c:x}\n".repeat(lines) + "{eoc}"
+        // A comment that looks back over the blank lines before it reads them all again, the square of their number.
+        assertTakesTimeInProportion(wholeSize = 150_000, inputOf = ::text) { ChordProParser.parse(it) }
 
-        val blocks = ChordProParser.parse(text).blocks
+        val blocks = ChordProParser.parse(text(150_000)).blocks
 
-        assertTrue(start.elapsedNow() < 2.seconds, start.elapsedNow().toString())
         assertEquals(150_000, blocks.count { it is ChordProBlock.Comment })
         assertTrue(blocks.none { it is ChordProBlock.Section })
     }

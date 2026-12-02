@@ -152,5 +152,7 @@ import corpus as a converter change (`chordpro/convert/CLAUDE.md`).
 The `*FuzzTest`s damage valid documents and archives from fixed seeds (`zip/Mutator`): a reader may refuse one only with
 an `Exception` (a `ZipException` for the zip reader), never an `Error`, nor read past its budget; raise the counts to
 explore, never in a commit. A hang a hostile layout causes is tested against a sixty-fourth of its own input
-(`assertTakesTimeInProportion`, the inputs built before the clock starts), never a fixed time. Archives past 4 GiB are
-read through `SparseZipSource` (headers at their offsets, zeroes between), so CI never writes gigabytes.
+(`assertTakesTimeInProportion`, the inputs built before the clock starts), never a fixed time; a budget, by sixteen
+times the hostile repetitions against a count already past it (`assertTakesTimeCapped`); a refusal, against a benign
+twin of the same size (`assertTakesTimeLikeItsTwin`). A `runTest` doing so takes `TIMED_TEST_TIMEOUT`. Archives past
+4 GiB are read through `SparseZipSource` (headers at their offsets, zeroes between), so CI never writes gigabytes.

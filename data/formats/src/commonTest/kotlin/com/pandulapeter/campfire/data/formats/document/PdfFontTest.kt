@@ -12,9 +12,6 @@ package com.pandulapeter.campfire.data.formats.document
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTime
 
 class PdfFontTest {
     @Test
@@ -43,11 +40,15 @@ class PdfFontTest {
     @Test
     fun `overlapping CID width ranges are rejected quickly`() {
         val file = PdfFile(PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET"))
-        val dictionary = PdfSyntax(
-            "<< /Subtype /Type0 /DescendantFonts [<< /Subtype /CIDFontType2 /W [${"0 65535 500 ".repeat(33_000)}] >>] >>".encodeToByteArray(),
+        fun font(widths: String) = PdfSyntax(
+            "<< /Subtype /Type0 /DescendantFonts [<< /Subtype /CIDFontType2 /W [$widths] >>] >>".encodeToByteArray(),
         ).next() as PdfDictionary
-        val elapsed = measureTime { assertFailsWith<IllegalArgumentException> { PdfFont(file, dictionary) } }
-        assertTrue(elapsed < 2.seconds, "Took $elapsed")
+        val overlapping = font("0 65535 500 ".repeat(33_000))
+        assertFailsWith<IllegalArgumentException> { PdfFont(file, overlapping) }
+        // Compared with as many ranges of one code each, which a real font reads in full: writing every overlapping
+        // range before refusing them is two billion writes.
+        val single = font((0 until 33_000).joinToString(" ") { "$it $it 500" })
+        assertTakesTimeLikeItsTwin(overlapping, single, times = 4) { dictionary -> runCatching { PdfFont(file, dictionary) } }
     }
 
     @Test

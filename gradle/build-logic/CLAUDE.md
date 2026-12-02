@@ -61,8 +61,11 @@ such thing is an input:
   (mocha's and Karma's timeouts lifted, Compose resources served, the reporter's output a line per message, which
   Gradle reads a megabyte at most at a time); a module's own `karma.config.d` is not read. `campfire-compose-library`
   declares the wasm executable Compose's browser tests need to load Skiko.
-- `iosSimulatorArm64Test` runs each module's tests from a release (optimized) test binary, as the app ships: a debug
-  one runs them about five times slower, past the time bounds the quadratic-work tests set at the JVM's speed.
+- `iosSimulatorArm64Test` runs each module's tests from the test binary `campfire.iosTestBuildType` names: `debug`
+  (Kotlin's default, a quick link) unless it says `release` (optimized, as the app ships, each module's link several
+  times longer), which only `tests.yml`'s runs from scratch set (`.github/CLAUDE.md`). A debug binary runs about five
+  times slower, so no test compares a time with a fixed bound (root `CLAUDE.md`'s Tests), and a `runTest` that times
+  its work over and over takes a longer timeout than the default minute.
 - The Android target has a device test (`androidDeviceTest`) holding commonTest, run by `connectedAndroidDeviceTest`,
   and no host test (it would only repeat `desktopTest` over `android.jar`'s stubs). DEX takes a space in a name only
   from Android 11, so a build whose tasks name a device test raises the libraries' minSdk to

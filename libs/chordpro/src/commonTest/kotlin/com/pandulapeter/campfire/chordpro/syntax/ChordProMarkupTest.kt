@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSerializer
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
@@ -18,9 +19,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting.S
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTimedValue
 
 class ChordProMarkupTest {
 
@@ -183,11 +181,11 @@ class ChordProMarkupTest {
 
     @Test
     fun `a line of ampersands without a semicolon costs no more than its length`() {
-        val text = "& ".repeat(100_000) + "&amp;"
-        val (line, duration) = measureTimedValue { lyrics(text) }
+        fun text(ampersands: Int) = "& ".repeat(ampersands) + "&amp;"
+        // An ampersand that looks ahead for its semicolon reads the rest of the line again, the square of its length.
+        assertTakesTimeInProportion(wholeSize = 100_000, inputOf = ::text) { lyrics(it) }
 
-        assertTrue(duration < 5.seconds, "took $duration")
-        assertEquals("& ".repeat(100_000) + "&", line.text)
+        assertEquals("& ".repeat(100_000) + "&", lyrics(text(100_000)).text)
     }
 
     @Test

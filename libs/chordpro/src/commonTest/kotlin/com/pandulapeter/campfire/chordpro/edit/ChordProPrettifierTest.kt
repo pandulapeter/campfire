@@ -10,13 +10,12 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 class ChordProPrettifierTest {
 
@@ -233,12 +232,13 @@ class ChordProPrettifierTest {
 
     @Test
     fun `repeated lines map without searching their earlier matches again`() {
-        val before = "{c: Chorus}\n".repeat(50_000) + "Last lyric"
-        val after = ChordProPrettifier.prettify(before)
-        val started = TimeSource.Monotonic.markNow()
-        val mapped = ChordProPrettifier.prettifiedOffset(before, after, before.indexOf("Last lyric") + 4)
-        assertTrue(started.elapsedNow() < 2.seconds)
-        assertEquals(after.indexOf("Last lyric") + 4, mapped)
+        fun texts(lines: Int) = ("{c: Chorus}\n".repeat(lines) + "Last lyric").let { before -> before to ChordProPrettifier.prettify(before) }
+        // Searching each line's earlier matches again grows with the square of the lines.
+        assertTakesTimeInProportion(wholeSize = 50_000, inputOf = ::texts) { (before, after) ->
+            ChordProPrettifier.prettifiedOffset(before, after, before.indexOf("Last lyric") + 4)
+        }
+        val (before, after) = texts(50_000)
+        assertEquals(after.indexOf("Last lyric") + 4, ChordProPrettifier.prettifiedOffset(before, after, before.indexOf("Last lyric") + 4))
     }
 
     @Test

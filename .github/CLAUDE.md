@@ -151,10 +151,14 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - `tests.yml`'s `test-web` runs every module's common tests on Kotlin/Wasm in headless Chrome (`wasmJsBrowserTest`,
   unqualified, so a new module's are run with no workflow change), the web storage's contract over OPFS among them;
   the Karma configuration they share is `gradle/karma.config.d` (`gradle/build-logic/CLAUDE.md`).
-- `tests.yml`'s `compile-ios` runs every module's tests on the iOS simulator (`iosSimulatorArm64Test`, unqualified, from
-  optimized binaries: `gradle/build-logic/CLAUDE.md`), and `ios-release` builds the app as `publish-ios.yml` archives it
-  (Release, the release framework) for the simulator, signed ad hoc (whose entitlements the simulator reads), and starts
-  it with `start_ios_release_build.sh`, following the app links Android's script does once the onboarding, which
+- `tests.yml`'s `compile-ios` runs every module's tests on the iOS simulator (`iosSimulatorArm64Test`, unqualified):
+  from debug test binaries on a push or a pull request, from optimized ones, as the app ships, only in the runs from
+  scratch (`CAMPFIRE_BUILD_CACHE` `off`: a release's and the Monday one), which set `campfire.iosTestBuildType=release`,
+  since linking every module's optimized test binary keeps the three-core runner busy for well over an hour
+  (`gradle/build-logic/CLAUDE.md`). No test may compare a time with a fixed bound, which only one binary type meets;
+  each compares one run's times (root `CLAUDE.md`'s Tests). `ios-release` builds the app as `publish-ios.yml` archives
+  it (Release, the release framework) for the simulator, signed ad hoc (whose entitlements the simulator reads), and
+  starts it with `start_ios_release_build.sh`, following the app links Android's script does once the onboarding, which
   refuses them, is marked done in `preferences.json`. A runner's simulator is slow to start, end, and hand over a link,
   so each step waits (bounded) for what it expects, every link for the app's "App link opened" line, and a failure
   prints the simulator's own log of the app.
@@ -172,13 +176,14 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   each it uses, and older ones are deleted before the save.
 - **Shared per runner type**: the dependencies and the wrapper's Gradle (`gradle-dependencies-<runner>@<build files>`,
   saved by `compile`, `desktop-release-linux-arm64`, `test-windows`, and `compile-ios` where the key is new) and the
-  Kotlin/Native toolchain (`kotlin-native-macOS-ARM64@<Kotlin>`, saved by `compile-ios`, read by `ios-release`).
+  Kotlin/Native toolchain with the platform libraries' debug caches (`kotlin-native-macOS-ARM64@<Kotlin>+debug-caches`,
+  saved by `compile-ios`, read by `ios-release`).
 - `prune-caches.yml` (after every `tests.yml` run on `main`, a workflow of its own for `actions: write`, which the
   call from `publish-all.yml` cannot grant) deletes every entry a newer one of its group replaced
   (`superseded_caches.py`).
 - **Budget**, within the 10 GB past which GitHub evicts the least recently used: the dependencies about 0.7–0.9 GB a
-  runner type (3.5 GB), the Kotlin/Native toolchain about 0.45 GB, and twelve build cache entries of a job's working
-  set each, a few hundred MB (every test of the desktop, the browser, and the simulator together, with their
+  runner type (3.5 GB), the Kotlin/Native toolchain about 0.45 GB without the platform libraries' debug caches the test
+  links add (not yet measured), and twelve build cache entries of a job's working set each, a few hundred MB (every test of the desktop, the browser, and the simulator together, with their
   compilations and links, is 0.3 GB): about 7 GB in use. Between a run's saves and its pruning the replaced build cache
   entries are there too; past the cap, those are what GitHub evicts first, since nothing restores them.
 - **A cached result cannot differ from a run**: every test task declares the files, variables, and platform it depends

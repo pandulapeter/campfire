@@ -10,14 +10,13 @@
 package com.pandulapeter.campfire.chordpro.abc
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 class AbcGridTest {
 
@@ -93,12 +92,11 @@ class AbcGridTest {
 
     @Test
     fun `a long line of unclosed grace note braces is read in linear time`() {
-        val start = TimeSource.Monotonic.markNow()
+        fun lines(braces: Int) = listOf("{ ", "{", "{!").map { "\"G\"G" + it.repeat(braces) + "|" }
+        // A brace that looks ahead for its closing one reads the rest of the line again, the square of its length.
+        assertTakesTimeInProportion(wholeSize = 200_000, inputOf = ::lines) { tunes -> tunes.forEach { gridOf(it) } }
 
-        val grids = listOf("{ ", "{", "{!").map { gridOf("\"G\"G" + it.repeat(200_000) + "|") }
-
-        assertTrue(start.elapsedNow() < 2.seconds, start.elapsedNow().toString())
-        grids.forEach { assertEquals(listOf("| G |"), it) }
+        lines(200_000).map(::gridOf).forEach { assertEquals(listOf("| G |"), it) }
     }
 
     @Test

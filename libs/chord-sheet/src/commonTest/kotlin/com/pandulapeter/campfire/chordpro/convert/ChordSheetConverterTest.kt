@@ -22,7 +22,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 class ChordSheetConverterTest {
@@ -353,19 +352,13 @@ class ChordSheetConverterTest {
 
     @Test
     fun `a long line opening a parenthesis it never closes is read in linear time`() {
-        val text = "(" + "a".repeat(300_000) + "\ne|---0---|\nB|---1---|"
-        val started = TimeSource.Monotonic.markNow()
-        convert(text)
-        assertTrue(started.elapsedNow() < LINEAR_TIME_BOUND, started.elapsedNow().toString())
+        assertTakesTimeInProportion(wholeSize = 300_000, inputOf = { "(" + "a".repeat(it) + "\ne|---0---|\nB|---1---|" }) { convert(it) }
     }
 
     @Test
     fun `unclosed brackets are escaped in linear time`() {
-        val text = "[".repeat(100_000) + "\nhello world"
-        val started = TimeSource.Monotonic.markNow()
-        val result = convert(text)
-        assertTrue(started.elapsedNow() < LINEAR_TIME_BOUND, started.elapsedNow().toString())
-        assertEquals("(".repeat(100_000) + "\nhello world\n", result)
+        assertTakesTimeInProportion(wholeSize = 100_000, inputOf = { "[".repeat(it) + "\nhello world" }) { convert(it) }
+        assertEquals("(".repeat(100_000) + "\nhello world\n", convert("[".repeat(100_000) + "\nhello world"))
         assertEquals("(a b (C)x\nplain words\nmore words\n", convert("[a b [C]x\nplain words\nmore words"))
     }
 
@@ -396,16 +389,14 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `long chord rows and inline runs convert within the work bound`() {
-        val chordRow = "C  ".repeat(30_000)
-        val lyrics = "la ".repeat(30_000).trimEnd()
-        var started = TimeSource.Monotonic.markNow()
-        assertEquals("[C]la ".repeat(30_000).trimEnd() + "\n", convert("$chordRow\n$lyrics"))
-        assertTrue(started.elapsedNow() < LINEAR_TIME_BOUND, started.elapsedNow().toString())
-        val inline = "(C)la ".repeat(60_000).trimEnd()
-        started = TimeSource.Monotonic.markNow()
-        assertEquals("[C]la ".repeat(60_000).trimEnd() + "\n", convert(inline))
-        assertTrue(started.elapsedNow() < LINEAR_TIME_BOUND, started.elapsedNow().toString())
+    fun `long chord rows and inline runs convert in time in proportion to their length`() {
+        // A chord that looks back over the line before it for a word it is glued to reads the line again at every chord.
+        fun rows(chords: Int) = "C  ".repeat(chords) + "\n" + "la ".repeat(chords).trimEnd()
+        fun inline(chords: Int) = "(C)la ".repeat(chords).trimEnd()
+        assertTakesTimeInProportion(wholeSize = 30_000, inputOf = ::rows) { convert(it) }
+        assertTakesTimeInProportion(wholeSize = 60_000, inputOf = ::inline) { convert(it) }
+        assertEquals("[C]la ".repeat(30_000).trimEnd() + "\n", convert(rows(30_000)))
+        assertEquals("[C]la ".repeat(60_000).trimEnd() + "\n", convert(inline(60_000)))
     }
 
     @Test
@@ -646,10 +637,12 @@ class ChordSheetConverterTest {
     fun `a string with many notes in parentheses is read in linear time`() {
         val staff = "e|" + "-(x)".repeat(40) + "|\nB|" + "-(hp)".repeat(40) + "|"
         assertEquals("{start_of_tab}\n$staff\n{end_of_tab}\n", convert(staff))
-        val started = TimeSource.Monotonic.markNow()
+        // Forty notes are a sixty-fourth of the whole: an engine trying both readings of every note on a line that fails
+        // (JavaScript's has no atomic groups) never finishes even them.
         val margin = "| and a margin note far too long to be one"
-        convert("e|" + "(x)".repeat(40) + margin + "\nB|" + "(b)".repeat(40) + margin)
-        assertTrue(started.elapsedNow() < LINEAR_TIME_BOUND, started.elapsedNow().toString())
+        assertTakesTimeInProportion(wholeSize = 40 * 64, inputOf = { notes -> "e|" + "(x)".repeat(notes) + margin + "\nB|" + "(b)".repeat(notes) + margin }) {
+            convert(it)
+        }
     }
 
     @Test
@@ -2220,13 +2213,6 @@ class ChordSheetConverterTest {
     }
 
     private companion object {
-        /**
-         * How long the inputs of the linear time tests may take: a quarter of a second warm and about a second cold on a
-         * laptop, several times that on a CI runner's cold JVM beside other test workers, and minutes if any step went
-         * quadratic, which is what these tests are for.
-         */
-        val LINEAR_TIME_BOUND = 30.seconds
-
         /** Verses in a quarter of the text whose conversion time is compared with the whole's. */
         const val QUARTER_LENGTH = 10_000
 

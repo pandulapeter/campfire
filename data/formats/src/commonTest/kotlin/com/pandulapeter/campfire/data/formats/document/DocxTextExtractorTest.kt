@@ -122,7 +122,7 @@ class DocxTextExtractorTest {
     }
 
     @Test
-    fun `a large style named by many paragraphs takes time in proportion to the document`() = runTest {
+    fun `a large style named by many paragraphs takes time in proportion to the document`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         assertReadsInProportion { size ->
             val styles = "<w:styles xmlns:w='urn:test'><w:style w:type='paragraph' w:styleId='Big'><w:name w:val='Big'/><w:pPr><w:tabs>" +
                 (1..size).joinToString("") { "<w:tab w:val='left' w:pos='$it'/>" } + "</w:tabs></w:pPr></w:style></w:styles>"
@@ -131,7 +131,7 @@ class DocxTextExtractorTest {
     }
 
     @Test
-    fun `a long font name over much text takes time in proportion to the document`() = runTest {
+    fun `a long font name over much text takes time in proportion to the document`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         assertReadsInProportion { size ->
             val styles = "<w:styles xmlns:w='urn:test'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii='${"x".repeat(size * 4)}'/>" +
                 "</w:rPr></w:rPrDefault></w:docDefaults></w:styles>"
@@ -140,7 +140,7 @@ class DocxTextExtractorTest {
     }
 
     @Test
-    fun `a paragraph of as many tabs as tab stops takes time in proportion to the document`() = runTest {
+    fun `a paragraph of as many tabs as tab stops takes time in proportion to the document`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         assertReadsInProportion { size ->
             val stops = "<w:pPr><w:tabs>" + (1..size).joinToString("") { "<w:tab w:pos='${it * 20}'/>" } + "</w:tabs></w:pPr>"
             document("<w:p>$stops<w:r>${"<w:tab/>".repeat(size)}<w:t>end</w:t></w:r></w:p>") to null

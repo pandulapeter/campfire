@@ -78,7 +78,7 @@ runs:
           echo "dependencies=gradle-dependencies-$runner@$BUILD_FILES"
           echo "dependencies-group=gradle-dependencies-$runner@"
           echo "kotlin-native=$([ "$KOTLIN_NATIVE" = true ] && [ "$RUNNER_OS" = macOS ] && echo true || echo false)"
-          echo "kotlin-native-key=kotlin-native-$runner@$kotlin"
+          echo "kotlin-native-key=kotlin-native-$runner@$kotlin+debug-caches"
         } >> "$GITHUB_OUTPUT"
         {
           if [ -n "$BUILD_CACHE" ] && [ "$mode" = write ]; then
@@ -87,7 +87,7 @@ runs:
           if [ "$SAVE_SHARED" = true ] && [ "$mode" = write ]; then
             echo "CAMPFIRE_SAVE_DEPENDENCIES=gradle-dependencies-$runner@$BUILD_FILES"
             if [ "$KOTLIN_NATIVE" = true ] && [ "$RUNNER_OS" = macOS ]; then
-              echo "CAMPFIRE_SAVE_KOTLIN_NATIVE=kotlin-native-$runner@$kotlin"
+              echo "CAMPFIRE_SAVE_KOTLIN_NATIVE=kotlin-native-$runner@$kotlin+debug-caches"
             fi
           fi
         } >> "$GITHUB_ENV"
@@ -109,8 +109,8 @@ runs:
         key: ${{ steps.keys.outputs.dependencies }}
         restore-keys: ${{ steps.keys.outputs.dependencies-group }}
     # The distribution, LLVM and the other tools it downloads, and the platform libraries' caches it compiles on first
-    # use. No workflow links a debug binary, so none of the libraries' debug caches (most of the folder on a machine
-    # that does) is ever made here.
+    # use: the debug ones compile-ios's test links use (most of the folder), which an entry saved before those links
+    # were debug lacks, hence "+debug-caches" in the key (the version of a group superseded_caches.py prunes).
     - name: Restore the Kotlin/Native toolchain
       id: kotlin-native
       if: ${{ steps.keys.outputs.kotlin-native == 'true' }}

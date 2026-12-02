@@ -12,18 +12,14 @@ package com.pandulapeter.campfire.data.formats.document
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTime
 
 class XmlPullParserTest {
     @Test
     fun `many cdata sections in one element parse in linear time`() {
-        val xml = "<a>" + ("<![CDATA[" + "x".repeat(54) + "]]>").repeat(120_000) + "</a>"
-        val root: XmlElement
-        val elapsed = measureTime { root = parseXml(xml) }
-        assertEquals(120_000 * 54, root.text.length)
-        assertTrue(elapsed < 2.seconds, "Took $elapsed")
+        // Text gathered by copying what came before at every section grows with the square of their number.
+        fun xml(sections: Int) = "<a>" + ("<![CDATA[" + "x".repeat(54) + "]]>").repeat(sections) + "</a>"
+        assertTakesTimeInProportion(wholeSize = 120_000, inputOf = ::xml) { parseXml(it) }
+        assertEquals(120_000 * 54, parseXml(xml(120_000)).text.length)
     }
 
     @Test

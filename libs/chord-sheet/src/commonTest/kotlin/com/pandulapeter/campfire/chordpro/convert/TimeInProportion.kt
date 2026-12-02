@@ -1,0 +1,40 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.TimeSource
+import kotlin.time.measureTime
+
+/**
+ * Compares the time [read] takes over the input [inputOf] builds of [wholeSize] with the time it takes over one a
+ * sixty-fourth as large, rather than with a fixed bound, since a CI runner is several times slower than a laptop and an
+ * unoptimized test binary (the iOS simulator's) several times slower again. Both inputs are built before any run is
+ * timed, then timed five times, alternately, after a warm-up, and their fastest runs compared: another test worker or a
+ * collection pause lands on single runs. Even the fastest run of linear work over the whole takes several times its
+ * share, the small input living in the caches and the whole in memory, so the sizes lie far apart: linear work grows
+ * sixty-four times, a step gone quadratic four thousand, and the bound sits between them, eight times from either.
+ * `:data:formats` and `:libs:chordpro` keep copies of their own, test sources not being shared between modules.
+ */
+internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
+    val partInput = inputOf(wholeSize / 64)
+    val wholeInput = inputOf(wholeSize)
+    read(partInput)
+    val parts = mutableListOf<Duration>()
+    val wholes = mutableListOf<Duration>()
+    repeat(5) {
+        parts += TimeSource.Monotonic.measureTime { read(partInput) }
+        wholes += TimeSource.Monotonic.measureTime { read(wholeInput) }
+    }
+    val part = parts.min()
+    val whole = wholes.min()
+    assertTrue(whole < part * 512, "$whole for the whole input, $part for a sixty-fourth of it")
+}

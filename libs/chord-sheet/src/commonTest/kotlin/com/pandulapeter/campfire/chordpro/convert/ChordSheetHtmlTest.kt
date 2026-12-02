@@ -13,8 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 class ChordSheetHtmlTest {
 
@@ -36,12 +34,10 @@ class ChordSheetHtmlTest {
 
     @Test
     fun `a fragment of many tags left open or closed astray is read in linear time`() {
-        val count = 400_000
-        val html = "<span data-chord=\"Am\"></span>" + "<span>a".repeat(count) + "</i>".repeat(count)
-        val started = TimeSource.Monotonic.markNow()
-        val text = ChordSheetHtml.chordSheetText(html)
-        assertTrue(started.elapsedNow() < 30.seconds, started.elapsedNow().toString())
-        assertEquals("Am\n" + "a".repeat(count), text)
+        fun html(count: Int) = "<span data-chord=\"Am\"></span>" + "<span>a".repeat(count) + "</i>".repeat(count)
+        // A closing tag that searches every open one for its match grows with the square of the tags.
+        assertTakesTimeInProportion(wholeSize = 128_000, inputOf = ::html) { ChordSheetHtml.chordSheetText(it) }
+        assertEquals("Am\n" + "a".repeat(400_000), ChordSheetHtml.chordSheetText(html(400_000)))
     }
 
     @Test

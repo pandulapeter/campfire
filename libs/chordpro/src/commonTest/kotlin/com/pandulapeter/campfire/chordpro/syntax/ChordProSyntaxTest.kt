@@ -10,14 +10,13 @@
 package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTimedValue
 
 class ChordProSyntaxTest {
 
@@ -78,10 +77,15 @@ class ChordProSyntaxTest {
 
     @Test
     fun `crafted lines cost no more than their length`() {
-        assertNull(assertLinear { ChordProDirectives.matchDirective("{c:" + " ".repeat(4_000) + "x") })
-        assertNull(assertLinear { ChordProDirectives.matchDirective("{title" + " ".repeat(4_000) + "x") })
-        assertLinear { ChordProEnvironments.label("a=\"b\" ".repeat(20_000) + "c") }
-        assertTrue(assertLinear { ChordProDirectives.brackets("[".repeat(100_000)) }.isEmpty())
+        // Each is compared with a sixty-fourth of itself: a line read again from every position it might start at grows
+        // with its square.
+        listOf("{c:", "{title").forEach { start ->
+            assertTakesTimeInProportion(wholeSize = 4_000, inputOf = { start + " ".repeat(it) + "x" }) { ChordProDirectives.matchDirective(it) }
+            assertNull(ChordProDirectives.matchDirective(start + " ".repeat(4_000) + "x"))
+        }
+        assertTakesTimeInProportion(wholeSize = 20_000, inputOf = { "a=\"b\" ".repeat(it) + "c" }) { ChordProEnvironments.label(it) }
+        assertTakesTimeInProportion(wholeSize = 100_000, inputOf = { "[".repeat(it) }) { ChordProDirectives.brackets(it) }
+        assertTrue(ChordProDirectives.brackets("[".repeat(100_000)).isEmpty())
         assertFalse(ChordProDirectives.hasBrackets("[".repeat(100_000)))
     }
 
@@ -121,12 +125,6 @@ class ChordProSyntaxTest {
             listOf(GridToken.Bar("|"), GridToken.Chord("Am"), GridToken.Beat, GridToken.Chord("G"), GridToken.Bar("|")),
             ChordProTokens.parseGridTokens("|\u00A0Am\u00A0.\u00A0G\u00A0|"),
         )
-    }
-
-    private fun <T> assertLinear(block: () -> T): T {
-        val (result, duration) = measureTimedValue(block)
-        assertTrue(duration < 5.seconds, "took $duration")
-        return result
     }
 
     @Test
