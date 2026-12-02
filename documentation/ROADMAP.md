@@ -13,10 +13,12 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Releasing Slovak, Ukrainian, and Dutch**: the owner's steps around the release that ships them (titles to
+  reserve, the website to push, images to upload by hand).
+  Plan: [release-new-languages.md](plans/release-new-languages.md)
 - **The ChordPro 6 gaps**: repeatable credits, arranger, copyright, and sort names, `{chord}` diagrams in place,
   transposable definitions, strum rows, line continuation, and more markup drawn.
   Plan: [chordpro6-gaps.md](plans/chordpro6-gaps.md)
-- Add a Dutch translation
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
