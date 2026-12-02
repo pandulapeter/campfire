@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.formats.zip.ZipException
 
@@ -51,7 +52,7 @@ internal class PdfFile(input: ByteArray) {
 
     init {
         val tail = bytes.latin1(maxOf(0, bytes.size - 4096))
-        val start = Regex("startxref\\s+([0-9]+)").findAll(tail).lastOrNull()?.groupValues?.get(1)?.toIntOrNull()
+        val start = Regex("startxref\\s+([0-9]+)").findAllInOnePass(tail).lastOrNull()?.groupValues?.get(1)?.toIntOrNull()
         try {
             require(start != null)
             xref(start, mutableSetOf())
@@ -240,10 +241,11 @@ internal class PdfFile(input: ByteArray) {
         scanned = true
         val text = bytes.latin1()
         val marker = Regex("(?m)(?:^|[\\r\\n\\s])([0-9]+) +([0-9]+) +obj\\b|\\btrailer\\b")
+        val markers = marker.findAllInOnePass(text).iterator()
         var at = 0
         var count = 0
         while (true) {
-            val match = marker.find(text, at) ?: break
+            val match = nextMarker(markers, marker, text, at) ?: break
             require(++count <= MAX_OBJECTS)
             val after = match.range.last + 1
             val parser = PdfSyntax(bytes, after, streamEnds, syntaxBudget)
@@ -288,6 +290,21 @@ internal class PdfFile(input: ByteArray) {
 
     private companion object {
         const val MAX_OBJECTS = 100_000
+
+        /**
+         * The first match of [marker] starting at [at] or later, which is what a search started at [at] finds, taken from
+         * one walk over the whole file ([markers]): a search started afresh for every object copies the whole file into
+         * Android's regular expression engine each time, minutes for a large damaged file. Where an object's syntax ended
+         * inside a marker the walk read past, that one search is started afresh.
+         */
+        fun nextMarker(markers: Iterator<MatchResult>, marker: Regex, text: String, at: Int): MatchResult? {
+            while (markers.hasNext()) {
+                val match = markers.next()
+                if (match.range.first >= at) return match
+                if (match.range.last >= at) return marker.find(text, at)
+            }
+            return null
+        }
         /**
          * Every font is cached for the whole document and every entry it writes stays in memory, at about 80 bytes per
          * boxed map entry, so this is roughly 80 MB at worst, while a real document with dozens of fonts writes far fewer.

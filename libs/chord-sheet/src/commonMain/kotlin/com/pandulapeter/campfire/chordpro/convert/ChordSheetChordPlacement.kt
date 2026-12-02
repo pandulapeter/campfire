@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -58,7 +59,7 @@ internal object ChordSheetChordPlacement {
     internal fun inline(line: Rendered, convertParentheses: Boolean): String {
         // Escape prose first, then insert only the chord tokens the classifier accepted.
         val replacements = mutableListOf<Triple<Int, Int, String>>()
-        if (convertParentheses) parentheses.findAll(line.text).filter { chord(it.groupValues[1]) }.forEach {
+        if (convertParentheses) parentheses.findAllInOnePass(line.text).filter { chord(it.groupValues[1]) }.forEach {
             replacements += Triple(it.range.first, it.range.last + 1, ascii(it.groupValues[1]))
         }
         val styledRuns = mutableListOf<ChordSheet.Span>()

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import kotlin.math.roundToInt
 
 /**
@@ -77,7 +78,7 @@ internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMe
     private fun staffLine(line: TabRowLine): TabLine {
         val text = line.drawnText
         val nameEnd = line.stringNameEnd
-        val texts = WORD.findAll(text).map { word ->
+        val texts = WORD.findAllInOnePass(text).map { word ->
             val layout = (if (word.range.first < nameEnd) names else frets)[word.value]
             val centre = (word.range.first + word.range.last + 1) / 2f * columnWidth
             PlacedTabText(layout = layout, x = centre - layout.size.width / 2f, y = stringOffset - layout.firstBaseline + figureHeight / 2f)
@@ -88,7 +89,7 @@ internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMe
     private fun wordLine(text: String): TabLine {
         val isChord = ChordProTabWrapper.isChordLine(text)
         var end = Float.NEGATIVE_INFINITY
-        val texts = WORD.findAll(text).map { word ->
+        val texts = WORD.findAllInOnePass(text).map { word ->
             val layout = (if (isChord) chords else words)[word.value]
             val x = maxOf(word.range.first * columnWidth, end + columnWidth * TabEngraving.MIN_WORD_GAP_PER_COLUMN)
             end = x + layout.size.width

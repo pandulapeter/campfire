@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+
 /**
  * A page that draws its chords over the syllables they are played on and gives each a name spelled out for a screen
  * reader loses the drawing on copy: what remains is the chord names one row each, then the lyric with every chord's
@@ -51,7 +53,7 @@ internal object ChordSheetSpelledChords {
 
     /** The chord row and lyric [rows] and [lyric] stand for, or null where [lyric] names no chord of them in their order. */
     private fun setOver(rows: List<String>, lyric: String): List<String>? {
-        val names = spokenName.findAll(lyric).filter(::isSpokenName).toList()
+        val names = spokenName.findAllInOnePass(lyric).filter(::isSpokenName).toList()
         if (names.isEmpty()) return null
         val chords = rows.flatMap { row -> ChordSheetChordWords.rowTokens(row).map { it.text }.filter { rootOf(it) != null } }
         if (chords.size < names.size) return null

@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+
 /** Where one stroke of a bar line starts: its [x], and the [y] of the staff it is drawn down from. */
 internal data class NotationBarStroke(val x: Float, val y: Float)
 
 /** Every `M x y` move of abc2svg's bar path data; what the pattern cannot read adds nothing. */
-internal fun barStrokesOf(pathData: String): List<NotationBarStroke> = BAR_MOVE.findAll(pathData).mapNotNull { match ->
+internal fun barStrokesOf(pathData: String): List<NotationBarStroke> = BAR_MOVE.findAllInOnePass(pathData).mapNotNull { match ->
     NotationBarStroke(x = match.groupValues[1].toFloatOrNull() ?: return@mapNotNull null, y = match.groupValues[2].toFloatOrNull() ?: return@mapNotNull null)
 }.toList()
 

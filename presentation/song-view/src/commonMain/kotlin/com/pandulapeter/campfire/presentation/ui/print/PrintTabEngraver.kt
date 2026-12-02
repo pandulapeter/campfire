@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
 import com.pandulapeter.campfire.presentation.ui.songView.drawnText
 import com.pandulapeter.campfire.presentation.ui.songView.stringNameEnd
@@ -66,7 +67,7 @@ internal class PrintTabEngraver(
     private fun staffParts(line: TabRowLine, top: Float): List<Part> {
         val nameEnd = line.stringNameEnd
         val stringY = top + stringSpacing / 2
-        return WORD.findAll(line.drawnText).map { word ->
+        return WORD.findAllInOnePass(line.drawnText).map { word ->
             val style = if (word.range.first < nameEnd) nameStyle else fretStyle
             val centre = (word.range.first + word.range.last + 1) / 2f * columnWidth
             val y = stringY + style.size * (TabEngraving.CAP_HEIGHT_PER_EM / 2 - TabEngraving.ASCENT_PER_EM)
@@ -77,7 +78,7 @@ internal class PrintTabEngraver(
     private fun wordParts(text: String, top: Float): List<Part> {
         val style = if (ChordProTabWrapper.isChordLine(text)) chordStyle else wordStyle
         var end = Float.NEGATIVE_INFINITY
-        return WORD.findAll(text).map { word ->
+        return WORD.findAllInOnePass(text).map { word ->
             val x = maxOf(word.range.first * columnWidth, end + columnWidth * TabEngraving.MIN_WORD_GAP_PER_COLUMN)
             end = x + measure(word.value, style)
             Part(word.value, x = x, y = top, style = style, isSelectable = false)

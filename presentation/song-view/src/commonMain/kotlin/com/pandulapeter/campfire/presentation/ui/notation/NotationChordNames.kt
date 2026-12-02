@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
  * How the chords over a song's lyrics are named on the page, which an engraved tune's chord symbols follow so that the
@@ -56,7 +57,7 @@ data class NotationChordSpelling(
  */
 internal fun abcChordSymbols(tune: String): List<String> = tune.lineSequence()
     .filterNot { line -> ABC_FIELD.matches(line) || line.trimStart().startsWith('%') }
-    .flatMap { line -> CHORD_SYMBOL.findAll(line.withoutComment()).map { it.groupValues[1] } }
+    .flatMap { line -> CHORD_SYMBOL.findAllInOnePass(line.withoutComment()).map { it.groupValues[1] } }
     .filter { symbol -> symbol.firstOrNull()?.let { it in ANNOTATION_PLACEMENTS } != true }
     .toList()
 

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.abc.api.AbcTablature
 import com.pandulapeter.campfire.abc.api.AbcRendering
 import com.pandulapeter.campfire.abc.api.AbcSystem
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import kotlinx.coroutines.CancellationException
 import org.koin.core.annotation.Single
 import kotlin.math.roundToInt
@@ -83,8 +84,8 @@ internal class AbcRendererImpl : AbcRenderer {
      * `I:` forms), as abc2svg creates every voice those lines name.
      */
     private fun voiceCountOf(tune: String) = buildSet {
-        VOICE_FIELD.findAll(tune).forEach { add(it.groupValues[1]) }
-        SCORE_LINE.findAll(tune).forEach { line -> SCORE_VOICE.findAll(line.groupValues[1]).forEach { add(it.value) } }
+        VOICE_FIELD.findAllInOnePass(tune).forEach { add(it.groupValues[1]) }
+        SCORE_LINE.findAllInOnePass(tune).forEach { line -> SCORE_VOICE.findAllInOnePass(line.groupValues[1]).forEach { add(it.value) } }
     }.size
 
     /** The root element's own height, which abc2svg always writes in pixels (`height="76.00px"`). */

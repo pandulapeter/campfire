@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.notation
 
 import com.pandulapeter.campfire.abc.api.AbcSystem
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
  * Reads the systems of one rendering into a [NotationDrawing], or returns null where any of them holds something the
@@ -134,7 +135,7 @@ private class NotationSystemReader {
     private fun contextOf(element: SvgElement, parent: NotationContext): NotationContext {
         var transform = parent.transform
         element.attributes["transform"]?.let { value ->
-            TRANSFORM.findAll(value).forEach { match ->
+            TRANSFORM.findAllInOnePass(value).forEach { match ->
                 val numbers = parseSvgNumbers(match.groupValues[2]) ?: throw NotationUnsupportedException()
                 transform = when (match.groupValues[1]) {
                     "translate" -> transform.translated(numbers.getOrElse(0) { 0f }, numbers.getOrElse(1) { 0f })

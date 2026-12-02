@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProLinks
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
  * How the readers of other apps' libraries write what those apps keep beside a song's text into the header of its
@@ -22,7 +23,7 @@ internal object ForeignSongHeader {
      * declare the same thing itself, under its name or one of its aliases.
      */
     fun songText(content: String, header: Header.() -> Unit): String {
-        val declared = DIRECTIVE.findAll(content).mapTo(mutableSetOf()) { it.groupValues[1].lowercase() }
+        val declared = DIRECTIVE.findAllInOnePass(content).mapTo(mutableSetOf()) { it.groupValues[1].lowercase() }
         val lines = Header(declared).apply(header).lines
         return (lines + content.trimStart('\n', '\r')).joinToString(separator = "\n").trimEnd() + "\n"
     }

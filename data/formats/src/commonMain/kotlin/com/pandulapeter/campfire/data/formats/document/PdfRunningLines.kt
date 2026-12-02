@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.formats.document.PdfLineLayout.Line
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor.Page
 
@@ -41,7 +42,7 @@ internal object PdfRunningLines {
                 val signature = signature(line, page.height)
                 if (line.y < page.height / 2) bodyLinesUnderBySignature.getOrPut(signature) { mutableSetOf() } += bodyLineUnder(line, page, body)
                 numbersBySignature.getOrPut(signature) { mutableMapOf() }
-                    .getOrPut(index) { number.findAll(line.text).map { it.value.take(MAX_DIGITS).toLong() }.toList() }
+                    .getOrPut(index) { number.findAllInOnePass(line.text).map { it.value.take(MAX_DIGITS).toLong() }.toList() }
                 isOwnPageCountBySignature[signature] = isOwnPageCountBySignature[signature] != false && isOwnPageCount(line.text.trim())
             }
         }

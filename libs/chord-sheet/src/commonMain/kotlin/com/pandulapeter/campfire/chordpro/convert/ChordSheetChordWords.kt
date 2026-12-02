@@ -12,10 +12,11 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /** What the converter takes for a chord, and which rows of a sheet are rows of chords. */
 internal object ChordSheetChordWords {
-    internal fun tokens(text: String): List<Token> = token.findAll(text).map { Token(it.value, it.range.first) }.toList()
+    internal fun tokens(text: String): List<Token> = token.findAllInOnePass(text).map { Token(it.value, it.range.first) }.toList()
 
     /**
      * The words of a row that may be one of chords, a chord held with a run of dashes (`Dm7-----`, `Am----Am7`) read as
@@ -25,7 +26,7 @@ internal object ChordSheetChordWords {
      */
     internal fun rowTokens(text: String): List<Token> = tokens(text).flatMap { word ->
         if ('-' !in word.text || rowChord(word.text)) return@flatMap listOf(word)
-        val pieces = if ("--" in word.text) held.findAll(word.text).map { Token(it.value.trimEnd('-'), word.index + it.range.first) }.toList() else listOf(word)
+        val pieces = if ("--" in word.text) held.findAllInOnePass(word.text).map { Token(it.value.trimEnd('-'), word.index + it.range.first) }.toList() else listOf(word)
         val chords = pieces.flatMap(::joinedChords)
         if (chords.isNotEmpty() && chords.all { rowChord(it.text) }) chords else listOf(word)
     }
@@ -33,7 +34,7 @@ internal object ChordSheetChordWords {
     /** The chords [piece] joins with single dashes, each where it stands; [piece] itself where it is no such pair. */
     private fun joinedChords(piece: Token): List<Token> {
         if (rowChord(piece.text) || '-' !in piece.text || piece.text.split('-').any(String::isEmpty)) return listOf(piece)
-        return joined.findAll(piece.text).map { Token(it.value, piece.index + it.range.first) }.toList()
+        return joined.findAllInOnePass(piece.text).map { Token(it.value, piece.index + it.range.first) }.toList()
     }
 
     private val held = Regex("[^-]+(?:-(?!-)[^-]*)*")

@@ -63,6 +63,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":libs:abc:api"))
+            implementation(project(":libs:chordpro"))
             implementation(libs.kotlin.coroutines)
         }
         // abc2svg runs in QuickJS on the two JVM targets, see QuickJsAbcScriptEngine.

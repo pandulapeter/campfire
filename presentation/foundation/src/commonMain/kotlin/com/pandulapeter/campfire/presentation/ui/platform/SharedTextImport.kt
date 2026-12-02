@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
@@ -77,7 +78,7 @@ fun String.isLinkWithTitle() = withoutSourceLink(this).let { remaining ->
  * never a page to read.
  */
 fun pageAddressIn(text: String): String? {
-    val address = PAGE_ADDRESS.findAll(text).map { it.value.trimEnd(*TRAILING_PUNCTUATION) }.distinct().singleOrNull() ?: return null
+    val address = PAGE_ADDRESS.findAllInOnePass(text).map { it.value.trimEnd(*TRAILING_PUNCTUATION) }.distinct().singleOrNull() ?: return null
     val words = PAGE_ADDRESS.replace(text, " ").lines().map { it.trim() }.filter { it.isNotEmpty() }
     return address.takeIf {
         words.size <= MAX_CALL_TO_ACTION_LINES && words.sumOf { it.length } <= MAX_CALL_TO_ACTION_LENGTH &&

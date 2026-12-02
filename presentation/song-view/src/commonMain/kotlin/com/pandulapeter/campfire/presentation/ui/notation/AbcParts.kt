@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+
 /**
  * One instrument's part of a score: the staves one player reads, which is a single voice, a grand staff (`{2 | 3}`),
  * voices sharing a staff (`(1 2)`), or neighbouring staves of one name (a notation program's guitar staff and its
@@ -30,9 +32,9 @@ data class AbcPart(
  * nothing to choose between, a single part, or where the text holds several tunes, whose voices are their own.
  */
 internal fun abcPartsOf(tune: String): List<AbcPart> {
-    if (TUNE_START.findAll(tune).count() > 1) return emptyList()
+    if (TUNE_START.findAllInOnePass(tune).count() > 1) return emptyList()
     val names = LinkedHashMap<String, String?>()
-    VOICE_LINE.findAll(tune).forEach { match ->
+    VOICE_LINE.findAllInOnePass(tune).forEach { match ->
         val id = match.groupValues[1]
         val name = VOICE_NAME.find(match.groupValues[2])?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }?.trim()?.takeIf { it.isNotEmpty() }
         if (names[id] == null) names[id] = name
@@ -71,7 +73,7 @@ internal fun abcTuneWithPart(tune: String, part: AbcPart): String {
     val kept = lines.filterIndexed { index, line ->
         if (index < bodyStart || bodyStart == 0) return@filterIndexed true
         VOICE_LINE.matchEntire(line)?.let { voice = it.groupValues[1] }
-        val inlineVoices = INLINE_VOICE.findAll(line).map { it.groupValues[1] }.toList()
+        val inlineVoices = INLINE_VOICE.findAllInOnePass(line).map { it.groupValues[1] }.toList()
         if (inlineVoices.isNotEmpty()) {
             voice = inlineVoices.last()
             return@filterIndexed inlineVoices.any { it in voiceIds }
@@ -88,7 +90,7 @@ private fun String.withoutVoiceNames() = replace(VOICE_NAME_FIELD, "")
 
 private class ScoreItem(val voiceIds: List<String>, val score: String)
 
-private fun tokensOf(score: String) = SCORE_TOKEN.findAll(score).map { it.value }.toList()
+private fun tokensOf(score: String) = SCORE_TOKEN.findAllInOnePass(score).map { it.value }.toList()
 
 /**
  * The items of a score line at its top level. A brace (one instrument's staves) and a parenthesis (voices on one staff)

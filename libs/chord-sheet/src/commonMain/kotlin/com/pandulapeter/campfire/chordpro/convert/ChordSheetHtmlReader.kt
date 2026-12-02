@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+
 /**
  * One walk over an HTML fragment into the lines a browser lays it out in, each with the chords its empty elements name
  * ([ChordSheetHtml.chordIn]) or its chord cells hold ([ChordSheetHtmlCells]) at the index of the character they stand
@@ -213,7 +215,7 @@ internal class ChordSheetHtmlReader private constructor(
     }
 
     /** The first `data-*` attribute that holds a chord name, see [ChordSheetHtml.chordSheetText] for why the first. */
-    private fun chordOf(attributes: String): String? = ATTRIBUTE.findAll(attributes).firstNotNullOfOrNull { match ->
+    private fun chordOf(attributes: String): String? = ATTRIBUTE.findAllInOnePass(attributes).firstNotNullOfOrNull { match ->
         val value = match.valueOrNull()
         if (match.groupValues[1].startsWith("data-", ignoreCase = true) && value != null) {
             ChordSheetHtml.chordIn(ChordSheetHtmlEntities.decode(value))
@@ -222,7 +224,7 @@ internal class ChordSheetHtmlReader private constructor(
         }
     }
 
-    private fun attributeValue(attributes: String, name: String) = ATTRIBUTE.findAll(attributes)
+    private fun attributeValue(attributes: String, name: String) = ATTRIBUTE.findAllInOnePass(attributes)
         .firstOrNull { it.groupValues[1].equals(name, ignoreCase = true) }
         ?.valueOrNull()
         ?.let(ChordSheetHtmlEntities::decode)

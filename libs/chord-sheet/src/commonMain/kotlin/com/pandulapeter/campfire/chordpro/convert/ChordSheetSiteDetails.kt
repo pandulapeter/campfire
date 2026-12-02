@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
  * The song details a chord site prints around a song besides its key, capo, and tempo (the tuning, the difficulty, who
@@ -40,7 +41,7 @@ internal object ChordSheetSiteDetails {
     fun parts(text: String): List<String> {
         val trimmed = text.trim()
         if (!rowStart.containsMatchIn(trimmed)) return listOf(trimmed)
-        val starts = rowLabel.findAll(trimmed).map { it.range.first }.filter { it > 0 }.toList()
+        val starts = rowLabel.findAllInOnePass(trimmed).map { it.range.first }.filter { it > 0 }.toList()
         return (listOf(0) + starts).zip(starts + trimmed.length) { from, until -> trimmed.substring(from, until).trim() }
     }
 

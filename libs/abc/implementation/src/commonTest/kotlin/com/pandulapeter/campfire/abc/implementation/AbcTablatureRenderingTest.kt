@@ -36,12 +36,12 @@ class AbcTablatureRenderingTest {
     }
 
     @Test
-    fun `a tab is fretted above the reader's capo`() = runTest {
+    fun `a tab is fretted above the reader’s capo`() = runTest {
         assertEquals(listOf("0", "0", "1", "1"), frets(tabOf("E,A,DG"), tablature(capo = 2)))
     }
 
     @Test
-    fun `a tab's own capo is counted once`() = runTest {
+    fun `a tab’s own capo is counted once`() = runTest {
         assertEquals(listOf("0", "0", "1", "1"), frets(tabOf("E,A,DG", voice = "capo=2"), tablature()))
     }
 
@@ -51,7 +51,7 @@ class AbcTablatureRenderingTest {
     }
 
     @Test
-    fun `a tab is fretted on the reader's tuning`() = runTest {
+    fun `a tab is fretted on the reader’s tuning`() = runTest {
         assertEquals(listOf("0", "0"), frets(tabOf("D,,A,,"), tablature(tuning = DROP_D)))
     }
 
@@ -61,7 +61,7 @@ class AbcTablatureRenderingTest {
     }
 
     @Test
-    fun `a tab for an instrument of other strings than the reader's keeps its own`() = runTest {
+    fun `a tab for an instrument of other strings than the reader’s keeps its own`() = runTest {
         assertEquals(listOf("2", "2", "3", "3"), frets(tabOf("E,A,DG"), tablature(tuning = listOf(67, 60, 64, 69))))
     }
 
@@ -71,7 +71,7 @@ class AbcTablatureRenderingTest {
     }
 
     @Test
-    fun `a tab's strings are named in front of it`() = runTest {
+    fun `a tab’s strings are named in front of it`() = runTest {
         val svg = svgOf(tabOf("E,A,DG"), tablature(tuning = DROP_D))
         assertEquals(listOf("D", "A", "d", "G", "B", "E"), STRING_NAME.findAll(svg).map { it.groupValues[1] }.toList())
         assertTrue(">TAB<" !in svg)

@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class AbcMessagesTest {
 
     @Test
-    fun `a message is placed on the tune's line past the renderer's format lines`() {
+    fun `a message is placed on the tune’s line past the renderer’s format lines`() {
         assertEquals(
             listOf(AbcMessage(text = "Bad character", line = 2, column = 4)),
             abcMessagesOf(records = record("5", "4", "Bad character"), headerLines = 3, tune = TUNE),
@@ -24,7 +24,7 @@ class AbcMessagesTest {
     }
 
     @Test
-    fun `a message about one of the renderer's format lines is left out`() {
+    fun `a message about one of the renderer’s format lines is left out`() {
         assertEquals(emptyList(), abcMessagesOf(records = record("1", "0", "Unknown format"), headerLines = 3, tune = TUNE))
     }
 

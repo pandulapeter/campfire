@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.notation
 
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+
 /**
  * What one class of abc2svg's `<style>` (or an element's own `style`) says, as far as the drawing reads it: a font, a
  * stroke, and what its modules add (a text's anchor, a size relative to the text around it and a raised baseline for a
@@ -31,7 +33,7 @@ internal data class NotationCssRule(
  * Every other rule is left out: the `@font-face` that embeds the music font (drawn from [abcMusicGlyphs] instead) and
  * the `white-space` of music text (which the drawing keeps as written anyway).
  */
-internal fun parseNotationCss(css: String): Map<String, NotationCssRule> = SINGLE_CLASS_RULE.findAll(css).associate { match ->
+internal fun parseNotationCss(css: String): Map<String, NotationCssRule> = SINGLE_CLASS_RULE.findAllInOnePass(css).associate { match ->
     match.groupValues[1] to parseNotationStyle(match.groupValues[2])
 }
 

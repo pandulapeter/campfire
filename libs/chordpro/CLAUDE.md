@@ -20,6 +20,8 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   directive once, in header order, for every reader.
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
+- **`text/findAllInOnePass` is every module's `findAll`** in code Android runs (`.github/scripts/check_regexes.py`
+  fails a `findAll` there): Kotlin starts a matcher for each match, which Android's copies the whole input for.
 - **Text edits keep every other byte.** Tags, languages, links, cover, metadata fields, transposition, and notation
   conversion edit the text, not the model, since the result is written straight back to the user's file, but a placed
   row of bracketed chords, whose spaces move so each bracket keeps its column.

@@ -19,6 +19,10 @@ literal `.toRegex(` or `.toPattern(` is called on, after any calls without argum
 any other code between them (`${OTHER.pattern}`, a `joinToString`) is read as one plain character: a pattern it names
 is a literal checked on its own. A pattern built anywhere else, in a `val` passed to the call, is not seen.
 
+It fails too on a `findAll` call in code that runs on Android (main source sets but iOS's and the web's): Kotlin's
+`findAll` starts a new `Matcher` for every match, which Android's copies the whole input into ICU for, so a long input
+of many matches takes time growing with the square of its length; `findAllInOnePass` walks it once.
+
 With paths it checks those files, without them every tracked Kotlin file; exits 1 on any finding.
 """
 
@@ -195,21 +199,43 @@ def findings(text):
     return [(text.count("\n", 0, offset) + 1, pattern) for offset, pattern in patterns(text) if bare_braces(pattern)]
 
 
+FIND_ALL = re.compile(r"\.findAll\(")
+# The code an Android device runs: Kotlin/Native's and JavaScript's engines carry their position from match to match,
+# the desktop's copies nothing, and tests' inputs are their own.
+ON_ANDROID = re.compile(r"(?:^|/)src/(?:commonMain|jvmSharedMain|androidMain)/|^app/android/src/")
+
+
+def find_all_calls(text):
+    """The lines of every `.findAll(` call in Kotlin source, outside its comments and string literals."""
+    spans = [(start, end) for start, end, _ in tokens(text)]
+    return [
+        text.count("\n", 0, call.start()) + 1
+        for call in FIND_ALL.finditer(text)
+        if not any(start <= call.start() < end for start, end in spans)
+    ]
+
+
 def main(arguments):
     paths = arguments or [path for path in subprocess.run(
         ["git", "ls-files", "*.kt", "*.kts"], check=True, capture_output=True, text=True,
     ).stdout.splitlines()]
-    report = []
+    report, slow = [], []
     # A tracked file deleted in the working tree (a partial commit beside a pending deletion) has nothing to check.
     for path in filter(os.path.isfile, paths):
         with open(path, encoding="utf-8") as file:
-            report += [f"{path}:{line}: {pattern}" for line, pattern in findings(file.read())]
+            text = file.read()
+        report += [f"{path}:{line}: {pattern}" for line, pattern in findings(text)]
+        if ON_ANDROID.search(path):
+            slow += [f"{path}:{line}: .findAll(" for line in find_all_calls(text)]
     if report:
         print("\n".join(report))
         print("Escape the braces above (\\{, \\}) that are not a {n,m} count: Android's ICU refuses them.",
               file=sys.stderr)
-        return 1
-    return 0
+    if slow:
+        print("\n".join(slow))
+        print("Call findAllInOnePass (:libs:chordpro's text package) instead of findAll above: on Android each match "
+              "copies the whole input.", file=sys.stderr)
+    return 1 if report or slow else 0
 
 
 if __name__ == "__main__":

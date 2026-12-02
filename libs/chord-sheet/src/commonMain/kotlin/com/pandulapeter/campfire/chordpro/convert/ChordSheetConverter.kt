@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.pageSong.PageLineScores
 import kotlin.math.roundToInt
 
@@ -378,7 +379,7 @@ public object ChordSheetConverter {
 
     /** Chords written in parentheses inside the lyrics, `(Am)`, are taken for chords only where most parentheses hold one. */
     private fun convertsParentheses(lines: List<Rendered>): Boolean {
-        val parenthesized = lines.flatMap { parentheses.findAll(it.text).toList() }
+        val parenthesized = lines.flatMap { parentheses.findAllInOnePass(it.text).toList() }
         return parenthesized.isNotEmpty() && parenthesized.count { chord(it.groupValues[1]) } * 2 > parenthesized.size
     }
 

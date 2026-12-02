@@ -60,7 +60,7 @@ class AbcRendererImplTest {
     }
 
     @Test
-    fun `chord symbols over a tab staff carry their own class at the page's size`() = runTest {
+    fun `chord symbols over a tab staff carry their own class at the page’s size`() = runTest {
         val tune = "X:1\nL:1/8\nV:1 tab stafflines=6 strings=E2,A2,D3,G3,B3,E4 nm=\"Guitar\"\nK:C\n\"C\"CDEF \"G\"GABc|"
         val svg = assertIs<AbcRendering.Systems>(renderer.render(tune, width = 800, transposition = 0)).systems.joinToString("")
         val chordClass = """class="(f\d+) ${AbcSystem.CHORD_SYMBOL_CLASS}"[^>]*>C<""".toRegex().find(svg)?.groupValues?.get(1)
@@ -90,7 +90,7 @@ class AbcRendererImplTest {
     }
 
     @Test
-    fun `a tune's own page format leaves its staff as large as any other tune's`() = runTest {
+    fun `a tune’s own page format leaves its staff as large as any other tune’s`() = runTest {
         val exported = REEL.replaceFirst("M:4/4", "%%scale 0.83\n%%pagewidth 21.59cm\n%%leftmargin 1cm\nI:rightmargin 1cm\nM:4/4")
         val plain = assertIs<AbcRendering.Systems>(renderer.render(REEL, width = 300, transposition = 0))
         val rendering = assertIs<AbcRendering.Systems>(renderer.render(exported, width = 300, transposition = 0))
@@ -98,7 +98,7 @@ class AbcRendererImplTest {
     }
 
     @Test
-    fun `a tune's own lyrics font keeps the lyrics' class`() = runTest {
+    fun `a tune’s own lyrics font keeps the lyrics’ class`() = runTest {
         val rendering = assertIs<AbcRendering.Systems>(renderer.render(REEL.replaceFirst("M:4/4", "%%vocalfont Times-Roman 13\nM:4/4"), width = 800, transposition = 0))
         assertTrue(rendering.systems.any { """class="f\d+ ${AbcSystem.LYRICS_CLASS}"""".toRegex().containsMatchIn(it.svg) })
     }

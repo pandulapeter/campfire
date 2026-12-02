@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class PageFormatTest {
 
     @Test
-    fun `the tune's own page geometry and scale and text fonts become comments of the same length`() {
+    fun `the tune’s own page geometry and scale and text fonts become comments of the same length`() {
         val tune = "X:1\n%%pagewidth 21.59cm\n%%scale 0.83\nI:leftmargin 1cm\n%% vocalfont Times 12\n%%gchordfont Arial\nK:C\nCDEF|\n"
         val written = withoutOwnPageFormat(tune)
         assertEquals(
@@ -27,7 +27,7 @@ class PageFormatTest {
     }
 
     @Test
-    fun `a voice's own scale and a directive only starting like one are kept`() {
+    fun `a voice’s own scale and a directive only starting like one are kept`() {
         val tune = "X:1\n%%staffscale 0.8\n%%voicescale 0.9\n%%scalefactor 2\nV:1 scale=0.7\n%%titlefont Arial\nK:C\nCDEF|\n"
         assertEquals(tune, withoutOwnPageFormat(tune))
     }

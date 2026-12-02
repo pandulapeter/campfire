@@ -27,7 +27,7 @@ class PercussionMapsTest {
     }
 
     @Test
-    fun `a percussion map already in abc2svg's form is left as it is`() {
+    fun `a percussion map already in abc2svg’s form is left as it is`() {
         listOf("%%percmap ^g 42 x", "%%percmap c 38", "%%percmap F snare triangle", "K:C\n% I:percmap ^g g 42 x").forEach { tune ->
             assertEquals(tune, withAbc2svgPercussionMaps(tune), tune)
         }
