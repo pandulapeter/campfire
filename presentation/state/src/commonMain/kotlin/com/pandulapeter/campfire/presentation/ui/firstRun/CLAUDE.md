@@ -23,6 +23,8 @@
   afterwards whether or not anything was planted, so a library emptied later is not taken for fresh, unless the
   preferences read failed, which saves nothing. The launch screen is released before that save. That write is an
   `updateUserPreferences`, not a save of the view model's copy, which could lag by a dispatch and write it back out.
+  Nothing may write the preferences before the question is answered (`RandomPicksDraw.start` waits for it): on the web
+  the write came first, and every first visit was taken for a return.
 - Imported directly, not through the import queue; the queue takes no batch until the decision is over
   (`demoLibraryDecision`), so a file opened with the app on first start lands in a library already holding the demo.
 - `isDemoLibraryPending` starts true (not set when planting begins) and keeps the launch screen up over the whole
