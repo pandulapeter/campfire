@@ -248,7 +248,26 @@ and `stamp.py`. Check its fonts' subset covers the language's letters (README: L
 own `commit-messages` skill governs it: commit only when the user asked for the website to be finished, and never push
 unless asked, since every push to its `main` goes live; the site must be live before the release that adds the language.
 
-## 9. Report
+## 9. The import: section headings and the page corpus
+
+A song in the language is imported as well as the import knows its pages. Two parts, both in the same run:
+
+- **Headings**: the language's section labels (verse, chorus, bridge, pre-chorus, intro, solo, outro, and an
+  interlude's word: the app's own `song_editor_section_*` strings in the new file first) go into `:libs:chord-sheet`'s
+  `ChordSheetHeadings.kt` (a kind its lists lack in `localizedTypes`), with the language's row in
+  `ChordSheetHeadingsTest`'s first test, committed on their own. Never the page model's `LineRules.kt` or
+  `tools/page-model/lines.py`: their patterns are the model's definition, changed only with a retrain.
+- **The page corpus** (`campfire.pageCorpus` in `local.properties`; skip and say so where it is not set): one subagent
+  researches the chord sites the language's musicians use and about 35 song pages and 5 pages without a song on them
+  (artist lists, search results) across 4–6 sites, checked in headless Chrome, none already in its `urls.tsv` or
+  blocked in its `collect.tsv`. They are collected and labelled in a staging corpus beside it
+  (`<corpus>-incoming/`, its own `urls.tsv`; `collect.py`, `teacher.py prepare`, Claude's two independent runs in
+  batches of about 30 pages, `teacher.py merge`), never in the live one, which a training session may be reading. Its
+  `merge.sh` copies the new files and rows into the live corpus once nothing trains, then steps 4 and 5 of
+  `tools/page-model/CLAUDE.md`; the Slovak, Ukrainian, and Dutch staging corpus (2026-12-02) is the example. Say in
+  the report whether it was merged.
+
+## 10. Report
 
 Tell the user, in a few lines: the language added and its own name in the picker; what was wired (code, iOS, web,
 docs); the test and check results; the translation choices worth a native speaker's look (address, key terms, the
