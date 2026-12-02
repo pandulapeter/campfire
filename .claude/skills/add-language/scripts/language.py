@@ -287,7 +287,14 @@ def check_strings(code):
         errors.append("The XML comments differ from English; they stay verbatim, in English.")
     for key, text in translated.items():
         source = english.get(key, "")
-        if sorted(SPECIFIER.findall(source)) != sorted(SPECIFIER.findall(text)):
+        # A `one` item may show the count its `other` item shows: in a language whose one also reads 21 or 101
+        # (Ukrainian), the English "One song" would otherwise read 21 as one.
+        shown = sorted(SPECIFIER.findall(source))
+        if key.endswith(":one"):
+            other = SPECIFIER.findall(english.get(key[:-len("one")] + "other", ""))
+            if sorted(set(shown) | {s for s in other if s.endswith("$d")}) == sorted(set(SPECIFIER.findall(text))):
+                shown = sorted(SPECIFIER.findall(text))
+        if shown != sorted(SPECIFIER.findall(text)):
             message = f"{key}: placeholders {SPECIFIER.findall(source)} became {SPECIFIER.findall(text)}"
             # A `one` item may spell its count out ("one song"), dropping the number but nothing else.
             dropped = sorted(SPECIFIER.findall(source))

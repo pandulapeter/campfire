@@ -189,7 +189,8 @@ Dorian, Phrygian, Lydian, Mixolydian, Aeolian, Locrian, harmonic, melodic, penta
 > quotation marks. Plurals: the app picks the item by <Language>'s CLDR rule, whose categories are <the preflight's
 > plural NOTE>; write the `one` and `other` items the English has, and add an item of another of those categories
 > (on a line of its own, after `one`) only where it reads differently from `other`. A category without an item reads
-> `other`. A `zero` item, allowed in any language, reads 0 where the sentence is worded apart ("No songs").
+> `other`. A `zero` item, allowed in any language, reads 0 where the sentence is worded apart ("No songs"). <Where the
+> rule's `one` also reads 21 or 101 (Ukrainian): every `one` item shows its count, even where the English says "One".>
 >
 > Language: natural, modern <Language> as a native app localizer writes it, never word for word, with correct
 > diacritics. Address the user <register, with an example sentence>. Buttons and menu items are short imperatives or
