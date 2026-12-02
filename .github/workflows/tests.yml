@@ -385,8 +385,9 @@ jobs:
         run: bash .github/scripts/with_memory_samples.sh bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE" "-Pcampfire.iosTestShard=$SHARD/3"
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
-      - name: Upload failed iOS test reports
-        if: ${{ failure() }}
+      # Kept after a success too: each suite's time in them is what tells a shard that runs long from the others.
+      - name: Upload the iOS test reports
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: ios-test-reports-${{ matrix.shard }}
