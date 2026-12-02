@@ -16,7 +16,8 @@ by a model that never saw it, and compares each crop with the converter alone, w
 
 The report goes to `<corpus>/.runs/gate.txt` (or `--out`'s folder, so two runs can go side by side) and the scores per page to `gate.tsv`: for each source and variant, how
 many pages the crop beats keeping everything on (line F1 of the song's lines, its metadata included), how many lose a
-song line (and how many lines), how pages with no song are told, and how often the title and artist lines are hit.
+song line (and how many lines), how pages with no song are told, and how often the title and artist lines are hit,
+then the song pages' scores by language (a printed page's is its page's), so a language short of pages shows.
 Each variant's predictions are kept in `predictions.json`, so `--rescore` tries the crop rules again without training.
 A page read with structure marks (`pages/<id>.json`'s `marks`) trains twice, with and without them, and is scored both
 ways: as itself, and as an `unmarked page`, the way a paste of the same text reaches the model, which must hold up
@@ -60,7 +61,7 @@ def host(address):
 def load(corpus, use_marks=True):
     """Every labelled page and document; a page's lines carry its marks where it has one a line (and `use_marks`)."""
     examples = []
-    sites = {}
+    sites, languages = {}, {}
     drifted = []
     for path in sorted(glob.glob(os.path.join(corpus, "labels", "*.json"))):
         with open(path, encoding="utf-8") as file:
@@ -74,6 +75,7 @@ def load(corpus, use_marks=True):
                 for line, mark in zip(lines, marks):
                     line["marks"] = mark
             sites[labelled["id"]] = host(page.get("finalUrl") or page["url"])
+            languages[labelled["id"]] = page.get("language") or "?"
         else:
             with open(os.path.join(corpus, "documents", labelled["id"] + ".json"), encoding="utf-8") as file:
                 lines = json.load(file)["lines"]
@@ -89,6 +91,8 @@ def load(corpus, use_marks=True):
     for example in examples:
         group = example["group"]
         example["site"] = "site:" + sites[group[5:]] if group.startswith("page:") and group[5:] in sites else group
+        # A printed page is in its page's language; the import corpus's documents name none.
+        example["language"] = languages.get(group[5:], "?") if group.startswith("page:") else "import"
     return examples
 
 
@@ -253,6 +257,19 @@ def summary(name, scores):
     return "\n".join(rows)
 
 
+def by_language(scores, language_of):
+    """One row a language, most pages first: how the crop does on its song pages, so a language with too few pages shows."""
+    rows = ["by language (song pages, mean crop F1, keep everything F1, pages losing a song line, song lines lost):"]
+    languages = {}
+    for s in scores:
+        if not s["noSong"]:
+            languages.setdefault(language_of(s["id"]), []).append(s)
+    for language, part in sorted(languages.items(), key=lambda item: (-len(item[1]), item[0])):
+        rows.append(f"  {language}\t{len(part)}\t{mean(s['crop'] for s in part):.3f}\t{mean(s['baseline'] for s in part):.3f}\t"
+                    f"{sum(1 for s in part if s['lostSong'])}\t{sum(s['lostSong'] for s in part)}")
+    return "\n".join(rows)
+
+
 def mean(values):
     values = list(values)
     return sum(values) / max(len(values), 1)
@@ -315,7 +332,7 @@ def main():
                 if not part:
                     continue
                 name = f"{variant}, {rule} crop"
-                report.append(summary(f"{name}, scored on {source}s", part))
+                report.append(summary(f"{name}, scored on {source}s", part) + "\n" + by_language(part, lambda identity: by_id[identity]["language"]))
                 lost += [f"## {name}: {s['id']}\n" + "\n".join(f"{index}\t{label}\t{text}" for index, text, label in s["lost"]) for s in part if s["lost"]]
                 rows += [f"{name}\t{s['source']}\t{s['id']}\t{s['baseline']:.3f}\t{s['crop']:.3f}\t{s['lostSong']}\t{s['songLines']}\t{s['extra']}" for s in part]
         print(f"{variant}: {time.time() - started:.0f} s", flush=True)
