@@ -30,6 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * The shared-copy step after a real engine's run: a copy is built only when
@@ -426,8 +427,9 @@ class SharedCopySyncTest {
     }
 
     @Test
-    fun `attachments fill their own budget in the order the songs name them and what does not fit is left out and counted`() = runTest {
-        // Each within what a run moves today, together all but the last 2 MiB of the budget.
+    fun `attachments fill their own budget in the order the songs name them and what does not fit is left out and counted`() = runTest(timeout = 10.minutes) {
+        // Each within what a run moves today, together all but the last 2 MiB of the budget. Packing that much takes an
+        // unoptimized iOS test binary past runTest's default minute, a harness limit.
         val chunk = ImportLimits.MAX_SHARED_ATTACHMENTS_SIZE.toInt() / 25 * 4
         val large = (1..6).map { index -> attachment(index.toString().repeat(chunk)) }
         val small = attachment("b".repeat(chunk / 2))
