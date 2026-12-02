@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.STEP_BUTTON_GAP
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.STEP_BUTTON_SIZE
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongFloatingButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.expandVertically
@@ -35,7 +36,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalSlider
 import androidx.compose.runtime.Composable
@@ -46,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
@@ -65,9 +64,10 @@ import kotlin.math.ceil
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * The controls of a song laid out in one column that scrolls by itself ([isVisible]), in the column the song leaves the
- * step buttons (`SongLyrics`' `stepButtonInset`), so that none of them covers a line: the button that plays and stops
- * it just above the next button, one cluster with it, there only while there is anything left to play, and only while
+ * The controls of a song laid out in one column that scrolls by itself ([isVisible], never for a song that fits the
+ * screen), in the column the song leaves the step buttons (`SongLyrics`' `stepButtonInset`), so that none of them covers
+ * a line: the button that plays and stops it just above the next button, one cluster with it, disabled while there is
+ * nothing left to play, so that reaching the end moves nothing, and only while
  * it plays, growing up out of that button, how long the song has left and above that the slider of its speed, faster
  * downwards, the way the song moves. Paused, nothing but the button is in the column: a countdown standing still and a
  * slider by the edge would only be read as a scrollbar.
@@ -124,8 +124,8 @@ internal fun BoxScope.AutoScrollControls(
             }
         }
         PlayButton(
-            // A song that fits the screen, or one already at its end, has nothing to play.
-            isVisible = isVisible && (isPlaying || scroller?.canPlay == true),
+            isVisible = isVisible,
+            isEnabled = isPlaying || scroller?.canPlay == true,
             isPlaying = isPlaying && !autoScrolling.isStopPreviewed(),
             onClick = autoScrolling::togglePlaying,
         )
@@ -133,24 +133,26 @@ internal fun BoxScope.AutoScrollControls(
 }
 
 /**
- * Plays and stops the song, coming and going as the step buttons do, in a place of its own size whether it is there or
- * not, so that neither its leaving nor its arriving moves the countdown and the slider above it.
+ * Plays and stops the song, coming and going and disabled as the step buttons are, in a place of its own size whether
+ * it is there or not, so that neither its leaving nor its arriving moves the countdown and the slider above it.
  */
 @Composable
 private fun PlayButton(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
+    isEnabled: Boolean,
     isPlaying: Boolean,
     onClick: () -> Unit,
 ) = Box(
     modifier = modifier.size(STEP_BUTTON_SIZE),
 ) {
-    PlayButtonContent(isVisible = isVisible, isPlaying = isPlaying, onClick = onClick)
+    PlayButtonContent(isVisible = isVisible, isEnabled = isEnabled, isPlaying = isPlaying, onClick = onClick)
 }
 
 @Composable
 private fun PlayButtonContent(
     isVisible: Boolean,
+    isEnabled: Boolean,
     isPlaying: Boolean,
     onClick: () -> Unit,
 ) = FloatingControlVisibility(
@@ -161,18 +163,12 @@ private fun PlayButtonContent(
     // Filled as the metronome's play button is, so that it reads as something that plays rather than as one more step.
     val colors = IconButtonDefaults.filledIconButtonColors()
     CampfireTooltip(label = description, shortcut = KeyShortcut.PLAY) {
-        SmallFloatingActionButton(
-            // Pressed by Space too, which the screen hears wherever the focus is, so the button takes none, as the step
-            // buttons take none.
-            modifier = Modifier
-                .size(STEP_BUTTON_SIZE)
-                .focusProperties { canFocus = false }
-                .semantics { contentDescription = description },
+        SongFloatingButton(
+            modifier = Modifier.semantics { contentDescription = description },
+            isEnabled = isEnabled,
             onClick = onClick,
             containerColor = colors.containerColor,
             contentColor = colors.contentColor,
-            // The shadow is drawn around the button by FloatingControlVisibility, which fades it with the button.
-            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         ) {
             // The triangle points down, the way playing moves the song, which also tells the button apart from the
             // metronome's, the same mark pointing the way it reads.

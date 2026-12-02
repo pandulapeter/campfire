@@ -133,6 +133,7 @@ internal fun SongDetailsPager(
         isNudging = steps.isContinuous,
         isRow = !steps.isContinuous && preferencesController.userPreferences.collectAsStateWithLifecycle().value?.pageTurn == PageTurn.COLUMN,
         stepper = steps.current.stepper,
+        isSongScrollable = steps.isSongScrollable,
         canStepBackInSong = steps.canStepBackInSong,
         canStepForwardInSong = steps.canStepForwardInSong,
         hasPreviousSong = steps.hasPreviousSongToStepTo,
@@ -143,7 +144,7 @@ internal fun SongDetailsPager(
         onBackToTop = { coroutineScope.scrollBackToTop(steps.current.scrollState, "a long press on the step back button") },
     )
     AutoScrollControls(
-        isVisible = steps.isContinuous,
+        isVisible = steps.isContinuous && steps.isSongScrollable,
         autoScrolling = steps.autoScrolling,
         contentPadding = controlsPadding,
     )

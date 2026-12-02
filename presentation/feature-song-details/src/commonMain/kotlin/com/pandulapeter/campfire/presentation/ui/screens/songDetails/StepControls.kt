@@ -35,19 +35,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_move_down
@@ -71,9 +68,11 @@ import org.jetbrains.compose.resources.painterResource
  * The two buttons that step through the song being read: between its rows where it is read across the columns and
  * scrolls, however few of them there are, and between its sections everywhere else, paging through a row or a section
  * taller than the screen on the way (`SongStepper.isPagingBack` and `isPagingForward`, which only change what they are
- * called). Each is there only for as long as there is something of the song to step to in its direction. In a setlist
- * they go on to the song beside this one where there is nothing left in their direction ([hasPreviousSong],
- * [hasNextSong]), and turn to point the way the pager goes to say so; they only leave at the ends of the setlist. There
+ * called). Both are there wherever the song scrolls ([isSongScrollable]), each disabled while there is nothing of it
+ * left to step to in its direction, so that reaching an end moves nothing; a song that fits the screen goes without them.
+ * In a setlist they go on to the song beside this one where there is nothing left in their direction ([hasPreviousSong],
+ * [hasNextSong]), and turn to point the way the pager goes to say so; at the ends of the setlist they are disabled, or
+ * gone for a song that fits. There
  * is one pair for the whole pager, answering whichever song is current, rather than one on every page sliding past with
  * it. The dots of the [stepper]'s stops take the room between them whether or not the buttons are there, so that neither
  * arriving nor leaving moves them.
@@ -96,6 +95,7 @@ internal fun BoxScope.StepControls(
     isNudging: Boolean,
     isRow: Boolean,
     stepper: SongStepper?,
+    isSongScrollable: Boolean,
     canStepBackInSong: Boolean,
     canStepForwardInSong: Boolean,
     hasPreviousSong: Boolean,
@@ -118,11 +118,12 @@ internal fun BoxScope.StepControls(
         else -> -90f
     }
     val back = StepButtonLook(
-        isVisible = canStepBackInSong || hasPreviousSong,
-        rotation = if (canStepBackInSong) stepRotation else pagingRotation,
+        isVisible = isSongScrollable || hasPreviousSong,
+        isEnabled = canStepBackInSong || hasPreviousSong,
+        rotation = if (canStepBackInSong || !hasPreviousSong) stepRotation else pagingRotation,
         description = stringResource(
             when {
-                !canStepBackInSong -> Res.string.song_details_previous_song
+                !canStepBackInSong && hasPreviousSong -> Res.string.song_details_previous_song
                 isNudging || stepper?.isPagingBack == true -> Res.string.song_details_scroll_up
                 isSteppedByRow -> Res.string.song_details_previous_page
                 else -> Res.string.song_details_previous_section
@@ -133,11 +134,12 @@ internal fun BoxScope.StepControls(
         onLongPress = onBackToTop.takeIf { canStepBackInSong },
     )
     val forward = StepButtonLook(
-        isVisible = canStepForwardInSong || hasNextSong,
-        rotation = if (canStepForwardInSong) stepRotation else pagingRotation,
+        isVisible = isSongScrollable || hasNextSong,
+        isEnabled = canStepForwardInSong || hasNextSong,
+        rotation = if (canStepForwardInSong || !hasNextSong) stepRotation else pagingRotation,
         description = stringResource(
             when {
-                !canStepForwardInSong -> Res.string.song_details_next_song
+                !canStepForwardInSong && hasNextSong -> Res.string.song_details_next_song
                 isNudging || stepper?.isPagingForward == true -> Res.string.song_details_scroll_down
                 isSteppedByRow -> Res.string.song_details_next_page
                 else -> Res.string.song_details_next_section
@@ -173,6 +175,7 @@ internal fun stepControlsPadding(pageContentPadding: PaddingValues, layoutDirect
 /** What one of [StepControls]' buttons shows and does, and its long press, where it has one. */
 private class StepButtonLook(
     val isVisible: Boolean,
+    val isEnabled: Boolean,
     val rotation: Float,
     val description: String,
     val shortcut: KeyShortcut,
@@ -271,17 +274,10 @@ private fun StepButton(
         if (look.isVisible) rotation.animateTo(look.rotation)
     }
     CampfireTooltip(label = look.description, shortcut = look.shortcut, isShownOnLongPress = look.onLongPress == null) {
-        SmallFloatingActionButton(
-            // A button that has the focus takes it away with it as it leaves, which leaves nothing on the screen focused
-            // and every key after that to Compose's own focus search, which scrolls the song instead of stepping it. They
-            // are pressed by the same keys the screen hears anyway.
-            modifier = Modifier
-                .size(STEP_BUTTON_SIZE)
-                .focusProperties { canFocus = false }
-                .then(look.onLongPress?.let { Modifier.onLongPressInstead(label = stringResource(Res.string.song_details_back_to_top), onLongPress = it) } ?: Modifier),
+        SongFloatingButton(
+            modifier = look.onLongPress?.let { Modifier.onLongPressInstead(label = stringResource(Res.string.song_details_back_to_top), onLongPress = it) } ?: Modifier,
+            isEnabled = look.isEnabled,
             onClick = look.onClick,
-            // The shadow is drawn around the button by FloatingControlVisibility, which fades it with the button.
-            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         ) {
             Icon(
                 modifier = Modifier.graphicsLayer { rotationZ = rotation.value },

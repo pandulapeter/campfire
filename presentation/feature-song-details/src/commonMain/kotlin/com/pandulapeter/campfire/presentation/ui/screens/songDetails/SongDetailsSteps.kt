@@ -45,6 +45,7 @@ internal data class SongDetailsSteps(
     val hasNextSongToStepTo: Boolean,
     val isContinuous: Boolean,
     val autoScrolling: SongAutoScrolling,
+    val isSongScrollable: Boolean,
     val canStepBackInSong: Boolean,
     val canStepForwardInSong: Boolean,
     val nextSongConfirmation: NextSongConfirmation,
@@ -109,6 +110,9 @@ internal fun rememberSongDetailsSteps(
         songFileName = currentSong?.fileName,
         writeSpeed = writeSpeed,
     )
+    // Whether the song needs its step and play buttons at all: one that fits the screen goes without them, while one that
+    // scrolls keeps them, disabled at its ends, so that reaching an end moves nothing.
+    val isSongScrollable = (current.scrollState?.maxValue ?: 0) > 0
     val canStepBackInSong = if (isContinuous) autoScrolling.scroller?.canNudge(-1) == true else currentPageStepper?.canStepBack == true
     val canStepForwardInSong = if (isContinuous) autoScrolling.scroller?.canNudge(1) == true else currentPageStepper?.canStepForward == true
     val nextSongConfirmation = rememberNextSongConfirmation(
@@ -135,6 +139,7 @@ internal fun rememberSongDetailsSteps(
         hasNextSongToStepTo = hasNextSongToStepTo,
         isContinuous = isContinuous,
         autoScrolling = autoScrolling,
+        isSongScrollable = isSongScrollable,
         canStepBackInSong = canStepBackInSong,
         canStepForwardInSong = canStepForwardInSong,
         nextSongConfirmation = nextSongConfirmation,

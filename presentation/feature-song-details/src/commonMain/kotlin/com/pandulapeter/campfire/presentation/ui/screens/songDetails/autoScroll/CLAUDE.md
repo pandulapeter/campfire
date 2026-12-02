@@ -19,8 +19,8 @@ the next share a height, so any motion takes away what is still to be read.
 - An unmeasured single column, still cut into a chunk a line, so `SongRows` reports every line's top and how many lines
   each chunk plays (lyrics, tab or grid lines, an engraved staff system's bars two a line, none for a title).
 - The step buttons stay (nudging, and going on to the setlist's songs, named Scroll up / down); the dots leave. Play /
-  stop sits just above the next button (its triangle pointing down, unlike the metronome's), only while anything is left
-  to play, its place kept when it is not; only while playing do the countdown and above it the speed slider grow out of
+  stop sits just above the next button (its triangle pointing down, unlike the metronome's), disabled once nothing is
+  left to play and gone only for a song that fits, its place kept when it is not; only while playing do the countdown and above it the speed slider grow out of
   it. Paused, the column holds nothing else: a still countdown and a slider by the edge read as a scrollbar.
 - **The countdown** runs until the scroll can go no further (the last screen at rest, when playing stops), not until the
   last line passes the reading line; it follows every drag, fling, nudge, fold, and speed change.
