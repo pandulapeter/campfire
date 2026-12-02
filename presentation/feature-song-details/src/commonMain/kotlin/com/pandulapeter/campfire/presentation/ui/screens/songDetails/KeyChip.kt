@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -136,7 +137,8 @@ internal fun KeyChip(
 
 /**
  * [KeyChip]'s capo line, growing in from and shrinking towards the key line it sits [isAbove] or under, in the key's own
- * size where it is the chip's only line ([isAlone]: read only mode's song with a capo and no key).
+ * size where it is the chip's only line ([isAlone]: read only mode's song with a capo and no key). Unclipped, fading as its
+ * room opens or closes, rather than cut through by its slot's edge.
  */
 @Composable
 private fun CapoLine(
@@ -146,8 +148,8 @@ private fun CapoLine(
     isAbove: Boolean,
 ) = AnimatedVisibility(
     visible = isVisible,
-    enter = fadeIn() + expandVertically(expandFrom = if (isAbove) Alignment.Bottom else Alignment.Top),
-    exit = fadeOut() + shrinkVertically(shrinkTowards = if (isAbove) Alignment.Bottom else Alignment.Top),
+    enter = fadeIn() + expandVertically(expandFrom = if (isAbove) Alignment.Bottom else Alignment.Top, clip = false),
+    exit = fadeOut() + shrinkVertically(shrinkTowards = if (isAbove) Alignment.Bottom else Alignment.Top, clip = false),
 ) {
     Text(
         text = stringResource(Res.string.song_details_capo_short, capo),
@@ -194,7 +196,8 @@ private fun CrossfadingText(
     end: Dp = 0.dp,
 ) = AnimatedContent(
     targetState = text,
-    transitionSpec = { fadeIn() togetherWith fadeOut() },
+    // Unclipped, or a wider value would be cut at the old one's edges while its room grows to it.
+    transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
     contentAlignment = Alignment.Center,
 ) { shownText ->
     if (shownText.isNotEmpty()) {

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -308,7 +309,9 @@ private fun StepperFieldDecoration(
     if (!isFocused) {
         AnimatedContent(
             targetState = StepperLabel(value = value, key = valueKey),
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            // Unclipped, or a wider value (a slider dragged from 99 to 100) would be cut at the old one's edges while its room
+            // grows to it.
+            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
             contentKey = { it.key },
         ) { label ->
             // Silent: the field under it is what a screen reader focuses, and it says the same value.

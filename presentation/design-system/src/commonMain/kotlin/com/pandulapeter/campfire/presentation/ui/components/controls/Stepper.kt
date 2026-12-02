@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -304,7 +305,9 @@ private fun StepperValue(
         Row(verticalAlignment = Alignment.CenterVertically) {
             AnimatedContent(
                 targetState = StepperLabel(value = value, key = valueKey),
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                // Unclipped, or a wider value (a slider dragged from 99 to 100) would be cut at the old one's edges while its room
+                // grows to it.
+                transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
                 contentKey = { it.key },
             ) { label ->
                 Text(
