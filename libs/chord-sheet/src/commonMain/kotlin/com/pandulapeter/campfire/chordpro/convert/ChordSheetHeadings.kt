@@ -91,6 +91,11 @@ internal object ChordSheetHeadings {
         "\u05e4\u05ea\u05d9\u05d7\u05d4" to "intro",
         "\u05e1\u05d5\u05dc\u05d5" to "solo",
         "\u05e1\u05d9\u05d5\u05dd" to "outro",
+        "s\u00f3lo" to "solo",
+        "\u0432\u0441\u0442\u0443\u043f" to "intro",
+        "\u0441\u043e\u043b\u043e" to "solo",
+        "\u043a\u043e\u0434\u0430" to "outro",
+        "\u043f\u0440\u043e\u0433\u0440\u0430\u0448" to "interlude",
     )
 
     private const val PRE_CHORUS = "pre-chorus"
@@ -99,22 +104,25 @@ internal object ChordSheetHeadings {
     private val preChorus = listOf(
         "Pre-Chorus", "Pre Chorus", "Prechorus", "Pr\u00e9-Refr\u00e3o", "Pre-Coro", "Pre-Estribillo", "Preestribillo", "Pr\u00e9-refrain",
         "Pre-refrain", "Pre-ritornello", "Pre-refren", "Pre-refr\u00e9n", "\u05d8\u05e8\u05d5\u05dd\u05be\u05e4\u05d6\u05de\u05d5\u05df",
+        "Predrefr\u00e9n", "P\u0159edrefr\u00e9n", "\u041f\u0435\u0440\u0435\u0434\u043f\u0440\u0438\u0441\u043f\u0456\u0432",
     )
 
     private val verse = listOf(
         "Verse", "Versszak", "Vsz.", "Vsz", "Ver.", "Ver", "Strophe", "Strofa", "Strof\u0103", "Zwrotka", "Couplet", "Estrofa", "Estrofe", "Verso", "\u05d1\u05d9\u05ea",
+        "Sloka", "Sloha", "\u041a\u0443\u043f\u043b\u0435\u0442",
     )
     private val chorus = listOf(
         "Chorus", "Refrain", "Refr\u00e9n", "Ref.", "Ref", "R.", "R", "Ritornello", "Refren", "Refrein", "Refr\u00e3o", "Refrao", "Coro",
-        "Estribillo", "Hook", "\u05e4\u05d6\u05de\u05d5\u05df",
+        "Estribillo", "Hook", "\u05e4\u05d6\u05de\u05d5\u05df", "\u041f\u0440\u0438\u0441\u043f\u0456\u0432",
     )
     private val bridge = listOf(
         "Bridge", "Post-Chorus", "Post Chorus", "Postchorus", "Puente", "Ponte", "Pont", "Brug",
-        "\u00c1tk\u00f6t\u00e9s", "\u00c1tvezet\u00e9s", "\u05d2\u05e9\u05e8", "\u05de\u05e2\u05d1\u05e8",
+        "\u00c1tk\u00f6t\u00e9s", "\u00c1tvezet\u00e9s", "\u05d2\u05e9\u05e8", "\u05de\u05e2\u05d1\u05e8", "Brid\u017e", "\u0411\u0440\u0438\u0434\u0436",
     ) + preChorus
     private val untyped = listOf(
         "Intro", "Outro", "Solo", "Interlude", "Instrumental", "Instrumental break", "Tag", "Coda", "Ending", "Break", "Breakdown", "Vamp",
         "Turnaround", "Parte", "Sz\u00f3l\u00f3", "Assolo", "\u05e4\u05ea\u05d9\u05d7\u05d4", "\u05e1\u05d9\u05d5\u05dd", "\u05e1\u05d5\u05dc\u05d5",
+        "S\u00f3lo", "\u0412\u0441\u0442\u0443\u043f", "\u0421\u043e\u043b\u043e", "\u041a\u043e\u0434\u0430", "\u041f\u0440\u043e\u0433\u0440\u0430\u0448", "Tussenspel",
     )
 
     /** Words that are also sung, which make a heading on their own only with brackets, a colon, or a chord row or blank line after them. */

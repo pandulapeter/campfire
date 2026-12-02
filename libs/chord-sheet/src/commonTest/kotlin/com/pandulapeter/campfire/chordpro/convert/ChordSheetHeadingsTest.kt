@@ -26,6 +26,10 @@ class ChordSheetHeadingsTest {
             listOf("Strofa", "Ritornello", "Bridge", "Pre-ritornello", "Intro", "Assolo", "Outro"),
             listOf("Strof\u0103", "Refren", "Bridge", "Pre-refren", "Intro", "Solo", "Outro"),
             listOf("Versszak", "Refr\u00e9n", "\u00c1tk\u00f6t\u00e9s", "Pre-refr\u00e9n", "Intro", "Sz\u00f3l\u00f3", "Outro"),
+            listOf("Sloka", "Refr\u00e9n", "Bridge", "P\u0159edrefr\u00e9n", "Intro", "S\u00f3lo", "Outro"),
+            listOf("Sloha", "Refr\u00e9n", "Brid\u017e", "Predrefr\u00e9n", "Intro", "S\u00f3lo", "Outro"),
+            listOf("\u041a\u0443\u043f\u043b\u0435\u0442", "\u041f\u0440\u0438\u0441\u043f\u0456\u0432", "\u0411\u0440\u0438\u0434\u0436", "\u041f\u0435\u0440\u0435\u0434\u043f\u0440\u0438\u0441\u043f\u0456\u0432", "\u0412\u0441\u0442\u0443\u043f", "\u0421\u043e\u043b\u043e", "\u041a\u043e\u0434\u0430"),
+            listOf("Couplet", "Refrein", "Bridge", "Pre-chorus", "Intro", "Solo", "Outro"),
         )
         val types = listOf("verse", "chorus", "bridge", "pre-chorus", "intro", "solo", "outro")
         labels.forEach { language ->
