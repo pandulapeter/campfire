@@ -82,7 +82,7 @@ internal class UnitHeightPastWidestTest {
         val kinds = units.itemRanges.indices.filter { flags[it] }.map { sections[units.unitSections[it]]::class.simpleName }.toSet()
         assertTrue(kinds.containsAll(EXPECTED_KINDS.filter { layoutDirection == LayoutDirection.Ltr }), kinds.toString())
         val failures = mutableListOf<String>()
-        val foldedRuns = FoldedRuns(collapsed = folded, toggled = emptySet(), onToggled = {})
+        val foldedRuns = FoldedRuns(collapsed = folded, toggled = emptySet(), hiding = { false }, alpha = { 1f }, onToggled = {})
         val style = TextStyle(fontSize = 16.sp)
         val chordStyle = style.copy(fontWeight = FontWeight.Bold)
         val density = Density(2f)

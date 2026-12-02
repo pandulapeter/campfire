@@ -22,14 +22,26 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
  * (`intro#1/picking pattern#1`), never by its position on the page, so that what is saved still names the same part of
  * the song after a verse was added above it. A key that names nothing any more (the section was renamed or removed)
  * simply unfolds nothing.
+ *
+ * A fold on its way out is still drawn, at [alphaOf] while [isHiding] (see `FoldStage`), its chevron already folded
+ * ([isShownExpanded]).
  */
 internal class FoldedRuns(
     private val collapsed: Set<String>,
     private val toggled: Set<String>,
+    private val hiding: (key: String) -> Boolean,
+    private val alpha: (key: String) -> Float,
     private val onToggled: (key: String) -> Unit,
 ) {
 
     fun isCollapsed(key: String) = key in collapsed
+
+    fun isShownExpanded(key: String) = key !in collapsed && !hiding(key)
+
+    fun isHiding(key: String) = hiding(key)
+
+    /** How opaque what [key] folds is drawn, which is state: read it where it is drawn. */
+    fun alphaOf(key: String) = alpha(key)
 
     fun hasBeenToggled(key: String) = key in toggled
 

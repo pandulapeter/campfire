@@ -56,6 +56,7 @@ internal class SectionGlides(
 ) {
 
     private val glides = HashMap<Any, SectionGlide>()
+    private val heightGlides = HashMap<Any, SectionGlide>()
     private var lastKeys: List<Any>? = null
     private var lastGrid: DecidedGrid? = null
     private var lastArrival: Any? = null
@@ -63,12 +64,18 @@ internal class SectionGlides(
     /** How far from its place the chunk or the card of [key] is drawn, which is state. */
     fun offsetOf(key: Any) = glides[key]?.offset ?: IntOffset.Zero
 
+    /** How much taller than its place the card of [key] is drawn, which is state. */
+    fun heightOffsetOf(key: Any) = heightGlides[key]?.offset?.y ?: 0
+
     /**
      * Takes the [positions] the sections of [keys] are placed at in [grid], and starts a glide for every one whose
      * position moved: every one where [glidesEveryMove], otherwise only where the grid changed (see [SectionMotion]).
-     * A new [arrival] (`SongNotations.arrival`) places every one at once for the pass that first sees it.
+     * A new [arrival] (`SongNotations.arrival`) places every one at once for the pass that first sees it. The [heights]
+     * the same keys are placed at, where one is not negative (the cards'), change the same way: a card is only a
+     * background, so growing it on the spring its neighbours move on re-arranges nothing in it, and a card that shrank or
+     * grew at once would have its edge jump while everything around it glides.
      */
-    fun follow(keys: List<Any>, grid: DecidedGrid, positions: Array<IntOffset>, glidesEveryMove: Boolean, arrival: Any?) {
+    fun follow(keys: List<Any>, grid: DecidedGrid, positions: Array<IntOffset>, heights: IntArray, glidesEveryMove: Boolean, arrival: Any?) {
         // A tune's first rendering is data arriving: the pass that lays it out sends every section straight to its new
         // place, the grid's jump included, and only that pass. A token rather than a flag, which would stay set until the
         // song is next composed and silence a later move that only measures.
@@ -78,17 +85,15 @@ internal class SectionGlides(
         if (keys != lastKeys) {
             val current = keys.toHashSet()
             glides.entries.removeAll { (key, glide) -> (key !in current).also { if (it) glide.stop() } }
+            heightGlides.entries.removeAll { (key, glide) -> (key !in current).also { if (it) glide.stop() } }
             lastKeys = keys
         }
         val isNewGrid = lastGrid.let { it != null && !it.hasSameCellsAs(grid) }
         lastGrid = grid
+        val isGliding = !isArrival && (glidesEveryMove || isNewGrid)
         keys.forEachIndexed { index, key ->
-            val glide = glides.getOrPut(key) { SectionGlide() }
-            val previous = glide.target
-            glide.target = positions[index]
-            if (!isArrival && (glidesEveryMove || isNewGrid) && previous != null && previous != positions[index]) {
-                glide.start(jump = previous - positions[index], scope = scope, spec = spec)
-            }
+            glides.getOrPut(key) { SectionGlide(scope, spec) }.follow(positions[index], isGliding)
+            if (heights[index] >= 0) heightGlides.getOrPut(key) { SectionGlide(scope, spec) }.follow(IntOffset(0, heights[index]), isGliding)
         }
     }
 }
@@ -98,7 +103,7 @@ internal class SectionGlides(
  * [offset] in the pass that finds it rather than when the coroutine that animates it gets to run, which is after that
  * frame has been placed, so the section would otherwise be drawn at its new place for a frame before being sent back.
  */
-private class SectionGlide {
+private class SectionGlide(private val scope: CoroutineScope, private val spec: AnimationSpec<IntOffset>) {
 
     var target: IntOffset? = null
     private val animatable = Animatable(IntOffset.Zero, IntOffset.VectorConverter)
@@ -107,7 +112,7 @@ private class SectionGlide {
 
     val offset get() = animatable.value + pendingJump
 
-    fun start(jump: IntOffset, scope: CoroutineScope, spec: AnimationSpec<IntOffset>) {
+    private fun start(jump: IntOffset) {
         pendingJump += jump
         job?.cancel()
         job = scope.launch {
@@ -116,6 +121,13 @@ private class SectionGlide {
             pendingJump = IntOffset.Zero
             animatable.animateTo(targetValue = IntOffset.Zero, animationSpec = spec, initialVelocity = velocity)
         }
+    }
+
+    /** Takes the [place] it is laid out at now, starting a glide from the last one where [isGliding]. */
+    fun follow(place: IntOffset, isGliding: Boolean) {
+        val previous = target
+        target = place
+        if (isGliding && previous != null && previous != place) start(jump = previous - place)
     }
 
     fun stop() {

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import com.pandulapeter.campfire.presentation.ui.songView.model.CardKey
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
+import com.pandulapeter.campfire.presentation.ui.songView.grid.DecidedGrid
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionGrid
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMeasurements
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMetrics
@@ -38,10 +39,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -77,7 +80,8 @@ import kotlin.math.roundToInt
  * down to nothing, its size and content already the new ones. A single change glides every section that moved
  * ([glidesEveryMove]); a change that keeps coming only glides where the grid changes, since only that moves a section by
  * more than the frame's own change, and everything else is followed as it comes. The dividers between the rows glide
- * with them. A tune's first rendering ([arrival]) is data arriving, and the pass that lays it out places everything.
+ * with them, and the cards grow and shrink with them ([SectionCards]). A tune's first rendering ([arrival]) is data
+ * arriving, and the pass that lays it out places everything.
  *
  * The layout is measured on every frame of a navigation transition and of a window being resized, so what the search
  * finds is kept in [sectionMeasurements]: the intrinsic height of every section at every width it was asked about,
@@ -267,19 +271,14 @@ internal fun SongSectionsLayout(
         val cardPlaceables = cards.map { (card, bounds) -> cardMeasurables[card].measure(Constraints.fixed(bounds.width, bounds.height)) }
         val dividerTopsNow = arrangement.dividerTops.take((grid.pageCount - 1).coerceAtLeast(0))
         if (isLookingAhead && sectionGlides != null) {
-            sectionGlides.follow(
-                keys = unitKeys + cards.map { cardKeys[it.first] } + dividerTopsNow.indices.map(::DividerKey),
+            sectionGlides.followPlacement(
+                unitKeys = unitKeys,
+                cardKeys = cardKeys,
                 grid = decidedGrid,
-                // A chunk is followed by its first line of text rather than by its top, so that a line whose chords come
-                // or go, growing or shrinking above its lyrics, glides its words from where they were rather than sending
-                // them a chord's height off first.
-                positions = Array(unitCount + cards.size + dividerTopsNow.size) {
-                    when {
-                        it < unitCount -> positions[it] + IntOffset(0, placeables[it][FirstBaseline].takeIf { baseline -> baseline != AlignmentLine.Unspecified } ?: 0)
-                        it < unitCount + cards.size -> cards[it - unitCount].second.topLeft
-                        else -> IntOffset(0, dividerTopsNow[it - unitCount - cards.size])
-                    }
-                },
+                positions = positions,
+                placeables = placeables,
+                cards = cards,
+                dividerTops = dividerTopsNow,
                 glidesEveryMove = glidesEveryMove,
                 arrival = arrival,
             )
@@ -300,6 +299,42 @@ internal fun SongSectionsLayout(
             if (!isLookingAhead) dividerTops.value = dividerTopsNow
         }
     }
+}
+
+/**
+ * Hands the glides where the chunks of [unitKeys] ([placeables] at [positions]), the [cards], and the dividers at
+ * [dividerTops] are placed now, and how tall the cards are.
+ */
+private fun SectionGlides.followPlacement(
+    unitKeys: List<UnitKey>,
+    cardKeys: List<CardKey>,
+    grid: DecidedGrid,
+    positions: Array<IntOffset>,
+    placeables: List<Placeable>,
+    cards: List<Pair<Int, IntRect>>,
+    dividerTops: List<Int>,
+    glidesEveryMove: Boolean,
+    arrival: Any?,
+) {
+    val unitCount = unitKeys.size
+    val count = unitCount + cards.size + dividerTops.size
+    follow(
+        keys = unitKeys + cards.map { cardKeys[it.first] } + dividerTops.indices.map(::DividerKey),
+        grid = grid,
+        // A chunk is followed by its first line of text rather than by its top, so that a line whose chords come
+        // or go, growing or shrinking above its lyrics, glides its words from where they were rather than sending
+        // them a chord's height off first.
+        positions = Array(count) {
+            when {
+                it < unitCount -> positions[it] + IntOffset(0, placeables[it][FirstBaseline].takeIf { baseline -> baseline != AlignmentLine.Unspecified } ?: 0)
+                it < unitCount + cards.size -> cards[it - unitCount].second.topLeft
+                else -> IntOffset(0, dividerTops[it - unitCount - cards.size])
+            }
+        },
+        heights = IntArray(count) { if (it in unitCount..<unitCount + cards.size) cards[it - unitCount].second.height else -1 },
+        glidesEveryMove = glidesEveryMove,
+        arrival = arrival,
+    )
 }
 
 /** What the divider over the row after the [index]-th one glides by, among the keys of the sections' glides. */

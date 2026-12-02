@@ -93,8 +93,10 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   readers keep the toggle as its action.
   Buttons inside the song (a missing picture's, the part picker, the cut-song notice) keep their taps; chord names in
   the lyrics have no gesture. Breadcrumbs (kinds only): `Fold: …`, and `Picture: …`.
-- A fold re-measures only its section. An unfolding run animates only opacity: a height still animating would be
-  measured halfway.
+- A fold re-measures only its section, and is staged (`FoldStage`): a fold fades its body out in place first and is
+  saved only then (its chevron turns at once), so the page closes the gap with nothing fading; an unfold is saved at
+  once and its body fades in once the page has mostly made room (`fadingIn`'s delay). Only opacity is animated: a
+  height still animating would be measured halfway.
 
 ### Layout (`SongSectionsLayout`)
 
@@ -117,12 +119,13 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - **Motion**: a single change glides every section, card, and divider from its old place to its new (`SectionGlides`);
   continuous changes (pinch, resize, title row collapse, the dock) follow directly, only a new grid's jump
   glided. **Only places are animated, never sizes** (no `animateBounds`): content is arranged once at its new size, not
-  re-wrapped every frame. One spring for all (`SongMotionSpec`). Controls, diagrams, and scale chips travel to a new row
+  re-wrapped every frame. A card, only a background, is the exception: its height follows on the same glide, measured
+  in its own node. One spring for all (`SongMotionSpec`). Controls, diagrams, and scale chips travel to a new row
   arrangement too, except during a pinch. **A tune's first rendering is data arriving**: that pass places everything at
   once, never springing the song during an enter transition.
 - **A section is keyed by what it is, not what it shows** (`sectionKeysOf`), so it glides rather than being composed
   afresh; it is followed by its first baseline, so words a chord row grows over glide from where they were. A chunk or
-  control coming with any other single change fades in where it lands.
+  control coming with any other single change fades in where it lands, once the glide is mostly done.
 - **A change of how the song is shown is staged** (`SongChange`, `songDetails/StagedSongFrame.kt`; read only mode
   too, its fold chevrons leaving and arriving and its unfolded sections held until the page moves): what it takes away
   fades out while the page is held, then the new page glides, then what it brings fades in.

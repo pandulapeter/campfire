@@ -16,10 +16,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 
 /**
  * Fades in what a single change brings onto a song page - a run of tablature, a grid or the song's info card as it is
- * unfolded, a section that was not there - while the sections around it glide to make room ([SectionMotion.SPRING]).
+ * unfolded, a section that was not there - once the sections around it have mostly glided to make room
+ * ([SectionMotion.SPRING], [ARRIVAL_DELAY_MILLIS]): arriving while everything around it still moves, it would read as
+ * one more thing moving rather than as what the room was made for.
  * Only the opacity is animated, never the size: the column layout decides where every section goes from their
  * intrinsic heights, and a run whose height was still on its way would be measured halfway there.
  *
@@ -38,6 +41,15 @@ internal fun Modifier.fadingIn(
     if (!fades) return if (keepsLayer) graphicsLayer() else this
     val alpha = remember { Animatable(0f) }
     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    LaunchedEffect(alpha) { alpha.animateTo(1f, spec) }
+    LaunchedEffect(alpha) {
+        delay(ARRIVAL_DELAY_MILLIS)
+        alpha.animateTo(1f, spec)
+    }
     return graphicsLayer { this.alpha = alpha.value }
 }
+
+/**
+ * How long the sections glide before what a single change brings starts fading in: most of the way of the spring they
+ * move on ([SongMotionSpec]), so that it arrives in a page that has nearly come to rest.
+ */
+private const val ARRIVAL_DELAY_MILLIS = 250L

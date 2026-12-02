@@ -110,14 +110,14 @@ internal fun SongSectionContent(
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
     val sectionFold = section.foldKey
-    fun foldToggle(key: String) = foldedRuns?.let { FoldToggle(isExpanded = !it.isCollapsed(key), onToggled = { it.toggle(key) }) }
+    fun foldToggle(key: String) = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(key), onToggled = { it.toggle(key) }) }
     // A header over nothing (a recalled chorus with nothing left to show) has nothing to fold.
     val sectionToggle = if (section.parts.isNotEmpty() && (header != null || wholeSectionKind != null)) foldToggle(sectionFold) else null
     // An unnamed section is headed even where nothing folds (the editor's preview), by a pill as wide as the one with
     // the chevron in it, so that the preview lays the song out the way the details screen will — unless it is nothing
     // but tablature or a grid, which the toggle row named after that heads instead.
     val isHeaderShown = header != null && (header != UNNAMED_SECTION_HEADER || wholeSectionKind == null)
-    val hasBody = section.parts.isNotEmpty() && sectionToggle?.isExpanded != false
+    val hasBody = section.parts.isNotEmpty() && (sectionToggle == null || foldedRuns?.isCollapsed(sectionFold) != true)
     val chevronSize = FOLD_CHEVRON_SIZE * fontScale
     val isFirstChunk = items.first == 0
     val isLastChunk = items.last >= section.itemCount - 1
@@ -152,7 +152,7 @@ internal fun SongSectionContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .fadingIn(isFadingIn = foldedRuns?.hasBeenToggled(sectionFold) == true)
+            .fadingIn(isFadingIn = foldedRuns?.hasBeenToggled(sectionFold) == true).foldingAway(foldedRuns, sectionFold)
             .padding(
                 if (isOnCard) {
                     PaddingValues(
@@ -342,13 +342,13 @@ private fun SectionRun(
             FoldToggleRow(
                 kind = kind,
                 label = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run),
-                toggle = FoldToggle(isExpanded = !foldedRuns.isCollapsed(runFoldKey), onToggled = { foldedRuns.toggle(runFoldKey) }),
+                toggle = FoldToggle(isExpanded = foldedRuns.isShownExpanded(runFoldKey), onToggled = { foldedRuns.toggle(runFoldKey) }),
                 style = headerStyle,
                 chevronSize = chevronSize,
             )
         }
         if (foldedRuns.isCollapsed(runFoldKey)) return
-        Modifier.fadingIn(isFadingIn = foldedRuns.hasBeenToggled(runFoldKey), keepsLayer = true)
+        Modifier.fadingIn(isFadingIn = foldedRuns.hasBeenToggled(runFoldKey), keepsLayer = true).foldingAway(foldedRuns, runFoldKey)
     }
     val notationRun = if (kind == FoldableKind.VERBATIM) notations.of(tune) else null
     // Music is laid out from the left whatever the song's direction: a grid's bars, a staff, a tune. Its toggle above is

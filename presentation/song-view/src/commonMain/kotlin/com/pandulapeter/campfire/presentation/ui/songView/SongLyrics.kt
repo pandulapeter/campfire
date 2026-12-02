@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongMetadataSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
-import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.InstrumentPillContent
 import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -38,12 +37,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
 import com.pandulapeter.campfire.presentation.ui.notation.notationSlotLines
@@ -193,22 +188,7 @@ fun SongLyrics(
     val glideScope = rememberCoroutineScope()
     val sectionGlides = if (sectionMotion == SectionMotion.NONE) null else remember(glideScope) { SectionGlides(glideScope, SongMotionSpec) }
     val density = LocalDensity.current
-    // Kept across a new song text rather than keyed on it, since a transposition or a tag put on rewrites the song and
-    // must not make what was just unfolded fade in a second time.
-    var toggledFolds by remember { mutableStateOf(emptySet<String>()) }
-    // Remembered rather than built on every composition, since every section's content is handed it and compares it
-    // by identity: it is rebuilt exactly when what it answers changes, and the sections skip on everything else.
-    val latestOnFoldToggled by rememberUpdatedState(onFoldToggled)
-    val foldedRuns = if (onFoldToggled == null) null else remember(foldedSections, toggledFolds) {
-        FoldedRuns(
-            collapsed = foldedSections,
-            toggled = toggledFolds,
-            onToggled = { key ->
-                toggledFolds += key
-                latestOnFoldToggled?.invoke(key)
-            },
-        )
-    }
+    val foldedRuns = rememberFoldedRuns(foldedSections = foldedSections, scope = glideScope, onFoldToggled = onFoldToggled)
     // The styles the lines are measured with carry no color, which is given where the text is drawn instead: every
     // line of the song is measured again whenever a key of its measurement changes, and the color scheme changes on
     // every frame of a theme cross-fade while the size of the text does not.
@@ -338,6 +318,7 @@ fun SongLyrics(
                         units = units,
                         unitKeys = unitKeys,
                         cardKeys = cardKeys,
+                        sectionGlides = sectionGlides,
                         sectionMotion = sectionMotion,
                         placesAtOnce = isResizing || isNotationArriving,
                         isTextScaling = isTextScaling,

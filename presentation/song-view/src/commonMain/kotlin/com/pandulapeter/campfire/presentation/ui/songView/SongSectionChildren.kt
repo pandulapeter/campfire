@@ -53,6 +53,7 @@ internal fun SongSectionChildren(
     units: SongUnits,
     unitKeys: List<UnitKey>,
     cardKeys: List<CardKey>,
+    sectionGlides: SectionGlides?,
     sectionMotion: SectionMotion,
     placesAtOnce: Boolean,
     isTextScaling: Boolean,
@@ -122,7 +123,7 @@ internal fun SongSectionChildren(
     }
     // The cards the pieces of the sections on a card are drawn on, as many as each could be cut into; the ones a layout
     // has no piece for stay unmeasured.
-    SectionCards(cardKeys = cardKeys)
+    SectionCards(cardKeys = cardKeys, sectionGlides = sectionGlides)
 }
 
 /** Whether [SongSectionChildren] is composing for the first time, read when each chunk is first composed. Not a state. */
