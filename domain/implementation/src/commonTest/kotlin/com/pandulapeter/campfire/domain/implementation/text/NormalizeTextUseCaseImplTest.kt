@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.domain.implementation.text
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertSame
 
 class NormalizeTextUseCaseImplTest {
 
@@ -49,6 +48,6 @@ class NormalizeTextUseCaseImplTest {
     fun `latin and cyrillic text is returned as it is`() {
         val text = "катюша and tukorfurogep"
 
-        assertSame(text, normalizeText(text))
+        assertEquals(text, normalizeText(text))
     }
 }

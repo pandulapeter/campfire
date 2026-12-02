@@ -64,7 +64,17 @@ internal fun Project.configureKotlinMultiplatform(
         iosArm64()
         iosSimulatorArm64()
         wasmJs {
-            browser()
+            browser {
+                // Every module's common tests run in headless Chrome too (CI's web test job), where the browser's own
+                // regular expressions, number formatting, and text handling are underneath them. One Karma configuration
+                // serves them all: some suites take far longer there than mocha's two seconds a test.
+                testTask {
+                    useKarma {
+                        useChromeHeadless()
+                        useConfigDirectory(rootDir.resolve("gradle/karma.config.d"))
+                    }
+                }
+            }
         }
         // The default template has no group for the two JVM targets, so code both of them need (java.io.File) would
         // otherwise be kept twice. Extended rather than replaced: a dependsOn written by hand switches the default

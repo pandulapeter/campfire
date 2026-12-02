@@ -37,6 +37,10 @@ invalidate the main build.
 - `archivesName` and the Android namespace derive from the Gradle path (klibs carry the artifact name, and many modules
   are called `api` or `implementation`).
 - Every test source set opts in to `ExperimentalCoroutinesApi` here; no test file or module build file does.
+- Every module's `wasmJsBrowserTest` runs in headless Chrome with the Karma configuration in `gradle/karma.config.d`
+  (mocha's and Karma's timeouts lifted, Compose resources served, the reporter's output a line per message, which
+  Gradle reads a megabyte at most at a time); a module's own `karma.config.d` is not read. `campfire-compose-library`
+  declares the wasm executable Compose's browser tests need to load Skiko.
 - Every version comes from the catalog; nothing here hardcodes one.
 
 ## Tasks

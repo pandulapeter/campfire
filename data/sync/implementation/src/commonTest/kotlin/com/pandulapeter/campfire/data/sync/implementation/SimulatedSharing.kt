@@ -193,7 +193,7 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
                 emptyList()
             }
             val texts = if (entry.kind == SharedLinkKind.SETLIST.id) songs.map { it.second } else listOf(item)
-            val named = texts.flatMapTo(sortedSetOf()) { libraryFilesNamedBy(it) }
+            val named = texts.flatMap { libraryFilesNamedBy(it) }.sorted().toSet()
             val files = named.mapNotNull { name -> folder["${LibraryCollections.FILES.id}/$name"]?.let { IMAGES_FOLDER + name to it.second } }
             val expected = (listOf(entry.fileName to item) + songs + files).toMap()
             // A file whose folder copy is damaged past repair (`run/CLAUDE.md`) no device holds, so a copy built since

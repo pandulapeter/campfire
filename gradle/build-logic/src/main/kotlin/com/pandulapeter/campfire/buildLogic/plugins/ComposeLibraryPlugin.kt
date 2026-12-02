@@ -17,8 +17,10 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
+@OptIn(ExperimentalWasmDsl::class)
 class ComposeLibraryPlugin : Plugin<Project> {
 
     override fun apply(target: Project): Unit = with(target) {
@@ -31,6 +33,11 @@ class ComposeLibraryPlugin : Plugin<Project> {
         }
         extensions.configure<KotlinMultiplatformExtension> {
             configureKotlinMultiplatform(this)
+            // Compose's browser tests load Skiko's runtime only from a test bundle webpack makes, which it makes only for
+            // a target with an executable; the library's own klib, which the web app links, stays as it was.
+            wasmJs {
+                binaries.executable()
+            }
             configure<KotlinMultiplatformAndroidLibraryTarget> {
                 androidResources {
                     enable = true

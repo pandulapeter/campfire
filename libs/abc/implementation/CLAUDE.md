@@ -73,4 +73,4 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   no `Exception`. Neither has resources, so the build generates the scripts' text as Kotlin from the very files in
   `jvmSharedMain/resources`.
 - The tests run the real engine of each platform (desktopTest, iosSimulatorArm64Test, wasmJsBrowserTest); CI runs the
-  desktop's.
+  desktop's and the browser's.

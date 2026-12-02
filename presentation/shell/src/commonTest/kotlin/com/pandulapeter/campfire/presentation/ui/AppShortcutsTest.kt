@@ -59,7 +59,8 @@ class AppShortcutsTest {
     fun `T taps the tempo like M and Ctrl or Cmd with N and A or S are the list screens' New and Select all and Share or export`() {
         assertEquals(AppShortcut.TapTempo, shortcut(Key.T))
         assertNull(shortcut(Key.T, isCtrlOrMeta = true))
-        assertEquals(AppShortcut.NewItem, shortcut(Key.N, isCtrlOrMeta = true))
+        // The browser keeps Ctrl or Cmd and N for a new window, so the web has no New key.
+        assertEquals(AppShortcut.NewItem.takeIf { KeyShortcut.NEW.isAvailable }, shortcut(Key.N, isCtrlOrMeta = true))
         assertNull(shortcut(Key.N, isCtrlOrMeta = true, isShift = true))
         assertEquals(AppShortcut.SelectAllSongs, shortcut(Key.A, isCtrlOrMeta = true))
         assertNull(shortcut(Key.A, isCtrlOrMeta = true, isShift = true))

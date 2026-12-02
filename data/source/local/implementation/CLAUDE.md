@@ -54,8 +54,8 @@ Skipped or unreadable files are logged to the injected `Logger`.
   `QuotaExceededError` on the web, so the app and sync say the device is full.
 - **Contract**: `FileStorageContractTest` (`commonTest`), run on the desktop over `JvmFileStorage`, on the iOS
   simulator over `FoundationFileStorage` (`iosSimulatorArm64Test`, CI's `compile-ios` job), and in headless Chrome over
-  `OpfsFileStorage` under a folder of its own per test (`wasmJsBrowserTest`, filtered to it and
-  `OpfsStagedUnpackTimeTest`, CI's `compile` job); what only the JVM does stays in `JvmFileStorageTest`. `LargeFileMemoryTest` exports two 50 MiB attachments and
+  `OpfsFileStorage` under a folder of its own per test (`wasmJsBrowserTest`, with the rest of the module's tests, CI's
+  `test-web` job); what only the JVM does stays in `JvmFileStorageTest`. `LargeFileMemoryTest` exports two 50 MiB attachments and
   copies a 50 MiB draft file in a JVM capped at 128 MB (`largeFileMemoryTest`, which `desktopTest` depends on).
 - **Random reads, moves, copies, free space** (`openSource`, `moveInto`, `copyInto`, `availableSpace`): a `FileSource`
   reads at 64-bit positions (JVM `FileChannel` opened `READ` only, iOS `pread`, the web slices of one `File` snapshot);
@@ -172,7 +172,7 @@ it; iOS marks the folder) and no sync, and is emptied of other sessions' names o
   library export at the edge of `ExportLibraryUseCase.MEMORY_BUDGET` ending in a 50 MiB attachment that deflates, an
   export round trip past 65,535 files, cancellations, a filling
   disk, `NO_SPACE`'s amount, a killed write, a staged file gone. `OpfsStagedUnpackTimeTest` (`wasmJsBrowserTest`) holds a staged 70,000-entry unpack in headless Chrome to five
-  minutes (`karma.config.d` lifts mocha's two seconds).
+  minutes (`gradle/karma.config.d` lifts mocha's two seconds).
 
 ## Documents (`model/`, `mapper/`)
 

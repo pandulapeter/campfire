@@ -21,17 +21,6 @@ koinCompiler {
 }
 
 kotlin {
-    wasmJs {
-        browser {
-            // Only what the browser itself does runs there (CI's web storage step): the storage contract, and the time a
-            // staged archive of many entries takes to unpack over it. The rest of the module's tests run on the desktop.
-            testTask {
-                useKarma { useChromeHeadless() }
-                filter.includeTestsMatching("*OpfsFileStorageContractTest*")
-                filter.includeTestsMatching("*OpfsStagedUnpackTimeTest*")
-            }
-        }
-    }
     sourceSets {
         commonMain.dependencies {
             api(project(":data:source:local:api"))
