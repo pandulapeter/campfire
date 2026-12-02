@@ -46,6 +46,7 @@ internal fun Project.configureKotlinMultiplatform(
         "release" -> NativeBuildType.RELEASE
         else -> error("campfire.iosTestBuildType is \"$value\", not debug or release.")
     }
+    skipIosTestsOfOtherShards()
     extension.apply {
         jvmToolchain {
             languageVersion.set(JavaLanguageVersion.of(libs.version("jvmTarget").toInt()))
@@ -125,5 +126,33 @@ internal fun Project.configureKotlinMultiplatform(
         sourceSets.matching { it.name.endsWith("Test") }.configureEach {
             languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi")
         }
+    }
+}
+
+/**
+ * Leaves this module's iOS tests to another runner when `campfire.iosTestShard` (`<shard>/<shards>`, `1/1` runs them all)
+ * hands them to one: CI splits them over several, since a module's test link cannot come from the build cache and, one
+ * after another on one three-core runner, they took the better part of an hour. The modules with tests are dealt out in
+ * the order of their paths, which spreads the heavy ones (the formats, the import, sync, the storage) over the shards and
+ * needs no list to keep: a module that gains tests takes its turn. The test's compilation, link, and run are switched
+ * off, not left out of the command line, so that the unqualified task still names every module.
+ */
+private fun Project.skipIosTestsOfOtherShards() {
+    val value = property("campfire.iosTestShard").toString()
+    val (shard, shards) = value.split("/").mapNotNull(String::toIntOrNull).takeIf { it.size == 2 && it[0] in 1..it[1] }
+        ?: error("campfire.iosTestShard is \"$value\", not <shard>/<shards>.")
+    if (shards == 1) return
+    val modulesWithTests = rootProject.allprojects
+        .filter { module -> module.file("src/commonTest").isDirectory || module.file("src/iosTest").isDirectory }
+        .map { it.path }
+        .sorted()
+    val index = modulesWithTests.indexOf(path)
+    if (index < 0 || index % shards == shard - 1) return
+    tasks.matching { task ->
+        task.name == "iosSimulatorArm64Test" ||
+            task.name == "compileTestKotlinIosSimulatorArm64" ||
+            (task.name.startsWith("link") && task.name.endsWith("TestIosSimulatorArm64"))
+    }.configureEach {
+        enabled = false
     }
 }
