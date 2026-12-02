@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -49,13 +50,15 @@ fun SwitchListItem(
     val hapticFeedback = LocalHapticFeedback.current
     Row(
         modifier = modifier
+            .padding(horizontal = ROW_SHAPE_INSET)
+            .clip(MaterialTheme.shapes.medium)
             .toggleable(value = isChecked, enabled = isEnabled, role = Role.Switch) { value ->
                 hapticFeedback.performHapticFeedback(if (value) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
                 onCheckedChange(value)
             }
             .alpha(if (isEnabled) 1f else 0.5f)
             .defaultMinSize(minHeight = if (description == null) 56.dp else 72.dp)
-            .padding(horizontal = LIST_ITEM_KEYLINE, vertical = 8.dp),
+            .padding(horizontal = LIST_ITEM_KEYLINE - ROW_SHAPE_INSET, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LIST_ITEM_KEYLINE),
     ) {

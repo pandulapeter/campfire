@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_preview_choices
 import com.pandulapeter.campfire.presentation.resources.import_preview_include
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import org.jetbrains.compose.resources.painterResource
 
@@ -51,7 +51,7 @@ internal fun ImportPreviewChoicesMenu(
         )
     },
 ) {
-    DropdownMenuItem(
+    CampfireMenuItem(
         text = { Text(stringResource(Res.string.import_preview_include)) },
         leadingIcon = { Checkbox(checked = isChosen, onCheckedChange = null) },
         onClick = { onChosenChange(!isChosen) },
@@ -61,7 +61,7 @@ internal fun ImportPreviewChoicesMenu(
             ImportConflictResolution.KEEP_BOTH to Res.string.import_conflicts_keep_both,
             ImportConflictResolution.REPLACE to Res.string.import_conflicts_replace,
         ).forEach { (option, label) ->
-            DropdownMenuItem(
+            CampfireMenuItem(
                 text = { Text(stringResource(label)) },
                 leadingIcon = { RadioButton(selected = option == resolution, onClick = null) },
                 onClick = { onResolutionSelected(option) },

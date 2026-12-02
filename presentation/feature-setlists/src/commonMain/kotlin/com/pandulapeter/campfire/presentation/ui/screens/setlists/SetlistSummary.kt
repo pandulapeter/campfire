@@ -105,7 +105,7 @@ internal fun SetlistSummary(
         if (description.isNotBlank()) {
             Text(
                 // Capped where a wide window would otherwise run a line across every column of cards, too long to read.
-                modifier = Modifier.widthIn(max = DESCRIPTION_MAX_WIDTH).clickable(enabled = isCompactHeight) { isExpanded = !isExpanded },
+                modifier = Modifier.widthIn(max = DESCRIPTION_MAX_WIDTH).clip(MaterialTheme.shapes.small).clickable(enabled = isCompactHeight) { isExpanded = !isExpanded },
                 maxLines = if (isCompactHeight && !isExpanded) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
                 text = description,

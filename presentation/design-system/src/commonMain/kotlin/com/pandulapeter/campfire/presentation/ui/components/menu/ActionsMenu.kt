@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -285,7 +284,7 @@ private fun OverflowButton(
             },
         ) { select ->
             menuItems().forEach { item ->
-                DropdownMenuItem(
+                CampfireMenuItem(
                     text = { Text(item.title) },
                     leadingIcon = { ActionIcon(icon = item.icon, contentDescription = null, animateIconChange = item.animateIconChange) },
                     trailingIcon = menuShortcutHint(item.shortcut),

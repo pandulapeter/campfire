@@ -9,11 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 
 /**
@@ -45,7 +45,7 @@ internal fun EditorToolbarMenuButton(
     },
 ) { select ->
     choices.forEachIndexed { index, choice ->
-        DropdownMenuItem(
+        CampfireMenuItem(
             modifier = Modifier.focusProperties { canFocus = false },
             text = { Text(choice) },
             onClick = { select { onChoiceSelected(index) } },

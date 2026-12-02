@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 
 /**
  * Material's Expressive list item as every row of the app draws it. A row that does something on a press hands it here
@@ -123,9 +122,6 @@ private fun insetContentPadding(): PaddingValues {
         bottom = padding.calculateBottomPadding(),
     )
 }
-
-/** How far the row's shape stays from the list's edges on either side. */
-private val ROW_SHAPE_INSET = 8.dp
 
 /** Material's clickable list item takes no click label, so it is given to the row's merged semantics from outside. */
 private fun Modifier.clickLabel(label: String?, onClick: () -> Unit) = if (label == null) {

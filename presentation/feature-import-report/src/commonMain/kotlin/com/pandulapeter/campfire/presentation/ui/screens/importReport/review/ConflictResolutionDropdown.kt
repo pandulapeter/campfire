@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_mixed
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace_description
 import com.pandulapeter.campfire.presentation.resources.import_review_show_library_song
+import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import org.jetbrains.compose.resources.painterResource
 
@@ -76,7 +76,7 @@ internal fun ConflictResolutionDropdown(
     },
 ) { select ->
     ImportConflictResolution.entries.forEach { option ->
-        DropdownMenuItem(
+        CampfireMenuItem(
             text = {
                 // A menu item is as tight as a one-line one, and these descriptions run to several lines.
                 Column(
@@ -105,7 +105,7 @@ internal fun ConflictResolutionDropdown(
     }
     if (onShowLibrarySong != null) {
         HorizontalDivider()
-        DropdownMenuItem(
+        CampfireMenuItem(
             text = { Text(stringResource(Res.string.import_review_show_library_song)) },
             onClick = { select(onShowLibrarySong) },
         )

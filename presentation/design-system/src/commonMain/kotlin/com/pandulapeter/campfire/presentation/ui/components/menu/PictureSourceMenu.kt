@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.menu
 
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,7 +60,7 @@ fun PictureSourceMenu(
     ) { select ->
         val entryModifier = if (isFocusable) Modifier else Modifier.focusProperties { canFocus = false }
         PictureSource.entries.filter { hasPhotos || it != PictureSource.PHOTOS }.forEach { source ->
-            DropdownMenuItem(
+            CampfireMenuItem(
                 modifier = entryModifier,
                 text = {
                     Text(
@@ -88,7 +87,7 @@ fun PictureSourceMenu(
             )
         }
         if (onLink != null) {
-            DropdownMenuItem(
+            CampfireMenuItem(
                 modifier = entryModifier,
                 text = { Text(stringResource(Res.string.picture_source_link)) },
                 leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_link), contentDescription = null) },

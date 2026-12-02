@@ -85,3 +85,7 @@ The shared building blocks of the screens; subpackages with something to say hav
   `isEnabled`, not an alpha of its own. The shape stays 8 dp off the list's edges, its padding 8 dp less so the content
   stays put, and the leading and trailing content are centered however tall the row. `CampfireSlider` keeps the
   `SliderState` for a value its caller holds.
+- **Hover and press feedback is always rounded**, never a rectangle: a row's is the theme's medium shape kept
+  `ROW_SHAPE_INSET` off the list's edges (`CampfireListItem`, `SwitchListItem`), a menu entry's the same shape 4 dp off
+  the menu's (`CampfireMenuItem`, never Material's `DropdownMenuItem` directly), and anything else clickable is clipped
+  to its own shape or sits in a surface that clips it.
