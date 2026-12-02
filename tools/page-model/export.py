@@ -10,11 +10,16 @@
 Trains the page model the app ships on every labelled page and document (no fold held out: the gate has already judged
 the recipe) and writes it in the format `:libs:page-song` reads, then the fixtures its tests check the Kotlin forward
 pass and line features against. The app ships two: one trained with the pages' structure marks, for a page it read
-itself, and one with `--no-marks`, for a paste and a document, which the marked one crops worse.
+itself, and one with `--no-marks`, for a paste and a document, which the marked one crops worse. Each is an ensemble of
+`--models` models (2 by default, as the gate judges them; `training.ensemble`), the k-th trained from `--seed` + k.
 
-    .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --weights <file> [--no-marks]
-    .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --held-out <folder> [--no-marks]
+    .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --weights <file> [--no-marks] [--models N]
+    .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --held-out <folder> [--no-marks] [--models N]
     .venv/bin/python -I tools/page-model/export.py --fixtures <folder>
+
+Each model saves its run after every epoch in the corpus's `.runs/` as `<weights file name>.checkpoint.<k>` (a held-out
+fold's as `held-out-<fold>.checkpoint.<k>`), kept once finished until the weights file is written, so the same command
+run again resumes the model it stopped in and trains none that finished.
 
 The weights file, little-endian: the magic `CFPM`, the format version, and the count of models (1 to 8) as 32-bit
 integers, then each model: its shape (buckets, characters a line, embedding, channels, line width, features, hidden,
@@ -25,10 +30,10 @@ writes, from text written here and two tiny models of random weights, `tiny.bin`
 characters at the app's bucket count, its features, the logits PyTorch gives for each tiny model's quantized weights,
 and their averaged probabilities), so the tests never hold a page of the private corpus.
 
-`--held-out` trains the same model twice instead, each time without the import corpus's documents of half its songs,
+`--held-out` trains the same ensemble twice instead, each time without the import corpus's documents of half its songs,
 and the made-up pages and documents of those songs, into `fold-0.bin` and `fold-1.bin` beside `folds.json` (each import
 document's id, as the dump names it, and the fold that never saw its song), for `ImportCorpusTest` to score every
-document by a model that did not learn it (`-Pcampfire.pageModelHeldOut=<folder>`). A fold whose weights are there is
+document by models that did not learn it (`-Pcampfire.pageModelHeldOut=<folder>`). A fold whose weights are there is
 not trained again.
 """
 
@@ -213,14 +218,20 @@ def held_out(arguments, examples):
             continue
         held = {song for song, index in fold_of.items() if index == fold}
         kept = [example for example in examples if example["group"] not in held]
-        chosen = training_set(kept, arguments.synthetic, held, arguments.seed + fold)
         checkpoint = os.path.join(arguments.corpus, ".runs", f"held-out-{fold}.checkpoint")
-        model = train(chosen, arguments.epochs, arguments.seed + fold, checkpoint=checkpoint)
-        os.remove(checkpoint)
+        os.makedirs(os.path.dirname(checkpoint), exist_ok=True)
+        models = train(lambda each: training_set(kept, arguments.synthetic, held, each), arguments.models, arguments.epochs, arguments.seed + fold,
+                       checkpoint=checkpoint)
+        export(models, weights)
+        training.remove(checkpoint, arguments.models)
+        print(f"fold {fold}: {len(held)} songs held out, {arguments.models} models", flush=True)
+
+
+def export(models, path):
+    for model in models:
         model.eval()
-        with torch.no_grad():
-            write([model], weights)
-        print(f"fold {fold}: {len(held)} songs held out, trained on {len(chosen)} examples", flush=True)
+    with torch.no_grad():
+        write(models, path)
 
 
 def main():
@@ -230,9 +241,11 @@ def main():
     parser.add_argument("--weights", metavar="FILE")
     parser.add_argument("--epochs", type=int, default=24)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--models", type=int, default=2, choices=range(1, MAX_MODELS + 1), metavar="N",
+                        help="models in the file, trained alike from consecutive seeds, whose softmax the app averages")
     parser.add_argument("--fixtures", metavar="FOLDER")
     parser.add_argument("--no-marks", action="store_true", help="leave the pages' structure marks out: the model for pastes and documents")
-    parser.add_argument("--held-out", metavar="FOLDER", help="train a model per half of the import corpus's songs, each without them")
+    parser.add_argument("--held-out", metavar="FOLDER", help="train the models again per half of the import corpus's songs, each without them")
     arguments = parser.parse_args()
     if arguments.fixtures:
         fixtures(arguments.fixtures)
@@ -240,19 +253,18 @@ def main():
     from gate import load, train, training_set  # noqa: E402
 
     torch.set_num_threads(max(1, (os.cpu_count() or 2) - 2))
+    examples = load(arguments.corpus, use_marks=not arguments.no_marks)
     if arguments.held_out:
-        held_out(arguments, load(arguments.corpus, use_marks=not arguments.no_marks))
+        held_out(arguments, examples)
         return
-    examples = training_set(load(arguments.corpus, use_marks=not arguments.no_marks), arguments.synthetic, set(), arguments.seed)
     # Kept in the corpus, not beside the weights, so a stopped run leaves nothing in the repository to stage.
     checkpoint = os.path.join(arguments.corpus, ".runs", os.path.basename(arguments.weights) + ".checkpoint")
     os.makedirs(os.path.dirname(checkpoint), exist_ok=True)
-    model = train(examples, arguments.epochs, arguments.seed, checkpoint=checkpoint)
-    os.remove(checkpoint)
-    model.eval()
-    with torch.no_grad():
-        write([model], arguments.weights)
-    print(f"trained on {len(examples)} examples; weights written to {arguments.weights} ({os.path.getsize(arguments.weights)} bytes)")
+    models = train(lambda each: training_set(examples, arguments.synthetic, set(), each), arguments.models, arguments.epochs, arguments.seed,
+                   checkpoint=checkpoint)
+    export(models, arguments.weights)
+    training.remove(checkpoint, arguments.models)
+    print(f"{arguments.models} models trained; weights written to {arguments.weights} ({os.path.getsize(arguments.weights)} bytes)")
 
 
 if __name__ == "__main__":

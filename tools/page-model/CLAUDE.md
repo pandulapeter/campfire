@@ -12,8 +12,8 @@
 
 The trainer of the page model `:libs:page-song` runs: which lines of a web page or a document are the song, its title,
 its artist, its details, or clutter. Python over a private corpus folder outside git, run by hand, never in CI, and
-not a Gradle module. Of what it makes, only the shipped weights and the golden test fixtures reach the repository. Each
-script's docstring says what it reads and writes; this file is the order they run in and how a model is judged.
+not a Gradle module. Only the shipped weights and the golden test fixtures reach the repository. Each script's
+docstring says what it reads and writes; this file is the order they run in and how a model is judged.
 
 ## Setup
 
@@ -57,22 +57,23 @@ Two folders feed it, both named in `local.properties`:
    lines: the gate and the export refuse to start until it has.
 6. **Gate** (`gate.py <corpus> --synthetic <import corpus>`): five-fold cross-validation grouped by song, for pages
    only, documents only, and both, with each fold's training widened by `synthetic.py`'s made-up pages. A staff string
-   after a song's first line labelled clutter trains as `IGNORE`, since the crop keeps it anyway (`tab_lines`,
-   `CropRule.kt`'s staff rule, which the gate scores with). Writes `.runs/gate.txt` (with a row per language),
-   `gate.tsv`, `lost.txt` (each song line a crop lost), and `predictions.json`, which `--rescore` scores again without
-   training. Training (`training.py`) takes the GPU about an hour; run one at a time.
+   after a song's first line labelled clutter trains as `IGNORE`, since the crop keeps it anyway (`tab_lines`). Each
+   fold trains `--models` models (2) from consecutive seeds and scores their averaged softmax, as the app does
+   (`training.ensemble`). Writes `.runs/gate.txt` (with a row per language), `gate.tsv`, `lost.txt` (each song line a
+   crop lost), and `predictions.json`, which `--rescore` scores again without training. It takes the GPU about two
+   hours; run one at a time.
 7. **Export**, twice: `export.py <corpus> --synthetic <import corpus> --weights
    presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the
-   same with `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe trained
-   once on every labelled page and document, its weights quantized and written where the app reads them
+   same with `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe, its
+   `--models` trained on every labelled page and document, quantized into one file where the app reads it
    (`PageCropperImpl`). The app crops a page read with marks by the marked model, and pastes and documents by the plain
    one, which crops those better. The plain model is gated with `--no-marks`.
 8. **Check the shipped weights** (`./gradlew :domain:implementation:desktopTest --tests '*PageCorpusTest'`, also part of
    `desktopTest` while the property is set): the import's own crop (`PageTextCrop`), over the labelled pages, against
    keeping every line, a page with marks by the marked model and one without by the plain one, as the app chooses, and
    every page again by the plain model as a paste. `ImportCorpusTest` crops documents with the plain weights, which
-   learned them all; `export.py --held-out <folder> --no-marks` trains two that each never saw half of their songs,
-   which it crops by with `-Pcampfire.pageModelHeldOut=<folder>`: its report is the documents' held-out score.
+   learned them all; `export.py --held-out <folder> --no-marks` trains two files that each never saw half of their
+   songs, which it crops by with `-Pcampfire.pageModelHeldOut=<folder>`: its report is the documents' held-out score.
 
 ## How a model is judged
 
@@ -84,7 +85,6 @@ Two folders feed it, both named in `local.properties`:
   two seeds or more (`--seed`).
 - `PageCorpusTest` (`:domain:implementation`) shows what the shipped models do, held out only for pages added after
   it was trained, and fails only on loose sanity bounds.
-- The golden tests in `:libs:page-song` prove only that Kotlin computes what PyTorch does.
 
 ## Changing the model
 

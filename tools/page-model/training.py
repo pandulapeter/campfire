@@ -17,6 +17,11 @@ A batch is capped by its lines as well as its pages, since a batch of long pages
 activations, and on MPS the cache PyTorch keeps of them is emptied every few steps, with a ceiling on what it may take
 (the watermark variables, set before `torch` is first imported): the machine it runs on is shared. With `checkpoint`,
 the run is saved after every epoch and resumed from there, so a stopped run loses at most one epoch.
+
+What ships, and what the gate judges, is an ensemble (`ensemble`): several models trained alike from consecutive seeds,
+whose softmax the app averages (`model.probabilities`). Two seeds of one recipe lose different song lines, so their
+mean loses about a third as many as either at the same threshold, which lowering one model's threshold does not match
+without losing F1.
 """
 
 import math
@@ -141,3 +146,33 @@ def train(prepared, epochs, seed, weights, checkpoint=None, log=progress):
                         "step": step, "epoch": epoch + 1, "stepsAnEpoch": steps_an_epoch}, checkpoint + ".tmp")
             os.replace(checkpoint + ".tmp", checkpoint)
     return model.cpu()
+
+
+def ensemble(prepare, count, epochs, seed, weights, checkpoint=None, log=progress):
+    """
+    `count` models trained alike, the k-th on `prepare(seed + k)` (its pages, as `train` takes them) from `seed + k`.
+    With `checkpoint`, the k-th saves its run as `<checkpoint>.<k>`, and a finished one's last save is kept as the trained
+    model, so a stopped run trains again only the model it stopped in; `remove(checkpoint, count)` deletes them once what
+    the models make is written. A checkpoint belongs to the command that wrote it: change the seed, the epochs, or the
+    data, and delete it first.
+    """
+    models = []
+    for k in range(count):
+        path = f"{checkpoint}.{k}" if checkpoint else None
+        state = torch.load(path, weights_only=False) if path and os.path.isfile(path) else None
+        if state and state["epoch"] >= epochs:
+            model = PageModel()
+            model.load_state_dict(state["model"])
+            log(f"model {k + 1}/{count}: trained already")
+        else:
+            log(f"model {k + 1}/{count}")
+            model = train(prepare(seed + k), epochs, seed + k, weights, path, log)
+        models.append(model.cpu())
+    return models
+
+
+def remove(checkpoint, count):
+    for k in range(count):
+        path = f"{checkpoint}.{k}"
+        if os.path.isfile(path):
+            os.remove(path)

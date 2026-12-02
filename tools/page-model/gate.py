@@ -12,7 +12,11 @@ The page model's gate (step 6 of `tools/page-model/CLAUDE.md`): trains the page 
 by a model that never saw it, and compares each crop with the converter alone, which keeps every line of the page.
 
     .venv/bin/python -I tools/page-model/gate.py <corpus folder> [--synthetic <import corpus>] [--epochs N]
-        [--variants both] [--seed N] [--group-by site] [--no-marks] [--out <folder>] [--rescore]
+        [--variants both] [--seed N] [--models N] [--group-by site] [--no-marks] [--out <folder>] [--rescore]
+
+Each fold trains `--models` models alike from consecutive seeds (2 by default) and scores a line by the mean of their
+softmax, as the app crops by a weights file's models (`training.ensemble`, `model.probabilities`), so the gate judges
+what ships.
 
 The report goes to `<corpus>/.runs/gate.txt` (or `--out`'s folder, so two runs can go side by side) and the scores per page to `gate.tsv`: for each source and variant, how
 many pages the crop beats keeping everything on (line F1 of the song's lines, its metadata included), how many lose a
@@ -42,7 +46,7 @@ import training  # noqa: E402
 import torch  # noqa: E402
 
 from lines import LABELS, features  # noqa: E402
-from model import hashed  # noqa: E402
+from model import hashed, probabilities  # noqa: E402
 from synthetic import synthetic_pages  # noqa: E402
 
 FOLDS = 5
@@ -138,17 +142,20 @@ def tensors(example):
     return characters, values, targets
 
 
-def train(examples, epochs, seed, checkpoint=None):
-    return training.train([tensors(example) for example in examples], epochs, seed, WEIGHTS, checkpoint)
+def train(examples_of, models, epochs, seed, checkpoint=None):
+    """`models` models trained alike (`training.ensemble`), the k-th on `examples_of(seed + k)`."""
+    return training.ensemble(lambda each: [tensors(example) for example in examples_of(each)], models, epochs, seed, WEIGHTS, checkpoint)
 
 
-def predict(model, example):
-    model.eval()
+def predict(models, example):
+    """What the app answers for a line: the labels and kept chance of the models' averaged softmax."""
+    for model in models:
+        model.eval()
     characters, values, _ = tensors(example)
     with torch.no_grad():
-        probabilities = model(characters, values).softmax(dim=1)
-    kept = probabilities[:, [LABELS.index(label) for label in KEPT]].sum(dim=1)
-    return {"labels": [LABELS[index] for index in probabilities.argmax(dim=1).tolist()], "kept": [round(value, 4) for value in kept.tolist()]}
+        mean = probabilities(models, characters, values)
+    kept = mean[:, [LABELS.index(label) for label in KEPT]].sum(dim=1)
+    return {"labels": [LABELS[index] for index in mean.argmax(dim=1).tolist()], "kept": [round(value, 4) for value in kept.tolist()]}
 
 
 RULES = ("line", "unsure")
@@ -281,6 +288,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=24)
     parser.add_argument("--synthetic", metavar="IMPORT_CORPUS", help="add pages made of the import corpus's songs to training")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--models", type=int, default=2, help="models a fold, trained alike from consecutive seeds and averaged, as the app ships them")
     parser.add_argument("--variants", default="pages only,documents only,both", help="comma-separated variants to run")
     parser.add_argument("--rescore", action="store_true", help="score the predictions the last run saved instead of training")
     parser.add_argument("--group-by", default="group", choices=["group", "site"], help="hold out songs (default) or whole sites")
@@ -317,11 +325,12 @@ def main():
                 held_groups = {e["group"] for e in held}
                 held_keys = {e[arguments.group_by] for e in held}
                 chosen_examples = [e for e in examples if e["source"] in sources and e["group"] not in held_groups and e[arguments.group_by] not in held_keys]
-                model = train(training_set(chosen_examples, arguments.synthetic, held_groups, arguments.seed + fold), arguments.epochs, arguments.seed + fold)
+                models = train(lambda each: training_set(chosen_examples, arguments.synthetic, held_groups, each), arguments.models, arguments.epochs,
+                               arguments.seed + fold)
                 for example in held:
-                    predictions[example["id"]] = predict(model, example)
+                    predictions[example["id"]] = predict(models, example)
                     if example["source"] == "page" and is_marked(example):
-                        predictions[example["id"] + "~unmarked"] = predict(model, unmarked(example))
+                        predictions[example["id"] + "~unmarked"] = predict(models, unmarked(example))
             saved[variant] = predictions
             with open(saved_path, "w", encoding="utf-8") as file:
                 json.dump(saved, file)

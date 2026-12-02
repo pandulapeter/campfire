@@ -30,9 +30,12 @@ weights' bytes to `PageSong`, which only answers line indices and never changes 
   as Python counts them, `\s` is Python's `str.isspace`, `\b` and `\w` are Unicode, and ignore-case is Python's simple
   case folding; the patterns are written so every engine (JVM, Kotlin/Native, the browser's) reads them alike, and
   `LineFeaturesTest` runs them on each. Past the BMP, only CJK ideographs count as letters.
-- **Weights format**: `tools/page-model/export.py`'s docstring and `write`/`tensors`; `PageModelWeights` refuses another
-  magic, version, feature or label count, or size. The padding bucket's embedding is the weights' row 0, as PyTorch
-  reads it, so convolutions past a line's end are not zero.
+- **Weights format**: `tools/page-model/export.py`'s docstring and `write`/`tensors`: a count of models, each one
+  `PageModelWeights`, read by `PageModelWeights.of`, which refuses another magic, version, model count outside 1 to 8,
+  feature or label count, or size. `PageSong` runs every model and scores a line by the mean of their softmax, as
+  `gate.py` and `model.probabilities` do, so the crop's threshold applies to the mean; the work grows with the count.
+  The padding bucket's embedding is the weights' row 0, as PyTorch reads it, so convolutions past a line's end are not
+  zero.
 - **The crop** (`CropRule.kt`) is `gate.py`'s `unsure` rule: a line is kept when its likeliest label is `SONG` or
   `METADATA`, or its chance of either (rounded to four decimals) is at least 2%; the lines hold a song when at least 4
   kept lines are likeliest `SONG`, else every line is kept. Where it holds one, every tab staff string after its first
