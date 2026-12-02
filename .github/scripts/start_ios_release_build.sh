@@ -43,9 +43,15 @@ MARKER=$(mktemp)
 
 xcrun simctl bootstatus "$DEVICE" -b > /dev/null || exit 1
 # A simulator booted by simctl alone has no display, so nothing drives the app's frames: Compose never composes, and the
-# links, which a composed effect collects, are never taken. Simulator.app gives the device one, as a phone has; it ships
-# inside Xcode, where Launch Services does not find it by its name.
-open -a "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$DEVICE" || exit 1
+# links, which a composed effect collects, may never be taken. Simulator.app gives the device one, as a phone has, where
+# the runner's Xcode has it (inside Xcode, where Launch Services does not find it by its name); one without it goes on
+# headless, saying so.
+SIMULATOR_APP=$(xcode-select -p)/Applications/Simulator.app
+if [ -d "$SIMULATOR_APP" ]; then
+  open -a "$SIMULATOR_APP" --args -CurrentDeviceUDID "$DEVICE" || exit 1
+else
+  echo "::warning::No Simulator.app at $SIMULATOR_APP: the simulator runs without a display."
+fi
 SCREENSHOTS="${RUNNER_TEMP:-$(mktemp -d)}/ios-start-screenshots"
 mkdir -p "$SCREENSHOTS"
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
@@ -128,7 +134,8 @@ open_link() {
     sleep 1
   done
   [ "$(log_count "App link opened")" -gt "$before" ] || \
-    fail "campfire://$1 ($([ -n "$(pid)" ] && echo "the link never reached the app" || echo "the process is gone"))"
+    fail "campfire://$1 ($([ -n "$(pid)" ] && echo "the link never reached the app; received by it $(log_count "App link received") times" \
+      || echo "the process is gone"))"
   check "campfire://$1"
 }
 
