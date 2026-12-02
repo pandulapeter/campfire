@@ -73,6 +73,14 @@ private val PLURAL_RULES: Map<String, (Int) -> PluralCategory> = mapOf(
             else -> OTHER
         }
     },
+    // Slovak's rule is Czech's: many is for fractions, so a whole count is one, few (2 to 4 alone: "22 piesní"), or other.
+    "sk" to { n ->
+        when (n) {
+            1 -> ONE
+            in 2..4 -> FEW
+            else -> OTHER
+        }
+    },
 )
 
 /** The `many` of the Romance languages, which a whole million takes ("un million de chansons"). */
