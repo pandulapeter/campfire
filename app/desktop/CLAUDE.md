@@ -120,15 +120,14 @@ only.
 
 ### ProGuard (`proguard-rules.pro`)
 
-- Type specialization/generalization optimizations are off: they drop a needed `checkcast` (`VerifyError` in
-  `NavDisplay`). `SongChordsSectionKt` and `ChordSheetConverter` are left unoptimized (`VerifyError`s a start never
-  reaches).
+- Shrinking only (`optimize = false`): the optimizer kept breaking classes with `VerifyError`s (a dropped `checkcast`
+  in `NavDisplay`, then stack maps after its dead code passes) that no keep rule shields, for about 4% of the jar.
 - Keeps `SingleInstance.kt`'s write-only `heldLock`, or GC releases the lock. Carries Coil's keep rules (ProGuard
   doesn't read them from the jar).
 - Obfuscation stays off: `TouchScreen.kt` finds the scene by its `androidx.compose.` class names.
 - Output is one jar (Windows Defender rescans per file). The merge keeps the first of duplicate resources, so no two
   dependencies may ship the same `META-INF/services` file.
-- `verifyReleaseBytecode` links every class in the JetBrains Runtime, so an optimizer `VerifyError` fails the build;
+- `verifyReleaseBytecode` links every class in the JetBrains Runtime, so a `VerifyError` ProGuard causes fails the build;
   fix it with a rule here, never by dropping the check. That JDK has every module, so a class needing one the image
   leaves out still passes.
 - **Start a release build before shipping it** (`runRelease`): what ProGuard breaks for reflection only shows then.

@@ -9,39 +9,6 @@
 #
 # ProGuard rules for the release desktop distribution, on top of the ones Compose Desktop supplies.
 
-# ProGuard narrows a parameter or return type to the single class it sees passed at every call site,
-# but does not insert the `checkcast` the verifier then wants, so the JVM refuses the caller with a
-# `VerifyError` the moment it is loaded. Generic functions are where this bites: their signature is
-# erased to the upper bound, so a caller that passes a subclass makes the parameter look monomorphic.
-#
-# It killed the release build on the first frame: `rememberNavigationEventState(currentInfo: T)` in
-# Navigation 3, whose only caller is `NavDisplay`, had its parameter rewritten from
-# `NavigationEventInfo` to `SceneInfo`, and the whole application went down with
-#
-#   Exception in thread "main" java.lang.VerifyError: Bad type on operand stack
-#     Location: androidx/navigation3/ui/NavDisplayKt__NavDisplayKt.NavDisplay(...)
-#     Reason: Type 'androidx/navigationevent/NavigationEventInfo' is not assignable to
-#             'androidx/navigation3/scene/SceneInfo'
-#
-# Compose Desktop already carries a `-keep` for the same bug against `**Kt__*` classes; this turns the
-# family of optimizations off outright, because the next generic function to hit it will be somewhere
-# else and nothing about the crash points at the flag that caused it. They are worth a fraction of a
-# percent of the output, which is not worth an application that does not start.
-#
-# https://github.com/Guardsquare/proguard/issues/533
--optimizations !method/specialization/*,!method/generalization/*,!field/specialization/*,!field/generalization/*
-
-# The chord rows' drawing lambda (the key heading's clipped drawing among them) comes out of ProGuard's optimizer with a
-# stack map that no longer matches one of its exception handlers, so the JVM refuses the class with a VerifyError the
-# first time a song with chord diagrams opens, and the window shows the error instead of the song. Neither moving the
-# clipping into a function of its own nor turning off `code/allocation/variable` avoids it; only leaving the file's
-# class unoptimized does. Starting the app does not reach the class, so only opening such a song shows the break.
--keep,allowshrinking,allowobfuscation class com.pandulapeter.campfire.presentation.ui.songView.SongChordsSectionKt { *; }
-
-# The chord sheet converter (which reads pasted, shared, and PDF chord sheets) breaks the same way: once optimized, the
-# JVM refuses it with "Instruction type does not match stack map", and every such import fails on the desktop.
--keep,allowshrinking,allowobfuscation class com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter { *; }
-
 # The single instance lock is held by keeping its FileLock in a field that nothing ever reads, since holding it is the
 # whole of its job. ProGuard removes a field that is only written, the lock and its channel are then unreachable, and
 # the first garbage collection closes the channel and releases the lock: every file opened in Explorer after that
