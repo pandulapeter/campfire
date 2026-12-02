@@ -343,10 +343,11 @@ jobs:
       # compare times within one run, so they hold on either. The unqualified task runs in every module that has tests,
       # so a module that gains tests is covered without a change here; --continue reports every module's failures. Not in
       # the pre-commit hook: each module's test link takes a minute or more.
+      # Sampled for swap: a standard macOS runner has 7 GB, which Kotlin/Native's links may outgrow.
       - name: Run the tests on the iOS simulator
         env:
           IOS_TEST_BUILD_TYPE: ${{ env.CAMPFIRE_BUILD_CACHE == 'off' && 'release' || 'debug' }}
-        run: bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE"
+        run: bash .github/scripts/with_memory_samples.sh bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE"
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
       - name: Upload failed iOS test reports
@@ -423,8 +424,11 @@ jobs:
       # simulator target. Signed to run locally rather than with the team's identity, which needs a profile: the
       # simulator takes the entitlements (the Keychain's, the App Group's) from that ad hoc signature, and without them
       # the app logs failed Keychain reads, which the start below counts.
+      # Sampled for swap: the release link inside the Gradle daemon (up to its 6 GB heap) and LLVM beside it may outgrow
+      # the runner's 7 GB, and a build that swaps takes several times as long without saying why.
       - name: Build the iOS release for the simulator
         run: >-
+          bash .github/scripts/with_memory_samples.sh
           xcodebuild -project app/ios/iosApp/iosApp.xcodeproj -target iosApp -configuration Release
           -sdk iphonesimulator -arch arm64 SYMROOT="$RUNNER_TEMP/ios-build" OBJROOT="$RUNNER_TEMP/ios-objects"
           CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
