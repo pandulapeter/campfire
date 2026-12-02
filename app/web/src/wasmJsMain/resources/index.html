@@ -367,6 +367,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            /* A message taller than a short window (a phone on its side) scrolls from its top instead of losing it. */
+            justify-content: safe center;
+            overflow-y: auto;
+            padding: 24px 0;
+            box-sizing: border-box;
             gap: 20px;
             background-color: var(--background);
             font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -381,6 +386,7 @@
         #splash-icon {
             width: 96px;
             height: 96px;
+            flex-shrink: 0;
             background-image: var(--splash-icon, url("favicon-campfire.png"));
             background-size: contain;
             background-repeat: no-repeat;
@@ -424,6 +430,48 @@
             text-align: center;
         }
 
+        /* A browser that cannot run the app is told why, what it needs, and what to try, in a few short blocks. */
+        #splash-message.is-explained {
+            max-width: 320px;
+        }
+
+        #splash-message h1 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            line-height: 22px;
+            font-weight: 600;
+        }
+
+        #splash-message p {
+            margin: 8px 0 0;
+        }
+
+        #splash-message dl {
+            display: grid;
+            grid-template-columns: auto auto;
+            justify-content: center;
+            column-gap: 16px;
+            row-gap: 2px;
+            margin: 8px 0 0;
+        }
+
+        #splash-message dt {
+            text-align: start;
+        }
+
+        #splash-message dd {
+            margin: 0;
+            text-align: end;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #splash-message a {
+            color: var(--indicator);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
         #splash-retry {
             padding: 10px 24px;
             border: none;
@@ -453,7 +501,7 @@
     </div>
     <!-- Only shown when the app could not be started. In the browser's language where that is one the app speaks:
          the app's own choice is in storage this page does not read, and follows the browser unless it was changed. -->
-    <p id="splash-message" role="alert" hidden></p>
+    <div id="splash-message" role="alert" hidden></div>
     <button id="splash-retry" type="button" hidden></button>
 </div>
 <script type="application/javascript">
@@ -479,8 +527,13 @@
             en: {
                 loadFailed: 'Campfire could not be loaded. Check the connection and try again.',
                 loadFailedFirstVisit: 'Campfire could not be loaded. It needs a connection the first time it is opened in this browser, so check the connection and try again.',
-                unsupported: 'This browser cannot run Campfire. It needs Chrome or Edge 119, Firefox 120, Safari 18.2 (iOS 18.2), or a later version.',
-                cannotDraw: 'Campfire cannot show its screen in this browser, because WebGL 2 graphics are turned off or not available on this device. Turning on hardware acceleration in the browser’s settings may help; if it does not, the web app cannot run on this device.',
+                unsupportedTitle: 'This browser is too old for Campfire',
+                unsupported: 'Campfire needs one of these browsers, in this version or a later one:',
+                unsupportedHint: 'Updating the browser should fix this. On an iPhone or iPad, every browser uses Safari underneath, so it is iOS that needs updating, to 18.2 or later.',
+                cannotDrawTitle: 'Campfire cannot show its screen here',
+                cannotDraw: 'WebGL 2 graphics are turned off in this browser or not available on this device.',
+                cannotDrawHint: 'Turning on hardware acceleration in the browser’s settings may help. If it does not, the web app cannot run on this device.',
+                alsoAnApp: 'Campfire is also an app for phones and computers:',
                 alreadyOpen: 'Campfire is already open in another tab. Close that tab first, or carry on there.',
                 sentToOtherTab: 'Sent to Campfire in your other tab.',
                 retry: 'Try again'
@@ -488,8 +541,13 @@
             hu: {
                 loadFailed: 'A Campfire betöltése nem sikerült. Ellenőrizd a kapcsolatot, és próbáld újra.',
                 loadFailedFirstVisit: 'A Campfire betöltése nem sikerült. Az első megnyitáshoz ebben a böngészőben internetkapcsolat kell, ezért ellenőrizd a kapcsolatot, és próbáld újra.',
-                unsupported: 'Ez a böngésző nem tudja futtatni a Campfire-t. Chrome vagy Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) vagy ezeknél újabb verzió kell hozzá.',
-                cannotDraw: 'A Campfire nem tudja megjeleníteni a képernyőjét ebben a böngészőben, mert a WebGL 2 grafika ki van kapcsolva, vagy ezen az eszközön nem érhető el. Segíthet, ha a böngésző beállításaiban bekapcsolod a hardveres gyorsítást; ha nem, a webes alkalmazás ezen az eszközön nem tud futni.',
+                unsupportedTitle: 'Ez a böngésző túl régi a Campfire-hez',
+                unsupported: 'A Campfire-hez ezek egyike kell, ebben vagy egy újabb verzióban:',
+                unsupportedHint: 'A böngésző frissítése megoldja a gondot. iPhone-on és iPaden minden böngésző a Safarit használja a háttérben, ezért az iOS-t kell frissíteni, legalább 18.2-re.',
+                cannotDrawTitle: 'A Campfire itt nem tudja megjeleníteni a képernyőjét',
+                cannotDraw: 'A WebGL 2 grafika ki van kapcsolva ebben a böngészőben, vagy ezen az eszközön nem érhető el.',
+                cannotDrawHint: 'Segíthet, ha a böngésző beállításaiban bekapcsolod a hardveres gyorsítást. Ha nem, a webes alkalmazás ezen az eszközön nem tud futni.',
+                alsoAnApp: 'A Campfire telefonra és számítógépre is elérhető alkalmazásként:',
                 alreadyOpen: 'A Campfire már meg van nyitva egy másik lapon. Előbb zárd be azt a lapot, vagy folytasd ott.',
                 sentToOtherTab: 'Átküldve a másik lapon megnyitott Campfire-nek.',
                 retry: 'Újra'
@@ -497,8 +555,13 @@
             ro: {
                 loadFailed: 'Campfire nu s-a putut încărca. Verifică conexiunea și încearcă din nou.',
                 loadFailedFirstVisit: 'Campfire nu s-a putut încărca. Prima dată când e deschis în acest browser are nevoie de conexiune, așa că verifică conexiunea și încearcă din nou.',
-                unsupported: 'Acest browser nu poate rula Campfire. Are nevoie de Chrome sau Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) sau o versiune mai nouă.',
-                cannotDraw: 'Campfire nu își poate afișa ecranul în acest browser, deoarece grafica WebGL 2 este dezactivată sau nu este disponibilă pe acest dispozitiv. Poate ajuta să activezi accelerarea hardware din setările browserului; dacă nu, aplicația web nu poate rula pe acest dispozitiv.',
+                unsupportedTitle: 'Acest browser este prea vechi pentru Campfire',
+                unsupported: 'Campfire are nevoie de unul dintre aceste browsere, în această versiune sau una mai nouă:',
+                unsupportedHint: 'Actualizarea browserului ar trebui să rezolve problema. Pe iPhone sau iPad, toate browserele folosesc Safari în fundal, așa că trebuie actualizat iOS, la 18.2 sau mai nou.',
+                cannotDrawTitle: 'Campfire nu își poate afișa ecranul aici',
+                cannotDraw: 'Grafica WebGL 2 este dezactivată în acest browser sau nu este disponibilă pe acest dispozitiv.',
+                cannotDrawHint: 'Poate ajuta să activezi accelerarea hardware din setările browserului. Dacă nu, aplicația web nu poate rula pe acest dispozitiv.',
+                alsoAnApp: 'Campfire există și ca aplicație pentru telefoane și computere:',
                 alreadyOpen: 'Campfire e deja deschis în altă filă. Închide mai întâi fila aceea sau continuă acolo.',
                 sentToOtherTab: 'Trimis către Campfire din cealaltă filă.',
                 retry: 'Încearcă din nou'
@@ -506,8 +569,13 @@
             de: {
                 loadFailed: 'Campfire konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
                 loadFailedFirstVisit: 'Campfire konnte nicht geladen werden. Beim ersten Öffnen in diesem Browser braucht es eine Verbindung, also prüfe die Verbindung und versuche es erneut.',
-                unsupported: 'Dieser Browser kann Campfire nicht ausführen. Es braucht Chrome oder Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) oder eine neuere Version.',
-                cannotDraw: 'Campfire kann seine Oberfläche in diesem Browser nicht anzeigen, weil WebGL-2-Grafik ausgeschaltet oder auf diesem Gerät nicht verfügbar ist. Es kann helfen, in den Einstellungen des Browsers die Hardwarebeschleunigung einzuschalten; wenn nicht, kann die Web-App auf diesem Gerät nicht laufen.',
+                unsupportedTitle: 'Dieser Browser ist zu alt für Campfire',
+                unsupported: 'Campfire braucht einen dieser Browser, in dieser oder einer neueren Version:',
+                unsupportedHint: 'Ein Update des Browsers sollte das beheben. Auf iPhone und iPad nutzt jeder Browser im Hintergrund Safari, deshalb muss dort iOS aktualisiert werden, auf 18.2 oder neuer.',
+                cannotDrawTitle: 'Campfire kann hier nichts anzeigen',
+                cannotDraw: 'WebGL-2-Grafik ist in diesem Browser ausgeschaltet oder auf diesem Gerät nicht verfügbar.',
+                cannotDrawHint: 'Es kann helfen, in den Einstellungen des Browsers die Hardwarebeschleunigung einzuschalten. Wenn nicht, kann die Web-App auf diesem Gerät nicht laufen.',
+                alsoAnApp: 'Campfire gibt es auch als App für Smartphones und Computer:',
                 alreadyOpen: 'Campfire ist bereits in einem anderen Tab geöffnet. Schließe zuerst diesen Tab oder mach dort weiter.',
                 sentToOtherTab: 'An Campfire in deinem anderen Tab gesendet.',
                 retry: 'Erneut versuchen'
@@ -515,8 +583,13 @@
             es: {
                 loadFailed: 'No se pudo cargar Campfire. Comprueba la conexión y vuelve a intentarlo.',
                 loadFailedFirstVisit: 'No se pudo cargar Campfire. Necesita conexión la primera vez que se abre en este navegador, así que comprueba la conexión y vuelve a intentarlo.',
-                unsupported: 'Este navegador no puede ejecutar Campfire. Necesita Chrome o Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) o una versión posterior.',
-                cannotDraw: 'Campfire no puede mostrar su pantalla en este navegador porque los gráficos WebGL 2 están desactivados o no están disponibles en este dispositivo. Puede ayudar activar la aceleración por hardware en los ajustes del navegador; si no, la aplicación web no puede funcionar en este dispositivo.',
+                unsupportedTitle: 'Este navegador es demasiado antiguo para Campfire',
+                unsupported: 'Campfire necesita uno de estos navegadores, en esta versión o una posterior:',
+                unsupportedHint: 'Actualizar el navegador debería solucionarlo. En un iPhone o iPad, todos los navegadores usan Safari por dentro, así que lo que hay que actualizar es iOS, a la 18.2 o posterior.',
+                cannotDrawTitle: 'Campfire no puede mostrar su pantalla aquí',
+                cannotDraw: 'Los gráficos WebGL 2 están desactivados en este navegador o no están disponibles en este dispositivo.',
+                cannotDrawHint: 'Puede ayudar activar la aceleración por hardware en los ajustes del navegador. Si no, la aplicación web no puede funcionar en este dispositivo.',
+                alsoAnApp: 'Campfire también es una app para móviles y ordenadores:',
                 alreadyOpen: 'Campfire ya está abierto en otra pestaña. Cierra primero esa pestaña o continúa allí.',
                 sentToOtherTab: 'Enviado a Campfire en tu otra pestaña.',
                 retry: 'Reintentar'
@@ -524,8 +597,13 @@
             fr: {
                 loadFailed: 'Impossible de charger Campfire. Vérifie ta connexion et réessaie.',
                 loadFailedFirstVisit: 'Impossible de charger Campfire. Une connexion est nécessaire la première fois qu’il s’ouvre dans ce navigateur, alors vérifie ta connexion et réessaie.',
-                unsupported: 'Ce navigateur ne peut pas exécuter Campfire. Il faut Chrome ou Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) ou une version plus récente.',
-                cannotDraw: 'Campfire ne peut pas afficher son écran dans ce navigateur, car les graphismes WebGL 2 sont désactivés ou indisponibles sur cet appareil. Activer l’accélération matérielle dans les réglages du navigateur peut aider ; sinon, l’application web ne peut pas fonctionner sur cet appareil.',
+                unsupportedTitle: 'Ce navigateur est trop ancien pour Campfire',
+                unsupported: 'Campfire a besoin de l’un de ces navigateurs, dans cette version ou une plus récente :',
+                unsupportedHint: 'Mettre à jour le navigateur devrait régler le problème. Sur iPhone ou iPad, tous les navigateurs utilisent Safari en coulisses : c’est donc iOS qu’il faut mettre à jour, en 18.2 ou plus récent.',
+                cannotDrawTitle: 'Campfire ne peut pas afficher son écran ici',
+                cannotDraw: 'Les graphismes WebGL 2 sont désactivés dans ce navigateur ou indisponibles sur cet appareil.',
+                cannotDrawHint: 'Activer l’accélération matérielle dans les réglages du navigateur peut aider. Sinon, l’application web ne peut pas fonctionner sur cet appareil.',
+                alsoAnApp: 'Campfire existe aussi en application pour téléphones et ordinateurs :',
                 alreadyOpen: 'Campfire est déjà ouvert dans un autre onglet. Ferme d’abord cet onglet ou continue là-bas.',
                 sentToOtherTab: 'Envoyé à Campfire dans ton autre onglet.',
                 retry: 'Réessayer'
@@ -533,8 +611,13 @@
             it: {
                 loadFailed: 'Impossibile caricare Campfire. Controlla la connessione e riprova.',
                 loadFailedFirstVisit: 'Impossibile caricare Campfire. La prima volta che si apre in questo browser serve una connessione, quindi controllala e riprova.',
-                unsupported: 'Questo browser non può eseguire Campfire. Serve Chrome o Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) o una versione più recente.',
-                cannotDraw: 'Campfire non riesce a mostrare la sua schermata in questo browser, perché la grafica WebGL 2 è disattivata o non disponibile su questo dispositivo. Può aiutare attivare l’accelerazione hardware nelle impostazioni del browser; altrimenti l’app web non può funzionare su questo dispositivo.',
+                unsupportedTitle: 'Questo browser è troppo vecchio per Campfire',
+                unsupported: 'Campfire ha bisogno di uno di questi browser, in questa versione o in una più recente:',
+                unsupportedHint: 'Aggiornare il browser dovrebbe risolvere. Su iPhone e iPad tutti i browser usano Safari dietro le quinte, quindi è iOS che va aggiornato, alla 18.2 o successiva.',
+                cannotDrawTitle: 'Campfire non riesce a mostrare la sua schermata qui',
+                cannotDraw: 'La grafica WebGL 2 è disattivata in questo browser o non è disponibile su questo dispositivo.',
+                cannotDrawHint: 'Può aiutare attivare l’accelerazione hardware nelle impostazioni del browser. Altrimenti l’app web non può funzionare su questo dispositivo.',
+                alsoAnApp: 'Campfire è disponibile anche come app per telefoni e computer:',
                 alreadyOpen: 'Campfire è già aperto in un’altra scheda. Chiudi prima quella scheda o continua lì.',
                 sentToOtherTab: 'Inviato a Campfire nella tua altra scheda.',
                 retry: 'Riprova'
@@ -543,8 +626,13 @@
                 dir: 'rtl',
                 loadFailed: 'לא ניתן היה לטעון את Campfire. בדקו את החיבור ונסו שוב.',
                 loadFailedFirstVisit: 'לא ניתן היה לטעון את Campfire. בפתיחה הראשונה בדפדפן הזה נדרש חיבור, לכן בדקו את החיבור ונסו שוב.',
-                unsupported: 'הדפדפן הזה לא יכול להריץ את Campfire. נדרש Chrome או Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) או גרסה חדשה יותר.',
-                cannotDraw: 'Campfire לא יכול להציג את המסך שלו בדפדפן הזה, כי גרפיקת WebGL 2 כבויה או לא זמינה במכשיר הזה. הפעלת האצת חומרה בהגדרות הדפדפן עשויה לעזור; אם לא, אפליקציית הרשת לא יכולה לפעול במכשיר הזה.',
+                unsupportedTitle: 'הדפדפן הזה ישן מדי בשביל Campfire',
+                unsupported: 'Campfire צריך אחד מהדפדפנים האלה, בגרסה הזו או בגרסה חדשה יותר:',
+                unsupportedHint: 'עדכון הדפדפן אמור לפתור את זה. ב־iPhone וב־iPad כל הדפדפנים פועלים על Safari מאחורי הקלעים, ולכן צריך לעדכן את iOS, לגרסה 18.2 ומעלה.',
+                cannotDrawTitle: 'Campfire לא יכול להציג כאן את המסך שלו',
+                cannotDraw: 'גרפיקת WebGL 2 כבויה בדפדפן הזה או לא זמינה במכשיר הזה.',
+                cannotDrawHint: 'הפעלת האצת חומרה בהגדרות הדפדפן עשויה לעזור. אם לא, אפליקציית הרשת לא יכולה לפעול במכשיר הזה.',
+                alsoAnApp: 'Campfire זמין גם כאפליקציה לטלפונים ולמחשבים:',
                 alreadyOpen: 'Campfire כבר פתוח בכרטיסייה אחרת. סגרו קודם את הכרטיסייה ההיא, או המשיכו שם.',
                 sentToOtherTab: 'נשלח ל־Campfire בכרטיסייה האחרת.',
                 retry: 'ניסיון חוזר'
@@ -552,8 +640,13 @@
             pt: {
                 loadFailed: 'Não foi possível carregar o Campfire. Verifique a conexão e tente novamente.',
                 loadFailedFirstVisit: 'Não foi possível carregar o Campfire. Ele precisa de conexão na primeira vez que é aberto neste navegador, então verifique a conexão e tente novamente.',
-                unsupported: 'Este navegador não consegue executar o Campfire. É preciso Chrome ou Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) ou uma versão mais recente.',
-                cannotDraw: 'O Campfire não consegue mostrar a tela neste navegador, porque os gráficos WebGL 2 estão desativados ou não estão disponíveis neste dispositivo. Ativar a aceleração de hardware nas configurações do navegador pode ajudar; se não ajudar, o app web não consegue rodar neste dispositivo.',
+                unsupportedTitle: 'Este navegador é antigo demais para o Campfire',
+                unsupported: 'O Campfire precisa de um destes navegadores, nesta versão ou em uma mais recente:',
+                unsupportedHint: 'Atualizar o navegador deve resolver. No iPhone ou iPad, todos os navegadores usam o Safari por baixo, então é o iOS que precisa ser atualizado, para a 18.2 ou mais recente.',
+                cannotDrawTitle: 'O Campfire não consegue mostrar a tela aqui',
+                cannotDraw: 'Os gráficos WebGL 2 estão desativados neste navegador ou não estão disponíveis neste dispositivo.',
+                cannotDrawHint: 'Ativar a aceleração de hardware nas configurações do navegador pode ajudar. Se não ajudar, o app web não consegue rodar neste dispositivo.',
+                alsoAnApp: 'O Campfire também é um app para celulares e computadores:',
                 alreadyOpen: 'O Campfire já está aberto em outra aba. Feche essa aba primeiro ou continue por lá.',
                 sentToOtherTab: 'Enviado ao Campfire na sua outra aba.',
                 retry: 'Tentar novamente'
@@ -561,8 +654,13 @@
             pl: {
                 loadFailed: 'Nie udało się wczytać aplikacji Campfire. Sprawdź połączenie i spróbuj ponownie.',
                 loadFailedFirstVisit: 'Nie udało się wczytać aplikacji Campfire. Przy pierwszym uruchomieniu w tej przeglądarce potrzebuje połączenia, więc sprawdź połączenie i spróbuj ponownie.',
-                unsupported: 'Ta przeglądarka nie obsługuje aplikacji Campfire. Potrzebny jest Chrome lub Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) albo nowsza wersja.',
-                cannotDraw: 'Campfire nie może wyświetlić swojego ekranu w tej przeglądarce, bo grafika WebGL 2 jest wyłączona lub niedostępna na tym urządzeniu. Może pomóc włączenie akceleracji sprzętowej w ustawieniach przeglądarki; jeśli nie, aplikacja internetowa nie może działać na tym urządzeniu.',
+                unsupportedTitle: 'Ta przeglądarka jest za stara dla aplikacji Campfire',
+                unsupported: 'Campfire potrzebuje jednej z tych przeglądarek, w tej wersji lub nowszej:',
+                unsupportedHint: 'Aktualizacja przeglądarki powinna to naprawić. Na iPhonie i iPadzie każda przeglądarka korzysta pod spodem z Safari, więc zaktualizować trzeba system iOS, do wersji 18.2 lub nowszej.',
+                cannotDrawTitle: 'Campfire nie może tu wyświetlić swojego ekranu',
+                cannotDraw: 'Grafika WebGL 2 jest wyłączona w tej przeglądarce lub niedostępna na tym urządzeniu.',
+                cannotDrawHint: 'Może pomóc włączenie akceleracji sprzętowej w ustawieniach przeglądarki. Jeśli nie, aplikacja internetowa nie może działać na tym urządzeniu.',
+                alsoAnApp: 'Campfire jest też aplikacją na telefony i komputery:',
                 alreadyOpen: 'Campfire jest już otwarty w innej karcie. Najpierw zamknij tamtą kartę albo korzystaj z niej.',
                 sentToOtherTab: 'Wysłano do aplikacji Campfire w Twojej drugiej karcie.',
                 retry: 'Spróbuj ponownie'
@@ -570,8 +668,13 @@
             cs: {
                 loadFailed: 'Campfire se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.',
                 loadFailedFirstVisit: 'Campfire se nepodařilo načíst. Při prvním otevření v tomto prohlížeči potřebuje připojení, takže zkontroluj připojení a zkus to znovu.',
-                unsupported: 'V tomto prohlížeči Campfire nepoběží. Potřebuje Chrome nebo Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) nebo novější verzi.',
-                cannotDraw: 'Campfire nemůže v tomto prohlížeči zobrazit svou obrazovku, protože grafika WebGL 2 je vypnutá nebo na tomto zařízení není k dispozici. Pomoct může zapnutí hardwarové akcelerace v nastavení prohlížeče; pokud ne, webová aplikace na tomto zařízení nepoběží.',
+                unsupportedTitle: 'Tento prohlížeč je pro Campfire příliš starý',
+                unsupported: 'Campfire potřebuje jeden z těchto prohlížečů, v této nebo novější verzi:',
+                unsupportedHint: 'Aktualizace prohlížeče by to měla vyřešit. Na iPhonu a iPadu všechny prohlížeče běží na Safari, takže aktualizovat je potřeba iOS, na verzi 18.2 nebo novější.',
+                cannotDrawTitle: 'Campfire tu nemůže zobrazit svou obrazovku',
+                cannotDraw: 'Grafika WebGL 2 je v tomto prohlížeči vypnutá nebo na tomto zařízení není k dispozici.',
+                cannotDrawHint: 'Pomoct může zapnutí hardwarové akcelerace v nastavení prohlížeče. Pokud ne, webová aplikace na tomto zařízení nepoběží.',
+                alsoAnApp: 'Campfire je také aplikace pro telefony a počítače:',
                 alreadyOpen: 'Campfire je už otevřený na jiné kartě. Nejdřív tamtu kartu zavři, nebo pokračuj v ní.',
                 sentToOtherTab: 'Odesláno do Campfire na tvé druhé kartě.',
                 retry: 'Zkusit znovu'
@@ -579,8 +682,13 @@
             sk: {
                 loadFailed: 'Campfire sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.',
                 loadFailedFirstVisit: 'Campfire sa nepodarilo načítať. Pri prvom otvorení v tomto prehliadači potrebuje pripojenie, takže skontroluj pripojenie a skús to znova.',
-                unsupported: 'V tomto prehliadači Campfire nepobeží. Potrebuje Chrome alebo Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) alebo novšiu verziu.',
-                cannotDraw: 'Campfire nemôže v tomto prehliadači zobraziť svoju obrazovku, pretože grafika WebGL 2 je vypnutá alebo na tomto zariadení nie je dostupná. Pomôcť môže zapnutie hardvérovej akcelerácie v nastaveniach prehliadača; ak nie, webová aplikácia na tomto zariadení nepobeží.',
+                unsupportedTitle: 'Tento prehliadač je pre Campfire príliš starý',
+                unsupported: 'Campfire potrebuje jeden z týchto prehliadačov, v tejto alebo novšej verzii:',
+                unsupportedHint: 'Aktualizácia prehliadača by to mala vyriešiť. Na iPhone a iPade všetky prehliadače bežia na Safari, takže aktualizovať treba iOS, na verziu 18.2 alebo novšiu.',
+                cannotDrawTitle: 'Campfire tu nemôže zobraziť svoju obrazovku',
+                cannotDraw: 'Grafika WebGL 2 je v tomto prehliadači vypnutá alebo na tomto zariadení nie je dostupná.',
+                cannotDrawHint: 'Pomôcť môže zapnutie hardvérovej akcelerácie v nastaveniach prehliadača. Ak nie, webová aplikácia na tomto zariadení nepobeží.',
+                alsoAnApp: 'Campfire je aj aplikácia pre telefóny a počítače:',
                 alreadyOpen: 'Campfire je už otvorený na inej karte. Najprv tú kartu zavri alebo pokračuj v nej.',
                 sentToOtherTab: 'Odoslané do Campfire na tvojej druhej karte.',
                 retry: 'Skúsiť znova'
@@ -588,8 +696,13 @@
             uk: {
                 loadFailed: 'Не вдалося завантажити Campfire. Перевір з’єднання й спробуй ще раз.',
                 loadFailedFirstVisit: 'Не вдалося завантажити Campfire. Під час першого відкриття в цьому браузері йому потрібне з’єднання, тож перевір його й спробуй ще раз.',
-                unsupported: 'Цей браузер не може запустити Campfire. Потрібен Chrome або Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) чи новіша версія.',
-                cannotDraw: 'Campfire не може показати свій екран у цьому браузері, бо графіку WebGL 2 вимкнено або вона недоступна на цьому пристрої. Може допомогти ввімкнення апаратного прискорення в налаштуваннях браузера; якщо ні, вебзастосунок не може працювати на цьому пристрої.',
+                unsupportedTitle: 'Цей браузер застарий для Campfire',
+                unsupported: 'Campfire потрібен один із цих браузерів, у цій або новішій версії:',
+                unsupportedHint: 'Оновлення браузера має це виправити. На iPhone та iPad усі браузери працюють на основі Safari, тож оновити треба iOS — до 18.2 або новішої.',
+                cannotDrawTitle: 'Campfire не може показати тут свій екран',
+                cannotDraw: 'Графіку WebGL 2 вимкнено в цьому браузері, або вона недоступна на цьому пристрої.',
+                cannotDrawHint: 'Може допомогти ввімкнення апаратного прискорення в налаштуваннях браузера. Якщо ні, вебзастосунок не може працювати на цьому пристрої.',
+                alsoAnApp: 'Campfire також є застосунком для телефонів і комп’ютерів:',
                 alreadyOpen: 'Campfire уже відкрито в іншій вкладці. Спершу закрий ту вкладку або продовжуй у ній.',
                 sentToOtherTab: 'Надіслано в Campfire у твоїй іншій вкладці.',
                 retry: 'Спробувати ще раз'
@@ -597,8 +710,13 @@
             nl: {
                 loadFailed: 'Campfire kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.',
                 loadFailedFirstVisit: 'Campfire kon niet worden geladen. De eerste keer in deze browser is er een verbinding nodig, dus controleer die en probeer het opnieuw.',
-                unsupported: 'Deze browser kan Campfire niet uitvoeren. Je hebt Chrome of Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) of nieuwer nodig.',
-                cannotDraw: 'Campfire kan zijn scherm niet tonen in deze browser, omdat WebGL 2-graphics zijn uitgeschakeld of niet beschikbaar zijn op dit apparaat. Hardwareversnelling inschakelen in de instellingen van de browser kan helpen; zo niet, dan kan de web-app niet op dit apparaat draaien.',
+                unsupportedTitle: 'Deze browser is te oud voor Campfire',
+                unsupported: 'Campfire heeft een van deze browsers nodig, in deze versie of nieuwer:',
+                unsupportedHint: 'De browser bijwerken zou dit moeten oplossen. Op een iPhone of iPad gebruikt elke browser onderhuids Safari, dus daar moet iOS worden bijgewerkt, naar 18.2 of nieuwer.',
+                cannotDrawTitle: 'Campfire kan zijn scherm hier niet tonen',
+                cannotDraw: 'WebGL 2-graphics zijn uitgeschakeld in deze browser of niet beschikbaar op dit apparaat.',
+                cannotDrawHint: 'Hardwareversnelling inschakelen in de instellingen van de browser kan helpen. Zo niet, dan kan de web-app niet op dit apparaat draaien.',
+                alsoAnApp: 'Campfire is ook een app voor telefoons en computers:',
                 alreadyOpen: 'Campfire is al open in een ander tabblad. Sluit dat tabblad eerst of ga daar verder.',
                 sentToOtherTab: 'Verstuurd naar Campfire in je andere tabblad.',
                 retry: 'Opnieuw proberen'
@@ -771,11 +889,35 @@
         }
 
         /** No retry button: trying again is what cannot help here, and it costs the whole download each time. */
-        function showUnsupported(reason) {
+        function showUnsupported(title, explanation, hint, browsers) {
             isFailed = true;
             track.hidden = true;
-            message.textContent = reason;
+            message.textContent = '';
+            message.className = 'is-explained';
+            message.appendChild(element('h1', title));
+            message.appendChild(element('p', explanation));
+            if (browsers) {
+                var list = document.createElement('dl');
+                browsers.forEach(function (browser) {
+                    list.appendChild(element('dt', browser[0]));
+                    list.appendChild(element('dd', browser[1]));
+                });
+                message.appendChild(list);
+            }
+            message.appendChild(element('p', hint));
+            // Not every device that cannot run the page is one the apps cannot run on: they draw without WebGL.
+            var apps = element('p', text.alsoAnApp + ' ');
+            var link = element('a', 'campfire-songbook.com');
+            link.href = 'https://campfire-songbook.com';
+            apps.appendChild(link);
+            message.appendChild(apps);
             message.hidden = false;
+        }
+
+        function element(tag, content) {
+            var result = document.createElement(tag);
+            result.textContent = content;
+            return result;
         }
 
         function onError() {
@@ -1506,9 +1648,11 @@
         // check its connection. A browser too old is told which versions run it; one recent enough but unable to draw
         // is told so, since naming versions it already has would only confuse.
         if (!isBrowserSupported()) {
-            showUnsupported(text.unsupported);
+            // The versions isBrowserSupported's probes need: Wasm GC and the legacy exception handling.
+            showUnsupported(text.unsupportedTitle, text.unsupported, text.unsupportedHint,
+                [['Chrome', '119'], ['Edge', '119'], ['Firefox', '120'], ['Safari', '18.2']]);
         } else if (!canDraw()) {
-            showUnsupported(text.cannotDraw);
+            showUnsupported(text.cannotDrawTitle, text.cannotDraw, text.cannotDrawHint);
         } else {
             claimLibrary(launch, showAlreadyOpen);
         }

@@ -44,7 +44,10 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   Kotlin upgrade.
 - `canDraw` then asks for a WebGL 2 context (released at once): without one, Compose writes its own line into `#app` and
   returns without an error, so the loading screen would cover it forever. A browser recent enough but without WebGL 2
-  (hardware acceleration off, an old phone's blocklisted GPU) gets its own `cannotDraw` text, not the versions one.
+  (hardware acceleration off, an old phone's blocklisted GPU) gets its own `cannotDraw` texts, not the versions ones.
+  Either failure is explained in blocks (`showUnsupported`): a title, why, the browsers and versions where the
+  version check failed (keep them in step with the probes), what to try (on iOS, every browser is Safari underneath,
+  so it is iOS to update), and the native apps, which need no WebGL. The splash scrolls for a short window.
 - Compose empties the element it gets, so it gets `#app` and the loading screen is a sibling. `CampfireApp` waits two
   frames before `onAppReady` (`withFrameNanos` resumes while its own frame is still being assembled).
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
