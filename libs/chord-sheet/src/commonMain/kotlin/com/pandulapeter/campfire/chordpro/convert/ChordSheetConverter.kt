@@ -132,6 +132,9 @@ public object ChordSheetConverter {
                 line.text.trim().equals("You might also like", ignoreCase = true) -> null
                 index != last -> line
                 embed.matches(line.text.trim()) -> null
+                // Kotlin/Wasm's regular expressions try the look-behind at every character of the line, which a long
+                // last line makes take seconds in the browser; only a line that ends so can hold the count.
+                !line.text.endsWith("Embed") -> line
                 else -> gluedEmbed.find(line.text)?.let { match ->
                     val end = match.range.first
                     line.copy(text = line.text.substring(0, end), positions = line.positions.copyOf(end))
