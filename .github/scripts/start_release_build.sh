@@ -76,10 +76,10 @@ if [ "$WINDOWS" = true ]; then
     HANDOVER=$!
   }
   is_running() {
-    tasklist //FI "IMAGENAME eq $IMAGE" | grep -q "$IMAGE"
+    tasklist /FI "IMAGENAME eq $IMAGE" | grep -q "$IMAGE"
   }
   kill_app() {
-    taskkill //F //IM "$IMAGE" > /dev/null 2>&1 || true
+    taskkill /F /IM "$IMAGE" > /dev/null 2>&1 || true
   }
 else
   launch() {
