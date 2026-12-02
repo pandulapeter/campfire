@@ -10,8 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -19,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.contentDescription
@@ -42,10 +39,7 @@ fun ActionListItem(
     horizontalInset: Dp = 0.dp,
     onClick: () -> Unit,
 ) = CampfireListItem(
-    modifier = modifier
-        .clickable(enabled = isEnabled, onClick = onClick)
-        .alpha(animateFloatAsState(if (isEnabled) 1f else 0.5f).value)
-        .padding(horizontal = horizontalInset),
+    modifier = modifier.padding(horizontal = horizontalInset),
     colors = if (isEmphasized) {
         ListItemDefaults.colors(
             containerColor = Color.Transparent,
@@ -58,4 +52,6 @@ fun ActionListItem(
     headlineContent = { Text(title) },
     supportingContent = description?.let { { Text(it) } },
     leadingContent = { Icon(painter = icon, contentDescription = null) },
+    isEnabled = isEnabled,
+    onClick = onClick,
 )

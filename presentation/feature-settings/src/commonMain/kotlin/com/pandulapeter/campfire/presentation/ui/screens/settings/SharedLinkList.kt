@@ -15,7 +15,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
@@ -108,13 +107,9 @@ private fun SharedLinkRow(
     onShowQrCode: () -> Unit,
     onStop: () -> Unit,
 ) = CampfireListItem(
-    modifier = Modifier
-        .clickable(
-            enabled = !isBusy && share.isWorthHandingOut && canShowQrCode,
-            onClickLabel = stringResource(Res.string.settings_sharing_show_qr_code),
-            onClick = onShowQrCode,
-        )
-        .alpha(animateFloatAsState(if (isBusy) 0.5f else 1f).value),
+    modifier = Modifier.alpha(animateFloatAsState(if (isBusy) 0.5f else 1f).value),
+    onClickLabel = stringResource(Res.string.settings_sharing_show_qr_code),
+    onClick = onShowQrCode.takeIf { !isBusy && share.isWorthHandingOut && canShowQrCode },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     leadingContent = {
         Icon(

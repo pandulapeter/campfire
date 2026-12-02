@@ -78,6 +78,10 @@ The shared building blocks of the screens; subpackages with something to say hav
 - **Every floating control that comes and goes uses `FloatingControlVisibility`**, which draws and fades the shadow
   itself (the control's elevation is zero); never `AnimatedVisibility` with `fadeIn` + `scaleIn`, whose buffer cuts the
   shadow off until it ends.
-- **Rows and sliders are `CampfireListItem` and `CampfireSlider`**, never Material's `ListItem` or value `Slider`
-  directly: Material 3 1.13 deprecates both (the build fails on a warning), and the wrappers hold the one suppression
-  each. The Expressive `ListItem` lays a row out anew, so moving to it is a visual change of every list at once.
+- **Rows and sliders are `CampfireListItem` and `CampfireSlider`**, never Material's `ListItem` or `Slider` directly.
+  A row that does something on a press passes it as `onClick` (a radio row also `isSelected`), never as a `clickable`
+  in its modifier: the Expressive list item clips its ripple to its shape (the theme's medium in every state, never
+  Material's morph), which a click outside that shape draws as a plain rectangle. A disabled row is the item's
+  `isEnabled`, not an alpha of its own. The shape stays 8 dp off the list's edges, its padding 8 dp less so the content
+  stays put, and the leading and trailing content are centered however tall the row. `CampfireSlider` keeps the
+  `SliderState` for a value its caller holds.

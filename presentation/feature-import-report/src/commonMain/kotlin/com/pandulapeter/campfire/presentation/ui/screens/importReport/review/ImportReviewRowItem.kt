@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -170,7 +169,8 @@ private fun ImportReviewSongRow(
 ) = Box(modifier = modifier) {
     val boxInteractionSource = remember { MutableInteractionSource() }
     CampfireListItem(
-        modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.import_preview_open), onClick = onOpenPreview),
+        onClickLabel = stringResource(Res.string.import_preview_open),
+        onClick = onOpenPreview,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(title) },
         supportingContent = if (description != null || conflictChoice != null) {
@@ -208,7 +208,7 @@ private fun ImportReviewSongRow(
 }
 
 /** The list item's start padding, its checkbox, and the gap after it: everything before the row's text. */
-internal val CHECKBOX_ZONE_WIDTH = 56.dp
+internal val CHECKBOX_ZONE_WIDTH = 52.dp
 
 /** Half of the 40 dp state layer Material draws around a checkbox of its own. */
 private val CHECKBOX_RIPPLE_RADIUS = 20.dp
@@ -220,11 +220,9 @@ private fun ImportReviewInfoRow(
     onClick: (() -> Unit)?,
     hasChevron: Boolean,
 ) = CampfireListItem(
-    modifier = if (onClick == null) {
-        modifier
-    } else {
-        modifier.clickable(onClickLabel = if (hasChevron) stringResource(Res.string.import_preview_open) else null, onClick = onClick)
-    },
+    modifier = modifier,
+    onClickLabel = if (hasChevron) stringResource(Res.string.import_preview_open) else null,
+    onClick = onClick,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {
         Text(

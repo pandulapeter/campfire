@@ -18,7 +18,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.importReport.text
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ReportNote
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.SectionTitle
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -160,7 +159,8 @@ private fun ImportReportRowItem(
     onClick: (() -> Unit)?,
     onEdit: () -> Unit,
 ) = CampfireListItem(
-    modifier = if (onClick == null) modifier else modifier.clickable(onClick = onClick),
+    modifier = modifier,
+    onClick = onClick,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {
         Text(

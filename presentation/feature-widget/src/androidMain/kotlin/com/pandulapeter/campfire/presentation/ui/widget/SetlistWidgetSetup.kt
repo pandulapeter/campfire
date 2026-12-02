@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.widget
 
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -21,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 
 /**
@@ -66,11 +64,12 @@ private fun Choice(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) = CampfireListItem(
-    modifier = Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
     headlineContent = { Text(text = title) },
     supportingContent = description.takeIf { it.isNotBlank() }?.let { { Text(text = it) } },
     leadingContent = { RadioButton(selected = isSelected, onClick = null) },
     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+    isSelected = isSelected,
+    onClick = onClick,
 )
 
 /** The list's own row's key, which no setlist's file name (always `.setlist.json`) can be. */

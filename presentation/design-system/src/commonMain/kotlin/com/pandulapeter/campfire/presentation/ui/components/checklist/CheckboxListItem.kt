@@ -16,16 +16,17 @@ import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -85,9 +86,11 @@ fun CheckboxListItem(
     onClick: () -> Unit,
 ) = CampfireListItem(
     modifier = modifier
-        .triStateToggleable(state = state, enabled = isEnabled, role = Role.Checkbox, onClick = onClick)
-        .alpha(if (isEnabled) 1f else 0.5f)
-        .padding(horizontal = horizontalInset),
+        .padding(horizontal = horizontalInset)
+        .semantics {
+            toggleableState = state
+            role = Role.Checkbox
+        },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = { Text(title) },
     supportingContent = if (description != null || supportingControl != null) {
@@ -110,6 +113,8 @@ fun CheckboxListItem(
             )
         }
     } ?: trailingContent,
+    isEnabled = isEnabled,
+    onClick = onClick,
 )
 
 /** A checklist row's cover as large as Material's leading avatar, which fits a row that is only a title. */

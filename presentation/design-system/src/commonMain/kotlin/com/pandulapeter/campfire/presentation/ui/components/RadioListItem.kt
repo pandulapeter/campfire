@@ -9,15 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components
 
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
 
 @Composable
 fun RadioListItem(
@@ -28,11 +25,12 @@ fun RadioListItem(
     isEnabled: Boolean = true,
     onSelected: () -> Unit,
 ) = CampfireListItem(
-    modifier = modifier
-        .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onSelected)
-        .alpha(if (isEnabled) 1f else 0.5f),
+    modifier = modifier,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = { Text(title) },
     supportingContent = description?.let { { Text(it) } },
     leadingContent = { RadioButton(selected = isSelected, enabled = isEnabled, onClick = null) },
+    isEnabled = isEnabled,
+    isSelected = isSelected,
+    onClick = onSelected,
 )

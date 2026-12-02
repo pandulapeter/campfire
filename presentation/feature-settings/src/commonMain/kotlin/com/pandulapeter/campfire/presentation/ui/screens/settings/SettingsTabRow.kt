@@ -21,6 +21,7 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
@@ -95,6 +96,8 @@ internal fun SettingsTabRow(
     ) {
         tabs.forEach { tab ->
             Tab(
+                // Material's tab draws its hover and press feedback as a rectangle; the app's controls round theirs.
+                modifier = Modifier.clip(MaterialTheme.shapes.medium),
                 selected = tab == selectedTab,
                 onClick = { onTabSelected(tab) },
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

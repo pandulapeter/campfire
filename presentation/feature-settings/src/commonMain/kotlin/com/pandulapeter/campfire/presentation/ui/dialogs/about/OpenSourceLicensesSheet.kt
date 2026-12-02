@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -97,10 +96,9 @@ private fun OpenSourceComponentItem(
     component: OpenSourceComponent,
     onSelected: () -> Unit,
 ) = CampfireListItem(
-    modifier = modifier.clickable(
-        onClickLabel = stringResource(Res.string.open_source_licenses_show),
-        onClick = onSelected,
-    ),
+    modifier = modifier,
+    onClickLabel = stringResource(Res.string.open_source_licenses_show),
+    onClick = onSelected,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = { Text(component.name) },
     supportingContent = { Text("${component.holder}\n${component.licenseName}") },

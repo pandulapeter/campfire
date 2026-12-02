@@ -10,15 +10,16 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
 /**
- * Material's slider driven by a value, which Material 3 1.13 deprecates for the one driven by a `SliderState`; it
- * forwards to that one, so the app's sliders call this until they hold a state of their own, and the suppression lives
- * in one place.
+ * Material's slider for a value its caller holds: the [SliderState] Material draws from is kept here and set from
+ * [value] on every composition, so the caller's value stays the one source of truth and a drag only proposes a new one
+ * through [onValueChange].
  */
-@Suppress("DEPRECATION")
 @Composable
 fun CampfireSlider(
     modifier: Modifier = Modifier,
@@ -26,10 +27,12 @@ fun CampfireSlider(
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
-) = Slider(
-    modifier = modifier,
-    value = value,
-    onValueChange = onValueChange,
-    valueRange = valueRange,
-    steps = steps,
-)
+) {
+    val state = remember(steps, valueRange) { SliderState(value = value, steps = steps, trackRange = valueRange) }
+    state.value = value
+    Slider(
+        modifier = modifier,
+        state = state,
+        onValueChange = onValueChange,
+    )
+}
