@@ -93,4 +93,18 @@ class AnchorTravelTest {
 
     @Test
     fun `an item below a list moving up does not travel`() = assertEquals(null, departure(index = 5, top = 900, 4 to 100))
+
+    @Test
+    fun `the items of a batch all travel as far as the farthest of them`() = assertEquals(-526, farthestShift(listOf(-376, -526, -410), shared = null))
+
+    @Test
+    fun `an item decided after the others of its batch travels as far as they do`() =
+        assertEquals(-526, farthestShift(listOf(-376), shared = -526))
+
+    @Test
+    fun `an item that would travel farther than its batch takes the batch with it`() =
+        assertEquals(-600, farthestShift(listOf(-600), shared = -526))
+
+    @Test
+    fun `a batch with no item travelling yet travels nowhere`() = assertEquals(null, farthestShift(emptyList(), shared = null))
 }

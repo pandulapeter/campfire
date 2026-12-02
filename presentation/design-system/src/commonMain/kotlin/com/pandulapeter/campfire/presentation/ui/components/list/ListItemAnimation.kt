@@ -208,6 +208,12 @@ private class AnchorTransition(
     private val arrivals = mutableMapOf<Any, ItemArrival>()
     private val departureShifts = mutableMapOf<Any, Int?>()
 
+    /** What the items that come in or leave past each edge all travel ([farthestShift]), once the first of them is decided. */
+    private var arrivalFromBelow: Int? = null
+    private var arrivalFromAbove: Int? = null
+    private var departureOffBottom: Int? = null
+    private var departureOffTop: Int? = null
+
     /**
      * Where the grid first placed the item with [key] after the change, kept for the rest of it rather than read off every
      * layout: cards above or between others grow or shrink while the change runs (an artist line folding out), and the
@@ -257,18 +263,25 @@ private class AnchorTransition(
         val shifts = previousLayoutInfo.visibleItemsInfo.mapNotNull { item ->
             offsets[item.key]?.takeIf { item.key in visibleKeys }?.let { offset -> ItemShift(index = item.index, shift = item.offset.y - offset.y) }
         }
+        val leaving = left.filter { listedAfter(it.key) }.associateWith { item ->
+            departureShift(
+                index = item.index,
+                top = item.offset.y,
+                height = item.size.height,
+                shifts = shifts,
+                viewportStart = layoutInfo.viewportStartOffset,
+                viewportEnd = layoutInfo.viewportEndOffset,
+            )
+        }
+        departureOffBottom = farthestShift(leaving.values.filterNotNull().filter { it < 0 }, departureOffBottom)
+        departureOffTop = farthestShift(leaving.values.filterNotNull().filter { it > 0 }, departureOffTop)
         left.forEach { item ->
-            departureShifts[item.key] = if (!listedAfter(item.key)) {
-                null
-            } else {
-                departureShift(
-                    index = item.index,
-                    top = item.offset.y,
-                    height = item.size.height,
-                    shifts = shifts,
-                    viewportStart = layoutInfo.viewportStartOffset,
-                    viewportEnd = layoutInfo.viewportEndOffset,
-                )
+            val shift = leaving[item]
+            departureShifts[item.key] = when {
+                shift == null -> null
+                shift < 0 -> departureOffBottom
+                shift > 0 -> departureOffTop
+                else -> shift
             }
         }
     }
@@ -281,7 +294,7 @@ private class AnchorTransition(
         val shifts = layoutInfo.visibleItemsInfo.mapNotNull { item ->
             previousOffsets[item.key]?.let { previous -> ItemShift(index = item.index, shift = previous.y - offsets.getValue(item.key).y) }
         }
-        newItems.forEach { item ->
+        val arriving = newItems.mapNotNull { item ->
             arrivalShift(
                 index = item.index,
                 top = item.offset.y,
@@ -289,7 +302,18 @@ private class AnchorTransition(
                 shifts = shifts,
                 previousViewportStart = previousLayoutInfo.viewportStartOffset,
                 previousViewportEnd = previousLayoutInfo.viewportEndOffset,
-            )?.let { arrivals[item.key] = it }
+            )?.let { item.key to it }
+        }
+        val travelling = arriving.filterNot { (_, arrival) -> arrival.fadesIn }.map { (_, arrival) -> arrival.shift }
+        arrivalFromBelow = farthestShift(travelling.filter { it > 0 }, arrivalFromBelow)
+        arrivalFromAbove = farthestShift(travelling.filter { it < 0 }, arrivalFromAbove)
+        arriving.forEach { (key, arrival) ->
+            arrivals[key] = when {
+                arrival.fadesIn -> arrival
+                arrival.shift > 0 -> arrival.copy(shift = arrivalFromBelow ?: arrival.shift)
+                arrival.shift < 0 -> arrival.copy(shift = arrivalFromAbove ?: arrival.shift)
+                else -> arrival
+            }
         }
     }
 }

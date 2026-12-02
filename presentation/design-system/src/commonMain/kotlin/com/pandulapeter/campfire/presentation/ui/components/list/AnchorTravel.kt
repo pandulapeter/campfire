@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.list
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -79,3 +80,14 @@ internal fun departureShift(
         else -> null
     }
 }
+
+/**
+ * How far every item of a batch that comes in or leaves past the same edge travels: the farthest of their own [shifts]
+ * ([arrivalShift]s or [departureShift]s, all of one sign) and of [shared], what the ones decided before them travel.
+ *
+ * Each item's own shift clears the edge from where that item is, which is farther for the one nearer the middle of the
+ * screen. Travelling those different distances, the items of a batch would close up on each other on the way, the one
+ * behind drawn over the one ahead of it, or set out piled on each other at the edge. Travelling the farthest of them, they
+ * keep the room between them, and every one of them still clears the edge.
+ */
+internal fun farthestShift(shifts: List<Int>, shared: Int?): Int? = (shifts + listOfNotNull(shared)).maxByOrNull { abs(it) }

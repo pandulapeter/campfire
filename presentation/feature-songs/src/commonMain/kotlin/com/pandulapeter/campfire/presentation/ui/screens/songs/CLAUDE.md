@@ -19,8 +19,8 @@ The songs screen.
 - **The top left card in sight stays where it is on screen** as the search opens and closes; closing unscrolled over the
   same songs puts it back where it was, a trip to another tab meanwhile included (the opening is held in `SongListState`
   beside the scroll position). A random pick there gives way to the first card after the picks. Cards coming
-  into sight or pushed out of it past the screen's edges travel with their neighbours, as in a list really scrolled; the
-  ones pushed out are drawn from what they last drew (`AnchorSnapshots`), since the grid no longer has them. A header
+  into sight or pushed out of it past the screen's edges travel with their neighbours, as in a list really scrolled, all
+  those past one edge as far as the farthest of them (`farthestShift`), so none runs into another; the ones pushed out are drawn from what they last drew (`AnchorSnapshots`), since the grid no longer has them. A header
   coming back between cards travels with the card after it, fading in.
 
 ## Random picks
