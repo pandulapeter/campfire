@@ -31,6 +31,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Before torch: training sets how much memory the GPU may take, which torch reads once.
+import training  # noqa: E402
 import torch  # noqa: E402
 
 from lines import FEATURES, LABELS, features  # noqa: E402
@@ -162,7 +164,7 @@ def main():
     parser.add_argument("corpus", nargs="?")
     parser.add_argument("--synthetic", metavar="IMPORT_CORPUS")
     parser.add_argument("--weights", metavar="FILE")
-    parser.add_argument("--epochs", type=int, default=12)
+    parser.add_argument("--epochs", type=int, default=24)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--fixtures", metavar="FOLDER")
     parser.add_argument("--no-marks", action="store_true", help="leave the pages' structure marks out: the model for pastes and documents")
@@ -174,7 +176,11 @@ def main():
 
     torch.set_num_threads(max(1, (os.cpu_count() or 2) - 2))
     examples = training_set(load(arguments.corpus, use_marks=not arguments.no_marks), arguments.synthetic, set(), arguments.seed)
-    model = train(examples, arguments.epochs, arguments.seed)
+    # Kept in the corpus, not beside the weights, so a stopped run leaves nothing in the repository to stage.
+    checkpoint = os.path.join(arguments.corpus, ".runs", os.path.basename(arguments.weights) + ".checkpoint")
+    os.makedirs(os.path.dirname(checkpoint), exist_ok=True)
+    model = train(examples, arguments.epochs, arguments.seed, checkpoint=checkpoint)
+    os.remove(checkpoint)
     model.eval()
     with torch.no_grad():
         write(model, arguments.weights)

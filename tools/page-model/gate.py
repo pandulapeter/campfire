@@ -36,11 +36,12 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Before torch: training sets how much memory the GPU may take, which torch reads once.
+import training  # noqa: E402
 import torch  # noqa: E402
-from torch import nn  # noqa: E402
 
 from lines import LABELS, features  # noqa: E402
-from model import PageModel, hashed  # noqa: E402
+from model import hashed  # noqa: E402
 from synthetic import synthetic_pages  # noqa: E402
 
 FOLDS = 5
@@ -133,27 +134,8 @@ def tensors(example):
     return characters, values, targets
 
 
-def train(examples, epochs, seed):
-    torch.manual_seed(seed)
-    model = PageModel()
-    optimizer = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=1e-4)
-    loss = nn.CrossEntropyLoss(weight=WEIGHTS, ignore_index=-100)
-    prepared = [tensors(example) for example in examples]
-    order = list(range(len(prepared)))
-    random.seed(seed)
-    for _ in range(epochs):
-        random.shuffle(order)
-        model.train()
-        for index in order:
-            characters, values, targets = prepared[index]
-            if (targets >= 0).sum() == 0:
-                continue
-            optimizer.zero_grad()
-            value = loss(model(characters, values), targets)
-            value.backward()
-            nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            optimizer.step()
-    return model
+def train(examples, epochs, seed, checkpoint=None):
+    return training.train([tensors(example) for example in examples], epochs, seed, WEIGHTS, checkpoint)
 
 
 def predict(model, example):
@@ -279,7 +261,7 @@ def mean(values):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("corpus")
-    parser.add_argument("--epochs", type=int, default=12)
+    parser.add_argument("--epochs", type=int, default=24)
     parser.add_argument("--synthetic", metavar="IMPORT_CORPUS", help="add pages made of the import corpus's songs to training")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--variants", default="pages only,documents only,both", help="comma-separated variants to run")

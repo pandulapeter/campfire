@@ -56,21 +56,19 @@ Two folders feed it, both named in `local.properties`:
 5. **Label the documents** (`align_documents.py <corpus>`): import documents by their `.cho`, printed pages by their
    page's agreed labels, and made-up ones by the lines they were made from, into `labels/<document id>.json`, each
    naming its song's group; one aligned too poorly is left out, never fixed by hand. Run it again after any dump that
-   changed a document's lines: the gate and the export refuse to start while a document's lines and labels differ.
+   changed a document's lines: the gate and the export refuse to start until it has.
 6. **Gate** (`gate.py <corpus> --synthetic <import corpus>`): five-fold cross-validation grouped by song, for pages
    only, documents only, and both, with each fold's training widened by `synthetic.py`'s made-up pages (built in
    memory; that script has no command). A staff string after a song's first line labelled clutter trains as `IGNORE`,
    since the crop keeps it anyway (`tab_lines`, `CropRule.kt`'s staff rule, which the gate scores with). Writes `.runs/gate.txt`, `gate.tsv`, `lost.txt` (each song line a crop lost),
-   and `predictions.json`, which `--rescore` scores again without training.
+   and `predictions.json`, which `--rescore` scores again without training. Training (`training.py`) takes the GPU about
+   an hour; run one at a time.
 7. **Export**, twice: `export.py <corpus> --synthetic <import corpus> --weights
    presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the same with
    `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe trained once on
-   every labelled page and document, its weights quantized and written where the app reads them (`PageCropperImpl`,
-   each read once on its first need). A model trained with marks crops pages read with them better but pastes and
+   every labelled page and document, its weights quantized and written where the app reads them (`PageCropperImpl`). A model trained with marks crops pages read with them better but pastes and
    documents worse, so the app crops a page that came with marks by the marked model and everything else by the plain
-   one. The plain model shipped with the marks is the one before them, carried into the 22-feature format with its
-   three new inputs' weights zero (it answers exactly as before: `ImportCorpusTest` unchanged); its next retrain is
-   gated with `--no-marks` against it.
+   one. The plain model is gated with `--no-marks`.
 8. **Check the shipped weights** (`./gradlew :domain:implementation:desktopTest --tests '*PageCorpusTest'`, also part
    of `desktopTest` while the property is set): the import's own crop (`PageTextCrop`), over the labelled pages, against
    keeping every line, a page with marks by the marked model and one without by the plain one, as the app chooses, and
@@ -82,6 +80,8 @@ Two folders feed it, both named in `local.properties`:
   documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how many song pages the crop beats keeping everything on, mean line F1,
   pages and lines of the song lost, pages with no song told as such, and title and artist hits. Its `unsure` crop is
   the rule the app runs (`CropRule.kt`). Each run overwrites `.runs/`, so keep the last report aside to compare.
+- **One training proves little**: seeds of one recipe differ by up to 0.02 F1 and tens of lost song lines; compare
+  two seeds or more (`--seed`).
 - `PageCorpusTest` (`:domain:implementation`) shows what the shipped models do, held out only for pages added after
   it was trained, and fails only on loose sanity bounds.
 - The golden tests in `:libs:page-song` prove only that Kotlin computes what PyTorch does.
