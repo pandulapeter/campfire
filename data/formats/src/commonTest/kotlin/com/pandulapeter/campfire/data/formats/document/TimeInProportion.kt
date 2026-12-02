@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.formats.document
 
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
@@ -66,15 +67,22 @@ internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int
 
 /**
  * The fastest of five runs of [read] over [first] and over [second], timed alternately after a warm-up run of [first],
- * so that a pause of the runner or the collector lands on single runs rather than on one side.
+ * so that a pause of the runner or the collector lands on single runs rather than on one side. A run over [first] too
+ * quick for the clock (a browser's is coarse on purpose) would compare nothing with nothing, so each run repeats [read]
+ * as many times as [first] needs to take at least twenty milliseconds, the same count on both sides, which keeps their
+ * ratio.
  */
 internal inline fun <T> fastestRuns(first: T, second: T, read: (input: T) -> Unit): Pair<Duration, Duration> {
     read(first)
+    var repetitions = 1
+    while (repetitions < 1 shl 20 && TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } } < 20.milliseconds) {
+        repetitions *= 2
+    }
     val firsts = mutableListOf<Duration>()
     val seconds = mutableListOf<Duration>()
     repeat(5) {
-        firsts += TimeSource.Monotonic.measureTime { read(first) }
-        seconds += TimeSource.Monotonic.measureTime { read(second) }
+        firsts += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } }
+        seconds += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(second) } }
     }
     return firsts.min() to seconds.min()
 }

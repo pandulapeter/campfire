@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
 
@@ -25,16 +26,28 @@ import kotlin.time.measureTime
  * `:data:formats` and `:libs:chordpro` keep copies of their own, test sources not being shared between modules.
  */
 internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
-    val partInput = inputOf(wholeSize / 64)
-    val wholeInput = inputOf(wholeSize)
-    read(partInput)
-    val parts = mutableListOf<Duration>()
-    val wholes = mutableListOf<Duration>()
-    repeat(5) {
-        parts += TimeSource.Monotonic.measureTime { read(partInput) }
-        wholes += TimeSource.Monotonic.measureTime { read(wholeInput) }
-    }
-    val part = parts.min()
-    val whole = wholes.min()
+    val (part, whole) = fastestRuns(inputOf(wholeSize / 64), inputOf(wholeSize), read)
     assertTrue(whole < part * 512, "$whole for the whole input, $part for a sixty-fourth of it")
+}
+
+/**
+ * The fastest of five runs of [read] over [first] and over [second], timed alternately after a warm-up run of [first],
+ * so that a pause of the runner or the collector lands on single runs rather than on one side. A run over [first] too
+ * quick for the clock (a browser's is coarse on purpose) would compare nothing with nothing, so each run repeats [read]
+ * as many times as [first] needs to take at least twenty milliseconds, the same count on both sides, which keeps their
+ * ratio.
+ */
+internal inline fun <T> fastestRuns(first: T, second: T, read: (input: T) -> Unit): Pair<Duration, Duration> {
+    read(first)
+    var repetitions = 1
+    while (repetitions < 1 shl 20 && TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } } < 20.milliseconds) {
+        repetitions *= 2
+    }
+    val firsts = mutableListOf<Duration>()
+    val seconds = mutableListOf<Duration>()
+    repeat(5) {
+        firsts += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } }
+        seconds += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(second) } }
+    }
+    return firsts.min() to seconds.min()
 }
