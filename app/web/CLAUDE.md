@@ -54,6 +54,9 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   `…/app/?/song/…`; `webpack.config.d/routes.js` does the same on the dev server. The first script writes the folder
   into a `<base>` and restores the address. **The `<base>` is load bearing**: every relative URL would otherwise resolve
   against the deep address. A host with an SPA fallback breaks this.
+- CI's start check (`.github/scripts/start_web_release_build.mjs`) loads the production build in headless Chrome in
+  that `?/` form at the address of every screen Android's check opens by app link, failing on an uncaught error, a
+  console error, an exception printed, or a page that never draws; a renamed demo song is renamed there too.
 - Links open with `noopener,noreferrer`: a song's link is third-party, `window.open` hands over `window.opener`, GitHub
   Pages sends no COOP, and the referrer would name the song file.
 

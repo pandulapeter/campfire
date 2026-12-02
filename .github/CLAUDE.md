@@ -45,10 +45,11 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   says `cancelled`), which is why no retry waiting for `cancelled` ever fired. `!cancelled()` stays true for them,
   and false in a run cancelled by hand or by a newer push, which therefore retries nothing. The cancelled job fails its workflow for good, so `publish-all.yml` reads the tests' and
   the screenshots' output (`passed`, `ready`) besides their result; nothing waits on the iOS and macOS builds.
-- Every desktop leg starts the built app image before publishing (ProGuard breaks things only a start shows, see
-  `app/desktop`) via `.github/scripts/start_release_build.sh`, in an empty data directory. `tests.yml` starts every
-  one of them too, as its publishing workflow does: Linux amd64 in `compile`, and `desktop-release-macos` (the ad hoc
-  signed sandboxed copy), `desktop-release-windows` (the image the `.msix` packages), and
+- Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows, see
+  `app/desktop`) via `.github/scripts/start_release_build.sh`, in an empty data directory, and walks it through the
+  app links Android's check follows, each handed over by a second start as the system opens one. `tests.yml` starts
+  every one of them too, as its publishing workflow does: Linux amd64 in `compile`, and `desktop-release-macos` (the
+  ad hoc signed sandboxed copy), `desktop-release-windows` (the image the `.msix` packages), and
   `desktop-release-linux-arm64` (on the oldest Ubuntu, as `publish-linux.yml` builds it).
 
 ### Release notes and per-store switches
@@ -141,7 +142,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   the app links by the demo library's file names, so a renamed demo song is renamed there too. It cannot press a
   widget's button, so `check_reflected_constructors.py` first reads R8's `seeds.txt` for the constructor of every
   `ActionCallback`, which Glance calls by reflection. `compile` loads the web
-  distribution in headless Chrome the same way (`start_web_release_build.mjs`).
+  distribution in headless Chrome at the address of every screen those links open (`start_web_release_build.mjs`),
+  and the desktop checks follow the same links, so the demo's names are in all three scripts.
 - `tests.yml`'s `test-android` runs every module's common tests on an API 34 emulator (`connectedAndroidDeviceTest`,
   unqualified). `check_regexes.py` stays: it reads every expression in seconds, a device only those a test builds.
 - `tests.yml`'s `test-web` runs every module's common tests on Kotlin/Wasm in headless Chrome (`wasmJsBrowserTest`,

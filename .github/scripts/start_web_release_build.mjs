@@ -11,10 +11,12 @@
 // Starts the web distribution in headless Chrome, for tests.yml. Binaryen's optimizer and the dead code elimination of
 // the production build change what runs, and what they break fails only in a browser, so the distribution is served
 // under /app/ from localhost (a secure context, as the site's https is: OPFS, the Web Lock, and the service worker need
-// one) and loaded as a first visit, then again at the addresses of Chords and Settings' About tab, in the "?/" form
-// the site's 404.html redirects a screen address to. Each load has to take the loading screen away within its time,
-// which the page does only once the app drew its first frames, keep its address, and throw nothing: an uncaught error,
-// a rejected promise, or a Wasm trap, which Chrome reports as uncaught too, fails it.
+// one) and loaded as a first visit, then again at the address of every screen the Android check's app links open
+// (start_android_release_build.sh: the app links are the web's addresses), in the "?/" form the site's 404.html
+// redirects a screen address to. Each load has to take the loading screen away within its time, which the page does
+// only once the app drew its first frames, keep its address, and throw nothing: an uncaught error, a rejected promise,
+// or a Wasm trap, which Chrome reports as uncaught too, an error on the console, or an exception the app printed fails
+// it.
 //
 // Chrome is driven over its DevTools protocol on a pipe, which needs nothing beyond Node itself. CHROME_BIN (which the
 // runner sets, as Karma reads it) names the browser, else the PATH's google-chrome or chromium, else macOS's Google
@@ -121,6 +123,12 @@ chrome.stdio[4].on('data', (chunk) => {
         } else if (message.method === 'Runtime.exceptionThrown') {
             const details = message.params.exceptionDetails;
             thrown.push(details.exception?.description ?? details.text);
+        } else if (message.method === 'Runtime.consoleAPICalled') {
+            // What the app prints is the console's (println), and the desktop's check fails on an exception it logs.
+            const text = message.params.args.map((argument) => argument.value ?? argument.description ?? '').join(' ');
+            if (message.params.type === 'error' || message.params.type === 'assert' || text.includes('Exception')) {
+                thrown.push(`console.${message.params.type}: ${text}`);
+            }
         }
     }
 });
@@ -196,8 +204,19 @@ try {
         await page('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     }
     await new Promise((resolve) => setTimeout(resolve, SETTLE));
-    await load('?/chords', '/app/chords');
-    await load('?/settings/about', '/app/settings/about');
+    // Every screen start_android_release_build.sh opens by an app link, which is a web address (BrowserRoutes), by the
+    // demo library's file names. New song and Paste a song name no place, and the web opens its home screen for them.
+    // The editor is last, as there, though with nothing unsaved it holds no later load back.
+    const song = 'traditional_american-house_of_the_rising_sun';
+    const setlistSong = 'getting_started/traditional_american-home_on_the_range_my_western_home';
+    for (const [address, expectedPath] of [
+        ['setlists', 'setlists'], ['metronome', 'metronome'], ['tuner', 'tuner'], ['chords', 'chords'],
+        ['scales', 'scales'],
+        ['settings', 'settings/general'], ['settings/about', 'settings/about'], [`song/${song}`, `song/${song}`],
+        [`setlist/${setlistSong}`, `setlist/${setlistSong}`], [`song/${song}/edit`, `song/${song}/edit`],
+    ]) {
+        await load(`?/${address}`, `/app/${expectedPath}`);
+    }
 } catch (error) {
     finish(1, `Chrome could not be driven: ${error.message}`);
 }
