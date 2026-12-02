@@ -13,6 +13,9 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **The ChordPro 6 gaps**: repeatable credits, arranger, copyright, and sort names, `{chord}` diagrams in place,
+  transposable definitions, strum rows, line continuation, and more markup drawn.
+  Plan: [chordpro6-gaps.md](plans/chordpro6-gaps.md)
 - Add Slovak, Ukrainian and Dutch translations
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
