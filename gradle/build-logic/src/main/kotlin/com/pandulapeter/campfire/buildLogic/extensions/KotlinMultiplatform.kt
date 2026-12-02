@@ -134,8 +134,9 @@ internal fun Project.configureKotlinMultiplatform(
  * hands them to one: CI splits them over several, since a module's test link cannot come from the build cache and, one
  * after another on one three-core runner, they took the better part of an hour. The modules with tests are dealt out in
  * the order of their paths, which spreads the heavy ones (the formats, the import, sync, the storage) over the shards and
- * needs no list to keep: a module that gains tests takes its turn. The test's compilation, link, and run are switched
- * off, not left out of the command line, so that the unqualified task still names every module.
+ * needs no list to keep: a module that gains tests takes its turn. The test's compilation, link, and run are skipped,
+ * not left out of the command line, so that the unqualified task still names every module; skipped by `onlyIf`, since
+ * the Kotlin plugin sets these tasks' `enabled` itself, by whether the host can run them.
  */
 private fun Project.skipIosTestsOfOtherShards() {
     val value = property("campfire.iosTestShard").toString()
@@ -153,6 +154,6 @@ private fun Project.skipIosTestsOfOtherShards() {
             task.name == "compileTestKotlinIosSimulatorArm64" ||
             (task.name.startsWith("link") && task.name.endsWith("TestIosSimulatorArm64"))
     }.configureEach {
-        enabled = false
+        onlyIf("campfire.iosTestShard hands this module's iOS tests to another runner") { false }
     }
 }
