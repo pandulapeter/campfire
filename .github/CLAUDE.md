@@ -38,8 +38,12 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   a step run ("not acquired"), and macOS runners run short often enough to have cost one release its screenshots and
   another every store build. `tests.yml`'s `compile-ios-again`, `ios-release-again`, `test-macos-again`, and `desktop-release-macos-again`,
   `screenshots.yml`'s `frame-again`, and `publish-ios.yml`'s and `publish-macos.yml`'s `build-again` rerun their job
-  when it was cancelled while the run was not (`passed` counts the second try), and `screenshots.yml`'s `render-again` reruns only the legs `unacquired_jobs.py` finds never started (none when
-  any leg failed otherwise). The cancelled job fails its workflow for good, so `publish-all.yml` reads the tests' and
+  when its `-unacquired` twin, a Linux job, finds through the API that it never started (`unacquired_jobs.py
+  --title`: cancelled, no runner, no step; `passed` counts the second try), and `screenshots.yml`'s `render-again`
+  reruns only the legs `unacquired_jobs.py` finds never started (none when any leg failed otherwise). Never by
+  `needs.<job>.result`: dependents are told `abandoned` for such a job, a value GitHub does not document (the API
+  says `cancelled`), which is why no retry waiting for `cancelled` ever fired. `!cancelled()` stays true for them,
+  and false in a run cancelled by hand or by a newer push, which therefore retries nothing. The cancelled job fails its workflow for good, so `publish-all.yml` reads the tests' and
   the screenshots' output (`passed`, `ready`) besides their result; nothing waits on the iOS and macOS builds.
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only a start shows, see
   `app/desktop`) via `.github/scripts/start_release_build.sh`, in an empty data directory. `tests.yml` starts every

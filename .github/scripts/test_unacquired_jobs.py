@@ -6,9 +6,14 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
+import contextlib
+import io
+import json
+import os
+import tempfile
 import unittest
 
-from unacquired_jobs import entries_to_retry
+from unacquired_jobs import entries_to_retry, main
 
 PLAN = [
     {"title": "Render Apple (0/2)", "runner": "macos-latest"},
@@ -49,6 +54,42 @@ class UnacquiredJobsTest(unittest.TestCase):
         jobs = [job("Render Apple (0/2)", "success"), job("Render Apple (1/2)", "success"),
                 unacquired("Screenshots / Re-Render Apple (1/2)")]
         self.assertEqual(entries_to_retry(PLAN, jobs), ([], None))
+
+
+
+class OneJobTest(unittest.TestCase):
+
+    def retry(self, title, jobs):
+        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as file:
+            file.writelines(json.dumps(job) + "\n" for job in jobs)
+        self.addCleanup(os.remove, file.name)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+            main(["--title", title, "--jobs", file.name])
+        return output.getvalue().strip()
+
+    # As the API listed run 46901851442's: the job's dependents were handed the result "abandoned", the API says
+    # "cancelled", with no runner and no step.
+    def test_a_job_that_never_got_a_runner_runs_again(self):
+        jobs = [{"name": "Run the unit and UI tests on macOS", "conclusion": "cancelled", "runner_name": None, "steps": []},
+                job("Run the tests", "success")]
+        self.assertEqual(self.retry("Run the unit and UI tests on macOS", jobs), "retry=true")
+
+    def test_a_called_workflow_names_the_job_after_its_caller(self):
+        self.assertEqual(self.retry("Build and Upload", [unacquired("iOS / Build and Upload")]), "retry=true")
+
+    def test_a_job_that_ran_and_failed_does_not_run_again(self):
+        self.assertEqual(self.retry("Compile the iOS app", [job("Compile the iOS app", "failure")]), "retry=false")
+
+    def test_a_job_cancelled_after_it_started_does_not_run_again(self):
+        self.assertEqual(self.retry("Compile the iOS app", [job("Compile the iOS app", "cancelled")]), "retry=false")
+
+    def test_its_second_try_is_another_job(self):
+        jobs = [job("Compile the iOS app", "failure"), unacquired("Compile the iOS app, again")]
+        self.assertEqual(self.retry("Compile the iOS app", jobs), "retry=false")
+
+    def test_a_job_that_succeeded_does_not_run_again(self):
+        self.assertEqual(self.retry("Compile the iOS app", [job("Compile the iOS app", "success")]), "retry=false")
 
 
 if __name__ == "__main__":

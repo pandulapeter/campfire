@@ -7,7 +7,7 @@
 # https://mozilla.org/MPL/2.0/.
 
 """
-Names the legs of a matrix that never got a runner, so that a workflow can run them again.
+Names the legs of a matrix, or the one job, that never got a runner, so that a workflow can run them again.
 
 GitHub gives up on a job it finds no hosted runner for after a quarter of an hour ("The job was not acquired by Runner
 of type hosted even after multiple attempts") and cancels it without a step run: macOS runners have run short often
@@ -18,9 +18,14 @@ nothing, and the run fails as it would have.
 The plan is the matrix's `include` list, each entry with the `title` its job is named by; the jobs are the run
 attempt's as the API lists them (`gh api --paginate .../attempts/N/jobs --jq '.jobs[]'`, one object a line), where a
 job of a called workflow is named "<caller's job> / <title>". Prints `include=<the entries to run again>` for
-$GITHUB_OUTPUT, `[]` when there are none.
+$GITHUB_OUTPUT, `[]` when there are none. Given a job's `--title` instead of a plan, prints `retry=true` when that job
+never started, else `retry=false`.
 
     unacquired_jobs.py --plan '<json>' --jobs jobs.jsonl
+    unacquired_jobs.py --title 'Compile the iOS app' --jobs jobs.jsonl
+
+Asked of the API, not of `needs.<job>.result`: GitHub hands its dependents such a job's result as `abandoned`, a value
+its documentation does not list (the API says `cancelled`), and it never says whether the job started.
 """
 
 import argparse
@@ -54,10 +59,12 @@ def entries_to_retry(plan, jobs):
 
 def main(arguments):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--plan", required=True)
+    what = parser.add_mutually_exclusive_group(required=True)
+    what.add_argument("--plan")
+    what.add_argument("--title")
     parser.add_argument("--jobs", required=True)
     options = parser.parse_args(arguments)
-    plan = json.loads(options.plan)
+    plan = json.loads(options.plan) if options.plan else [{"title": options.title}]
     with open(options.jobs, encoding="utf-8") as file:
         jobs = [json.loads(line) for line in file if line.strip()]
     retry, reason = entries_to_retry(plan, jobs)
@@ -65,7 +72,10 @@ def main(arguments):
         print(f"Nothing is run again: {reason}", file=sys.stderr)
     for entry in retry:
         print(f"::warning::{entry['title']} got no runner; it runs again.", file=sys.stderr)
-    print(f"include={json.dumps(retry, separators=(',', ':'))}")
+    if options.title:
+        print(f"retry={'true' if retry else 'false'}")
+    else:
+        print(f"include={json.dumps(retry, separators=(',', ':'))}")
     return 0
 
 

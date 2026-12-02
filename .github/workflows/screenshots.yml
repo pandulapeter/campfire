@@ -240,11 +240,40 @@ jobs:
         id: ready
         run: echo "ready=true" >> "$GITHUB_OUTPUT"
 
-  # A framing that got no runner, as compile-ios-again in tests.yml: cancelled while the run was not, one more try.
+  # A framing that never got a runner gets one more try, asked of the API as tests.yml's compile-ios-unacquired asks
+  # (its dependents are told "abandoned", which GitHub does not document; the API says whether it started).
+  frame-unacquired:
+    name: Ask whether the framing got a runner
+    needs: frame
+    if: ${{ !cancelled() && needs.frame.result != 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    env:
+      TITLE: Frame, check, and upload
+    outputs:
+      retry: ${{ steps.find.outputs.retry }}
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: .github/scripts
+      - name: Ask the API
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JOBS="$RUNNER_TEMP/jobs.jsonl"
+          gh api --paginate --jq '.jobs[]' \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
+          python3 -I .github/scripts/unacquired_jobs.py --title "$TITLE" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
+
   frame-again:
     name: Frame, check, and upload, again
-    needs: frame
-    if: ${{ !cancelled() && needs.frame.result == 'cancelled' }}
+    needs: frame-unacquired
+    if: ${{ !cancelled() && needs.frame-unacquired.outputs.retry == 'true' }}
     runs-on: macos-latest
     outputs:
       ready: ${{ steps.ready.outputs.ready }}
