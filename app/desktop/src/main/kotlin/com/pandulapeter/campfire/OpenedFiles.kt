@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire
 
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
-import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
 import java.awt.Desktop
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +47,7 @@ internal object OpenedFiles {
      *
      * The handlers are never taken away again. The JDK holds on to the events that arrive before the first handler is
      * registered - the file or the `campfire://` link the app was started for - but drops every one that finds the
-     * handler gone after that. A link goes to [SharedLinks] rather than here.
+     * handler gone after that. A link goes to [openLink] rather than here.
      */
     fun listenForSystemRequests() {
         if ("mac" !in System.getProperty("os.name").lowercase()) return
@@ -57,7 +56,7 @@ internal object OpenedFiles {
             desktop.setOpenFileHandler { event -> open(event.files.map { it.absolutePath }) }
         }
         if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
-            desktop.setOpenURIHandler { event -> ShareLinks.parse(event.uri.toString())?.let(SharedLinks::open) }
+            desktop.setOpenURIHandler { event -> openLink(event.uri.toString()) }
         }
     }
 }

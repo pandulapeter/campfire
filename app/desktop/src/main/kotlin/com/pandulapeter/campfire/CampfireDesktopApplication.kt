@@ -55,9 +55,10 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * @param args Paths and `campfire://` links handed over by the operating system, which is how "open with" and the
- *   landing page's Open in Campfire reach a desktop application on Windows and Linux: it launches the app with the file
- *   or the link as an argument. macOS sends an event instead, see [OpenedFiles].
+ * @param args Paths and `campfire://` links handed over by the operating system, which is how "open with", the
+ *   landing page's Open in Campfire, and the app's own links ([OpenedAppLinks]) reach a desktop application on Windows
+ *   and Linux: it launches the app with the file or the link as an argument. macOS sends an event instead, see
+ *   [OpenedFiles].
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
@@ -158,6 +159,7 @@ fun main(args: Array<String>) {
                     viewModel = currentViewModel,
                     filesToImport = OpenedFiles.files,
                     shareLinks = SharedLinks.links,
+                    appLinks = OpenedAppLinks.links,
                     onBackgroundColorChanged = { color -> window.setUndrawnAreaColor(Color(color.toArgb())) },
                 )
             }

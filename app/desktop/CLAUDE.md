@@ -55,6 +55,9 @@ only.
 - `campfire://s/` links arrive the same ways (macOS: `Desktop.setOpenURIHandler`). Only a `campfire:`/`https:` scheme
   marks a link, since a bare payload looks like `2.cho`; the hand-over makes only paths absolute. Try it:
   `run --args="campfire://s/<payload>"`.
+- The app's own links (`campfire://tuner`, `campfire://song/<file>`: `ui/navigation`'s `AppLinks`) take the same
+  scheme and ways (`OpenedAppLinks`, `openLink`) and open as on Android and iOS (`AppLinksEffect`). The release start
+  check walks the app through them (`.github/scripts/start_release_build.sh`).
 - Sync authorization: the browser tab can't be closed by script, so the window comes forward once the sync state
   leaves `Connecting` (the rest: `data/source/remote/implementation/CLAUDE.md`).
 
@@ -132,7 +135,8 @@ only.
   Material 3's list item; the build log names each) and is checked again; what is still refused fails the build.
   Fix that with a rule here, never by dropping the check or the optimizer. That JDK has every module, so a class
   needing one the image leaves out still passes.
-- **Start a release build before shipping it** (`runRelease`): what ProGuard breaks for reflection only shows then.
+- **Start a release build before shipping it** (`runRelease`): what ProGuard breaks for reflection only shows then, in
+  the screen that reaches it. CI's start check opens every screen Android's does, by app link.
 
 ### macOS
 

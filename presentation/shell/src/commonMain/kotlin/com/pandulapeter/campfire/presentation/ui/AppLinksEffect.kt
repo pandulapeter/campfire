@@ -16,7 +16,8 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * Opens the app's own `campfire://` links the system hands the shell ([openAppLink]), a launcher shortcut's among them:
- * never a shared link or the sign-in redirect, which the shells take first. Android and iOS only, which have shortcuts.
+ * never a shared link or the sign-in redirect, which the shells take first. Android, iOS, and the desktop, whose packages
+ * register the scheme; the web opens the same places by their addresses.
  */
 @Composable
 internal fun AppLinksEffect(viewModel: CampfireViewModel, appLinks: Flow<String>) {

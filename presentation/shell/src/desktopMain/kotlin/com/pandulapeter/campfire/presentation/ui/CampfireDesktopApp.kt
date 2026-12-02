@@ -57,6 +57,7 @@ import java.io.File
  * to go back from it asks whether to close the application (`AppExitController.confirmExit`).
  *
  * @param shareLinks The `campfire://s/` links the app was started with or sent; see [CampfireApp].
+ * @param appLinks The app's own `campfire://` links the app was started with or sent ([AppLinksEffect]).
  * @param onBackgroundColorChanged See [CampfireApp].
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -65,6 +66,7 @@ fun CampfireDesktopApp(
     viewModel: CampfireViewModel = koinViewModel(),
     filesToImport: Flow<List<ImportedFile>> = emptyFlow(),
     shareLinks: Flow<SharedLink> = emptyFlow(),
+    appLinks: Flow<String> = emptyFlow(),
     onBackgroundColorChanged: (Color) -> Unit = {},
 ) = CompositionLocalProvider(
     LocalFilePicker provides DesktopFilePicker
@@ -76,6 +78,7 @@ fun CampfireDesktopApp(
         viewModel.libraryState.isLoading.first { !it }
         warmUpSongView(viewModel.songRenderer, sectionLabels)
     }
+    AppLinksEffect(viewModel = viewModel, appLinks = appLinks)
     Box(
         modifier = Modifier
             .fillMaxSize()

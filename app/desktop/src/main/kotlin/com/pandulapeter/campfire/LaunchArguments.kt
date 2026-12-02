@@ -26,10 +26,27 @@ internal fun List<String>.withAbsolutePaths() = map { argument -> if (isAddress(
 
 /**
  * Sends the files among the arguments this process was started with, or another process handed over, to [OpenedFiles],
- * and the Campfire links to [SharedLinks]. An address that is not a Campfire link is dropped, never opened as a file.
+ * and the Campfire links to [openLink]. An address that is not a Campfire link is dropped, never opened as a file.
  */
 internal fun openLaunchArguments(arguments: List<String>) {
     val (addresses, paths) = arguments.partition(::isAddress)
     OpenedFiles.open(paths)
-    addresses.forEach { address -> ShareLinks.parse(address)?.let(SharedLinks::open) }
+    addresses.forEach(::openLink)
 }
+
+/**
+ * Sends a shared link, in any of its forms, to [SharedLinks], and any other `campfire://` address, one of the app's own
+ * links, to [OpenedAppLinks]. A shared link too broken to read is dropped rather than taken for an app link, which would
+ * open the home screen for it.
+ */
+internal fun openLink(address: String) {
+    if (ShareLinks.isLinkAddress(address)) {
+        ShareLinks.parse(address)?.let(SharedLinks::open)
+    } else if (address.startsWith(APP_LINK_PREFIX, ignoreCase = true)) {
+        OpenedAppLinks.open(address)
+    } else {
+        ShareLinks.parse(address)?.let(SharedLinks::open)
+    }
+}
+
+private const val APP_LINK_PREFIX = "campfire://"
