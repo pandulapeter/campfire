@@ -67,22 +67,22 @@ internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int
 
 /**
  * The fastest of five runs of [read] over [first] and over [second], timed alternately after a warm-up run of [first],
- * so that a pause of the runner or the collector lands on single runs rather than on one side. A run over [first] too
- * quick for the clock (a browser's is coarse on purpose) would compare nothing with nothing, so each run repeats [read]
- * as many times as [first] needs to take at least twenty milliseconds, the same count on both sides, which keeps their
- * ratio.
+ * so that a pause of the runner or the collector lands on single runs rather than on one side. A browser's clock is
+ * coarse on purpose, and a run shorter than its tick reads as nothing, or as a whole tick when it happens to straddle
+ * one, so each run repeats [read] the same number of times on both sides, which keeps their ratio, and the five runs are
+ * timed again with twice the repetitions until even the fastest over [first] reads at least twenty milliseconds.
  */
 internal inline fun <T> fastestRuns(first: T, second: T, read: (input: T) -> Unit): Pair<Duration, Duration> {
     read(first)
     var repetitions = 1
-    while (repetitions < 1 shl 20 && TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } } < 20.milliseconds) {
+    while (true) {
+        val firsts = mutableListOf<Duration>()
+        val seconds = mutableListOf<Duration>()
+        repeat(5) {
+            firsts += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } }
+            seconds += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(second) } }
+        }
+        if (firsts.min() >= 20.milliseconds || repetitions >= 1 shl 20) return firsts.min() to seconds.min()
         repetitions *= 2
     }
-    val firsts = mutableListOf<Duration>()
-    val seconds = mutableListOf<Duration>()
-    repeat(5) {
-        firsts += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } }
-        seconds += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(second) } }
-    }
-    return firsts.min() to seconds.min()
 }
