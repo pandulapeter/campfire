@@ -16,7 +16,7 @@ import kotlin.test.assertNull
 class PageTitleTest {
 
     @Test
-    fun `a page title keeps its case and single spaces and an artist only after the page kind's by`() {
+    fun `a page title keeps its case and single spaces and an artist only after the page kind’s by`() {
         assertEquals(
             PageTitle(title = "Riverlight", artist = "The Invented Band"),
             PageTitle.of("Riverlight   Chords by The Invented Band @ Ultimate-Guitar.Com"),
@@ -30,7 +30,7 @@ class PageTitleTest {
     }
 
     @Test
-    fun `a page word inside a title is the title's own and one ending a part of it is the page's`() {
+    fun `a page word inside a title is the title’s own and one ending a part of it is the page’s`() {
         assertEquals(
             PageTitle(title = "The Lost Chord", artist = "The Invented Band"),
             PageTitle.of("The Lost Chord Chords by The Invented Band @ Ultimate-Guitar.Com"),
@@ -46,7 +46,7 @@ class PageTitleTest {
     }
 
     @Test
-    fun `a page's title line is read as its title is`() {
+    fun `a page’s title line is read as its title is`() {
         assertEquals(PageTitle(title = "Wonderwall", artist = "Oasis"), PageTitle.of("Wonderwall Chords by Oasis"))
         assertEquals(PageTitle(title = "Hotel California", artist = null), PageTitle.of("Hotel California Chords"))
         assertEquals(PageTitle(title = "Stand by Me", artist = null), PageTitle.of("Stand by Me"))

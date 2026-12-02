@@ -22,7 +22,7 @@ class TagsSheetDecisionsTest {
     private val library = listOf(Tag(name = "rock", songCount = 3), Tag(name = "Blues", songCount = 1))
 
     @Test
-    fun `the library's tags lead in their order and spelled as the songs spell them and each tag is offered once`() {
+    fun `the library’s tags lead in their order and spelled as the songs spell them and each tag is offered once`() {
         assertEquals(
             listOf("Rock", "blues", "Folk"),
             offeredTagsOf(libraryTags = library, sortingMode = LabelSortingMode.BY_USAGE, ownTags = listOf("Rock", "Folk", "FOLK", "blues")),
@@ -30,7 +30,7 @@ class TagsSheetDecisionsTest {
     }
 
     @Test
-    fun `alphabetical sorting puts a new tag among the library's`() {
+    fun `alphabetical sorting puts a new tag among the library’s`() {
         assertEquals(
             listOf("Blues", "Folk", "rock"),
             offeredTagsOf(libraryTags = library, sortingMode = LabelSortingMode.ALPHABETICAL, ownTags = listOf("Folk")),

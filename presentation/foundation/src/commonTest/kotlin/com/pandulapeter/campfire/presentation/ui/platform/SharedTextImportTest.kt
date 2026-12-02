@@ -59,7 +59,7 @@ class SharedTextImportTest {
     }
 
     @Test
-    fun `a name follows the library's naming rule`() {
+    fun `a name follows the library’s naming rule`() {
         assertEquals("a_b_c_d${LibraryFiles.TEXT_EXTENSION}", nameOf("a/b\\c\u0007d"))
         assertEquals("eg_a_napmelegtol${LibraryFiles.TEXT_EXTENSION}", nameOf("Ég a napmelegtől"))
         assertEquals("rock_and_roll${LibraryFiles.TEXT_EXTENSION}", nameOf("Rock & Roll"))
@@ -101,7 +101,7 @@ class SharedTextImportTest {
     }
 
     @Test
-    fun `a shared selection's file has no page address`() {
+    fun `a shared selection’s file has no page address`() {
         val file = sharedTextsToImportedFiles(listOf("\"Amazing Grace\nHow sweet\"\nhttps://example.com"), null).single()
         assertEquals("amazing_grace${LibraryFiles.TEXT_EXTENSION}", file.name)
         assertEquals("Amazing Grace\nHow sweet", file.bytes.decodeToString())
@@ -122,7 +122,7 @@ class SharedTextImportTest {
     }
 
     @Test
-    fun `a page's title beside its address is a link rather than a song`() {
+    fun `a page’s title beside its address is a link rather than a song`() {
         assertTrue("Wonderwall – Oasis\nhttps://example.com/w".isLinkWithTitle())
         assertTrue("\"Wonderwall\"\n\nhttps://example.com/w".isLinkWithTitle())
         assertFalse("[G]First line\n[C]Second line\nhttps://example.com/w".isLinkWithTitle())
@@ -131,7 +131,7 @@ class SharedTextImportTest {
     }
 
     @Test
-    fun `a page's title beside its address among several texts is passed on empty`() {
+    fun `a page’s title beside its address among several texts is passed on empty`() {
         val files = sharedTextsToImportedFiles(listOf("Song\nhttps://x", "[G]la\n[C]la"), null)
         assertEquals(0, files[0].bytes.size)
         assertEquals("[G]la\n[C]la", files[1].bytes.decodeToString())
@@ -153,7 +153,7 @@ class SharedTextImportTest {
     }
 
     @Test
-    fun `an address inside a site's call to action or beside its title is that page`() {
+    fun `an address inside a site’s call to action or beside its title is that page`() {
         assertEquals("https://example.com/w?id=1", pageAddressIn("Check out Wonderwall on Example Chords: https://example.com/w?id=1."))
         assertEquals("https://example.com/w", pageAddressIn("Wonderwall Chords by Oasis\nhttps://example.com/w"))
         assertEquals("https://example.com/w", pageAddressIn("I'm learning this (https://example.com/w)!"))
@@ -170,7 +170,7 @@ class SharedTextImportTest {
     }
 
     @Test
-    fun `Campfire's own addresses are never a page to read`() {
+    fun `Campfire’s own addresses are never a page to read`() {
         assertEquals(null, pageAddressIn("https://campfire-songbook.com/s/#1.song.abcdefghijklmnop.fileid.rlkey.Riverlight"))
         assertEquals(null, pageAddressIn("Open this in Campfire: https://campfire-songbook.com/app/#1.song.a.b.c.Title"))
         assertEquals(null, pageAddressIn("https://www.campfire-songbook.com"))

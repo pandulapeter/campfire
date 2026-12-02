@@ -32,7 +32,7 @@ class RunFoldKeyTest {
     }
 
     @Test
-    fun `a section's folds are its own key and the keys of its runs`() {
+    fun `a section’s folds are its own key and the keys of its runs`() {
         val folded = setOf("intro#1", "intro#1/tab#1", "verse#1", "intro#10")
         val intro = RenderSection.Lines(header = "Intro", foldKey = "intro#1", parts = emptyList(), isOnCard = false)
         assertEquals(setOf("intro#1", "intro#1/tab#1"), foldedKeysOf(intro, folded))

@@ -461,7 +461,7 @@ class ChordProTabWrapperTest {
     }
 
     @Test
-    fun `a line of chord names with a second shape's star is a line of chords but a starred word alone is not`() {
+    fun `a line of chord names with a second shape’s star is a line of chords but a starred word alone is not`() {
         assertTrue(ChordProTabWrapper.isChordLine("       G              Am7           G/B*          Am7"))
         assertFalse(ChordProTabWrapper.isChordLine("*Slowly"))
         assertFalse(ChordProTabWrapper.isChordLine("G* the end"))

@@ -99,7 +99,7 @@ class LauncherShortcutTest {
     }
 
     @Test
-    fun `each shortcut's link opens its screen or names its action`() {
+    fun `each shortcut’s link opens its screen or names its action`() {
         assertEquals(BrowserRoutes.LinkAction.NEW_SONG, AppLinks.pathOf(LauncherShortcut.NEW_SONG.link)?.let(BrowserRoutes.LinkAction::of))
         assertEquals(BrowserRoutes.LinkAction.PASTE_SONG, AppLinks.pathOf(LauncherShortcut.PASTE_SONG.link)?.let(BrowserRoutes.LinkAction::of))
         LauncherShortcut.entries.mapNotNull { it.screen }.forEach { screen ->

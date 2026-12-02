@@ -76,7 +76,7 @@ class SharedCopySyncTest {
     }
 
     @Test
-    fun `a copy carries its songs as UTF-8 text without a byte order mark as the share's export writes them`() = runTest {
+    fun `a copy carries its songs as UTF-8 text without a byte order mark as the share’s export writes them`() = runTest {
         val device = sharedDevice()
 
         device.library.files[song(1)] = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + "One".encodeToByteArray()
@@ -104,7 +104,7 @@ class SharedCopySyncTest {
     }
 
     @Test
-    fun `devices on different builds leave each other's copies alone and settle after one run each`() = runTest {
+    fun `devices on different builds leave each other’s copies alone and settle after one run each`() = runTest {
         val newer = Device(library()).apply { buildNumber = 2 }
         val older = Device()
         cloud.share(SETLIST)
@@ -259,7 +259,7 @@ class SharedCopySyncTest {
     }
 
     @Test
-    fun `a setlist shared under another spelling of its name is read under this device's`() = runTest {
+    fun `a setlist shared under another spelling of its name is read under this device’s`() = runTest {
         val device = Device(library())
         cloud.share(sharedEntry(shareId = SETLIST.shareId, kind = SharedLinkKind.SETLIST, fileName = "Gig.setlist.json", title = "Gig"))
         device.sync(cloud)
@@ -370,7 +370,7 @@ class SharedCopySyncTest {
     }
 
     @Test
-    fun `a setlist's copy carries each picture its songs name once - after the songs and in the order of their names`() = runTest {
+    fun `a setlist’s copy carries each picture its songs name once - after the songs and in the order of their names`() = runTest {
         val first = picture("first")
         val second = picture("second")
         val (early, late) = listOf(first, second).sortedBy { it.first.name }

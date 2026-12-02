@@ -85,7 +85,7 @@ class NotationDrawingParserTest {
     }
 
     @Test
-    fun `the brace joining a grand staff is drawn stretched to the staves' height`() {
+    fun `the brace joining a grand staff is drawn stretched to the staves’ height`() {
         val brace = parseNotationDrawing(listOf(HEADER, system("""<text transform="translate(51.7,199.6) scale(2.5,3.42)">&#xE000;</text>""")))!!
             .systems.single().glyphs.single()
         assertEquals(abcMusicGlyphs[0xE000], brace.glyph)
@@ -117,7 +117,7 @@ class NotationDrawingParserTest {
     }
 
     @Test
-    fun `a boxed tempo's rectangle is a shape and a page background is left to the page`() {
+    fun `a boxed tempo’s rectangle is a shape and a page background is left to the page`() {
         val shapes = parseNotationDrawing(
             listOf(HEADER, system("""<rect width="100%" height="100%" fill="white"/><rect class="slW" x="10" y="20" width="30" height="15"/>""")),
         )!!.systems.single().shapes
@@ -141,7 +141,7 @@ class NotationDrawingParserTest {
     }
 
     @Test
-    fun `a class may set a text's anchor and its box and a superscript's size and raised baseline`() {
+    fun `a class may set a text’s anchor and its box and a superscript’s size and raised baseline`() {
         val text = parseNotationDrawing(
             listOf(
                 HEADER,
@@ -178,7 +178,7 @@ class NotationDrawingParserTest {
     }
 
     @Test
-    fun `a tablature's frets are drawn over their flooded background`() {
+    fun `a tablature’s frets are drawn over their flooded background`() {
         val system = assertNotNull(parseNotationDrawing(listOf(TAB_HEADER, TAB_SYSTEM))).systems.last()
         val frets = system.texts.filter { it.isKnockedOut }
         assertEquals("1301357887531031", frets.joinToString("") { (it.runs.single() as NotationTextRun.Words).text })
@@ -188,7 +188,7 @@ class NotationDrawingParserTest {
     }
 
     @Test
-    fun `a tablature's clef reads TAB in the bold sans-serif its own style gives it`() {
+    fun `a tablature’s clef reads TAB in the bold sans-serif its own style gives it`() {
         val system = assertNotNull(parseNotationDrawing(listOf(TAB_HEADER, TAB_SYSTEM))).systems.last()
         val clef = system.texts.filter { (it.runs.single() as? NotationTextRun.Words)?.text in listOf("T", "A", "B") && !it.isKnockedOut }
         assertEquals(listOf("T", "A", "B"), clef.map { (it.runs.single() as NotationTextRun.Words).text })
@@ -204,7 +204,7 @@ class NotationDrawingParserTest {
     }
 
     @Test
-    fun `a tablature's clef naming its strings draws them knocked out and plays no bar`() {
+    fun `a tablature’s clef naming its strings draws them knocked out and plays no bar`() {
         // The clef the app's host writes in place of TAB, and a bar line opening the staff between it and the first fret.
         val names = listOf("E", "A", "D", "G", "B", "e").mapIndexed { string, name ->
             "<text class=\"bg1\" x=\"-7.5\" y=\"${-6 * string + 8.5}\" style=\"font:7px sans-serif\">$name</text>"

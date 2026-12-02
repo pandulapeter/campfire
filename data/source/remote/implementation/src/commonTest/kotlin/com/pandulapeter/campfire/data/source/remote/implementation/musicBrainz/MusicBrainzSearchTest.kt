@@ -48,7 +48,7 @@ class MusicBrainzSearchTest {
     }
 
     @Test
-    fun `a phrase keeps Lucene's operators and escapes its quotes`() {
+    fun `a phrase keeps Lucene’s operators and escapes its quotes`() {
         assertEquals("\"AC/DC (Live) [1992]! -x\"", "AC/DC (Live) [1992]! -x".quoted())
         assertEquals("\"The \\\"Blue\\\" Album \\\\ 2\"", "The \"Blue\" Album \\ 2".quoted())
     }
@@ -61,7 +61,7 @@ class MusicBrainzSearchTest {
     }
 
     @Test
-    fun `release groups become candidates with the archive's front cover`() {
+    fun `release groups become candidates with the archive’s front cover`() {
         val request = MusicBrainzSearch.request(CoverArtQuery(artist = "", album = "Dookie", title = ""))!!
         val body = """
             {"created":"x","count":2,"release-groups":[

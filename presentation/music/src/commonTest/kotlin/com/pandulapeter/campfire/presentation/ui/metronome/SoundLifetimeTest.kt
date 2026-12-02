@@ -118,7 +118,7 @@ class SoundLifetimeTest {
     }
 
     @Test
-    fun `covering the scale sheet with a chord's sheet stops the scale`() = runTest {
+    fun `covering the scale sheet with a chord’s sheet stops the scale`() = runTest {
         val (_, dialogHost) = soundLifetime(backgroundScope)
         dialogHost.showDialog(DialogType.Scale(scaleId = "major", rootName = "C"))
         assertEquals(0, scaleStops)

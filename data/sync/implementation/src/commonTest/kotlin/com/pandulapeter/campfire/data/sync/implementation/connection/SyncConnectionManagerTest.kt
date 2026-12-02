@@ -270,7 +270,7 @@ class SyncConnectionManagerTest {
     }
 
     @Test
-    fun `closing the consent page of a working connection's reconnect keeps it connected`() = runTest {
+    fun `closing the consent page of a working connection’s reconnect keeps it connected`() = runTest {
         val repository = syncRepository(
             provider = FakeSyncProvider(account = TEST_ACCOUNT),
             authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled()),
@@ -759,7 +759,7 @@ class SyncConnectionManagerTest {
     }
 
     @Test
-    fun `a start up finishing a consent page's answer shows connecting meanwhile`() = runTest {
+    fun `a start up finishing a consent page’s answer shows connecting meanwhile`() = runTest {
         val gate = CompletableDeferred<Unit>()
         val repository = syncRepository(
             provider = FakeSyncProvider().apply {
@@ -787,7 +787,7 @@ class SyncConnectionManagerTest {
     }
 
     @Test
-    fun `cancelling while start up finishes a consent page's answer ends disconnected and keeps nothing`() = runTest {
+    fun `cancelling while start up finishes a consent page’s answer ends disconnected and keeps nothing`() = runTest {
         val store = FakePendingAuthorizationStore().apply { pending = PENDING }
         val provider = FakeSyncProvider().apply {
             connected = false
@@ -814,7 +814,7 @@ class SyncConnectionManagerTest {
     }
 
     @Test
-    fun `a start up without a consent page's answer never shows connecting and never calls back`() = runTest {
+    fun `a start up without a consent page’s answer never shows connecting and never calls back`() = runTest {
         val repository = syncRepository(provider = FakeSyncProvider(account = TEST_ACCOUNT))
         val states = mutableListOf<SyncState>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { repository.syncState.collect { states += it } }

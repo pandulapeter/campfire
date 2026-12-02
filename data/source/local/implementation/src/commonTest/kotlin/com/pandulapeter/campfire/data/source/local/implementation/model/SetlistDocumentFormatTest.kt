@@ -124,7 +124,7 @@ internal class SetlistDocumentFormatTest {
     }
 
     @Test
-    fun `a setlist nested past the parser's stack is refused rather than overflowing it`() {
+    fun `a setlist nested past the parser’s stack is refused rather than overflowing it`() {
         assertFailsWith<IllegalArgumentException> {
             SetlistDocumentFormat.decode("""{"title":"x","songs":[{"file":"a.cho","z":""" + "[".repeat(100_000) + "]".repeat(100_000) + "}]}")
         }

@@ -29,7 +29,7 @@ internal class ScaleGroupsOnScreenTest {
     }
 
     @Test
-    fun `the home group is faded once every section on the screen is another group's`() =
+    fun `the home group is faded once every section on the screen is another group’s`() =
         assertEquals(setOf(2), scaleGroupsOnScreen(groups, shown(3)))
 
     @Test

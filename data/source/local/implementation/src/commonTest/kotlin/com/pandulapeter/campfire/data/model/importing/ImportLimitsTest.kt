@@ -65,7 +65,7 @@ internal class ImportLimitsTest {
     }
 
     @Test
-    fun `another app's backup is read as an archive`() {
+    fun `another app’s backup is read as an archive`() {
         assertEquals(ImportLimits.MAX_ARCHIVE_SIZE, ImportLimits.maxSizeOf("Library.SBPBACKUP"))
         assertEquals(ImportLimits.MAX_ARCHIVE_SIZE, ImportLimits.maxSizeOf("set.sbp"))
     }
@@ -129,7 +129,7 @@ internal class ImportLimitsTest {
     }
 
     @Test
-    fun `an archive of songs with their pictures may take the songs' budget and the pictures' together`() {
+    fun `an archive of songs with their pictures may take the songs’ budget and the pictures’ together`() {
         val size = ImportLimits.MAX_IMPORT_SIZE + ImportLimits.MAX_IMPORT_IMAGES_SIZE
 
         assertEquals(size, ImportLimits.maxSizeOf("songs.zip"))

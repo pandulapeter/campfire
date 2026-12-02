@@ -23,7 +23,7 @@ class UnpackingProgressTest {
     private val song = ImportedFile(name = "song.cho", bytes = "{title: A}".encodeToByteArray())
 
     @Test
-    fun `an unpack's bytes fill the phase against the staged archives' sizes`() {
+    fun `an unpack’s bytes fill the phase against the staged archives’ sizes`() {
         val reported = mutableListOf<ImportProgress>()
         val progress = UnpackingProgress(listOf(staged("a.zip", 1000), song, staged("b.zip", 500)), reported::add)
 
@@ -43,7 +43,7 @@ class UnpackingProgressTest {
     }
 
     @Test
-    fun `a nested archive's size joins the total as the unpack reaches it and stays in it`() {
+    fun `a nested archive’s size joins the total as the unpack reaches it and stays in it`() {
         val reported = mutableListOf<ImportProgress>()
         val progress = UnpackingProgress(listOf(staged("a.zip", 1000), staged("b.zip", 500)), reported::add)
 

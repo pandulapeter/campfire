@@ -174,7 +174,7 @@ class ExportLibraryUseCaseImplTest {
     }
 
     @Test
-    fun `the library's pictures its songs show go in once under images after every song and setlist`() = runTest {
+    fun `the library’s pictures its songs show go in once under images after every song and setlist`() = runTest {
         val shown = FakeImageRepository.picture(1)
         val unshown = FakeImageRepository.picture(2)
         val shownName = images.store(shown)

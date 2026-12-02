@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class ClipboardTextTest {
 
     @Test
-    fun `a copy whose HTML draws chords the text lost is pasted as the HTML's chord sheet`() {
+    fun `a copy whose HTML draws chords the text lost is pasted as the HTML’s chord sheet`() {
         assertEquals(
             ClipboardText.Text("     G\nThat David played"),
             clipboardTextOf(text = "That David played", html = "<div>That <span data-chord=\"G\"></span>David played</div>"),

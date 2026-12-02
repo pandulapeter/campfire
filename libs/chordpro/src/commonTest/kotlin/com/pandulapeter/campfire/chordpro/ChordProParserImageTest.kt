@@ -186,7 +186,7 @@ class ChordProParserImageTest {
     }
 
     @Test
-    fun `a key after an image is the song's key where the header has none`() {
+    fun `a key after an image is the song’s key where the header has none`() {
         assertEquals("G", ChordProParser.parse("{image: src=chart.jpg}\n{key: G}").metadata.key)
     }
 

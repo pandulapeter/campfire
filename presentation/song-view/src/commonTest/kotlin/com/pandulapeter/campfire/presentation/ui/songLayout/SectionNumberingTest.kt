@@ -50,19 +50,19 @@ class SectionNumberingTest {
     }
 
     @Test
-    fun `a label that is just the kind's name is numbered with the others`() {
+    fun `a label that is just the kind’s name is numbered with the others`() {
         val text = "{sov: Verse}\na\n{eov}\n{sov}\nb\n{eov}"
         assertEquals(listOf("Verse 1", "Verse 2"), headers(text))
     }
 
     @Test
-    fun `the kind's ChordPro name counts whatever the app's language`() {
+    fun `the kind’s ChordPro name counts whatever the app’s language`() {
         val text = "{sov: verse 1}\na\n{eov}\n{sov}\nb\n{eov}"
         assertEquals(listOf("verse 1", "Versszak 2"), headers(text, labels.copy(verse = "Versszak")))
     }
 
     @Test
-    fun `a recalled chorus with the kind's bare name carries its number`() {
+    fun `a recalled chorus with the kind’s bare name carries its number`() {
         val text = "{soc}\na\n{eoc}\n{soc: Chorus}\nb\n{eoc}\n{chorus}"
         assertEquals(listOf("Chorus 1", "Chorus 2"), headers(text))
         val recall = ChordProParser.parse(text).blocks.withNumberedSections(labels).filterIsInstance<ChordProBlock.ChorusRecall>().single()

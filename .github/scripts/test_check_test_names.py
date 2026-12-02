@@ -23,6 +23,12 @@ class FindingsTest(unittest.TestCase):
     def test_a_name_without_a_comma_is_accepted(self):
         self.assertEqual([], lines("@Test\nfun `a file is read in any case - and kept`() = Unit"))
 
+    def test_a_test_name_with_an_ascii_apostrophe_or_a_plus_is_reported(self):
+        self.assertEqual([1, 2], lines("fun `a song's title`() = Unit\nfun `Ctrl+N opens a song`() = Unit"))
+
+    def test_a_name_with_a_typographic_apostrophe_or_an_accent_is_accepted(self):
+        self.assertEqual([], lines("fun `a song’s title`() = Unit\nfun `a café’s Ünïcode name`() = Unit"))
+
     def test_commas_outside_a_function_name_are_accepted(self):
         self.assertEqual([], lines('val text = "a, b"\n/** Reads `a, b`. */\nfun read(a: Int, b: Int) = a + b'))
 

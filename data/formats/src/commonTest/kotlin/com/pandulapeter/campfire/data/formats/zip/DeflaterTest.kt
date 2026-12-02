@@ -36,7 +36,7 @@ internal class DeflaterTest {
         )
     }
 
-    @Test fun `text round trips through the module's own inflater`() = runTest {
+    @Test fun `text round trips through the module’s own inflater`() = runTest {
         val random = Random(5)
         val words = listOf("[Am]", "[C]", "[G]", "the ", "river ", "light ", "{chorus}\n", "\n")
         val input = buildString { repeat(20_000) { append(words[random.nextInt(words.size)]) } }.encodeToByteArray()

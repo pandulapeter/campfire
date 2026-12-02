@@ -55,7 +55,7 @@ class ExportSetlistUseCaseImplTest {
     }
 
     @Test
-    fun `a song the setlist spells differently is read by the library's spelling and kept under the setlist's`() = runTest {
+    fun `a song the setlist spells differently is read by the library’s spelling and kept under the setlist’s`() = runTest {
         val setlist = testSetlist(fileName = "gig.setlist.json", title = "Gig", entries = listOf("A.cho"))
 
         val useCase = useCase(FakeSetlistRepository(setlist), readable = setOf("a.cho"), texts = mapOf("a.cho" to "{title: A}"))

@@ -37,7 +37,7 @@ class ChordRowsTest {
     }
 
     @Test
-    fun `a row under a key's heading is hit below it`() {
+    fun `a row under a key’s heading is hit below it`() {
         fun at(y: Float) = chordCellAt(
             10f, y, width = 120, starts = intArrayOf(0, 2), rows = 0..1, cellWidths = intArrayOf(50, 50, 50), cellHeights = intArrayOf(80, 60, 70),
             headingHeights = intArrayOf(0, 30), gap = 10, isRightToLeft = false,
@@ -47,7 +47,7 @@ class ChordRowsTest {
     }
 
     @Test
-    fun `each key's chords start a row of their own and are balanced alone`() {
+    fun `each key’s chords start a row of their own and are balanced alone`() {
         assertContentEquals(intArrayOf(0, 2, 4), chordRowStarts(IntArray(5) { 56 }, groupStarts = intArrayOf(0, 2), gap = 6, width = 2 * 56 + 6))
         assertContentEquals(intArrayOf(0, 3), chordRowStarts(IntArray(5) { 56 }, groupStarts = intArrayOf(0, 3), gap = 6, width = Int.MAX_VALUE))
     }

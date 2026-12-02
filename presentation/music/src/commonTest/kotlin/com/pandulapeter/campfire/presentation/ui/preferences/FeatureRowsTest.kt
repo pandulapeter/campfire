@@ -29,7 +29,7 @@ class FeatureRowsTest {
     }
 
     @Test
-    fun `the metronome feature off hides the dock's metronome switch`() =
+    fun `the metronome feature off hides the dock’s metronome switch`() =
         assertFalse(isDockMetronomeSwitchShown(testPreferences().copy(isMetronomeEnabled = false)))
 
     @Test
@@ -47,7 +47,7 @@ class FeatureRowsTest {
     }
 
     @Test
-    fun `the degrees go only once neither a song nor a scale sheet's chords could carry them`() {
+    fun `the degrees go only once neither a song nor a scale sheet’s chords could carry them`() {
         val noSongs = testPreferences().copy(areSongsEnabled = false)
         assertTrue(isChordDegreesSwitchShown(noSongs))
         assertFalse(isChordDegreesSwitchShown(noSongs.copy(areScalesEnabled = false)))

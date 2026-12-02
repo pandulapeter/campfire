@@ -92,7 +92,7 @@ class MergedFolderDocumentTest {
     }
 
     @Test
-    fun `a run's own write is not a change made here`() = runTest {
+    fun `a run’s own write is not a change made here`() = runTest {
         folder("""{"version":1,"notes":{"a.note":{"color":"red"}}}""")
         val document = document("a")
         var changes = 0
@@ -109,7 +109,7 @@ class MergedFolderDocumentTest {
     // Documents left alone or replaced
 
     @Test
-    fun `a document past the bounds is replaced with this device's values`() = runTest {
+    fun `a document past the bounds is replaced with this device’s values`() = runTest {
         val nested = "[".repeat(200) + "]".repeat(200)
         provider.documents[NotesSettingsCodec.FILE_NAME] = """{"version":1,"notes":{},"deep":$nested}""".encodeToByteArray() to "r1"
         codec.state.value = NotesSettings(pinned = setOf("a.note"))
@@ -162,7 +162,7 @@ class MergedFolderDocumentTest {
     }
 
     @Test
-    fun `an entry the folder spells differently applies to this device's file`() = runTest {
+    fun `an entry the folder spells differently applies to this device’s file`() = runTest {
         folder("""{"version":1,"notes":{"A.note":{"color":"red"}}}""")
         codec.state.value = NotesSettings(pinned = setOf("a.note"))
 
@@ -173,7 +173,7 @@ class MergedFolderDocumentTest {
     }
 
     @Test
-    fun `only the keyed collection's forgotten files lose their entries from the base`() {
+    fun `only the keyed collection’s forgotten files lose their entries from the base`() {
         val base = json("""{"version":1,"notes":{"A.note":{"pinned":true},"b.note":{"pinned":true},"c.list":{"pinned":true}}}""")
 
         val kept = document().withoutEntriesOf(base, listOf(note("a"), checklist("c")))
@@ -195,7 +195,7 @@ class MergedFolderDocumentTest {
     }
 
     @Test
-    fun `the index pairs the base with the folder's revision of it`() {
+    fun `the index pairs the base with the folder’s revision of it`() {
         val stored = json("""{"version":1,"notes":{}}""")
         val index = SyncIndexDocument(accountId = "dropbox:dbid:1", syncedPreferences = stored, syncedPreferencesRevision = "r1")
         val name = NotesSettingsCodec.FILE_NAME

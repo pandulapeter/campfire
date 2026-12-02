@@ -30,7 +30,7 @@ class TagsTest {
     }
 
     @Test
-    fun `a tag's key is the same for every case and Unicode form of it`() {
+    fun `a tag’s key is the same for every case and Unicode form of it`() {
         assertEquals(tagKey("café"), tagKey("CAFE\u0301"))
     }
 }

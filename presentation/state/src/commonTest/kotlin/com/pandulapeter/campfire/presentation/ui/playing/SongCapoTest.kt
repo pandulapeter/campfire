@@ -55,7 +55,7 @@ class SongCapoTest {
     fun `a capo a setlist took off is an override and not nothing`() = assertFalse(effectiveCapo(song(2), SETLIST, capos).isDefault)
 
     @Test
-    fun `an override equal to the song's own is no override`() = assertTrue(effectiveCapo(song(4), null, capos).isDefault)
+    fun `an override equal to the song’s own is no override`() = assertTrue(effectiveCapo(song(4), null, capos).isDefault)
 
     @Test
     fun `a file capo out of range is held within it`() = assertEquals(12, effectiveCapo(song(40), "other.setlist.json", capos).fret)

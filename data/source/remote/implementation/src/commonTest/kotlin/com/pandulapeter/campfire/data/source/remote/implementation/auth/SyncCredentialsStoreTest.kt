@@ -159,7 +159,7 @@ class SyncCredentialsStoreTest {
     }
 
     @Test
-    fun `forgetting another provider's credentials keeps the stored ones`() = runTest {
+    fun `forgetting another provider’s credentials keeps the stored ones`() = runTest {
         val storage = StoredSyncCredentials(CONNECTED)
         val store = SyncCredentialsStore(storage, Logger.Standard)
 
@@ -170,7 +170,7 @@ class SyncCredentialsStoreTest {
     }
 
     @Test
-    fun `backing out of another provider's authorization keeps the stored tokens`() = runTest {
+    fun `backing out of another provider’s authorization keeps the stored tokens`() = runTest {
         val storage = StoredSyncCredentials(CONNECTED)
         val store = SyncCredentialsStore(storage, Logger.Standard)
         PendingAuthorizationStoreImpl(store).savePendingAuthorization(providerId = OTHER, request = REQUEST)

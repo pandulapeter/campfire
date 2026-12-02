@@ -49,7 +49,7 @@ class SyncEngineReferencesTest {
     }
 
     @Test
-    fun `a file a note names that no side holds is asked back from its collection's history`() = runTest {
+    fun `a file a note names that no side holds is asked back from its collection’s history`() = runTest {
         val local = FakeLibraryFileLocalSource(mapOf(NOTE to NAMING))
         val cloud = FakeSyncProvider(mapOf(NOTE to NAMING))
         cloud.deletedFiles[BLOB] = BLOB_BYTES

@@ -68,7 +68,7 @@ class MetronomePatternsTest {
 
     /** A stretch of a song that names no tempo is played at the song's own, an override of it included. */
     @Test
-    fun `a stretch with no tempo plays the song's own`() {
+    fun `a stretch with no tempo plays the song’s own`() {
         val timing = SongTiming(index = 0, bpm = null, timeSignature = TimeSignature(6, 8))
         val tempos = Tempos().with(SongPlace("a.cho", null), 110)
         val pattern = metronomePatternOf(MetronomeContext.Song("a.cho", null, timing), settings, mapOf("a.cho" to song)::get, tempos, emptyMap())
@@ -101,7 +101,7 @@ class MetronomePatternsTest {
     }
 
     @Test
-    fun `a song's own accents win over the ones drawn for its signature and only for that song`() {
+    fun `a song’s own accents win over the ones drawn for its signature and only for that song`() {
         val own = mapOf("a.cho" to mapOf("7/8" to listOf("accent", "normal", "normal", "accent", "normal", "accent", "normal")))
         val songs = mapOf("a.cho" to song, "b.cho" to song.copy(fileName = "b.cho"))::get
         assertEquals(BeatLevel.ACCENT, metronomePatternOf(MetronomeContext.Song("a.cho", null), settings, songs, Tempos(), own).beatLevels[3])
@@ -109,21 +109,21 @@ class MetronomePatternsTest {
     }
 
     @Test
-    fun `a song's accents for another signature or of the wrong length or fall back on the signature's`() {
+    fun `a song’s accents for another signature or of the wrong length or fall back on the signature’s`() {
         val own = mapOf("a.cho" to mapOf("7/8" to listOf("muted"), "3/4" to listOf("muted", "muted", "muted")))
         val pattern = metronomePatternOf(MetronomeContext.Song("a.cho", null), settings, mapOf("a.cho" to song)::get, Tempos(), own)
         assertEquals(settings.beatLevelsOf(TimeSignature(7, 8)), pattern.beatLevels)
     }
 
     @Test
-    fun `the tab never plays a song's accents`() {
+    fun `the tab never plays a song’s accents`() {
         val own = mapOf("a.cho" to mapOf("3/4" to listOf("muted", "muted", "muted")))
         val pattern = metronomePatternOf(MetronomeContext.Standalone, settings, { null }, Tempos(), own)
         assertEquals(TimeSignature(3, 4).defaultBeatLevels(), pattern.beatLevels)
     }
 
     @Test
-    fun `accents tapped for a song are kept for it and taken off once they are the signature's again`() {
+    fun `accents tapped for a song are kept for it and taken off once they are the signature’s again`() {
         val waltz = TimeSignature(3, 4)
         val tapped = listOf(BeatLevel.ACCENT, BeatLevel.MUTED, BeatLevel.MUTED)
         val other = mapOf("b.cho" to mapOf("4/4" to listOf("accent", "normal", "accent", "normal")))

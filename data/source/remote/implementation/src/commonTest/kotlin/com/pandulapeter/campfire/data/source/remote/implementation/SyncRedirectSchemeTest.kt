@@ -27,11 +27,11 @@ class SyncRedirectSchemeTest {
         assertTrue(debug.redirect.isRedirect("campfire-debug://oauth?code=abc123&state=deadbeef"))
 
     @Test
-    fun `the debug build does not take the store build's redirect`() =
+    fun `the debug build does not take the store build’s redirect`() =
         assertFalse(debug.redirect.isRedirect("campfire://oauth?code=abc123&state=deadbeef"))
 
     @Test
-    fun `the store build does not take the debug build's redirect`() =
+    fun `the store build does not take the debug build’s redirect`() =
         assertFalse(SyncRedirectScheme.Default.redirect.isRedirect("campfire-debug://oauth?code=abc123&state=deadbeef"))
 
     @Test

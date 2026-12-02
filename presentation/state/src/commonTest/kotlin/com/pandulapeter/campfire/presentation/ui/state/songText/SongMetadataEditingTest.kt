@@ -96,7 +96,7 @@ class SongMetadataEditingTest {
     }
 
     @Test
-    fun `the draft's text is read from the editor's field first then from the draft it last reported for that file`() = runTest {
+    fun `the draft’s text is read from the editor’s field first then from the draft it last reported for that file`() = runTest {
         val editing = editing()
         draft = SongContent(fileName = FILE, text = "reported")
         assertEquals("reported", editing.songTextOf(draftTarget))

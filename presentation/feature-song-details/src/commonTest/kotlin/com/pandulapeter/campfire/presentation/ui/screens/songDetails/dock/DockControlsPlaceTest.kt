@@ -54,7 +54,7 @@ internal class DockControlsPlaceTest {
     }
 
     @Test
-    fun `the card alone moves onto the setlist's pager bar and leaves no row under the song`() {
+    fun `the card alone moves onto the setlist’s pager bar and leaves no row under the song`() {
         val layout = layoutOf(cardOnly, fitsPagerBar = true)
         assertEquals(DockControlsPlace.PAGER_BAR, layout.controls)
         assertEquals(0.dp, layout.height)
@@ -107,7 +107,7 @@ internal class DockControlsPlaceTest {
     }
 
     @Test
-    fun `the card and the tempo chip stand as the controls' row in place of a metronome panel with no room beside the card`() {
+    fun `the card and the tempo chip stand as the controls’ row in place of a metronome panel with no room beside the card`() {
         listOf(false, true).forEach { isOneRow ->
             val layout = layoutOf(cardAndTempo, panelFits = false, isOneRow = isOneRow)
             assertEquals(DockControlsPlace.OWN_ROW, layout.controls)

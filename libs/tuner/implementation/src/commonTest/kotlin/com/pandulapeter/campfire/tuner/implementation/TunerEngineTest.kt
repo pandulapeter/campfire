@@ -309,7 +309,7 @@ class TunerEngineTest {
     }
 
     @Test
-    fun `a string plucked after the tone's tail is read`() = runTest {
+    fun `a string plucked after the tone’s tail is read`() = runTest {
         val engine = engine()
         input.signal = sine(440f)
         engine.listen(chromatic)

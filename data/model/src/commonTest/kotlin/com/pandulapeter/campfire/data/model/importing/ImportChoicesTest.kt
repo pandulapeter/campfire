@@ -43,7 +43,7 @@ class ImportChoicesTest {
     }
 
     @Test
-    fun `a row's choice equal to the new choice for all is still its own`() {
+    fun `a row’s choice equal to the new choice for all is still its own`() {
         val choices = ImportChoices(conflictResolutions = mapOf(first to ImportConflictResolution.REPLACE))
             .copy(conflictResolution = ImportConflictResolution.REPLACE)
             .copy(conflictResolution = ImportConflictResolution.KEEP_BOTH)

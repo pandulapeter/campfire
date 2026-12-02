@@ -47,7 +47,7 @@ import kotlin.test.assertTrue
 class CoverArtRepositoryImplTest {
 
     @Test
-    fun `a cover is downloaded once and read from the device's copy after that`() = runTest {
+    fun `a cover is downloaded once and read from the device’s copy after that`() = runTest {
         val remote = FakeCoverArtRemoteSource { CoverArtDownload.Image(IMAGE) }
         val local = FakeCoverArtLocalSource()
         val repository = repository(local = local, remote = remote)
@@ -232,7 +232,7 @@ class CoverArtRepositoryImplTest {
     }
 
     @Test
-    fun `the copy of a deleted song's cover and of a replaced cover is deleted`() = runTest {
+    fun `the copy of a deleted song’s cover and of a replaced cover is deleted`() = runTest {
         val local = FakeCoverArtLocalSource()
         local.copies[keyOf(URL)] = IMAGE
         local.copies[keyOf(OTHER_URL)] = IMAGE

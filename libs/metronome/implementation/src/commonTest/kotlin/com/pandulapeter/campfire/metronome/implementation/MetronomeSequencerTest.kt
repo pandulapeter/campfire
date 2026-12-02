@@ -101,7 +101,7 @@ class MetronomeSequencerTest {
     }
 
     @Test
-    fun `a change from the next bar made before a bar's first click starts with it`() {
+    fun `a change from the next bar made before a bar’s first click starts with it`() {
         val sequencer = sequencer(MetronomePattern(bpm = 60))
         sequencer.ticksUntil(SAMPLE_RATE * 4L)
         sequencer.update(MetronomePattern(bpm = 120), barChangeId = 1)

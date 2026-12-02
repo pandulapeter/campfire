@@ -30,7 +30,7 @@ class ChordProParserChordColorTest {
     }
 
     @Test
-    fun `an annotation and a mark keep the reader's colour`() {
+    fun `an annotation and a mark keep the reader’s colour`() {
         assertEquals(listOf(listOf(null, 0x008000, null)), chordColors("{chordcolour: green}\n[*softly] [G] x2"))
     }
 
@@ -42,7 +42,7 @@ class ChordProParserChordColorTest {
     }
 
     @Test
-    fun `a colour that cannot be read gives the chords the reader's colour`() {
+    fun `a colour that cannot be read gives the chords the reader’s colour`() {
         assertEquals(listOf(listOf(null)), chordColors("{chordcolour: red}\n{chordcolour: not a colour}\n[C]one"))
     }
 

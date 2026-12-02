@@ -24,7 +24,7 @@ class SharedLinkTextTest {
     }
 
     @Test
-    fun `a newer version's link is one only in a link's address`() {
+    fun `a newer version’s link is one only in a link’s address`() {
         assertIs<SharedLink.FromNewerVersion>(sharedLinkIn("https://campfire-songbook.com/s/#2.something.new"))
         assertIs<SharedLink.FromNewerVersion>(sharedLinkIn("campfire://s/2.something.new"))
         assertNull(sharedLinkIn("2.5"))

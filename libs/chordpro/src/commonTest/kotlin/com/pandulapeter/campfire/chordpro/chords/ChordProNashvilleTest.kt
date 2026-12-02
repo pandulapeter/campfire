@@ -257,7 +257,7 @@ class ChordProNashvilleTest {
     }
 
     @Test
-    fun `a chord's numeral beside its letters is the one the roman notation shows`() {
+    fun `a chord’s numeral beside its letters is the one the roman notation shows`() {
         assertEquals("I", ChordProNotation.romanNumeral("C", "C"))
         assertEquals("ii", ChordProNotation.romanNumeral("Dm", "C"))
         assertEquals("V7", ChordProNotation.romanNumeral("G7", "C"))
@@ -287,7 +287,7 @@ class ChordProNashvilleTest {
     }
 
     @Test
-    fun `a numeral's case is its quality where the sheet mixes cases`() {
+    fun `a numeral’s case is its quality where the sheet mixes cases`() {
         assertEquals(listOf("C", "F", "G", "Am", "Dm", "Em", "Bdim"), listOf("I", "IV", "V", "vi", "ii", "iii", "vii\u00b0").map { chord(it) })
     }
 
@@ -317,13 +317,13 @@ class ChordProNashvilleTest {
     }
 
     @Test
-    fun `an extension is kept and a numeral after a dominant's slash is the step it is applied to and any other the bass`() {
+    fun `an extension is kept and a numeral after a dominant’s slash is the step it is applied to and any other the bass`() {
         assertEquals(listOf("G7", "Fmaj7", "Dm7", "D7", "E", "C/E", "F/G", "G/B"), listOf("V7", "IVmaj7", "ii7", "V7/V", "V/vi", "I/iii", "IV/V", "V/7").map { chord(it) })
         assertEquals("C#dim", chord("vii\u00b0/V", "G"))
     }
 
     @Test
-    fun `a minor key's third - sixth and seventh are the minor scale's only where the sheet counts on the key's scale`() {
+    fun `a minor key’s third - sixth and seventh are the minor scale’s only where the sheet counts on the key’s scale`() {
         assertEquals("F", chord("III", "Dm", isOnKeyScale = true))
         assertEquals("Bb", chord("VI", "Dm", isOnKeyScale = true))
         assertEquals("C", chord("VII", "D minor", isOnKeyScale = true))

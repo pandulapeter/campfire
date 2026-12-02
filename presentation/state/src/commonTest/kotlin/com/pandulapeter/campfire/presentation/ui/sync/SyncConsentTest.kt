@@ -42,7 +42,7 @@ class SyncConsentTest {
     }
 
     @Test
-    fun `a connect tapped in a first run's onboarding is answered there`() {
+    fun `a connect tapped in a first run’s onboarding is answered there`() {
         assertEquals(SyncConsentOrigin.Onboarding, syncConsentOriginOf(CampfireDestination.Onboarding(isOpenedFromSettings = false), visibleDialog = null))
     }
 
@@ -75,7 +75,7 @@ class SyncConsentTest {
     }
 
     @Test
-    fun `a first run's onboarding still on its first page is moved on to the dropbox page`() {
+    fun `a first run’s onboarding still on its first page is moved on to the dropbox page`() {
         val backStack = listOf(CampfireDestination.Songs, CampfireDestination.Onboarding(isOpenedFromSettings = false))
         origins.forEach { origin ->
             assertEquals(SyncConsentAnswer.ONBOARDING_ON_SYNC_PAGE, syncConsentAnswerOf(backStack, OnboardingStep.WELCOME, origin))

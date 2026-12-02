@@ -69,7 +69,7 @@ class SongTextDirectionTest {
     }
 
     @Test
-    fun `the right-to-left languages are CLDR's - retired codes folded`() {
+    fun `the right-to-left languages are CLDR’s - retired codes folded`() {
         listOf("ar", "arc", "ckb", "dv", "fa", "he", "iw", "ji", "ks", "ps", "sd", "syr", "ug", "ur", "yi").forEach {
             assertTrue(RightToLeftLanguages.contains(it), it)
         }
@@ -77,7 +77,7 @@ class SongTextDirectionTest {
     }
 
     @Test
-    fun `a text's direction is that of most of its letters`() {
+    fun `a text’s direction is that of most of its letters`() {
         assertEquals(WritingDirection.RIGHT_TO_LEFT, writingDirectionOf("Am  G\nשבת אחים גם יחד (Psalm 133)"))
         assertEquals(WritingDirection.LEFT_TO_RIGHT, writingDirectionOf("Hine ma tov (מה טוב)"))
         assertEquals(WritingDirection.LEFT_TO_RIGHT, writingDirectionOf("12:30"))

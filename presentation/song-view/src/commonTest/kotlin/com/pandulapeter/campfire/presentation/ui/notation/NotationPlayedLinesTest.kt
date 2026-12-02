@@ -56,7 +56,7 @@ class NotationPlayedLinesTest {
     }
 
     @Test
-    fun `bar strokes are read from abc2svg's path data`() {
+    fun `bar strokes are read from abc2svg’s path data`() {
         assertEquals(
             listOf(NotationBarStroke(x = 10f, y = 40f), NotationBarStroke(x = 50.5f, y = 40f)),
             barStrokesOf("M10.0 40.0v-24.0M50.5 40.0v-24.0"),

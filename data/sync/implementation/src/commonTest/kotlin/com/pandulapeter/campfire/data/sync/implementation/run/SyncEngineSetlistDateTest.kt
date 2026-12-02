@@ -34,7 +34,7 @@ import kotlin.test.assertIs
 class SyncEngineSetlistDateTest {
 
     @Test
-    fun `a setlist dated differently on two devices takes the folder's day and keeps no copy`() = runTest {
+    fun `a setlist dated differently on two devices takes the folder’s day and keeps no copy`() = runTest {
         val here = "Gig;date:2026-10-07;songs:a".encodeToByteArray()
         val there = "Gig;date:2026-10-05;songs:a".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(files = mapOf(GIG to here))
@@ -105,7 +105,7 @@ class SyncEngineSetlistDateTest {
     }
 
     @Test
-    fun `a setlist saved while the folder's day comes down is not written over`() = runTest {
+    fun `a setlist saved while the folder’s day comes down is not written over`() = runTest {
         val here = "Gig;date:2026-10-07;songs:a".encodeToByteArray()
         val saved = "Gig;date:2026-10-07;songs:a,b".encodeToByteArray()
         val there = "Gig;date:2026-10-05;songs:a".encodeToByteArray()
@@ -134,7 +134,7 @@ class SyncEngineSetlistDateTest {
     }
 
     @Test
-    fun `a setlist only dated here takes another device's edit and keeps no copy`() = runTest {
+    fun `a setlist only dated here takes another device’s edit and keeps no copy`() = runTest {
         val undated = "Gig;songs:a".encodeToByteArray()
         val edited = "Gig;songs:a,b".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(files = mapOf(GIG to "Gig;date:2026-10-07;songs:a".encodeToByteArray()))
@@ -152,7 +152,7 @@ class SyncEngineSetlistDateTest {
     }
 
     @Test
-    fun `a setlist edited and dated here still keeps another device's edit next to it`() = runTest {
+    fun `a setlist edited and dated here still keeps another device’s edit next to it`() = runTest {
         val here = "Gig;date:2026-10-07;songs:a,c".encodeToByteArray()
         val edited = "Gig;songs:a,b".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(files = mapOf(GIG to here))

@@ -22,13 +22,13 @@ class SearchPillClosedBoundsTest {
     }
 
     @Test
-    fun `a detached button's room is cut off the right of the pill read from the left`() = assertEquals(
+    fun `a detached button’s room is cut off the right of the pill read from the left`() = assertEquals(
         Rect(left = 100f, top = 10f, right = 240f, bottom = 50f),
         pill.closedBounds(height = 40f, detachProgress = 1f, layoutDirection = LayoutDirection.Ltr),
     )
 
     @Test
-    fun `a detached button's room is cut off the left of the pill read from the right`() = assertEquals(
+    fun `a detached button’s room is cut off the left of the pill read from the right`() = assertEquals(
         Rect(left = 160f, top = 10f, right = 300f, bottom = 50f),
         pill.closedBounds(height = 40f, detachProgress = 1f, layoutDirection = LayoutDirection.Rtl),
     )

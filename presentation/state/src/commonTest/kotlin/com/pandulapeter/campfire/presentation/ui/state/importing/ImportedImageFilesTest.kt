@@ -22,7 +22,7 @@ class ImportedImageFilesTest {
     private val pictures = listOf(ImportedFile(name = "Chart page 1.jpg", bytes = byteArrayOf(1)), ImportedFile(name = "page 2.png", bytes = byteArrayOf(2)))
 
     @Test
-    fun `pictures alone are one new song showing them in order - titled by the first one's name`() {
+    fun `pictures alone are one new song showing them in order - titled by the first one’s name`() {
         val song = ImportPlan(imageFiles = pictures).pictureSong()!!
         assertEquals("Chart page 1", song.title)
         assertEquals(listOf("Chart page 1.jpg", "page 2.png"), song.images.map { it.source })

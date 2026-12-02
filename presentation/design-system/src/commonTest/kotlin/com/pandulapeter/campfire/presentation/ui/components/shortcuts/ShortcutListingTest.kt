@@ -30,7 +30,7 @@ class ShortcutListingTest {
         shortcutGroups(build = build, features = features, isApple = isApple, isPreviewWheelZoomed = isPreviewWheelZoomed)
 
     @Test
-    fun `the desktop lists every shortcut once in each of its groups - in the scopes' order - each row led by a described one`() {
+    fun `the desktop lists every shortcut once in each of its groups - in the scopes’ order - each row led by a described one`() {
         val groups = listed(AppBuild.WINDOWS)
         assertEquals(ShortcutScope.entries, groups.map { it.scope })
         val shortcuts = groups.flatMap { group -> group.rows.flatMap { it.shortcuts } }
@@ -57,7 +57,7 @@ class ShortcutListingTest {
     }
 
     @Test
-    fun `a pair is one row - Ctrl+Y beside redo except on an Apple keyboard`() {
+    fun `a pair is one row - Ctrl Y beside redo except on an Apple keyboard`() {
         val editor = listed(AppBuild.LINUX).single { it.scope == ShortcutScope.EDITOR }
         assertEquals(listOf(KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE), editor.rows.single { it.lead == KeyShortcut.REDO }.shortcuts)
         assertEquals(listOf(KeyShortcut.FIND_NEXT, KeyShortcut.FIND_PREVIOUS), editor.rows.single { it.lead == KeyShortcut.FIND_NEXT }.shortcuts)
@@ -71,7 +71,7 @@ class ShortcutListingTest {
     }
 
     @Test
-    fun `a phone or a tablet lists no screen numbers and no Escape and the web no Ctrl+N`() {
+    fun `a phone or a tablet lists no screen numbers and no Escape and the web no Ctrl N`() {
         listOf(AppBuild.ANDROID, AppBuild.IOS).forEach { build ->
             val shortcuts = listed(build).flatMap { group -> group.rows.flatMap { it.shortcuts } }
             assertTrue(shortcuts.none { it in KeyShortcut.screens || it == KeyShortcut.BACK }, build.name)
@@ -134,7 +134,7 @@ class ShortcutListingTest {
     }
 
     @Test
-    fun `a song's step keys say what they move it by in each layout`() {
+    fun `a song’s step keys say what they move it by in each layout`() {
         val descriptions = SongStep.entries.map { KeyShortcut.SONG_UP.descriptionIn(ShortcutScope.SONG, everything.copy(songStep = it)) }
         assertEquals(SongStep.entries.size, descriptions.toSet().size)
     }

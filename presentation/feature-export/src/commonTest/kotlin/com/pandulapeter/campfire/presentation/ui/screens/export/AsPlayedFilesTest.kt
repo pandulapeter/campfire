@@ -35,7 +35,7 @@ class AsPlayedFilesTest {
     }
 
     @Test
-    fun `a setlist's zip is never written as played - its manifest saying how each song is played`() {
+    fun `a setlist’s zip is never written as played - its manifest saying how each song is played`() {
         val setlist = PrintSource(title = "Gig", kind = PrintSource.Kind.SETLIST, songs = songs)
         assertFalse(isAsPlayedOffered(setlist))
         assertEquals(emptyMap(), asPlayedFilesOf(setlist, PrintSettings()))

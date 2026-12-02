@@ -39,7 +39,7 @@ class SongChordsTest {
     }
 
     @Test
-    fun `a file's own shape comes back to where it was written under the capo it names`() {
+    fun `a file’s own shape comes back to where it was written under the capo it names`() {
         val text = "{capo: 2}\n{define: G base-fret 1 frets 3 2 0 0 0 3}\n[G]la"
         val sounding = ChordProTransposer.transpose(ChordProParser.parse(text), 2)
         val chord = songChordsOf(sounding, ChordNotation.STANDARD, ChordTuning.GUITAR, capo = 2).single()
@@ -49,7 +49,7 @@ class SongChordsTest {
     }
 
     @Test
-    fun `a song's own shape is kept under any capo - moved by the reader's transposition alone`() {
+    fun `a song’s own shape is kept under any capo - moved by the reader’s transposition alone`() {
         val text = "{capo: 2}\n{define: G base-fret 1 frets 3 2 0 0 0 3}\n[G]la"
         // The page hands over the song moved by the reader's transposition and the capo played, see `soundingTransposition`.
         fun chordOf(transposition: Int, capo: Int, song: String = text, tuning: ChordTuning = ChordTuning.GUITAR) =
@@ -75,7 +75,7 @@ class SongChordsTest {
     }
 
     @Test
-    fun `a banjo definition is drawn with its drone muted where its note is not the chord's - written so or transposed into it`() {
+    fun `a banjo definition is drawn with its drone muted where its note is not the chord’s - written so or transposed into it`() {
         fun frets(chord: SongChord) = (chord.definition?.voicing as ChordVoicing.Fretted).frets
         val written = songChordsOf(ChordProParser.parse("{define: D frets 0 4 2 3 4}\n[D]la"), ChordNotation.STANDARD, ChordTuning.BANJO)
         assertEquals(listOf<Int?>(null, 4, 2, 3, 4), frets(written.single()))
@@ -155,7 +155,7 @@ class SongChordsTest {
     }
 
     @Test
-    fun `the chords are named in the reader's notation`() {
+    fun `the chords are named in the reader’s notation`() {
         val german = names("[B]la [Bb]la", notation = ChordNotation.GERMAN)
         assertEquals(listOf("H", "B"), german.map { it.name })
         assertEquals(listOf(11, 10), german.map { it.chord.root })
@@ -192,7 +192,7 @@ class SongChordsTest {
     }
 
     @Test
-    fun `named as shapes - a capoed chord keeps its shape's name and everything else of the chord that sounds`() {
+    fun `named as shapes - a capoed chord keeps its shape’s name and everything else of the chord that sounds`() {
         // The reporter's song: written in Em at capo 2, so it sounds in F#m.
         val text = "{key: Em}\n{capo: 2}\n[Em]la [C]la [D]la [Bm]la"
         val sounding = ChordProTransposer.transpose(ChordProParser.parse(text), 2)

@@ -48,7 +48,7 @@ class ImportReportTest {
     }
 
     @Test
-    fun `a shared link's review is named by the setlist or the one song it holds not by its download`() {
+    fun `a shared link’s review is named by the setlist or the one song it holds not by its download`() {
         val setlist = Setlist(
             fileName = "night.setlist.json", title = "Campfire night", description = "", date = LocalDate(2026, 10, 21),
             isArchived = false, entries = emptyList(), size = 0,

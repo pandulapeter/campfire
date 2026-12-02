@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
 class PrintNotationsTest {
 
     @Test
-    fun `a score is engraved in the reader's part where one is theirs`() = runTest {
+    fun `a score is engraved in the reader’s part where one is theirs`() = runTest {
         val renderer = RecordingRenderer()
         printNotationsOf(sourceFor(Instrument.BASS_FIVE_STRING), PrintSettings(format = PrintSettings.Format.PDF), renderer, PrintEngravings())
         val tune = renderer.tunes.single()
@@ -38,7 +38,7 @@ class PrintNotationsTest {
     }
 
     @Test
-    fun `a score with no part of the reader's is engraved whole`() = runTest {
+    fun `a score with no part of the reader’s is engraved whole`() = runTest {
         val renderer = RecordingRenderer()
         printNotationsOf(sourceFor(Instrument.UKULELE), PrintSettings(format = PrintSettings.Format.PDF), renderer, PrintEngravings())
         assertTrue("%%score 1 2" in renderer.tunes.single())

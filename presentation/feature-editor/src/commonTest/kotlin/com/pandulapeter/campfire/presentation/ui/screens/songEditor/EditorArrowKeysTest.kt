@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class EditorArrowKeysTest {
 
     @Test
-    fun `a step skips a letter's points and a surrogate pair whole`() {
+    fun `a step skips a letter’s points and a surrogate pair whole`() {
         val text = "שָׁל😀x"
         assertEquals(3, nextGraphemeOffset(text, 0))
         assertEquals(0, previousGraphemeOffset(text, 3))

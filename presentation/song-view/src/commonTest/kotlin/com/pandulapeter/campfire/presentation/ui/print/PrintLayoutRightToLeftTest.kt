@@ -48,7 +48,7 @@ internal class PrintLayoutRightToLeftTest {
     private fun chord(position: Int, name: String) = ChordProLine.Lyrics.Chord(position, name, false)
     private fun PrintText.end() = x + measure(text, style)
 
-    @Test fun `a right-to-left song's lyrics end at the column's right edge - each chord ending where its letter starts`() = runTest {
+    @Test fun `a right-to-left song’s lyrics end at the column’s right edge - each chord ending where its letter starts`() = runTest {
         val document = layout(listOf(verse(ChordProLine.Lyrics("שלום עולם", listOf(chord(0, "Am"), chord(5, "G"))))))
         val texts = document.pages.single().texts
         val lyric = texts.single { it.text.startsWith("שלום") }
@@ -59,7 +59,7 @@ internal class PrintLayoutRightToLeftTest {
         assertTrue(lyric.style.isRightToLeft)
     }
 
-    @Test fun `a right-to-left song's heading and details end at the right edge`() = runTest {
+    @Test fun `a right-to-left song’s heading and details end at the right edge`() = runTest {
         val document = layout(listOf(verse(ChordProLine.Lyrics("שלום", emptyList()))))
         val right = document.width - margin
         listOf("שיר", "אמן", "Key: Am", "Verse").forEach { text ->
@@ -109,7 +109,7 @@ internal class PrintLayoutRightToLeftTest {
         assertEquals(document.width - margin, boxes.maxOf { it.x + it.width }, 0.01f)
     }
 
-    @Test fun `a right-to-left song's chord diagrams are listed from the right`() = runTest {
+    @Test fun `a right-to-left song’s chord diagrams are listed from the right`() = runTest {
         fun guitarChord(name: String) = PrintChord(name, geometry = ChordDiagramGeometry.Fretted(6, 1, 4, List(6) { null }, emptyList(), emptyList()))
         val document = layout(listOf(verse(ChordProLine.Lyrics("שלום", listOf(chord(0, "Am"))))), chords = listOf(guitarChord("Am"), guitarChord("G")))
         val diagrams = document.pages.single().diagrams

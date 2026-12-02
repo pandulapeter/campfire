@@ -28,7 +28,7 @@ class LoadPageUseCaseImplTest {
     }
 
     @Test
-    fun `nothing is asked of the page's host while Pages from links is off`() = runTest {
+    fun `nothing is asked of the page’s host while Pages from links is off`() = runTest {
         val pages = RecordingPageRepository()
 
         assertEquals(LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE), useCase(pages, isEnabled = false)(ADDRESS))

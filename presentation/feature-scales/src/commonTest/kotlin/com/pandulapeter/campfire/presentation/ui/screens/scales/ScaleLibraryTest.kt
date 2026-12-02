@@ -96,7 +96,7 @@ class ScaleLibraryTest {
     }
 
     @Test
-    fun `a search finds a scale by another name in the app's language`() {
+    fun `a search finds a scale by another name in the app’s language`() {
         assertEquals(listOf("double_harmonic"), search("cigany dur"))
         assertEquals(listOf("melodic_minor"), search("jazz-moll"))
         assertTrue("melodic_minor" in search("jazz minor"))

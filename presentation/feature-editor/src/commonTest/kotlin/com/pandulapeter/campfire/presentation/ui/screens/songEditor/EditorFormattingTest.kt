@@ -55,7 +55,7 @@ class EditorFormattingTest {
     }
 
     @Test
-    fun `another style's tags around the selection are left alone`() {
+    fun `another style’s tags around the selection are left alone`() {
         assertEquals("<i><u>|word|</u></i>", toggled("<i>|word|</i>", style = Style.UNDERLINE))
     }
 
@@ -87,7 +87,7 @@ class EditorFormattingTest {
     }
 
     @Test
-    fun `a selection of several lines formats a comment's value but never a Campfire 3 heading`() {
+    fun `a selection of several lines formats a comment’s value but never a Campfire 3 heading`() {
         assertEquals("|<b>One</b>\n{c: <b>note</b>}|", toggled("|One\n{c: note}|"))
         assertEquals("|<b>One</b>\n{c: Verse 1}|", toggled("|One\n{c: Verse 1}|"))
     }

@@ -54,7 +54,7 @@ class SongTempoTest {
         assertEquals(EffectiveTempo(120, Source.DEFAULT, 120), effectiveTempo(song(null), "other.setlist.json", tempos))
 
     @Test
-    fun `an override equal to the song's own is no override`() {
+    fun `an override equal to the song’s own is no override`() {
         val tempo = effectiveTempo(song(100), null, tempos)
         assertEquals(Source.FILE, tempo.source)
         assertTrue(tempo.isDefault)
@@ -100,7 +100,7 @@ class SongTempoTest {
     }
 
     @Test
-    fun `a change at the song's own out of range tempo follows the override`() {
+    fun `a change at the song’s own out of range tempo follows the override`() {
         val song = ChordProSong(
             metadata = ChordProMetadata(tempo = "400"),
             blocks = listOf(ChordProBlock.Timing(tempo = "400", time = "3/4")),

@@ -102,7 +102,7 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the running order's details follow the artist option until they are chosen`() {
+    fun `the running order’s details follow the artist option until they are chosen`() {
         fun printSettingsOf(text: String) = UserPreferencesDocumentFormat.decode("""{"printSettings":$text}""").document.toModel().printSettings
 
         assertEquals(false, printSettingsOf("""{"showMetadata":false}""").showOverviewDetails)
@@ -294,7 +294,7 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the capo stepper keeps the song's key only once asked to and the choice survives a round trip`() {
+    fun `the capo stepper keeps the song’s key only once asked to and the choice survives a round trip`() {
         val defaults = UserPreferencesDocumentFormat.decode("{}").document.toModel()
         assertFalse(defaults.capoKeepsKey)
         val keepingKey = defaults.copy(capoKeepsKey = true)
@@ -399,7 +399,7 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the tools' capo survives saving and reloading and defaults to none and is held within the neck`() {
+    fun `the tools’ capo survives saving and reloading and defaults to none and is held within the neck`() {
         val preferences = UserPreferencesDocument().toModel().copy(toolCapo = 3)
         val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
         assertEquals(3, reloaded.toolCapo)
@@ -413,7 +413,7 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the scale sheet's note names survive saving and reloading and degrees are the default`() {
+    fun `the scale sheet’s note names survive saving and reloading and degrees are the default`() {
         val preferences = UserPreferencesDocument().toModel().copy(areScaleNoteNamesShown = true)
         val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
         assertTrue(reloaded.areScaleNoteNamesShown)
@@ -454,7 +454,7 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `a song's accents survive saving and reloading`() {
+    fun `a song’s accents survive saving and reloading`() {
         val beatLevels = mapOf("a.cho" to mapOf("3/4" to listOf("accent", "muted", "normal")))
         val preferences = UserPreferencesDocument().toModel().copy(beatLevels = beatLevels)
         val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
@@ -462,7 +462,7 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `a song's accents of the wrong shape cost only themselves`() {
+    fun `a song’s accents of the wrong shape cost only themselves`() {
         val preferences = UserPreferencesDocumentFormat.decode(
             """{"beatLevels":{"a.cho":{"3/4":["accent","normal","normal"],"4/4":"loud"},"b.cho":[1,2]},"uiMode":"dark"}""",
         ).document.toModel()

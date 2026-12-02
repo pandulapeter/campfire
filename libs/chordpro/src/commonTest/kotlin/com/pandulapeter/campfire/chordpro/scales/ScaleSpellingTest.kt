@@ -30,7 +30,7 @@ class ScaleSpellingTest {
     }
 
     @Test
-    fun `a note the letter cannot name simply is named with the root's accidental`() {
+    fun `a note the letter cannot name simply is named with the root’s accidental`() {
         assertEquals("F# G# A# B C# D# F", names("major", "F#"))
         assertEquals("B D D# F F# G# A#", names("lydian_sharp_2", "B"))
         assertEquals("Db F G Ab C", names("chinese", "Db"))
@@ -56,7 +56,7 @@ class ScaleSpellingTest {
     }
 
     @Test
-    fun `a mode's parent root is spelled from the mode's root`() {
+    fun `a mode’s parent root is spelled from the mode’s root`() {
         assertEquals("C", ScaleSpelling.parentRootName(Scales.fromId("dorian")!!, "D"))
         assertEquals("Eb", ScaleSpelling.parentRootName(Scales.fromId("mixolydian")!!, "Bb"))
         assertEquals("C", ScaleSpelling.parentRootName(Scales.fromId("minor_pentatonic")!!, "A"))

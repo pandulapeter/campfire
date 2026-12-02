@@ -24,14 +24,14 @@ class ChordSheetRomanChordsTest {
         .flatMap { it.lines }.filterIsInstance<ChordProLine.Lyrics>().flatMap { line -> line.chords.map { it.name } }
 
     @Test
-    fun `rows of numerals are read as the chords they name in the song's key`() {
+    fun `rows of numerals are read as the chords they name in the song’s key`() {
         val result = convert("Title\n\nKey: G\n\nI          IV\nI walk the line\nV              I\nBecause you're mine")
 
         assertTrue("[G]I walk the [C]line\n[D]Because you're [G]mine" in result, result)
     }
 
     @Test
-    fun `a minor key's numerals count on its own scale unless the sheet marks a step with a flat`() {
+    fun `a minor key’s numerals count on its own scale unless the sheet marks a step with a flat`() {
         assertEquals(
             listOf("Dm", "F", "Gm", "A7"),
             chords(convert("Title\n\nKey: Dm\n\ni          III\nHalf past twelve\niv         V7\nNo one to hear my prayer")),
@@ -93,7 +93,7 @@ class ChordSheetRomanChordsTest {
     }
 
     @Test
-    fun `a margin label beside a row of numerals stays the section's label`() {
+    fun `a margin label beside a row of numerals stays the section’s label`() {
         val sheet = listOf(
             "        Title",
             "        Key: G",

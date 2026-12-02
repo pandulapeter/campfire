@@ -39,7 +39,7 @@ class SongTextStoreTest {
     }
 
     @Test
-    fun `an edit built on a held text the file has moved on from is applied to the file's text instead`() = runTest {
+    fun `an edit built on a held text the file has moved on from is applied to the file’s text instead`() = runTest {
         val files = FakeSongFiles(mapOf(FILE to "{title: Synced}"))
         val sink = MessageSink(backgroundScope)
         val store = files.songTextStore(backgroundScope, sink)
@@ -80,7 +80,7 @@ class SongTextStoreTest {
     }
 
     @Test
-    fun `reading ahead holds the current page's text and its neighbours'`() = runTest {
+    fun `reading ahead holds the current page’s text and its neighbours’`() = runTest {
         val store = setlistFiles.songTextStore(backgroundScope, MessageSink(backgroundScope))
         store.readAhead(setlist, currentFileName = "c")
         runCurrent()

@@ -88,7 +88,7 @@ class ImportKeepAliveTest {
     }
 
     @Test
-    fun `a continued task's expiry or stop interrupts the import and no other task is asked for while away`() {
+    fun `a continued task’s expiry or stop interrupts the import and no other task is asked for while away`() {
         val system = FakeSystem()
         val keepAlive = ImportKeepAlive(hasContinuedTasks = true, actions = system)
         keepAlive.onLeaving(isWorking = true)

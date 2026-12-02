@@ -31,7 +31,7 @@ class SongSelectionGroupsTest {
     fun `with nothing ticked the list is the one it was given`() = assertSame(groups, groups.withSelectionLeading(ChecklistOrder(emptySet())))
 
     @Test
-    fun `the songs ticked at the refresh lead in the list's order and leave their sections`() {
+    fun `the songs ticked at the refresh lead in the list’s order and leave their sections`() {
         val result = groups.withSelectionLeading(ChecklistOrder(setOf("c1.cho", "a2.cho")))
         assertEquals(SongGroupHeader.Selection, result.first().header)
         assertEquals(listOf("a2", "c1"), result.first().songs.map { it.title })
@@ -98,7 +98,7 @@ class SongSelectionGroupsTest {
     }
 
     @Test
-    fun `the selection's item keys change with a tick and not with an untick`() {
+    fun `the selection’s item keys change with a tick and not with an untick`() {
         val before = groups.withSelectionLeading(ChecklistOrder(setOf("a1.cho")))
         val ticked = groups.withSelectionLeading(ChecklistOrder(setOf("a1.cho")).withCheckedKeys(setOf("a1.cho", "c2.cho")))
         val unticked = groups.withSelectionLeading(ChecklistOrder(setOf("a1.cho")).withCheckedKeys(emptySet()))

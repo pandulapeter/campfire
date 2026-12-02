@@ -29,7 +29,7 @@ class LanguageCodesTest {
     }
 
     @Test
-    fun `a song's retired language code is filed under the current one`() {
+    fun `a song’s retired language code is filed under the current one`() {
         assertEquals("he", ChordProMetaItems.languageCode("iw"))
         assertEquals("he", ChordProMetaItems.languageCode("IW-il"))
         assertEquals("he", ChordProMetaItems.languageCode("heb"))

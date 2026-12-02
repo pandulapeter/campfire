@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class ChordSheetPageLinesTest {
 
     @Test
-    fun `each line of each page is read with its layout against the document's body type`() {
+    fun `each line of each page is read with its layout against the document’s body type`() {
         val sheet = ChordSheet(
             listOf(
                 ChordSheet.Page(

@@ -42,7 +42,7 @@ class WidgetCoversTest {
     }
 
     @Test
-    fun `a cover's thumbnail is named by its address alone`() {
+    fun `a cover’s thumbnail is named by its address alone`() {
         assertEquals(widgetCoverName("https://covers/a.jpg"), widgetCoverName("https://covers/a.jpg"))
         assertNotEquals(widgetCoverName("https://covers/a.jpg"), widgetCoverName("https://covers/b.jpg"))
     }
@@ -64,7 +64,7 @@ class WidgetCoversTest {
     }
 
     @Test
-    fun `a cover's thumbnail has its shorter side at the thumbnail's size and is never made larger`() {
+    fun `a cover’s thumbnail has its shorter side at the thumbnail’s size and is never made larger`() {
         fun shorterSide(width: Int, height: Int): Int {
             val size = reencodedSizeOf(width, height, widgetCoverScale(width, height))
             return minOf(size.width, size.height)
@@ -76,7 +76,7 @@ class WidgetCoversTest {
     }
 
     @Test
-    fun `Random picks shows every song's cover while Setlist widgets alone show only the setlists' songs and no widget shows none`() {
+    fun `Random picks shows every song’s cover while Setlist widgets alone show only the setlists’ songs and no widget shows none`() {
         val snapshot = WidgetSnapshot(
             songs = listOf("a", "b").map { WidgetSnapshot.Song(fileName = "$it.cho", title = it, artist = "", link = "") },
             setlists = listOf(

@@ -201,7 +201,7 @@ class OAuthTokensTest {
     }
 
     @Test
-    fun `a refusal that names no OAuth error is reported in the service's own words`() = runTest {
+    fun `a refusal that names no OAuth error is reported in the service’s own words`() = runTest {
         val service = TestSyncService(storage = StoredSyncCredentials(connectedCredentials(expiresAt = 0))) { request ->
             if (request.url.toString() == TEST_TOKEN_URL) {
                 respond(content = "no such app", status = HttpStatusCode.Unauthorized)

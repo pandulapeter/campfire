@@ -88,7 +88,7 @@ class SyncRunnerStoppedLateTest {
     }
 
     @Test
-    fun `a run stopped while preferences go up keeps the folder's document as the base`() = runTest {
+    fun `a run stopped while preferences go up keeps the folder’s document as the base`() = runTest {
         val base = document("""{"song_1.cho":{"capo":1}}""")
         val folderDocument = document("""{"song_1.cho":{"capo":2}}""")
         val provider = FakeSyncProvider(files = mapOf(song(1) to ONE), account = TEST_ACCOUNT)

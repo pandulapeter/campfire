@@ -56,7 +56,7 @@ class SongOverridesTest {
     }
 
     @Test
-    fun `a setlist's override leaves the library and the other setlists alone`() {
+    fun `a setlist’s override leaves the library and the other setlists alone`() {
         val changed = overrides.with(SongPlace("b.cho", FIRST), 120)
         assertEquals(120, changed["b.cho", FIRST])
         assertEquals(80, changed["b.cho", SECOND])

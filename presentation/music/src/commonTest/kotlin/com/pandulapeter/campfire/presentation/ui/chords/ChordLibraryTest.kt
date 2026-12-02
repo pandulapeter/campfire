@@ -64,14 +64,14 @@ internal class ChordLibraryTest {
     }
 
     @Test
-    fun `the chords are named in the reader's notation`() {
+    fun `the chords are named in the reader’s notation`() {
         val chords = assertIs<ChordLibraryResults.Chords>(results(keyIndex = 11, notation = ChordNotation.GERMAN)).chords
         assertEquals("H", chords.first().name)
         assertEquals("B", chords.first().spelling)
     }
 
     @Test
-    fun `a search narrows the key's chords to the names that hold it - ignoring case`() {
+    fun `a search narrows the key’s chords to the names that hold it - ignoring case`() {
         assertEquals(listOf("Csus2", "Csus4", "C7sus4"), assertIs<ChordLibraryResults.Chords>(results(query = " sus ")).chords.map { it.name })
         assertEquals(listOf("Cmaj7", "Cmaj9", "Cmaj13", "Cmaj7♭5", "Cmaj7♯5"), assertIs<ChordLibraryResults.Chords>(results(query = "cMAJ")).chords.map { it.name })
     }
@@ -83,7 +83,7 @@ internal class ChordLibraryTest {
     }
 
     @Test
-    fun `a search that names a chord the key does not list finds it apart from the key's - whatever key is picked`() {
+    fun `a search that names a chord the key does not list finds it apart from the key’s - whatever key is picked`() {
         val slash = assertIs<ChordLibraryResults.Chords>(results(query = "d/f#"))
         assertEquals("D/F♯", slash.searched?.name)
         assertEquals("2 x 0 2 3 2", slash.searched?.defaultShape?.let(ChordVoicings::write))
@@ -95,14 +95,14 @@ internal class ChordLibraryTest {
     }
 
     @Test
-    fun `a searched chord is read and named in the reader's notation`() {
+    fun `a searched chord is read and named in the reader’s notation`() {
         val chord = assertNotNull(assertIs<ChordLibraryResults.Chords>(results(query = "B/D", notation = ChordNotation.GERMAN)).searched)
         assertEquals("B/D", chord.name)
         assertEquals("Bb/D", chord.spelling)
     }
 
     @Test
-    fun `a searched chord the key lists is drawn once - among the key's`() {
+    fun `a searched chord the key lists is drawn once - among the key’s`() {
         val results = assertIs<ChordLibraryResults.Chords>(results(query = "Cm7"))
         assertNull(results.searched)
         assertEquals(1, results.chords.count { it.name == "Cm7" })
@@ -120,7 +120,7 @@ internal class ChordLibraryTest {
     }
 
     @Test
-    fun `a chord's shape belongs to the tuning it was found for`() {
+    fun `a chord’s shape belongs to the tuning it was found for`() {
         val g = assertIs<ChordLibraryResults.Chords>(results(keyIndex = 7)).chords.first()
         val dropD = ChordVoicings.all(g.chord, ChordTuning.GUITAR_DROP_D).map(ChordVoicings::write)
         assertTrue(g.defaultShape?.let(ChordVoicings::write) !in dropD)

@@ -86,7 +86,7 @@ internal class ImageFormatsTest {
     }
 
     @Test
-    fun `a picture's format is told by its signature whatever size its header claims`() {
+    fun `a picture’s format is told by its signature whatever size its header claims`() {
         assertEquals(ImageFormat.PNG, ImageFormats.signatureFormatOf(TestImages.png(40_000, 40_000).bytes))
         assertEquals(ImageFormat.GIF, ImageFormats.signatureFormatOf(TestImages.gif(10, 10).bytes))
         assertEquals(ImageFormat.WEBP, ImageFormats.signatureFormatOf(TestImages.webpLossy(10, 10).bytes))

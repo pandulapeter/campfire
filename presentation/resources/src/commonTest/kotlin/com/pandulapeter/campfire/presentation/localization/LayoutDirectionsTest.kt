@@ -28,17 +28,17 @@ class LayoutDirectionsTest {
     }
 
     @Test
-    fun `Android's legacy code for Hebrew finds the Hebrew strings`() {
+    fun `Android’s legacy code for Hebrew finds the Hebrew strings`() {
         assertEquals(AppLocale.HE, resolvedAppLocale(language = AppLanguage.SYSTEM_DEFAULT, systemLanguage = "iw"))
     }
 
     @Test
-    fun `a language chosen in the app wins over the system's`() {
+    fun `a language chosen in the app wins over the system’s`() {
         assertEquals(AppLocale.HU, resolvedAppLocale(language = AppLanguage.HUNGARIAN, systemLanguage = "de"))
     }
 
     @Test
-    fun `the system's language is found by its current code when the user left it to the system`() {
+    fun `the system’s language is found by its current code when the user left it to the system`() {
         assertEquals(AppLocale.DE, resolvedAppLocale(language = AppLanguage.SYSTEM_DEFAULT, systemLanguage = "de"))
         assertEquals(AppLocale.RO, resolvedAppLocale(language = null, systemLanguage = "mo"))
         assertEquals(AppLocale.DEFAULT, resolvedAppLocale(language = AppLanguage.SYSTEM_DEFAULT, systemLanguage = "ja"))

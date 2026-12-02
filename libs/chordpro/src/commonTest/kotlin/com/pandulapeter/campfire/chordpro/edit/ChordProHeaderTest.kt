@@ -26,7 +26,7 @@ class ChordProHeaderTest {
     }
 
     @Test
-    fun `a header written in the app's order stays in it`() {
+    fun `a header written in the app’s order stays in it`() {
         val text = "{title: T}\n{artist: A}\n{capo: 2}\n\nThe first line"
 
         assertEquals("{title: T}\n{artist: A}\n{key: }\n{capo: 2}\n\nThe first line", text.insert("key"))
@@ -196,7 +196,7 @@ class ChordProHeaderTest {
     }
 
     @Test
-    fun `a changeable directive is written above the caret's line in the body`() {
+    fun `a changeable directive is written above the caret’s line in the body`() {
         val text = "{tempo: 120}\n\n[C]The first line\n[G]The second line"
 
         assertEquals(
@@ -210,7 +210,7 @@ class ChordProHeaderTest {
     }
 
     @Test
-    fun `a changeable directive with the caret in the header selects the header's value`() {
+    fun `a changeable directive with the caret in the header selects the header’s value`() {
         val text = "{meta: tempo 120}\n\n[C]The first line"
 
         assertEquals(text to (13..16), text.insertChangeable("tempo", caret = 3))
@@ -218,7 +218,7 @@ class ChordProHeaderTest {
     }
 
     @Test
-    fun `a changeable directive with the caret on the first line of the song selects the header's value`() {
+    fun `a changeable directive with the caret on the first line of the song selects the header’s value`() {
         val text = "{title: T}\n{tempo: 120}\n\n[C]The first line"
 
         assertEquals(text to (19..22), text.insertChangeable("tempo", caret = text.indexOf("[C]")))

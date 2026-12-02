@@ -93,7 +93,7 @@ class GetScreenDataUseCaseImplTest {
     }
 
     @Test
-    fun `by date the latest day is on top - one day's setlists by title and the archived ones after`() = runTest {
+    fun `by date the latest day is on top - one day’s setlists by title and the archived ones after`() = runTest {
         setlists.value = DataState.Idle(
             listOf(
                 setlist("old", day = 1),
@@ -166,7 +166,7 @@ class GetScreenDataUseCaseImplTest {
     }
 
     @Test
-    fun `a tag filter narrows the counts but leaves the whole library's tags and languages`() = runTest {
+    fun `a tag filter narrows the counts but leaves the whole library’s tags and languages`() = runTest {
         songs.value = DataState.Idle(
             listOf(
                 song("Yesterday", tags = listOf("Ballad"), languages = listOf("en")),

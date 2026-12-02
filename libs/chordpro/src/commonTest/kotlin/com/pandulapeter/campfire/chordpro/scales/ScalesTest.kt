@@ -78,7 +78,7 @@ class ScalesTest {
     }
 
     @Test
-    fun `a mode's parent is played on the root it is counted from`() {
+    fun `a mode’s parent is played on the root it is counted from`() {
         assertEquals(0, Scales.parentRoot(Scales.fromId("dorian")!!, root = 2))
         assertEquals(0, Scales.parentRoot(Scales.fromId("natural_minor")!!, root = 9))
         assertEquals(0, Scales.parentRoot(Scales.fromId("phrygian_dominant")!!, root = 7))

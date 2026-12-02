@@ -105,7 +105,7 @@ internal class GeneratedSongPropertyTest {
     }
 
     @Test
-    fun `a generated song's summary names the same library files as the reading the library keeps them by`() = forEachGenerated { text ->
+    fun `a generated song’s summary names the same library files as the reading the library keeps them by`() = forEachGenerated { text ->
         assertEquals(libraryFilesNamedBy(text), ChordProParser.summarize(text).librarySources)
     }
 

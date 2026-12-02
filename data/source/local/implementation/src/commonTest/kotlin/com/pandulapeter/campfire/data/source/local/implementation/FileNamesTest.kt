@@ -146,7 +146,7 @@ internal class FileNamesTest {
     }
 
     @Test
-    fun `a file the caller's names leave out is still not overwritten`() = runTest {
+    fun `a file the caller’s names leave out is still not overwritten`() = runTest {
         val storage = InMemoryFileStorage(foldsNames = false)
         storage.writeText(StorageDirectory.SONGS, "a.cho", "")
 

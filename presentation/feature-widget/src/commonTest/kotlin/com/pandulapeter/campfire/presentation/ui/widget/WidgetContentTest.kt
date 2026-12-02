@@ -63,7 +63,7 @@ class WidgetContentTest {
     }
 
     @Test
-    fun `the library's order leaves the draw as it is`() {
+    fun `the library’s order leaves the draw as it is`() {
         val songs = (1..30).map { song("s$it") }
         assertEquals(pickWidgetSongs(songs, count = 5, seed = 7), pickWidgetSongs(songs.reversed(), count = 5, seed = 7))
     }
@@ -145,7 +145,7 @@ class WidgetContentTest {
         assertNull(nextGig(listOf(setlist("archived", today.plusDays(1), isArchived = true)), today))
 
     @Test
-    fun `of two setlists on one day the first in the screen's order is the next gig`() {
+    fun `of two setlists on one day the first in the screen’s order is the next gig`() {
         val first = setlist("first", today.plusDays(2))
         val second = setlist("second", today.plusDays(2))
         assertEquals(first, nextGig(listOf(first, second), today))
@@ -214,7 +214,7 @@ class WidgetContentTest {
     }
 
     @Test
-    fun `a counted text follows the language's rule past the counts it holds`() {
+    fun `a counted text follows the language’s rule past the counts it holds`() {
         val polish = widgetPlural(Res.plurals.import_review_songs, AppLocale.PL)
         assertEquals("22 piosenki", polish.format(22))
         assertEquals("25 piosenek", polish.format(25))

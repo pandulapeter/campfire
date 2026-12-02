@@ -115,7 +115,7 @@ class IosFileStorageContractTest : FileStorageContractTest() {
     }
 
     @Test
-    fun `the first use of the library's files puts a marked picture back into the device backup and leaves an attachment out`() = runTest {
+    fun `the first use of the library’s files puts a marked picture back into the device backup and leaves an attachment out`() = runTest {
         fileManager.createDirectoryAtPath(directoryPath(StorageDirectory.FILES), true, null, null)
         val picture = "${directoryPath(StorageDirectory.FILES)}/$PICTURE"
         fileManager.createFileAtPath(picture, null, null)

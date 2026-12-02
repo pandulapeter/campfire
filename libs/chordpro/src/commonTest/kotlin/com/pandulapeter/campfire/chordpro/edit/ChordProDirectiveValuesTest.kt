@@ -47,7 +47,7 @@ class ChordProDirectiveValuesTest {
     }
 
     @Test
-    fun `a link's name reads back as cleaned and is written again unchanged`() {
+    fun `a link’s name reads back as cleaned and is written again unchanged`() {
         val video = "https://www.youtube.com/watch?v=abc"
         val text = ChordProLinks.setLinks("{title: T}\n[C]Line", listOf(ChordProLink(video, untidy)))
         val links = ChordProParser.parseMetadata(text).links
@@ -57,7 +57,7 @@ class ChordProDirectiveValuesTest {
     }
 
     @Test
-    fun `an attachment's name reads back as cleaned and is written again unchanged`() {
+    fun `an attachment’s name reads back as cleaned and is written again unchanged`() {
         val sheet = "3fa9c2e81b7d4f06.pdf"
         val text = ChordProAttachments.setAttachments("{title: T}\n[C]Line", listOf(ChordProAttachment(sheet, untidy)))
         val attachments = ChordProParser.parseMetadata(text).attachments

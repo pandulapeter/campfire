@@ -95,7 +95,7 @@ internal class PrintLayoutTest {
         assertEquals(listOf(ChordProLine.Lyrics.Formatting(5, 9, ChordProLine.Lyrics.Formatting.Style.BOLD)), lyric.formatting)
     }
 
-    @Test fun `markup's bold is not written bold while the title and the chords are`() = runTest {
+    @Test fun `markup’s bold is not written bold while the title and the chords are`() = runTest {
         val line = ChordProLine.Lyrics(
             text = "There is a house",
             chords = emptyList(),
@@ -255,7 +255,7 @@ internal class PrintLayoutTest {
         assertFalse(text.any { it.contains("comment") || it.contains("Capo") || it.contains("Artist") || it == "D" || it.contains("e|") })
     }
 
-    @Test fun `a chord row's repeat mark prints on the chords' row and goes with the chords not the comments`() = runTest {
+    @Test fun `a chord row’s repeat mark prints on the chords’ row and goes with the chords not the comments`() = runTest {
         fun entry(row: String) = song(ChordProParser.parse("$row\nSung words").blocks.filterIsInstance<ChordProBlock.Section>().single().lines)
         val withoutComments = PrintSettings(showComments = false)
         val marked = layout(source(entry("[G] [C] x4")), withoutComments).pages.single().texts
@@ -317,7 +317,7 @@ internal class PrintLayoutTest {
         assertTrue(page.rules.any { it.height > strings.maxOf { string -> string.y } - strings.minOf { string -> string.y } })
     }
 
-    @Test fun `a tab run's line of chords is printed bold and selectable in the regular weight`() = runTest {
+    @Test fun `a tab run’s line of chords is printed bold and selectable in the regular weight`() = runTest {
         val lines = listOf("G       C", "Some words here").mapIndexed { index, text -> ChordProLine.Tab(text, continuesEnvironment = index > 0) }
         val texts = layout(source(song(emptyList(), listOf(ChordProBlock.Section(SectionType.Paragraph, null, lines))))).pages.single().texts
         val chords = texts.filter { it.text == "G       C" }
@@ -465,7 +465,7 @@ internal class PrintLayoutTest {
             layout(source(entry), settings.copy(showComments = false)))
     }
 
-    @Test fun `a setlist's running order page keeps every slot's number and key and marks missing songs`() = runTest {
+    @Test fun `a setlist’s running order page keeps every slot’s number and key and marks missing songs`() = runTest {
         val first = song(listOf(ChordProLine.Lyrics("First lyrics", emptyList()))).copy(title = "First", index = 1)
         val missing = first.copy(fileName = "missing.cho", title = "Missing song", index = 3, song = null)
         val last = first.copy(title = "Last", index = 5)
@@ -475,7 +475,7 @@ internal class PrintLayoutTest {
         assertFalse("First lyrics" in text)
     }
 
-    @Test fun `the running order's details follow their own switch not the song sheets' artist`() = runTest {
+    @Test fun `the running order’s details follow their own switch not the song sheets’ artist`() = runTest {
         val entry = song(lyrics(1)).copy(title = "First", index = 1)
         val source = PrintSource("Concert", "Notes", date = "Today", kind = PrintSource.Kind.SETLIST, songs = listOf(entry))
         val withDetails = layout(source, PrintSettings(showMetadata = false)).pages.first().texts.map { it.text }
@@ -505,7 +505,7 @@ internal class PrintLayoutTest {
         assertEquals(listOf("Concert", "1. First", "2. Last"), document.pages.map { it.texts.first().text })
     }
 
-    @Test fun `a setlist's running order can be printed without its song sheets which only a setlist can leave out`() = runTest {
+    @Test fun `a setlist’s running order can be printed without its song sheets which only a setlist can leave out`() = runTest {
         val first = song(listOf(ChordProLine.Lyrics("First lyrics", emptyList()))).copy(title = "First", index = 1)
         val last = first.copy(title = "Last", index = 2)
         val runningOrderOnly = layout(PrintSource("Concert", kind = PrintSource.Kind.SETLIST, songs = listOf(first, last)), PrintSettings(includeSongSheets = false))
@@ -899,7 +899,7 @@ internal class PrintLayoutTest {
         assertTrue(endX > x)
     }
 
-    @Test fun `a section's label goes with its first printed piece across a break`() = runTest {
+    @Test fun `a section’s label goes with its first printed piece across a break`() = runTest {
         val document = layout(source(song(emptyList(), listOf(
             ChordProBlock.Section(SectionType.Verse, "Verse", lyrics(3)),
             ChordProBlock.Section(SectionType.Custom("intro"), "Intro", listOf(ChordProLine.Tab("e|--0--2--|"))),
@@ -1015,7 +1015,7 @@ internal class PrintLayoutTest {
         assertTrue(printChordsOf(song, ChordNotation.ROMAN, tuning, emptyMap(), showsDegrees = true).all { it.degree == null })
     }
 
-    @Test fun `each key's chords start a row under a line naming the key`() = runTest {
+    @Test fun `each key’s chords start a row under a line naming the key`() = runTest {
         val home = listOf(guitarChord("F"), guitarChord("Bb")).map { it.copy(keyName = "F") }
         val chords = home + listOf(guitarChord("Ab"), guitarChord("Db")).map { it.copy(keyName = "A♭") }
         val page = layout(source(song(lyrics(1)).copy(chords = chords)), PrintSettings(showChordDiagrams = true)).pages.single()

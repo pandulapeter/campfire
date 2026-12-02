@@ -31,7 +31,7 @@ class SongKeysTest {
     }
 
     @Test
-    fun `a capo chart keyed by the sounding key is read in its shapes' key though the two keys share chords`() {
+    fun `a capo chart keyed by the sounding key is read in its shapes’ key though the two keys share chords`() {
         assertEquals("G", SongKeys.capoChartKeyOf(song(key = "A", capo = 2, chords = "G C D G")))
         assertEquals("Em", SongKeys.capoChartKeyOf(song(key = "Am", capo = 5, chords = "Em Am D Em")))
         assertEquals("Em", SongKeys.capoChartKeyOf(song(key = "F#m", capo = 2, chords = "Em C G D")))
@@ -41,14 +41,14 @@ class SongKeysTest {
     }
 
     @Test
-    fun `a capo chart keyed by the sounding key is read in its shapes' key where it opens on the relative chord`() {
+    fun `a capo chart keyed by the sounding key is read in its shapes’ key where it opens on the relative chord`() {
         assertEquals("Em", SongKeys.ofChords(song(key = "F#m", capo = 2, chords = "G D Em C")))
         assertEquals("G", SongKeys.ofChords(song(key = "A", capo = 2, chords = "Em C G D")))
         assertEquals("C", SongKeys.ofChords(song(key = "D", capo = 2, chords = "Am F C G")))
     }
 
     @Test
-    fun `a capo chart keyed by its shapes' key or fitting both keys alike or keeps its written key`() {
+    fun `a capo chart keyed by its shapes’ key or fitting both keys alike or keeps its written key`() {
         assertNull(SongKeys.capoChartKeyOf(song(key = "D", capo = 2)))
         assertEquals("D", SongKeys.ofChords(song(key = "D", capo = 2)))
         assertNull(SongKeys.capoChartKeyOf(song(key = "A", capo = 2, chords = "G A G A")))
@@ -72,7 +72,7 @@ class SongKeysTest {
     }
 
     @Test
-    fun `a capo chart's key and its key changes are renamed to the key of its chords before it moves`() {
+    fun `a capo chart’s key and its key changes are renamed to the key of its chords before it moves`() {
         val parsed = song(key = "G", capo = 5, chords = "D G A D").let { it.copy(blocks = it.blocks + ChordProBlock.Transpose(2, "G")) }
         val read = SongKeys.withKeyOfChords(parsed)
         assertEquals("D", read.metadata.key)

@@ -101,7 +101,7 @@ class ChordProMarkupTest {
     }
 
     @Test
-    fun `a span's attributes set the styles they name`() {
+    fun `a span’s attributes set the styles they name`() {
         val line = lyrics(
             "<span weight=\"bold\">a</span> <span font_style='italic' underline=\"single\">b</span> " +
                 "<span style=\"font-weight: 700; text-decoration: underline\">c</span> <span style=\"oblique\">d</span> " +
@@ -157,7 +157,7 @@ class ChordProMarkupTest {
     }
 
     @Test
-    fun `markup inside a chord's brackets leaves the chord's name and formats nothing`() {
+    fun `markup inside a chord’s brackets leaves the chord’s name and formats nothing`() {
         val line = lyrics("[<b>Am</b>]la [<span color=\"red\">C&#x266F;</span>]li")
 
         assertEquals(listOf("Am", "C#"), line.chords.map { it.name })

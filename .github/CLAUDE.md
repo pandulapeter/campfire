@@ -138,6 +138,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   widget's button, so `check_reflected_constructors.py` first reads R8's `seeds.txt` for the constructor of every
   `ActionCallback`, which Glance calls by reflection. `compile` loads the web
   distribution in headless Chrome the same way (`start_web_release_build.mjs`).
+- `tests.yml`'s `test-android` runs every module's common tests on an API 34 emulator (`connectedAndroidDeviceTest`,
+  unqualified). `check_regexes.py` stays: it reads every expression in seconds, a device only those a test builds.
 - `tests.yml`'s `test-web` runs every module's common tests on Kotlin/Wasm in headless Chrome (`wasmJsBrowserTest`,
   unqualified, so a new module's are run with no workflow change), the web storage's contract over OPFS among them;
   the Karma configuration they share is `gradle/karma.config.d` (`gradle/build-logic/CLAUDE.md`).

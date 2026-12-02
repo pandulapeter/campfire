@@ -152,7 +152,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a chorus leaving the verse's scale gets the scales that fit it`() {
+    fun `a chorus leaving the verse’s scale gets the scales that fit it`() {
         val groups = groups(
             """
             {key: C}
@@ -217,7 +217,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a section replaying another's chords joins its group before one of its own kind`() {
+    fun `a section replaying another’s chords joins its group before one of its own kind`() {
         val groups = groups(
             """
             {key: A}
@@ -271,7 +271,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a vamp on one chord is answered as the chord's sheet is - unless a key says otherwise`() {
+    fun `a vamp on one chord is answered as the chord’s sheet is - unless a key says otherwise`() {
         assertEquals(listOf("D" to "dorian"), rootAndFirst(song("Dm7 Dm7 Dm7 Dm7")))
         assertEquals(listOf("A" to "natural_minor"), rootAndFirst(song("Am Am Am Am")))
         assertEquals(listOf("E" to "mixolydian"), rootAndFirst(song("E9 E9 E9 E9")))
@@ -311,11 +311,11 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a verse with a secondary dominant joins its key's chorus`() =
+    fun `a verse with a secondary dominant joins its key’s chorus`() =
         assertEquals(1, groups(song("C A7 Dm G7", "F G C", key = "C")).size)
 
     @Test
-    fun `a key's home is kept however many chords it leaves out`() {
+    fun `a key’s home is kept however many chords it leaves out`() {
         val blueBossa = groups(song("Cm7 Cm7 Fm7 Fm7 Dm7b5 G7 Cm7 Cm7 Ebm7 Ab7 Dbmaj7 Dbmaj7 Dm7b5 G7 Cm7 G7", key = "Cm")).single()
         assertEquals("C" to "natural_minor", blueBossa.rootName to blueBossa.scales.first().id)
         assertEquals(listOf("G7", "Dbmaj7", "Ebm7", "Ab7"), blueBossa.exceptions.map { it.chordName })
@@ -332,7 +332,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a secondary dominant and a leading-tone diminished chord are the key's not against it`() {
+    fun `a secondary dominant and a leading-tone diminished chord are the key’s not against it`() {
         listOf("C", null).forEach { key ->
             val gospel = groups(song("C E7 Am C7 F F#dim C/G A7 D7 G7 C G7", key = key)).single()
             assertEquals("C" to "major", gospel.rootName to gospel.scales.first().id)
@@ -350,7 +350,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `the key's own scale beats its mode unless the mode holds two chords more`() {
+    fun `the key’s own scale beats its mode unless the mode holds two chords more`() {
         listOf("C Gm7 C7 F C Gm7 C7 F G7 C", "C F C F C F Ab Bb C C", "C Caug C6 C7 F F C C").forEach { chords ->
             assertEquals(listOf("C" to "major"), rootAndFirst(song(chords, key = "C")), chords)
         }
@@ -395,7 +395,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a tonic seventh needs its target unplayed or played as a seventh and the first chord's seventh comes first`() {
+    fun `a tonic seventh needs its target unplayed or played as a seventh and the first chord’s seventh comes first`() {
         assertEquals(listOf("G" to "major"), rootAndFirst(song("D7 G C D7")))
         assertEquals(listOf("E" to "minor_pentatonic"), rootAndFirst(song("E7 A7 B7 A7")))
     }
@@ -415,7 +415,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a part on the key's IV - the key's tonic heard as its dominant - is read in the IV's key`() {
+    fun `a part on the key’s IV - the key’s tonic heard as its dominant - is read in the IV’s key`() {
         assertEquals(
             listOf("G" to "major", "C" to "major"),
             rootAndFirst(song("G C D G G C D G Em C D G", "C F G C C F G C Am F G C", key = "G")),
@@ -425,7 +425,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a chorus on the IV that only closes on the key's tonic is still read in the IV's key - a chorus on the V is not`() {
+    fun `a chorus on the IV that only closes on the key’s tonic is still read in the IV’s key - a chorus on the V is not`() {
         assertEquals(listOf("G" to "major", "C" to "major"), rootAndFirst(song("G D Em C", "C Am F G", key = "G")))
         assertEquals(listOf("A" to "major", "D" to "major"), rootAndFirst(song("A E F#m D", "D G Bm Em A", key = "A")))
         assertEquals(listOf("C" to "major"), rootAndFirst(song("C Am F G", "G D Em C", key = "C")))
@@ -433,7 +433,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a part that starts on the key's root or returns to it keeps the key's mode or home`() {
+    fun `a part that starts on the key’s root or returns to it keeps the key’s mode or home`() {
         assertEquals(listOf("C" to "major", "C" to "mixolydian"), rootAndFirst(song("C F G C", "C Bb F C", key = "C")))
         val returning = groups(song("C F G C", "F Bb C G", key = "C")).single()
         assertEquals("C" to "major", returning.rootName to returning.scales.first().id)
@@ -449,13 +449,13 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a Mixolydian loop on the key's root keeps the key's mode`() {
+    fun `a Mixolydian loop on the key’s root keeps the key’s mode`() {
         assertEquals(listOf("E" to "mixolydian"), rootAndFirst(song("E A D A E A D A", key = "E")))
         assertEquals(listOf("G" to "mixolydian"), rootAndFirst(song("G C F C G C F C", key = "G")))
     }
 
     @Test
-    fun `a major V never leads into Mixolydian so a borrowed flat seven stays the major key's`() =
+    fun `a major V never leads into Mixolydian so a borrowed flat seven stays the major key’s`() =
         assertEquals(listOf("C" to "major"), rootAndFirst(song("C Am Bb F G")))
 
     private fun smokeOnTheWater(key: String?) = (listOfNotNull(key?.let { "{key: $it}" }) + listOf(
@@ -465,7 +465,7 @@ class SongScaleGroupsTest {
     )).joinToString("\n")
 
     @Test
-    fun `a riff takes the verse in its root's mode and where the key names its root - the chorus on its steps`() {
+    fun `a riff takes the verse in its root’s mode and where the key names its root - the chorus on its steps`() {
         val withKey = groups(smokeOnTheWater("Gm")).single()
         assertEquals(listOf("Riff", "Verse", "Chorus"), withKey.labels)
         assertEquals(listOf("minor_pentatonic", "blues"), withKey.scales.take(2).map { it.id })
@@ -480,7 +480,7 @@ class SongScaleGroupsTest {
         assertEquals(listOf("E" to "minor_pentatonic", "E" to "major"), rootAndFirst(song("E5 G5 A5 E5 G5 A5", "E A B E E A B E")))
 
     @Test
-    fun `an intro of the chorus's chords joins it - however long it holds the flat seventh`() {
+    fun `an intro of the chorus’s chords joins it - however long it holds the flat seventh`() {
         val loop = "[G]x [F]x [C]x [D]x [G]x [F]x [C]x [D]x [G]x [F]x [C]x [D]x"
         val pink = groups(
             """
@@ -560,7 +560,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `the key of the shapes is the capo chart's shapes' key and otherwise the written one`() {
+    fun `the key of the shapes is the capo chart’s shapes’ key and otherwise the written one`() {
         fun keyOf(text: String) = SongKeys.ofChords(ChordProParser.parse(text))
         assertEquals("D", keyOf(song("D G A Bm D G A D", key = "G", capo = 5)))
         assertEquals("G", keyOf(song("G C D G", key = "G", capo = 5)))
@@ -570,7 +570,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a section on the relative of a correctly keyed capo chart's shifted key keeps its own centre`() {
+    fun `a section on the relative of a correctly keyed capo chart’s shifted key keeps its own centre`() {
         val intro = "F Am Dm Gm C F F7 Bb Gm7 D7 Gm F C Gm Gm F C Gm C7"
         val verse = "F Am Dm Gm C F Am Dm Gm C F"
         val prechorus = "F7 Bb Gm7 D7 Gm D7 Gm Gm Am Bb B C-"
@@ -650,7 +650,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `recalls after a transpose count once so the song's key stays its home`() {
+    fun `recalls after a transpose count once so the song’s key stays its home`() {
         val groups = SongScaleSuggestions.of(ChordProTransposer.transpose(ChordProParser.parse("$modulatedChorus\n{transpose: 2}\n{chorus}\n{chorus}\n{chorus}"), 0))
         assertEquals(listOf("C" to true, "D" to false), groups.map { it.rootName to it.isHome })
     }

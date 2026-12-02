@@ -38,7 +38,7 @@ class LibraryNameIdentityTest {
     }
 
     @Test
-    fun `a capital above U+FFFF is folded as one letter`() {
+    fun `a capital outside the Basic Multilingual Plane is folded as one letter`() {
         assertTrue(LibraryFiles.isSameLibraryName("𞤀", "𞤢"))
         assertTrue(LibraryFiles.isSameLibraryName("𐲀.cho", "𐳀.cho"))
         assertFalse(LibraryFiles.isSameLibraryName("𞤀", "𞤁"))

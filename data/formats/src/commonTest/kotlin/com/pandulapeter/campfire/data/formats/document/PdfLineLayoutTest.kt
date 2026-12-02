@@ -80,7 +80,7 @@ class PdfLineLayoutTest {
     }
 
     @Test
-    fun `a header line over the gutter does not move the gutter into a column's long chord row`() = runTest {
+    fun `a header line over the gutter does not move the gutter into a column’s long chord row`() = runTest {
         val header = listOf(Placed(50, 760, "Song"), Placed(280, 740, "Key: C"))
         val chords = listOf(50 to "C", 110 to "G", 170 to "C/B", 230 to "Am", 270 to "G").map { (x, chord) -> Placed(x, 640, chord) }
         val left = (1..8).filter { it != 5 }.map { Placed(50, 700 - it * 12, "Left lyric line number $it of the song") }
@@ -134,7 +134,7 @@ class PdfLineLayoutTest {
     }
 
     @Test
-    fun `a heading wider than the first column's lyrics is read before a short second column that starts beside it`() = runTest {
+    fun `a heading wider than the first column’s lyrics is read before a short second column that starts beside it`() = runTest {
         val heading = listOf(
             Placed(40, 740, "Everything At Once", size = 22),
             Placed(40, 720, "The Testers", size = 13),
@@ -168,7 +168,7 @@ class PdfLineLayoutTest {
     }
 
     @Test
-    fun `a page number centred across the gutter does not join a lyric ending at the column's edge to the line beside it`() = runTest {
+    fun `a page number centred across the gutter does not join a lyric ending at the column’s edge to the line beside it`() = runTest {
         val left = (1..8).map { Placed(40, 700 - it * 24, if (it == 4) "L".repeat(35) else "l$it".padEnd(30, 'l')) }
         val right = (1..8).map { Placed(290, 700 - it * 24, "r$it".padEnd(30, 'r')) }
         val footer = Placed(254, 40, "Page 2 / 3", size = 6)

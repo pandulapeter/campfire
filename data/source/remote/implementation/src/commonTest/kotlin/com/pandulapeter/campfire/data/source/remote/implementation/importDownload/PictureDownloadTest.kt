@@ -89,7 +89,7 @@ class PictureDownloadTest {
     }
 
     @Test
-    fun `a picture's name comes from the header the host sends`() = runTest {
+    fun `a picture’s name comes from the header the host sends`() = runTest {
         val download = source { _ ->
             respond(byteArrayOf(1), HttpStatusCode.OK, headersOf(HttpHeaders.ContentDisposition, "attachment; filename=\"Chart.png\""))
         }.downloadPicture(URL, MAX)
@@ -98,7 +98,7 @@ class PictureDownloadTest {
     }
 
     @Test
-    fun `nothing at the address is missing and the host's own trouble or a failed transfer is unreachable`() = runTest {
+    fun `nothing at the address is missing and the host’s own trouble or a failed transfer is unreachable`() = runTest {
         assertEquals(ImportDownload.Missing, source { _ -> respondError(HttpStatusCode.NotFound) }.downloadPicture(URL, MAX))
         assertEquals(ImportDownload.Missing, source { _ -> respondError(HttpStatusCode.Forbidden) }.downloadPicture(URL, MAX))
         assertEquals(ImportDownload.Unreachable, source { _ -> respondError(HttpStatusCode.ServiceUnavailable) }.downloadPicture(URL, MAX))

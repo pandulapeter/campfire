@@ -42,7 +42,7 @@ class SelectionEditingTest {
     }
 
     @Test
-    fun `a selection's language edit keeps the languages past the cap`() = runTest {
+    fun `a selection’s language edit keeps the languages past the cap`() = runTest {
         val declared = (0..ChordProMetadata.MAX_LANGUAGES).map { "q$it" }
         files["a.cho"] = ChordProLanguages.setLanguages("{title: A}", declared)
 

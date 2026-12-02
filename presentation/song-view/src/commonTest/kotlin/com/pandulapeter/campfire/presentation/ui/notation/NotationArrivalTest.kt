@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 class NotationArrivalTest {
 
     @Test
-    fun `a song's first rendering arrives whole`() {
+    fun `a song’s first rendering arrives whole`() {
         assertEquals(setOf("a", "b"), arrivingTunesOf(previous = emptySet(), rendered = setOf("a", "b"), rerendered = emptySet()))
     }
 

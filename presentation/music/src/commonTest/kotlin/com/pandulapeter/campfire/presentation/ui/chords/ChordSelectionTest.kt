@@ -29,7 +29,7 @@ class ChordSelectionTest {
     }
 
     @Test
-    fun `a chord nobody chose a shape for is drawn with the app's own`() {
+    fun `a chord nobody chose a shape for is drawn with the app’s own`() {
         assertEquals(
             SelectedShape(ChordVoicing.Fretted(listOf(1, 3, 3, 2, 1, 1), listOf(1, 3, 4, 2, 1, 1)), SelectedShape.Source.DEFAULT),
             selectShape(songChord("F"), ChordTuning.GUITAR, emptyMap()),
@@ -37,7 +37,7 @@ class ChordSelectionTest {
     }
 
     @Test
-    fun `the player's shape is drawn for every spelling of the chord`() {
+    fun `the player’s shape is drawn for every spelling of the chord`() {
         val stored = mapOf(ChordProChords.parse("F")!!.id to "x x 3 2 1 1")
         val selected = selectShape(songChord("F"), ChordTuning.GUITAR, stored)
         assertEquals(SelectedShape.Source.PLAYER, selected.source)
@@ -60,7 +60,7 @@ class ChordSelectionTest {
     )
 
     @Test
-    fun `the song's own shape wins over the player's`() {
+    fun `the song’s own shape wins over the player’s`() {
         val chord = chordsOf("{define: G frets 3 x 0 0 3 3}\n[G]la").single()
         val stored = mapOf(chord.chord.id to "3 2 0 0 0 3")
         assertEquals(

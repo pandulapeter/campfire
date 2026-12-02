@@ -91,7 +91,7 @@ class SongScaleSuggestionsTest {
     }
 
     @Test
-    fun `a jazz standard is one home with its minor key's V first`() {
+    fun `a jazz standard is one home with its minor key’s V first`() {
         val song = suggestions(
             "A" to "Am7 D7 Gmaj7 Cmaj7 F#m7b5 B7 Em Em",
             "B" to "F#m7b5 B7 Em Em Am7 D7 Gmaj7 Gmaj7 F#m7b5 B7 Em7 A7 Dm7 G7 F#m7b5 B7 Em",
@@ -118,7 +118,7 @@ class SongScaleSuggestionsTest {
     }
 
     @Test
-    fun `a bridge that hardly plays the home's root is a moment on its own centre - in the scale holding most of it`() {
+    fun `a bridge that hardly plays the home’s root is a moment on its own centre - in the scale holding most of it`() {
         val song = suggestions(
             "Verse" to "A D E A A D E A A D E A",
             "Chorus" to "A E F#m D A E F#m D A E D A",
@@ -131,7 +131,7 @@ class SongScaleSuggestionsTest {
     }
 
     @Test
-    fun `a part that cadences into the home's root is no centre of its own`() {
+    fun `a part that cadences into the home’s root is no centre of its own`() {
         val hotelCalifornia = suggestions(
             "Intro" to "Bm F#7 A E G D Em F#",
             "Verse" to "Bm F#7 A E G D Em F#",
@@ -181,7 +181,7 @@ class SongScaleSuggestionsTest {
     }
 
     @Test
-    fun `the key the song names is the home's root where its scale holds the part`() {
+    fun `the key the song names is the home’s root where its scale holds the part`() {
         val song = suggestions("Verse" to "C E7 Am F G C E7 Am", "Chorus" to "F G C Am F G C", key = "C").single()
         assertEquals("C" to listOf(Triple("E7", "A", "harmonic_minor")), song.rootName to song.moments)
     }
@@ -194,7 +194,7 @@ class SongScaleSuggestionsTest {
     }
 
     @Test
-    fun `a verse written out a minor third up is shown in its key - ahead of the home's chords played more often`() {
+    fun `a verse written out a minor third up is shown in its key - ahead of the home’s chords played more often`() {
         val verse = "F Fmaj7 F7 Bb Bbm F G/F Gm/F F"
         val chorus = "Gm7 C Am Dm7 Gm7 C F D"
         val song = suggestions(
@@ -246,7 +246,7 @@ class SongScaleSuggestionsTest {
     }
 
     @Test
-    fun `chords the key's own scale answers keep its name when joined`() {
+    fun `chords the key’s own scale answers keep its name when joined`() {
         val autumnLeaves = suggestions(
             "A" to "Cm7 F7 Bbmaj7 Ebmaj7 Am7b5 D7 Gm Gm",
             "B" to "Am7b5 D7 Gm Gm Cm7 F7 Bbmaj7 Bbmaj7 Am7b5 D7 Gm7 C7 Fm7 Bb7 Am7b5 D7 Gm",

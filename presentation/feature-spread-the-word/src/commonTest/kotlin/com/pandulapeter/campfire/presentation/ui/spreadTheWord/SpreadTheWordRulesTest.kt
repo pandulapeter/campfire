@@ -52,7 +52,7 @@ class SpreadTheWordRulesTest {
     }
 
     @Test
-    fun `the demo's songs are not the user's own`() {
+    fun `the demo’s songs are not the user’s own`() {
         val names = listOf("traditional_american-house_of_the_rising_sun.cho", "traditional_american-home_on_the_range_my_western_home.cho", "oasis-wonderwall.cho")
         assertEquals(1, ownSongCount(names, DemoLibrary::isDemoSong))
     }

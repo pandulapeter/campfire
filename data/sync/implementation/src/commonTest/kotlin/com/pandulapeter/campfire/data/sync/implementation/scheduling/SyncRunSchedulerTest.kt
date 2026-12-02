@@ -184,7 +184,7 @@ class SyncRunSchedulerTest {
     }
 
     @Test
-    fun `a failure that is not the network's is not tried again`() = runTest {
+    fun `a failure that is not the network’s is not tried again`() = runTest {
         val unknown = world()
         unknown.provider.onList = { throw IllegalStateException("Broken") }
         val storageFull = world(localFiles = mapOf(song(1) to "One".encodeToByteArray()))

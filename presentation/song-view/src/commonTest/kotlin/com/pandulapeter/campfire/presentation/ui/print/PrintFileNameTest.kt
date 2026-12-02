@@ -33,7 +33,7 @@ internal class PrintFileNameTest {
     )
 
     @Test
-    fun `the library's own files are named as the export names them - a song keeping its stored extension`() {
+    fun `the library’s own files are named as the export names them - a song keeping its stored extension`() {
         assertEquals("tukorfurogep-arviz.chopro", filesFileName(songSource(fileName = "Foo Bar (2).chopro", title = "Árvíz", artist = "Tükörfúrógép")))
         assertEquals("hallelujah.cho", filesFileName(songSource(fileName = "hallelujah", title = "Hallelujah", artist = "")))
         assertEquals("summer_set_2026.zip", filesFileName(setlistSource()))
@@ -47,13 +47,13 @@ internal class PrintFileNameTest {
     }
 
     @Test
-    fun `a link's qr code is named after the song beside its pdf`() = assertEquals(
+    fun `a link’s qr code is named after the song beside its pdf`() = assertEquals(
         "tukorfurogep-arviz-qr_code.png",
         qrCodeFileName(songSource(fileName = "Foo Bar (2).cho", title = "Árvíz", artist = "Tükörfúrógép")),
     )
 
     @Test
-    fun `a setlist's qr code is named after the setlist whatever the pdf's content`() = assertEquals(
+    fun `a setlist’s qr code is named after the setlist whatever the pdf’s content`() = assertEquals(
         "summer_set_2026-qr_code.png",
         qrCodeFileName(setlistSource()),
     )

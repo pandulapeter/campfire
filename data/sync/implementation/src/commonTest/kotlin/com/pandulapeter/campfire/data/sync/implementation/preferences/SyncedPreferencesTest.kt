@@ -102,7 +102,7 @@ class SyncedPreferencesTest {
     )
 
     @Test
-    fun `two different changes of one value keep this device's`() = assertEquals(
+    fun `two different changes of one value keep this device’s`() = assertEquals(
         document("""{"a.cho":{"capo":4}}"""),
         merge(
             base = """{"a.cho":{"capo":2}}""",
@@ -238,7 +238,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `a song's accents are read and written beside its other values`() {
+    fun `a song’s accents are read and written beside its other values`() {
         val preferences = SyncedPreferences(tempos = mapOf("a.cho" to 96), beatLevels = mapOf("a.cho" to mapOf("3/4" to listOf("accent", "normal", "muted"))))
         val document = document("""{"a.cho":{"tempo":96,"beatLevels":{"3/4":["accent","normal","muted"]}}}""")
         assertEquals(document, SyncedPreferencesDocument.localDocument(base = null, preferences = preferences))
@@ -246,7 +246,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `a song's scroll speed is read and written beside its other values - one out of range left out`() {
+    fun `a song’s scroll speed is read and written beside its other values - one out of range left out`() {
         val preferences = SyncedPreferences(capos = mapOf("a.cho" to 2), autoScrollSpeeds = mapOf("a.cho" to 130))
         val document = document("""{"a.cho":{"capo":2,"autoScrollSpeed":130}}""")
         assertEquals(document, SyncedPreferencesDocument.localDocument(base = null, preferences = preferences))
@@ -255,7 +255,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `a song's accents holding a signature this version cannot read pass through whole`() {
+    fun `a song’s accents holding a signature this version cannot read pass through whole`() {
         val base = document("""{"a.cho":{"beatLevels":{"3/4":["accent","normal","normal"],"5/4":[1,2,3,4,5]}}}""")
         assertEquals(SyncedPreferences(), SyncedPreferencesDocument.preferencesOf(base))
         assertEquals(base, SyncedPreferencesDocument.localDocument(base = base, preferences = SyncedPreferences()))
@@ -278,7 +278,7 @@ class SyncedPreferencesTest {
     )
 
     @Test
-    fun `two devices that chose shapes for different chords both keep their choice and this device's wins for one chord`() = assertEquals(
+    fun `two devices that chose shapes for different chords both keep their choice and this device’s wins for one chord`() = assertEquals(
         chordsDocument("""{"guitar":{"F:0.4.7":"x x 3 2 1 1","G:0.4.7":"3 2 0 0 3 3","C:0.4.7":"x 3 5 5 5 3"}}"""),
         SyncedPreferencesDocument.merge(
             base = chordsDocument("""{"guitar":{"C:0.4.7":"x 3 2 0 1 0"}}"""),
@@ -343,7 +343,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `a chord's choice is applied value by value and never dropped with a song`() {
+    fun `a chord’s choice is applied value by value and never dropped with a song`() {
         val preferences = defaultUserPreferences().copy(chordVoicings = mapOf("guitar" to mapOf("C:0.4.7" to "x 3 2 0 1 0", "A:0.4.7" to "x 0 2 2 2 0")))
         val applied = SyncedPreferences(chords = mapOf("guitar" to mapOf("C:0.4.7" to "x 3 5 5 5 3"), "keyboard" to mapOf("C:0.4.7" to "4 7 12"))).applyTo(
             preferences = preferences,
@@ -384,7 +384,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `a tag's color is applied value by value and never dropped with a song`() {
+    fun `a tag’s color is applied value by value and never dropped with a song`() {
         val preferences = defaultUserPreferences().copy(tagColors = mapOf("christmas" to "red", "folk" to "blue", "rock" to "pink"))
         val applied = SyncedPreferences(tags = mapOf("christmas" to "green", "jazz" to "teal")).applyTo(
             preferences = preferences,
@@ -680,7 +680,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `an entry spelled differently in the folder applies to this device's file`() = runTest {
+    fun `an entry spelled differently in the folder applies to this device’s file`() = runTest {
         val provider = FakeSyncProvider()
         provider.documents[SyncedPreferencesDocument.FILE_NAME] = encoded("""{"Foo.cho":{"capo":3}}""") to "r1"
         val preferences = FakeUserPreferencesRepository(defaultUserPreferences(transpositions = mapOf("foo.cho" to 2)))
@@ -700,7 +700,7 @@ class SyncedPreferencesTest {
     }
 
     @Test
-    fun `a value already stored under the folder's spelling moves onto this device's file`() = runTest {
+    fun `a value already stored under the folder’s spelling moves onto this device’s file`() = runTest {
         val provider = FakeSyncProvider()
         val stored = """{"Foo.cho":{"capo":3},"foo.cho":{"transposition":2}}"""
         provider.documents[SyncedPreferencesDocument.FILE_NAME] = encoded(stored) to "r1"

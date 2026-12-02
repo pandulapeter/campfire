@@ -525,7 +525,7 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `a pdf's italic text is read as italic`() = runTest {
+    fun `a pdf’s italic text is read as italic`() = runTest {
         val italic = PdfTestWriter.song(
             content = "BT /F1 10 Tf 50 700 Td (Ring out) Tj ET",
             font = "/Type /Font /Subtype /Type1 /BaseFont /Helvetica-Italic /Encoding /WinAnsiEncoding",

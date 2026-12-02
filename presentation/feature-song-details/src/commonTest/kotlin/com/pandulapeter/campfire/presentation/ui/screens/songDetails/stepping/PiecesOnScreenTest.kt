@@ -33,14 +33,14 @@ internal class PiecesOnScreenTest {
     }
 
     @Test
-    fun `a line the screen's end cuts by less than half of it is not shown while one cut by half is`() {
+    fun `a line the screen’s end cuts by less than half of it is not shown while one cut by half is`() {
         val rows = SongRows(pieces = lines)
         assertEquals(lines.subList(0, 5), piecesOnScreen(0, 210, rows, window))
         assertEquals(lines.subList(0, 6), piecesOnScreen(0, 220, rows, window))
     }
 
     @Test
-    fun `what the bars at the screen's end cover is off the screen`() =
+    fun `what the bars at the screen’s end cover is off the screen`() =
         assertEquals(lines.subList(0, 4), piecesOnScreen(0, 200, SongRows(pieces = lines), window.copy(bottom = 40)))
 
     @Test

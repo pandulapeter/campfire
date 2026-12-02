@@ -34,7 +34,7 @@ class LibrarySyncRulesTest {
         assertEquals(setOf(LibraryCollections.SONGS), LibrarySyncRules.references.keys)
 
     @Test
-    fun `a setlist's conflict policy answers as the setlist comparison does`() {
+    fun `a setlist’s conflict policy answers as the setlist comparison does`() {
         val policy = LibrarySyncRules.conflictPolicies(DayBlindSetlistComparison).getValue(LibraryCollections.SETLISTS)
         val here = "Gig;date:2026-10-07;songs:a".encodeToByteArray()
 

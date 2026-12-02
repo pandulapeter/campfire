@@ -72,7 +72,7 @@ internal class NavigationBarItemsTest {
     }
 
     @Test
-    fun `a rail's items keep their least height under a small text size`() {
+    fun `a rail’s items keep their least height under a small text size`() {
         assertEquals(6, railCapacityIn(423.dp, railLabelHeight = 12.dp, expandedRailLabelHeight = 15.dp).rail)
         assertEquals(6, railCapacityIn(395.dp, railLabelHeight = 12.dp, expandedRailLabelHeight = 15.dp).expandedRail)
     }

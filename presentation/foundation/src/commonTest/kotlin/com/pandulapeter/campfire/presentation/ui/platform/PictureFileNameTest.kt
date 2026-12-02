@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class PictureFileNameTest {
 
     @Test
-    fun `a name without a picture's extension gets the one its type says`() {
+    fun `a name without a picture’s extension gets the one its type says`() {
         assertEquals("1000012345.jpg", pictureFileName("1000012345", "image/jpeg"))
         assertEquals("IMG_0001.png", pictureFileName("IMG_0001", "image/png"))
         assertEquals("scan.gif", pictureFileName("scan", "image/gif"))
@@ -30,14 +30,14 @@ class PictureFileNameTest {
     }
 
     @Test
-    fun `a name that already ends in a picture's extension is kept`() {
+    fun `a name that already ends in a picture’s extension is kept`() {
         assertEquals("IMG_0004.HEIC", pictureFileName("IMG_0004.HEIC", "image/heic"))
         assertEquals("photo.jpeg", pictureFileName("photo.jpeg", "image/jpeg"))
         assertEquals("photo.png", pictureFileName("photo.png", "image/jpeg"))
     }
 
     @Test
-    fun `a type that is no picture's leaves the name alone`() {
+    fun `a type that is no picture’s leaves the name alone`() {
         assertEquals("notes.txt", pictureFileName("notes.txt", "text/plain"))
         assertEquals("1000012345", pictureFileName("1000012345", null))
     }

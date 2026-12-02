@@ -61,7 +61,7 @@ Skipped or unreadable files are logged to the injected `Logger`.
   reads at 64-bit positions (JVM `FileChannel` opened `READ` only, iOS `pread`, the web slices of one `File` snapshot);
   a move is a rename (JVM `ATOMIC_MOVE`, iOS `rename`, every directory on one volume), on the web a read, a `writeBytes`,
   and a delete; a copy is the system's into a temporary name renamed over the target, so it is never held whole but on
-  the web, and carries the original's backup mark on iOS, which the storage then sets as `isInDeviceBackup` says. `IMPORTS` holds what an import receives (see `staging/`); iOS marks its folder out of the backup. Kotlin/Native refuses a comma in a test name, which `check_test_names.py` checks.
+  the web, and carries the original's backup mark on iOS, which the storage then sets as `isInDeviceBackup` says. `IMPORTS` holds what an import receives (see `staging/`); iOS marks its folder out of the backup. Kotlin/Native refuses a comma in a test name and Android's DEX an ASCII apostrophe too, which `check_test_names.py` checks.
 - **Names**: `canHoldFileName` refuses a path or nothing (`/`, `\`, `.`, `..`) everywhere, and on Windows `? : * " < >
   |`, a trailing space or dot, or a control character. Refused, never mapped: a mapping that failed to reverse would
   send a second copy of the song to every device. Windows device names (`con.cho`) are stored with a leading underscore

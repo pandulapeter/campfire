@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 class ChordProImagesTest {
 
     @Test
-    fun `every drawn image's file is referenced`() {
+    fun `every drawn image’s file is referenced`() {
         assertEquals(setOf("a.png", "b c.png"), ChordProImages.referencedSources("{image: src=a.png}\n[C]La\n{image: \"b c.png\" width=20}"))
     }
 
@@ -67,7 +67,7 @@ class ChordProImagesTest {
     }
 
     @Test
-    fun `a rewrite keeps the file's line breaks and its missing last one`() {
+    fun `a rewrite keeps the file’s line breaks and its missing last one`() {
         val text = "{title: T}\r\n{image:src='old file.png'}\r\n[C]La"
 
         assertEquals("{title: T}\r\n{image:src=new.png}\r\n[C]La", ChordProImages.withSourcesRewritten(text) { "new.png" })
@@ -104,7 +104,7 @@ class ChordProImagesTest {
     }
 
     @Test
-    fun `a rewrite leaves an unterminated quote's directive readable`() {
+    fun `a rewrite leaves an unterminated quote’s directive readable`() {
         val rewritten = ChordProImages.withSourcesRewritten("{image: src=\"old png}") { "new.png" }
 
         assertEquals(setOf("new.png"), ChordProImages.referencedSources(rewritten))

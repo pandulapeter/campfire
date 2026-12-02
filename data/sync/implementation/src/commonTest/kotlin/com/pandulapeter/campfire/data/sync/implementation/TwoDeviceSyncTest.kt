@@ -106,7 +106,7 @@ class TwoDeviceSyncTest {
     }
 
     @Test
-    fun `a device connected with older copies of the library leaves the other device's songs as they are`() = runTest {
+    fun `a device connected with older copies of the library leaves the other device’s songs as they are`() = runTest {
         val a = Device(shared())
         a.sync(cloud)
         val older = shared().mapValues { (_, bytes) -> "Older ".encodeToByteArray() + bytes }
@@ -401,7 +401,7 @@ class TwoDeviceSyncTest {
     private fun sharedContents() = shared().entries.associate { (key, bytes) -> key.name to bytes.decodeToString() }
 
     @Test
-    fun `a shared setlist's copy follows a song edited on the other device`() = runTest {
+    fun `a shared setlist’s copy follows a song edited on the other device`() = runTest {
         val (a, b) = devicesInStep(mapOf(GIG to setlistDocument("Gig", "song_1.cho", "song_2.cho")))
         cloud.share(SHARED_SETLIST)
         a.sync(cloud)

@@ -20,7 +20,7 @@ import kotlin.test.assertNotNull
 class ScaleSheetChordsTest {
 
     @Test
-    fun `the chords of a scale are named in the reader's notation and drawn with the tables' shapes`() {
+    fun `the chords of a scale are named in the reader’s notation and drawn with the tables’ shapes`() {
         val major = Scales.fromId("major")!!
         val chords = scaleSheetChords(ScaleChords.triads(major, "G"), ChordNotation.GERMAN, ChordTuning.GUITAR)
         assertEquals(listOf("G", "Am", "Hm", "C", "D", "Em", "F♯dim"), chords.map { it.chord.name })

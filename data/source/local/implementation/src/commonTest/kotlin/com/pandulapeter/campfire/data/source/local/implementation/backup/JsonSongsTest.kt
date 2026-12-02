@@ -80,7 +80,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `brackets nested past the parser's stack read as nothing and brackets inside a text do not count`() {
+    fun `brackets nested past the parser’s stack read as nothing and brackets inside a text do not count`() {
         val bracketsInText = song("One", extra = """, "notes": "${"[".repeat(5_000)}"""")
 
         assertEquals(emptyList(), JsonSongs.read("[".repeat(200_000)))
@@ -104,7 +104,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `a lyric over the first chord row stays a lyric under the object's own title`() {
+    fun `a lyric over the first chord row stays a lyric under the object’s own title`() {
         val content = "Hum along softly now\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 
@@ -113,7 +113,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `content repeating the object's title is not written twice`() {
+    fun `content repeating the object’s title is not written twice`() {
         val content = "Riverlight\\n\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 
@@ -121,7 +121,7 @@ class JsonSongsTest {
     }
 
     @Test
-    fun `the object's spelling of its title wins over the content's`() {
+    fun `the object’s spelling of its title wins over the content’s`() {
         val content = "RIVERLIGHT\\nby The Invented Band\\n\\nG        D\\nWalking down the road\\nC        G\\nSinging all the way"
         val text = texts("""{"title": "Riverlight", "content": "$content"}""").single()
 

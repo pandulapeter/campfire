@@ -85,7 +85,7 @@ class SharedLinksFormatTest {
     }
 
     @Test
-    fun `a later version's list is told apart from one that cannot be read`() {
+    fun `a later version’s list is told apart from one that cannot be read`() {
         assertEquals(SharedLinksFormat.Decoded.FromNewerVersion(2), SharedLinksFormat.decode("""{"version": 2}"""))
         assertEquals(SharedLinksFormat.Decoded.Unreadable, SharedLinksFormat.decode("""{"version": "one"}"""))
         assertEquals(SharedLinksFormat.Decoded.Unreadable, SharedLinksFormat.decode("""[1, 2]"""))

@@ -67,7 +67,7 @@ class AbcPartsTest {
     }
 
     @Test
-    fun `a part leaves the other voices' music out so they keep no time for it`() {
+    fun `a part leaves the other voices’ music out so they keep no time for it`() {
         assertEquals(
             "X:1\n%%score 2\nK:C\nC|\nV:2\nL:1/8\nE|",
             abcTuneWithPart("X:1\nK:C\nC|\nV:1 nm=\"Wind\"\nD|\nV:2 nm=\"Violin\"\nL:1/8\nE|\nV:1\nF|", AbcPart(name = "Violin", voiceId = "2", score = "2")),
@@ -102,7 +102,7 @@ class AbcPartsTest {
     }
 
     @Test
-    fun `the player's instrument picks its part by name - whatever its strings`() {
+    fun `the player’s instrument picks its part by name - whatever its strings`() {
         val parts = abcPartsOf(EXPORT)
         assertEquals(2, abcPartFor(parts, Instrument.GUITAR_TWELVE_STRING))
         assertEquals(3, abcPartFor(parts, Instrument.BASS_FIVE_STRING))
@@ -113,7 +113,7 @@ class AbcPartsTest {
     }
 
     @Test
-    fun `a bass guitar is the bass's and a bassoon and a violoncello are nobody's`() {
+    fun `a bass guitar is the bass’s and a bassoon and a violoncello are nobody’s`() {
         val parts = listOf("Bassoon", "Violoncello", "Bass Guitar", "Gitarre").map { AbcPart(name = it, voiceId = it, score = it) }
         assertEquals(2, abcPartFor(parts, Instrument.BASS))
         assertEquals(3, abcPartFor(parts, Instrument.GUITAR))
@@ -121,7 +121,7 @@ class AbcPartsTest {
     }
 
     @Test
-    fun `a choir's bass is not the bass player's part - a band's is`() {
+    fun `a choir’s bass is not the bass player’s part - a band’s is`() {
         val choir = listOf("Soprano", "Alto", "Tenor", "Bass", "Piano").map { AbcPart(name = it, voiceId = it, score = it) }
         assertNull(abcPartFor(choir, Instrument.BASS))
         assertEquals(4, abcPartFor(choir, Instrument.KEYBOARD))
@@ -132,14 +132,14 @@ class AbcPartsTest {
     }
 
     @Test
-    fun `a staff voices of several names share is no instrument's part and makes the score a choir's`() {
+    fun `a staff voices of several names share is no instrument’s part and makes the score a choir’s`() {
         val parts = abcPartsOf("X:1\n%%score (S A) (T B) 3\nV:S nm=\"Soprano\"\nV:A nm=\"Alto\"\nV:T nm=\"Tenor\"\nV:B nm=\"Bass\"\nV:3 nm=\"Bass\"\nK:C\n")
         assertEquals(listOf("Soprano / Alto", "Tenor / Bass", "Bass"), parts.map { it.name })
         assertNull(abcPartFor(parts, Instrument.BASS))
     }
 
     @Test
-    fun `the part shown is the instrument's - else the one picked - else the first`() {
+    fun `the part shown is the instrument’s - else the one picked - else the first`() {
         val parts = abcPartsOf(EXPORT)
         assertEquals(2, shownAbcPartIndex(parts, matched = 2, chosen = 4))
         assertEquals(4, shownAbcPartIndex(parts, matched = null, chosen = 4))

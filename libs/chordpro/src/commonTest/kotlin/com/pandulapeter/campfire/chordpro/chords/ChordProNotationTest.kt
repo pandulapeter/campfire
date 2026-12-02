@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 class ChordProNotationTest {
 
     @Test
-    fun `a tab label inside a section is shown in the reader's notation`() {
+    fun `a tab label inside a section is shown in the reader’s notation`() {
         val song = ChordProParser.parse("{start_of_verse}\n[G]la\n{start_of_tab: Riff [B]}\ne|--3--|\n{end_of_tab}\n{end_of_verse}")
 
         val labels = ChordProNotation.toNotation(song, ChordNotation.GERMAN).blocks.filterIsInstance<ChordProBlock.Section>()
@@ -55,7 +55,7 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a shown chord's accidentals are drawn as signs wherever they stand in it`() {
+    fun `a shown chord’s accidentals are drawn as signs wherever they stand in it`() {
         assertEquals("B♭m7♭5/C♯", ChordProNotation.withAccidentalSigns("Bbm7b5/C#"))
         assertEquals("(F♯7(♭9))", ChordProNotation.withAccidentalSigns("(F#7(b9))"))
         assertEquals("Si♭7", ChordProNotation.withAccidentalSigns("Sib7"))
@@ -63,13 +63,13 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a shown key's note is drawn with signs and its words are kept`() {
+    fun `a shown key’s note is drawn with signs and its words are kept`() {
         assertEquals("B♭ major", ChordProNotation.keyWithAccidentalSigns("Bb major"))
         assertEquals("F♯m", ChordProNotation.keyWithAccidentalSigns("F#m"))
     }
 
     @Test
-    fun `a shown step's accidentals are drawn as signs`() {
+    fun `a shown step’s accidentals are drawn as signs`() {
         assertEquals("♭7(7sus4)", ChordProNotation.withAccidentalSigns("b7(7sus4)"))
         assertEquals("♭VII", ChordProNotation.withAccidentalSigns("bVII"))
         assertEquals("5/♯4", ChordProNotation.withAccidentalSigns("5/#4"))
@@ -110,7 +110,7 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a name written in German notation is read into the app's own`() {
+    fun `a name written in German notation is read into the app’s own`() {
         assertEquals("B", ChordProNotation.fromGerman("H"))
         assertEquals("Bm7", ChordProNotation.fromGerman("Hm7"))
         assertEquals("Bb", ChordProNotation.fromGerman("B"))
@@ -154,7 +154,7 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a German-notated song reads in the app's own notation`() {
+    fun `a German-notated song reads in the app’s own notation`() {
         val song = ChordProParser.parse("{key: B}\n\n[B]a [H7]b [Bb]c")
 
         assertEquals("Bb", song.metadata.key)
@@ -292,7 +292,7 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a file's H string beside a B one is saved through German as two B strings never a B flat`() {
+    fun `a file’s H string beside a B one is saved through German as two B strings never a B flat`() {
         val text = "{sot}\nH|--0--|\nB|--1--|\n{eot}"
         val german = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.GERMAN)
 
@@ -443,7 +443,7 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a typed chord's standard name is the one a file stores - whatever notation it was typed in`() {
+    fun `a typed chord’s standard name is the one a file stores - whatever notation it was typed in`() {
         assertEquals("Bb/D", ChordProNotation.standardName("B/D", ChordNotation.GERMAN))
         assertEquals("B7/F#", ChordProNotation.standardName("H7/F#", ChordNotation.GERMAN))
         assertEquals("D/F#", ChordProNotation.standardName("Re/Fa#", ChordNotation.LATIN))

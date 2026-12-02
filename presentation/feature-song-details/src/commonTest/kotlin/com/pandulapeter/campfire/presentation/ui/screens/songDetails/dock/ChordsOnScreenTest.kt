@@ -63,7 +63,7 @@ internal class ChordsOnScreenTest {
     }
 
     @Test
-    fun `a grid's cells are chords on the screen too`() {
+    fun `a grid’s cells are chords on the screen too`() {
         val grid = RenderSection.Lines(
             header = "Intro",
             foldKey = "intro",
@@ -80,7 +80,7 @@ internal class ChordsOnScreenTest {
     }
 
     @Test
-    fun `a tab's line of chord names is chords on the screen without a second shape's star but its staff is not`() {
+    fun `a tab’s line of chord names is chords on the screen without a second shape’s star but its staff is not`() {
         val tab = RenderSection.Lines(
             header = "Picking pattern",
             foldKey = "tab",
@@ -113,7 +113,7 @@ internal class ChordsOnScreenTest {
     }
 
     @Test
-    fun `a song playing none of the strip's chords heads no page`() = assertNull(firstChordFrom(listOf(verse("G")), 0, 0, names))
+    fun `a song playing none of the strip’s chords heads no page`() = assertNull(firstChordFrom(listOf(verse("G")), 0, 0, names))
 
     private fun piece(section: Int, items: IntRange = 0..0) = SongPiece(start = 0, end = 1, section = section, items = items)
 

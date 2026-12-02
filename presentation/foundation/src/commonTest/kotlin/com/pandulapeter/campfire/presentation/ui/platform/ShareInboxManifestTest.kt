@@ -60,7 +60,7 @@ class ShareInboxManifestTest {
     }
 
     @Test
-    fun `a page's marks are decoded with a blank or unaligned line's as none and none without them`() {
+    fun `a page’s marks are decoded with a blank or unaligned line’s as none and none without them`() {
         val manifest = assertNotNull(
             decodeShareInboxManifest(
                 """{"version": 1, "texts": ["texts/0.txt"], "marks": [{"link": 1, "newBlock": 1, "landmark": 0, "size": 0.9, "bold": 1,

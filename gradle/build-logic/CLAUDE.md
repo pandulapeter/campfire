@@ -45,7 +45,15 @@ invalidate the main build.
   Gradle reads a megabyte at most at a time); a module's own `karma.config.d` is not read. `campfire-compose-library`
   declares the wasm executable Compose's browser tests need to load Skiko.
 - `iosSimulatorArm64Test` runs each module's tests from a release (optimized) test binary, as the app ships: a debug
-  one runs them about five times slower, past the time bounds the quadratic-work tests set at the JVM's speed.- Every version comes from the catalog; nothing here hardcodes one.
+  one runs them about five times slower, past the time bounds the quadratic-work tests set at the JVM's speed.
+- The Android target has a device test (`androidDeviceTest`) holding commonTest, run by `connectedAndroidDeviceTest`,
+  and no host test (it would only repeat `desktopTest` over `android.jar`'s stubs). DEX takes a space in a name only
+  from Android 11, so a build whose tasks name a device test raises the libraries' minSdk to
+  `android-deviceTestMinSdk` (AGP dexes the test APK for the library's own); test names keep to what DEX takes
+  (`.github/scripts/check_test_names.py`). One module's device tests run at a time (`AndroidDeviceTests.kt`): all at
+  once ran the emulator out of memory. A module whose tests hold more than the default heap asks for `largeHeap` in its
+  own `src/androidDeviceTest/AndroidManifest.xml`.
+- Every version comes from the catalog; nothing here hardcodes one.
 
 ## Tasks
 

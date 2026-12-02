@@ -22,7 +22,7 @@ class SectionGlidesTest {
     private val grid = DecidedGrid(emptyGrid(), isInset = false)
 
     @Test
-    fun `a tune's first rendering places the sections at once`() = runTest {
+    fun `a tune’s first rendering places the sections at once`() = runTest {
         val glides = SectionGlides(backgroundScope, SongMotionSpec)
         glides.follow(KEYS, grid, arrayOf(IntOffset(0, 0)), NO_HEIGHTS, glidesEveryMove = true, arrival = null)
         glides.follow(KEYS, grid, arrayOf(IntOffset(0, 100)), NO_HEIGHTS, glidesEveryMove = true, arrival = ARRIVAL)

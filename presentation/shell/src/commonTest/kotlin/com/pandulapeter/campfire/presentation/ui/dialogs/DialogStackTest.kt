@@ -63,7 +63,7 @@ class DialogStackTest {
     }
 
     @Test
-    fun `the choices the Preferences sheet's chips open stack over it and replace anything else`() {
+    fun `the choices the Preferences sheet’s chips open stack over it and replace anything else`() {
         val preferences = DialogType.Preferences(PreferencesContext.SONG_DETAILS, PreferencesPage.SONG)
         listOf(DialogType.Notation, DialogType.AppLanguage, DialogType.Instrument, DialogType.Tuning).forEach { choice ->
             assertEquals(listOf(preferences), nextUnderlyingDialogs(openDialogs = listOf(preferences), next = choice))
@@ -72,7 +72,7 @@ class DialogStackTest {
     }
 
     @Test
-    fun `the tuner stacks over a song's Playing and Tempo sheets and the instrument's choices stack over neither`() {
+    fun `the tuner stacks over a song’s Playing and Tempo sheets and the instrument’s choices stack over neither`() {
         val playing = DialogType.Playing(song = song, setlistFileName = null)
         val tempo = DialogType.Tempo(song = song, setlistFileName = null)
         assertEquals(listOf(playing), nextUnderlyingDialogs(openDialogs = listOf(playing), next = DialogType.Tuner))
@@ -93,7 +93,7 @@ class DialogStackTest {
     }
 
     @Test
-    fun `a dialog's place hashes the same in every process`() {
+    fun `a dialog’s place hashes the same in every process`() {
         assertEquals("NewSong".hashCode(), DialogType.NewSong.slotKey.hashCode())
         assertEquals(("SongMetadata" to file).hashCode(), form.slotKey.hashCode())
     }

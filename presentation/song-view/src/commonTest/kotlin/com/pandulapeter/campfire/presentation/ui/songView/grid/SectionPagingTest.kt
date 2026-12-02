@@ -195,7 +195,7 @@ class SectionPagingTest {
     }
 
     @Test
-    fun `a page whose blocks fit but whose cut's padding does not runs over rather than losing its end`() {
+    fun `a page whose blocks fit but whose cut’s padding does not runs over rather than losing its end`() {
         val grid = paddedPage(sectionStarts = intArrayOf(0, 1, 3), heights = intArrayOf(80, 95, 40), piecePadding = intArrayOf(0, 10))
         assertContentEquals(intArrayOf(0, 1, 2), grid.rows)
     }

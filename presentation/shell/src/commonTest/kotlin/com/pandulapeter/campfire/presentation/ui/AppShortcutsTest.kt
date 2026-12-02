@@ -48,7 +48,7 @@ class AppShortcutsTest {
     }
 
     @Test
-    fun `Ctrl or Cmd and V pastes a song and the shortcuts of the screens are none of the app's`() {
+    fun `Ctrl or Cmd and V pastes a song and the shortcuts of the screens are none of the app’s`() {
         assertEquals(AppShortcut.PasteSong, shortcut(Key.V, isCtrlOrMeta = true))
         listOf(Key.E, Key.R, Key.B, Key.Z, Key.Y).forEach { key -> assertNull(shortcut(key, isCtrlOrMeta = true)) }
         assertNull(shortcut(Key.DirectionUp, isCtrlOrMeta = true, isShift = true))
@@ -56,7 +56,7 @@ class AppShortcutsTest {
     }
 
     @Test
-    fun `T taps the tempo like M and Ctrl or Cmd with N and A or S are the list screens' New and Select all and Share or export`() {
+    fun `T taps the tempo like M and Ctrl or Cmd with N and A or S are the list screens’ New and Select all and Share or export`() {
         assertEquals(AppShortcut.TapTempo, shortcut(Key.T))
         assertNull(shortcut(Key.T, isCtrlOrMeta = true))
         // The browser keeps Ctrl or Cmd and N for a new window, so the web has no New key.
@@ -79,7 +79,7 @@ class AppShortcutsTest {
     }
 
     @Test
-    fun `Ctrl or Cmd and slash and a question mark and open the shortcuts sheet while a screen's own keys are no app-wide shortcut`() {
+    fun `Ctrl or Cmd and slash and a question mark and open the shortcuts sheet while a screen’s own keys are no app-wide shortcut`() {
         assertEquals(AppShortcut.ShowKeyboardShortcuts(KeyShortcut.SHORTCUTS), shortcut(Key.Slash, isCtrlOrMeta = true))
         assertEquals(AppShortcut.ShowKeyboardShortcuts(KeyShortcut.SHORTCUTS_QUESTION_MARK), shortcut(Key.Slash, isShift = true))
         assertNull(shortcut(Key.Slash))

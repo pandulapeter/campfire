@@ -19,11 +19,11 @@ class PinnedHeaderFadeTest {
         assertEquals(0f, pinnedHeaderScrolledUnder(firstVisibleIndex = 1, firstVisibleOffset = 30, index = 2, fadeHeight = 60f))
 
     @Test
-    fun `the fade follows the header's own item as it scrolls under the top`() =
+    fun `the fade follows the header’s own item as it scrolls under the top`() =
         assertEquals(0.5f, pinnedHeaderScrolledUnder(firstVisibleIndex = 2, firstVisibleOffset = 30, index = 2, fadeHeight = 60f))
 
     @Test
-    fun `the fade is full once the header's item has scrolled past the fade's height`() =
+    fun `the fade is full once the header’s item has scrolled past the fade’s height`() =
         assertEquals(1f, pinnedHeaderScrolledUnder(firstVisibleIndex = 2, firstVisibleOffset = 90, index = 2, fadeHeight = 60f))
 
     @Test

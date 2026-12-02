@@ -28,7 +28,7 @@ class OAuthRedirectConfigurationTest {
         assertTrue(redirect.isRedirect("notes://signin?code=abc123&state=deadbeef"))
 
     @Test
-    fun `an answer on another app's redirect is not taken for this one's`() =
+    fun `an answer on another app’s redirect is not taken for this one’s`() =
         assertFalse(redirect.isRedirect("campfire://oauth?code=abc123&state=deadbeef"))
 
     @Test

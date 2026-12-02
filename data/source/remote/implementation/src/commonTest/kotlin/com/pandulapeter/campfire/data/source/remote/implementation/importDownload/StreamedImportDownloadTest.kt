@@ -197,7 +197,7 @@ class StreamedImportDownloadTest {
     }
 
     @Test
-    fun `a slow body that keeps arriving has no total time limit not even the browser's`() = runTest {
+    fun `a slow body that keeps arriving has no total time limit not even the browser’s`() = runTest {
         val content = Random(4).nextBytes(30 * 1024)
         val sink = RecordingSink()
         val download = source { _ -> respond(chunked(content, chunkSize = 1024, pauseMillis = 50_000), HttpStatusCode.OK) }.stream(sink)

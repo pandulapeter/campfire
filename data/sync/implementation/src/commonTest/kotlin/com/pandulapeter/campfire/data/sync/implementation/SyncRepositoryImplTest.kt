@@ -129,7 +129,7 @@ class SyncRepositoryImplTest {
     }
 
     @Test
-    fun `lastSyncedAt is the clock's time`() = runTest {
+    fun `lastSyncedAt is the clock’s time`() = runTest {
         val repository = syncRepository(provider = FakeSyncProvider(account = TEST_ACCOUNT))
 
         repository.restore {}
@@ -536,7 +536,7 @@ class SyncRepositoryImplTest {
     }
 
     @Test
-    fun `a run takes the folder's version of a remembered demo song`() = runTest {
+    fun `a run takes the folder’s version of a remembered demo song`() = runTest {
         val planted = "Demo, as this version plants it".encodeToByteArray()
         val there = "Demo, as an older version planted it".encodeToByteArray()
         val libraryFileLocalSource = FakeLibraryFileLocalSource(files = mapOf(song(1) to planted))

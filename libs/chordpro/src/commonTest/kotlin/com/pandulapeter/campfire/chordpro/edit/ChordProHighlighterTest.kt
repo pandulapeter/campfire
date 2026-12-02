@@ -79,7 +79,7 @@ class ChordProHighlighterTest {
     }
 
     @Test
-    fun `the chords of a comment's text are the ones the transposition moves`() {
+    fun `the chords of a comment’s text are the ones the transposition moves`() {
         val text = "Outro: [D] [*softly] [A] [Chorus x2] [bm] [b]"
 
         assertEquals(listOf("[D]", "[A]", "[b]"), ChordProHighlighter.chordsOfShownText(text).map { text.substring(it.start, it.end) })
@@ -141,7 +141,7 @@ class ChordProHighlighterTest {
     }
 
     @Test
-    fun `a tab's chord row is coloured as the transposition renames it`() {
+    fun `a tab’s chord row is coloured as the transposition renames it`() {
         assertEquals(
             listOf(TokenType.CHORD to "G", TokenType.CHORD to "D"),
             spans("{start_of_tab}\nG  N.C.  D | x2\ne|--0--1--|\n{end_of_tab}").filter { it.first == TokenType.CHORD },
@@ -153,7 +153,7 @@ class ChordProHighlighterTest {
     }
 
     @Test
-    fun `a parenthesis or beat slash around a tab's chords is left plain`() {
+    fun `a parenthesis or beat slash around a tab’s chords is left plain`() {
         val text = "{start_of_tab}\n(G  D) x2\nG / / / | D\n{end_of_tab}"
         val chords = ChordProHighlighter.tokenize(text).filter { it.type == TokenType.CHORD }
 
@@ -323,7 +323,7 @@ class ChordProHighlighterTest {
     }
 
     @Test
-    fun `a delegate block's braces and hash lines are not tokens`() {
+    fun `a delegate block’s braces and hash lines are not tokens`() {
         val text = "{start_of_ly}\n{ c d e }\n#(x)\n{end_of_ly}"
         assertEquals(
             listOf(

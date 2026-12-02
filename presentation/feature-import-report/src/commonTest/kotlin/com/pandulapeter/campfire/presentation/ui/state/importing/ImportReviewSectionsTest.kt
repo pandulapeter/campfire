@@ -133,7 +133,7 @@ class ImportReviewSectionsTest {
     }
 
     @Test
-    fun `a group's box is ticked or empty or in between by the rows it holds`() {
+    fun `a group’s box is ticked or empty or in between by the rows it holds`() {
         val rows = importReviewSections(PLAN, LIBRARY_SONGS, emptyList()).first { it.kind == Kind.SONGS }.rows
 
         assertEquals(ToggleableState.On, groupBoxState(rows, ImportChoices()))
@@ -152,7 +152,7 @@ class ImportReviewSectionsTest {
     }
 
     @Test
-    fun `the group's choice is what every row comes to`() {
+    fun `the group’s choice is what every row comes to`() {
         val rows = listOf(conflictRow(FIRST_TAKEN), conflictRow(SECOND_TAKEN))
         val replace = ImportConflictResolution.REPLACE
 
@@ -163,7 +163,7 @@ class ImportReviewSectionsTest {
     }
 
     @Test
-    fun `choosing for the whole group drops the rows' own choices`() {
+    fun `choosing for the whole group drops the rows’ own choices`() {
         val choices = ImportChoices(conflictResolutions = mapOf(FIRST_TAKEN to ImportConflictResolution.REPLACE))
             .withGroupResolution(keys = listOf(FIRST_TAKEN, SECOND_TAKEN), isFiltered = false, resolution = ImportConflictResolution.KEEP_BOTH)
 

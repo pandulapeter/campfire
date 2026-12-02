@@ -39,7 +39,7 @@ class GridBarsTest {
     }
 
     @Test
-    fun `beats before a bar's first chord hold the chord before`() {
+    fun `beats before a bar’s first chord hold the chord before`() {
         val bar = grid("| C . . . | . . G . |").single().bars[1]
         assertEquals(listOf(GridSegment.Hold(2), chord("G", beats = 2)), bar.segments)
     }
@@ -55,7 +55,7 @@ class GridBarsTest {
     }
 
     @Test
-    fun `an empty bar holds the chord for the run's most common bar length`() {
+    fun `an empty bar holds the chord for the run’s most common bar length`() {
         val bars = grid("| C . . | G . . | | D . . . |").single().bars
         assertEquals(listOf(GridSegment.Hold(3)), bars[2].segments)
         assertEquals(3, bars[2].beats)

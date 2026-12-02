@@ -28,7 +28,7 @@ class ScriptFacesTest {
     }
 
     @Test
-    fun `the runs of a script are its words alone and keep an emoji's surrogate pair out whole`() {
+    fun `the runs of a script are its words alone and keep an emoji’s surrogate pair out whole`() {
         assertEquals(listOf(11..16), hebrew.runsIn("Hallelujah הללויה"))
         assertEquals(listOf(0..2, 4..6, 10..11), hebrew.runsIn("הבה נגי 🎸שׁ!"))
         assertEquals(emptyList(), hebrew.runsIn("Kalinka 🎸"))

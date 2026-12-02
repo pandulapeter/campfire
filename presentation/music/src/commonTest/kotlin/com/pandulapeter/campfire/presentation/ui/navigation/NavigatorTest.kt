@@ -182,7 +182,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `back steps through the onboarding's pages before it leaves the screen it was opened over`() = runTest {
+    fun `back steps through the onboarding’s pages before it leaves the screen it was opened over`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
         navigator.openOnboarding(isOpenedFromSettings = true)
@@ -198,7 +198,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `next on the onboarding's last page finishes it and it opens again on its first`() = runTest {
+    fun `next on the onboarding’s last page finishes it and it opens again on its first`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.openOnboarding(isOpenedFromSettings = false)
         repeat(3) { navigator.showNextOnboardingStep(screenAfter = null) }
@@ -285,7 +285,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `pressing the open screen's item closes its search and scrolls it to the top`() = runTest {
+    fun `pressing the open screen’s item closes its search and scrolls it to the top`() = runTest {
         val navigator = navigator(backgroundScope)
         val requests = mutableListOf<CampfireDestination.TopLevel>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { navigator.scrollToTopRequests.collect { requests += it.destination } }
@@ -309,7 +309,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `a step back empties the chords tab's search before leaving the tab`() = runTest {
+    fun `a step back empties the chords tab’s search before leaving the tab`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Chords)
         assertFalse(navigator.searches.isCurrentSearchOpen)
@@ -321,7 +321,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `the chords tab's search is no other screen's to empty`() = runTest {
+    fun `the chords tab’s search is no other screen’s to empty`() = runTest {
         val navigator = navigator(backgroundScope)
         chordLibrary.query = "D/F#"
         assertFalse(navigator.searches.isCurrentSearchOpen)
@@ -346,7 +346,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `a step back empties the scales tab's search before leaving the tab`() = runTest {
+    fun `a step back empties the scales tab’s search before leaving the tab`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Scales)
         assertFalse(navigator.searches.isCurrentSearchOpen)
@@ -358,7 +358,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `the scales tab's search is no other screen's to empty`() = runTest {
+    fun `the scales tab’s search is no other screen’s to empty`() = runTest {
         val navigator = navigator(backgroundScope)
         scaleLibrary.query = "dorian"
         assertFalse(navigator.searches.isCurrentSearchOpen)
@@ -392,7 +392,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `pressing the open tool's item names the first tool for a tool at its top but never the tool itself`() = runTest {
+    fun `pressing the open tool’s item names the first tool for a tool at its top but never the tool itself`() = runTest {
         val navigator = navigator(backgroundScope)
         val requests = mutableListOf<ScrollToTopRequest>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { navigator.scrollToTopRequests.toList(requests) }
@@ -445,7 +445,7 @@ class NavigatorTest {
     }
 
     @Test
-    fun `a renamed song's screens are rewritten in place on the page they were on`() = runTest {
+    fun `a renamed song’s screens are rewritten in place on the page they were on`() = runTest {
         val navigator = navigator(backgroundScope)
         val pager = CampfireDestination.SongDetails(songFileNames = listOf("a.cho", "b.cho"), setlistFileName = null, initialIndex = 0)
         navigator.updateBackStack { add(pager) }

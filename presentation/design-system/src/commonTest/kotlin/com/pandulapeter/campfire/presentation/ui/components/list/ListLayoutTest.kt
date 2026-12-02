@@ -33,7 +33,7 @@ class ListLayoutTest {
     }
 
     @Test
-    fun `the horizontal content padding is not part of the columns' width`() {
+    fun `the horizontal content padding is not part of the columns’ width`() {
         val padding = PaddingValues(horizontal = 16.dp)
         val twoColumns = MIN_SONG_COLUMN_WIDTH * 2 + FAST_SCROLLER_WIDTH + 32.dp
         assertEquals(2, layout(twoColumns, padding).columnCount)

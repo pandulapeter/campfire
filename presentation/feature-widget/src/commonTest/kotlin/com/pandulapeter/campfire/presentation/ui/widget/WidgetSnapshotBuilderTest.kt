@@ -96,11 +96,11 @@ class WidgetSnapshotBuilderTest {
     }
 
     @Test
-    fun `every song is in the snapshot in the songs screen's order whatever the filters hide`() =
+    fun `every song is in the snapshot in the songs screen’s order whatever the filters hide`() =
         assertEquals(listOf("B", "A"), build().songs.map { it.title })
 
     @Test
-    fun `the snapshot carries the library's tags and named languages and each song's for the random picks filter`() {
+    fun `the snapshot carries the library’s tags and named languages and each song’s for the random picks filter`() {
         val snapshot = build()
         assertEquals(listOf("Folk"), snapshot.tags)
         assertEquals(listOf(WidgetSnapshot.Language("en", "name of en"), WidgetSnapshot.Language(SongLanguage.UNKNOWN, "name of ${SongLanguage.UNKNOWN}")), snapshot.languages)
@@ -110,7 +110,7 @@ class WidgetSnapshotBuilderTest {
     }
 
     @Test
-    fun `a song's link opens its details screen`() = build().songs.forEach { song ->
+    fun `a song’s link opens its details screen`() = build().songs.forEach { song ->
         assertEquals(
             shown(listOf(CampfireDestination.Songs, CampfireDestination.SongDetails(songFileNames = listOf(song.fileName), setlistFileName = null, initialIndex = 0))),
             open(song.link),

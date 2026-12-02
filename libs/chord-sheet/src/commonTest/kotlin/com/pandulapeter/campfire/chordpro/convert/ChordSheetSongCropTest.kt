@@ -46,7 +46,7 @@ class ChordSheetSongCropTest {
     }
 
     @Test
-    fun `a chord row in the song's body is kept even where the model reads it as clutter`() {
+    fun `a chord row in the song’s body is kept even where the model reads it as clutter`() {
         val lines = listOf(
             "Amazing Grace" to title,
             "Verse" to song,

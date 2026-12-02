@@ -73,7 +73,7 @@ import kotlin.time.Duration.Companion.seconds
 class SyncRemoteWatcherTest {
 
     @Test
-    fun `another device's new song is brought over`() = runTest {
+    fun `another device’s new song is brought over`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))
         world.synchronizeAndWatch()
 
@@ -85,7 +85,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `another device's change starts a run without waiting for the library to settle`() = runTest {
+    fun `another device’s change starts a run without waiting for the library to settle`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))
         world.synchronizeAndWatch()
 
@@ -97,7 +97,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `another device's deletion is brought over`() = runTest {
+    fun `another device’s deletion is brought over`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
         world.synchronizeAndWatch()
 
@@ -109,7 +109,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `this device's own upload under another spelling brings no run`() = runTest {
+    fun `this device’s own upload under another spelling brings no run`() = runTest {
         val world = world(localFiles = mapOf(song("Song") to ONE), remoteFiles = mapOf(song("song") to ONE), ignoresCase = true)
         world.synchronizeAndWatch()
 
@@ -121,7 +121,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `another device's deletion under another spelling is brought over`() = runTest {
+    fun `another device’s deletion under another spelling is brought over`() = runTest {
         val world = world(
             localFiles = mapOf(song(1) to ONE, song("Song") to TWO),
             remoteFiles = mapOf(song(1) to ONE, song("song") to TWO),
@@ -137,7 +137,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `another device's preferences bring a run`() = runTest {
+    fun `another device’s preferences bring a run`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))
         world.synchronizeAndWatch()
 
@@ -151,7 +151,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `another device's preferences are not lost to a failed download`() = runTest {
+    fun `another device’s preferences are not lost to a failed download`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))
         world.synchronizeAndWatch()
         world.provider.onDownloadDocument = {
@@ -203,7 +203,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `the shared links' registry - written by the run's own step or a share elsewhere - brings no run`() = runTest {
+    fun `the shared links’ registry - written by the run’s own step or a share elsewhere - brings no run`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))
         // A copy the run's step builds again and records after its listing, which the feed then reports.
         world.provider.share(sharedEntry(shareId = "songshare0000001", kind = SharedLinkKind.SONG, fileName = song(1).name))
@@ -219,7 +219,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `a share stopped elsewhere leaves the shared links' list without a run`() = runTest {
+    fun `a share stopped elsewhere leaves the shared links’ list without a run`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))
         world.provider.share(sharedEntry(shareId = "songshare0000001", kind = SharedLinkKind.SONG, fileName = song(1).name))
         world.synchronizeAndWatch()
@@ -233,7 +233,7 @@ class SyncRemoteWatcherTest {
     }
 
     @Test
-    fun `this device's own uploads bring no run`() = runTest {
+    fun `this device’s own uploads bring no run`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE, song(2) to TWO))
         world.synchronizeAndWatch()
 

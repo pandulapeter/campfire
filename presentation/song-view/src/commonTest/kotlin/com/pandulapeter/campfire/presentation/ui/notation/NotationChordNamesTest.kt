@@ -33,7 +33,7 @@ class NotationChordNamesTest {
     }
 
     @Test
-    fun `the key a numbering counts from is the tune's first`() {
+    fun `the key a numbering counts from is the tune’s first`() {
         assertEquals("G", abcKeyOf("X:1\nK:G\nK:D"))
         assertEquals("Em", abcKeyOf("K:Em"))
         assertEquals("Bbm", abcKeyOf("K:Bb minor"))
@@ -44,7 +44,7 @@ class NotationChordNamesTest {
     }
 
     @Test
-    fun `symbols are named as the lyrics' chords are`() {
+    fun `symbols are named as the lyrics’ chords are`() {
         val tune = "K:G\n\"G\"G \"D7\"A \"Em\"B"
         val symbols = abcChordSymbols(tune)
         assertEquals(listOf("A", "E7", "F♯m"), abcChordNames(tune, symbols, NotationChordSpelling(semitones = 2, preferFlats = null, notation = ChordNotation.STANDARD)))
@@ -58,7 +58,7 @@ class NotationChordNamesTest {
     }
 
     @Test
-    fun `a tune's own transposition is added to the reader's when its chords are named`() {
+    fun `a tune’s own transposition is added to the reader’s when its chords are named`() {
         val tune = "X:1\n%%transpose 1\nK:C\n\"C\"C"
         val symbols = abcChordSymbols(tune)
         val named = NotationChordSpelling(semitones = 2, preferFlats = null, notation = ChordNotation.STANDARD).movedBy(AbcTranspositions.of(tune))
@@ -99,13 +99,13 @@ class NotationChordNamesTest {
     }
 
     @Test
-    fun `a chord two symbols name differently keeps the renderer's name`() {
+    fun `a chord two symbols name differently keeps the renderer’s name`() {
         val drawing = drawingWithChords("D♯")
         assertEquals(listOf("D♯"), drawing.withChordNames(symbols = listOf("C#", "Db"), names = listOf("2♯", "3♭"), semitones = 2).chordTexts())
     }
 
     @Test
-    fun `a jazz chord's superscript is read with its chord and renamed as one`() {
+    fun `a jazz chord’s superscript is read with its chord and renamed as one`() {
         val jazz = NotationText(
             x = 0f,
             y = 0f,

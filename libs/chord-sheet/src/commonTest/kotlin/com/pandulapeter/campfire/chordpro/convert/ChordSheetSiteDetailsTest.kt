@@ -100,7 +100,7 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
-    fun `a time signature and the credits of the app's languages become directives`() {
+    fun `a time signature and the credits of the app’s languages become directives`() {
         val result = convert("Time signature: 6/8\nLetra y música: Someone\nComposição: Another\n\nG      C\nHello world")
         assertTrue(result.startsWith("{time: 6/8}\n{artist: Someone}\n{composer: Another}\n"), result)
         assertTrue(convert("Words and Music: Someone\n\nG      C\nHello world").startsWith("{artist: Someone}\n"))
@@ -124,7 +124,7 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
-    fun `a chord site's chrome around the song is left out`() {
+    fun `a chord site’s chrome around the song is left out`() {
         val text = "Riverlight Chords by Someone\n1,234,567 views, added to favorites 3,210 times\nAuthor: someone [a] 1,234. 2 contributors total, " +
             "last edit on Mar 19, 2024\nCheck out the tab »\nAutoscroll\n\n[Verse 1]\nG      C\nHello world\n\nLast update: Mar 19, 2024\nTranspose\n" +
             "Simplify\nReport bad tab"
@@ -136,7 +136,7 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
-    fun `a transcriber's credit before the song is the site's and is left out in every language the app ships`() {
+    fun `a transcriber’s credit before the song is the site’s and is left out in every language the app ships`() {
         val song = "\n\nG      C\nHello world"
         for (credit in listOf("Tabbed: Someone (someone@example.com)", "Transcribed by: Someone", "Transkription: Jemand", "Lejegyezte: Valaki", "Přepis: Někdo")) {
             val result = convert("Riverlight\nSomeone\n$credit$song")
@@ -175,7 +175,7 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
-    fun `an author's credit glued to the site's difficulty is the transcriber's and goes with it`() {
+    fun `an author’s credit glued to the site’s difficulty is the transcriber’s and goes with it`() {
         assertEquals("[G]Hello [C]world\n", convert("Author: someone [pro] 52Difficulty: Intermediate\n\nG      C\nHello world"))
         // Beside a detail of the song's own, the credit is as likely the song's author, so the line stays.
         assertTrue(convert("Author: John Newton Key: G\n\nG      C\nHello world").contains("John Newton"))
@@ -201,7 +201,7 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
-    fun `a site's capo picker and capo tip over the song are left out`() {
+    fun `a site’s capo picker and capo tip over the song are left out`() {
         val song = "\n\n[Verse]\nG      C\nHello world"
         val pickers = listOf(
             "Capo\nnincs\n1. bund\n2. bund\n3. bund\nKönnyebben megy: capo a 5. bundon, Em fogásokkal. Kipróbálom",
@@ -220,7 +220,7 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
-    fun `a capo the song is played with is never taken for a site's picker or tip`() {
+    fun `a capo the song is played with is never taken for a site’s picker or tip`() {
         val song = "\n\n[Verse]\nG      C\nHello world"
         // A details field printed as a label over its single value stays, as does a capo named in any other sentence.
         for (details in listOf("CAPO\n2", "CAPO\nNone", "CAPO\n4th (optional)", "Play with a capo on the 3rd fret", "Standard tuning - capo on 3rd fret")) {

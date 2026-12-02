@@ -29,7 +29,7 @@ internal class ChordShapeGridTest {
     }
 
     @Test
-    fun `the default of the sheet's own tuning offers every shape`() {
+    fun `the default of the sheet’s own tuning offers every shape`() {
         assertEquals(dropD, shapeGridOptions(SelectedShape(dropD.first(), SelectedShape.Source.DEFAULT), dropD))
     }
 

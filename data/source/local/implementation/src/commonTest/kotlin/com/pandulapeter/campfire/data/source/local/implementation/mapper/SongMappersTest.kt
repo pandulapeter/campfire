@@ -55,7 +55,7 @@ internal class SongMappersTest {
     }
 
     @Test
-    fun `a capo chart's key is read as the key its chords are written in`() {
+    fun `a capo chart’s key is read as the key its chords are written in`() {
         assertEquals("D", song(fileName = "a.cho", text = "{key: G}\n{capo: 5}\n[D]a [G]b [A]c [Bm]d [D]e [G]f [A]g [D]h").chordsKey)
         assertEquals("D", song(fileName = "a.cho", text = "{key: D}\n{capo: 5}\n[D]a [G]b [A]c [Bm]d [D]e [G]f [A]g [D]h").chordsKey)
         assertEquals("G", song(fileName = "a.cho", text = "{key: G}\n[D]a [G]b [A]c [Bm]d").chordsKey)

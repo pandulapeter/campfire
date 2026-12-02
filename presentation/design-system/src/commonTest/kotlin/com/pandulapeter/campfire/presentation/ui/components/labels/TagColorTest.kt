@@ -39,7 +39,7 @@ class TagColorTest {
     }
 
     @Test
-    fun `every color's check contrasts with it by at least three to one`() {
+    fun `every color’s check contrasts with it by at least three to one`() {
         TagColor.entries.flatMap { listOf(it.light, it.dark) }.forEach { color ->
             val check = if (isDarkerMoreLegible(color)) Color.Black else Color.White
             val (lighter, darker) = listOf(color.luminance(), check.luminance()).sortedDescending()

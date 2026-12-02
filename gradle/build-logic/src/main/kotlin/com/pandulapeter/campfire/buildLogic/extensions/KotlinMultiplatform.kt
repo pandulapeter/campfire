@@ -40,13 +40,14 @@ internal fun Project.configureKotlinMultiplatform(
     tasks.withType<Test>().configureEach {
         testLogging.exceptionFormat = TestExceptionFormat.FULL
     }
+    runDeviceTestsOneModuleAtATime()
     extension.apply {
         jvmToolchain {
             languageVersion.set(JavaLanguageVersion.of(libs.version("jvmTarget").toInt()))
         }
         extension.configure<KotlinMultiplatformAndroidLibraryTarget> {
             namespace = "com.pandulapeter.campfire" + path.replace(":", ".").replace("-", "_")
-            minSdk = libs.version("android-minSdk").toInt()
+            minSdk = libs.version(if (runsDeviceTests()) "android-deviceTestMinSdk" else "android-minSdk").toInt()
             compileSdk {
                 version = release(libs.version("android-compileSdk").toInt()) {
                     minorApiLevel = libs.version("android-compileSdkMinor").toInt()
@@ -57,9 +58,14 @@ internal fun Project.configureKotlinMultiplatform(
                     excludes += "/META-INF/{AL2.0,LGPL2.1}"
                 }
             }
-            // The Android target compiles commonTest only when asked to, and warns about every module that has one
-            // otherwise. The tests are run on the desktop target; this only gives them a home on the Android one too.
-            withHostTest {}
+            // Every module's common tests run on a device too (connectedAndroidDeviceTest, CI's Android test job), where
+            // ART, Android's ICU regular expressions and Normalizer, and its file system are underneath them. No host
+            // test: it would run them once more on the desktop JVM, over android.jar's stubs, which desktopTest covers.
+            withDeviceTestBuilder {
+                sourceSetTreeName = "test"
+            }.configure {
+                instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+            }
         }
         jvm("desktop")
         iosArm64()
@@ -100,6 +106,9 @@ internal fun Project.configureKotlinMultiplatform(
         sourceSets.commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.findLibrary("kotlin-coroutines-test").get())
+        }
+        sourceSets.named("androidDeviceTest").dependencies {
+            implementation(libs.findLibrary("androidx-test-runner").get())
         }
         // kotlinx-coroutines-test still marks its virtual time (runCurrent, advanceTimeBy, advanceUntilIdle) experimental,
         // and every coroutine test drives it. Every test source set opts in, not just commonTest, since a compilation

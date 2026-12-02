@@ -468,7 +468,7 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
-    fun `a left-out conflict points the batch's setlists at the library's spelling`() = runTest {
+    fun `a left-out conflict points the batch’s setlists at the library’s spelling`() = runTest {
         val songs = FakeSongRepository(files = mutableMapOf("Beatles-Yesterday.cho" to A))
         val setlists = FakeSetlistRepository()
         val plan = ImportPlan(
@@ -529,7 +529,7 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
-    fun `the review's tags go onto every song written and leave the ones already there alone`() = runTest {
+    fun `the review’s tags go onto every song written and leave the ones already there alone`() = runTest {
         val songs = FakeSongRepository(files = mutableMapOf("same.cho" to "{title: Same}\n", "taken.cho" to "{title: Taken}\n"))
         val plan = ImportPlan(
             songs = listOf(
@@ -618,7 +618,7 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
-    fun `an undated setlist that replaces a library one keeps its date and one kept next to it keeps the import's`() = runTest {
+    fun `an undated setlist that replaces a library one keeps its date and one kept next to it keeps the import’s`() = runTest {
         val planned = LocalDate(2026, 1, 10)
         // What parsing gives a file that names no day: the day it is imported on.
         val today = LocalDate(2026, 10, 6)
@@ -1105,7 +1105,7 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
-    fun `an archive's pictures and attachments leave the staging once imported`() = runTest {
+    fun `an archive’s pictures and attachments leave the staging once imported`() = runTest {
         val songs = FakeSongRepository(mutableMapOf("b.cho" to "{title: B}\n"))
         val images = FakeImageRepository()
         val plan = prepare(songs, archive = picturesArchive(images), images = images)(listOf(images.staging.received(ImportedFile("songs.zip", byteArrayOf(1)))))

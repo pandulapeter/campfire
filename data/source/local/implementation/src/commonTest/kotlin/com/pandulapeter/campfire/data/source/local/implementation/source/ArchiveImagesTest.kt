@@ -157,7 +157,7 @@ internal class ArchiveImagesTest {
     }
 
     @Test
-    fun `a nested archive's songs find pictures in their own archive`() = runTest {
+    fun `a nested archive’s songs find pictures in their own archive`() = runTest {
         val inner = archiveOf("b.cho" to song("chart.png"), "chart.png" to otherPhoto)
 
         val unpacked = unpack("a.cho" to song("chart.png"), "chart.png" to photo, "inner.zip" to inner)
@@ -190,7 +190,7 @@ internal class ArchiveImagesTest {
     }
 
     @Test
-    fun `a song's attachments come with it from the archive's images folder apart from its pictures`() = runTest {
+    fun `a song’s attachments come with it from the archive’s images folder apart from its pictures`() = runTest {
         val text = "{title: A}\n{image: src=3f9a0c1d2e3f4a5b.png}\n{meta: attachment 0123456789abcdef.pdf Sheet.pdf}\n"
 
         val unpacked = unpack("a.cho" to text.encodeToByteArray(), "images/3f9a0c1d2e3f4a5b.png" to photo, "images/0123456789abcdef.pdf" to otherPhoto)

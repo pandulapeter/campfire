@@ -32,7 +32,7 @@ import kotlin.test.assertIs
 class SyncEnginePlantedDemoTest {
 
     @Test
-    fun `an untouched planted demo song takes the cloud folder's version and keeps no copy`() = runTest {
+    fun `an untouched planted demo song takes the cloud folder’s version and keeps no copy`() = runTest {
         val planted = "Demo, as this version plants it".encodeToByteArray()
         val there = "Demo, as an older version planted it".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to planted))
@@ -55,7 +55,7 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
-    fun `a planted demo song edited here is kept next to the cloud folder's version`() = runTest {
+    fun `a planted demo song edited here is kept next to the cloud folder’s version`() = runTest {
         val planted = "Demo, as this version plants it".encodeToByteArray()
         val edited = "Demo, with the user's own verse".encodeToByteArray()
         val there = "Demo, as an older version planted it".encodeToByteArray()
@@ -117,7 +117,7 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
-    fun `a planted demo setlist that changed in more than its day takes the folder's version`() = runTest {
+    fun `a planted demo setlist that changed in more than its day takes the folder’s version`() = runTest {
         val here = "Gig;date:2026-10-07;songs:a,b".encodeToByteArray()
         val there = "Gig;date:2026-10-05;songs:a,c".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(files = mapOf(GIG to here))

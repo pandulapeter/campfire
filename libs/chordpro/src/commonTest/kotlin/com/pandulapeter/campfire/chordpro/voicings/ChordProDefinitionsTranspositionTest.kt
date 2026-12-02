@@ -63,7 +63,7 @@ class ChordProDefinitionsTranspositionTest {
     }
 
     @Test
-    fun `a banjo's fifth string stays open where it is and is drawn muted where its note leaves the chord`() {
+    fun `a banjo’s fifth string stays open where it is and is drawn muted where its note leaves the chord`() {
         val c = ChordDefinition("C", ChordInstrument.BANJO, ChordVoicing.Fretted(listOf(0, 2, 0, 1, 2), listOf(0, 2, 0, 1, 3)))
         assertEquals(ChordVoicing.Fretted(listOf(0, 4, 2, 3, 4), listOf(0, 3, 1, 2, 4)), move(c, 2).voicing)
         assertEquals(ChordVoicing.Fretted(listOf(null, 4, 2, 3, 4), listOf(0, 3, 1, 2, 4)), ChordProDefinitions.sounding(move(c, 2)).voicing)
@@ -104,7 +104,7 @@ class ChordProDefinitionsTranspositionTest {
     }
 
     @Test
-    fun `a keyboard's keys move with their root`() {
+    fun `a keyboard’s keys move with their root`() {
         val c = ChordDefinition("C", ChordInstrument.KEYBOARD, ChordVoicing.Keys(listOf(0, 4, 7)))
         assertEquals(ChordVoicing.Keys(listOf(2, 6, 9)), move(c, 2).voicing)
         assertEquals(ChordVoicing.Keys(listOf(10, 14, 17)), move(c, -2).voicing)
@@ -112,7 +112,7 @@ class ChordProDefinitionsTranspositionTest {
     }
 
     @Test
-    fun `the model moves a song's definitions with the song`() {
+    fun `the model moves a song’s definitions with the song`() {
         val song = ChordProParser.parse("{define: E frets 0 2 2 1 0 0}\n[E]la")
         val moved = ChordProTransposer.transpose(song, 1)
         assertEquals("F", moved.metadata.definitions.single().name)
@@ -166,7 +166,7 @@ class ChordProDefinitionsTranspositionTest {
     }
 
     @Test
-    fun `a thumb's finger and the base_fret spelling are kept as they are written`() {
+    fun `a thumb’s finger and the base_fret spelling are kept as they are written`() {
         assertEquals("{define: G frets 3 5 5 4 3 3 fingers T 3 4 2 1 1}", ChordProTransposer.transposeText("{define: F frets 1 3 3 2 1 1 fingers T 3 4 2 1 1}", 2))
         assertEquals("{define: B base_fret 7 frets x 1 3 3 3 1}", ChordProTransposer.transposeText("{define: A base_fret 5 frets x 1 3 3 3 1}", 2))
     }
@@ -181,7 +181,7 @@ class ChordProDefinitionsTranspositionTest {
     }
 
     @Test
-    fun `the caret stays on a definition's line`() {
+    fun `the caret stays on a definition’s line`() {
         val before = "{define: C frets x 3 2 0 1 0}\n[C]x"
         val after = ChordProTransposer.transposeText(before, 2)
         val offset = ChordProTransposer.transposedOffset(before, after, 20)

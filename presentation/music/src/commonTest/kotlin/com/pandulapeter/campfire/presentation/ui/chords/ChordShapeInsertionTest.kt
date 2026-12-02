@@ -50,7 +50,7 @@ class ChordShapeInsertionTest {
     }
 
     @Test
-    fun `the mandolin names itself since its four frets would otherwise read as a ukulele's`() {
+    fun `the mandolin names itself since its four frets would otherwise read as a ukulele’s`() {
         val (text, selected) = apply(song, song.indexOf("Am"), instrument = ChordInstrument.MANDOLIN)
         assertEquals("2 2 3 0", selected)
         assertEquals(true, "{define-mandolin: Am base-fret 1 frets 2 2 3 0 fingers 1 2 3 0}" in text)

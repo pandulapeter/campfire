@@ -76,7 +76,7 @@ class SyncEngineDamagedCopyTest {
     }
 
     @Test
-    fun `a damaged copy the editor's unsaved text names is a failure`() = runTest {
+    fun `a damaged copy the editor’s unsaved text names is a failure`() = runTest {
         heldByEditor = setOf(PHOTO.name)
         cloud.files[PHOTO] = DAMAGED to "r1"
 

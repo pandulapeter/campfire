@@ -35,7 +35,7 @@ class DurationDigitsTest {
     }
 
     @Test
-    fun `a song's duration opens as the digits of its standard spelling`() {
+    fun `a song’s duration opens as the digits of its standard spelling`() {
         assertEquals("428", durationDigitsOf("268"))
         assertEquals("428", durationDigitsOf("04:28"))
         assertEquals("10203", durationDigitsOf("1:02:03"))

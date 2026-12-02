@@ -45,7 +45,7 @@ class AbcTitlesTest {
     }
 
     @Test
-    fun `a title in the music is not the tune's`() {
+    fun `a title in the music is not the tune’s`() {
         assertEquals("X:1\nK:G\nT:Part B\nGAB|", abcTuneWithoutSongTitle("X:1\nK:G\nT:Part B\nGAB|", songTitle = "Part B"))
     }
 }

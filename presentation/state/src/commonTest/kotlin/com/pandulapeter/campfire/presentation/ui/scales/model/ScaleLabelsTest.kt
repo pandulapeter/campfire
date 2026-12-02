@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 class ScaleLabelsTest {
 
     @Test
-    fun `a scale's notes are drawn with accidental signs in every notation`() {
+    fun `a scale’s notes are drawn with accidental signs in every notation`() {
         val major = Scales.fromId("major")!!
         assertEquals(listOf("E", "F♯", "G♯", "A", "B", "C♯", "D♯"), shownScaleNoteNames(major, "E", ChordNotation.STANDARD))
         assertEquals(listOf("Fa", "Sol", "La", "Si♭", "Do", "Re", "Mi"), shownScaleNoteNames(major, "F", ChordNotation.LATIN))

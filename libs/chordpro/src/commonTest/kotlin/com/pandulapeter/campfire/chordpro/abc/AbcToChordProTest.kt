@@ -53,7 +53,7 @@ class AbcToChordProTest {
     }
 
     @Test
-    fun `a key becomes the key its chords are in - a minor-like mode the tonic's minor`() {
+    fun `a key becomes the key its chords are in - a minor-like mode the tonic’s minor`() {
         assertEquals("G", keyOf("G"))
         assertEquals("Bb", keyOf("Bb"))
         assertEquals("F#m", keyOf("F#m"))

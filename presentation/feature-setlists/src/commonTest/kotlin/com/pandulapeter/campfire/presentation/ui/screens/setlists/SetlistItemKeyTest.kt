@@ -16,7 +16,7 @@ import kotlin.test.assertNull
 class SetlistItemKeyTest {
 
     @Test
-    fun `every item of a setlist is told apart as that setlist's`() {
+    fun `every item of a setlist is told apart as that setlist’s`() {
         val fileName = "summer.setlist.json"
 
         assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey.header(fileName)))
@@ -26,7 +26,7 @@ class SetlistItemKeyTest {
     }
 
     @Test
-    fun `a song of a setlist whose name starts like a header's is still that setlist's`() {
+    fun `a song of a setlist whose name starts like a header’s is still that setlist’s`() {
         val fileName = "setlist_rock.setlist.json"
 
         assertEquals(fileName, SetlistItemKey.setlistFileNameOf(SetlistItemKey(setlistFileName = fileName, songFileName = "a.cho").string))
@@ -34,7 +34,7 @@ class SetlistItemKeyTest {
     }
 
     @Test
-    fun `a setlist whose name starts like another item's prefix keeps every item its own`() {
+    fun `a setlist whose name starts like another item’s prefix keeps every item its own`() {
         assertEquals("setlist_x.setlist.json", SetlistItemKey.setlistFileNameOf(SetlistItemKey.summary("setlist_x.setlist.json")))
         assertEquals("summary_x.setlist.json", SetlistItemKey.setlistFileNameOf(SetlistItemKey.header("summary_x.setlist.json")))
         assertEquals("summary_x.setlist.json", SetlistItemKey.setlistFileNameOf(SetlistItemKey.chooseSongs("summary_x.setlist.json")))

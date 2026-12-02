@@ -76,7 +76,7 @@ class SongAsPlayedTest {
     }
 
     @Test
-    fun `a keyboard player who keeps the key moves the chords by the transposition alone - the file's capo staying`() {
+    fun `a keyboard player who keeps the key moves the chords by the transposition alone - the file’s capo staying`() {
         val asPlayed = assertNotNull(songAsPlayedOf(playback(transposition = 2, capo = 4, capoKeepsKey = true), keyboard))
         assertNull(asPlayed.capo)
         assertEquals("{title: Song}\n{key: A}\n{capo: 2}\n[A]One [D]two\n", asPlayed.applyTo(capoChart))
@@ -131,7 +131,7 @@ class SongAsPlayedTest {
     )
 
     @Test
-    fun `a change the metronome's range holds at its own number keeps its spelling`() = assertEquals(
+    fun `a change the metronome’s range holds at its own number keeps its spelling`() = assertEquals(
         "{title: Song}\n{tempo: 110}\n[G]One\n{tempo: 30 bpm}\n[C]two\n",
         atTempo(110, "{title: Song}\n{tempo: 120}\n[G]One\n{tempo: 30 bpm}\n[C]two\n"),
     )

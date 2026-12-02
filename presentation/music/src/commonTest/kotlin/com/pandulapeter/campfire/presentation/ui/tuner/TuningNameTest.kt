@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.tuner.model.noteName
 class TuningNameTest {
 
     @Test
-    fun `a tuning's note is named in the reader's notation`() {
+    fun `a tuning’s note is named in the reader’s notation`() {
         assertEquals("B", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.STANDARD))
         assertEquals("H", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.GERMAN))
         assertEquals("Si", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.LATIN))

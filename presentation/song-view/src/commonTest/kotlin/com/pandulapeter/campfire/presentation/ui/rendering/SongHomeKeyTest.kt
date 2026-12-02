@@ -61,7 +61,7 @@ class SongHomeKeyTest {
     }
 
     @Test
-    fun `a home's key is its root - minor where its scale has only the minor third`() {
+    fun `a home’s key is its root - minor where its scale has only the minor third`() {
         assertEquals("D", homeKeyOf(listOf(home("D", "major"))))
         assertEquals("D", homeKeyOf(listOf(home("D", "mixolydian"))))
         assertEquals("Dm", homeKeyOf(listOf(home("D", "dorian"))))
@@ -133,7 +133,7 @@ class SongHomeKeyTest {
     }
 
     @Test
-    fun `chords first played in another key follow the home key's - even those played after the key returns`() {
+    fun `chords first played in another key follow the home key’s - even those played after the key returns`() {
         val home = "{start_of_verse}\n[C]la [F]la [G]la [Am]la [C]la\n{end_of_verse}"
         val raised = "{start_of_verse}\n[D]la [G]la [A]la [Bm]la [D]la\n{end_of_verse}"
         val song = model("{key: C}\n$home\n$home\n$raised\n$home\n{start_of_outro}\n[F]la [Dm]la [G]la [C]la\n{end_of_outro}", showsDegrees = false)

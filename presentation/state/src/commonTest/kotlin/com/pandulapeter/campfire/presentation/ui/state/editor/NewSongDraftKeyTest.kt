@@ -65,7 +65,7 @@ class NewSongDraftKeyTest {
     }
 
     @Test
-    fun `over a capo the key is the shapes' key that song details names as sounding just as it named the inferred one`() {
+    fun `over a capo the key is the shapes’ key that song details names as sounding just as it named the inferred one`() {
         val body = "[G]one [C]two [D]three [G]four [Em]five [C]six [D]seven [G]eight\n"
         val unkeyed = draft(capo = 2, body = body)
         val keyed = keyed(unkeyed)

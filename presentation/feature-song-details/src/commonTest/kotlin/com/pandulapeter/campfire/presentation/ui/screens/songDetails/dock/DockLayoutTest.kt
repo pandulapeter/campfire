@@ -62,14 +62,14 @@ internal class DockLayoutTest {
     }
 
     @Test
-    fun `without the chords' row the dock is one row however much room there is`() {
+    fun `without the chords’ row the dock is one row however much room there is`() {
         val rows = everyRow.copy(hasChordRow = false)
         assertEquals(dockLayoutOf(rows, 0.dp, isOneRow = false), dockLayoutOf(rows, 1000.dp, isOneRow = false))
         assertEquals(DockTier.CHORD_CHIPS, dockLayoutOf(rows, 1000.dp, isOneRow = false)?.tier)
     }
 
     @Test
-    fun `without scale suggestions the diagrams' row is the only one`() {
+    fun `without scale suggestions the diagrams’ row is the only one`() {
         val withScales = checkNotNull(dockLayoutOf(everyRow, 640.dp, isOneRow = false))
         val withoutScales = checkNotNull(dockLayoutOf(everyRow.copy(hasScaleRow = false), 640.dp, isOneRow = false))
         assertEquals(withScales.height - withScales.rowHeight - DOCK_ROW_GAP, withoutScales.height)
@@ -86,7 +86,7 @@ internal class DockLayoutTest {
     }
 
     @Test
-    fun `a song with nothing for a row lays the dock out as that row's switch turned off would`() {
+    fun `a song with nothing for a row lays the dock out as that row’s switch turned off would`() {
         assertEquals(everyRow.copy(hasScaleRow = false), everyRow.forSong(hasChords = true, hasScales = false))
         assertEquals(everyRow.copy(hasChordRow = false, hasInstrumentChip = true), everyRow.forSong(hasChords = false, hasScales = true))
         assertTrue(everyRow.forSong(hasChords = false, hasScales = false).isMetronomeOnly)
@@ -139,7 +139,7 @@ internal class DockLayoutTest {
     }
 
     @Test
-    fun `a song in one column counts the window's side insets against the room beside the panel`() {
+    fun `a song in one column counts the window’s side insets against the room beside the panel`() {
         assertTrue(isDockSidePanel(rows = everyRow, windowWidth = 720.dp, sideInsets = 0.dp, panelWidth = PANEL_WIDTH, isContinuous = true))
         assertFalse(isDockSidePanel(rows = everyRow, windowWidth = 720.dp, sideInsets = 96.dp, panelWidth = PANEL_WIDTH, isContinuous = true))
     }
@@ -169,7 +169,7 @@ internal class DockLayoutTest {
     }
 
     @Test
-    fun `the dock's last row is as far from a bare window edge as from its top but closer over a navigation bar`() {
+    fun `the dock’s last row is as far from a bare window edge as from its top but closer over a navigation bar`() {
         val atEdge = checkNotNull(dockLayoutOf(everyRow, 1000.dp, isOneRow = true, bottomPadding = dockBottomPaddingOf(bottomInset = 0.dp)))
         val overInset = checkNotNull(dockLayoutOf(everyRow, 1000.dp, isOneRow = true, bottomPadding = dockBottomPaddingOf(bottomInset = 24.dp)))
         assertEquals(DOCK_VERTICAL_PADDING, atEdge.bottomPadding)

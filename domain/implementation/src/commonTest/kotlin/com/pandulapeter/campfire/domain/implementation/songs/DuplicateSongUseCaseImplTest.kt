@@ -25,7 +25,7 @@ class DuplicateSongUseCaseImplTest {
     private val original = "{title: Title}\n{artist: Artist}\n{album: Album}\n{key: G}\n\n{start_of_verse}\n[G]Line one\n{end_of_verse}\n"
 
     @Test
-    fun `the copy keeps the original's text and writes the changed fields over it`() = runTest {
+    fun `the copy keeps the original’s text and writes the changed fields over it`() = runTest {
         val repository = RecordingSongRepository()
         val song = DuplicateSongUseCaseImpl(repository, FixedSongContentRepository(original))(
             fileName = "artist-title.cho",
@@ -43,7 +43,7 @@ class DuplicateSongUseCaseImplTest {
     }
 
     @Test
-    fun `a copy with no changes is the original's text under the original's title`() = runTest {
+    fun `a copy with no changes is the original’s text under the original’s title`() = runTest {
         val repository = RecordingSongRepository()
         DuplicateSongUseCaseImpl(repository, FixedSongContentRepository(original))(fileName = "artist-title.cho", changes = emptyMap())
         assertEquals(original, repository.text)

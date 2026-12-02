@@ -115,7 +115,7 @@ class DropboxChangeFeedTest {
     }
 
     @Test
-    fun `a stalled wait fails within the call's own bound`() = runTest {
+    fun `a stalled wait fails within the call’s own bound`() = runTest {
         var requests = 0
         val provider = dropboxProvider(
             configure = { configureClient(userAgent = null, hasSocketTimeout = false) },

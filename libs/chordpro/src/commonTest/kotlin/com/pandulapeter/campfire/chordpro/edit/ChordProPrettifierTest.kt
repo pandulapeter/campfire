@@ -142,7 +142,7 @@ class ChordProPrettifierTest {
     }
 
     @Test
-    fun `the song's own tempo and time in the body move into the header`() {
+    fun `the song’s own tempo and time in the body move into the header`() {
         val raw = "{title: Song}\n\n[C]Words\n{tempo: fast}\n{meta: tempo 90}\n[G]More\n{time: 3/4}\n{tempo: 120}\n"
         assertEquals("{title: Song}\n{meta: tempo 90}\n{time: 3/4}\n\n[C]Words\n{tempo: fast}\n[G]More\n{tempo: 120}\n", ChordProPrettifier.prettify(raw))
         assertEquals(ChordProParser.parse(raw), ChordProParser.parse(ChordProPrettifier.prettify(raw)))

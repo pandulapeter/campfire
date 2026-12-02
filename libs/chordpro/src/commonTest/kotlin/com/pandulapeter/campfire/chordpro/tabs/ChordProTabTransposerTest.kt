@@ -66,7 +66,7 @@ class ChordProTabTransposerTest {
     }
 
     @Test
-    fun `a chord row with the viewer's markers is transposed`() {
+    fun `a chord row with the viewer’s markers is transposed`() {
         val rows = listOf("(G D)", "(G  D) x2", "G ||: D :||", "G / / / | D", "G , D", "G ~ D", "G D 2x", "G 4x")
         val text = (listOf("{sot}") + rows + listOf("e|--0--|", "1 & 2 & 3 & 4 &", "Tuning: E A D G B E", "{eot}")).joinToString("\n")
         val transposedRows = listOf("(A E)", "(A  E) x2", "A ||: E :||", "A / / / | E", "A , E", "A ~ E", "A E 2x", "A 4x")
@@ -124,7 +124,7 @@ class ChordProTabTransposerTest {
     }
 
     @Test
-    fun `a string that ends where another one's fret widens gets no dash after its bar`() {
+    fun `a string that ends where another one’s fret widens gets no dash after its bar`() {
         val lines = listOf("e|--0--3--|", "B|--1--|")
 
         val transposed = ChordProTabTransposer.transpose(lines, 9) { it }

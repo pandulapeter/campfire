@@ -24,18 +24,18 @@ internal class SongDetailsToolsTest {
     )
 
     @Test
-    fun `the dock's own switch takes the click off the song while the tab keeps it`() =
+    fun `the dock’s own switch takes the click off the song while the tab keeps it`() =
         assertFalse(songDetailsToolsOf(testPreferences().copy(isDockMetronomeEnabled = false), isImportPreview = false).isMetronomeEnabled)
 
     @Test
-    fun `with the dock's tuner on the menu holds the tuner only where the instrument card is not shown`() {
+    fun `with the dock’s tuner on the menu holds the tuner only where the instrument card is not shown`() {
         val tools = songDetailsToolsOf(testPreferences(), isImportPreview = false)
         assertFalse(tools.isTunerInMenu(hasInstrumentCard = true))
         assertTrue(tools.isTunerInMenu(hasInstrumentCard = false))
     }
 
     @Test
-    fun `with the dock's tuner off the menu holds the tuner and the card does not`() {
+    fun `with the dock’s tuner off the menu holds the tuner and the card does not`() {
         val tools = songDetailsToolsOf(testPreferences().copy(isDockTunerEnabled = false), isImportPreview = false)
         assertFalse(tools.isTunerInCard)
         assertTrue(tools.isTunerInMenu(hasInstrumentCard = true))
@@ -43,7 +43,7 @@ internal class SongDetailsToolsTest {
     }
 
     @Test
-    fun `with the tuner feature off no tuner is offered whatever the dock's switch says`() {
+    fun `with the tuner feature off no tuner is offered whatever the dock’s switch says`() {
         val tools = songDetailsToolsOf(testPreferences().copy(isTunerEnabled = false, isDockTunerEnabled = true), isImportPreview = false)
         assertEquals(SongDetailsTools(isMetronomeEnabled = true, isTunerEnabled = false, isTunerInCard = false), tools)
         assertFalse(tools.isTunerInMenu(hasInstrumentCard = true))

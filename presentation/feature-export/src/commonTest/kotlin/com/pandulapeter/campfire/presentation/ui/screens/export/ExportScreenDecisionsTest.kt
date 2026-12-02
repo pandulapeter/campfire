@@ -47,7 +47,7 @@ class ExportScreenDecisionsTest {
     }
 
     @Test
-    fun `a song's file is exported only once it has been read`() {
+    fun `a song’s file is exported only once it has been read`() {
         assertTrue(canExportFiles(PrintSource(title = "Song", songs = listOf(song("a.cho", text = "{title: A}")))))
         assertFalse(canExportFiles(PrintSource(title = "Song", songs = listOf(song("a.cho")))))
     }

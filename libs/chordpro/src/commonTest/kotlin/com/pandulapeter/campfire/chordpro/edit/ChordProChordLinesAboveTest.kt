@@ -46,7 +46,7 @@ class ChordProChordLinesAboveTest {
     }
 
     @Test
-    fun `a chord whose bracket stands over a word's first letter goes before the word`() {
+    fun `a chord whose bracket stands over a word’s first letter goes before the word`() {
         assertEquals("[G]Hello [C]world", ChordProChordLinesAbove.merged("[G]  [C]\nHello world"))
         assertEquals("Hello [C]world", ChordProChordLinesAbove.merged("      [C]\nHello world"))
     }

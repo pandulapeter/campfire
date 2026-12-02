@@ -82,7 +82,7 @@ class ToolInstrumentLinesTest {
     }
 
     @Test
-    fun `throughout the slide the controls keep their distance to the line's end and the pill never reaches under them`() {
+    fun `throughout the slide the controls keep their distance to the line’s end and the pill never reaches under them`() {
         val start = places(0f)
         val slack = start.height - start.trailingY - 52
         var previous = start
@@ -96,7 +96,7 @@ class ToolInstrumentLinesTest {
     }
 
     @Test
-    fun `controls after the pill stand a gap after it beside it and at the line's start under it - travelling between`() {
+    fun `controls after the pill stand a gap after it beside it and at the line’s start under it - travelling between`() {
         fun x(progress: Float) = toolLineTrailingX(progress, lineWidth = 336, pillWidth = 120, gap = 8, trailingWidth = 150, isAfterPill = true)
         assertEquals(128, x(0f))
         assertEquals(64, x(0.5f))
@@ -106,7 +106,7 @@ class ToolInstrumentLinesTest {
     }
 
     @Test
-    fun `controls at the end stay at the line's end throughout the slide`() {
+    fun `controls at the end stay at the line’s end throughout the slide`() {
         listOf(0f, 0.5f, 1f).forEach { progress ->
             assertEquals(186, toolLineTrailingX(progress, lineWidth = 336, pillWidth = 120, gap = 8, trailingWidth = 150, isAfterPill = false))
         }

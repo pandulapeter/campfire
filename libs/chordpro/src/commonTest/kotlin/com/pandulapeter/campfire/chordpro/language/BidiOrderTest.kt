@@ -64,7 +64,7 @@ class BidiOrderTest {
     }
 
     @Test
-    fun `a letter of the supplementary planes' right-to-left blocks reads from the right`() {
+    fun `a letter of the supplementary planes’ right-to-left blocks reads from the right`() {
         val units = listOf("a", "\uD802\uDD00", "\uD802\uDD01")
         assertEquals(listOf(0, 2, 1), BidiOrder.drawnOrder(BidiOrder.levels(units, WritingDirection.LEFT_TO_RIGHT)).toList())
     }

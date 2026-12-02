@@ -87,7 +87,7 @@ class SectionPlacementTest {
     }
 
     @Test
-    fun `a card narrower than its cell sits at the cell's start - mirrored in a right to left layout`() {
+    fun `a card narrower than its cell sits at the cell’s start - mirrored in a right to left layout`() {
         val units = songUnitsOf(listOf(listOf(listOf(100)), listOf(listOf(100))), cardSections = setOf(0))
         val cellWidths = arrayOf(intArrayOf(300, 300))
         val unitWidths = intArrayOf(200, 300)
@@ -120,7 +120,7 @@ class SectionPlacementTest {
     }
 
     @Test
-    fun `an inset row keeps out of the step buttons' edge only where it would reach under them`() {
+    fun `an inset row keeps out of the step buttons’ edge only where it would reach under them`() {
         val narrow = SectionGrid(rows = intArrayOf(0), columns = intArrayOf(0), columnCounts = intArrayOf(1))
         assertEquals(
             cellStarts(narrow, arrayOf(intArrayOf(400))).single().toList(),
@@ -133,7 +133,7 @@ class SectionPlacementTest {
     }
 
     @Test
-    fun `a right-to-left song starts from the right column and keeps out of the buttons on the screen's own end edge`() {
+    fun `a right-to-left song starts from the right column and keeps out of the buttons on the screen’s own end edge`() {
         val ltr = cellStarts(oneRowOfTwo, arrayOf(intArrayOf(400, 400))).single()
         val rtl = cellStarts(oneRowOfTwo, arrayOf(intArrayOf(400, 400)), layoutDirection = LayoutDirection.Rtl).single()
         assertEquals(ltr.reversed(), rtl.toList())

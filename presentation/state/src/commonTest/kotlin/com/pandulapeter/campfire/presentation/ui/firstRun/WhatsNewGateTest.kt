@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class WhatsNewGateTest {
 
     @Test
-    fun `What's new waits for every dialog and import that is in its way`() {
+    fun `What’s new waits for every dialog and import that is in its way`() {
         val cases = mapOf(
             "nothing" to canShowWhatsNew(hasDialog = false, isImporting = false, hasImportReport = false, queuedImportCount = 0),
             "a dialog" to canShowWhatsNew(hasDialog = true, isImporting = false, hasImportReport = false, queuedImportCount = 0),

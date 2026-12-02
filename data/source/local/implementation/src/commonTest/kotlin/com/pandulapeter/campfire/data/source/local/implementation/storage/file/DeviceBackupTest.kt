@@ -43,7 +43,7 @@ class DeviceBackupTest {
     }
 
     @Test
-    fun `of the library's files the pictures are in the device backup and the attachments are not`() {
+    fun `of the library’s files the pictures are in the device backup and the attachments are not`() {
         assertTrue(isInDeviceBackup(StorageDirectory.FILES, "0123456789abcdef.webp"))
         assertFalse(isInDeviceBackup(StorageDirectory.FILES, "3fa9c2e81b7d4f06.pdf"))
         assertFalse(isInDeviceBackup(StorageDirectory.FILES, "3fa9c2e81b7d4f06.jpeg"))

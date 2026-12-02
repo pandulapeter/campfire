@@ -96,7 +96,7 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a lone heading keeps its number and a number without a space before it is the heading's own`() {
+    fun `a lone heading keeps its number and a number without a space before it is the heading’s own`() {
         val take = "{start_of_verse: Take 5}\n[C]One [F]two\n{end_of_verse}\n"
         val twice = "{start_of_chorus: Chorus x2}\n[C]One [F]two\n{end_of_chorus}\n"
         assertEquals(listOf("Take 5, Chorus x2", "Bridge", "Solo", "Outro"), groups("{key: C}\n" + take + twice + modulated + elsewhere).map { it.label })
@@ -109,11 +109,11 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a song's chips leave out the eight-note scales`() =
+    fun `a song’s chips leave out the eight-note scales`() =
         assertTrue(groups("[C]One [F]two [G]three").single().scales.none { it.intervals.size == 8 })
 
     @Test
-    fun `a song's chips keep a rarity only as the home scale`() {
+    fun `a song’s chips keep a rarity only as the home scale`() {
         val vamp = groups("{key: C}\n{start_of_verse}\n[Cmaj7]x [Cmaj7]x [Cmaj7]x [Cmaj7]x\n{end_of_verse}").single()
         assertEquals(listOf("major", "major_pentatonic", "major_hexatonic"), vamp.scales.map { it.id })
         val phrygian = groups("{start_of_verse}\n[Em]x [F]x [Em]x [F]x [Em]x [F]x [Em]x [F]x\n{end_of_verse}").single().scales
@@ -122,14 +122,14 @@ class SongScaleGroupsTest {
     }
 
     @Test
-    fun `a one-chord vamp keeps its chord's two textbook scales`() {
+    fun `a one-chord vamp keeps its chord’s two textbook scales`() {
         fun vamp(chord: String) = groups("{start_of_verse}\n[$chord]x [$chord]x [$chord]x [$chord]x\n{end_of_verse}").single().scales.map { it.id }
         assertEquals(listOf("locrian", "locrian_natural_2", "blues"), vamp("Bm7b5"))
         assertEquals(listOf("lydian_augmented", "ionian_sharp_5"), vamp("Cmaj7#5"))
     }
 
     @Test
-    fun `a chord worth its own scale is named in the reader's notation - with its scales capped`() {
+    fun `a chord worth its own scale is named in the reader’s notation - with its scales capped`() {
         val german = songScaleGroupsOf(ChordProParser.parse("{start_of_verse}\n[C]One [Am]two [Bb]three [F]four [G]five\n{end_of_verse}"), labels, ChordNotation.GERMAN)
         assertEquals(listOf("B"), german.single().exceptions.map { it.chordNames.single() })
         val crowded = groups("[C]x [A7]x [Dm]x [G]x [C]x [E7]x [Am]x [G]x [C]x [A7]x [Dm]x [G]x [C]x [E7]x [Am]x [G]x")

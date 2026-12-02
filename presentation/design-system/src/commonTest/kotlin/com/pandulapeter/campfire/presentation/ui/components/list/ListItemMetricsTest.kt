@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 class ListItemMetricsTest {
 
     @Test
-    fun `without the scroller's column the controls move furthest toward the edge`() = assertEquals(16.dp, listItemTrailingKeylineAdjustment(0.dp))
+    fun `without the scroller’s column the controls move furthest toward the edge`() = assertEquals(16.dp, listItemTrailingKeylineAdjustment(0.dp))
 
     @Test
     fun `with the whole column they move the least`() = assertEquals(12.dp, listItemTrailingKeylineAdjustment(24.dp))

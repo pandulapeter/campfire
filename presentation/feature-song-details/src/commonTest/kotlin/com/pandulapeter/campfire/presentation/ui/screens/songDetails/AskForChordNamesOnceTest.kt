@@ -113,14 +113,14 @@ class AskForChordNamesOnceTest {
         )
 
     @Test
-    fun `the cards name the song's first four chords by the shapes and as they sound`() {
+    fun `the cards name the song’s first four chords by the shapes and as they sound`() {
         val question = questionOf()
         assertEquals(listOf("Em", "C", "D", "Bm"), question.shapesChords)
         assertEquals(listOf("F♯m", "D", "E", "C♯m"), question.soundingChords)
     }
 
     @Test
-    fun `the chords are in the reader's notation and transposition`() {
+    fun `the chords are in the reader’s notation and transposition`() {
         val german = questionOf(notation = UserPreferences.Notation.GERMAN)
         assertEquals(listOf("Em", "C", "D", "Hm"), german.shapesChords)
         assertEquals(listOf("F♯m", "D", "E", "C♯m"), german.soundingChords)

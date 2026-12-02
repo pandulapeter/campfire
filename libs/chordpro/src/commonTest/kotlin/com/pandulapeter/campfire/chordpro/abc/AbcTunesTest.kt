@@ -45,7 +45,7 @@ class AbcTunesTest {
     }
 
     @Test
-    fun `a field the tune's own header has overrides the file header's`() {
+    fun `a field the tune’s own header has overrides the file header’s`() {
         val text = "%%scale 0.8\nT:Collection\nC:Campfire Players\n+:and friends\nM:6/8\nI:linebreak \$\nR:jig\nQ:1/8=100\n\n" +
             "X:1\nT:First\nC:Somebody Else\nM:3/4\nI:abc-charset utf-8\nR:waltz\nQ:1/4=90\nK:G\nGAB|"
 

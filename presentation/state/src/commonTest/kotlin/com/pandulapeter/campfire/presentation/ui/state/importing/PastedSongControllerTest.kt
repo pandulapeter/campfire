@@ -123,7 +123,7 @@ class PastedSongControllerTest {
     }
 
     @Test
-    fun `one shared text is a new song named by the share's subject`() = runTest {
+    fun `one shared text is a new song named by the share’s subject`() = runTest {
         controller().importSharedText(SharedTextPayload(texts = listOf("", "Am  C\nHello"), subject = "Page title"))
         val (files, isNewSongFromText) = queued.single()
         assertEquals("page_title.txt", files.single().name)
@@ -131,7 +131,7 @@ class PastedSongControllerTest {
     }
 
     @Test
-    fun `a share's subject is queued as the suggestion`() = runTest {
+    fun `a share’s subject is queued as the suggestion`() = runTest {
         val controller = controller()
         val subject = "Riverlight Chords by The Invented Band @ Ultimate-Guitar.Com"
         controller.importSharedText(SharedTextPayload(texts = listOf("Am  C\nHello"), subject = subject))
@@ -186,7 +186,7 @@ class PastedSongControllerTest {
     }
 
     @Test
-    fun `the clipboard's answers each become what they say`() = runTest {
+    fun `the clipboard’s answers each become what they say`() = runTest {
         val controller = controller()
         controller.newSongFromClipboard { ClipboardText.None }
         controller.newSongFromClipboard { ClipboardText.Refused(Res.string.paste_refused_web) }

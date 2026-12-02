@@ -218,7 +218,7 @@ class ChordProTabsTest {
     }
 
     @Test
-    fun `a section whose first piece was all somebody else's tab keeps its heading on the piece that is left`() {
+    fun `a section whose first piece was all somebody else’s tab keeps its heading on the piece that is left`() {
         val song = ChordProParser.parse(
             "{start_of_verse: Solo}\n{start_of_tab-guitar}\ne|--0--|\n{comment: again}\ne|--2--|\n{end_of_tab}\n{comment: For the ukulele}\n{start_of_tab-ukulele}\nA|--3--|\n{end_of_tab}\n{end_of_verse}",
         )

@@ -32,14 +32,14 @@ internal class DockOrderTest {
     }
 
     @Test
-    fun `the home group's rows stay first however dimmed and the other groups on the screen come next`() {
+    fun `the home group’s rows stay first however dimmed and the other groups on the screen come next`() {
         val rows = listOf(0 to "home", 0 to "home over E7", 1 to "bridge", 2 to "outro", 2 to "outro over B7")
         val order = dockScaleRowOrder(rows, groupOf = { it.first }, isHome = { it == 0 }, onScreen = setOf(2))
         assertEquals(listOf("home", "home over E7", "outro", "outro over B7", "bridge"), order.map { it.second })
     }
 
     @Test
-    fun `no range known leaves the scale rows in the song's order`() {
+    fun `no range known leaves the scale rows in the song’s order`() {
         val rows = listOf(0, 1, 2)
         assertEquals(rows, dockScaleRowOrder(rows, groupOf = { it }, isHome = { it == 0 }, onScreen = null))
     }

@@ -71,7 +71,7 @@ class DialogHostTest {
     }
 
     @Test
-    fun `the song info sheet of the file does not stay under an edit of the editor's text`() = runTest {
+    fun `the song info sheet of the file does not stay under an edit of the editor’s text`() = runTest {
         val host = DialogHost(backgroundScope)
         host.showDialog(DialogType.SongInfo(song = song, target = file))
         host.showDialog(DialogType.SongTags(song = song, target = draft))

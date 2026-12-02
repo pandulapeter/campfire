@@ -50,13 +50,13 @@ class SharedLinkChoicesTest {
     }
 
     @Test
-    fun `a song recorded under the setlists' folder is not the song`() {
+    fun `a song recorded under the setlists’ folder is not the song`() {
         val choices = sharedLinkChoices(plan, recorded = setOf("setlists/riverlight.cho"))
         assertEquals(ImportConflictResolution.KEEP_BOTH, choices.resolutionOf(ImportEntryKey(ImportEntryKey.Kind.SONG, 0)))
     }
 
     @Test
-    fun `a numbered copy kept beside the library's is not remembered as the link's`() {
+    fun `a numbered copy kept beside the library’s is not remembered as the link’s`() {
         val result = ImportResult(importedSongFileNames = listOf("riverlight.cho", "mine_2.cho", "new.cho"), importedSetlistFileNames = listOf("gig_2.setlist.json"))
         assertEquals(listOf("riverlight.cho", "new.cho"), sharedLinkSongFileNamesWrittenBy(plan, result))
         assertEquals(emptyList(), sharedLinkSetlistFileNamesWrittenBy(plan, result))

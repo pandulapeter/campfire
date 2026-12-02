@@ -48,7 +48,7 @@ class ImportPreviewingTest {
     }
 
     @Test
-    fun `a preview's song is read from its text - titled by the file it came in where the text names no title`() {
+    fun `a preview’s song is read from its text - titled by the file it came in where the text names no title`() {
         val song = importPreviewSongOf(entry("untitled.cho", text = "{key: G}\n{tempo: 96}\n[G]Hello", title = "Untitled"), importPreviewFileName("review", 0))
 
         assertEquals("Untitled", song.title)
@@ -60,7 +60,7 @@ class ImportPreviewingTest {
     }
 
     @Test
-    fun `a page's choice follows the choices its row reads`() {
+    fun `a page’s choice follows the choices its row reads`() {
         val key = ImportEntryKey(ImportEntryKey.Kind.SONG, 0)
         val left = ImportChoices(leftOut = setOf(key))
         val replaced = ImportChoices(conflictResolutions = mapOf(key to ImportConflictResolution.REPLACE))
@@ -98,7 +98,7 @@ class ImportPreviewingTest {
     }
 
     @Test
-    fun `a preview over the review has the review's Import and none where nothing can be ticked`() {
+    fun `a preview over the review has the review’s Import and none where nothing can be ticked`() {
         assertEquals(ImportPreviewActions(ImportPreviewAction.IMPORT_REVIEW), importPreviewActionsOf(review(entry("a.cho"), entry("b.cho")), isReviewPager = true))
         assertNull(importPreviewActionsOf(review(entry("a.cho", status = ImportPlan.Status.IDENTICAL)), isReviewPager = true))
     }

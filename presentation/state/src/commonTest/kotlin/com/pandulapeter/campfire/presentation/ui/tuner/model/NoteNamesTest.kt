@@ -25,7 +25,7 @@ class NoteNamesTest {
     }
 
     @Test
-    fun `a note is named in the reader's notation and in letters for a numbering`() {
+    fun `a note is named in the reader’s notation and in letters for a numbering`() {
         assertEquals("H", noteName(59, ChordNotation.GERMAN))
         assertEquals("E", noteName(40, ChordNotation.GERMAN))
         assertEquals("Mi", noteName(40, ChordNotation.LATIN))

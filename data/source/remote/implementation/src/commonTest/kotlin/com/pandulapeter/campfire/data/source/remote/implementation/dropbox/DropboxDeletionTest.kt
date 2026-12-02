@@ -108,7 +108,7 @@ class DropboxDeletionTest {
 
     /** A page that is not Dropbox's comes from something in between, and says nothing about any one file. */
     @Test
-    fun `a deletion answered with a page that is not Dropbox's is the network failing`() = runTest {
+    fun `a deletion answered with a page that is not Dropbox’s is the network failing`() = runTest {
         val provider = dropboxProvider {
             respond(content = "<html>portal</html>", status = HttpStatusCode.OK, headers = headersOf(HttpHeaders.ContentType, "text/html"))
         }

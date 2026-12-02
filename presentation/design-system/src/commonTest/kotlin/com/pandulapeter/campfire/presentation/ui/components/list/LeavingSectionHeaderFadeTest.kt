@@ -19,7 +19,7 @@ class LeavingSectionHeaderFadeTest {
         assertEquals(1f, leavingSectionHeaderOpacity(rowTop = 24f, pushedDistance = 0f, height = 48f, nameCenter = 28f))
 
     @Test
-    fun `a leaving header fades out as its name rises towards the window's top`() {
+    fun `a leaving header fades out as its name rises towards the window’s top`() {
         // Pinned under a 100 px status bar, its name is 128 px down, but the list lets it go once pushed 96 px.
         assertEquals(0.5f, leavingSectionHeaderOpacity(rowTop = 52f, pushedDistance = 48f, height = 96f, nameCenter = 28f))
         // Under a 4 px edge its name reaches the window's top after 32 px.

@@ -18,7 +18,7 @@ import kotlin.test.assertNull
 class InstallReferrerLinkTest {
 
     @Test
-    fun `the landing page's referrer is the link it names`() {
+    fun `the landing page’s referrer is the link it names`() {
         val link = assertIs<SharedLink.Readable>(installReferrerLink("campfire_link=$PAYLOAD"))
         assertEquals("Campfire night", link.title)
         assertEquals("abcdefghijklmnop", link.shareId)
@@ -30,12 +30,12 @@ class InstallReferrerLinkTest {
     }
 
     @Test
-    fun `a newer version's link is answered as one`() {
+    fun `a newer version’s link is answered as one`() {
         assertIs<SharedLink.FromNewerVersion>(installReferrerLink("campfire_link=2.something.new"))
     }
 
     @Test
-    fun `Play's own and a campaign's and an empty referrer are no link`() {
+    fun `Play’s own and a campaign’s and an empty referrer are no link`() {
         assertNull(installReferrerLink("utm_source=google-play&utm_medium=organic"))
         assertNull(installReferrerLink("utm_source=newsletter&utm_campaign=autumn"))
         assertNull(installReferrerLink(""))

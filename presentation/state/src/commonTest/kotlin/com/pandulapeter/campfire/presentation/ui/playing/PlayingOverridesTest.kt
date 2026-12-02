@@ -56,7 +56,7 @@ class PlayingOverridesTest {
     }
 
     @Test
-    fun `a tempo set back to the song's own is no override`() = runTest {
+    fun `a tempo set back to the song’s own is no override`() = runTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
         settle()
@@ -82,7 +82,7 @@ class PlayingOverridesTest {
     }
 
     @Test
-    fun `a capo is kept on the frets a capo can sit on and the song's own fret is no override`() = runTest {
+    fun `a capo is kept on the frets a capo can sit on and the song’s own fret is no override`() = runTest {
         val overrides = overrides()
         overrides.stepCapo(SONG, null, 100)
         settle()

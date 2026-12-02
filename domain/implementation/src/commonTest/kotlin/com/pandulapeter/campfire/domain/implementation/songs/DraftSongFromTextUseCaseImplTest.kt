@@ -25,7 +25,7 @@ class DraftSongFromTextUseCaseImplTest {
     )
 
     @Test
-    fun `a text with no header gets the placeholders and the template's lines set apart from the song`() {
+    fun `a text with no header gets the placeholders and the template’s lines set apart from the song`() {
         assertEquals(
             "{title: New song}\n{artist: Unknown artist}\n{key: }\n{capo: 0}\n{tempo: 120}\n{time: 4/4}\n\n[G]Lyrics\n",
             draft(text = "[G]Lyrics\n"),

@@ -45,7 +45,7 @@ class ChordSheetHtmlTest {
     }
 
     @Test
-    fun `a chord over a word's middle splits it in the converted song`() {
+    fun `a chord over a word’s middle splits it in the converted song`() {
         val song = ChordSheetConverter.convert(ChordSheet.ofPlainText(ChordSheetHtml.chordSheetText(HALLELUJAH)!!)).single()
 
         assertTrue("Hallel[C]ujah, Halle[Em]lujah" in song, song)
@@ -110,7 +110,7 @@ class ChordSheetHtmlTest {
     }
 
     @Test
-    fun `a flex row of chord boxes is read in its items' order - its direction arrow and hidden padding left out`() {
+    fun `a flex row of chord boxes is read in its items’ order - its direction arrow and hidden padding left out`() {
         val html = "<div style=\"display: flex; flex-flow: row-reverse wrap;\">" +
             "<div style=\"display: inline-block; order: 2;\"><div>D7</div><div></div></div>" +
             "<div style=\"display: inline-block; order: 1;\"><div>G</div><div></div></div>" +

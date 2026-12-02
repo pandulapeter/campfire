@@ -30,7 +30,7 @@ internal class DockDiagramSizeTest {
     }
 
     @Test
-    fun `the keyboard's diagram is wider than tall`() {
+    fun `the keyboard’s diagram is wider than tall`() {
         val keyboard = dockDiagramSize(isFretted = false, maxHeight = 30.dp)
         assertTrue(keyboard.width > keyboard.height)
     }

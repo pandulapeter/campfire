@@ -512,7 +512,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `an imported preview becomes the song's own screen once the library holds the song`() = runTest {
+    fun `an imported preview becomes the song’s own screen once the library holds the song`() = runTest {
         isLibraryIndexedAtOnce = false
         startController()
         handOver()
@@ -713,7 +713,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `a file batch queued behind a new song's editor is not read until the editor is left`() = runTest {
+    fun `a file batch queued behind a new song’s editor is not read until the editor is left`() = runTest {
         plannedSongs = listOf(songEntry("new.cho", text = "[G]Hello"))
         startController()
         enqueuePaste()
@@ -726,7 +726,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `a shared link's taken name it wrote before starts on Replace`() = runTest {
+    fun `a shared link’s taken name it wrote before starts on Replace`() = runTest {
         download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING))
         sharedLinkImports = mapOf(sharedLink.fileId to setOf("songs/riverlight.cho"))
@@ -744,7 +744,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `a shared link's taken name it never wrote keeps both`() = runTest {
+    fun `a shared link’s taken name it never wrote keeps both`() = runTest {
         download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING))
         // A crafted link copies the share id of a link the recipient imported, but serves another file.
@@ -763,7 +763,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `a shared link's import remembers what it wrote under its own names`() = runTest {
+    fun `a shared link’s import remembers what it wrote under its own names`() = runTest {
         download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(
             songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING),
@@ -1274,7 +1274,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `a write outlives a cleared view model and keeps the next one's queue waiting until it ends`() = runTest {
+    fun `a write outlives a cleared view model and keeps the next one’s queue waiting until it ends`() = runTest {
         plannedSkipped = listOf("notes.txt")
         val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
         startController(viewScope)
@@ -1352,7 +1352,7 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `the work's cancel ends a preparation as the screen's Cancel does`() = runTest {
+    fun `the work’s cancel ends a preparation as the screen’s Cancel does`() = runTest {
         prepareGate = CompletableDeferred()
         startController()
         val settled = enqueueTwoSongs()

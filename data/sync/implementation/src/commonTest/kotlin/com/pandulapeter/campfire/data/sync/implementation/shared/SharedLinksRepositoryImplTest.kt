@@ -75,7 +75,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `the copy uploaded is the one a run builds - from the library's spelling of a song the setlist spells otherwise`() = runTest {
+    fun `the copy uploaded is the one a run builds - from the library’s spelling of a song the setlist spells otherwise`() = runTest {
         val provider = FakeSyncProvider()
         val contents = FakeSharedCopyContents()
         val setlist = SyncKey(kind = LibraryCollections.SETLISTS, name = "gig.setlist.json")
@@ -149,7 +149,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `another device's share of a different item meanwhile is kept beside this one`() = runTest {
+    fun `another device’s share of a different item meanwhile is kept beside this one`() = runTest {
         val provider = FakeSyncProvider()
         val repository = repository(provider)
         val other = entry(shareId = "aaaaaaaaaaaaaaaa", fileName = "other.setlist.json")
@@ -164,7 +164,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `a link only the account's own people can open is not shared and its copy is deleted`() = runTest {
+    fun `a link only the account’s own people can open is not shared and its copy is deleted`() = runTest {
         val provider = FakeSyncProvider().apply { onCreateSharedLink = { SharedLinkResult.NotPublic } }
 
         val result = repository(provider).share(SharedLinkKind.SONG, "song.cho", "Song")
@@ -465,7 +465,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `refreshing brings another device's shares into the mirror`() = runTest {
+    fun `refreshing brings another device’s shares into the mirror`() = runTest {
         val provider = FakeSyncProvider()
         val other = entry(shareId = "aaaaaaaaaaaaaaaa", fileName = "gig.setlist.json")
         provider.writeDocumentElsewhere(SharedLinksFormat.NAME, encode(other))
@@ -792,7 +792,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `stopping a share while a run's step is uploading its copy waits for the step`() = runTest {
+    fun `stopping a share while a run’s step is uploading its copy waits for the step`() = runTest {
         val cloud = FakeSyncProvider()
         val (step, repository) = stepAndRepository(cloud)
         var stopping: Job? = null
@@ -816,7 +816,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `stopping everything while a run's step is uploading a copy waits for the step`() = runTest {
+    fun `stopping everything while a run’s step is uploading a copy waits for the step`() = runTest {
         val cloud = FakeSyncProvider()
         val (step, repository) = stepAndRepository(cloud)
         var stopping: Job? = null
@@ -836,7 +836,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `a run's step that uploads a copy another device stopped meanwhile deletes it again`() = runTest {
+    fun `a run’s step that uploads a copy another device stopped meanwhile deletes it again`() = runTest {
         val cloud = FakeSyncProvider()
         val (step, _) = stepAndRepository(cloud)
         // Another device, with a journal and so an application lock of its own: nothing holds its stop back.
@@ -853,7 +853,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `a run's step that uploads a copy another device found gone meanwhile deletes it again`() = runTest {
+    fun `a run’s step that uploads a copy another device found gone meanwhile deletes it again`() = runTest {
         val cloud = FakeSyncProvider()
         val (step, _) = stepAndRepository(cloud)
         // Another device's run deleted the copy (a stop whose list edit a disconnect forgot) and marked the entry dead.
@@ -871,7 +871,7 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `a stop deletes its copy again once its entry is gone so a run's late upload leaves nothing`() = runTest {
+    fun `a stop deletes its copy again once its entry is gone so a run’s late upload leaves nothing`() = runTest {
         val provider = FakeSyncProvider()
         val repository = repository(provider)
         val share = assertIs<CreateShareResult.Shared>(repository.share(SharedLinkKind.SONG, "song.cho", "Song")).share

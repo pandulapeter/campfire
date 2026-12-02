@@ -58,7 +58,7 @@ class SaveSongImageUseCaseImplTest {
     private val text = "{title: Chart}\n{image: src=photo.heic}\n{image: src=other.png}\n{image: photo.heic}\n"
 
     @Test
-    fun `a stored picture takes the missing name's place in every directive - written while pictures are kept`() = runTest {
+    fun `a stored picture takes the missing name’s place in every directive - written while pictures are kept`() = runTest {
         val library = Library(ImageIntake.Accepted("3f9a0c1d2e4b5a69.jpg"))
         val songs = Songs(text) { library }
         val result = SaveSongImageUseCaseImpl(library, songs)("chart.cho", text, "photo.heic", byteArrayOf(1, 2, 3))

@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 class FastScrollerStepTest {
 
     @Test
-    fun `an exact estimate scrolls by the thumb's step`() {
+    fun `an exact estimate scrolls by the thumb’s step`() {
         assertEquals(12f, fastScrollerStep(step = 12f, error = 0f))
         assertEquals(-12f, fastScrollerStep(step = -12f, error = 0f))
     }
@@ -30,7 +30,7 @@ class FastScrollerStepTest {
     }
 
     @Test
-    fun `a wrong estimate is caught up with at most twice the thumb's speed`() {
+    fun `a wrong estimate is caught up with at most twice the thumb’s speed`() {
         assertEquals(10f, fastScrollerStep(step = 5f, error = 10_000f))
         assertEquals(2.5f, fastScrollerStep(step = 5f, error = -10_000f))
         assertEquals(-10f, fastScrollerStep(step = -5f, error = -10_000f))

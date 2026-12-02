@@ -7,10 +7,11 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Every test the repository has: the unit tests of every module, run on the desktop target and again on macOS and
-# Windows, in headless Chrome, and on the iOS simulator, the UI tests (again on macOS), the large-archive import test,
-# the build logic's tests, the Node tests of the web build's storage worker and offline support, and every Python
-# script's tests (test_*.py); the checks the pre-commit hook runs too (license headers, store listings, regular expressions, iOS-tested
-# test names, file and function sizes, presentation modules' packages, and sync seams); and a compilation of every
+# Windows, in headless Chrome, on the iOS simulator, and on an Android emulator, the UI tests (again on macOS), the
+# large-archive import test, the build logic's tests, the Node tests of the web build's storage worker and offline
+# support, and every Python script's tests (test_*.py); the checks the pre-commit hook runs too (license headers, store
+# listings, regular expressions, device-tested test names, file and function sizes, presentation modules' packages, and
+# sync seams); and a compilation of every
 # platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
 # started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded app image on every system it ships for (Linux
 # on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
@@ -78,11 +79,14 @@ jobs:
       # language, or a language the app lacks fails here rather than in a release.
       - name: Check the store listings against what the release writes
         run: python3 .github/scripts/store_listings.py --check
-      # Android's ICU refuses a regular expression's bare brace the JVM, and so every test, accepts.
+      # Android's ICU refuses a regular expression's bare brace the JVM accepts, and copies the whole input for every match
+      # findAll finds. test-android finds either only where a test reaches it, and minutes later; this reads every
+      # expression and call, in seconds, as the pre-commit hook does.
       - name: Check the regular expressions' braces
         run: python3 .github/scripts/check_regexes.py
-      # Kotlin/Native refuses a comma in a test name the JVM accepts, in the modules whose tests run on the iOS simulator.
-      - name: Check the iOS-tested test names
+      # Android's DEX format refuses an apostrophe, a comma, or a plus in a test name the JVM accepts, and Kotlin/Native a
+      # comma; every module's common tests run on both.
+      - name: Check the device-tested test names
         run: python3 .github/scripts/check_test_names.py
       # The compiler does not report a constructor property only the object's initialization reads, which the IDE does;
       # the pre-commit hook judges every commit's Kotlin files the same way.
@@ -229,6 +233,48 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/start_android_release_build.sh app/android/build/outputs/apk/release/android-release.apk
+
+  # ART, Android's ICU regular expressions and Normalizer, its java.text and file system: every module's common tests run
+  # again on an emulator, as instrumented tests (gradle/build-logic). A job of its own beside android-release, since each
+  # boots an emulator and takes many minutes.
+  test-android:
+    name: Run the unit tests on an Android emulator
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      # Before the emulator boots, so it is not kept waiting through the compilation, and a download Maven Central refuses
+      # is retried by the script; the run below finds the test APKs built. Unqualified, as the run is.
+      - name: Build the test APKs
+        run: bash .github/scripts/gradlew_retrying.sh assembleAndroidDeviceTest --continue
+      # The emulator needs hardware acceleration, which a Linux runner has but does not grant its user.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # The unqualified task runs in every module that has tests, so a module that gains tests is covered without a
+      # change here; --continue reports every module's failures rather than the first. The API level android-release
+      # starts the app on; the test APKs need Android 11 or later (gradle/build-logic).
+      - name: Run the unit tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/gradlew_retrying.sh connectedAndroidDeviceTest --continue
+      - name: Upload failed unit test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-unit-test-reports
+          path: |
+            **/build/reports/androidTests/connected/**
+            **/build/outputs/androidTest-results/connected/**/*.xml
+          retention-days: 7
 
   compile-ios:
     name: Compile the iOS app
@@ -551,6 +597,7 @@ jobs:
       - test
       - compile
       - android-release
+      - test-android
       - compile-ios
       - compile-ios-again
       - ios-release

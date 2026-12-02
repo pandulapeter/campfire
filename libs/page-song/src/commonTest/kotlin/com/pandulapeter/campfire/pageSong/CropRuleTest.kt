@@ -98,7 +98,7 @@ class CropRuleTest {
     }
 
     @Test
-    fun `a title after the song's first line stays in the song`() {
+    fun `a title after the song’s first line stays in the song`() {
         assertEquals(emptyList(), cropOf(listOf(junk, metadata, song, song, title, song, song), lineCount = 7, blankLines = emptySet()).headerLines)
     }
 
@@ -176,7 +176,7 @@ class CropRuleTest {
         PageLineScores(floatArrayOf(junk, song, title, artist, metadata))
 
     @Test
-    fun `a tab staff after the song's first line is kept whatever the model says and one before it is not`() {
+    fun `a tab staff after the song’s first line is kept whatever the model says and one before it is not`() {
         val texts = listOf("e|---0---0---|---------|", "Intro", "Verse", "words", "words", "words", "e|---0---0---|---------|", "(Guitar 2)", "A|-2s7--[2]~~|~~~~~~~~|", "Share")
         val crop = PageCrop.of(listOf(junk, junk, song, song, song, song, junk, junk, junk, junk), blankLines = emptySet(), texts = texts)
         assertEquals(listOf(2, 3, 4, 5, 6, 7, 8), crop.keptLines)

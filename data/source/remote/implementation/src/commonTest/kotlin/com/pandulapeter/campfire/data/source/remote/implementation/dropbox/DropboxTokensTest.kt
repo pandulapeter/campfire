@@ -33,7 +33,7 @@ import kotlin.test.assertNull
 class DropboxTokensTest {
 
     @Test
-    fun `an expired token is renewed at Dropbox's token endpoint with the app key before the first request`() = runTest {
+    fun `an expired token is renewed at Dropbox’s token endpoint with the app key before the first request`() = runTest {
         val requests = mutableListOf<String>()
         var refreshForm = ""
         val provider = dropboxProvider(storage = StoredSyncCredentials(connectedCredentials(expiresAt = 0))) { request ->

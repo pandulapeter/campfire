@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 class SetlistSongTitlesTest {
 
     @Test
-    fun `an entry is found among the batch's songs before the library's and its own picked file's first`() {
+    fun `an entry is found among the batch’s songs before the library’s and its own picked file’s first`() {
         val songs = listOf(batchSong("Other River.cho", "River Song", origin = 1), batchSong("Own River.cho", "River Song", origin = 0))
 
         val resolved = resolve(entries = listOf("River Song.cho"), songs = songs, library = listOf(testSong("anna_bell-river_song.cho", title = "River Song")))

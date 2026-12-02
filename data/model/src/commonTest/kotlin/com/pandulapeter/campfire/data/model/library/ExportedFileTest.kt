@@ -44,7 +44,7 @@ internal class ExportedFileTest {
     }
 
     @Test
-    fun `pictures and attachments are judged by what the import stages never by the songs' budget`() {
+    fun `pictures and attachments are judged by what the import stages never by the songs’ budget`() {
         val songs = ImportLimits.MAX_IMPORT_SIZE
         val staged = ImportLimits.MAX_IMPORT_STAGED_SIZE
         val pictures = staged / 2

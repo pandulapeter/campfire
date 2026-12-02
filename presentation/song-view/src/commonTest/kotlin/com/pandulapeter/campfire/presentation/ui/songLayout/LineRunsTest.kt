@@ -65,7 +65,7 @@ class LineRunsTest {
     }
 
     @Test
-    fun `a grid is as many pieces as its lines and tablature as many as its lines and its longest line's wraps`() {
+    fun `a grid is as many pieces as its lines and tablature as many as its lines and its longest line’s wraps`() {
         assertEquals(3, listOf(grid(), grid(), grid()).runSlotCount(FoldableKind.GRID))
         assertEquals(1, listOf(tab(text = "")).runSlotCount(FoldableKind.TAB))
         assertEquals(30, List(30) { tab(text = "e|---|") }.runSlotCount(FoldableKind.TAB))

@@ -124,7 +124,7 @@ class ITunesSearchTest {
     }
 
     @Test
-    fun `songs become details candidates - a single's name not taken for an album and repeats dropped`() {
+    fun `songs become details candidates - a single’s name not taken for an album and repeats dropped`() {
         val body = """
             {"results":[
               {"wrapperType":"track","trackId":1,"trackName":"Wonderwall","artistName":"Oasis","collectionName":"(What's the Story) Morning Glory?",

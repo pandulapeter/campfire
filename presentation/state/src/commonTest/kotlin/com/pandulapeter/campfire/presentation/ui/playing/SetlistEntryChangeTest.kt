@@ -28,13 +28,13 @@ class SetlistEntryChangeTest {
     )
 
     @Test
-    fun `only the song's own entry is changed`() = assertEquals(
+    fun `only the song’s own entry is changed`() = assertEquals(
         listOf(Setlist.Entry(songFileName = "a.cho", tempo = 90), Setlist.Entry(songFileName = "b.cho", capo = 2)),
         setlist.withEntry("a.cho") { it.copy(tempo = 90) }?.entries,
     )
 
     @Test
-    fun `the entry of a song spelt as the library spells it is changed and keeps the file's spelling`() = assertEquals(
+    fun `the entry of a song spelt as the library spells it is changed and keeps the file’s spelling`() = assertEquals(
         listOf(Setlist.Entry(songFileName = "a.cho"), Setlist.Entry(songFileName = "b.cho", capo = 2, tempo = 90)),
         setlist.withEntry("B.cho") { it.copy(tempo = 90) }?.entries,
     )

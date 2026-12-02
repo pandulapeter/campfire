@@ -57,7 +57,7 @@ class SharedTextNameTest {
     }
 
     @Test
-    fun `a text with no letter or digit is no name rather than the library's fallback`() {
+    fun `a text with no letter or digit is no name rather than the library’s fallback`() {
         assertNull("😀 -- !".cleanedForFileName())
     }
 }

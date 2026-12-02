@@ -25,7 +25,7 @@ internal class AutoScrollCoverTest {
     }
 
     @Test
-    fun `a chord's or a scale's sheet only pauses the song`() {
+    fun `a chord’s or a scale’s sheet only pauses the song`() {
         assertEquals(AutoScrollCover.DOCK_SHEET, autoScrollCoverOf(visibleDialog = DialogType.Scale(scaleId = "major", rootName = "C"), top = destination))
         assertEquals(
             AutoScrollCover.DOCK_SHEET,

@@ -97,6 +97,8 @@ wrong or undo it".
   A collaborator that tests replace and production does not is built in a `@Single` module function that
   passes every argument explicitly.
 - Cross layers through the `mapper/` packages; never leak a document/entity type upwards.
+- `Regex.findAllInOnePass` (`:libs:chordpro`), never `findAll`, in code Android runs: on Android every match of
+  `findAll` copies the whole input.
 
 ## Files and packages
 
@@ -251,7 +253,8 @@ wrong or undo it".
 - **Every test is named as a backtick sentence** in the present tense (`` `a keep-both import numbers the new file` ``),
   uses `kotlin.test` only, and sits in the package of the code it tests, in the module that owns that code (UI tests:
   `tools/screenshots`, in the screen's package). A module's repository and use case fakes are shared stubs in its test
-  sources (each unused member failing the same way), not a copy per test file.
+  sources (each unused member failing the same way), not a copy per test file. A common test's name has no ASCII
+  apostrophe, comma, or plus (write ’), which Android's DEX refuses (`check_test_names.py`).
 
 ## Keep the CLAUDE.md files in sync
 

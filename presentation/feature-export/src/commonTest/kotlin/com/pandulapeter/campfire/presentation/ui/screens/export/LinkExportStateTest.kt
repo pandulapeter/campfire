@@ -94,20 +94,20 @@ class LinkExportStateTest {
     }
 
     @Test
-    fun `a share just made is shown before the account's list catches up`() {
+    fun `a share just made is shown before the account’s list catches up`() {
         val share = share()
         assertEquals(LinkExportState.Shared(share), stateOf(connected, creation = ShareCreation(target, CreateShareResult.Shared(share))))
     }
 
     @Test
-    fun `how sharing another item went is not this one's`() {
+    fun `how sharing another item went is not this one’s`() {
         val other = ShareTarget(SharedLinkKind.SONG, "a.cho")
         assertEquals(LinkExportState.NotShared, stateOf(connected, creation = ShareCreation(other, CreateShareResult.TooLarge)))
         assertEquals(LinkExportState.NotShared, stateOf(connected, creation = ShareCreation(other, result = null)))
     }
 
     @Test
-    fun `another item's share being made leaves this one's create link to press`() {
+    fun `another item’s share being made leaves this one’s create link to press`() {
         val state = stateOf(connected, creation = ShareCreation(ShareTarget(SharedLinkKind.SONG, "a.cho"), result = null))
         assertEquals(LinkExportState.NotShared, state)
         assertEquals(LinkAction.CREATE, linkActionOf(state))

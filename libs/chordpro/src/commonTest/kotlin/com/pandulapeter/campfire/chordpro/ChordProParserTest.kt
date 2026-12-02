@@ -42,7 +42,7 @@ class ChordProParserTest {
     }
 
     @Test
-    fun `a song written in German notation is parsed into the app's own`() {
+    fun `a song written in German notation is parsed into the app’s own`() {
         val song = ChordProParser.parse("{key: H}\n[H7]a [B]b [F/B]c\n{sog}\n| H . | B . |\n{eog}")
 
         assertEquals("B", song.metadata.key)
@@ -108,7 +108,7 @@ class ChordProParserTest {
     }
 
     @Test
-    fun `a transpose in the header is the whole song's - the last one winning`() {
+    fun `a transpose in the header is the whole song’s - the last one winning`() {
         listOf(
             "{transpose: 2}\n{transpose: 3}\n[C]a" to 3,
             "{transpose: 2}\n{transpose}\n[C]a" to 0,
@@ -230,7 +230,7 @@ class ChordProParserTest {
     }
 
     @Test
-    fun `a timing change takes the song's own value named further down`() {
+    fun `a timing change takes the song’s own value named further down`() {
         val text = "{title: X}\n{time: 4/4}\n\nla\n{time: 3/4}\nlo\n{tempo: 90}\nli"
 
         assertEquals(listOf(ChordProBlock.Timing(tempo = "90", time = "3/4")), ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Timing>())
@@ -1239,7 +1239,7 @@ class ChordProParserTest {
     }
 
     @Test
-    fun `a line in the body is the song's value only where its header has no line of that field`() {
+    fun `a line in the body is the song’s value only where its header has no line of that field`() {
         listOf<Triple<String, String, (ChordProMetadata) -> String?>>(
             Triple("key", "A", { it.key }),
             Triple("tempo", "96", { it.tempo }),

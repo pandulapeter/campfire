@@ -458,7 +458,7 @@ class DropboxRequestTest {
 
     /** A captive portal or a TLS-intercepting proxy answering for Dropbox, with a page of its own. */
     @Test
-    fun `a listing answered with a page that is not Dropbox's is the network failing`() = runTest {
+    fun `a listing answered with a page that is not Dropbox’s is the network failing`() = runTest {
         val provider = dropboxProvider { portalPage() }
         assertFailsWith<SyncNetworkException> { provider.list() }
     }

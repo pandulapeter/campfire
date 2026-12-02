@@ -218,7 +218,7 @@ class ChordProChordsTest {
     }
 
     @Test
-    fun `a song's chords are named once - in the order they are played - its key aside`() {
+    fun `a song’s chords are named once - in the order they are played - its key aside`() {
         val song = ChordProParser.parse(
             "{key: Bb}\n{comment: Intro: [Am] [*softly]}\n[G]la [C]la [G]la\n{start_of_grid}\n| D . C~E7 . |\n{end_of_grid}\n" +
                 "{start_of_tab}\nF\ne|--1--|\n{end_of_tab}\n{soc}\n[Em]la\n{eoc}\n{chorus}",
@@ -309,7 +309,7 @@ class ChordProChordsTest {
     }
 
     @Test
-    fun `a tab's chord row with bar lines and beat slashes is listed among the song's chords`() {
+    fun `a tab’s chord row with bar lines and beat slashes is listed among the song’s chords`() {
         assertEquals(listOf("G", "D"), ChordProChords.namesIn(ChordProParser.parse("{start_of_tab}\nG / / / | D\ne|--0--|\n{end_of_tab}")))
     }
 

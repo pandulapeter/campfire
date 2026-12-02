@@ -385,7 +385,7 @@ class SyncEngineConflictTest {
     }
 
     @Test
-    fun `a file met for the first time keeps the cloud folder's version under its name`() = runTest {
+    fun `a file met for the first time keeps the cloud folder’s version under its name`() = runTest {
         val copy = SyncKey(kind = LibraryCollections.SONGS, name = "song_1 (2).cho")
         val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to HERE))
         val provider = FakeSyncProvider(files = mapOf(song(1) to THERE))

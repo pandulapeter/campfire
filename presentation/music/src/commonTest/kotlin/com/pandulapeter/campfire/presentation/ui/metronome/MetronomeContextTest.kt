@@ -159,7 +159,7 @@ class MetronomeContextTest {
     }
 
     @Test
-    fun `the bar the panel draws is the stretch's then the song's then the default and the tab's own standalone`() {
+    fun `the bar the panel draws is the stretch’s then the song’s then the default and the tab’s own standalone`() {
         val song = Song(
             fileName = "a.cho",
             title = "A",
@@ -201,7 +201,7 @@ class MetronomeContextTest {
     }
 
     @Test
-    fun `a song's click is taken away with its toolbar's metronome or the feature - never before the preferences are read`() {
+    fun `a song’s click is taken away with its toolbar’s metronome or the feature - never before the preferences are read`() {
         assertFalse(isSongClickRemoved(songDetails, testPreferences()))
         assertTrue(isSongClickRemoved(songDetails, testPreferences().copy(isDockMetronomeEnabled = false)))
         assertTrue(isSongClickRemoved(songDetails, testPreferences().copy(isMetronomeEnabled = false)))

@@ -62,7 +62,7 @@ internal class StreamingInflaterTest {
     }
 
     @Test
-    fun `back references of 32768 bytes reach across the window's slide`() = runTest {
+    fun `back references of 32768 bytes reach across the window’s slide`() = runTest {
         val literals = Random(5).nextBytes(70_000)
         val stream = storedStream(literals, final = false) + farBackReferences(count = 300)
         val expected = literals.copyOf(literals.size + 300 * 258)

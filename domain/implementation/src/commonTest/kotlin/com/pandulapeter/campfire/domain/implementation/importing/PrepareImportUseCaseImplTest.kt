@@ -203,7 +203,7 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `a loose document of songs is planned as its songs - each with the document's origin`() = runTest {
+    fun `a loose document of songs is planned as its songs - each with the document’s origin`() = runTest {
         val archive = FakeArchiveRepository(songsIn = { file -> if (file.name == "songs.json") listOf(song("One.cho"), song("Two.cho")) else null })
 
         val plan = prepare(archive = archive)(listOf(song("first.cho"), ImportedFile("songs.json", "[]".encodeToByteArray())))
@@ -266,7 +266,7 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `a page's clutter is left out of its song and the whole page is kept for the editor`() = runTest {
+    fun `a page’s clutter is left out of its song and the whole page is kept for the editor`() = runTest {
         val plan = prepare(pageCropper = FakePageCropper { songLines(3, 4, 6, 7) })(listOf(page(PAGE)))
 
         val song = plan.songs.single()
@@ -288,7 +288,7 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `a page's title line before its song leaves the song and is suggested as its title and artist`() = runTest {
+    fun `a page’s title line before its song leaves the song and is suggested as its title and artist`() = runTest {
         val page = "Sign in\nRiverlight Chords by The Invented Band\nStrumming: down down up\n\n" + PAGE.substringAfter("Sign in\n\n")
         val plan = prepare(pageCropper = FakePageCropper { songLines(2, 4, 5, 7, 8, titleLine = 1, headerLines = listOf(1)) })(listOf(page(page)))
 
@@ -300,7 +300,7 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `a page's song with no title line is suggested nothing`() = runTest {
+    fun `a page’s song with no title line is suggested nothing`() = runTest {
         assertEquals(null, prepare(pageCropper = FakePageCropper { songLines(3, 4, 6, 7) })(listOf(page(PAGE))).songs.single().pageTitle)
     }
 

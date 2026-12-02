@@ -19,7 +19,7 @@ import kotlin.test.assertNull
 class TunerConfigTest {
 
     @Test
-    fun `strings mode listens for the instrument's strings`() {
+    fun `strings mode listens for the instrument’s strings`() {
         val config = tunerConfigOf(TunerSettings(), InstrumentTuning.GUITAR, StringCourses.SINGLE)
         assertEquals(InstrumentTuning.GUITAR.strings, config.strings)
     }

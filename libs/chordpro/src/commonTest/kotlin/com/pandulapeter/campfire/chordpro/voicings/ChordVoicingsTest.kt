@@ -53,7 +53,7 @@ class ChordVoicingsTest {
     }
 
     @Test
-    fun `preparing a tuning's table changes no shape it answers`() {
+    fun `preparing a tuning’s table changes no shape it answers`() {
         val chord = assertNotNull(ChordProChords.parse("C"))
         val before = ChordVoicings.all(chord, ChordTuning.UKULELE)
         ChordVoicings.prepare(ChordTuning.UKULELE)
@@ -64,7 +64,7 @@ class ChordVoicingsTest {
     }
 
     @Test
-    fun `the banjo plays the shapes its charts show - its fifth string open only where its note is the chord's`() {
+    fun `the banjo plays the shapes its charts show - its fifth string open only where its note is the chord’s`() {
         mapOf(
             "G" to "0 0 0 0 0", "C" to "0 2 0 1 2", "D" to "x 0 2 3 4", "Em" to "0 2 0 0 2", "Am" to "x 2 2 1 2", "D7" to "x 0 2 1 4",
             "G7" to "0 0 0 0 3", "F" to "x 3 2 1 3", "A7" to "0 2 2 2 2", "E7" to "x 0 1 0 2", "Bm" to "x 0 4 3 4",
@@ -140,7 +140,7 @@ class ChordVoicingsTest {
     }
 
     @Test
-    fun `a drop tuning's shapes are its table's - with their fingering`() {
+    fun `a drop tuning’s shapes are its table’s - with their fingering`() {
         val g = ChordVoicings.default(ChordProChords.parse("G")!!, ChordTuning.GUITAR_DROP_D) as ChordVoicing.Fretted
         assertEquals(listOf(4, 1, 0, 0, 0, 2), g.fingers)
         val d = ChordVoicings.default(ChordProChords.parse("D")!!, ChordTuning.GUITAR_DOUBLE_DROP_D) as ChordVoicing.Fretted
@@ -246,7 +246,7 @@ class ChordVoicingsTest {
     }
 
     @Test
-    fun `a stored shape moved from another root keeps the table's fingering`() {
+    fun `a stored shape moved from another root keeps the table’s fingering`() {
         val moved = listOf("C", "Am", "G7", "Fmaj7", "Bbm7b5", "F#m7", "Ebmaj7").flatMap { name ->
             val chord = ChordProChords.parse(name)!!
             val filed = ChordVoicingTables.guitar.map { ChordProDefinitions.read(it, ChordInstrument.GUITAR.id) as ChordProDefinitions.Reading.Shape }
@@ -262,7 +262,7 @@ class ChordVoicingsTest {
     }
 
     @Test
-    fun `the table lookup of one shape answers what the chord's table shapes do`() {
+    fun `the table lookup of one shape answers what the chord’s table shapes do`() {
         val tunings = listOf(ChordTuning.GUITAR, ChordTuning.GUITAR_DROP_D, ChordTuning.GUITAR_HALF_STEP_DOWN, ChordTuning.UKULELE_BARITONE, ChordTuning.BANJO)
         var searched = 0
         listOf("C", "Am", "G7", "Fmaj7", "C/E", "Bbm7b5").forEach { name ->

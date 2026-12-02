@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 class OnboardingCelebrationTest {
 
     @Test
-    fun `the app's own palette burns in its purple and its orange`() {
+    fun `the app’s own palette burns in its purple and its orange`() {
         assertEquals(
             listOf(CampfireColorScheme.light.primary, CampfireColorScheme.lightSecondAccent),
             CampfireColorScheme.lightCelebrationColors(),

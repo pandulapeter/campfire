@@ -17,18 +17,18 @@ class GridMetricsTest {
     private val metrics = GridMetrics(em = 16f, textHeight = 20f)
 
     @Test
-    fun `a repeat's dots stand clear of the heavy bar and inside the room left for them`() {
+    fun `a repeat’s dots stand clear of the heavy bar and inside the room left for them`() {
         assertTrue(metrics.repeatDotOffset - metrics.dotRadius > metrics.heavyWidth)
         assertTrue(metrics.repeatDotOffset + metrics.dotRadius < metrics.insetOf(GridEdge.REPEAT))
     }
 
     @Test
-    fun `a repeat's dots stand inside the box's height`() = metrics.repeatDotCentres.forEach { y ->
+    fun `a repeat’s dots stand inside the box’s height`() = metrics.repeatDotCentres.forEach { y ->
         assertTrue(y - metrics.dotRadius > metrics.edgeInset && y + metrics.dotRadius < metrics.boxHeight - metrics.edgeInset)
     }
 
     @Test
-    fun `a volta's bracket stands over its row`() {
+    fun `a volta’s bracket stands over its row`() {
         val top = 100f
         val bracketTop = metrics.voltaTopOf(top, metrics.strokeWidth)
         val bracketBottom = metrics.voltaBottomOf(top)
@@ -36,5 +36,5 @@ class GridMetricsTest {
     }
 
     @Test
-    fun `a held beat's line is thinner than a heavy edge`() = assertTrue(metrics.holdWidth < metrics.heavyWidth)
+    fun `a held beat’s line is thinner than a heavy edge`() = assertTrue(metrics.holdWidth < metrics.heavyWidth)
 }

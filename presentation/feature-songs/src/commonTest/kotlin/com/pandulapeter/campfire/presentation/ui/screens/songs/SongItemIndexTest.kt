@@ -95,7 +95,7 @@ class SongItemIndexTest {
     fun `a placeholder comes before the first card`() = assertEquals(2, groups.firstCardIndex(hasPlaceholder = true))
 
     @Test
-    fun `an empty section's header is counted before the first card`() {
+    fun `an empty section’s header is counted before the first card`() {
         val leadingEmpty = listOf(SongGroup(header = SongGroupHeader.Selection, songs = emptyList())) + groups
 
         assertEquals(2, leadingEmpty.firstCardIndex(hasPlaceholder = false))

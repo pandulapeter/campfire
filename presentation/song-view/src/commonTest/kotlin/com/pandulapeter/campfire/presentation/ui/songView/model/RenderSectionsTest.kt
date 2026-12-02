@@ -221,7 +221,7 @@ class RenderSectionsTest {
     }
 
     @Test
-    fun `a recall of a chorus labelled with the kind's bare name is numbered like it`() {
+    fun `a recall of a chorus labelled with the kind’s bare name is numbered like it`() {
         val sections = prepareSongLyrics(
             song = ChordProParser.parse("{soc}\na\n{eoc}\n{soc: Refrén}\nb\n{eoc}\n{chorus}"),
             shouldShowChords = true,
@@ -300,7 +300,7 @@ class RenderSectionsTest {
     }
 
     @Test
-    fun `a single unnamed row of a grid among a section's lines has no fold toggle of its own`() {
+    fun `a single unnamed row of a grid among a section’s lines has no fold toggle of its own`() {
         val text = "{start_of_grid}\n| C . . . |\n{end_of_grid}\nI follow the Moskva\n" +
             "{start_of_grid}\n| Dm . . . |\n| G . . . |\n{end_of_grid}\nDown to Gorky Park\n" +
             "{start_of_grid: label=\"Turnaround\"}\n| C . . . |\n{end_of_grid}\nListening to the wind of change\n" +
@@ -359,7 +359,7 @@ class RenderSectionsTest {
     }
 
     @Test
-    fun `the kinds of section the editor writes are headed in the app's language and any other kind as the file names it`() {
+    fun `the kinds of section the editor writes are headed in the app’s language and any other kind as the file names it`() {
         assertEquals(
             listOf("Bevezető: lines", "Pre-refrén: lines", "Szóló: lines", "Levezetés: lines", "Interlude: lines", "Szóló 2: lines"),
             shape("{start_of_intro}\nla\n{end_of_intro}\n{start_of_pre-chorus}\nla\n{end_of_pre-chorus}\n{start_of_solo}\nla\n{end_of_solo}\n" +
@@ -368,7 +368,7 @@ class RenderSectionsTest {
     }
 
     @Test
-    fun `a pre-chorus written without its hyphen is headed in the app's language too`() {
+    fun `a pre-chorus written without its hyphen is headed in the app’s language too`() {
         assertEquals(
             listOf("Pre-refrén: lines", "Pre-refrén: lines"),
             shape("{start_of_prechorus}\nla\n{end_of_prechorus}\n{start_of_pre_chorus}\nla\n{end_of_pre_chorus}"),

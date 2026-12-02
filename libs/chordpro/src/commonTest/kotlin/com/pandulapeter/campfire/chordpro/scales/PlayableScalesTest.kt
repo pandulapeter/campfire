@@ -107,7 +107,7 @@ class PlayableScalesTest {
     }
 
     @Test
-    fun `a power chord on the flat fifth is the riff's blues note - a triad there is not`() {
+    fun `a power chord on the flat fifth is the riff’s blues note - a triad there is not`() {
         fun isRiff(vararg names: String) = PlayableScales.isRockRiff(7, names.map { ChordProChords.parse(it)!! })
         assertTrue(isRiff("G5", "Bb5", "C5", "G5", "Bb5", "Db5", "C5"))
         assertFalse(isRiff("G5", "Bb5", "C5", "G5", "Bb5", "Db", "C5"))
@@ -117,7 +117,7 @@ class PlayableScalesTest {
     }
 
     @Test
-    fun `a dominant seventh chord's sheet offers the blues after Mixolydian`() {
+    fun `a dominant seventh chord’s sheet offers the blues after Mixolydian`() {
         val scales = PlayableScales.over(ChordProChords.parse("A7")!!).map { it.id }
         assertTrue(scales.indexOf("mixolydian") < scales.indexOf("blues"))
         assertTrue("minor_pentatonic" in scales)
@@ -213,13 +213,13 @@ class PlayableScalesTest {
     }
 
     @Test
-    fun `an altered turnaround keeps a song's blues`() {
+    fun `an altered turnaround keeps a song’s blues`() {
         assertTrue(isBlues(4, "E7", "A7", "E7", "B7b9"))
         assertFalse(isBlues(4, "E7b9", "A7", "B7"))
     }
 
     @Test
-    fun `a chord's sheet starts with its quality's textbook scales`() {
+    fun `a chord’s sheet starts with its quality’s textbook scales`() {
         assertEquals(listOf("locrian", "locrian_natural_2"), firstOf("Cm7b5", 2))
         assertEquals(listOf("diminished"), firstOf("Cdim7", 1))
         assertEquals(listOf("mixolydian", "dorian"), firstOf("C7sus4", 2))
@@ -238,5 +238,5 @@ class PlayableScalesTest {
     }
 
     @Test
-    fun `a first choice the chord's notes rule out is skipped`() = assertEquals(listOf("mixolydian_flat_6"), firstOf("C7b13", 1))
+    fun `a first choice the chord’s notes rule out is skipped`() = assertEquals(listOf("mixolydian_flat_6"), firstOf("C7b13", 1))
 }

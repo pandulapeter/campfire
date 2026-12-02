@@ -55,7 +55,7 @@ class WrittenModulationsTest {
     }
 
     @Test
-    fun `a chorus on the IV repeating the verse's progression is no key change`() {
+    fun `a chorus on the IV repeating the verse’s progression is no key change`() {
         val verse = section("verse", "G Em C D")
         val song = parse(verse, section("chorus", "C Am F G"), verse, section("chorus", "C Am F G"), key = "G")
         assertEquals(song.blocks, WrittenModulations.of(song.blocks, SongKey(SpelledNote(7, "G"), isMinor = false)))

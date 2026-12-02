@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 class ScreenShortcutsTest {
 
     @Test
-    fun `every main screen is numbered in the chrome's order - Settings included`() {
+    fun `every main screen is numbered in the chrome’s order - Settings included`() {
         val all = CampfireDestination.TopLevel.entries
         assertEquals(KeyShortcut.screens, all.map { screenShortcutOf(it, all) })
         all.forEach { destination -> assertEquals(destination, screenOf(screenShortcutOf(destination, all)!!, all)) }
@@ -34,7 +34,7 @@ class ScreenShortcutsTest {
     }
 
     @Test
-    fun `Ctrl or Cmd and F name only the screens switched on that have a search - in the chrome's order`() {
+    fun `Ctrl or Cmd and F name only the screens switched on that have a search - in the chrome’s order`() {
         val all = CampfireDestination.TopLevel.entries
         assertEquals(
             listOf(CampfireDestination.Songs, CampfireDestination.Setlists, CampfireDestination.Chords, CampfireDestination.Scales),

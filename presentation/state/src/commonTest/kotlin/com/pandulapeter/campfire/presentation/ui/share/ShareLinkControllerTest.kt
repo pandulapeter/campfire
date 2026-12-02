@@ -97,7 +97,7 @@ class ShareLinkControllerTest {
     }
 
     @Test
-    fun `an item's link is made while another's is still being made - each ending in its own entry`() = runTest {
+    fun `an item’s link is made while another’s is still being made - each ending in its own entry`() = runTest {
         val creations = Creations()
         val (controller, _) = controller(creations = creations)
 
@@ -144,7 +144,7 @@ class ShareLinkControllerTest {
     }
 
     @Test
-    fun `a share made here goes once the account's list has named it and then let it go`() = runTest {
+    fun `a share made here goes once the account’s list has named it and then let it go`() = runTest {
         val listed = MutableStateFlow(emptyList<Share>())
         val creations = Creations()
         val (controller, _) = controller(creations = creations, shares = listed)

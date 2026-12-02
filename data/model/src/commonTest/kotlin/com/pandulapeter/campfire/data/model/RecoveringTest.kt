@@ -29,7 +29,7 @@ class RecoveringTest {
     }
 
     @Test
-    fun `the block's value is answered`() = runTest {
+    fun `the block’s value is answered`() = runTest {
         var describeCount = 0
         val value = logger.recovering(describe = { describeCount++; "" }, fallback = { -1 }) { 42 }
 

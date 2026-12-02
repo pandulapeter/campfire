@@ -26,7 +26,7 @@ class AppLinksTest {
     fun `a query or a fragment is no part of the address`() = assertEquals("metronome", AppLinks.pathOf("campfire://metronome?from=widget#top"))
 
     @Test
-    fun `a link of another scheme is none of the app's`() = listOf("https://campfire-songbook.com/app/setlists", "campfire:setlists", "setlists").forEach {
+    fun `a link of another scheme is none of the app’s`() = listOf("https://campfire-songbook.com/app/setlists", "campfire:setlists", "setlists").forEach {
         assertNull(AppLinks.pathOf(it), it)
     }
 

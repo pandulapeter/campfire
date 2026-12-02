@@ -116,7 +116,7 @@ class PluralRulesTest {
     }
 
     @Test
-    fun `a zero item reads 0 before the language's own category`() {
+    fun `a zero item reads 0 before the language’s own category`() {
         val items = mapOf("zero" to "none", "one" to "one song", "other" to "songs")
         assertEquals("none", pluralItemOf(items, "fr", 0))
         assertEquals("none", pluralItemOf(items, "en", 0))

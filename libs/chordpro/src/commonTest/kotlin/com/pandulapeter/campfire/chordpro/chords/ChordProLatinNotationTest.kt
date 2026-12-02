@@ -174,7 +174,7 @@ class ChordProLatinNotationTest {
     }
 
     @Test
-    fun `a Latin text's comments and definitions come back in the standard notation`() {
+    fun `a Latin text’s comments and definitions come back in the standard notation`() {
         assertEquals("{c: Intro: [G] [D]}\nla la", ChordProNotation.convertText("{c: Intro: [Sol] [Re]}\nla la", ChordNotation.LATIN, ChordNotation.STANDARD))
         assertEquals(
             "{define: Am base-fret 1 frets x 0 2 2 1 0}\nla",

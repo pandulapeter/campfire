@@ -172,7 +172,7 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `an editor's address opens only its song in performance mode`() = assertEquals(
+    fun `an editor’s address opens only its song in performance mode`() = assertEquals(
         home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho"))).withoutIds(),
         BrowserRoutes.resolve(path = "song/a/edit", songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = true)?.withoutIds(),
     )
@@ -187,7 +187,7 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `the launcher shortcuts' new and paste addresses open the songs on the web`() = listOf("new", "paste", "/new/").forEach { path ->
+    fun `the launcher shortcuts’ new and paste addresses open the songs on the web`() = listOf("new", "paste", "/new/").forEach { path ->
         assertEquals(home, BrowserRoutes.resolve(path = path, songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = false), path)
     }
 
@@ -199,7 +199,7 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `every top level screen's address opens it`() = CampfireDestination.TopLevel.entries.forEach { destination ->
+    fun `every top level screen’s address opens it`() = CampfireDestination.TopLevel.entries.forEach { destination ->
         val resolved = BrowserRoutes.resolve(path = BrowserRoutes.pathOf(destination), songs = songs, setlists = setlists, current = home, isPerformanceModeEnabled = false)
         assertEquals(destination, resolved?.backStack?.last(), destination.toString())
     }
@@ -239,7 +239,7 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `a song's and a setlist's address open what they name - spaces and other scripts included`() {
+    fun `a song’s and a setlist’s address open what they name - spaces and other scripts included`() {
         val named = song("dé jà vu.cho")
         val namedSetlist = setlist.copy(fileName = "ünnep és más.setlist.json", entries = listOf(Setlist.Entry(songFileName = named.fileName)))
         val library = songs + named
@@ -253,7 +253,7 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `a setlist's own address brings it into sight only where the library holds it`() {
+    fun `a setlist’s own address brings it into sight only where the library holds it`() {
         assertEquals("set.setlist.json", BrowserRoutes.setlistToRevealOf(BrowserRoutes.setlistPathOf("set.setlist.json", null), setlists))
         assertNull(BrowserRoutes.setlistToRevealOf("setlist/gone", setlists))
         assertNull(BrowserRoutes.setlistToRevealOf("setlist/set/a", setlists))
@@ -283,7 +283,7 @@ class BrowserRoutesTest {
     )
 
     @Test
-    fun `a setlist's song pages through what the setlist holds now`() {
+    fun `a setlist’s song pages through what the setlist holds now`() {
         val stale = songDetails("a.cho", "x.cho", "b.cho", setlistFileName = "set.setlist.json", index = 2)
         val validated = BrowserRoutes.validate(
             state = home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Setlists, stale)),
@@ -394,7 +394,7 @@ class BrowserRoutesTest {
     )
 
     @Test
-    fun `a settings tab's address is opened forward with every main screen switched off`() {
+    fun `a settings tab’s address is opened forward with every main screen switched off`() {
         val features = features(areSongsEnabled = false, areToolsEnabled = false)
         val onFirstTab = home.copy(backStack = listOf(CampfireDestination.Settings))
         val resolved = resolveForward("settings/library", depth = 1, features = features, current = onFirstTab)
@@ -404,12 +404,12 @@ class BrowserRoutesTest {
     }
 
     @Test
-    fun `a tool's address is opened forward with the songs switched off`() {
+    fun `a tool’s address is opened forward with the songs switched off`() {
         assertNotNull(resolveForward("tuner", depth = 1, features = features(areSongsEnabled = false)))
     }
 
     @Test
-    fun `a switched-off screen's address is refused going forward`() {
+    fun `a switched-off screen’s address is refused going forward`() {
         assertNull(resolveForward("song/a", depth = 1, features = features(areSongsEnabled = false)))
     }
 

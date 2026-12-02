@@ -55,7 +55,7 @@ class ChordProMarkupLinesTest {
     }
 
     @Test
-    fun `leading whitespace counts into the value's offsets`() {
+    fun `leading whitespace counts into the value’s offsets`() {
         val text = "Words\n  {c: note}"
 
         assertEquals("note", covered(text, ChordProMarkupLines.markupRanges(text)[1]))

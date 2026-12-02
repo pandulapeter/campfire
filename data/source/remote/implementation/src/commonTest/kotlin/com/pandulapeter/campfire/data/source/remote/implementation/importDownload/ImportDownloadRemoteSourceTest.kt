@@ -72,7 +72,7 @@ class ImportDownloadRemoteSourceTest {
     }
 
     @Test
-    fun `nothing at the address is missing and the host's own trouble is unreachable`() = runTest {
+    fun `nothing at the address is missing and the host’s own trouble is unreachable`() = runTest {
         assertEquals(ImportDownload.Missing, source { _ -> respondError(HttpStatusCode.NotFound) }.download(URL, MAX))
         assertEquals(ImportDownload.Missing, source { _ -> respondError(HttpStatusCode.Forbidden) }.download(URL, MAX))
         assertEquals(ImportDownload.Missing, source { _ -> respond(ByteArray(0), HttpStatusCode.OK) }.download(URL, MAX))

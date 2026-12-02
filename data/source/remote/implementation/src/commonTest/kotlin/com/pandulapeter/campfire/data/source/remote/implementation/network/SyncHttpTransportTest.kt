@@ -240,7 +240,7 @@ class SyncHttpTransportTest {
     }
 
     @Test
-    fun `an answer of the service's passes through the transport as it is`() = runTest {
+    fun `an answer of the service’s passes through the transport as it is`() = runTest {
         assertFailsWith<SyncApiException> { syncTransport("Test service") { throw SyncApiException("Refused") } }
     }
 }

@@ -99,7 +99,7 @@ class PictureFitterTest {
     }
 
     @Test
-    fun `a copy the library would refuse too keeps the picture's own refusal`() = runTest {
+    fun `a copy the library would refuse too keeps the picture’s own refusal`() = runTest {
         copy = byteArrayOf(9)
         intakes[byteArrayOf(9).toList()] = ImageIntake.Refused(ImageRefusal.TOO_LARGE)
         intakes[HEIC.toList()] = ImageIntake.Refused(ImageRefusal.UNSUPPORTED_FORMAT)

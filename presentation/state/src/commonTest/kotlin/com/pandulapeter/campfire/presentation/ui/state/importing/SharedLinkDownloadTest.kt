@@ -25,7 +25,7 @@ class SharedLinkDownloadTest {
     }
 
     @Test
-    fun `a page or an empty file in the zip's place is a link that no longer works`() {
+    fun `a page or an empty file in the zip’s place is a link that no longer works`() {
         assertEquals(ImportFailure.LINK_GONE, ImportDownload.File(name = "x.zip", bytes = "<html>Error</html>".encodeToByteArray()).reason())
         assertEquals(ImportFailure.LINK_GONE, ImportDownload.File(name = "x.zip", bytes = ByteArray(0)).reason())
     }

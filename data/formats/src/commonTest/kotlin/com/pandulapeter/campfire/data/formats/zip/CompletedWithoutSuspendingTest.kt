@@ -30,7 +30,7 @@ internal class CompletedWithoutSuspendingTest {
     }
 
     @Test
-    fun `a block's exception arrives as itself`() {
+    fun `a block’s exception arrives as itself`() {
         val exception = ZipException("Damaged.")
 
         assertSame(exception, assertFailsWith<ZipException> { completedWithoutSuspending<Unit> { throw exception } })

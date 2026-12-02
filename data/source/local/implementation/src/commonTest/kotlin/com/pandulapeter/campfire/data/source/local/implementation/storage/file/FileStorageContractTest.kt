@@ -166,7 +166,7 @@ abstract class FileStorageContractTest {
     }
 
     @Test
-    fun `reads a directory under a file's name as missing`() = runTest {
+    fun `reads a directory under a file’s name as missing`() = runTest {
         makeDirectoryUnderFileName(StorageDirectory.SONGS, "a.cho")
 
         assertNull(fileStorage.readText(StorageDirectory.SONGS, "a.cho"))

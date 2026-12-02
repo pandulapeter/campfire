@@ -66,7 +66,7 @@ class EditorRevealTest {
     }
 
     @Test
-    fun `a left-to-right caret within the margin of the pane's left edge is revealed`() {
+    fun `a left-to-right caret within the margin of the pane’s left edge is revealed`() {
         assertEquals(552, horizontalRevealTarget(x = 600f, scroll = 580, viewportWidth = 500, contentWidth = 2_000, margin = 48f, isRightToLeft = false))
     }
 }

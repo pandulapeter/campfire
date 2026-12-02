@@ -52,7 +52,7 @@ class PageSnapshotTest {
     }
 
     @Test
-    fun `a long page that names a captcha somewhere is still the site's own`() {
+    fun `a long page that names a captcha somewhere is still the site’s own`() {
         val snapshot = PageSnapshot(text = SONG.repeat(80) + "\nThis form is protected by reCAPTCHA.", title = "Song", address = "https://chords.example.com/a")
 
         assertFalse(snapshot.isBotCheck())
@@ -78,7 +78,7 @@ class PageSnapshotTest {
     }
 
     @Test
-    fun `a line's marks are decoded but a blank or unaligned line has none`() {
+    fun `a line’s marks are decoded but a blank or unaligned line has none`() {
         val snapshot = PageSnapshot.decode(
             """{"text":"Sign in\n\nEm7\nToday","title":"t","address":"https://x.example.com/","marks":[
             {"link":1,"newBlock":1,"landmark":1,"size":0.88,"bold":0,"italic":0,"monospace":0,"heading":0},{},

@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class AbcTranspositionsTest {
 
     @Test
-    fun `a tune's own transposition is the sum of its header's transpose lines`() {
+    fun `a tune’s own transposition is the sum of its header’s transpose lines`() {
         assertEquals(3, AbcTranspositions.of("X:1\n%%transpose 2\nI:transpose 1\nK:C\nC|"))
     }
 

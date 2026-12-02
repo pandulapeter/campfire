@@ -259,7 +259,7 @@ internal class ZipReaderTest {
     }
 
     @Test
-    fun `a source's walk of records all pointing at one blob takes time in proportion to their count`() = runTest {
+    fun `a source’s walk of records all pointing at one blob takes time in proportion to their count`() = runTest {
         val block = ByteArray(65535) { 'a'.code.toByte() }
         val stream = (0 until 16).fold(ByteArray(0)) { stream, index ->
             stream + byteArrayOf(if (index == 15) 0x01 else 0x00, 0xFF.toByte(), 0xFF.toByte(), 0x00, 0x00) + block

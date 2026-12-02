@@ -46,7 +46,7 @@ class PageTextCropTest {
     }
 
     @Test
-    fun `a page's marks reach the cropper line by line and the log counts the aligned ones`() = runTest {
+    fun `a page’s marks reach the cropper line by line and the log counts the aligned ones`() = runTest {
         val logged = mutableListOf<String>()
         val marks = PAGE.split('\n').mapIndexed { index, line -> if (index == 1 || line.isBlank()) null else marks(isLink = index == 0) }
         val cropper = FakePageCropper { songLines(2, 3) }
@@ -59,7 +59,7 @@ class PageTextCropTest {
     }
 
     @Test
-    fun `marks of other lines than the text's are left out`() = runTest {
+    fun `marks of other lines than the text’s are left out`() = runTest {
         val cropper = FakePageCropper { songLines(2, 3) }
 
         PageTextCrop.cropped(PAGE, List(PAGE.split('\n').size - 1) { marks(isLink = true) }, cropper, Logger { })
@@ -100,7 +100,7 @@ class PageTextCropTest {
     }
 
     @Test
-    fun `a line before the song restating the header's title and artist is left out of the song`() = runTest {
+    fun `a line before the song restating the header’s title and artist is left out of the song`() = runTest {
         val page = "Sign in\nWonderwall Chords by Oasis\nOasis - wonderwall\n\nEm7      G\nToday is gonna be the day"
         val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(2, 4, 5, titleLine = 1, headerLines = listOf(1)) }, Logger { })
             ?.let(PageTextCrop::converted)
@@ -119,7 +119,7 @@ class PageTextCropTest {
     }
 
     @Test
-    fun `a title the converter reads from the page's own lines wins over the title line's`() = runTest {
+    fun `a title the converter reads from the page’s own lines wins over the title line’s`() = runTest {
         val page = "Sign in\nOasis - Wonderwall\n\nEm7      G\nToday is gonna be the day\n\nDsus4    A7sus4\nThat they're gonna throw it back to you\n\nComments"
         val converted = PageTextCrop.cropped(page, null, FakePageCropper { songLines(3, 4, 6, 7, titleLine = 1, headerLines = listOf(1)) }, Logger { })
             ?.let(PageTextCrop::converted)

@@ -29,7 +29,7 @@ class SharedCopyBuilderTest {
     private val contents = FakeSharedCopyContents()
 
     @Test
-    fun `a setlist naming a song in another case is built under the setlist's spelling by the listing and the index alike`() = runTest {
+    fun `a setlist naming a song in another case is built under the setlist’s spelling by the listing and the index alike`() = runTest {
         val library = FakeLibraryFileLocalSource(mapOf(GIG to setlistDocument("Gig", "Song.cho"), song("song") to "Song".encodeToByteArray()))
 
         val (listed, indexed) = buildBoth(library, SharedLinkKind.SETLIST, GIG, songNames = listOf("Song.cho"))

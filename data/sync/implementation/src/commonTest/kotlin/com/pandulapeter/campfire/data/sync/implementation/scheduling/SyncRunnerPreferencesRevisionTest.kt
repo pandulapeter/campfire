@@ -42,7 +42,7 @@ import kotlin.test.assertNotNull
 class SyncRunnerPreferencesRevisionTest {
 
     @Test
-    fun `a run downloads the preferences only when the folder's revision moved`() = runTest {
+    fun `a run downloads the preferences only when the folder’s revision moved`() = runTest {
         val provider = FakeSyncProvider(files = mapOf(song(1) to ONE), account = TEST_ACCOUNT)
         provider.documents[SyncedPreferencesDocument.FILE_NAME] = FolderDocumentJson.encode(document("""{"song_1.cho":{"capo":3}}""")) to "r1"
         val stateLocalSource = FakeSyncIndexLocalSource()
@@ -80,7 +80,7 @@ class SyncRunnerPreferencesRevisionTest {
     }
 
     @Test
-    fun `an oversized preferences document is written over with this device's values and the next run leaves it alone`() = runTest {
+    fun `an oversized preferences document is written over with this device’s values and the next run leaves it alone`() = runTest {
         val provider = FakeSyncProvider(files = mapOf(song(1) to ONE), account = TEST_ACCOUNT)
         provider.documents[SyncedPreferencesDocument.FILE_NAME] = "not read".encodeToByteArray() to "r1"
         provider.oversizedDocuments += SyncedPreferencesDocument.FILE_NAME

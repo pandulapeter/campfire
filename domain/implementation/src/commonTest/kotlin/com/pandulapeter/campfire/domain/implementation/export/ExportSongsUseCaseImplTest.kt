@@ -119,7 +119,7 @@ class ExportSongsUseCaseImplTest {
     }
 
     @Test
-    fun `a song's attachment goes under images beside its pictures - counted apart from them`() = runTest {
+    fun `a song’s attachment goes under images beside its pictures - counted apart from them`() = runTest {
         val picture = FakeImageRepository.picture(1)
         val pictureName = images.store(picture)
         val recording = ByteArray(300) { 7 }

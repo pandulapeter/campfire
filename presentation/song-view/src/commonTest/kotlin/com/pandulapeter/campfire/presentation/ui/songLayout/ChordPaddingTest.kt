@@ -48,7 +48,7 @@ class ChordPaddingTest {
         )
 
     @Test
-    fun `marked padding opens each run of padding with a mark and leaves the text's own spaces unmarked`() {
+    fun `marked padding opens each run of padding with a mark and leaves the text’s own spaces unmarked`() {
         fun ChordProLine.Lyrics.padded(marksPadding: Boolean) =
             padLyricsToFitChords(chordWidths = listOf(70f, 10f), gap = 0f, paddingWidth = 10f, measureWidth = { it.length * 10f }, paragraphDirection = null, marksPadding = marksPadding)
         val line = lyrics("[Am]is a [C]house")
@@ -146,7 +146,7 @@ class ChordPaddingTest {
     }
 
     @Test
-    fun `a line read the paragraph's way is padded the same in either direction or none`() {
+    fun `a line read the paragraph’s way is padded the same in either direction or none`() {
         val latin = lyrics("[C]Hello [G]world [Am]again")
         assertEquals(latin.padded(paragraphDirection = null), latin.padded(paragraphDirection = WritingDirection.LEFT_TO_RIGHT))
         val hebrew = lyrics("[Am]שלום [C]עולם [G]שוב")

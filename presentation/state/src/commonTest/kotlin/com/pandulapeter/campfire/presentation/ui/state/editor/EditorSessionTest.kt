@@ -229,7 +229,7 @@ class EditorSessionTest {
     private fun TestScope.fixture(notation: UserPreferences.Notation = UserPreferences.Notation.STANDARD) = Fixture(backgroundScope, notation)
 
     @Test
-    fun `the editor opened from a list has the song's details screen under it`() = runTest {
+    fun `the editor opened from a list has the song’s details screen under it`() = runTest {
         fixture().session.openEditor("a.cho")
         val details = backStack[1] as CampfireDestination.SongDetails
         assertEquals(listOf("a.cho"), details.songFileNames)
@@ -237,7 +237,7 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `the editor opened from the song's details screen goes straight on top of it`() = runTest {
+    fun `the editor opened from the song’s details screen goes straight on top of it`() = runTest {
         val details = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
         backStack += details
         fixture().session.openEditor("a.cho")
@@ -298,7 +298,7 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a chord typed in the reader's notation is not unsaved against the file's spelling of it`() = runTest {
+    fun `a chord typed in the reader’s notation is not unsaved against the file’s spelling of it`() = runTest {
         files["a.cho"] = "[Bb]One"
         backStack += CampfireDestination.SongEditor(fileName = "a.cho")
         val fixture = fixture(UserPreferences.Notation.GERMAN)
@@ -413,7 +413,7 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a suggested title is selected in a new song's editor`() = runTest {
+    fun `a suggested title is selected in a new song’s editor`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", PageTitle(title = "Riverlight", artist = "The Invented Band"))
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n[G]Hello", fixture.session.editorDraft.value?.text)
@@ -422,7 +422,7 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `the title a page's header names comes before the subject's and is selected while its whole page keeps the subject's`() = runTest {
+    fun `the title a page’s header names comes before the subject’s and is selected while its whole page keeps the subject’s`() = runTest {
         val fixture = fixture()
         val song = ImportPlan.SongEntry(
             fileName = "new.cho",
@@ -461,7 +461,7 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a new song's first save writes it and its editor goes on over the song's details screen`() = runTest {
+    fun `a new song’s first save writes it and its editor goes on over the song’s details screen`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", null)
         val entryKey = (backStack.last() as CampfireDestination.SongEditor).entryKey

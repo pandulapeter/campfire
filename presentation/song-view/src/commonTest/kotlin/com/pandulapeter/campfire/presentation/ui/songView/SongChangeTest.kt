@@ -30,7 +30,7 @@ class SongChangeTest {
     }
 
     @Test
-    fun `the song's first section and its comments stay`() {
+    fun `the song’s first section and its comments stay`() {
         assertFalse(RenderSection.Metadata(ChordProMetadata(title = "A")).leavesWith(chordsOff, 0..0))
     }
 

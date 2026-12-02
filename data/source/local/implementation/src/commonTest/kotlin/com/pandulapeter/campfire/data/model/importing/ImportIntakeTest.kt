@@ -55,7 +55,7 @@ internal class ImportIntakeTest {
     }
 
     @Test
-    fun `another app's backup is staged by its name`() {
+    fun `another app’s backup is staged by its name`() {
         assertEquals(Decision.Stage, ImportIntake.decide("Library.SBPBACKUP", null, ByteArray(0)))
         assertEquals(Decision.Stage, ImportIntake.decide("set.sbp", 10, textHead))
     }

@@ -19,7 +19,7 @@ class ScaleChipRowTest {
     private fun chord(spelling: String?, name: String = spelling ?: "C") = SongChord(name = name, chord = ChordProChords.parse(name)!!, spelling = spelling)
 
     @Test
-    fun `a chord's scales are played on its root as the chord spells it`() {
+    fun `a chord’s scales are played on its root as the chord spells it`() {
         assertEquals("Eb", chordRootName(chord("Ebm7")))
         assertEquals("D#", chordRootName(chord("D#m")))
         assertEquals("F#", chordRootName(chord("F#/A#")))

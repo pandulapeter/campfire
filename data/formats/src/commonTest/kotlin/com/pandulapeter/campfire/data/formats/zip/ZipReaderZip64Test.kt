@@ -45,7 +45,7 @@ internal class ZipReaderZip64Test {
     }
 
     @Test
-    fun `an end record needing a ZIP64 record that is not there is refused like Info-ZIP's streamed one`() = runTest {
+    fun `an end record needing a ZIP64 record that is not there is refused like Info-ZIP’s streamed one`() = runTest {
         assertEquals(RealWriterArchives.SMALL_NAMES, readArchive(RealWriterArchives.INFO_ZIP_STREAMED.hexToByteArray()).entries.map { it.name })
 
         assertFailsWith<ZipException> { ZipReader.open(ByteArrayZipSource(RealWriterArchives.INFO_ZIP_ZIP64_STREAMED.hexToByteArray())) }
@@ -111,7 +111,7 @@ internal class ZipReaderZip64Test {
     }
 
     @Test
-    fun `local headers past 4 GiB are found through the central directory's ZIP64 fields`() = runTest {
+    fun `local headers past 4 GiB are found through the central directory’s ZIP64 fields`() = runTest {
         val entries = listOf(
             Zip64TestEntry("a.cho", "{title: A}".encodeToByteArray(), marked = setOf(LOCAL_HEADER_OFFSET), localZip64 = true),
             Zip64TestEntry("b.cho", "{title: B}".encodeToByteArray(), marked = setOf(LOCAL_HEADER_OFFSET)),
@@ -134,7 +134,7 @@ internal class ZipReaderZip64Test {
     }
 
     @Test
-    fun `the ZIP64 record's values win over stale 32-bit ones`() = runTest {
+    fun `the ZIP64 record’s values win over stale 32-bit ones`() = runTest {
         val entries = List(3) { Zip64TestEntry("$it.cho", "{title: $it}".encodeToByteArray()) }
 
         for (archive in listOf(
@@ -180,7 +180,7 @@ internal class ZipReaderZip64Test {
     }
 
     @Test
-    fun `a central header's marker without its value leaves the entry out`() = runTest {
+    fun `a central header’s marker without its value leaves the entry out`() = runTest {
         val data = "{title: A}".encodeToByteArray()
         val cases = listOf(
             // A marker and no field at all.

@@ -36,7 +36,7 @@ class IncomingPictureLinksTest {
     }
 
     @Test
-    fun `pictures past what is left of the import's picture budget are reported too large`() = runTest {
+    fun `pictures past what is left of the import’s picture budget are reported too large`() = runTest {
         val first = FakeImageRepository.picture(1)
         val second = FakeImageRepository.picture(2)
         val downloads = FakeImportDownloadRepository(mapOf(FIRST to first, SECOND to second))

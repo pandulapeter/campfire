@@ -23,7 +23,7 @@ class EditorKeyboardTest {
     }
 
     @Test
-    fun `an upright phone's keyboard leaves a short window but keeps the control row`() {
+    fun `an upright phone’s keyboard leaves a short window but keeps the control row`() {
         assertTrue(isTypingInShortWindow(imeHeight = 300.dp, windowHeight = 640.dp))
         assertFalse(isControlRowHidden(imeHeight = 300.dp, windowHeight = 640.dp))
     }

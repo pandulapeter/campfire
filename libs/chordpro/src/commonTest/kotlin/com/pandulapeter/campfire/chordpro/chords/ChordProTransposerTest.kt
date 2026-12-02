@@ -269,7 +269,7 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `a modulation of a transposed song names its key on top of the whole song's`() {
+    fun `a modulation of a transposed song names its key on top of the whole song’s`() {
         val parsed = ChordProParser.parse("{key: G}\n{transpose: 2}\n[G]a\n{transpose: 3}\n[G]b")
         val song = ChordProTransposer.transpose(parsed, parsed.metadata.transpose)
 
@@ -438,7 +438,7 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `a text moved with a capo moves a tab's chord names but not its frets`() {
+    fun `a text moved with a capo moves a tab’s chord names but not its frets`() {
         val text = "{key: Am}\n[Am]la\n{start_of_tab}\nAm      G\ne|-0-----3-|\n{end_of_tab}"
 
         assertEquals(
@@ -460,7 +460,7 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `an abc tune's own transpose line is moved further and gone where it comes back to nothing`() {
+    fun `an abc tune’s own transpose line is moved further and gone where it comes back to nothing`() {
         assertEquals(
             "{start_of_abc}\nX:1\n%%transpose 5\nK:C\nC|\n{end_of_abc}",
             ChordProTransposer.transposeText("{start_of_abc}\nX:1\n%%transpose 3\nK:C\nC|\n{end_of_abc}", 2),
@@ -502,7 +502,7 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `a caret keeps its place when a tune's transpose line is written or removed`() {
+    fun `a caret keeps its place when a tune’s transpose line is written or removed`() {
         val text = "{start_of_abc}\nX:1\nK:C\nC|\n{end_of_abc}\n[C]la la"
         val lyricOffset = text.indexOf("la la") + 3
         val (up, upOffset) = transposed(text, 2, lyricOffset)
@@ -519,7 +519,7 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `a caret keeps its line when one tune's transpose line is removed and another's written`() {
+    fun `a caret keeps its line when one tune’s transpose line is removed and another’s written`() {
         val text = "{start_of_abc}\nX:1\n%%transpose -1\nK:C\nC|\n{end_of_abc}\n[C]la la\n{start_of_abc}\nX:2\nK:C\nC|\n{end_of_abc}"
         val (up, upOffset) = transposed(text, 1, text.indexOf("la la") + 3)
 
@@ -860,7 +860,7 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `transposing text keeps a CR-only file's line endings`() {
+    fun `transposing text keeps a CR-only file’s line endings`() {
         assertEquals("[C#]la\r[G#]lo\r", ChordProTransposer.transposeText("[C]la\r[G]lo\r", 1, preferFlats = false))
     }
 

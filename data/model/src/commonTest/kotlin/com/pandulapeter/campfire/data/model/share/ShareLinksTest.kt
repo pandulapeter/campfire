@@ -49,7 +49,7 @@ class ShareLinksTest {
     }
 
     @Test
-    fun `a messenger's query before the fragment is ignored`() {
+    fun `a messenger’s query before the fragment is ignored`() {
         assertEquals(link, ShareLinks.parse("https://campfire-songbook.com/s/?fbclid=IwAR0abc#${link.payload}"))
     }
 
@@ -59,7 +59,7 @@ class ShareLinksTest {
     }
 
     @Test
-    fun `the download is built from the parts on Dropbox's direct host`() {
+    fun `the download is built from the parts on Dropbox’s direct host`() {
         assertEquals(
             "https://dl.dropboxusercontent.com/scl/fi/abc123def456ghi789jkl/k3jq7abcdz2m5x6y.zip?rlkey=a1b2c3d4e5f6g7h8i9j0k1l2m&dl=1",
             link.downloadUrl,

@@ -43,7 +43,7 @@ class KeyChordTest {
     )
 
     @Test
-    fun `a chord is written with the modifiers' names and plus signs - in the language's words`() {
+    fun `a chord is written with the modifiers’ names and plus signs - in the language’s words`() {
         assertEquals("Ctrl+S", KeyShortcut.SAVE.chord.label(isApple = false, names = english))
         assertEquals("Strg+S", KeyShortcut.SAVE.chord.label(isApple = false, names = german))
         assertEquals("Ctrl++", KeyShortcut.ZOOM_IN.chord.label(isApple = false, names = english))
@@ -61,7 +61,7 @@ class KeyChordTest {
     }
 
     @Test
-    fun `Ctrl or Cmd + Shift + I inserts a picture beside Italic - everywhere but the web - whose developer tools own it`() {
+    fun `Ctrl or Cmd with Shift and I inserts a picture beside Italic - everywhere but the web - whose developer tools own it`() {
         assertTrue(KeyShortcut.INSERT_IMAGE.chord.matches(Key.I, isCtrlOrMeta = true, isShift = true, isAlt = false))
         assertFalse(KeyShortcut.INSERT_IMAGE.chord.matches(Key.I, isCtrlOrMeta = true, isShift = false, isAlt = false))
         assertTrue(ShortcutPlatforms.NOT_WEB == KeyShortcut.INSERT_IMAGE.platforms)
@@ -81,7 +81,7 @@ class KeyChordTest {
     }
 
     @Test
-    fun `undo and redo and the editor search's steps are told apart by Shift`() {
+    fun `undo and redo and the editor search’s steps are told apart by Shift`() {
         assertTrue(KeyShortcut.UNDO.chord.matches(Key.Z, isCtrlOrMeta = true, isShift = false, isAlt = false))
         assertFalse(KeyShortcut.UNDO.chord.matches(Key.Z, isCtrlOrMeta = true, isShift = true, isAlt = false))
         assertTrue(KeyShortcut.REDO.chord.matches(Key.Z, isCtrlOrMeta = true, isShift = true, isAlt = false))
@@ -91,7 +91,7 @@ class KeyChordTest {
     }
 
     @Test
-    fun `the new chords are written with their keys' names`() {
+    fun `the new chords are written with their keys’ names`() {
         assertEquals("Ctrl+Shift+↑", KeyShortcut.TRANSPOSE_UP.chord.label(isApple = false, names = english))
         assertEquals("⇧⌘↓", KeyShortcut.TRANSPOSE_DOWN.chord.label(isApple = true, names = english))
         assertEquals("Shift+F3", KeyShortcut.FIND_PREVIOUS.chord.label(isApple = false, names = english))

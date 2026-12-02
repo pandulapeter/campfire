@@ -24,7 +24,7 @@ class PdfParagraphsTest {
     }
 
     @Test
-    fun `a stanza break set tighter than two lines is read from the document's own leading`() = runTest {
+    fun `a stanza break set tighter than two lines is read from the document’s own leading`() = runTest {
         val stanza = listOf(18.0 to "First line", 12.0 to "Second line", 12.0 to "Third line", 12.0 to "Fourth line")
         assertEquals(
             listOf("First line", "Second line", "Third line", "Fourth line", "", "First line", "Second line", "Third line", "Fourth line", "", "First line", "Second line", "Third line", "Fourth line"),

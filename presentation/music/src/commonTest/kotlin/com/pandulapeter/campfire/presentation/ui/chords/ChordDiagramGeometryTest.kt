@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 class ChordDiagramGeometryTest {
 
     @Test
-    fun `a shape under a capo is drawn where it is played - the capo across the window's first row`() {
+    fun `a shape under a capo is drawn where it is played - the capo across the window’s first row`() {
         // An A played as a G shape at the second fret: the frets 2 to 5, the capo on 2, numbered from the nut.
         val capoed = chordDiagramGeometryOf(ChordVoicing.Fretted(listOf(3, 2, 0, 0, 0, 3)), ChordTuning.GUITAR, root = 9, capo = 2) as ChordDiagramGeometry.Fretted
         assertEquals(2, capoed.baseFret)

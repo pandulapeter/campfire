@@ -34,17 +34,17 @@ class ChordPlacementTest {
     }
 
     @Test
-    fun `a latin word's chord in a hebrew line starts over its first letter`() {
+    fun `a latin word’s chord in a hebrew line starts over its first letter`() {
         assertEquals(80f, left(anchor = 80f, previousChordEdge = 160f, isRunRightToLeft = false, isLineRightToLeft = true))
     }
 
     @Test
-    fun `a latin word's chord in a hebrew line is pushed leftwards off the chord before it`() {
+    fun `a latin word’s chord in a hebrew line is pushed leftwards off the chord before it`() {
         assertEquals(100f, left(anchor = 120f, previousChordEdge = 130f, isRunRightToLeft = false, isLineRightToLeft = true))
     }
 
     @Test
-    fun `a hebrew word's chord in a latin line ends over its first letter and is pushed rightwards off the chord before it`() {
+    fun `a hebrew word’s chord in a latin line ends over its first letter and is pushed rightwards off the chord before it`() {
         assertEquals(70f, left(anchor = 100f, previousChordEdge = 20f, isRunRightToLeft = true, isLineRightToLeft = false))
         assertEquals(90f, left(anchor = 100f, previousChordEdge = 90f, isRunRightToLeft = true, isLineRightToLeft = false))
     }

@@ -126,7 +126,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a setlist that carries no date is the same as the library's dated one`() {
+    fun `a setlist that carries no date is the same as the library’s dated one`() {
         // The bundled demo setlist names no day, and the copy the library holds was dated by the import that planted it.
         val library = setlist(fileName = "summer_set.setlist.json", title = "Summer set").copy(date = LocalDate(2026, 9, 28))
 
@@ -187,7 +187,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a setlist following an edited song kept next to the library's is a new setlist`() = runTest {
+    fun `a setlist following an edited song kept next to the library’s is a new setlist`() = runTest {
         val (songs, setlists) = planEditedSongWithItsSetlist()
         assertEquals(listOf(ImportPlan.Status.CONFLICTING), songs.map { it.status })
         // Before anything is written, the plan expects the song in place, which is what replacing and skipping do.
@@ -206,7 +206,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a setlist following an edited song that replaced or left the library's is the same`() = runTest {
+    fun `a setlist following an edited song that replaced or left the library’s is the same`() = runTest {
         val (_, setlists) = planEditedSongWithItsSetlist()
 
         // Replacing writes the song over song.cho and skipping leaves song.cho alone: either way it is where it was.
@@ -241,7 +241,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a setlist whose two entries land on one song is the library's own on reimport`() = runTest {
+    fun `a setlist whose two entries land on one song is the library’s own on reimport`() = runTest {
         val songs = ImportPlanner.planSongs(
             incoming = listOf(song(A, sourceFileName = "x.cho"), song(A, sourceFileName = "x_2.cho")),
             libraryFileNames = listOf("x.cho"),
@@ -293,7 +293,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a conflict copy given before the library's song is new`() = runTest {
+    fun `a conflict copy given before the library’s song is new`() = runTest {
         val plan = plan(
             library = mapOf("x.cho" to A),
             song(text = B, sourceFileName = "x (2).cho"),
@@ -306,7 +306,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a different song is new whichever side of the library's song it arrives on`() = runTest {
+    fun `a different song is new whichever side of the library’s song it arrives on`() = runTest {
         val libraryFirst = plan(library = mapOf("x.cho" to A), song(text = A), song(text = B))
         val libraryLast = plan(library = mapOf("x.cho" to A), song(text = B), song(text = A))
 
@@ -317,7 +317,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `repeats around the library's song follow the first of them`() = runTest {
+    fun `repeats around the library’s song follow the first of them`() = runTest {
         val repeatAfterLibrary = plan(library = mapOf("x.cho" to A), song(text = B), song(text = A), song(text = B))
         val repeatBeforeLibrary = plan(library = mapOf("x.cho" to A), song(text = A), song(text = B), song(text = B))
 
@@ -336,7 +336,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `two different songs before the library's song are both new`() = runTest {
+    fun `two different songs before the library’s song are both new`() = runTest {
         val plan = plan(library = mapOf("x.cho" to A), song(text = B), song(text = C), song(text = A))
 
         assertEquals(listOf(ImportPlan.Status.NEW, ImportPlan.Status.NEW, ImportPlan.Status.IDENTICAL), plan.map { it.status })
@@ -344,7 +344,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a different song is still a question when the batch does not bring the library's song`() = runTest {
+    fun `a different song is still a question when the batch does not bring the library’s song`() = runTest {
         val plan = plan(library = mapOf("x.cho" to A), song(text = B))
 
         assertEquals(listOf(ImportPlan.Status.CONFLICTING), plan.map { it.status })
@@ -482,7 +482,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a setlist that stops being the library's on replan is never replaced`() = runTest {
+    fun `a setlist that stops being the library’s on replan is never replaced`() = runTest {
         val other = SONG_SETLIST.copy(entries = listOf(Setlist.Entry(songFileName = "other.cho")))
         val songs = planEditedSong()
         val planned = ImportPlanner.planSetlists(
@@ -587,7 +587,7 @@ internal class ImportPlannerTest {
     }
 
     @Test
-    fun `a different song next to the library's under another spelling is new`() = runTest {
+    fun `a different song next to the library’s under another spelling is new`() = runTest {
         val library = mapOf("Wonderwall.cho" to A)
         val plan = ImportPlanner.planSongs(
             incoming = listOf(
@@ -643,7 +643,7 @@ internal class ImportPlannerTest {
         ImportPlanner.planSongs(incoming.toList(), library.keys) { library[it] }
 
     @Test
-    fun `a song written with short directives is the library's own`() = runTest {
+    fun `a song written with short directives is the library’s own`() = runTest {
         val library = "{title: River}\n{artist: Band}\n\n{start_of_chorus}\n[C]la\n{end_of_chorus}\n"
         val incoming = "{t:River}\n{artist:Band}\n\n{soc}\n[C]la\n{eoc}\n"
 

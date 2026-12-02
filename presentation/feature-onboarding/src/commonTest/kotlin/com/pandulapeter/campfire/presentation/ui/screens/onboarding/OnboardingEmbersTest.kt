@@ -31,7 +31,7 @@ class OnboardingEmbersTest {
     }
 
     @Test
-    fun `an ember rises from under the window's bottom edge and dims as it goes`() {
+    fun `an ember rises from under the window’s bottom edge and dims as it goes`() {
         embers.forEach { ember ->
             val early = assertNotNull(ember.frameAt(ember.delay + ember.lifetime * 0.1f))
             val late = assertNotNull(ember.frameAt(ember.delay + ember.lifetime * 0.9f))

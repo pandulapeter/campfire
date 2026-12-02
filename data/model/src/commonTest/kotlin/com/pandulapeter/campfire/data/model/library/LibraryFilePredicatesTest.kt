@@ -60,7 +60,7 @@ class LibraryFilePredicatesTest {
     }
 
     @Test
-    fun `a library file is named by its content and an allowed extension - a picture's name being an attachment's too`() {
+    fun `a library file is named by its content and an allowed extension - a picture’s name being an attachment’s too`() {
         val digits = "3fa9c2e81b7d4f06"
 
         assertTrue(LibraryFiles.isLibraryAttachmentName("$digits.pdf"))

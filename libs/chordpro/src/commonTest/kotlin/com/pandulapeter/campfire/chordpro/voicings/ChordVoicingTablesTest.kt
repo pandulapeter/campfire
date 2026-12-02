@@ -93,7 +93,7 @@ class ChordVoicingTablesTest {
     }
 
     @Test
-    fun `a shape that leaves out its chord's root sounds no note twice where its chord has a shape that does not`() {
+    fun `a shape that leaves out its chord’s root sounds no note twice where its chord has a shape that does not`() {
         tablesByTuning.forEach { (tuning, lines) ->
             val instrument = tuning.instrument
             lines.forEach { line ->

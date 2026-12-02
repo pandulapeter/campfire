@@ -64,7 +64,7 @@ class ChordSheetSpelledChordsTest {
     }
 
     @Test
-    fun `pieces of a lyric end at a heading after the row's last chord`() {
+    fun `pieces of a lyric end at a heading after the row’s last chord`() {
         assertEquals(
             listOf("Em    G", "Words", "Chorus"),
             ChordSheetSpelledChords.lines(listOf("Em", "G", "(E minor)", "Words ", "(G major)", "Chorus")).map { it.trimEnd() },

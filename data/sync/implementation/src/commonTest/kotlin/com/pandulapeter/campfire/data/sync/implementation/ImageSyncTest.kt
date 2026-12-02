@@ -189,7 +189,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `a picture only the editor's unsaved text names is kept by sync`() = runTest {
+    fun `a picture only the editor’s unsaved text names is kept by sync`() = runTest {
         val (a, b) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))
         // A has the song open, its unsaved text still naming the picture, while B drops the picture's line and prunes it.
         a.heldPictures = setOf(PHOTO.key.name)
@@ -204,7 +204,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `a picture gone from the folder stays and goes back up while only the editor's unsaved text names it`() = runTest {
+    fun `a picture gone from the folder stays and goes back up while only the editor’s unsaved text names it`() = runTest {
         val (a, b) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))
         b.library.files -= song(1)
         b.library.files -= PHOTO.key
@@ -284,7 +284,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `a picture gone from every device comes back from the folder's history when an older version revives its song`() = runTest {
+    fun `a picture gone from every device comes back from the folder’s history when an older version revives its song`() = runTest {
         val (a, _) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))
         a.library.files -= song(1)
         a.library.files -= PHOTO.key
@@ -301,7 +301,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `a current device that still holds a revived song's picture brings it back without the history`() = runTest {
+    fun `a current device that still holds a revived song’s picture brings it back without the history`() = runTest {
         val (a, b) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))
         a.library.files -= song(1)
         a.library.files -= PHOTO.key
@@ -409,7 +409,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `an attachment over a picture's limit reaches the other device`() = runTest {
+    fun `an attachment over a picture’s limit reaches the other device`() = runTest {
         val a = Device(mapOf(song(1) to attaching(RECORDING), RECORDING.key to RECORDING.bytes))
         val b = Device()
         a.sync(cloud)
@@ -421,7 +421,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `files over a picture's limit move one at a time - beside the others`() = runTest {
+    fun `files over a picture’s limit move one at a time - beside the others`() = runTest {
         val video = attachment(Random(2).nextBytes(RECORDING.bytes.size))
         val a = Device(mapOf(song(1) to attaching(RECORDING, video), RECORDING.key to RECORDING.bytes, video.key to video.bytes))
         a.sync(cloud)

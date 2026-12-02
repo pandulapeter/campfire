@@ -46,7 +46,7 @@ class ChordProParserTextColorTest {
     }
 
     @Test
-    fun `a colour that cannot be read gives the lyrics the reader's colour`() {
+    fun `a colour that cannot be read gives the lyrics the reader’s colour`() {
         assertEquals(listOf(null), textColors("{textcolour: red}\n{textcolour: not a colour}\none"))
     }
 

@@ -89,7 +89,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `the ChordPro program's text export is read as the chord sheet it is`() {
+    fun `the ChordPro program’s text export is read as the chord sheet it is`() {
         val text = "-- Title: Oh! Susanna\n\n-- Start of verse\n  G          D\nI come from Alabama\n-- End of verse\n\n" +
             "-- Start of chorus\nC          G\nOh, Susanna\n-- End of chorus\n\n{chorus}"
         val result = convert(text)
@@ -202,7 +202,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a capo marked with its shapes' key makes that key the song's in every language the app prints it in`() {
+    fun `a capo marked with its shapes’ key makes that key the song’s in every language the app prints it in`() {
         // The capo labels and the shapes markers as each language's strings.xml has them.
         val languages = listOf(
             "Capo" to "Em shapes",
@@ -495,7 +495,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a title is told by its type against the whole document's body not against the page it opens`() {
+    fun `a title is told by its type against the whole document’s body not against the page it opens`() {
         fun line(text: String, size: Double) = ChordSheet.Line(listOf(span(text, 0.0, text.length * size, size = size)))
         fun page(title: String, words: String) = ChordSheet.Page(listOf(line(title, 2.0)) + ChordSheet.ofPlainText("Am    C\n$words").pages.single().lines)
         fun contents(heading: String, entries: List<String>) = ChordSheet.Page(listOf(line(heading, 1.0)) + entries.map { line(it, 0.8) })
@@ -515,7 +515,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a lyrics-only song singing two other songs' titles in one line of its stanza is a song not the contents`() {
+    fun `a lyrics-only song singing two other songs’ titles in one line of its stanza is a song not the contents`() {
         val sheet = ChordSheet(
             listOf(
                 titledPage("Amen", "Amen, amen\nSo let it be"),
@@ -528,7 +528,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `an index setting each song's artist before its title is the contents`() {
+    fun `an index setting each song’s artist before its title is the contents`() {
         val index = ChordSheet.Page(ChordSheet.ofPlainText("Newton – Amazing Grace 2\nTraditional – Be Thou My Vision 3\nAnonymous – Gloria 4").pages.single().lines)
         val sheet = ChordSheet(
             listOf(
@@ -629,7 +629,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a staff's harmonics and the playing marks under it stay in the tab`() {
+    fun `a staff’s harmonics and the playing marks under it stay in the tab`() {
         val result = convert("e|---0---|\nB|---3*--|\nG|--<12>-|\nPM-|   PM")
         assertEquals("{start_of_tab}\ne|---0---|\nB|---3*--|\nG|--<12>-|\nPM-|   PM\n{end_of_tab}\n", result)
     }
@@ -784,7 +784,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `bold titles of the body's size split a songbook but a page opening with a bold chorus does not`() {
+    fun `bold titles of the body’s size split a songbook but a page opening with a bold chorus does not`() {
         fun page(lead: String, words: String, isChorus: Boolean) = ChordSheet.Page(
             bold(ChordSheet.ofPlainText(lead).pages.single().lines) +
                 ChordSheet.ofPlainText("Am    C\n$words").pages.single().lines.let { if (isChorus) bold(it) else it },
@@ -804,7 +804,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a page repeating the song's title continues the song and leaves the repetition out`() {
+    fun `a page repeating the song’s title continues the song and leaves the repetition out`() {
         fun sheet(header: ChordSheet.Line) = ChordSheet(
             listOf(
                 ChordSheet.Page(
@@ -875,7 +875,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a chorus set apart in bold ends where the lyrics return to the verses' type and a chorus heading over a verse recalls it`() {
+    fun `a chorus set apart in bold ends where the lyrics return to the verses’ type and a chorus heading over a verse recalls it`() {
         fun line(text: String, bold: Boolean = false) = ChordSheet.Line(text.mapIndexed { index, c -> span(c.toString(), index * 6.0, (index + 1) * 6.0, bold = bold) })
         val lines = listOf(
             line("Song", bold = true),
@@ -897,7 +897,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a chorus set apart by an inset ends where the lyrics return to the verses' edge`() {
+    fun `a chorus set apart by an inset ends where the lyrics return to the verses’ edge`() {
         val result = convert("Somebody told me\nWe were born to sing\n\nChorus:\n    Hey now you're a star\n    Get your game on\nIt's a cool place\nAnd it gets colder\n\nChorus")
         assertEquals(
             "Somebody told me\nWe were born to sing\n\n{start_of_chorus: Chorus}\nHey now you're a star\nGet your game on\n" +
@@ -907,7 +907,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a headed chorus set in by less than a character ends where an unheaded verse returns to the verses' edge`() {
+    fun `a headed chorus set in by less than a character ends where an unheaded verse returns to the verses’ edge`() {
         fun line(text: String, left: Double = 40.0, size: Double = 12.0) =
             ChordSheet.Line(text.mapIndexed { index, c -> span(c.toString(), left + index * 6.0, left + (index + 1) * 6.0, size) })
         fun chorus() = listOf(line("Chorus", left = 48.0), line("Oh my darling, oh my darling", left = 48.0), line("You are lost and gone forever", left = 48.0))
@@ -922,7 +922,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a chorus set in at the top of the next column ends where a verse returns to that column's edge`() {
+    fun `a chorus set in at the top of the next column ends where a verse returns to that column’s edge`() {
         fun line(text: String, column: Int, inset: Double = 0.0, size: Double = 12.0) = ChordSheet.Line(
             text.mapIndexed { index, c -> span(c.toString(), 40.0 + column * 260.0 + inset + index * 6.0, 46.0 + column * 260.0 + inset + index * 6.0, size) },
             column = column,
@@ -950,7 +950,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a centred sheet's chorus is not cut where a line happens to start where the last verse line did`() {
+    fun `a centred sheet’s chorus is not cut where a line happens to start where the last verse line did`() {
         fun centred(text: String, size: Double = 10.0) = ChordSheet.Line(
             text.mapIndexed { index, c ->
                 ChordSheet.Span(c.toString(), 300.0 - text.length * 3.0 + index * 6.0, 300.0 - text.length * 3.0 + (index + 1) * 6.0, size)
@@ -978,7 +978,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `an inset chorus with a wrapped line hanging further in or typed a space unevenly or still ends where the verses' edge returns`() {
+    fun `an inset chorus with a wrapped line hanging further in or typed a space unevenly or still ends where the verses’ edge returns`() {
         val expected = "{end_of_chorus}\nIt's a cool place\nAnd it gets colder\n\n{chorus}\n"
         val wrapped = convert(
             "Somebody told me\nWe were born to sing\n\nChorus:\n    Hey now you're a star, get your game on\n        go play\n" +
@@ -1128,7 +1128,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a song whose later pages open with bold part names of the body's size stays one song`() {
+    fun `a song whose later pages open with bold part names of the body’s size stays one song`() {
         fun line(text: String, bold: Boolean = false, size: Double = 10.0) =
             ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 6.0, (index + 1) * 6.0, size, isBold = bold) })
         val chords = line("G       C", bold = true)
@@ -1203,7 +1203,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a chorus heading over the chorus's own words is that chorus written out - however it is set`() {
+    fun `a chorus heading over the chorus’s own words is that chorus written out - however it is set`() {
         val result = convert("Somebody told me\n\nChorus:\n    Hey now you're a star\n    Get your game on\nIt's a cool place\n\nChorus:\nHey now you're a star\nGet the show on")
         assertTrue(result.endsWith("{start_of_chorus: Chorus}\nHey now you're a star\nGet the show on\n{end_of_chorus}\n"), result)
     }
@@ -1250,7 +1250,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a lyric of Campfire's own export reads back unchanged - a word its markup set in bold included`() {
+    fun `a lyric of Campfire’s own export reads back unchanged - a word its markup set in bold included`() {
         fun glyphs(text: String, size: Double, bold: Boolean = false) = ChordSheet.Line(
             text.mapIndexed { index, character -> span(character.toString(), index * size * 0.6, (index + 1) * size * 0.6, size, bold) },
         )
@@ -1295,7 +1295,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a key printed with an accidental sign is written with the file's ASCII accidental`() {
+    fun `a key printed with an accidental sign is written with the file’s ASCII accidental`() {
         fun glyphs(text: String, size: Double, bold: Boolean = false) = ChordSheet.Line(
             text.mapIndexed { index, character -> span(character.toString(), index * size * 0.6, (index + 1) * size * 0.6, size, bold) },
         )
@@ -1337,7 +1337,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a chord ending short of a right-to-left word's first letter where a space starts is the letter's`() {
+    fun `a chord ending short of a right-to-left word’s first letter where a space starts is the letter’s`() {
         val glyphs = listOf(
             span("\u05e9", 92.0, 100.0), span("\u05dc", 86.0, 92.0), span("\u05d5", 83.0, 86.0), span("\u05dd", 77.0, 83.0),
             span(" ", 74.0, 77.0), span("\u05e2", 66.0, 74.0), span("\u05d5", 63.0, 66.0), span("\u05dc", 57.0, 63.0), span("\u05dd", 51.0, 57.0),
@@ -1363,7 +1363,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a chord of a pointed right-to-left row never splits a letter from its points which share the next letter's glyph`() {
+    fun `a chord of a pointed right-to-left row never splits a letter from its points which share the next letter’s glyph`() {
         // "הַמַּעֲלוֹת" as a PDF groups it: each letter's points drawn within the next letter's glyph, and so in its piece.
         val glyphs = listOf(
             span("\u05d4", 92.0, 100.0), span("\u05b7\u05de", 84.0, 92.0), span("\u05bc\u05b7\u05e2", 76.0, 84.0),
@@ -1377,7 +1377,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a right-to-left plain text sets each chord where a right-to-left display shows it not at its character's index`() {
+    fun `a right-to-left plain text sets each chord where a right-to-left display shows it not at its character’s index`() {
         // "הנה מה טוב ומה נעים" under "Dm         Am": shown from the right, the chords and the spaces between them are one
         // left-to-right run, so Am stands over the first word and Dm over the fourth, the other way round from their
         // indices in the row.
@@ -1387,7 +1387,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a Latin word's chord in a right-to-left plain text stands at the word's left edge`() {
+    fun `a Latin word’s chord in a right-to-left plain text stands at the word’s left edge`() {
         // "שבת אחים (Psalm 133)" shown from the right: "(Psalm 133)" left of the Hebrew words, E typed over its P.
         val result = convert("E                Am\n\u05e9\u05d1\u05ea \u05d0\u05d7\u05d9\u05dd (Psalm 133)")
         assertTrue("[Am]\u05e9\u05d1\u05ea \u05d0\u05d7\u05d9\u05dd ([E]Psalm 133)" in result, result)
@@ -1508,7 +1508,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a label's chords are their own line never set into the lyric under it`() {
+    fun `a label’s chords are their own line never set into the lyric under it`() {
         assertEquals(
             "{start_of_verse: Verse 1}\n[G] [D] [Em] [C]\nThe river runs beside the road\n{end_of_verse}\n",
             convert("Verse 1: G D Em C\nThe river runs beside the road"),
@@ -1722,17 +1722,17 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a fragment's chord rows are set into the lyrics under them`() {
+    fun `a fragment’s chord rows are set into the lyrics under them`() {
         assertEquals("[Am]Hello [C]world\nsecond line", ChordSheetConverter.convertFragment("Am     C\nHello world\nsecond line"))
     }
 
     @Test
-    fun `a fragment's chord row with no lyrics under it is bracketed on its own line`() {
+    fun `a fragment’s chord row with no lyrics under it is bracketed on its own line`() {
         assertEquals("[G] [D] [Em]\n\n[Am]Hello [C]world\n", ChordSheetConverter.convertFragment("G  D  Em\n\nAm     C\nHello world\n"))
     }
 
     @Test
-    fun `a fragment's headings become sections and its first line is no title`() {
+    fun `a fragment’s headings become sections and its first line is no title`() {
         assertEquals(
             "My Song Title\n{start_of_verse: Verse 1}\n[Am]Hello [C]world\n{end_of_verse}",
             ChordSheetConverter.convertFragment("My Song Title\nVerse 1:\nAm     C\nHello world"),
@@ -1744,7 +1744,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a fragment's closing line break comes after the section it opened`() {
+    fun `a fragment’s closing line break comes after the section it opened`() {
         assertEquals(
             "{start_of_chorus: Chorus}\n[G]Sing it [D]loud\n{end_of_chorus}\n",
             ChordSheetConverter.convertFragment("Chorus:\nG       D\nSing it loud\n"),
@@ -1752,12 +1752,12 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a fragment's metadata lines stay lines of text`() {
+    fun `a fragment’s metadata lines stay lines of text`() {
         assertEquals("Capo 2\n[Am]Hello [C]world", ChordSheetConverter.convertFragment("Capo 2\nAm     C\nHello world"))
     }
 
     @Test
-    fun `a fragment's prose cannot become markup`() {
+    fun `a fragment’s prose cannot become markup`() {
         assertEquals("[G]Sing [C]along\n(a note) {stays}", ChordSheetConverter.convertFragment("G    C\nSing along\n[a note] {stays}"))
     }
 
@@ -1785,7 +1785,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a fragment's tabs and wide chord rows are placed by their columns`() {
+    fun `a fragment’s tabs and wide chord rows are placed by their columns`() {
         assertEquals("[Am]Hello   world [C]", ChordSheetConverter.convertFragment("Am\t\t\tC\nHello\tworld"))
         assertEquals("[Am]Hello [C]", ChordSheetConverter.convertFragment("Am            C\nHello"))
     }
@@ -1848,7 +1848,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `margin labels beside a second column open its sections - measured against that column's own body`() {
+    fun `margin labels beside a second column open its sections - measured against that column’s own body`() {
         fun column(index: Int, offset: Double, text: String) = ChordSheet.ofPlainText(text).pages.single().lines.map { line ->
             line.copy(spans = line.spans.map { it.copy(start = it.start + offset, end = it.end + offset) }, column = index)
         }
@@ -1871,14 +1871,14 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a note printed before or between a row's chords is an annotation where it stands`() {
+    fun `a note printed before or between a row’s chords is an annotation where it stands`() {
         assertEquals("[*x]Now my [C]heart [G]cries out\n", convert("(x)    C     G\nNow my heart cries out"))
         assertEquals("[G]Because [*to v:]of the Lord [D]Jesus\n", convert("G       (to v:)     D\nBecause of the Lord Jesus"))
         assertEquals("[*x] [C] [G]\n", convert("(x)  C   G"))
     }
 
     @Test
-    fun `an italic word among a row's upright chords is an annotation where it stands - an italic chord or bar line staying what it is`() {
+    fun `an italic word among a row’s upright chords is an annotation where it stands - an italic chord or bar line staying what it is`() {
         fun line(vararg parts: Pair<String, Boolean>): ChordSheet.Line {
             var x = 0.0
             return ChordSheet.Line(parts.flatMap { (text, italic) -> text.map { c -> ChordSheet.Span(c.toString(), x, x + 6.0, 10.0, isItalic = italic).also { x += 6.0 } } })
@@ -1891,7 +1891,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `dashes filling a chord's width at the end of a lyric are left out - sung ones kept`() {
+    fun `dashes filling a chord’s width at the end of a lyric are left out - sung ones kept`() {
         assertEquals("[Am]tonight [G]\n", convert("Am       G\ntonight-----"))
         assertEquals("[Am]Oh [C]tonight-----\n", convert("Am C\nOh tonight-----"))
         assertEquals("[Am]Ah - - [G]-\n", convert("Am     G\nAh - - -"))
@@ -2091,7 +2091,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a column wraps at three of its type's ems from the next one and a row's first word takes the width of its chord`() {
+    fun `a column wraps at three of its type’s ems from the next one and a row’s first word takes the width of its chord`() {
         fun line(text: String, column: Int, start: Double) =
             ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), start + index * 6.0, start + (index + 1) * 6.0, 10.0) }, column = column)
         val lines = listOf(
@@ -2175,7 +2175,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a wrapped row's first word takes the no-break spaces set after it along onto the row`() {
+    fun `a wrapped row’s first word takes the no-break spaces set after it along onto the row`() {
         fun line(text: String, column: Int, start: Double) =
             ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), start + index * 6.0, start + (index + 1) * 6.0, 10.0) }, column = column)
         val lines = listOf(
@@ -2193,7 +2193,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a credit under the title naming its words or music - longer than the title - is the song's artist`() {
+    fun `a credit under the title naming its words or music - longer than the title - is the song’s artist`() {
         fun convert(credit: String) = ChordSheetConverter.convert(
             ChordSheet(
                 listOf(
@@ -2210,7 +2210,7 @@ class ChordSheetConverterTest {
     }
 
     @Test
-    fun `a line between the title and the song's key row is its artist - however long`() {
+    fun `a line between the title and the song’s key row is its artist - however long`() {
         val lines = listOf(ChordSheet.Line(listOf(span("Hello", 0.0, 10.0, size = 2.0, bold = true)))) +
             ChordSheet.ofPlainText("The Band With A Long Name\nKey: C\n\nAm    C\nHello world").pages.single().lines
         assertEquals(

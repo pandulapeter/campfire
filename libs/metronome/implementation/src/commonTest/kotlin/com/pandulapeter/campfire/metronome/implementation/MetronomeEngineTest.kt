@@ -246,7 +246,7 @@ class MetronomeEngineTest {
     }
 
     @Test
-    fun `a start right after a preview keeps playing past the preview's hold`() = runTest {
+    fun `a start right after a preview keeps playing past the preview’s hold`() = runTest {
         val engine = engine()
         engine.preview(MetronomeSound.CLICK, BeatLevel.ACCENT)
         runCurrent()
@@ -301,7 +301,7 @@ class MetronomeEngineTest {
     }
 
     @Test
-    fun `no beat is released after a stop - however far the output's position runs`() = runTest {
+    fun `no beat is released after a stop - however far the output’s position runs`() = runTest {
         val engine = engine()
         val beats = beatsOf(engine)
         engine.start(pattern)

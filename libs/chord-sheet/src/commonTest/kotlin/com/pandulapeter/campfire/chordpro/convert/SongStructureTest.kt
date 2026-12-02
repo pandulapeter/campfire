@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 class SongStructureTest {
 
     @Test
-    fun `a grid's shape printed over it is the grid's not a section's label`() {
+    fun `a grid’s shape printed over it is the grid’s not a section’s label`() {
         fun line(text: String, bold: Boolean = false, size: Double = 12.0) =
             ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 7.0, (index + 1) * 7.0, size, isBold = bold) })
         val lines = listOf(
@@ -58,7 +58,7 @@ class SongStructureTest {
     }
 
     @Test
-    fun `a verse's number on a line of its own or from a second verse on opens the verse under it`() {
+    fun `a verse’s number on a line of its own or from a second verse on opens the verse under it`() {
         val alone = "1.\nAm           C\nHello my old friend\nSing it again\n\n2.\nAm           C\nThe second verse is here\nSing it again"
         assertEquals(
             "{start_of_verse: 1}\n[Am]Hello my old [C]friend\nSing it again\n{end_of_verse}\n\n" +

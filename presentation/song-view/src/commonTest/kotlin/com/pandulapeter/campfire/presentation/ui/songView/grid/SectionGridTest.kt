@@ -172,7 +172,7 @@ class SectionGridTest {
     }
 
     @Test
-    fun `a column holding a piece of a cut section starts at the page's top like any other`() {
+    fun `a column holding a piece of a cut section starts at the page’s top like any other`() {
         val grid = SectionGrid(rows = IntArray(3), columns = intArrayOf(0, 1, 1), columnCounts = intArrayOf(2))
         val arrangement = grid.arrange(
             heights = IntArray(3) { 100 },

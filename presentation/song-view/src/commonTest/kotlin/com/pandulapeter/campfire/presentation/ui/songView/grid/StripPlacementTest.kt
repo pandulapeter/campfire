@@ -43,7 +43,7 @@ class StripPlacementTest {
     )
 
     @Test
-    fun `a strip's columns are each centered in a slot of the view and it ends at the first stop showing its last column`() {
+    fun `a strip’s columns are each centered in a slot of the view and it ends at the first stop showing its last column`() {
         val placement = place(LayoutDirection.Ltr)
         // What the buttons and a gap before them leave of the viewport, 930, and a gap past it is a slot of 475 for each
         // of the two columns on screen, each centered in its own less the gap, so the third one starts past what is in view.

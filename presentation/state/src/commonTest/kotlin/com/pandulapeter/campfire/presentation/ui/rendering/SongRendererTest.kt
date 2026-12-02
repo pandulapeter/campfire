@@ -28,14 +28,14 @@ class SongRendererTest {
     private fun spelling(accidentals: UserPreferences.Accidentals) = UserPreferences.ChordSpelling(accidentals = accidentals, notation = Notation.STANDARD)
 
     @Test
-    fun `a key is moved by the file's transpose and the transposition then spelled and drawn with signs`() {
+    fun `a key is moved by the file’s transpose and the transposition then spelled and drawn with signs`() {
         assertEquals("A♯", renderer.renderKey(key = "G", transpose = 0, transposition = 3, spelling = spelling(UserPreferences.Accidentals.SHARPS)))
         assertEquals("B♭", renderer.renderKey(key = "G", transpose = 0, transposition = 3, spelling = spelling(UserPreferences.Accidentals.FLATS)))
         assertEquals("B♭", renderer.renderKey(key = "G", transpose = 1, transposition = 2, spelling = spelling(UserPreferences.Accidentals.FLATS)))
     }
 
     @Test
-    fun `a capo chart's sounding key names the key that sounds over its shapes as its shapes' key does`() {
+    fun `a capo chart’s sounding key names the key that sounds over its shapes as its shapes’ key does`() {
         val chords = "\n[D]a [G]b [A]c [Bm]d [D]e [G]f [A]g [D]h"
         val sounding = renderer.transposedSong("{key: G}\n{capo: 5}$chords", transposition = 5, spelling = UserPreferences.ChordSpelling.Default)
         assertEquals("G", sounding.metadata.key)
@@ -75,7 +75,7 @@ class SongRendererTest {
     }
 
     @Test
-    fun `a song file's text is inferred to be in the key its parsed song is`() {
+    fun `a song file’s text is inferred to be in the key its parsed song is`() {
         val text = "[G]one [C]two [D]three [G]four"
         assertEquals("G", renderer.inferredKeyOfText(text))
         assertEquals(inferredKeyOf(renderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)), renderer.inferredKeyOfText(text))
@@ -105,7 +105,7 @@ class SongRendererTest {
         assertNull(renderer.renderKey(key = null, transpose = 0, transposition = 3, spelling = UserPreferences.ChordSpelling.Default))
 
     @Test
-    fun `a file survives the trip into the editor's notation and back`() {
+    fun `a file survives the trip into the editor’s notation and back`() {
         val text = "{key: Bb}\n[Bb]One [B]two [F]three"
         val editorText = renderer.editorTextOf(text, Notation.GERMAN)
         assertNotEquals(text, editorText)
@@ -113,7 +113,7 @@ class SongRendererTest {
     }
 
     @Test
-    fun `the editor's text is kept for the same file and notation and worked out again for another notation`() {
+    fun `the editor’s text is kept for the same file and notation and worked out again for another notation`() {
         val text = "[Bb]One [B]two"
         val german = renderer.editorTextOf(text, Notation.GERMAN)
         assertSame(german, renderer.editorTextOf(text, Notation.GERMAN))
@@ -122,7 +122,7 @@ class SongRendererTest {
     }
 
     @Test
-    fun `the editor's text is transposed in its own notation`() = assertEquals(
+    fun `the editor’s text is transposed in its own notation`() = assertEquals(
         "[C]One",
         renderer.transposeText("[H]One", semitones = 1, accidentals = UserPreferences.Accidentals.ORIGINAL, notation = Notation.GERMAN),
     )

@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class SongCardNumberTest {
 
     @Test
-    fun `a setlist's number column is as wide as its largest number`() {
+    fun `a setlist’s number column is as wide as its largest number`() {
         assertEquals(1, songCardNumberDigits(9))
         assertEquals(2, songCardNumberDigits(10))
         assertEquals(3, songCardNumberDigits(100))

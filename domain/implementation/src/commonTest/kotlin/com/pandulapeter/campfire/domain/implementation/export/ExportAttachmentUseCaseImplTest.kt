@@ -57,7 +57,7 @@ class ExportAttachmentUseCaseImplTest {
     }
 
     @Test
-    fun `the copy's name keeps the file's extension and nothing a file system refuses`() {
+    fun `the copy’s name keeps the file’s extension and nothing a file system refuses`() {
         assertEquals("Sheet music.pdf", attachmentFileName(SOURCE, "Sheet music"))
         assertEquals("Sheet music.PDF", attachmentFileName(SOURCE, "Sheet music.PDF"))
         assertEquals("a_b_c_.pdf", attachmentFileName(SOURCE, "a/b\\c?"))

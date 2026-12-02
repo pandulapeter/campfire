@@ -38,7 +38,7 @@ class SongCardOptionsTest {
     }
 
     @Test
-    fun `only a setlist's cards show the duration`() {
+    fun `only a setlist’s cards show the duration`() {
         assertFalse(SongCardOptions.forSongs(userPreferences = testPreferences()).isDurationShown)
         assertTrue(SongCardOptions.forSetlists(userPreferences = testPreferences()).isDurationShown)
     }

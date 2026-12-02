@@ -32,7 +32,7 @@ internal class EditorAppBarLayoutTest {
         assertTrue(editorMenuMaxWidth(appBarWidth = 600.dp, isToolbarToggleShown = false, hasCover = true) >= 48.dp + overlappingButton * 2)
 
     @Test
-    fun `the cover and the shortcuts chevron each take a button's room from the menu`() {
+    fun `the cover and the shortcuts chevron each take a button’s room from the menu`() {
         val bare = editorMenuMaxWidth(appBarWidth = 800.dp, isToolbarToggleShown = false, hasCover = false)
         assertEquals(bare - (APP_BAR_COVER_SIZE + APP_BAR_COVER_GAP), editorMenuMaxWidth(appBarWidth = 800.dp, isToolbarToggleShown = false, hasCover = true))
         assertEquals(bare - overlappingButton, editorMenuMaxWidth(appBarWidth = 800.dp, isToolbarToggleShown = true, hasCover = false))

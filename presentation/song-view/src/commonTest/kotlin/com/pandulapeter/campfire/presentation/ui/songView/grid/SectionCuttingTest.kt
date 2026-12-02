@@ -37,7 +37,7 @@ class SectionCuttingTest {
     }
 
     @Test
-    fun `the pieces of a section on a card have the card's padding where it is cut`() {
+    fun `the pieces of a section on a card have the card’s padding where it is cut`() {
         // A section on a card cut into two columns, and a section after it under its second piece.
         val grid = SectionGrid(rows = IntArray(3), columns = intArrayOf(0, 1, 1), columnCounts = intArrayOf(2))
         val arrangement = grid.arrange(

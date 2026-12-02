@@ -16,7 +16,7 @@ import kotlin.test.assertNotEquals
 class ChipIntrinsicsCacheTest {
 
     @Test
-    fun `both intrinsic heights of one measure share a group's walk`() {
+    fun `both intrinsic heights of one measure share a group’s walk`() {
         val cache = ChipIntrinsicsCache()
         var widths = listOf(40, 60)
         val (natural, minimum) = cache.during {

@@ -30,7 +30,7 @@ import kotlin.test.assertEquals
 class SyncEngineConflictPolicyTest {
 
     @Test
-    fun `a checklist that differs only in its volatile part takes the folder's version and keeps no copy`() = runTest {
+    fun `a checklist that differs only in its volatile part takes the folder’s version and keeps no copy`() = runTest {
         val there = "Packing;ticked:monday;items:a".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(mapOf(CHECKLIST to "Packing;ticked:tuesday;items:a".encodeToByteArray()))
         val cloud = FakeSyncProvider(mapOf(CHECKLIST to there))
@@ -44,7 +44,7 @@ class SyncEngineConflictPolicyTest {
     }
 
     @Test
-    fun `a checklist whose only change here is its volatile part takes the folder's edit`() = runTest {
+    fun `a checklist whose only change here is its volatile part takes the folder’s edit`() = runTest {
         val there = "Packing;items:a,b".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(mapOf(CHECKLIST to "Packing;ticked:tuesday;items:a".encodeToByteArray()))
         val cloud = FakeSyncProvider(mapOf(CHECKLIST to there))
@@ -72,7 +72,7 @@ class SyncEngineConflictPolicyTest {
     }
 
     @Test
-    fun `a note with no policy keeps both even where it differs only in what a checklist's policy ignores`() = runTest {
+    fun `a note with no policy keeps both even where it differs only in what a checklist’s policy ignores`() = runTest {
         val here = "Groceries;ticked:tuesday;".encodeToByteArray()
         val there = "Groceries;ticked:monday;".encodeToByteArray()
         val local = FakeLibraryFileLocalSource(mapOf(NOTE to here))

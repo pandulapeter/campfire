@@ -39,7 +39,7 @@ class FilterSearchTest {
     }
 
     @Test
-    fun `any of a chip's keys can match`() {
+    fun `any of a chip’s keys can match`() {
         val languages = listOf("hu" to "hungarian", "en" to "english")
         val result = chipsMatching(
             items = languages,

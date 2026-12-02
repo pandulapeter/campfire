@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 class ChordSheetChordPlacementTest {
 
     @Test
-    fun `a chord set a rounding before a glyph's start is sung on that glyph - after a hyphen too`() {
+    fun `a chord set a rounding before a glyph’s start is sung on that glyph - after a hyphen too`() {
         val lyric = "Dwelt a miner, forty-niner, and his daughter, Clementine."
         val lyricLine = glyphs(lyric)
         val chordLine = ChordSheet.Line(

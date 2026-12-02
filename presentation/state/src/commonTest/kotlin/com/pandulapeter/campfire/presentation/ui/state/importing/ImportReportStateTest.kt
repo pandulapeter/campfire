@@ -145,7 +145,7 @@ class ImportReportStateTest {
     }
 
     @Test
-    fun `an imported preview becomes the song's screen in place which leaves the import`() = runTest {
+    fun `an imported preview becomes the song’s screen in place which leaves the import`() = runTest {
         startState()
         state.show(songPreview)
         settle()
@@ -157,7 +157,7 @@ class ImportReportStateTest {
     }
 
     @Test
-    fun `the review's rows open in a preview over it which its Import takes off again`() = runTest {
+    fun `the review’s rows open in a preview over it which its Import takes off again`() = runTest {
         startState()
         val review = ImportReport.Review(plan = ImportPlan(songs = listOf(entry, entry)), choices = ImportChoices(), isDemoLibrary = false)
         state.show(review)
@@ -189,7 +189,7 @@ class ImportReportStateTest {
     private val songPreview = ImportReport.Review(plan = ImportPlan(songs = listOf(entry)), choices = ImportChoices(), isDemoLibrary = false, isSongPreview = true)
 
     @Test
-    fun `the review's group choice only touches the rows shown`() = runTest {
+    fun `the review’s group choice only touches the rows shown`() = runTest {
         startState()
         val shown = ImportEntryKey(ImportEntryKey.Kind.SONG, 0)
         state.report = ImportReport.Review(plan = ImportPlan(), choices = ImportChoices(), isDemoLibrary = false)

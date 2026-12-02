@@ -163,7 +163,7 @@ class DropboxFilesTest {
     }
 
     @Test
-    fun `a download whose bytes do not hash to Dropbox's hash fails`() = runTest {
+    fun `a download whose bytes do not hash to Dropbox’s hash fails`() = runTest {
         val hash = dropboxContentHash("sing".encodeToByteArray())
         val provider = dropboxProvider { downloadAnswer("""{"rev":"r7","size":4,"content_hash":"$hash"}""") }
         assertFailsWith<DropboxApiException> { provider.download(LibraryCollections.SONGS, "song.cho", maxSize = SONG_LIMIT) }
@@ -228,7 +228,7 @@ class DropboxFilesTest {
     }
 
     @Test
-    fun `a library file larger than the caller's limit is one file's failure - asked once`() = runTest {
+    fun `a library file larger than the caller’s limit is one file’s failure - asked once`() = runTest {
         val declared = """{"rev":"r1","size":${SONG_LIMIT + 1}}"""
         val answers = listOf<MockRequestHandleScope.() -> HttpResponseData>(
             { respond(content = unreadableBody(), status = HttpStatusCode.OK, headers = headersOf("Dropbox-API-Result", declared)) },
@@ -247,7 +247,7 @@ class DropboxFilesTest {
     }
 
     @Test
-    fun `a library file is held to the caller's limit rather than the documents'`() = runTest {
+    fun `a library file is held to the caller’s limit rather than the documents’`() = runTest {
         val attachment = oversizedBody()
         val provider = dropboxProvider {
             respond(content = attachment, status = HttpStatusCode.OK, headers = headersOf("Dropbox-API-Result", """{"rev":"r1","size":${attachment.size}}"""))

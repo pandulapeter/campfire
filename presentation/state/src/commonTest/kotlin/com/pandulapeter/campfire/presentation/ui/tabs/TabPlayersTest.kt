@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 class TabPlayersTest {
 
     @Test
-    fun `a staff that names nothing is in the standard tuning of the player's instrument where that has as many strings`() {
+    fun `a staff that names nothing is in the standard tuning of the player’s instrument where that has as many strings`() {
         val ukulele = tabPlayerOf(Instrument.UKULELE, InstrumentTuning.UKULELE_LOW_G, ChordNotation.STANDARD, isMoved = true)
 
         assertEquals(InstrumentTuning.UKULELE.strings, ukulele.assumedTuning(unnamed(4), null)?.strings)
@@ -31,7 +31,7 @@ class TabPlayersTest {
     }
 
     @Test
-    fun `a staff that names nothing is a bass's of four or five strings and a guitar's of six to eight elsewhere`() {
+    fun `a staff that names nothing is a bass’s of four or five strings and a guitar’s of six to eight elsewhere`() {
         val ukulele = tabPlayerOf(Instrument.UKULELE, InstrumentTuning.UKULELE, ChordNotation.STANDARD, isMoved = true)
 
         assertEquals(listOf("bass_five_string", "guitar", "guitar_seven_string", "guitar_eight_string"), (5..8).map { ukulele.assumedTuning(unnamed(it), null)?.instrument })
@@ -40,7 +40,7 @@ class TabPlayersTest {
     }
 
     @Test
-    fun `a tab's selector names the instrument it is in the standard tuning of`() {
+    fun `a tab’s selector names the instrument it is in the standard tuning of`() {
         val guitar = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.STANDARD, isMoved = true)
 
         assertEquals(InstrumentTuning.MANDOLIN.strings, guitar.assumedTuning(unnamed(4), "mandolin")?.strings)
@@ -84,23 +84,23 @@ class TabPlayersTest {
     }
 
     @Test
-    fun `strings are named in the reader's notation`() {
+    fun `strings are named in the reader’s notation`() {
         assertEquals("H", tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR, ChordNotation.GERMAN, isMoved = true).stringName(59))
     }
 
     @Test
-    fun `the editor's empty staff is one empty bar`() {
+    fun `the editor’s empty staff is one empty bar`() {
         assertEquals("E|----------------|", emptyTabStaffFor(Instrument.GUITAR, Instrument.GUITAR, ChordNotation.STANDARD).last())
     }
 
     @Test
-    fun `the editor's empty staff names the strings in the notation the field is typed in`() {
+    fun `the editor’s empty staff names the strings in the notation the field is typed in`() {
         assertEquals(listOf(" mi", " Si", "Sol", " Re", " La", " Mi"), emptyTabStaffFor(Instrument.GUITAR, Instrument.GUITAR, ChordNotation.LATIN).map { it.substringBefore('|') })
         assertEquals(listOf("e", "H", "G", "D", "A", "E"), emptyTabStaffFor(Instrument.GUITAR, Instrument.GUITAR, ChordNotation.GERMAN).map { it.substringBefore('|') })
     }
 
     @Test
-    fun `a new tab starts as the standard strings of the instrument it is for - the player's where it names none`() {
+    fun `a new tab starts as the standard strings of the instrument it is for - the player’s where it names none`() {
         val ukulele = emptyTabStaffFor(Instrument.UKULELE, Instrument.GUITAR, ChordNotation.STANDARD)
         val guitar = emptyTabStaffFor(Instrument.GUITAR, Instrument.UKULELE, ChordNotation.STANDARD)
         val unnamed = emptyTabStaffFor(null, Instrument.UKULELE, ChordNotation.STANDARD)
@@ -137,7 +137,7 @@ class TabPlayersTest {
     private fun pitchClasses(tuning: InstrumentTuning) = tuning.strings.map { it.mod(12) }
 
     @Test
-    fun `sheet music's tabs are fretted on the player's strings above the capo and named in their notation`() {
+    fun `sheet music’s tabs are fretted on the player’s strings above the capo and named in their notation`() {
         val tablature = TabReading(player = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.LATIN, isMoved = true), labels = noticeLabels, selects = true)
             .abcTablature(capo = 2)
 
@@ -148,7 +148,7 @@ class TabPlayersTest {
     }
 
     @Test
-    fun `sheet music's tabs keep their own strings where nothing is moved`() {
+    fun `sheet music’s tabs keep their own strings where nothing is moved`() {
         val tablature = TabReading(player = tabPlayerOf(Instrument.GUITAR, InstrumentTuning.GUITAR_DROP_D, ChordNotation.STANDARD, isMoved = false), labels = noticeLabels, selects = false)
             .abcTablature(capo = 0)
 
@@ -157,7 +157,7 @@ class TabPlayersTest {
     }
 
     @Test
-    fun `a notice names the instrument a tab is written for where it is not the reader's`() {
+    fun `a notice names the instrument a tab is written for where it is not the reader’s`() {
         val labels = TabNoticeLabels(
             octaveUp = "up",
             octaveDown = "down",

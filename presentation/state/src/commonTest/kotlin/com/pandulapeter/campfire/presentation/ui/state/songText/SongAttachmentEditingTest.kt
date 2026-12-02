@@ -52,7 +52,7 @@ class SongAttachmentEditingTest {
     private val heldAtSave = mutableListOf<Set<String>>()
 
     @Test
-    fun `a file the sheet picked is held from the draft shelf's tidying until the sheet closes`() = runTest {
+    fun `a file the sheet picked is held from the draft shelf’s tidying until the sheet closes`() = runTest {
         val editing = editing()
         openSheet()
         runCurrent()
@@ -83,7 +83,7 @@ class SongAttachmentEditingTest {
     }
 
     @Test
-    fun `the sheet's attachments replace the ones it offered over the editor and one synced in meanwhile stays`() = runTest {
+    fun `the sheet’s attachments replace the ones it offered over the editor and one synced in meanwhile stays`() = runTest {
         val offered = ChordProAttachment(source = "0000000000000001.pdf", name = "Old")
         val synced = ChordProAttachment(source = "0000000000000002.mp3")
         val saved = ChordProAttachment(source = "0000000000000003.mp4", name = "New")
@@ -93,7 +93,7 @@ class SongAttachmentEditingTest {
     }
 
     @Test
-    fun `the sheet's attachments are written into the file - whose held text follows`() = runTest {
+    fun `the sheet’s attachments are written into the file - whose held text follows`() = runTest {
         val attachment = ChordProAttachment(source = "0000000000000001.pdf", name = "Sheet")
         val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
         store.loadSongContent(FILE)

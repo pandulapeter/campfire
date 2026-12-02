@@ -26,7 +26,7 @@ import kotlin.test.assertNull
 class SongTextStoreImageTest {
 
     @Test
-    fun `a text read is handed on for its pictures' sizes before it is held`() = runTest {
+    fun `a text read is handed on for its pictures’ sizes before it is held`() = runTest {
         val files = FakeSongFiles(mapOf(FILE to TEXT))
         val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
         store.loadSongContent(FILE)
@@ -48,7 +48,7 @@ class SongTextStoreImageTest {
     }
 
     @Test
-    fun `a missing picture's link is downloaded and stored under the song in its place`() = runTest {
+    fun `a missing picture’s link is downloaded and stored under the song in its place`() = runTest {
         val files = FakeSongFiles(mapOf(FILE to LINKED_TEXT)).apply { downloads[LINK] = PictureDownload.Picture(byteArrayOf(1, 2)) }
         val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
         store.downloadMissingImage(FILE, missingName = LINK)
@@ -59,7 +59,7 @@ class SongTextStoreImageTest {
     }
 
     @Test
-    fun `a missing picture's link that brings no picture is said why and nothing is written`() = runTest {
+    fun `a missing picture’s link that brings no picture is said why and nothing is written`() = runTest {
         val outcomes = listOf(
             PictureDownload.Unreachable to Message.PictureLinkUnreachable,
             PictureDownload.Missing to Message.PictureLinkMissing,

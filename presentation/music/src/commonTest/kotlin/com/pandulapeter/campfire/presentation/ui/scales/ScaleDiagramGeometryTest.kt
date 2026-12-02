@@ -31,7 +31,7 @@ class ScaleDiagramGeometryTest {
     }
 
     @Test
-    fun `the notes a capo stops ring open as the nut's do and turn between the two as it slides`() {
+    fun `the notes a capo stops ring open as the nut’s do and turn between the two as it slides`() {
         assertEquals(1f, scaleNoteOpenness(fret = 0, start = 0, capo = 0f))
         assertEquals(0f, scaleNoteOpenness(fret = 2, start = 0, capo = 0f))
         assertEquals(1f, scaleNoteOpenness(fret = 2, start = 0, capo = 2f))
@@ -45,7 +45,7 @@ class ScaleDiagramGeometryTest {
     }
 
     @Test
-    fun `a capo lies across every string from the nut - the banjo's drone left out`() {
+    fun `a capo lies across every string from the nut - the banjo’s drone left out`() {
         assertEquals(listOf(0, 1, 2, 3), fretboard(InstrumentTuning.BANJO.strings, UserPreferences.Instrument.BANJO).nutRows)
         assertEquals((0..5).toList(), fretboard(InstrumentTuning.GUITAR.strings).nutRows)
     }
@@ -73,14 +73,14 @@ class ScaleDiagramGeometryTest {
     }
 
     @Test
-    fun `drop D moves the low string's notes by two frets`() {
+    fun `drop D moves the low string’s notes by two frets`() {
         val standard = fretboard(InstrumentTuning.GUITAR.strings).notes.filter { it.row == 5 }.map { it.fret }
         val dropD = fretboard(InstrumentTuning.GUITAR_DROP_D.strings).notes.filter { it.row == 5 }.map { it.fret }
         assertEquals(standard.filter { it + 2 <= FRET_COUNT }.map { it + 2 }, dropD.filter { it >= 2 })
     }
 
     @Test
-    fun `the banjo's drone starts at the fifth fret - at the bottom`() {
+    fun `the banjo’s drone starts at the fifth fret - at the bottom`() {
         val neck = fretboard(InstrumentTuning.BANJO.strings, UserPreferences.Instrument.BANJO)
         val drone = neck.strings - 1
         assertEquals(5, neck.stringStarts[drone])
@@ -110,7 +110,7 @@ class ScaleDiagramGeometryTest {
     }
 
     @Test
-    fun `the short necks are marked at the tenth fret - the guitar's at the ninth`() {
+    fun `the short necks are marked at the tenth fret - the guitar’s at the ninth`() {
         assertEquals(listOf(3, 5, 7, 10, 12), fretboard(InstrumentTuning.UKULELE.strings, UserPreferences.Instrument.UKULELE).markers)
         assertEquals(listOf(3, 5, 7, 10, 12), fretboard(InstrumentTuning.MANDOLIN.strings, UserPreferences.Instrument.MANDOLIN).markers)
         assertEquals(listOf(3, 5, 7, 9, 12), fretboard(InstrumentTuning.GUITAR.strings).markers)

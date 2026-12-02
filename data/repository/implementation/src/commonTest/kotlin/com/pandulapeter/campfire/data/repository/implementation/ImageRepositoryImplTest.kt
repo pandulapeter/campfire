@@ -103,7 +103,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `the library's picture names are listed sorted and never the draft's`() = runTest {
+    fun `the library’s picture names are listed sorted and never the draft’s`() = runTest {
         val repository = repository()
         val stored = assertAccepted(repository.withImagesKept { it.addImage(PHOTO) })
         repository.addDraftImage(PHOTO.copyOf())
@@ -155,7 +155,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `the library's sizes count its pictures and follow every write and leave the draft's out of the totals only`() = runTest {
+    fun `the library’s sizes count its pictures and follow every write and leave the draft’s out of the totals only`() = runTest {
         val repository = repository()
         runCurrent()
         assertEquals(LibraryFileSizes(picturesSize = 0, attachmentsSize = 0), repository.librarySizes.value)
@@ -174,7 +174,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `the library's sizes are listed once a kept block lets go rather than for every file stored in it`() = runTest {
+    fun `the library’s sizes are listed once a kept block lets go rather than for every file stored in it`() = runTest {
         val repository = repository()
         runCurrent()
         val listings = local.librarySizeListings
@@ -223,7 +223,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `a draft attachment moves into the library under its name and so does a picture attached past a picture's limit`() = runTest {
+    fun `a draft attachment moves into the library under its name and so does a picture attached past a picture’s limit`() = runTest {
         val repository = repository()
         val document = assertAccepted(repository.addDraftAttachment(DOCUMENT, "pdf"))
         val largePhoto = PHOTO + ByteArray(ImportLimits.MAX_IMAGE_FILE_SIZE.toInt())
@@ -272,7 +272,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `a picture the editor's open text names is kept until the editor lets it go`() = runTest {
+    fun `a picture the editor’s open text names is kept until the editor lets it go`() = runTest {
         val repository = repository()
         local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
         repository.holdEditorImages(setOf(NAME))
@@ -300,7 +300,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `on launch the draft's pictures are all kept while the draft cannot be read`() = runTest {
+    fun `on launch the draft’s pictures are all kept while the draft cannot be read`() = runTest {
         local.shelves.getValue(ImageShelf.DRAFT)[NAME] = PHOTO
         repository(draftReadFails = true)
         runCurrent()
@@ -315,7 +315,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `on launch the draft's pictures no draft names are deleted`() = runTest {
+    fun `on launch the draft’s pictures no draft names are deleted`() = runTest {
         local.shelves.getValue(ImageShelf.DRAFT)[NAME] = PHOTO
         repository(draft = null)
         runCurrent()
@@ -396,7 +396,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `a file is hashed and compared on the computation dispatcher and never on the caller's`() = runTest {
+    fun `a file is hashed and compared on the computation dispatcher and never on the caller’s`() = runTest {
         val environment = testEnvironment()
         val repository = repository(environment = environment)
         val sameSizeOther = DOCUMENT.copyOf().also { it[0] = 'x'.code.toByte() }

@@ -100,7 +100,7 @@ class ImportOutcomeTest {
     }
 
     @Test
-    fun `a batch of one setlist the library holds as it is - songs and all - is the library's setlist`() {
+    fun `a batch of one setlist the library holds as it is - songs and all - is the library’s setlist`() {
         val setlist = setlistEntry(ImportPlan.Status.IDENTICAL)
 
         assertEquals(setlist, ImportPlan(songs = listOf(entry(ImportPlan.Status.IDENTICAL)), setlists = listOf(setlist)).librarySetlist)

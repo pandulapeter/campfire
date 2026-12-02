@@ -42,7 +42,7 @@ internal class QrCodeTest {
         assertEquals(271, qrByteCapacity(10, Level.L))
     }
 
-    @Test fun `version 40 holds the standard's largest texts`() {
+    @Test fun `version 40 holds the standard’s largest texts`() {
         assertEquals(40, QrCode.encode("a".repeat(2953), minimumLevel = Level.L)?.version)
         assertEquals(40, QrCode.encode("a".repeat(1273), minimumLevel = Level.H)?.version)
     }

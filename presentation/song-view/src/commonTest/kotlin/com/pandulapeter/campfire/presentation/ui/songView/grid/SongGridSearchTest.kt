@@ -59,7 +59,7 @@ class SongGridSearchTest {
     }
 
     @Test
-    fun `the editor's preview never cuts a section`() {
+    fun `the editor’s preview never cuts a section`() {
         val sections = List(6) { List(3) { List(4) { 300 } } }
         val decided = search(sections, spec(availableHeight = 700, canCutSections = false)).decide(settledWidth = 1_200)
         sections.indices.forEach { section ->
@@ -108,7 +108,7 @@ class SongGridSearchTest {
     }
 
     @Test
-    fun `the step buttons' edge is kept only where the song scrolls`() {
+    fun `the step buttons’ edge is kept only where the song scrolls`() {
         val short = song(count = 2, lines = 2, lineWidth = 300)
         val long = song(count = 30, lines = 4, lineWidth = 300)
         assertFalse(search(short, spec(availableHeight = 800, endInset = 100)).decide(settledWidth = 1_200).isInset)

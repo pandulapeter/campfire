@@ -78,7 +78,7 @@ internal class SetlistEntryEditsTest {
     )
 
     @Test
-    fun `a song spelt differently from the setlist's entry is found by identity and the entry keeps its spelling`() {
+    fun `a song spelt differently from the setlist’s entry is found by identity and the entry keeps its spelling`() {
         val spelt = setlist.copy(entries = listOf(Setlist.Entry(songFileName = "A.cho", transposition = 3)))
         assertSame(spelt, spelt.withSongTicked(songFileName = "a.cho", isTicked = true, preferences = null))
         assertSame(spelt, spelt.withSongsAdded(listOf("a.cho"), preferences = null))
@@ -99,7 +99,7 @@ internal class SetlistEntryEditsTest {
     )
 
     @Test
-    fun `songs added together each take the library's overrides and leave the rest to their files`() = assertEquals(
+    fun `songs added together each take the library’s overrides and leave the rest to their files`() = assertEquals(
         listOf(
             Setlist.Entry(songFileName = "d", transposition = -2, tempo = 96),
             Setlist.Entry(songFileName = "e", capo = 3),
@@ -109,6 +109,6 @@ internal class SetlistEntryEditsTest {
     )
 
     @Test
-    fun `a song the setlist names keeps its entry's overrides over the library's`() =
+    fun `a song the setlist names keeps its entry’s overrides over the library’s`() =
         assertEquals(setlist, setlist.withSongsAdded(listOf("b"), preferences = library))
 }

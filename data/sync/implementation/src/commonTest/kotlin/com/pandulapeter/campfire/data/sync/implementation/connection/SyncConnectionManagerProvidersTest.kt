@@ -115,7 +115,7 @@ class SyncConnectionManagerProvidersTest {
     }
 
     @Test
-    fun `disconnecting the other provider leaves Dropbox's credentials alone`() = runTest {
+    fun `disconnecting the other provider leaves Dropbox’s credentials alone`() = runTest {
         val repository = syncRepository(provider = dropbox, otherProvider = other, storedProviderId = { OTHER })
         repository.restore {}
 
@@ -127,7 +127,7 @@ class SyncConnectionManagerProvidersTest {
     }
 
     @Test
-    fun `backing out of connecting the other provider leaves Dropbox's credentials alone`() = runTest {
+    fun `backing out of connecting the other provider leaves Dropbox’s credentials alone`() = runTest {
         val repository = syncRepository(
             provider = dropbox,
             otherProvider = other,
@@ -146,7 +146,7 @@ class SyncConnectionManagerProvidersTest {
     }
 
     @Test
-    fun `giving up on the other provider's token exchange forgets only what it stored`() = runTest {
+    fun `giving up on the other provider’s token exchange forgets only what it stored`() = runTest {
         other.connected = false
         other.onCompleteAuthorization = {
             other.connected = true

@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 class PageDocumentCropTest {
 
     @Test
-    fun `a document's lines are scored with their layout`() = runTest {
+    fun `a document’s lines are scored with their layout`() = runTest {
         val scores = List(2) { PageLineScores(floatArrayOf(0f, 1f, 0f, 0f, 0f)) }
         val cropper = FakePageCropper(documentScoresOf = { scores })
 

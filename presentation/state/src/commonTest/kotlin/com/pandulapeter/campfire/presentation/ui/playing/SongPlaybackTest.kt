@@ -46,7 +46,7 @@ class SongPlaybackTest {
     )
 
     @Test
-    fun `a song opened from the library reads the library's overrides`() {
+    fun `a song opened from the library reads the library’s overrides`() {
         val playback = songPlaybackOf(song, setlistFileName = null, overrides = overrides)
         assertEquals(3, playback.transposition)
         assertEquals(5, playback.capo.fret)
@@ -54,7 +54,7 @@ class SongPlaybackTest {
     }
 
     @Test
-    fun `a song opened from a setlist reads only that setlist's entry - wrapped around the octave`() {
+    fun `a song opened from a setlist reads only that setlist’s entry - wrapped around the octave`() {
         val playback = songPlaybackOf(song, setlistFileName = SETLIST, overrides = overrides)
         assertEquals(-5, playback.transposition)
         assertEquals(1, playback.capo.fret)
@@ -66,7 +66,7 @@ class SongPlaybackTest {
     }
 
     @Test
-    fun `an override equal to the file's own is the default`() {
+    fun `an override equal to the file’s own is the default`() {
         val same = PlayingOverridesSnapshot(capos = Capos().with(library, 2), tempos = Tempos().with(library, 100))
         val playback = songPlaybackOf(song, setlistFileName = null, overrides = same)
         assertTrue(playback.capo.isDefault)
@@ -101,7 +101,7 @@ class SongPlaybackTest {
     }
 
     @Test
-    fun `a capo override that keeps the key keeps the pitch the file's capo gives and moves the shapes down by itself`() {
+    fun `a capo override that keeps the key keeps the pitch the file’s capo gives and moves the shapes down by itself`() {
         val guitar = testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR, capoKeepsKey = true)
         val shapeMove = { playback: SongPlayback -> playback.soundingTransposition - playback.shapeCapoFor(guitar) }
         val fretMove = { playback: SongPlayback -> playback.soundingTransposition - playback.tabCapoFor(guitar) }
@@ -128,7 +128,7 @@ class SongPlaybackTest {
     }
 
     @Test
-    fun `a tab's frets move by the transposition alone - whatever the capo`() {
+    fun `a tab’s frets move by the transposition alone - whatever the capo`() {
         val guitar = testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR)
         val fretMove = { playback: SongPlayback -> playback.soundingTransposition - playback.tabCapoFor(guitar) }
         assertEquals(0, fretMove(songPlaybackOf(song, setlistFileName = null, overrides = PlayingOverridesSnapshot())))

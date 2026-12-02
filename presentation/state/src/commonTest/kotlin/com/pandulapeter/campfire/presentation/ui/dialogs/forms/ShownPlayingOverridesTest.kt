@@ -58,7 +58,7 @@ class ShownPlayingOverridesTest {
         assertEquals(ShownPlayingOverrides(transposition = 0, capo = capoOverride, tempo = tempoOverride), shown(hasChords = false))
 
     @Test
-    fun `a capo at the song's own fret is no override`() =
+    fun `a capo at the song’s own fret is no override`() =
         assertEquals(null, shown(capo = EffectiveCapo(fret = 2, songFret = 2)).capo)
 
     @Test

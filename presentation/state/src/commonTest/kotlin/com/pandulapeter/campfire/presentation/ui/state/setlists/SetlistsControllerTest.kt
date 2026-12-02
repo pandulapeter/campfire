@@ -71,7 +71,7 @@ class SetlistsControllerTest {
     }
 
     @Test
-    fun `a duplicate copies the setlist's songs as the library has them not as the sheet saw them`() = runTest {
+    fun `a duplicate copies the setlist’s songs as the library has them not as the sheet saw them`() = runTest {
         val controller = controller()
         val offered = played.copy(entries = listOf(Setlist.Entry(songFileName = "old.cho")))
         controller.duplicateSetlist(offered, title = "Encore", description = "Again", date = LocalDate(2026, 5, 1), isCountdownShown = false)
