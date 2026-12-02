@@ -132,11 +132,7 @@ public object ChordSheetConverter {
                 line.text.trim().equals("You might also like", ignoreCase = true) -> null
                 index != last -> line
                 embed.matches(line.text.trim()) -> null
-                // Kotlin/Wasm's regular expressions try the look-behind at every character of the line, which a long
-                // last line makes take seconds in the browser; only a line that ends so can hold the count.
-                !line.text.endsWith("Embed") -> line
-                else -> gluedEmbed.find(line.text)?.let { match ->
-                    val end = match.range.first
+                else -> gluedEmbedStart(line.text)?.let { end ->
                     line.copy(text = line.text.substring(0, end), positions = line.positions.copyOf(end))
                 } ?: line
             }
@@ -394,8 +390,23 @@ public object ChordSheetConverter {
 
     private val embed = Regex("^[0-9]*Embed$")
 
-    /** A share count glued to a lyric's last letter or punctuation; a sung "we embed" keeps its space. */
-    private val gluedEmbed = Regex("(?<=[^\\s0-9])[0-9]*Embed$")
+    /**
+     * Where a share count glued to a lyric's last letter or punctuation starts, or null; a sung "we embed" keeps its space.
+     * Walked by hand rather than found with a look-behind, which the regular expressions of Kotlin/Native and Kotlin/Wasm
+     * match by scanning back over the line at every position the search tries, which made a long last line take minutes
+     * on iOS and seconds in the browser.
+     */
+    private fun gluedEmbedStart(text: String): Int? {
+        if (!text.endsWith(EMBED)) return null
+        var start = text.length - EMBED.length
+        while (start > 0 && text[start - 1] in '0'..'9') start--
+        return start.takeIf { it > 0 && text[it - 1] !in REGEX_WHITESPACE }
+    }
+
+    private const val EMBED = "Embed"
+
+    /** What a regular expression's `\s` matches, the characters that tell a sung "we embed" from a glued count. */
+    private const val REGEX_WHITESPACE = " \t\n\u000B\u000C\r"
 
     /** What separates the words a contents entry is compared by, so numbers, dot leaders, and page numbers drop out. */
     private val nonLetters = Regex("[^\\p{L}]+")

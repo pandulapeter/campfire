@@ -68,9 +68,11 @@ class AppShortcutsTest {
     }
 
     @Test
-    fun `Ctrl or Cmd and a digit from 1 to 7 select a main screen - from either row of digits`() {
-        assertEquals(AppShortcut.SelectScreen(KeyShortcut.SCREEN_1), shortcut(Key.One, isCtrlOrMeta = true))
-        assertEquals(AppShortcut.SelectScreen(KeyShortcut.SCREEN_7), shortcut(Key.NumPad7, isCtrlOrMeta = true))
+    fun `Ctrl or Cmd and a digit from 1 to 7 select a main screen - from either row of digits - where the system leaves them to the app`() {
+        // A phone's or a tablet's system keeps these keys (ShortcutPlatforms.DESKTOP_AND_WEB), and the tests run on iOS too.
+        val isAvailable = KeyShortcut.SCREEN_1.isAvailable
+        assertEquals(AppShortcut.SelectScreen(KeyShortcut.SCREEN_1).takeIf { isAvailable }, shortcut(Key.One, isCtrlOrMeta = true))
+        assertEquals(AppShortcut.SelectScreen(KeyShortcut.SCREEN_7).takeIf { isAvailable }, shortcut(Key.NumPad7, isCtrlOrMeta = true))
         assertNull(shortcut(Key.Comma, isCtrlOrMeta = true))
         assertNull(shortcut(Key.Eight, isCtrlOrMeta = true))
         assertNull(shortcut(Key.One))

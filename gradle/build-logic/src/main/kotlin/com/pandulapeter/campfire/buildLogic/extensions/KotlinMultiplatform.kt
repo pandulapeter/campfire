@@ -20,6 +20,7 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 
 /**
  * Configures the shared set of targets every Campfire library module compiles for: Android, desktop (JVM), iOS and web (wasmJs).
@@ -62,7 +63,15 @@ internal fun Project.configureKotlinMultiplatform(
         }
         jvm("desktop")
         iosArm64()
-        iosSimulatorArm64()
+        // The common tests run on the simulator from a test binary built as the app's release framework is, with
+        // Kotlin/Native's optimizations on: that is the code that ships, and a debug binary runs them five times slower
+        // still, past the time bounds of the tests that guard against quadratic work (written against the JVM's speed).
+        iosSimulatorArm64 {
+            binaries.test(listOf(NativeBuildType.RELEASE))
+            testRuns.named("test") {
+                setExecutionSourceFrom(binaries.getTest(NativeBuildType.RELEASE))
+            }
+        }
         wasmJs {
             browser {
                 // Every module's common tests run in headless Chrome too (CI's web test job), where the browser's own

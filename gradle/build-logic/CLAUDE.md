@@ -44,7 +44,8 @@ invalidate the main build.
   (mocha's and Karma's timeouts lifted, Compose resources served, the reporter's output a line per message, which
   Gradle reads a megabyte at most at a time); a module's own `karma.config.d` is not read. `campfire-compose-library`
   declares the wasm executable Compose's browser tests need to load Skiko.
-- Every version comes from the catalog; nothing here hardcodes one.
+- `iosSimulatorArm64Test` runs each module's tests from a release (optimized) test binary, as the app ships: a debug
+  one runs them about five times slower, past the time bounds the quadratic-work tests set at the JVM's speed.- Every version comes from the catalog; nothing here hardcodes one.
 
 ## Tasks
 

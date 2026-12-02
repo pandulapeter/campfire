@@ -9,9 +9,10 @@
 """
 Fails on a backticked function name with a comma in the common or iOS tests of any module. Kotlin/Native refuses a
 comma in a name ("Name contains illegal characters"), which the JVM accepts, so a test named that way passes
-`desktopTest` and stops the module's whole iOS test task from compiling, which CI and the pre-commit hook never do
-for most modules, since that task takes minutes to link. Every module's common tests compile for iOS, so every module
-is checked. The other characters Kotlin/Native refuses the JVM refuses too, so `desktopTest` finds them.
+`desktopTest` and stops the module's whole iOS test task from compiling, which the pre-commit hook never runs, since
+that task takes minutes to link, and CI finds only in tests.yml's macOS job, long after this check. Every module's
+common tests compile for iOS, so every module is checked. The other characters Kotlin/Native refuses the JVM refuses
+too, so `desktopTest` finds them.
 
 With paths it checks those files, without them every tracked Kotlin file of every module's common and iOS tests;
 exits 1 on any finding.
