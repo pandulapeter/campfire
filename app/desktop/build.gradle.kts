@@ -146,14 +146,6 @@ compose.desktop {
         }
         buildTypes.release.proguard {
             configurationFiles.from(project.file("proguard-rules.pro"))
-            // Shrinking only. ProGuard's optimizer kept writing bytecode the JVM refuses: type specialization dropped a
-            // needed checkcast (the first frame died in Navigation 3's NavDisplay), and its dead code passes leave stack
-            // maps that treat a long as live after half of it was overwritten (the chord rows, the chord sheet
-            // converter, and Material 3's interactive ListItem, which no keep rule shields, since a kept method's body
-            // is still optimized). Each fix was another pass or class turned off, while the optimizer saves only about
-            // 4% of the jar and the JIT does its own inlining at run time.
-            // https://github.com/Guardsquare/proguard/issues/533
-            optimize = false
             // One jar instead of a hundred. Windows Defender scans every file the app opens again whenever its
             // signatures have been updated since, which happens several times a day, and it takes as long over a jar of
             // thirty kilobytes as over one of twenty megabytes: the first start after an update took six seconds with
@@ -529,8 +521,9 @@ tasks.matching { it.name == "prepareAppResources" }.configureEach { dependsOn(co
  * of every download, and a native binary without a signature inside a jar is exactly what the Mac App Store's
  * validation and notarization look for.
  *
- * Then has the JetBrains Runtime the release's own is cut from verify every class of the jar (`verifyReleaseBytecode`), so
- * that bytecode ProGuard broke stops the build rather than the app on the first screen that reaches it.
+ * Then has the JetBrains Runtime the release's own is cut from verify every class of the jar (`verifyReleaseBytecode`): a
+ * class ProGuard's optimizer left with wrong stack maps gets them computed again, and any other bytecode it broke stops
+ * the build rather than the app on the first screen that reaches it.
  */
 tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
     val proguardOutput = layout.buildDirectory.dir("compose/tmp/main-release/proguard")
@@ -552,6 +545,7 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
             }
         }
         verifyReleaseBytecode(java.get(), proguardOutput.get().asFile.listFiles { file -> file.extension == "jar" }.orEmpty().toList())
+            .forEach { logger.lifecycle("Recomputed the stack maps ProGuard got wrong in $it") }
     }
 }
 

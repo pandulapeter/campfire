@@ -14,13 +14,27 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Runs [brokenClasses] over [jars] in a JVM of [java], the JDK the release's runtime is cut from, and fails with what it
- * found. ProGuard's optimizer can write bytecode the JVM's verifier refuses, and the JVM verifies a class only the first
- * time something needs it: a class only an open song reaches starts the app fine and takes down the window later, so no
- * start of the release build shows it. Run in a JVM of its own, so that neither the build's JVM nor its metaspace
- * decides the outcome.
+ * Runs [brokenClasses] over [jars] in a JVM of [java], the JDK the release's runtime is cut from, has the stack maps of
+ * every class it refused with a `VerifyError` computed again ([recomputeStackMaps]), checks again, and fails with what is
+ * still refused. Returns the names of the classes it repaired. ProGuard's optimizer can write bytecode the JVM's
+ * verifier refuses, and the JVM verifies a class only the first time something needs it: a class only an open song
+ * reaches starts the app fine and takes down the window later, so no start of the release build shows it. Run in a JVM
+ * of its own, so that neither the build's JVM nor its metaspace decides the outcome.
  */
-fun verifyReleaseBytecode(java: File, jars: List<File>) {
+fun verifyReleaseBytecode(java: File, jars: List<File>): List<String> {
+    val refused = refusedClasses(java, jars)
+    if (refused.isEmpty()) return emptyList()
+    val unverifiable = refused.filter { it.substringAfter(": ").startsWith("java.lang.VerifyError") }.map { it.substringBefore(": ") }
+    val repaired = jars.flatMap { recomputeStackMaps(it, unverifiable) }
+    val stillRefused = if (repaired.isEmpty()) refused else refusedClasses(java, jars)
+    if (stillRefused.isNotEmpty()) {
+        throw GradleException("The release jars hold classes the JVM refuses to load:\n${stillRefused.joinToString("\n")}")
+    }
+    return repaired
+}
+
+/** The lines [brokenClasses] prints for [jars] in a JVM of [java], one per class the JVM refuses: `name: reason`. */
+private fun refusedClasses(java: File, jars: List<File>): List<String> {
     val classPath = listOf(Class.forName(MAIN_CLASS), Unit::class.java)
         .map { File(it.protectionDomain.codeSource.location.toURI()).absolutePath }
         .distinct()
@@ -36,9 +50,7 @@ fun verifyReleaseBytecode(java: File, jars: List<File>) {
             process.destroyForcibly()
             throw GradleException("Verifying the release bytecode did not end in five minutes:\n${output.readText()}")
         }
-        if (process.exitValue() != 0) {
-            throw GradleException("The release jars hold classes the JVM refuses to load:\n${output.readText()}")
-        }
+        return if (process.exitValue() == 0) emptyList() else output.readLines().filter { it.isNotBlank() }
     } finally {
         output.delete()
     }

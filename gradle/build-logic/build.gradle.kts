@@ -26,6 +26,7 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 dependencies {
+    implementation(libs.asm)
     implementation(libs.gradle)
     implementation(libs.koin.compilerPlugin)
     implementation(libs.kotlin)
