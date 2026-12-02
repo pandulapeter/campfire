@@ -13,9 +13,12 @@
 # reaches serialization, Koin, the file storage, and the ChordPro parser), then started again past the onboarding, which
 # refuses links, and taken through every app link the quick actions and the widgets open, and once more by a link; after
 # each step the process has to be alive, and neither the app's own crash marker (`campfire.crash`, written by the
-# process log for an exception nobody caught) nor a crash report of the system may be there; at the end the app's log
-# may name no exception. The app has to be signed to run locally (ad hoc), so that its entitlements, the Keychain's
-# and the App Group's, are there: unsigned, reading the sync credentials fails and is logged.
+# process log for an exception nobody caught) nor a crash report of the system may be there; every link has to reach
+# the app (its "App link opened" line in the app's log); at the end the app's log may name no exception. A runner's
+# simulator can take many seconds to start, end, or hand a link to the app, so each step waits for what it expects
+# (bounded) rather than for a fixed time, and a failure prints the simulator's own log of the app's last minutes. The
+# app has to be signed to run locally (ad hoc), so that its entitlements, the Keychain's and the App Group's, are there:
+# unsigned, reading the sync credentials fails and is logged.
 #
 #     bash .github/scripts/start_ios_release_build.sh APP [DEVICE]
 #
@@ -47,9 +50,23 @@ LOG="$DATA/Library/Caches/campfire.log"
 PREFERENCES="$DATA/Library/Application Support/preferences/preferences.json"
 
 # launchctl inside the simulator names the app's process by its bundle ID; the PID column is "-" once it has ended.
+# Asked again once when it names none, since a slow runner's spawn can fail and print nothing, which is no answer.
 pid() {
-  xcrun simctl spawn "$DEVICE" launchctl list 2> /dev/null | awk -v job="UIKitApplication:$BUNDLE_ID[" \
-    'index($3, job) == 1 && $1 != "-" { print $1 }'
+  local found
+  for _ in 1 2; do
+    found=$(xcrun simctl spawn "$DEVICE" launchctl list 2> /dev/null | awk -v job="UIKitApplication:$BUNDLE_ID[" \
+      'index($3, job) == 1 && $1 != "-" { print $1 }')
+    [ -n "$found" ] && break
+    sleep 1
+  done
+  echo "$found"
+}
+
+# How many lines of the app's log say $1 so far.
+log_count() {
+  local count
+  count=$(grep -c "$1" "$LOG" 2> /dev/null)
+  echo "${count:-0}"
 }
 
 fail() {
@@ -58,7 +75,28 @@ fail() {
   find "$REPORTS" -name 'Campfire*' -newer "$MARKER" -exec cat {} \; 2> /dev/null | head -n 200
   echo "--- campfire.log ---"
   tail -n 200 "$LOG" 2> /dev/null
+  # What the system saw of the app: its own lines, and launching, ending, and handing it a link (RunningBoard,
+  # FrontBoard, SpringBoard, LaunchServices), which says whether a process that is gone was killed, crashed, or never
+  # started, and whether a link that never arrived was delivered at all.
+  echo "--- the simulator's log ---"
+  xcrun simctl spawn "$DEVICE" log show --last 3m --style compact --predicate \
+    "process == \"Campfire\" OR eventMessage CONTAINS \"$BUNDLE_ID\"" 2> /dev/null | tail -n 300
   exit 1
+}
+
+# Waits up to $2 seconds for $1 to succeed.
+wait_for() {
+  for _ in $(seq "$2"); do
+    eval "$1" && return 0
+    sleep 1
+  done
+  return 1
+}
+
+# Ends the app and waits until it is gone: a link opened while the old process is still ending reaches that one.
+terminate() {
+  xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1
+  wait_for '[ -z "$(pid)" ]' 60 || fail "$1 (the app did not end)"
 }
 
 # Waits for the step to settle, then fails it when the app died or anything crashed meanwhile.
@@ -70,8 +108,19 @@ check() {
   echo "Survived: $1."
 }
 
+# Opens the link, cold or not, and waits for the app to say it took it, which a process started by the link says once
+# it has started; a process that is gone meanwhile fails at once, a link not taken in two minutes fails as such.
 open_link() {
+  local before
+  before=$(log_count "App link opened")
   xcrun simctl openurl "$DEVICE" "campfire://$1" || fail "campfire://$1 (not opened)"
+  for _ in $(seq 120); do
+    [ "$(log_count "App link opened")" -gt "$before" ] && break
+    [ -e "$DATA/Library/Caches/campfire.crash" ] && fail "campfire://$1 (an exception nobody caught)"
+    sleep 1
+  done
+  [ "$(log_count "App link opened")" -gt "$before" ] || \
+    fail "campfire://$1 ($([ -n "$(pid)" ] && echo "the link never reached the app" || echo "the process is gone"))"
   check "campfire://$1"
 }
 
@@ -86,7 +135,7 @@ check "the first launch" 10
 
 # The onboarding refuses links and cannot be skipped without a tap, so it is marked done in the preferences it is owed by,
 # as Skip would, while the app is not running.
-xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || exit 1
+terminate "the first launch"
 python3 - "$PREFERENCES" << 'PYTHON' || fail "the onboarding's preference (not found)"
 import json, sys
 with open(sys.argv[1], encoding="utf-8") as file:
@@ -97,7 +146,9 @@ preferences["isOnboardingPending"] = False
 with open(sys.argv[1], "w", encoding="utf-8") as file:
     json.dump(preferences, file)
 PYTHON
+STARTS=$(log_count " started$")
 xcrun simctl launch "$DEVICE" "$BUNDLE_ID" > /dev/null || exit 1
+wait_for '[ "$(log_count " started$")" -gt "$STARTS" ]' 120 || fail "a second launch (it never started)"
 check "a second launch" 10
 
 for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlist/$SETLIST_SONG" "song/$SONG/edit"; do
@@ -105,7 +156,7 @@ for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlis
 done
 
 # Last, since the editor they open keeps its text over a restart and refuses every link after it.
-xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || exit 1
+terminate "the editor's link"
 open_link "song/$SONG"
 open_link paste
 open_link new

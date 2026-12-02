@@ -155,7 +155,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   optimized binaries: `gradle/build-logic/CLAUDE.md`), and `ios-release` builds the app as `publish-ios.yml` archives it
   (Release, the release framework) for the simulator, signed ad hoc (whose entitlements the simulator reads), and starts
   it with `start_ios_release_build.sh`, following the app links Android's script does once the onboarding, which
-  refuses them, is marked done in `preferences.json`.
+  refuses them, is marked done in `preferences.json`. A runner's simulator is slow to start, end, and hand over a link,
+  so each step waits (bounded) for what it expects, every link for the app's "App link opened" line, and a failure
+  prints the simulator's own log of the app.
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
   (https://campfire-songbook.com/app/), a folder that holds only the distribution.
 
