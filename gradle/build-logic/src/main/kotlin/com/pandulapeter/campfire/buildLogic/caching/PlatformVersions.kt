@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.buildLogic.testing
+package com.pandulapeter.campfire.buildLogic.caching
 
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -19,7 +19,7 @@ import javax.inject.Inject
 /**
  * The operating system the tests run on: its name, version, and architecture, and on a GitHub runner the image it was
  * made from (`ImageOS`, `ImageVersion`), whose update brings new system libraries, fonts, and tools under an unchanged
- * module. Asked only when a test task's inputs are, so a build that runs no test never asks.
+ * module. Each of these is asked only when a task's inputs are, so a build that runs no such task never asks.
  */
 internal abstract class OperatingSystemVersion : ValueSource<String, ValueSourceParameters.None> {
 
@@ -34,8 +34,8 @@ internal abstract class OperatingSystemVersion : ValueSource<String, ValueSource
 
 /**
  * The Chrome the browser tests run in, found as karma-chrome-launcher finds it: `CHROME_BIN`, else the browser's usual
- * place on the system. Its version is what the browser tests' results stand on beside the code: a new Chrome changes
- * the regular expressions, the text formatting, and the file system the web's tests meet.
+ * place on the system. A new Chrome changes the regular expressions, the text formatting, and the file system the web's
+ * tests meet.
  */
 internal abstract class ChromeVersion @Inject constructor(
     private val execOperations: ExecOperations,
@@ -61,17 +61,22 @@ internal abstract class ChromeVersion @Inject constructor(
 }
 
 /**
- * The Xcode and the simulator runtimes the iOS tests run on (the developer folder `DEVELOPER_DIR` or `xcode-select`
- * names), whose system frameworks are under every Foundation call the tests make.
+ * The Xcode the developer folder (`DEVELOPER_DIR`, else `xcode-select`'s) names: its linker and SDKs make every iOS
+ * binary, and its frameworks are under every Foundation call the iOS tests make.
  */
-internal abstract class SimulatorVersion @Inject constructor(
+internal abstract class XcodeVersion @Inject constructor(
     private val execOperations: ExecOperations,
 ) : ValueSource<String, ValueSourceParameters.None> {
 
-    override fun obtain(): String {
-        val versions = listOf(execOperations.output("xcodebuild", "-version"), execOperations.output("xcrun", "simctl", "list", "runtimes"))
-        return if (UNKNOWN_PLATFORM in versions) UNKNOWN_PLATFORM else versions.joinToString("\n")
-    }
+    override fun obtain() = execOperations.output("xcodebuild", "-version")
+}
+
+/** The simulator runtimes installed, one of which the iOS tests boot. */
+internal abstract class SimulatorRuntimes @Inject constructor(
+    private val execOperations: ExecOperations,
+) : ValueSource<String, ValueSourceParameters.None> {
+
+    override fun obtain() = execOperations.output("xcrun", "simctl", "list", "runtimes")
 }
 
 /** What [command] prints, or [UNKNOWN_PLATFORM] where it cannot be run. */

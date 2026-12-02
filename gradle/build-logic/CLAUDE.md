@@ -33,6 +33,23 @@ invalidate the main build.
   Fix the warning; a `@Suppress` only where the code cannot avoid it, saying why. ktlint's `no-unused-imports` is
   enabled here: it runs only when named, and the root `.editorconfig` does not reach that check through Spotless.
 
+## Cached tests (`caching/`)
+
+CI takes a test task's result from the build cache when nothing it depends on changed (`.github/CLAUDE.md`), so every
+such thing is an input:
+
+- `campfire-style` adds the platform to every test task (`PlatformInputs.kt`): the operating system and runner image
+  and the JDK to `Test`; Chrome to `wasmJsBrowserTest`; Xcode and the simulator runtimes to `iosSimulatorArm64Test`;
+  Xcode to every Kotlin/Native link. The last two test types are not cacheable by Kotlin's default and are made so here,
+  with their whole test bundle or binary folder, the Karma configuration, and `kotlin-js-store` as inputs; a platform
+  that cannot be asked keeps its tests out of the cache.
+- A file of the checkout a test reads by path reaches it through `PathSystemProperty` (its content the input, by its
+  path within the checkout), never `systemProperty(name, file.absolutePath)`, whose absolute path no other checkout
+  shares and whose content is no input. A file read by a path relative to the module is declared with
+  `withPathSensitivity(RELATIVE)`.
+- An environment variable a test reads is an input; one naming something outside the checkout (`PROBE_CORPUS`,
+  `CAMPFIRE_PRINT_QA_DIR`) keeps the task out of the cache and never up to date while set.
+
 ## Shared configuration (`extensions/KotlinMultiplatform.kt`)
 
 - A new target or platform-wide compiler setting goes here, never in a module's build file.

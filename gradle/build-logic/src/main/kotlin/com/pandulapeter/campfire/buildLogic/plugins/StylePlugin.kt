@@ -13,7 +13,7 @@ import com.diffplug.gradle.spotless.SpotlessExtension
 import com.pandulapeter.campfire.buildLogic.extensions.libs
 import com.pandulapeter.campfire.buildLogic.extensions.pluginId
 import com.pandulapeter.campfire.buildLogic.extensions.version
-import com.pandulapeter.campfire.buildLogic.testing.cacheTestsWithTheirPlatform
+import com.pandulapeter.campfire.buildLogic.caching.declarePlatformInputs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -36,7 +36,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
  * a module applies and in whatever order.
  *
  * Every test task of the module is made to declare the platform it runs on, and the browser and simulator tests are made
- * cacheable with everything they run (`cacheTestsWithTheirPlatform`): this is the one plugin every module applies.
+ * cacheable with everything they run (`declarePlatformInputs`): this is the one plugin every module applies.
  */
 class StylePlugin : Plugin<Project> {
 
@@ -58,6 +58,6 @@ class StylePlugin : Plugin<Project> {
             compilerOptions.allWarningsAsErrors.set(true)
             compilerOptions.extraWarnings.set(true)
         }
-        cacheTestsWithTheirPlatform()
+        declarePlatformInputs()
     }
 }

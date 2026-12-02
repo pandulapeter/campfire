@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.buildLogic.plugins
 
 import com.pandulapeter.campfire.buildLogic.extensions.libs
-import com.pandulapeter.campfire.buildLogic.testing.PathSystemProperty
+import com.pandulapeter.campfire.buildLogic.caching.PathSystemProperty
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
