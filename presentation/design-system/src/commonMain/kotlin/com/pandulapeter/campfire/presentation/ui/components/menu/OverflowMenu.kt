@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.components.LocalPopupRoom
 import com.pandulapeter.campfire.presentation.ui.components.rememberPopupRoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -94,6 +95,9 @@ fun OverflowMenu(
             },
             expanded = isShown,
             onDismissRequest = state::dismiss,
+            // The entries' rounded feedback (CampfireMenuItem) is the medium shape 4 dp in from the menu's edges, so the
+            // menu's corners are that much rounder, keeping the gap between the two even around the corner.
+            shape = MaterialTheme.shapes.large,
             properties = PopupProperties(focusable = isFocusable),
         ) {
             content(state::select)
