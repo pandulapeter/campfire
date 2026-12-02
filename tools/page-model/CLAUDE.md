@@ -55,7 +55,8 @@ Two folders feed it, both named in `local.properties`:
    `./gradlew :data:source:local:implementation:desktopTest --tests '*PageCorpusDocumentsDump'`.
 5. **Label the documents** (`align_documents.py <corpus>`): import documents by their `.cho`, printed pages by their
    page's agreed labels, and made-up ones by the lines they were made from, into `labels/<document id>.json`, each
-   naming its song's group; one aligned too poorly is left out, never fixed by hand.
+   naming its song's group; one aligned too poorly is left out, never fixed by hand. Run it again after any dump that
+   changed a document's lines: the gate and the export refuse to start while a document's lines and labels differ.
 6. **Gate** (`gate.py <corpus> --synthetic <import corpus>`): five-fold cross-validation grouped by song, for pages
    only, documents only, and both, with each fold's training widened by `synthetic.py`'s made-up pages (built in
    memory; that script has no command). A staff string after a song's first line labelled clutter trains as `IGNORE`,

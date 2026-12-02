@@ -60,6 +60,7 @@ def load(corpus, use_marks=True):
     """Every labelled page and document; a page's lines carry its marks where it has one a line (and `use_marks`)."""
     examples = []
     sites = {}
+    drifted = []
     for path in sorted(glob.glob(os.path.join(corpus, "labels", "*.json"))):
         with open(path, encoding="utf-8") as file:
             labelled = json.load(file)
@@ -75,8 +76,15 @@ def load(corpus, use_marks=True):
         else:
             with open(os.path.join(corpus, "documents", labelled["id"] + ".json"), encoding="utf-8") as file:
                 lines = json.load(file)["lines"]
-        labels = staves_ignored(lines, labelled["labels"])
+            if len(lines) != len(labelled["labels"]):
+                drifted.append(labelled["id"])
+                continue
+        labels =staves_ignored(lines, labelled["labels"])
         examples.append({"id": labelled["id"], "source": labelled["source"], "lines": lines, "labels": labels, "noSong": labelled.get("noSong", False), "group": labelled.get("group", labelled["id"]), "isSynthetic": labelled["id"].startswith("synthetic__")})
+    # Every desktopTest run with the corpus set dumps the documents again, so a change to the app's document reader moves
+    # their lines under labels aligned to the old ones; training on them would fail hours in, or learn from shifted labels.
+    if drifted:
+        sys.exit(f"{len(drifted)} documents no longer match their labels ({', '.join(drifted[:5])}…): run align_documents.py first")
     for example in examples:
         group = example["group"]
         example["site"] = "site:" + sites[group[5:]] if group.startswith("page:") and group[5:] in sites else group
