@@ -32,7 +32,7 @@ kotlin {
     sourceSets {
         wasmJsMain.dependencies {
             implementation(project(":app:di"))
-            implementation(project(":presentation"))
+            implementation(project(":presentation:shell"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }

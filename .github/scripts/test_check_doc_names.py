@@ -12,7 +12,7 @@ from check_doc_names import stale_names
 
 PATHS = [
     "data/sync/implementation/src/commonMain/kotlin/com/pandulapeter/campfire/data/sync/implementation/run/SyncEngine.kt",
-    "presentation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songs/SongsScreen.kt",
+    "presentation/shell/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songs/SongsScreen.kt",
 ]
 CORPUS = "\n".join(PATHS + [
     "internal class SyncEngine { val MAX_FILE_SIZE = 1; fun rememberElapsed() = Unit }",

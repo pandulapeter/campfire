@@ -74,7 +74,7 @@ Web: `createImageBitmap` and a canvas, outside the Wasm heap; HEIC only in Safar
   AVIF on Android), which the editor converts; the web only where the browser decodes HEIC
   (`startHeicDecodingProbe`: Safari). A picked photo is named by `pictureFileName`.
 - Android pictures picked for a view model that is gone never become an import (a new song nobody asked for):
-  `presentation/src/androidMain/CLAUDE.md`.
+  `presentation/shell/src/androidMain/CLAUDE.md`.
 - **Every picker must answer on every way its screen can go away** (an iOS sheet swiped off included):
   `ExportController.launchFileTransfer` runs one transfer at a time and ignores others, so one that never answers blocks
   import and export for good.

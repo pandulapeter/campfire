@@ -55,8 +55,8 @@ depends on `api` modules and gets wiring through Koin.
 ```
 app:android / desktop / ios / web     entry points, platform chrome, "open with" and share intents
   app:di                              the Koin application; the one place every module is named
-  presentation                        the shell: CampfireApp, CampfireViewModel, the Navigation 3 screens, chrome
-    presentation:feature:*            one module per screen or feature: settings, songs, song-details, editor, …
+  presentation:shell                  the shell: CampfireApp, CampfireViewModel, the Navigation 3 screens, chrome
+    presentation:feature-*            one module per screen or feature: settings, songs, song-details, editor, …
     presentation:song-view            a song drawn: the song view, its layout, notation, the PDF
     presentation:music                chords, instruments, scales, tuner, metronome, the Preferences pages
     presentation:state                the holders, back stack, dialogs, import, sync, and the music models

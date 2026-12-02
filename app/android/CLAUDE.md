@@ -101,7 +101,7 @@
   `provideGlance` once 55 minutes old (the hourly `updatePeriodMillis` alarm repeats from itself, not from the draw).
   Its pick count and tag and language filter are in its state too, set by `RandomPicksWidgetConfigurationActivity`.
 - **The setup screens** (`WidgetConfigurationActivity`, `android:configure`, `reconfigurable`; own task affinity, out of
-  Recents, so they never raise the app) show `:presentation:feature:widget`'s `SetlistWidgetSetup` and `RandomPicksWidgetSetup`; only
+  Recents, so they never raise the app) show `:presentation:feature-widget`'s `SetlistWidgetSetup` and `RandomPicksWidgetSetup`; only
   their Done writes the widget's state. A snapshot without the setup texts (none yet, or an older app's) adds the widget
   as it is.
 - **An app update leaves every placed widget in its loading layout**, and the snapshot it then writes is usually the

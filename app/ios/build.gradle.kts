@@ -31,7 +31,7 @@ kotlin {
             implementation(project(":data:source:remote:implementation"))
             implementation(project(":domain:api"))
             implementation(project(":libs:metronome:api"))
-            implementation(project(":presentation"))
+            implementation(project(":presentation:shell"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }

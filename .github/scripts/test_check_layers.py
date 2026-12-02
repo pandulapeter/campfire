@@ -12,12 +12,12 @@ from check_layers import ROOT, module_of, problems
 
 KOTLIN = "src/commonMain/kotlin/com/pandulapeter/campfire/presentation/"
 SHELL = "presentation/" + KOTLIN
-SONGS = "presentation/feature/songs/" + KOTLIN
+SONGS = "presentation/feature-songs/" + KOTLIN
 STATE = "presentation/state/" + KOTLIN
 MODULES = {
     f"{ROOT}.ui": {"presentation"},
     f"{ROOT}.ui.chrome": {"presentation"},
-    f"{ROOT}.ui.screens.songs": {"presentation/feature/songs"},
+    f"{ROOT}.ui.screens.songs": {"presentation/feature-songs"},
     f"{ROOT}.ui.navigation": {"presentation/state"},
 }
 
@@ -37,7 +37,7 @@ class CheckLayersTest(unittest.TestCase):
     def test_a_file_of_a_package_another_module_holds_fails_naming_that_module(self):
         failures = problems(SHELL + "ui/screens/songs/SongList.kt", source("ui.screens.songs"), MODULES)
         self.assertEqual(1, len(failures))
-        self.assertIn("presentation/feature/songs holds", failures[0])
+        self.assertIn("presentation/feature-songs holds", failures[0])
 
     def test_a_new_package_passes_in_any_module(self):
         self.assertEqual([], problems(STATE + "ui/state/fresh/Fresh.kt", source("ui.state.fresh"), MODULES))
@@ -59,7 +59,7 @@ class CheckLayersTest(unittest.TestCase):
 
     def test_the_module_of_a_file_is_the_folder_before_its_source_set(self):
         self.assertEqual("presentation", module_of(SHELL + "ui/CampfireApp.kt"))
-        self.assertEqual("presentation/feature/song-details", module_of("presentation/feature/song-details/" + KOTLIN + "X.kt"))
+        self.assertEqual("presentation/feature-song-details", module_of("presentation/feature-song-details/" + KOTLIN + "X.kt"))
 
     def test_a_file_outside_presentation_is_not_judged(self):
         self.assertEqual([], problems("tools/screenshots/src/main/kotlin/Shot.kt", source("ui.screens.songs"), MODULES))

@@ -64,7 +64,7 @@ The Campfire fixture is produced by the real exporter rather than an independent
 the renderer test, then inspect the result before replacing its binary (the golden is intentionally hand-written):
 
 ```sh
-CAMPFIRE_PRINT_QA_DIR=/tmp/campfire-print-qa ./gradlew :presentation:desktopTest \
+CAMPFIRE_PRINT_QA_DIR=/tmp/campfire-print-qa ./gradlew :presentation:song-view:desktopTest \
   --tests '*PrintRendererTest' --rerun-tasks
 cp /tmp/campfire-print-qa/campfire.pdf \
   data/source/local/implementation/src/desktopTest/resources/document/campfire.pdf

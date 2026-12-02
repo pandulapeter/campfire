@@ -23,9 +23,9 @@ kotlin {
             implementation(project(":domain:implementation"))
             implementation(project(":libs:metronome:implementation"))
             implementation(project(":libs:tuner:implementation"))
-            implementation(project(":presentation"))
+            implementation(project(":presentation:shell"))
             // Each feature with definitions of its own names its Koin module here.
-            implementation(project(":presentation:feature:export"))
+            implementation(project(":presentation:feature-export"))
             // The start function takes and returns Koin's own types, which the entry points calling it have to see.
             api(libs.koin.core)
             implementation(libs.kotlin.coroutines)

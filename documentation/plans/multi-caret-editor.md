@@ -10,7 +10,7 @@
 # Plan: multiple carets in the editor, as IntelliJ has them
 
 **Status:** not started; the first step is a spike. Written against the code on 2026-10-26 (56b49ba78). `editor/` is
-`presentation/feature/editor/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songEditor/`.
+`presentation/feature-editor/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songEditor/`.
 
 The editor gets IntelliJ's multiple carets and selections: carets added by mouse and keyboard, column (block)
 selection, typing, deleting, moving, and pasting at every caret, and the toolbar's writes at every caret. The main
@@ -80,7 +80,7 @@ browser as well (step 7).
   (`insertAtSelection`, `insertIntoHeader`, `insertChordShape`): the toolbar's writes, all over `selection`.
 - `editor/search/EditorSearchMatches.kt` (`searchMatchStarts`): reused for occurrences.
 - `ui/platform/Clipboard.kt` (`plainTextClipEntry`): for copy and cut.
-- `presentation/src/wasmJsMain/CLAUDE.md`, *Keys*: a focused field on the web is a hidden `<input>` beside the canvas,
+- `presentation/shell/src/wasmJsMain/CLAUDE.md`, *Keys*: a focused field on the web is a hidden `<input>` beside the canvas,
   so what reaches Compose and what the browser does by itself is the spike's main question.
 
 ## Steps

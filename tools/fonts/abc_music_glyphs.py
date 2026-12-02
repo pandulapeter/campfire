@@ -29,8 +29,8 @@ import sys
 
 OUTPUT = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "presentation", "src", "commonMain", "kotlin", "com", "pandulapeter", "campfire", "presentation", "ui",
-    "notation", "AbcMusicGlyphs.kt",
+    "..", "..", "presentation", "song-view", "src", "commonMain", "kotlin", "com", "pandulapeter", "campfire",
+    "presentation", "ui", "notation", "AbcMusicGlyphs.kt",
 )
 
 KOTLIN_HEADER = """/*

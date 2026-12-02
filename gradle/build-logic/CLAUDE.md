@@ -21,7 +21,7 @@ invalidate the main build.
   `ComposeStabilityListTest` checks the names against its public classes.
 - `campfire-presentation` is every `:presentation` module's: the Compose library setup, Koin, the libraries nearly
   every screen reads, and the `campfire.presentationResources` system property tests read fonts and files by. On a
-  `:presentation:feature:*` module it adds the shared modules and fails the configuration on a dependency on another
+  `:presentation:feature-*` module it adds the shared modules and fails the configuration on a dependency on another
   feature or on the shell.
 - `campfire-koin` applies in either order with the above (`pluginManager.withPlugin`). The root `build.gradle.kts`
   keeps its `apply false` so the extension type comes from one classloader.

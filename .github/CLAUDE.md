@@ -62,7 +62,7 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   block, and every language of notes typed into a hand dispatch, gets the English notes. iOS, macOS, and Windows
   dispatched with no notes read the release's description instead, every language's; Android too, and its
   `notes_from_release` names another release to read them from (a hotfix with no release of its own).
-- Play's `update_priority` decides whether the old version announces the new one: `:presentation:feature:settings`'
+- Play's `update_priority` decides whether the old version announces the new one: `:presentation:feature-settings`'
   `ui/update/CLAUDE.md`.
 
 ### Store listings are written by the release

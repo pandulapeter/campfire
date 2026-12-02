@@ -40,7 +40,7 @@ val angleRuntime: Configuration = configurations.create("angleRuntime")
 dependencies {
     implementation(project(":app:di"))
     implementation(project(":data:model"))
-    implementation(project(":presentation"))
+    implementation(project(":presentation:shell"))
     implementation(libs.compose.components.resources)
     implementation(compose.desktop.currentOs)
     implementation(libs.jbr.api)

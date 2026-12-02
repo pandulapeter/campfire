@@ -20,12 +20,12 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
- * Every module `:presentation` is split into: the Compose library setup, Koin, and the libraries nearly every screen and
+ * Every `:presentation:*` module: the Compose library setup, Koin, and the libraries nearly every screen and
  * holder reads (Compose, lifecycle, coroutines, the use cases, the ChordPro model), so that a file moved between them
  * finds what it used before. What only some of them need is declared in their own build files.
  *
- * A feature (`:presentation:feature:*`) is given the shared modules too, and may depend on no other feature and not on
- * the shell (`:presentation` itself): a feature opens another through a destination on the shared back stack, and the
+ * A feature (`:presentation:feature-*`) is given the shared modules too, and may depend on no other feature and not on
+ * the shell (`:presentation:shell`): a feature opens another through a destination on the shared back stack, and the
  * shell is what puts the features together. The rule fails the configuration that declares such a dependency, as
  * `campfire-library` does for `:libs:*`.
  */
@@ -78,9 +78,9 @@ class PresentationPlugin : Plugin<Project> {
 
     private companion object {
         const val RESOURCES_PROPERTY = "campfire.presentationResources"
-        const val SHELL = ":presentation"
+        const val SHELL = ":presentation:shell"
         const val TESTING = ":presentation:testing"
-        const val FEATURE = ":presentation:feature:"
+        const val FEATURE = ":presentation:feature-"
         val COMMON_LIBRARIES = listOf(
             "androidx-lifecycle-runtime-compose",
             "androidx-lifecycle-viewmodel-compose",

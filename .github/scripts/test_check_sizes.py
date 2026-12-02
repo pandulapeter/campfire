@@ -109,14 +109,14 @@ class SizesTest(unittest.TestCase):
         sizes = sizes_of({
             "CLAUDE.md": "w ",
             "libs/chordpro/CLAUDE.md": "w ",
-            "presentation/src/wasmJsMain/CLAUDE.md": "w ",
-            "presentation/src/commonMain/kotlin/ui/CLAUDE.md": "w ",
+            "presentation/shell/src/wasmJsMain/CLAUDE.md": "w ",
+            "presentation/shell/src/commonMain/kotlin/ui/CLAUDE.md": "w ",
         }, modules=("libs/chordpro",))
         self.assertEqual([2500, 1500, 1500, 1000], [sizes[path][1] for path in (
             "CLAUDE.md",
             "libs/chordpro/CLAUDE.md",
-            "presentation/src/wasmJsMain/CLAUDE.md",
-            "presentation/src/commonMain/kotlin/ui/CLAUDE.md",
+            "presentation/shell/src/wasmJsMain/CLAUDE.md",
+            "presentation/shell/src/commonMain/kotlin/ui/CLAUDE.md",
         )])
 
     def test_the_license_header_is_not_counted(self):
