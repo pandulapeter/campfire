@@ -7,12 +7,12 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Every test the repository has: the unit tests of every module, run on the desktop target and again on macOS and
-# Windows and in headless Chrome, the UI tests (again on macOS), the large-archive import test, the build logic's tests,
-# the storage contract on the iOS simulator, the Node tests of the web build's storage worker and offline support, and every Python script's tests
-# (test_*.py); the checks the pre-commit hook runs too (license headers, store listings, regular expressions, iOS-tested
+# Windows, in headless Chrome, and on the iOS simulator, the UI tests (again on macOS), the large-archive import test,
+# the build logic's tests, the Node tests of the web build's storage worker and offline support, and every Python
+# script's tests (test_*.py); the checks the pre-commit hook runs too (license headers, store listings, regular expressions, iOS-tested
 # test names, file and function sizes, presentation modules' packages, and sync seams); and a compilation of every
 # platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
-# started as they ship: Android's on an emulator, the desktop's ProGuarded app image on every system it ships for (Linux
+# started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded app image on every system it ships for (Linux
 # on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
 # headless Chrome.
 # Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
@@ -250,11 +250,23 @@ jobs:
       # the toolchain fails it (CI is set), as the release would.
       - name: Compile the macOS web view helper
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
-      # The file storage contract (FileStorageContractTest) over the Foundation calls the app makes, on the simulator
-      # Kotlin boots by default; only this module's tests run here. A runner without that simulator is answered in the
-      # module's build file (testRuns["test"].deviceId), not here. Not in the pre-commit hook: the test link takes minutes.
-      - name: Run the storage tests on the iOS simulator
-        run: bash .github/scripts/gradlew_retrying.sh :data:source:local:implementation:iosSimulatorArm64Test
+      # Every module's common tests on Kotlin/Native, whose strings, regular expressions, and standard library differ
+      # from the JVM's in ways desktopTest cannot show, and the iOS ones beside them (the file storage contract over the
+      # Foundation calls the app makes), on the simulator Kotlin boots by default, from optimized test binaries
+      # (gradle/build-logic). The unqualified task runs in every module that has tests, so a module that gains tests is
+      # covered without a change here; --continue reports every module's failures. Not in the pre-commit hook: each
+      # module's test link takes a minute or more.
+      - name: Run the tests on the iOS simulator
+        run: bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue
+      - name: Upload failed iOS test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-reports
+          path: |
+            **/build/reports/tests/iosSimulatorArm64Test/**
+            **/build/test-results/iosSimulatorArm64Test/*.xml
+          retention-days: 7
 
   # GitHub cancels a job it finds no hosted runner for within a quarter of an hour, and macOS runners run short often
   # enough that a release lost every store build to it: a compile-ios that never started (cancelled while the run was
@@ -266,6 +278,41 @@ jobs:
     runs-on: xcode-27
     env: *compile-ios-env
     steps: *compile-ios
+
+  # Kotlin/Native's optimizations change what runs, and nothing else here runs the release framework, which the store
+  # build is the first to make: the app is built as publish-ios.yml archives it (the Release configuration, the Gradle
+  # phase linking the release framework), for the simulator, signed only to run there, and started, walked through its
+  # app links. A job of its own, beside compile-ios's tests, since both take many minutes.
+  ios-release:
+    name: Start the iOS release build
+    runs-on: xcode-27
+    env: &ios-release-env
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps: &ios-release
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      # By the target, as app/ios/CLAUDE.md says (no scheme is checked in); arm64 alone, since there is no Intel
+      # simulator target. Signed to run locally rather than with the team's identity, which needs a profile: the
+      # simulator takes the entitlements (the Keychain's, the App Group's) from that ad hoc signature, and without them
+      # the app logs failed Keychain reads, which the start below counts.
+      - name: Build the iOS release for the simulator
+        run: >-
+          xcodebuild -project app/ios/iosApp/iosApp.xcodeproj -target iosApp -configuration Release
+          -sdk iphonesimulator -arch arm64 SYMROOT="$RUNNER_TEMP/ios-build" OBJROOT="$RUNNER_TEMP/ios-objects"
+          CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+      - name: Start the release build on the simulator
+        run: bash .github/scripts/start_ios_release_build.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app"
+
+  # An ios-release that never got a runner gets one more try, for compile-ios-again's reason; `passed` counts the second.
+  ios-release-again:
+    name: Start the iOS release build, again
+    needs: ios-release
+    if: ${{ !cancelled() && needs.ios-release.result == 'cancelled' }}
+    runs-on: xcode-27
+    env: *ios-release-env
+    steps: *ios-release
 
   test-windows:
     name: Run the unit tests on Windows
@@ -506,6 +553,8 @@ jobs:
       - android-release
       - compile-ios
       - compile-ios-again
+      - ios-release
+      - ios-release-again
       - test-windows
       - test-web
       - test-macos
@@ -526,7 +575,7 @@ jobs:
         run: |
           # Every macOS job with a second try: the second's success stands for both, else the first's result does.
           failed=$(jq --raw-output '
-            reduce ("compile-ios", "test-macos", "desktop-release-macos") as $job (.;
+            reduce ("compile-ios", "ios-release", "test-macos", "desktop-release-macos") as $job (.;
               if .["\($job)-again"].result == "success" then del(.[$job], .["\($job)-again"])
               else del(.["\($job)-again"]) end)
             | to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$RESULTS")

@@ -36,7 +36,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   but nothing publishes them.
 - **A macOS job GitHub finds no runner for gets one more try**: GitHub cancels it after a quarter of an hour, without
   a step run ("not acquired"), and macOS runners run short often enough to have cost one release its screenshots and
-  another every store build. `tests.yml`'s `compile-ios-again`, `test-macos-again`, and `desktop-release-macos-again`,
+  another every store build. `tests.yml`'s `compile-ios-again`, `ios-release-again`, `test-macos-again`, and `desktop-release-macos-again`,
   `screenshots.yml`'s `frame-again`, and `publish-ios.yml`'s and `publish-macos.yml`'s `build-again` rerun their job
   when it was cancelled while the run was not (`passed` counts the second try), and `screenshots.yml`'s `render-again` reruns only the legs `unacquired_jobs.py` finds never started (none when
   any leg failed otherwise). The cancelled job fails its workflow for good, so `publish-all.yml` reads the tests' and
@@ -141,6 +141,11 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - `tests.yml`'s `test-web` runs every module's common tests on Kotlin/Wasm in headless Chrome (`wasmJsBrowserTest`,
   unqualified, so a new module's are run with no workflow change), the web storage's contract over OPFS among them;
   the Karma configuration they share is `gradle/karma.config.d` (`gradle/build-logic/CLAUDE.md`).
+- `tests.yml`'s `compile-ios` runs every module's tests on the iOS simulator (`iosSimulatorArm64Test`, unqualified, from
+  optimized binaries: `gradle/build-logic/CLAUDE.md`), and `ios-release` builds the app as `publish-ios.yml` archives it
+  (Release, the release framework) for the simulator, signed ad hoc (whose entitlements the simulator reads), and starts
+  it with `start_ios_release_build.sh`, following the app links Android's script does once the onboarding, which
+  refuses them, is marked done in `preferences.json`.
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
   (https://campfire-songbook.com/app/), a folder that holds only the distribution.
 

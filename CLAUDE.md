@@ -334,7 +334,7 @@ JVM; a release is still checked by hand. Add or update tests with every change t
 ./gradlew desktopTest                      # every module's commonTest, on the desktop target
 ./gradlew -p gradle :build-logic:test      # packaging helpers
 ./gradlew :tools:screenshots:test          # UI tests (tools/screenshots/CLAUDE.md)
-./gradlew :data:source:local:implementation:iosSimulatorArm64Test   # the file storage contract on the iOS simulator
+./gradlew iosSimulatorArm64Test --continue  # every module's commonTest and iosTest on the iOS simulator, optimized binaries
 ./gradlew wasmJsBrowserTest --continue      # every module's commonTest again in headless Chrome, the storage contract over OPFS among them
 ./gradlew :data:source:local:implementation:largeArchiveImportTest  # archives past the heap imported in 128 MiB (-Pcampfire.largeArchiveTest=5g by hand)
 ./gradlew :tools:screenshots:benchmark       # timings of a 3,000-song library, by hand only (machine-dependent)
@@ -343,11 +343,10 @@ JVM; a release is still checked by hand. Add or update tests with every change t
 The web build's JavaScript has Node tests (`app/web`), and the Python scripts in `.github/scripts` have `unittest`s
 beside them (`test_*.py`). `.github/workflows/tests.yml` runs all of them plus `spotlessCheck` and the scripts'
 checks, runs the unit tests again on Windows, (with the UI tests) on macOS, whose file system folds case and
-Unicode forms, and on Kotlin/Wasm in headless Chrome, and compiles every platform (iOS on macOS, where the storage
-tests also run on the simulator), starts the release builds as they ship (Android's on an emulator, the
-desktop's ProGuarded image on Linux amd64 and arm64, macOS in its sandbox, and Windows, the web's in headless Chrome),
-on every PR, on every
-push to `main` that changes more than `documentation/`, and before `publish-all.yml` builds anything.
+Unicode forms, on Kotlin/Wasm in headless Chrome, and on the iOS simulator, and compiles every platform (iOS on
+macOS), starts the release builds as they ship (Android's on an emulator, iOS's on a simulator, the desktop's
+ProGuarded image on Linux amd64 and arm64, macOS in its sandbox, and Windows, the web's in headless Chrome), on every
+PR, on every push to `main` that changes more than `documentation/`, and before `publish-all.yml` builds anything.
 
 The importer is scored against a private corpus of other programs' documents (`ImportCorpusTest`, outside git, named by
 `campfire.importCorpus` in `local.properties`; a worktree passes it with `-P`), never in CI. `PageCorpusTest`
