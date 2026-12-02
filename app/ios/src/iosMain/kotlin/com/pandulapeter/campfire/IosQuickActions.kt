@@ -34,8 +34,12 @@ private val pendingAppLinks = Channel<String>(Channel.BUFFERED)
 
 internal val appLinksToOpen = pendingAppLinks.receiveAsFlow()
 
-/** Queues an app link [openUrl] was handed. */
+/**
+ * Queues an app link [openUrl] was handed. Said in the log apart from the composition's "App link opened", so that a link
+ * iOS never handed over is told from one nothing collected.
+ */
 internal fun openAppLink(link: String) {
+    println("App link received")
     pendingAppLinks.trySend(link)
 }
 
