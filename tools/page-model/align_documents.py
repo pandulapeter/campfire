@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lines import chord_tokens, is_labelled, normalized  # noqa: E402
 
 MIN_FOUND = 0.6
-DIRECTIVE = re.compile(r"^\{\s*([a-z_]+)\s*[: ]?\s*(.*?)\s*\}$")
+DIRECTIVE = re.compile(r"^\{\s*([a-z_-]+)\s*[: ]?\s*(.*?)\s*\}$")
 INLINE_CHORD = re.compile(r"\[[^\]]*\]")
 METADATA_KEYS = {"key", "capo", "tempo", "time", "composer", "lyricist", "copyright", "arranger", "meta", "duration", "year", "album"}
 SECTION_KEYS = {"start_of_verse", "start_of_chorus", "start_of_bridge", "start_of_tab", "start_of_grid", "comment", "c", "soc", "sov", "sob", "ci", "comment_italic"}

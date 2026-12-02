@@ -37,7 +37,7 @@ from playwright.async_api import async_playwright  # noqa: E402
 
 from lines import normalized  # noqa: E402
 
-DIRECTIVE = re.compile(r"^\{\s*([a-z_]+)\s*[: ]?\s*(.*?)\s*\}$")
+DIRECTIVE = re.compile(r"^\{\s*([a-z_-]+)\s*[: ]?\s*(.*?)\s*\}$")
 CHORD = re.compile(r"(\[[^\]]*\])")
 DETAILS = {"key": ["Key", "Tonalidad", "Tom", "Tonart", "Hangnem"], "capo": ["Capo", "Cejilla", "Kapodaszter"], "tempo": ["Tempo", "BPM"], "time": ["Time", "Takt"]}
 FONTS = ["Georgia, serif", "Arial, sans-serif", "Helvetica, sans-serif", "'Times New Roman', serif", "Verdana, sans-serif", "'Courier New', monospace"]

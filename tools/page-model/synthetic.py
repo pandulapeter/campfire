@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from lines import normalized  # noqa: E402
 
-DIRECTIVE = re.compile(r"^\{\s*([a-z_]+)\s*[: ]?\s*(.*?)\s*\}$")
+DIRECTIVE = re.compile(r"^\{\s*([a-z_-]+)\s*[: ]?\s*(.*?)\s*\}$")
 CHORD = re.compile(r"\[([^\]]*)\]")
 SHAPES = {"C": "x32010", "D": "xx0232", "E": "022100", "F": "133211", "G": "320003", "A": "x02220", "Am": "x02210",
           "Em": "022000", "Dm": "xx0231", "Bm": "x24432", "B7": "x21202", "E7": "020100", "A7": "x02020", "D7": "xx0212",
