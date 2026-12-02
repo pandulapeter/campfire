@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_user_interface_
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_slovak
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_spanish
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_system_default
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_ukrainian
 
 /** What [language] is called in the language the app is set to. */
 @Composable
@@ -47,4 +48,5 @@ internal val AppLanguage.nameResource
         AppLanguage.POLISH -> Res.string.settings_user_interface_language_polish
         AppLanguage.CZECH -> Res.string.settings_user_interface_language_czech
         AppLanguage.SLOVAK -> Res.string.settings_user_interface_language_slovak
+        AppLanguage.UKRAINIAN -> Res.string.settings_user_interface_language_ukrainian
     }

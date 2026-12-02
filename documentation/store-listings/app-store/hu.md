@@ -96,7 +96,7 @@ Szabd magadra
 • Az alkalmazásikon a választott színt követi
 • Kapcsold ki, amit sosem használsz
 • Főképernyő-widgetek és gyorsműveletek az alkalmazásikonon
-• Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh és szlovák nyelv, az appban váltható
+• Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák és ukrán nyelv, az appban váltható
 
 A dalaid a tieid
 A könyvtárad közönséges ChordPro-szövegfájlok mappája az eszközödön. A Campfire offline működik, fiók nélkül, és nem gyűjt adatokat: nincs analitika, követés és hirdetés. Csak akkor megy online, ha kéred, és nincs közben Campfire-szerver. Bármikor mindent exportálhatsz.

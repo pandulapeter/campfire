@@ -95,7 +95,7 @@ Po tvojom
 • Svetlý a tmavý motív, posuvník sépie, ktorý zohreje pozadie, a desať farebných schém
 • Ikona na paneli úloh sa prispôsobí farbe, ktorú si vyberieš
 • Vypni metronóm, ladičku, stupnice, setlisty, akordy alebo obaly, ak ich nepoužívaš
-• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština a slovenčina, prepínateľné v aplikácii
+• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina a ukrajinčina, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
 Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera žiadne údaje: žiadna analytika, sledovanie ani reklamy. Na internet sa pripojí len kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox, bez akéhokoľvek servera medzi tým, aby otvoril zdieľaný odkaz, aby stiahol obaly, podrobnosti piesní a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.

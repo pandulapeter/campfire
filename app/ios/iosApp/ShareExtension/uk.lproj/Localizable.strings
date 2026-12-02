@@ -1,0 +1,28 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+/* The share extension's Ukrainian strings. Keep in step with en.lproj. */
+"share_saving" = "Зберігаємо в Campfire…";
+"share_waiting_named" = "«%@» чекає в Campfire";
+"share_waiting_unnamed" = "Те, чим ти поділився, чекає в Campfire";
+"share_open_app" = "Відкрий Campfire, щоб додати це.";
+"share_open_app_several" = "Відкрий Campfire, щоб додати їх.";
+"share_open_notification" = "Відкрий сповіщення або Campfire, щоб додати це.";
+"share_open_notification_several" = "Відкрий сповіщення або Campfire, щоб додати їх.";
+"share_unsupported" = "Campfire не може це імпортувати.";
+"share_unsupported_detail" = "Він імпортує пісні, звичайний текст, документи PDF і Word та архіви zip.";
+"share_too_large" = "Це завелике для імпорту.";
+"share_too_large_detail" = "Campfire імпортує за раз архів zip до 16 ГБ, а інші файли до 40 МБ: документ до 16 МБ, текстовий файл або файл пісні до 8 МБ.";
+"share_inbox_full" = "Деякі файли ще чекають.";
+"share_inbox_full_detail" = "Спершу відкрий Campfire, щоб завершити їх імпорт.";
+"share_no_space" = "На цьому пристрої для цього замало вільного місця.";
+"share_no_space_detail" = "Звільни трохи місця й поділися ще раз.";
+"share_failed" = "Не вдалося зберегти це для Campfire.";
+"share_done" = "Готово";

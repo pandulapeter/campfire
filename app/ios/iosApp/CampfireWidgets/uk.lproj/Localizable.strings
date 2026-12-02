@@ -1,0 +1,23 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+/* The widget extension's Ukrainian strings, keyed by their English text. Keep in step with en.lproj. */
+"Random picks" = "Випадкові пісні";
+"A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "Кілька випадкових пісень із твоєї бібліотеки або з вибраних тобою тегів і мов, нові щогодини або щоразу, коли попросиш.";
+"Setlist" = "Сетлист";
+"Your next gig, or any setlist you choose, with its date, the days left, and its songs, ready to open." = "Твій найближчий виступ або будь-який вибраний сетлист: дата, скільки днів лишилося, і пісні, готові до відкриття.";
+"Next gig" = "Найближчий виступ";
+"Choose which setlist the widget shows." = "Вибери, який сетлист показує віджет.";
+"Draw new picks" = "Вибрати нові пісні";
+"Open Campfire to fill this widget." = "Відкрий Campfire, щоб заповнити цей віджет.";
+"Tags" = "Теги";
+"Languages" = "Мови";
+"Tag" = "Тег";
+"Language" = "Мова";
+"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Вибери теги й мови, з яких беруться пісні. Якщо в групі нічого не вибрано, вона не відкидає жодної пісні.";

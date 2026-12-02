@@ -83,7 +83,7 @@ Organisieren und Bearbeiten
 • Tags und Sprachen in den Songdateien, 14 Tag-Farben
 • Cover und Songangaben online finden, nur auf Wunsch
 • ChordPro-Editor mit Syntaxhervorhebung, Fehlermarkierung, Live-Vorschau sowie fett, kursiv, unterstrichen und farbig
-• Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und aus dem Song öffnen
+• PDF, Aufnahme oder Video an einen Song anhängen und daraus öffnen
 
 Importieren, exportieren, teilen und synchronisieren
 • Akkordblatt, Webseite oder nur ihren Link einfügen, hineinziehen oder teilen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
@@ -97,7 +97,7 @@ Ganz nach deinem Geschmack
 • Das App-Symbol folgt der Farbe, die du wählst
 • Schalte ab, was du nie nutzt
 • Widgets für den Home-Bildschirm und Schnellaktionen am App-Symbol
-• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch und Slowakisch, in der App umschaltbar
+• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch und Ukrainisch, in der App umschaltbar
 
 Deine Songs gehören dir
 Deine Bibliothek ist ein Ordner normaler ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur, wenn du es willst, ohne Campfire-Server dazwischen. Du kannst jederzeit alles exportieren.

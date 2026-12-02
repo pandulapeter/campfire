@@ -572,9 +572,17 @@
                 alreadyOpen: 'Campfire je už otvorený na inej karte. Najprv tú kartu zavri alebo pokračuj v nej.',
                 sentToOtherTab: 'Odoslané do Campfire na tvojej druhej karte.',
                 retry: 'Skúsiť znova'
+            },
+            uk: {
+                loadFailed: 'Не вдалося завантажити Campfire. Перевір з’єднання й спробуй ще раз.',
+                loadFailedFirstVisit: 'Не вдалося завантажити Campfire. Під час першого відкриття в цьому браузері йому потрібне з’єднання, тож перевір його й спробуй ще раз.',
+                unsupported: 'Цей браузер не може запустити Campfire. Потрібен Chrome або Edge 119, Firefox 120, Safari 18.2 (iOS 18.2) чи новіша версія.',
+                alreadyOpen: 'Campfire уже відкрито в іншій вкладці. Спершу закрий ту вкладку або продовжуй у ній.',
+                sentToOtherTab: 'Надіслано в Campfire у твоїй іншій вкладці.',
+                retry: 'Спробувати ще раз'
             }
         };
-        var language = (/^(hu|ro|de|es|fr|it|he|pt|pl|cs|sk)\b/i.exec(navigator.language || '') || [])[1];
+        var language = (/^(hu|ro|de|es|fr|it|he|pt|pl|cs|sk|uk)\b/i.exec(navigator.language || '') || [])[1];
         var text = language ? TEXTS[language.toLowerCase()] : TEXTS.en;
         // A language written from the right says so in its block, and the page turns with it: the bar fills from the right.
         if (language) {

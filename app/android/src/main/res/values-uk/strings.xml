@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+ This file is part of Campfire.
+ Copyright (c) Pandula Péter 2017-2026.
+ https://github.com/pandulapeter/campfire
+
+ This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ If a copy of the MPL was not distributed with this file, You can obtain one at
+ https://mozilla.org/MPL/2.0/.
+-->
+<resources>
+
+    <!-- Home screen widgets: the gallery's names and descriptions, shown before the app has ever run, and the sentence a
+         widget shows until it has (every other text of theirs is the app's, in its own language) -->
+    <string name="widget_random_picks_name">Випадкові пісні</string>
+    <string name="widget_random_picks_description">Кілька випадкових пісень із твоєї бібліотеки або з вибраних тобою тегів і мов, нові щогодини або щоразу, коли попросиш</string>
+    <string name="widget_setlist_name">Сетлист</string>
+    <string name="widget_setlist_description">Твій найближчий виступ або будь-який вибраний сетлист: дата, скільки днів лишилося, і пісні, готові до відкриття</string>
+    <string name="widget_open_app">Відкрий Campfire, щоб заповнити віджет</string>
+
+</resources>

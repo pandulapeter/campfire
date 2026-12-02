@@ -93,7 +93,7 @@ Make it yours
 • Light and dark themes, a sepia slider that warms the background, and ten color schemes
 • The taskbar icon follows the color you choose
 • Switch off the metronome, tuner, scales, setlists, chords, or cover art you never use
-• English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, and Slovak, switchable inside the app
+• English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, and Ukrainian, switchable inside the app
 
 Your songs are yours
 Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects no data: no analytics, no tracking, and no ads. It goes online only for what you ask of it: to sync and share through your own Dropbox, with no server in between, to open a shared link, to fetch cover images, song details, and the pictures songs link to, and to read, on your device, a web page whose link you paste. You can export everything at any time.
