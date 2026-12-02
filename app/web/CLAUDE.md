@@ -35,13 +35,16 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
 
 ## `index.html`
 
-- The loading screen's progress bar is **determinate** (the binaries are ~16 MB): without a kept build, an inline
+- The loading screen's progress bar is **determinate** (the binaries are tens of MB): without a kept build, an inline
   script wraps `fetch` and counts `.wasm` bodies on a clone of each response — **the response itself must stay
   untouched**, since its URL and HTTP cache entry let `instantiateStreaming` compile while downloading and let Chromium
   cache the compiled code. Its texts follow `navigator.language`, and a language's block may set `dir` on the page.
 - `isBrowserSupported` validates two tiny modules (Wasm GC and the legacy exception handling this Kotlin emits). **If the
   compiler moves to try_table, update the probe and the named browser versions** — check `campfire.wasm` after a
   Kotlin upgrade.
+- `canDraw` then asks for a WebGL 2 context (released at once): without one, Compose writes its own line into `#app` and
+  returns without an error, so the loading screen would cover it forever. A browser recent enough but without WebGL 2
+  (hardware acceleration off, an old phone's blocklisted GPU) gets its own `cannotDraw` text, not the versions one.
 - Compose empties the element it gets, so it gets `#app` and the loading screen is a sibling. `CampfireApp` waits two
   frames before `onAppReady` (`withFrameNanos` resumes while its own frame is still being assembled).
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
