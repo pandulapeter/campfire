@@ -42,6 +42,11 @@ REPORTS="$HOME/Library/Logs/DiagnosticReports"
 MARKER=$(mktemp)
 
 xcrun simctl bootstatus "$DEVICE" -b > /dev/null || exit 1
+# A simulator booted by simctl alone has no display, so nothing drives the app's frames: Compose never composes, and the
+# links, which a composed effect collects, are never taken. Simulator.app gives the device one, as a phone has.
+open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
+SCREENSHOTS="${RUNNER_TEMP:-$(mktemp -d)}/ios-start-screenshots"
+mkdir -p "$SCREENSHOTS"
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
 xcrun simctl uninstall "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
 xcrun simctl install "$DEVICE" "$APP" || exit 1
@@ -71,6 +76,8 @@ log_count() {
 
 fail() {
   echo "::error::The iOS release build did not survive: $1."
+  # What was on screen, kept by the workflow as an artifact.
+  xcrun simctl io "$DEVICE" screenshot "$SCREENSHOTS/failure.png" > /dev/null 2>&1
   cat "$DATA/Library/Caches/campfire.crash" 2> /dev/null
   find "$REPORTS" -name 'Campfire*' -newer "$MARKER" -exec cat {} \; 2> /dev/null | head -n 200
   echo "--- campfire.log ---"

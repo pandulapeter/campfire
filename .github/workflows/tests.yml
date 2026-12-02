@@ -436,6 +436,13 @@ jobs:
         uses: ./.github/actions/save-gradle-cache
       - name: Start the release build on the simulator
         run: bash .github/scripts/start_ios_release_build.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app"
+      - name: Upload what the simulator showed
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-start-screenshots
+          path: ${{ runner.temp }}/ios-start-screenshots
+          retention-days: 7
 
   # An ios-release that never got a runner gets one more try, asked as compile-ios-unacquired asks; `passed` counts the
   # second.
