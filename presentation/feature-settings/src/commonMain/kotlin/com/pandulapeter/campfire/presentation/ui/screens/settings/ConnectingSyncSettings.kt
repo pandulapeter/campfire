@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,12 +19,13 @@ import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import org.jetbrains.compose.resources.painterResource
 
 /** A connection waiting for its consent page, and the way out of it, in the Sync section. */
 @Composable
 internal fun ConnectingSyncSettings(onCancel: () -> Unit) {
-    ListItem(
+    CampfireListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(stringResource(Res.string.settings_sync_connecting)) },
     )

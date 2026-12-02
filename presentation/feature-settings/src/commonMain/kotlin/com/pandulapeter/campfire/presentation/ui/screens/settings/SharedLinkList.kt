@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sharing_too_lar
 import com.pandulapeter.campfire.presentation.resources.share_copy
 import com.pandulapeter.campfire.presentation.resources.share_stop
 import com.pandulapeter.campfire.presentation.resources.share_stopping
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
@@ -107,7 +107,7 @@ private fun SharedLinkRow(
     onCopy: () -> Unit,
     onShowQrCode: () -> Unit,
     onStop: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = Modifier
         .clickable(
             enabled = !isBusy && share.isWorthHandingOut && canShowQrCode,

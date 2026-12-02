@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
+import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import kotlin.math.roundToInt
 
 @Composable
@@ -34,7 +34,7 @@ internal fun VolumeSlider(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val volumeDescription = stringResource(Res.string.metronome_volume)
-    Slider(
+    CampfireSlider(
         modifier = Modifier.weight(1f).semantics { contentDescription = volumeDescription },
         value = volume,
         onValueChange = onVolumeChanged,

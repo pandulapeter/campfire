@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.about
 
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -96,7 +96,7 @@ private fun OpenSourceComponentItem(
     modifier: Modifier = Modifier,
     component: OpenSourceComponent,
     onSelected: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = modifier.clickable(
         onClickLabel = stringResource(Res.string.open_source_licenses_show),
         onClick = onSelected,

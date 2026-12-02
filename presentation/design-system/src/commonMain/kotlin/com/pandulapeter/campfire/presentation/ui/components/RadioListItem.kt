@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,7 @@ fun RadioListItem(
     isSelected: Boolean,
     isEnabled: Boolean = true,
     onSelected: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = modifier
         .selectable(selected = isSelected, enabled = isEnabled, role = Role.RadioButton, onClick = onSelected)
         .alpha(if (isEnabled) 1f else 0.5f),

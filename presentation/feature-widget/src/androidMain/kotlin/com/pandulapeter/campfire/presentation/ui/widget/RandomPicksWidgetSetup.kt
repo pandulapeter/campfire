@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.song.tagKey
+import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import kotlin.math.roundToInt
 
 /**
@@ -115,7 +115,7 @@ private fun PickCount(
             color = MaterialTheme.colorScheme.primary,
         )
     }
-    Slider(
+    CampfireSlider(
         modifier = Modifier.fillMaxWidth().semantics {
             contentDescription = label
             // The range alone would be read as a percentage of it, which says nothing about a number of songs.

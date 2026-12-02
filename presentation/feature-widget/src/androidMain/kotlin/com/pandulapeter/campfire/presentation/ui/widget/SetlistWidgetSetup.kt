@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.widget
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -23,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 
 /**
  * The setlist widget's setup screen: Next gig, then every setlist of [snapshot] by its title, the one [initialFileName]
@@ -65,7 +65,7 @@ private fun Choice(
     description: String,
     isSelected: Boolean,
     onClick: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
     headlineContent = { Text(text = title) },
     supportingContent = description.takeIf { it.isNotBlank() }?.let { { Text(text = it) } },

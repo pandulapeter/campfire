@@ -78,3 +78,6 @@ The shared building blocks of the screens; subpackages with something to say hav
 - **Every floating control that comes and goes uses `FloatingControlVisibility`**, which draws and fades the shadow
   itself (the control's elevation is zero); never `AnimatedVisibility` with `fadeIn` + `scaleIn`, whose buffer cuts the
   shadow off until it ends.
+- **Rows and sliders are `CampfireListItem` and `CampfireSlider`**, never Material's `ListItem` or value `Slider`
+  directly: Material 3 1.13 deprecates both (the build fails on a warning), and the wrappers hold the one suppression
+  each. The Expressive `ListItem` lays a row out anew, so moving to it is a visual change of every list at once.

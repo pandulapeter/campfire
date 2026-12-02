@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -176,4 +177,4 @@ private fun PreferencesPage.label() = stringResource(
 private const val SELECTED_BUTTON_WEIGHT = 2.5f
 
 /** Material's 16dp at each side of a small button's content left the picked one's name too little room. */
-private val BUTTON_CONTENT_PADDING = PaddingValues(horizontal = 12.dp, vertical = ToggleButtonDefaults.ContentPadding.calculateTopPadding())
+private val BUTTON_CONTENT_PADDING = PaddingValues(horizontal = 12.dp, vertical = ButtonDefaults.ContentPadding.calculateTopPadding())

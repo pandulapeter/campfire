@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 
 /**
  * A row of Settings that leads somewhere: a link, or a flow such as setting the app up again.
@@ -56,7 +56,7 @@ internal fun LinkListItem(
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    ListItem(
+    CampfireListItem(
         modifier = Modifier.weight(1f),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(title) },

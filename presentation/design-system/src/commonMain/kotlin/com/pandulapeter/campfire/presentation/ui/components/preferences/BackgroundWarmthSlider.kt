@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.components.preferences
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -21,6 +20,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_background_warmth
+import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 import kotlin.math.roundToInt
 
@@ -47,7 +47,7 @@ fun BackgroundWarmthSlider(
     shouldApplyPadding = shouldApplyPadding,
 ) {
     val sliderDescription = stringResource(Res.string.settings_background_warmth)
-    Slider(
+    CampfireSlider(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = sliderDescription },
         value = warmth.toFloat(),
         onValueChange = { value -> value.roundToInt().let { if (it != warmth) onWarmthChanged(it) } },

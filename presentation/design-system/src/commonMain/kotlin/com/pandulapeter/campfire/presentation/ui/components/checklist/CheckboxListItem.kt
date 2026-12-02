@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,7 +83,7 @@ fun CheckboxListItem(
     trailingContent: (@Composable () -> Unit)? = null,
     supportingControl: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = modifier
         .triStateToggleable(state = state, enabled = isEnabled, role = Role.Checkbox, onClick = onClick)
         .alpha(if (isEnabled) 1f else 0.5f)

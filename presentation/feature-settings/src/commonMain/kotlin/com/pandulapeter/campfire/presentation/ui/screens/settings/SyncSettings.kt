@@ -18,7 +18,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +70,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_progress
 import com.pandulapeter.campfire.presentation.resources.settings_sync_remote_deletions_pending
 import com.pandulapeter.campfire.presentation.resources.settings_sync_unavailable
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.Elapsed
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.ui.components.rememberElapsed
@@ -131,7 +131,7 @@ private fun ColumnScope.ConnectedSyncSettings(
     showDialog: (DialogType) -> Unit,
     syncState: SyncState.Connected,
 ) {
-    ListItem(
+    CampfireListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(textResource(Res.string.settings_sync_connected_as, syncState.account.displayName)) },
         supportingContent = {

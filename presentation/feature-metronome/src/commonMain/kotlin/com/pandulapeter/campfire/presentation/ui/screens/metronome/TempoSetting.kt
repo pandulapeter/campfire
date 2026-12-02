@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
+import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.metronome.TEMPO_MARKING_NAMES
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
@@ -77,7 +77,7 @@ internal fun TempoSetting(
     }
     val sliderDescription = stringResource(Res.string.metronome_tempo_slider)
     val sliderState = stringResource(Res.string.song_details_tempo, bpm.toString())
-    Slider(
+    CampfireSlider(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)

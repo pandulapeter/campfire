@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -72,6 +73,7 @@ import kotlinx.coroutines.launch
  * @param isShownOnLongPress Off for a control whose long press is already something else (a stepper repeating while it
  *   is held), which then shows its tooltip on hover alone.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampfireTooltip(
     modifier: Modifier = Modifier,
@@ -147,6 +149,7 @@ private fun TooltipBubble(label: String?, hint: String?) = Surface(
  * only just been shown ([TooltipWarmth]); a press hides it until the pointer leaves and comes back. Seen on the main
  * pass and never consumed, so the control under it hovers and clicks as it would without a tooltip.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.showsOnHover(state: TooltipState, arm: () -> Unit) = pointerInput(state) {
     coroutineScope {
         var pending: Job? = null
@@ -180,6 +183,7 @@ private fun Modifier.showsOnHover(state: TooltipState, arm: () -> Unit) = pointe
  * Shows the tooltip once a finger or a stylus has held the anchor for a long press, and keeps it a moment after the
  * release, which is consumed on the initial pass so that the control under it is not pressed as well.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.showsOnLongPress(state: TooltipState, arm: () -> Unit) = pointerInput(state) {
     coroutineScope {
         awaitEachGesture {

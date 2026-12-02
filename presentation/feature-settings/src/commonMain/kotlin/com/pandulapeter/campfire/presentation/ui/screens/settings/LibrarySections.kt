@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +50,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_storage
 import com.pandulapeter.campfire.presentation.resources.settings_library_storage_offline_granted
 import com.pandulapeter.campfire.presentation.resources.settings_library_storage_online_only
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
@@ -187,7 +187,7 @@ private fun OnThisDeviceSection(
     AnimatedSettingsRow(value = libraryPersistence.takeIf { it != LibraryPersistence.GUARANTEED }) { persistence ->
         val isGranted = persistence == LibraryPersistence.GRANTED
         val isAvailableOffline = isAppAvailableOffline()
-        ListItem(
+        CampfireListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             headlineContent = { Text(stringResource(Res.string.settings_library_storage)) },
             supportingContent = {
@@ -245,7 +245,7 @@ private fun DeletableSettingsRow(
     isEnabled: Boolean,
     onClick: () -> Unit,
 ) = Row(verticalAlignment = Alignment.CenterVertically) {
-    ListItem(
+    CampfireListItem(
         modifier = Modifier.weight(1f).alpha(if (isEnabled) 1f else 0.5f),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(title) },

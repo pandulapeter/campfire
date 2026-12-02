@@ -14,7 +14,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,7 +41,7 @@ fun ActionListItem(
     isEmphasized: Boolean = true,
     horizontalInset: Dp = 0.dp,
     onClick: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = modifier
         .clickable(enabled = isEnabled, onClick = onClick)
         .alpha(animateFloatAsState(if (isEnabled) 1f else 0.5f).value)

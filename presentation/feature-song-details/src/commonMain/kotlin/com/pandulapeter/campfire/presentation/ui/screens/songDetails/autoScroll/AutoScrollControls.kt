@@ -207,15 +207,7 @@ private fun SpeedSlider(
 ) {
     val latestOnSpeedChange by rememberUpdatedState(onSpeedChange)
     val latestOnSpeedChangeFinished by rememberUpdatedState(onSpeedChangeFinished)
-    val state = remember {
-        SliderState(value = autoScrollSpeedFraction(speed)).apply {
-            onValueChange = { fraction ->
-                value = fraction
-                latestOnSpeedChange(autoScrollSpeedAt(fraction))
-            }
-            onValueChangeFinished = { latestOnSpeedChangeFinished() }
-        }
-    }
+    val state = remember { SliderState(value = autoScrollSpeedFraction(speed)) }
     LaunchedEffect(speed) {
         if (!state.isDragging && autoScrollSpeedAt(state.value) != speed) state.value = autoScrollSpeedFraction(speed)
     }
@@ -228,6 +220,11 @@ private fun SpeedSlider(
     VerticalSlider(
         modifier = modifier.semantics { contentDescription = speedDescription },
         state = state,
+        onValueChange = { fraction ->
+            state.value = fraction
+            latestOnSpeedChange(autoScrollSpeedAt(fraction))
+        },
+        onValueChangeFinished = { latestOnSpeedChangeFinished() },
         colors = colors,
         track = { sliderState ->
             SliderDefaults.Track(

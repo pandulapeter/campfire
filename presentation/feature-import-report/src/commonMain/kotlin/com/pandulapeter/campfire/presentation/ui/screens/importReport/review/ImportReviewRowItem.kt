@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_setlist_so
 import com.pandulapeter.campfire.presentation.resources.import_review_will_be_numbered
 import com.pandulapeter.campfire.presentation.resources.import_review_will_replace
 import com.pandulapeter.campfire.presentation.resources.songs_artist_and_title
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -169,7 +169,7 @@ private fun ImportReviewSongRow(
     onOpenPreview: () -> Unit,
 ) = Box(modifier = modifier) {
     val boxInteractionSource = remember { MutableInteractionSource() }
-    ListItem(
+    CampfireListItem(
         modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.import_preview_open), onClick = onOpenPreview),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(title) },
@@ -219,7 +219,7 @@ private fun ImportReviewInfoRow(
     row: ImportReviewRow,
     onClick: (() -> Unit)?,
     hasChevron: Boolean,
-) = ListItem(
+) = CampfireListItem(
     modifier = if (onClick == null) {
         modifier
     } else {

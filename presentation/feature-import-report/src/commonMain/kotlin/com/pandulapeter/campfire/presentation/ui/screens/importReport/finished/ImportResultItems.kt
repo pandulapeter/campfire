@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.finished
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.WarningCard
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ImportFeatureWarning
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ItemWidth
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -159,7 +159,7 @@ private fun ImportReportRowItem(
     canEdit: Boolean,
     onClick: (() -> Unit)?,
     onEdit: () -> Unit,
-) = ListItem(
+) = CampfireListItem(
     modifier = if (onClick == null) modifier else modifier.clickable(onClick = onClick),
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {

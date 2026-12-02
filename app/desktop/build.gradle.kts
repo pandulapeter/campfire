@@ -498,7 +498,7 @@ val compileWebViewHelper = tasks.register<CompileWebViewHelper>("compileWebViewH
     required = providers.environmentVariable("CI").map { it == "true" }.orElse(false)
     webView2Version = libs.versions.webview2
     // The SHA-256 of that version's NuGet package; a version bump takes it from the package, downloaded once by hand.
-    webView2Sha256 = "f492bbf547d0da329553b6727435b677579b1e9f91cc9e4a1ad029366d5f23d0"
+    webView2Sha256 = "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4"
     downloadDirectory = layout.buildDirectory.dir("webView2Sdk")
     outputDirectory = layout.buildDirectory.dir("webViewHelper")
 }
