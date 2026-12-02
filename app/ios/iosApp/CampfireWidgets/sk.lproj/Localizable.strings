@@ -1,0 +1,23 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+/* The widget extension's Slovak strings, keyed by their English text. Keep in step with en.lproj. */
+"Random picks" = "Náhodný výber";
+"A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "Niekoľko náhodných piesní z tvojej knižnice alebo zo štítkov a jazykov, ktoré si vyberieš, nové každú hodinu alebo kedykoľvek si o nové požiadaš.";
+"Setlist" = "Setlist";
+"Your next gig, or any setlist you choose, with its date, the days left, and its songs, ready to open." = "Tvoj najbližší koncert alebo ľubovoľný setlist, ktorý si vyberieš, s dátumom, počtom zostávajúcich dní a piesňami pripravenými na otvorenie.";
+"Next gig" = "Najbližší koncert";
+"Choose which setlist the widget shows." = "Vyber, ktorý setlist má widget zobrazovať.";
+"Draw new picks" = "Vyžrebovať nový výber";
+"Open Campfire to fill this widget." = "Otvor Campfire a widget sa naplní.";
+"Tags" = "Štítky";
+"Languages" = "Jazyky";
+"Tag" = "Štítok";
+"Language" = "Jazyk";
+"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Vyber štítky a jazyky, z ktorých sa piesne vyberajú. Ak v skupine nevyberieš nič, táto skupina nevylúči žiadnu pieseň.";

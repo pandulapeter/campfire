@@ -95,7 +95,7 @@ Import, export, partage et synchronisation
 • Thèmes clair et sombre, un curseur sépia qui réchauffe le fond, et dix palettes de couleurs
 • L'icône de la barre des tâches suit la couleur que tu choisis
 • Désactive le métronome, l'accordeur, les gammes, les setlists, les accords ou les pochettes si tu ne t'en sers jamais
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais et tchèque, au choix dans l'application
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque et slovaque, au choix dans l'application
 
 Tes chansons t'appartiennent
 Ta bibliothèque est un dossier de simples fichiers texte ChordPro sur ton appareil. Campfire fonctionne hors ligne, ne demande aucun compte et ne collecte aucune donnée : ni statistiques, ni pistage, ni publicité. Il ne se connecte que pour ce que tu lui demandes : synchroniser et partager via ton propre Dropbox, sans serveur intermédiaire, ouvrir un lien partagé, récupérer des pochettes, des infos sur les chansons et les images vers lesquelles elles renvoient, et lire sur ton appareil la page web dont tu colles le lien. Tu peux tout exporter à tout moment.

@@ -85,8 +85,8 @@ Import, export, partajare, sincronizare
 Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori sau culorile imaginii de fundal
 • Dezactivezi orice funcție pe care n-o folosești
-• Widgeturi pe ecranul de pornire și comenzi rapide pe pictograma aplicației
-• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză și cehă, de ales din aplicație
+• Widgeturi și comenzi rapide pe pictograma aplicației
+• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă și slovacă, de ales din aplicație
 
 Cântecele tale sunt ale tale
 Biblioteca ta e un folder cu fișiere text ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează date: fără statistici, urmărire sau reclame. Iese pe internet doar la cererea ta, fără server Campfire la mijloc. Poți exporta totul oricând.

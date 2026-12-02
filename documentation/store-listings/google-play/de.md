@@ -40,7 +40,7 @@ Lesen
 • Seite oder Spalte weiter per Tippen, Taste oder Bluetooth-Pedal, jede Zeile allein mit Hoch und Runter erreichbar
 • Oder eine selbst scrollende Spalte, je Song eigene Geschwindigkeit
 • ABC-Melodien als Noten, auch im PDF
-• Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, auch im PDF
+• Bilder auf den Songseiten, etwa ein Foto der Noten, auch im PDF
 • Einstellbare Textgröße, einklappbare Abschnitte, Cover und Links zu Aufnahmen
 • „Nur Text“ zum Singen
 • „Nur lesen“ schützt Songs mitten im Set vor versehentlichem Tippen
@@ -73,12 +73,12 @@ Organisieren und Bearbeiten
 • Tags und Sprachen in den Songdateien, 14 Tag-Farben
 • Cover und Songangaben online finden, nur auf Wunsch
 • ChordPro-Editor mit Syntaxhervorhebung, Fehlermarkierung, Live-Vorschau sowie fett, kursiv, unterstrichen und farbig
-• Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und aus dem Song öffnen
+• Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und daraus öffnen
 
 Importieren, exportieren, teilen und synchronisieren
 • Akkordblatt, Webseite oder nur ihren Link einfügen, hineinziehen oder teilen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
 • Import von ChordPro-, Text-, PDF-, Word- und ABC-Dateien, Zip-Archiven und Backups anderer Songbook-Apps
-• Druckfertiger PDF-Export mit deinem Papierformat und deinen Spalten
+• Druckfertiger PDF-Export mit Papierformat und Spalten nach Wahl
 • Song oder Setlist als Link oder QR-Code teilen, den jeder in Campfire öffnet, immer aktuell
 • Optionaler Sync über deine Dropbox, automatisch nach jeder Änderung
 
@@ -86,10 +86,10 @@ Ganz nach deinem Geschmack
 • Helles und dunkles Design, Sepia-Regler und zehn Farbschemata oder Farben deines Hintergrundbilds
 • Schalte ab, was du nie nutzt
 • Widgets und App-Verknüpfungen
-• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch und Tschechisch, in der App wählbar
+• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch und Slowakisch, in der App wählbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner normaler ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur, wenn du es willst, ohne Campfire-Server dazwischen. Du kannst jederzeit alles exportieren.
+Deine Bibliothek ist ein Ordner normaler ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur auf Wunsch, ohne Campfire-Server dazwischen. Du kannst jederzeit alles exportieren.
 
 Auch für iPhone, iPad, Mac, Windows, Linux und im Web: https://campfire-songbook.com
 

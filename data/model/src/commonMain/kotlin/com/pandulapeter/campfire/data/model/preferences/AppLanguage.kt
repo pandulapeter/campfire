@@ -28,6 +28,7 @@ enum class AppLanguage(val id: String, val layoutDirection: Direction) {
     PORTUGUESE("pt", Direction.LEFT_TO_RIGHT),
     POLISH("pl", Direction.LEFT_TO_RIGHT),
     CZECH("cs", Direction.LEFT_TO_RIGHT),
+    SLOVAK("sk", Direction.LEFT_TO_RIGHT),
     SYSTEM_DEFAULT("system_default", Direction.LEFT_TO_RIGHT),
     ;
 

@@ -51,6 +51,7 @@
         <Resource Language="pt" />
         <Resource Language="pl" />
         <Resource Language="cs" />
+        <Resource Language="sk" />
     </Resources>
 
     <Applications>

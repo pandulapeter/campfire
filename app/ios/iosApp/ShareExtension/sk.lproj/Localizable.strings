@@ -1,0 +1,28 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+/* The share extension's Slovak strings. Keep in step with en.lproj. */
+"share_saving" = "Ukladá sa do Campfire…";
+"share_waiting_named" = "„%@“ čaká v Campfire";
+"share_waiting_unnamed" = "Tvoje zdieľanie čaká v Campfire";
+"share_open_app" = "Otvor Campfire a pridaj ho.";
+"share_open_app_several" = "Otvor Campfire a pridaj ich.";
+"share_open_notification" = "Otvor upozornenie alebo Campfire a pridaj ho.";
+"share_open_notification_several" = "Otvor upozornenie alebo Campfire a pridaj ich.";
+"share_unsupported" = "Toto Campfire nevie importovať.";
+"share_unsupported_detail" = "Importuje piesne, obyčajný text, dokumenty PDF a Word a archívy zip.";
+"share_too_large" = "Toto je na import príliš veľké.";
+"share_too_large_detail" = "Campfire naraz importuje archív zip do 16 GB a ostatné súbory do 40 MB: jeden dokument do 16 MB a jeden textový súbor alebo súbor piesne do 8 MB.";
+"share_inbox_full" = "Niektoré zdieľania ešte čakajú.";
+"share_inbox_full_detail" = "Najprv ich dokonči otvorením Campfire.";
+"share_no_space" = "V tomto zariadení na to nie je dosť voľného miesta.";
+"share_no_space_detail" = "Uvoľni trochu miesta a potom to zdieľaj znova.";
+"share_failed" = "Toto sa nepodarilo uložiť pre Campfire.";
+"share_done" = "Hotovo";

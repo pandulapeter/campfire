@@ -85,8 +85,8 @@ Import, eksport, udostępnianie i synchronizacja
 Po twojemu
 • Jasny i ciemny motyw, suwak sepii i dziesięć schematów kolorów albo kolory twojej tapety
 • Wyłącz każdą funkcję, której nie używasz
-• Widżety na ekranie głównym i skróty pod ikoną aplikacji
-• Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski i czeski, przełączane w aplikacji
+• Widżety i skróty pod ikoną aplikacji
+• Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski i słowacki, przełączane w aplikacji
 
 Twoje piosenki należą do ciebie
 Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych: żadnej analityki, śledzenia ani reklam. Łączy się z siecią tylko na twoją prośbę, bez serwera Campfire pośrodku. W każdej chwili możesz wszystko wyeksportować.

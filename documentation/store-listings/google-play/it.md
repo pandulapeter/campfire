@@ -37,7 +37,7 @@ Gli accordi stanno sopra le sillabe giuste e la canzone riempie tutte le colonne
 Campfire non ha canzoni sue: è la casa delle tue.
 
 Lettura
-• Gira pagina o colonna con un tocco, un tasto o un pedale voltapagina Bluetooth, e raggiungi ogni riga con Su e Giù
+• Gira pagina o colonna con un tocco, un tasto o un pedale Bluetooth, e raggiungi ogni riga con Su e Giù
 • Oppure una colonna che scorre da sola al ritmo di ogni canzone
 • Melodie ABC come spartito, anche in PDF
 • Immagini sulle pagine di una canzone, come la foto di uno spartito, anche in PDF
@@ -60,7 +60,7 @@ Accordatore
 Metronomo
 • Ogni canzone ha tempo, indicazione di tempo e accenti propri, cambi di tempo compresi
 • Tempo battuto con un tocco, suddivisioni e cinque suoni
-• Un lampo su ogni movimento, e continua a battere a schermo bloccato
+• Un lampo su ogni movimento, e batte anche a schermo bloccato
 
 Scalette
 • Suona tutta la scaletta senza pause, cambiando tempo alla battuta o al movimento successivo
@@ -71,7 +71,7 @@ Organizzazione e modifica
 • Cerca per titolo, artista o tag
 • Seleziona più canzoni per aggiungerle alle scalette, taggarle o esportarle
 • Tag e lingue salvati nei file delle canzoni, tag in 14 colori
-• Copertina e dati di una canzone online, solo quando lo chiedi
+• Copertina e dati di una canzone online, solo su richiesta
 • Editor ChordPro con sintassi evidenziata, errori segnalati, anteprima dal vivo, grassetto, corsivo, sottolineato e colori
 • Allega a una canzone un PDF, una registrazione o un video, e aprilo dalla canzone
 
@@ -86,7 +86,7 @@ Rendila tua
 • Temi chiaro e scuro, un cursore Seppia e dieci combinazioni di colori, oppure i colori del tuo sfondo
 • Disattiva le funzionalità che non usi
 • Widget e scorciatoie sull'icona dell'app
-• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco e ceco, a scelta nell'app
+• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco e slovacco, a scelta nell'app
 
 Le tue canzoni sono tue
 La tua libreria è una cartella di file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, senza account, e non raccoglie dati: niente statistiche, tracciamento o pubblicità. Va online solo su tua richiesta, senza server di Campfire in mezzo. Puoi esportare tutto quando vuoi.

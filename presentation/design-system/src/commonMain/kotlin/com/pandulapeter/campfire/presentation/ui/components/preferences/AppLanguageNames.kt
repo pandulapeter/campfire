@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_user_interface_
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_polish
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_portuguese
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_romanian
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_slovak
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_spanish
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_system_default
 
@@ -45,4 +46,5 @@ internal val AppLanguage.nameResource
         AppLanguage.PORTUGUESE -> Res.string.settings_user_interface_language_portuguese
         AppLanguage.POLISH -> Res.string.settings_user_interface_language_polish
         AppLanguage.CZECH -> Res.string.settings_user_interface_language_czech
+        AppLanguage.SLOVAK -> Res.string.settings_user_interface_language_slovak
     }

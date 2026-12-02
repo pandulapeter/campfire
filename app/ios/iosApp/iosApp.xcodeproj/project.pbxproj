@@ -95,6 +95,7 @@
 		C4F2000A2E80000000000068 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = pt; path = pt.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		C4F2000A2E80000000000069 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = pl; path = pl.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		C4F2000A2E8000000000006A /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = cs; path = cs.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
+		C4F2000A2E8000000000006B /* sk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = sk; path = sk.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
 		C4F2000A2E80000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C4F2000A2E80000000000009 /* ShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShareExtension.entitlements; sourceTree = "<group>"; };
 		C4F2000A2E8000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -109,6 +110,7 @@
 		C4F2000A2E80000000000046 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F2000A2E80000000000047 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F2000A2E80000000000048 /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4F2000A2E80000000000049 /* sk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sk; path = sk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F2000A2E80000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C4F2000A2E80000000000012 /* iosApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iosApp.entitlements; sourceTree = "<group>"; };
 		C4F2000A2E80000000000013 /* set-version.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "set-version.sh"; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 		C4F1000A2E8000000000000C /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C4F1000A2E8000000000000D /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C4F1000A2E8000000000000E /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4F1000A2E8000000000000F /* sk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sk; path = sk.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C4F3000A2E8000000000001A /* CampfireWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CampfireWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C4F3000A2E80000000000002 /* CampfireWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampfireWidgets.swift; sourceTree = "<group>"; };
 		C4F3000A2E80000000000004 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
@@ -161,6 +164,7 @@
 		C4F3000A2E80000000000028 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F3000A2E80000000000029 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F3000A2E8000000000002A /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4F3000A2E8000000000002B /* sk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sk; path = sk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4F3000A2E80000000000014 /* inter_regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_regular.ttf; path = ../../../presentation/resources/src/commonMain/composeResources/font/inter_regular.ttf; sourceTree = SOURCE_ROOT; };
 		C4F3000A2E80000000000016 /* inter_medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_medium.ttf; path = ../../../presentation/resources/src/commonMain/composeResources/font/inter_medium.ttf; sourceTree = SOURCE_ROOT; };
 		C4F3000A2E80000000000018 /* inter_bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_bold.ttf; path = ../../../presentation/resources/src/commonMain/composeResources/font/inter_bold.ttf; sourceTree = SOURCE_ROOT; };
@@ -406,6 +410,7 @@
 				pt,
 				pl,
 				cs,
+				sk,
 			);
 			mainGroup = 7555FF72242A565900829871;
 			packageReferences = (
@@ -608,6 +613,7 @@
 				C4F1000A2E8000000000000C /* pt */,
 				C4F1000A2E8000000000000D /* pl */,
 				C4F1000A2E8000000000000E /* cs */,
+				C4F1000A2E8000000000000F /* sk */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
@@ -626,6 +632,7 @@
 				C4F2000A2E80000000000046 /* pt */,
 				C4F2000A2E80000000000047 /* pl */,
 				C4F2000A2E80000000000048 /* cs */,
+				C4F2000A2E80000000000049 /* sk */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -644,6 +651,7 @@
 				C4F2000A2E80000000000068 /* pt */,
 				C4F2000A2E80000000000069 /* pl */,
 				C4F2000A2E8000000000006A /* cs */,
+				C4F2000A2E8000000000006B /* sk */,
 			);
 			name = Localizable.stringsdict;
 			sourceTree = "<group>";
@@ -662,6 +670,7 @@
 				C4F3000A2E80000000000028 /* pt */,
 				C4F3000A2E80000000000029 /* pl */,
 				C4F3000A2E8000000000002A /* cs */,
+				C4F3000A2E8000000000002B /* sk */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";

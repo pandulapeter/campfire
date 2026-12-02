@@ -32,7 +32,7 @@ Texty, akordy, stupnice a setlisty, k tomu metronom a ladička. Funguje offline.
 ```
 Campfire je zpěvník pro písně, které hraješ: texty a akordy připravené ke čtení, i když máš ruce plné nástroje, metronom, který zná tempo každé písně, a ladička na tu chvíli, než začneš.
 
-Akordy stojí přesně nad slabikami, ke kterým patří, a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
+Akordy stojí přesně nad svými slabikami, a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
 
 Campfire nemá vlastní písně: je domovem pro ty tvoje.
 
@@ -43,7 +43,7 @@ Campfire nemá vlastní písně: je domovem pro ty tvoje.
 • Obrázky na stránkách písně, například fotka not, i v PDF
 • Nastavitelná velikost písma, sbalitelné sekce, obaly a odkazy na nahrávky
 • Zobrazení „Jen text“ pro zpěváky
-• Režim jen pro čtení: náhodné klepnutí nezmění píseň uprostřed vystoupení
+• Režim jen pro čtení: náhodné klepnutí nezmění píseň při vystoupení
 
 Akordy a stupnice
 • Diagramy akordů pro kytaru, ukulele, mandolínu, banjo a klávesy, i v jiných laděních, v hmatech, které opravdu hraješ
@@ -71,7 +71,7 @@ Organizace a úpravy
 • Hledej podle názvu, interpreta nebo štítku
 • Vyber několik písní najednou a přidej je do setlistů, označ je štítky nebo je exportuj
 • Štítky a jazyky uložené v souborech písní, se 14 barvami štítků
-• Obaly a podrobnosti písní z internetu, jen když o ně požádáš
+• Obaly a podrobnosti písní z internetu, jen na požádání
 • Editor ChordPro se zvýrazněním syntaxe, označením chyb, živým náhledem, tučným písmem, kurzívou, podtržením a barvami
 • Přilož k písni PDF, nahrávku nebo video a otevři je z písně
 
@@ -86,7 +86,7 @@ Po tvém
 • Světlý a tmavý motiv, posuvník sépie a deset barevných schémat, nebo barvy tvé tapety
 • Vypni každou funkci, kterou nepoužíváš
 • Widgety na ploše a zkratky ikony aplikace
-• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština a čeština, přepínatelné v aplikaci
+• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština a slovenština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
 Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá žádná data: žádná analytika, sledování ani reklamy. Na internet se připojí jen kvůli tomu, o co ho požádáš, bez serveru Campfire mezi tím. Všechno můžeš kdykoli exportovat.

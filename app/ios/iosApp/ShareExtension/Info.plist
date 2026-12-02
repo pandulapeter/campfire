@@ -29,6 +29,7 @@
 		<string>pt</string>
 		<string>pl</string>
 		<string>cs</string>
+		<string>sk</string>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>

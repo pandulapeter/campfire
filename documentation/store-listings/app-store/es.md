@@ -97,7 +97,7 @@ A tu manera
 • El icono de la app sigue el color que elijas
 • Desactiva cualquier función que no uses
 • Widgets de la pantalla de inicio y acciones rápidas del icono de la app
-• En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco y checo, a elegir en la app
+• En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo y eslovaco, a elegir en la app
 
 Tus canciones son tuyas
 Tu biblioteca es una carpeta de archivos de texto ChordPro en tu dispositivo. Campfire funciona sin conexión, no necesita cuenta y no recopila datos: sin analíticas, sin rastreo y sin anuncios. Solo se conecta para lo que le pides, sin servidores de Campfire de por medio. Puedes exportarlo todo cuando quieras.

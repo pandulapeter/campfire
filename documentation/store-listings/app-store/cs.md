@@ -63,7 +63,7 @@ Akordy a stupnice
 Ladička
 • Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo struna po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
 • Referenční tóny pro ladění podle sluchu, otevřené nad písní, kterou se chystáš hrát
-• Poslouchá jen, když je na obrazovce, a nic z toho, co slyší, si neuchovává
+• Poslouchá, jen když je na obrazovce, a nic si neuchovává
 
 Metronom
 • Každá píseň má vlastní tempo, takt a přízvuky, včetně změn tempa
@@ -89,14 +89,14 @@ Import, export, sdílení a synchronizace
 • Importuj soubory ChordPro, textové soubory, PDF, Word a ABC, archivy zip i zálohy jiných zpěvníkových aplikací
 • Export do PDF připraveného k tisku, s tvým formátem papíru a sloupci
 • Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, vždy aktuální
-• Volitelná synchronizace přes tvůj vlastní Dropbox, automaticky po každé změně
+• Volitelná synchronizace přes tvůj Dropbox, automaticky po každé změně
 
 Po tvém
 • Světlý a tmavý motiv, posuvník sépie a deset barevných schémat
 • Ikona aplikace se přizpůsobí barvě, kterou si vybereš
 • Vypni každou funkci, kterou nepoužíváš
 • Widgety na ploše a rychlé akce na ikoně aplikace
-• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština a čeština, přepínatelné v aplikaci
+• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština a slovenština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
 Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá žádná data: žádná analytika, sledování ani reklamy. Na internet se připojí jen kvůli tomu, o co ho požádáš, bez serveru Campfire mezi tím. Všechno můžeš kdykoli exportovat.

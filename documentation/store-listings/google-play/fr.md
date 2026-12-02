@@ -43,7 +43,7 @@ Lecture
 • Images sur les pages d'une chanson, comme une photo de la partition, PDF compris
 • Taille du texte réglable, sections repliables, pochettes et liens d'écoute
 • Affichage Paroles seules pour les chanteurs
-• Le mode Lecture seule protège tes chansons d'un toucher égaré en plein concert
+• Lecture seule protège tes chansons d'un toucher égaré en plein concert
 
 Accords et gammes
 • Diagrammes d'accords pour guitare, ukulélé, mandoline, banjo ou clavier, même en accordage alternatif, aux doigtés que tu joues
@@ -71,7 +71,7 @@ Organisation et édition
 • Recherche par titre, artiste ou étiquette
 • Sélection multiple pour ajouter à une setlist, étiqueter ou exporter
 • Étiquettes et langues stockées dans les fichiers, 14 couleurs d'étiquette
-• Pochette et infos trouvées en ligne, à ta demande seulement
+• Pochette et infos trouvées en ligne, sur demande
 • Éditeur ChordPro avec coloration syntaxique, erreurs signalées, aperçu en direct, gras, italique, souligné et couleurs
 • Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le depuis la chanson
 
@@ -86,7 +86,7 @@ Import, export, partage et synchro
 • Thèmes clair et sombre, curseur sépia et dix palettes de couleurs, ou les couleurs de ton fond d'écran
 • Désactive ce dont tu ne te sers jamais
 • Widgets d'écran d'accueil et raccourcis d'icône
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais et tchèque, au choix dans l'app
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque et slovaque, au choix dans l'app
 
 Tes chansons t'appartiennent
 Ta bibliothèque : un dossier de fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte aucune donnée : ni statistiques, ni pistage, ni pub. Il ne va en ligne qu'à ta demande, sans serveur Campfire intermédiaire. Tout s'exporte à tout moment.

@@ -49,7 +49,7 @@ Lecture
 • Ou une colonne qui défile seule, à la vitesse de chaque chanson
 • Airs ABC en partition, PDF compris
 • Images sur les pages d'une chanson, comme une photo de la partition, PDF compris
-• Taille du texte réglable, sections repliables, pochettes et liens vers des enregistrements
+• Taille du texte réglable, sections repliables, pochettes et liens d'écoute
 • Affichage Paroles seules pour les chanteurs
 • Le mode Lecture seule protège tes chansons d'un toucher égaré en plein concert
 
@@ -89,14 +89,14 @@ Import, export, partage et synchro
 • Importe ChordPro, texte, PDF, Word, ABC, archives zip et sauvegardes d'autres apps de chansonnier
 • Export PDF prêt à imprimer, à ton format de papier et tes colonnes
 • Partage une chanson ou une setlist par lien ou code QR, ouvert par tous dans Campfire et tenu à jour
-• Synchro facultative via ton propre Dropbox, automatique à chaque modification
+• Synchro facultative via ton Dropbox, automatique à chaque modification
 
 À ton image
 • Thèmes clair et sombre, curseur sépia et dix palettes de couleurs
 • L'icône de l'app suit la couleur que tu choisis
 • Désactive ce dont tu ne te sers jamais
 • Widgets d'écran d'accueil et actions rapides de l'icône
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais et tchèque, au choix dans l'app
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque et slovaque, au choix dans l'app
 
 Tes chansons t'appartiennent
 Ta bibliothèque : un dossier de simples fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte aucune donnée : ni statistiques, ni pistage, ni pub. Il ne va en ligne qu'à ta demande, sans serveur Campfire intermédiaire. Tout s'exporte à tout moment.

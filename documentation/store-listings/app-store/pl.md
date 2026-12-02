@@ -96,7 +96,7 @@ Po twojemu
 • Ikona aplikacji przyjmuje wybrany przez ciebie kolor
 • Wyłącz każdą funkcję, której nie używasz
 • Widżety na ekranie początkowym i szybkie czynności ikony aplikacji
-• Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski i czeski, przełączane w aplikacji
+• Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski i słowacki, przełączane w aplikacji
 
 Twoje piosenki należą do ciebie
 Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych: żadnej analityki, śledzenia ani reklam. Łączy się z siecią tylko na twoją prośbę, bez serwera Campfire pośrodku. W każdej chwili możesz wszystko wyeksportować.

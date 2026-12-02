@@ -10,8 +10,8 @@
 
 /* The share extension's own strings: it has no Kotlin to read the app's Compose resources with, and it speaks the
    system's language rather than the one chosen inside the app. Keep hu.lproj, ro.lproj, de.lproj,
-   es.lproj, fr.lproj, it.lproj, he.lproj, pt.lproj, pl.lproj, and cs.lproj
-   in step, and their Localizable.stringsdict, which holds the counted line. */
+   es.lproj, fr.lproj, it.lproj, he.lproj, pt.lproj, pl.lproj, cs.lproj,
+   and sk.lproj in step, and their Localizable.stringsdict, which holds the counted line. */
 "share_saving" = "Saving to Campfire…";
 "share_waiting_named" = "“%@” is waiting in Campfire";
 "share_waiting_unnamed" = "Your share is waiting in Campfire";
