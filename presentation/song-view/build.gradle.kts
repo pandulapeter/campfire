@@ -37,7 +37,12 @@ kotlin {
     }
 }
 
-// The print and notation tests draw whole pages; three JVMs share them out, as the shell's do.
+// The print and notation tests draw whole pages; three JVMs share them out, as the shell's do. With CAMPFIRE_PRINT_QA_DIR
+// set, PrintRendererTest also writes the pages it draws there to be looked at, so such a run always runs.
 tasks.named<Test>("desktopTest") {
+    val printQaDirectory = providers.environmentVariable("CAMPFIRE_PRINT_QA_DIR")
     maxParallelForks = 3
+    inputs.property("printQaDirectory", printQaDirectory.orElse(""))
+    outputs.doNotCacheIf("CAMPFIRE_PRINT_QA_DIR writes the drawn pages outside the build") { printQaDirectory.isPresent }
+    outputs.upToDateWhen { !printQaDirectory.isPresent }
 }

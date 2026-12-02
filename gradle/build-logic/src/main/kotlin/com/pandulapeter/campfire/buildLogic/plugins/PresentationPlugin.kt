@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.buildLogic.plugins
 
 import com.pandulapeter.campfire.buildLogic.extensions.libs
+import com.pandulapeter.campfire.buildLogic.testing.PathSystemProperty
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -55,10 +56,10 @@ class PresentationPlugin : Plugin<Project> {
             requireNoFeatureOrShellDependencies()
         }
         // Tests that read a font, a demo song, or a license file read it where :presentation:resources keeps it, from
-        // whichever module they sit in.
-        val resources = rootProject.layout.projectDirectory.dir("presentation/resources/src").asFile.absolutePath
+        // whichever module they sit in, so the folder's content is an input of every one of them.
+        val resources = rootProject.layout.projectDirectory.dir("presentation/resources/src").asFile
         tasks.withType<Test>().configureEach {
-            systemProperty(RESOURCES_PROPERTY, resources)
+            jvmArgumentProviders.add(PathSystemProperty(RESOURCES_PROPERTY, resources))
         }
     }
 

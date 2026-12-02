@@ -7,6 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
+import com.pandulapeter.campfire.buildLogic.testing.PathSystemProperty
+
 plugins {
     id("campfire-library")
     id("campfire-koin")
@@ -34,10 +36,7 @@ tasks.named<Test>("desktopTest") {
     inputs.property("pageCorpus", pageCorpus)
     if (pageCorpus.isNotBlank()) inputs.files(fileTree(pageCorpus) { include("pages/**", "labels/**") }).withPropertyName("pageCorpusPages")
     // The two models :presentation ships, which PageCorpusTest runs over the corpus's labelled pages as the app chooses them.
-    val pageModelWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model.bin")
-    systemProperty("pageModelWeights", pageModelWeights.absolutePath)
-    inputs.files(pageModelWeights).withPropertyName("pageModelWeights")
-    val pageModelMarkedWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model-marked.bin")
-    systemProperty("pageModelMarkedWeights", pageModelMarkedWeights.absolutePath)
-    inputs.files(pageModelMarkedWeights).withPropertyName("pageModelMarkedWeights")
+    val files = "presentation/resources/src/commonMain/composeResources/files"
+    jvmArgumentProviders.add(PathSystemProperty("pageModelWeights", rootProject.file("$files/page-model.bin")))
+    jvmArgumentProviders.add(PathSystemProperty("pageModelMarkedWeights", rootProject.file("$files/page-model-marked.bin")))
 }

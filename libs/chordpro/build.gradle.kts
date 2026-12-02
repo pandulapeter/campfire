@@ -22,7 +22,12 @@ kotlin {
     }
 }
 
-// The stability list is read by ComposeStabilityListTest, so an edit of the list alone runs the tests again.
+// The stability list is read by ComposeStabilityListTest, so an edit of the list alone runs the tests again. ProbeSongsTest
+// reads the songs a PROBE_CORPUS file holds, outside the checkout, so a run with it set always runs.
 tasks.named<Test>("desktopTest") {
-    inputs.file(rootProject.file("gradle/compose-stability.conf")).withPropertyName("composeStability")
+    val probeCorpus = providers.environmentVariable("PROBE_CORPUS")
+    inputs.file(rootProject.file("gradle/compose-stability.conf")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("composeStability")
+    inputs.property("probeCorpus", probeCorpus.orElse(""))
+    outputs.doNotCacheIf("PROBE_CORPUS names songs outside the checkout") { probeCorpus.isPresent }
+    outputs.upToDateWhen { !probeCorpus.isPresent }
 }

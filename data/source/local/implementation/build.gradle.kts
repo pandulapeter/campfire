@@ -7,6 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
+import com.pandulapeter.campfire.buildLogic.testing.PathSystemProperty
+
 plugins {
     id("campfire-library")
     alias(libs.plugins.kotlin.serialization)
@@ -56,9 +58,7 @@ tasks.named<Test>("desktopTest") {
     systemProperty("campfire.pageCorpus", pageCorpus)
     inputs.property("pageCorpus", pageCorpus)
     // The plain model :presentation ships, which ImportCorpusTest crops the corpus's documents with as the app does.
-    val pageModelWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model.bin")
-    systemProperty("pageModelWeights", pageModelWeights.absolutePath)
-    inputs.files(pageModelWeights).withPropertyName("pageModelWeights")
+    jvmArgumentProviders.add(PathSystemProperty("pageModelWeights", rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model.bin")))
     // The models export.py --held-out trained, each without half the corpus's songs, which ImportCorpusTest crops by instead.
     val pageModelHeldOut = project.property("campfire.pageModelHeldOut").toString()
     systemProperty("campfire.pageModelHeldOut", pageModelHeldOut)
@@ -67,9 +67,7 @@ tasks.named<Test>("desktopTest") {
     systemProperty("campfire.sharedCopyParitySeeds", sharedCopyParitySeeds)
     inputs.property("sharedCopyParitySeeds", sharedCopyParitySeeds)
     // The ZIP64 archives real tools wrote, kept as hex in :data:formats' tests, which no other module's tests can see.
-    val realWriterArchives = rootProject.file("data/formats/src/commonTest/kotlin/com/pandulapeter/campfire/data/formats/zip/RealWriterArchives.kt")
-    systemProperty("realWriterArchives", realWriterArchives.absolutePath)
-    inputs.file(realWriterArchives).withPropertyName("realWriterArchives")
+    jvmArgumentProviders.add(PathSystemProperty("realWriterArchives", rootProject.file("data/formats/src/commonTest/kotlin/com/pandulapeter/campfire/data/formats/zip/RealWriterArchives.kt")))
     // The corpus lives outside the project, so Gradle is told to rerun when a document or its .cho changes.
     if (corpus.isNotBlank()) inputs.files(fileTree(corpus) { exclude(".runs/**") }).withPropertyName("importCorpus")
 }
