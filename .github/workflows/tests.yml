@@ -258,6 +258,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The emulator action downloads the emulator and the system image once, and a download Google's server cuts short
+      # (a broken zip) fails the job; installed here first, tried three times, they are already there when it asks.
+      - name: Install the emulator
+        run: |
+          for attempt in 1 2 3; do
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator 'system-images;android-34;default;x86_64' \
+              > /dev/null && exit 0
+            echo "::warning::The emulator's download failed (attempt $attempt)."
+            sleep 30
+          done
+          exit 1
       - name: Start the release build on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -290,6 +301,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The emulator action downloads the emulator and the system image once, and a download Google's server cuts short
+      # (a broken zip) fails the job; installed here first, tried three times, they are already there when it asks.
+      - name: Install the emulator
+        run: |
+          for attempt in 1 2 3; do
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator 'system-images;android-34;default;x86_64' \
+              > /dev/null && exit 0
+            echo "::warning::The emulator's download failed (attempt $attempt)."
+            sleep 30
+          done
+          exit 1
       # The unqualified task runs in every module that has tests, so a module that gains tests is covered without a
       # change here; --continue reports every module's failures rather than the first. The API level android-release
       # starts the app on; the test APKs need Android 11 or later (gradle/build-logic).
