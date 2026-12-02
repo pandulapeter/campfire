@@ -96,8 +96,9 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   the inferred key for a file naming none), a moved song's semitones muted, smaller, and in parentheses after the words
   where it names the key, never the shapes ("Key of G# (+1)": bare, "+1" read as one up from G#; not in read only mode), the label and the semitones centred on the key
   rather than on its baseline (there the small label read as its subscript), and **a capo other than zero always**, on a
-  smaller second line under the key in a short form (`song_details_capo_short`, "Kapo 2" where a language's word is
-  long); a screen reader hears all of it in full, as one description. Outlined with no fill (`DockControlPill`,
+  smaller second line in a short form, over the shapes' line (read first, as a chord chart's heading), under a key's
+  (`song_details_capo_short`, "Kapo 2" where a language's word is long); a screen reader hears all of it in full, as one
+  description. Outlined with no fill (`DockControlPill`,
   `ControlPillFrame.OUTLINED`: filled, it read as a section header), a rounded rectangle (12 dp corners) so the round
   ends of a pill never cut its second line, as tall as a stepper. It opens the Playing sheet (nothing in read only mode,
   whose overrides it would write, so there its outline fades away and it reads as text beside the title), is left out
