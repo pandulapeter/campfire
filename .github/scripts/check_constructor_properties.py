@@ -109,6 +109,10 @@ def code_only(text):
                 j = string(j, raw=True)
             elif text[j] == '"':
                 j = string(j, raw=False)
+            elif text[j] == "`":
+                # A backticked name (a test's sentence) may hold an apostrophe or a quote, which opens nothing.
+                end = text.find("`", j + 1)
+                j = n if end < 0 else end + 1
             elif text[j] == "'":
                 end = j + 1
                 while end < n and text[end] != "'":

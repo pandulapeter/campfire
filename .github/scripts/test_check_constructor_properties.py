@@ -49,6 +49,10 @@ class FindingsTest(unittest.TestCase):
         source = 'class A(private val a: Int) {\n    // fun b() = a\n    fun c() = "a"\n}'
         self.assertEqual(["a"], flagged(source))
 
+    def test_an_apostrophe_in_a_backticked_name_opens_no_character_literal(self):
+        source = "class A(private val a: Int) {\n    fun `it's read`() = a\n}"
+        self.assertEqual([], flagged(source))
+
     def test_a_property_other_files_may_read_is_kept_unless_it_is_private(self):
         self.assertEqual([], flagged("class A(val a: Int)", named_elsewhere=True))
         self.assertEqual(["a"], flagged("class A(private val a: Int)", named_elsewhere=True))
