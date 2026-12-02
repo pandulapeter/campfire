@@ -81,6 +81,16 @@ private val PLURAL_RULES: Map<String, (Int) -> PluralCategory> = mapOf(
             else -> OTHER
         }
     },
+    // Ukrainian's rule is Polish's but for one, which every count ending in 1 outside the teens takes ("21 пісня"): other
+    // is for fractions, so a table's other item reads as its many does ("5 пісень"), the item a missing many reads.
+    "uk" to { n ->
+        when {
+            n < 0 -> OTHER
+            n % 10 == 1 && n % 100 != 11 -> ONE
+            n % 10 in 2..4 && n % 100 !in 12..14 -> FEW
+            else -> MANY
+        }
+    },
 )
 
 /** The `many` of the Romance languages, which a whole million takes ("un million de chansons"). */

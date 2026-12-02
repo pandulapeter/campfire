@@ -101,6 +101,15 @@ class PluralRulesTest {
     }
 
     @Test
+    fun `ukrainian reads counts ending in 1 as one and in 2 to 4 as few outside the teens and every other count as many`() {
+        listOf(1, 21, 101).forEach { assertEquals(PluralCategory.ONE, pluralCategoryOf("uk", it), it.toString()) }
+        listOf(2, 3, 4, 22, 104).forEach { assertEquals(PluralCategory.FEW, pluralCategoryOf("uk", it), it.toString()) }
+        listOf(0, 5, 11, 12, 14, 25, 111, 1_000_000).forEach {
+            assertEquals(PluralCategory.MANY, pluralCategoryOf("uk", it), it.toString())
+        }
+    }
+
+    @Test
     fun `a language without a rule reads like english`() {
         assertEquals(PluralCategory.ONE, pluralCategoryOf("xx", 1))
         assertEquals(PluralCategory.OTHER, pluralCategoryOf("xx", 2))
