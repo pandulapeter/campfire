@@ -54,7 +54,7 @@ Akkorde und Tonleitern
 
 Stimmgerät
 • Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite in vielen Stimmungen, jedes Instrument chromatisch
-• Referenztöne zum Stimmen nach Gehör, direkt über dem nächsten Song
+• Referenztöne zum Stimmen nach Gehör, über dem nächsten Song
 • Hört nur zu, solange es offen ist, und behält nichts
 
 Metronom
@@ -73,7 +73,7 @@ Organisieren und Bearbeiten
 • Tags und Sprachen in den Songdateien, 14 Tag-Farben
 • Cover und Songangaben online finden, nur auf Wunsch
 • ChordPro-Editor mit Syntaxhervorhebung, Fehlermarkierung, Live-Vorschau sowie fett, kursiv, unterstrichen und farbig
-• Ein PDF, eine Aufnahme oder ein Video an einen Song anhängen und daraus öffnen
+• PDF, Aufnahme oder Video an einen Song anhängen und daraus öffnen
 
 Importieren, exportieren, teilen und synchronisieren
 • Akkordblatt, Webseite oder nur ihren Link einfügen, hineinziehen oder teilen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
@@ -86,7 +86,7 @@ Ganz nach deinem Geschmack
 • Helles und dunkles Design, Sepia-Regler und zehn Farbschemata oder Farben deines Hintergrundbilds
 • Schalte ab, was du nie nutzt
 • Widgets und App-Verknüpfungen
-• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch und Ukrainisch, in der App wählbar
+• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch und Niederländisch, in der App wählbar
 
 Deine Songs gehören dir
 Deine Bibliothek ist ein Ordner normaler ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur auf Wunsch, ohne Campfire-Server dazwischen. Du kannst jederzeit alles exportieren.

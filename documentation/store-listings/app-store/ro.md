@@ -48,7 +48,7 @@ Citire
 • Întorci o pagină sau o coloană cu o atingere, o tastă sau o pedală Bluetooth și ajungi la orice rând doar cu Sus și Jos
 • Sau o coloană care se derulează singură, în ritmul fiecărui cântec
 • Melodii ABC desenate ca partitură, și în PDF
-• Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și în PDF
+• Imagini în paginile cântecului, ca o fotografie a partiturii, și în PDF
 • Mărimea textului reglabilă, secțiuni pliabile, coperte și linkuri spre înregistrări
 • Modul Doar versuri, pentru cei care cântă
 • Modul Doar citire: o atingere rătăcită nu schimbă nimic în timpul setului
@@ -62,7 +62,7 @@ Acorduri și game
 
 Acordor
 • Chitară, bas, ukulele, vioară, mandolină sau banjo, coardă cu coardă și în multe acordaje, sau orice instrument, cromatic
-• Tonuri de referință pentru acordat după ureche, deschise peste cântecul următor
+• Tonuri de referință pentru acordat după ureche, peste cântecul următor
 • Ascultă doar cât e pe ecran și nu păstrează nimic
 
 Metronom
@@ -82,7 +82,7 @@ Organizare și editare
 • Etichete și limbi păstrate în fișierele cântecelor, cu 14 culori
 • Coperta și detaliile cântecului, căutate online doar la cerere
 • Editor ChordPro cu sintaxă colorată, erori marcate, previzualizare live și aldin, cursiv, subliniat și culori
-• Atașezi la un cântec un PDF, o înregistrare sau un videoclip și le deschizi din cântec
+• Atașezi unui cântec un PDF, o înregistrare sau un video și le deschizi din el
 
 Import, export, partajare, sincronizare
 • Lipești, tragi sau partajezi o foaie cu acorduri, o pagină web ori doar linkul ei: restul paginii e lăsat deoparte, iar acordurile se pot transpune
@@ -96,7 +96,7 @@ Pe gustul tău
 • Pictograma aplicației preia culoarea aleasă
 • Dezactivezi orice funcție pe care n-o folosești
 • Widgeturi pe ecranul principal și acțiuni rapide pe pictograma aplicației
-• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă și ucraineană, de ales din aplicație
+• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană și neerlandeză, de ales din aplicație
 
 Cântecele tale sunt ale tale
 Biblioteca ta e un folder cu fișiere text ChordPro obișnuite, pe dispozitiv. Campfire merge offline, fără cont, și nu colectează date: fără statistici, urmărire sau reclame. Iese pe internet doar la cererea ta, fără vreun server Campfire la mijloc. Poți exporta totul oricând.

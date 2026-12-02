@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_czech
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_dutch
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_english
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_french
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_language_german
@@ -49,4 +50,5 @@ internal val AppLanguage.nameResource
         AppLanguage.CZECH -> Res.string.settings_user_interface_language_czech
         AppLanguage.SLOVAK -> Res.string.settings_user_interface_language_slovak
         AppLanguage.UKRAINIAN -> Res.string.settings_user_interface_language_ukrainian
+        AppLanguage.DUTCH -> Res.string.settings_user_interface_language_dutch
     }

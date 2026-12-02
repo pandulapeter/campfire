@@ -692,6 +692,7 @@
     <string name="settings_user_interface_language_czech">Čeština</string>
     <string name="settings_user_interface_language_slovak">Slovenčina</string>
     <string name="settings_user_interface_language_ukrainian">Ukrajinčina</string>
+    <string name="settings_user_interface_language_dutch">Holandčina</string>
     <string name="settings_website">Webová stránka</string>
     <string name="settings_distributions_all">Všetky verzie Campfire</string>
     <string name="settings_distributions_all_description">Pre tvoje ďalšie zariadenia</string>

@@ -72,10 +72,10 @@ Porządkowanie i edycja
 • Okładki i szczegóły piosenek z internetu, tylko na życzenie
 • Menu piosenki lub setlisty pod prawym przyciskiem myszy
 • Edytor ChordPro z podświetlaniem składni, znacznikami błędów, podglądem na żywo, pogrubieniem, kursywą, podkreśleniem i kolorami
-• Załącz do piosenki PDF, nagranie lub wideo i otwieraj je z poziomu piosenki
+• Załącz do piosenki PDF, nagranie lub wideo i otwieraj je z niej
 
 Import, eksport, udostępnianie i synchronizacja
-• Wklej tekst z akordami, stronę internetową albo sam link do niej lub przeciągnij je na okno: reszta strony zostanie pominięta, a akordy będzie można transponować
+• Wklej tekst z akordami, stronę internetową albo sam link do niej lub przeciągnij je na okno: reszta strony zostanie pominięta, a akordy da się transponować
 • Importuj pliki ChordPro, tekstowe, PDF, Word i ABC, archiwa zip oraz kopie zapasowe innych aplikacji
 • Eksport do PDF gotowego do druku, z twoim formatem papieru i kolumnami
 • Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze aktualny
@@ -85,7 +85,7 @@ Po twojemu
 • Jasny i ciemny motyw, suwak sepii i dziesięć schematów kolorów
 • Ikona w Docku przyjmuje wybrany przez ciebie kolor
 • Wyłącz każdą funkcję, której nie używasz
-• Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki i ukraiński, przełączane w aplikacji
+• Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński i niderlandzki, przełączane w aplikacji
 
 Twoje piosenki należą do ciebie
 Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych: żadnej analityki, śledzenia ani reklam. Łączy się z siecią tylko na twoją prośbę, bez serwera Campfire pośrodku. W każdej chwili możesz wszystko wyeksportować.

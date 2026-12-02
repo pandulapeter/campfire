@@ -54,7 +54,7 @@ Acorduri și game
 
 Acordor
 • Chitară, bas, ukulele, vioară, mandolină sau banjo, coardă cu coardă și în multe acordaje, sau orice instrument, cromatic
-• Tonuri de referință pentru acordat după ureche, deschise peste cântecul următor
+• Tonuri de referință pentru acordat după ureche, peste cântecul următor
 • Ascultă doar cât e pe ecran și nu păstrează nimic
 
 Metronom
@@ -73,7 +73,7 @@ Organizare și editare
 • Etichete și limbi păstrate în fișierele cântecelor, cu 14 culori
 • Coperta și detaliile cântecului, căutate online doar la cerere
 • Editor ChordPro cu sintaxă colorată, erori marcate, previzualizare live și aldin, cursiv, subliniat și culori
-• Atașezi la un cântec un PDF, o înregistrare sau un videoclip și le deschizi din cântec
+• Atașezi unui cântec un PDF, o înregistrare sau un video și le deschizi din el
 
 Import, export, partajare, sincronizare
 • Lipești, tragi sau partajezi o foaie cu acorduri, o pagină web ori doar linkul ei: restul paginii e ignorat, iar acordurile se pot transpune
@@ -86,7 +86,7 @@ Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori sau culorile imaginii de fundal
 • Dezactivezi orice funcție pe care n-o folosești
 • Widgeturi și comenzi rapide pe pictograma aplicației
-• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă și ucraineană, de ales din aplicație
+• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană și neerlandeză, de ales din aplicație
 
 Cântecele tale sunt ale tale
 Biblioteca ta e un folder cu fișiere text ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează date: fără statistici, urmărire sau reclame. Iese pe internet doar la cererea ta, fără server Campfire la mijloc. Poți exporta totul oricând.

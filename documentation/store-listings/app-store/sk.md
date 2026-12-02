@@ -46,7 +46,7 @@ Campfire nemá vlastné piesne: je domovom pre tie tvoje.
 
 Čítanie
 • Otáčaj stranu alebo stĺpec ťuknutím, klávesom alebo pedálom Bluetooth a ku každému riadku sa dostaneš len šípkami hore a dole
-• Alebo jeden stĺpec, ktorý sa posúva sám, vlastnou rýchlosťou každej piesne
+• Alebo jeden stĺpec, ktorý sa posúva sám, rýchlosťou každej piesne
 • Melódie ABC vykreslené ako noty, aj v PDF
 • Obrázky na stranách piesne, napríklad fotka nôt, aj v PDF
 • Nastaviteľná veľkosť písma, zbaliteľné časti, obaly a odkazy na nahrávky
@@ -96,10 +96,10 @@ Po tvojom
 • Ikona aplikácie preberie farbu, ktorú si vyberieš
 • Vypni každú funkciu, ktorú nepoužívaš
 • Widgety na ploche a rýchle akcie na ikone aplikácie
-• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina a ukrajinčina, prepínateľné v aplikácii
+• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina a holandčina, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
-Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera žiadne údaje: žiadna analytika, sledovanie ani reklamy. Na internet sa pripojí len kvôli tomu, o čo ho požiadaš, bez servera Campfire medzi tým. Všetko môžeš kedykoľvek exportovať.
+Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera žiadne údaje: žiadna analytika, sledovanie ani reklamy. Na internet sa pripojí len na tvoju žiadosť, bez servera Campfire medzi tým. Všetko môžeš kedykoľvek exportovať.
 
 Campfire je open source pod licenciou Mozilla Public License 2.0.
 ```

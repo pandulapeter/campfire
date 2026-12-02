@@ -39,7 +39,7 @@ Novedad en 5.7.0: nueva pantalla de canción, con diagramas de acordes, escalas 
 ## Description (4,000 characters max)
 
 ```
-Campfire es un cancionero para las canciones que tocas: tus letras y acordes, listos para leer con las manos en el instrumento, con un metrónomo que conoce el tempo de cada canción y un afinador para justo antes de empezar.
+Campfire es un cancionero para las canciones que tocas: tus letras y acordes, listos para leer con las manos en el instrumento, con un metrónomo que conoce el tempo de cada canción y un afinador para antes de empezar.
 
 Cada acorde va sobre su sílaba, y la canción ocupa tantas columnas como quepan en pantalla, para pasar las menos páginas posibles.
 
@@ -83,7 +83,7 @@ Organización y edición
 • Etiquetas e idiomas guardados en el propio archivo, con 14 colores
 • Portada y datos de la canción buscados en línea, solo si lo pides
 • Editor ChordPro con resaltado, marcas de error, vista previa en vivo, y negrita, cursiva, subrayado y colores
-• Adjunta un PDF, una grabación o un vídeo a una canción, y ábrelo desde la canción
+• Adjunta un PDF, una grabación o un vídeo a una canción y ábrelo desde ella
 
 Importar, exportar, compartir y sincronizar
 • Pega, suelta o comparte una hoja de acordes, una página web o solo su enlace: se deja fuera el resto de la página, y los acordes se pueden transponer
@@ -97,7 +97,7 @@ A tu manera
 • El icono de la app sigue el color que elijas
 • Desactiva cualquier función que no uses
 • Widgets de la pantalla de inicio y acciones rápidas del icono de la app
-• En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo, eslovaco y ucraniano, a elegir en la app
+• En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo, eslovaco, ucraniano y neerlandés, a elegir en la app
 
 Tus canciones son tuyas
 Tu biblioteca es una carpeta de archivos de texto ChordPro en tu dispositivo. Campfire funciona sin conexión, no necesita cuenta y no recopila datos: sin analíticas, sin rastreo y sin anuncios. Solo se conecta para lo que le pides, sin servidores de Campfire de por medio. Puedes exportarlo todo cuando quieras.

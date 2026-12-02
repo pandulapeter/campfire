@@ -12,7 +12,7 @@
    Widget's words, and what a widget says before the app has written its snapshot. The system shows them in its own
    language, before the app has ever run; everything else a widget shows comes from the snapshot, in the app's
    language. Keep hu.lproj, ro.lproj, de.lproj, es.lproj, fr.lproj, it.lproj, he.lproj, pt.lproj, pl.lproj, cs.lproj,
-   sk.lproj, and uk.lproj in step. */
+   sk.lproj, uk.lproj, and nl.lproj in step. */
 "Random picks" = "Random picks";
 "A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones.";
 "Setlist" = "Setlist";

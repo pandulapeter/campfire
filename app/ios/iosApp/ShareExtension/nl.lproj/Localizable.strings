@@ -1,0 +1,28 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+/* The share extension's Dutch strings. Keep in step with en.lproj. */
+"share_saving" = "Opslaan in Campfire…";
+"share_waiting_named" = "‘%@’ wacht in Campfire";
+"share_waiting_unnamed" = "Je gedeelde item wacht in Campfire";
+"share_open_app" = "Open Campfire om het toe te voegen.";
+"share_open_app_several" = "Open Campfire om ze toe te voegen.";
+"share_open_notification" = "Open de melding of Campfire om het toe te voegen.";
+"share_open_notification_several" = "Open de melding of Campfire om ze toe te voegen.";
+"share_unsupported" = "Campfire kan dit niet importeren.";
+"share_unsupported_detail" = "Campfire importeert nummers, platte tekst, PDF- en Word-documenten en zip-archieven.";
+"share_too_large" = "Dit is te groot om te importeren.";
+"share_too_large_detail" = "Campfire importeert een zip-archief tot 16 GB en tot 40 MB aan andere bestanden tegelijk: 16 MB voor één document en 8 MB voor één tekst- of nummerbestand.";
+"share_inbox_full" = "Er wachten nog gedeelde items.";
+"share_inbox_full_detail" = "Open Campfire om die eerst af te ronden.";
+"share_no_space" = "Dit apparaat heeft er niet genoeg vrije ruimte voor.";
+"share_no_space_detail" = "Maak wat ruimte vrij en deel het dan opnieuw.";
+"share_failed" = "Dit kon niet voor Campfire worden opgeslagen.";
+"share_done" = "Klaar";

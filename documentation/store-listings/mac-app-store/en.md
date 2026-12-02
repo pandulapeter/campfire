@@ -69,7 +69,7 @@ Organizing and editing
 • Find a song's cover art and details online, only when you ask
 • Right-click any song or setlist to open its menu
 • A ChordPro editor with syntax highlighting, error marks, a live preview, and bold, italic, underline, and colors
-• Attach a PDF, a recording, or a video to a song, and open it from the song
+• Attach a PDF, a recording, or a video to a song and open it there
 
 Import, export, share, and sync
 • Paste a chord sheet, a web page, or just its link, or drag it onto the window: the page's clutter is left out, and the chords become chords you can transpose
@@ -82,10 +82,10 @@ Make it yours
 • Light and dark themes, a sepia slider, and ten color schemes
 • The Dock icon follows the color you choose
 • Switch off any feature you never use
-• English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, and Ukrainian, switchable inside the app
+• English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, Ukrainian, and Dutch, switchable inside the app
 
 Your songs are yours
-Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects no data: no analytics, no tracking, and no ads. It goes online only for what you ask of it, with no Campfire server in between. You can export everything at any time.
+Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects no data: no analytics, no tracking, and no ads. It goes online only when you ask, with no Campfire server in between. You can export everything at any time.
 
 Campfire is open source under the Mozilla Public License 2.0.
 ```

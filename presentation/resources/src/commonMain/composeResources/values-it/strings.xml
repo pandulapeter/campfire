@@ -654,6 +654,7 @@
     <string name="settings_user_interface_language_czech">Ceco</string>
     <string name="settings_user_interface_language_slovak">Slovacco</string>
     <string name="settings_user_interface_language_ukrainian">Ucraino</string>
+    <string name="settings_user_interface_language_dutch">Olandese</string>
     <string name="settings_website">Sito web</string>
     <string name="settings_distributions_all">Tutte le versioni di Campfire</string>
     <string name="settings_distributions_all_description">Per i tuoi altri dispositivi</string>

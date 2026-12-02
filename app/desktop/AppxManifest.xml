@@ -53,6 +53,7 @@
         <Resource Language="cs" />
         <Resource Language="sk" />
         <Resource Language="uk" />
+        <Resource Language="nl" />
     </Resources>
 
     <Applications>

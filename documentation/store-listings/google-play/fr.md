@@ -54,7 +54,7 @@ Accords et gammes
 
 Accordeur
 • Guitare, basse, ukulélé, violon, mandoline ou banjo corde par corde, en de nombreux accordages, ou tout instrument en chromatique
-• Sons de référence pour accorder à l'oreille, ouverts sur la chanson à jouer
+• Sons de référence pour accorder à l'oreille, sur la chanson à jouer
 • Il n'écoute qu'à l'écran et ne garde rien de ce qu'il entend
 
 Métronome
@@ -73,10 +73,10 @@ Organisation et édition
 • Étiquettes et langues stockées dans les fichiers, 14 couleurs d'étiquette
 • Pochette et infos trouvées en ligne, sur demande
 • Éditeur ChordPro avec coloration syntaxique, erreurs signalées, aperçu en direct, gras, italique, souligné et couleurs
-• Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le depuis la chanson
+• Joins un PDF, un enregistrement ou une vidéo à une chanson, et ouvre-le de là
 
 Import, export, partage et synchro
-• Colle, dépose ou partage une grille d'accords, une page web ou juste son lien : sans le superflu de la page, et avec des accords transposables
+• Colle, dépose ou partage une grille d'accords, une page web ou juste son lien : sans le superflu de la page, avec des accords transposables
 • Importe ChordPro, texte, PDF, Word, ABC, archives zip et sauvegardes d'autres apps de chansonnier
 • Export PDF prêt à imprimer, à ton format de papier et tes colonnes
 • Partage une chanson ou une setlist par lien ou code QR, ouvert par tous dans Campfire et tenu à jour
@@ -86,7 +86,7 @@ Import, export, partage et synchro
 • Thèmes clair et sombre, curseur sépia et dix palettes de couleurs, ou les couleurs de ton fond d'écran
 • Désactive ce dont tu ne te sers jamais
 • Widgets d'écran d'accueil et raccourcis d'icône
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque et ukrainien, au choix dans l'app
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien et néerlandais, au choix dans l'app
 
 Tes chansons t'appartiennent
 Ta bibliothèque : un dossier de fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte aucune donnée : ni statistiques, ni pistage, ni pub. Il ne va en ligne qu'à ta demande, sans serveur Campfire intermédiaire. Tout s'exporte à tout moment.

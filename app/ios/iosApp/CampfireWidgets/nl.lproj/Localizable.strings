@@ -1,0 +1,24 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+/* The widget extension's Dutch strings, keyed by their English text. Keep in step with en.lproj. */
+"Random picks" = "Willekeurige keuzes";
+"A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "Een paar willekeurige nummers uit je bibliotheek, of uit de tags en talen die je kiest, elk uur nieuw of wanneer je om nieuwe vraagt.";
+"Setlist" = "Setlist";
+"Your next gig, or any setlist you choose, with its date, the days left, and its songs, ready to open." = "Je volgende optreden, of een setlist naar keuze, met de datum, de resterende dagen en de nummers, klaar om te openen.";
+"Next gig" = "Volgend optreden";
+"Choose which setlist the widget shows." = "Kies welke setlist de widget toont.";
+"Draw new picks" = "Nieuwe keuzes trekken";
+"Open Campfire to fill this widget." = "Open Campfire om deze widget te vullen.";
+"Tags" = "Tags";
+"Languages" = "Talen";
+"Tag" = "Tag";
+"Language" = "Taal";
+"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Kies uit welke tags en talen de keuzes komen. Kies je in een groep niets, dan laat die groep elk nummer door.";

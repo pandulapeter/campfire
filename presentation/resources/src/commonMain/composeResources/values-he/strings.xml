@@ -694,6 +694,7 @@
     <string name="settings_user_interface_language_czech">צ\'כית</string>
     <string name="settings_user_interface_language_slovak">סלובקית</string>
     <string name="settings_user_interface_language_ukrainian">אוקראינית</string>
+    <string name="settings_user_interface_language_dutch">הולנדית</string>
     <string name="settings_website">אתר האינטרנט</string>
     <string name="settings_distributions_all">כל הגרסאות של Campfire</string>
     <string name="settings_distributions_all_description">למכשירים האחרים שלך</string>

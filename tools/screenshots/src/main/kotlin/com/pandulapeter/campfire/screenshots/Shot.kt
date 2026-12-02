@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.localization.StringsFr
 import com.pandulapeter.campfire.presentation.localization.StringsHe
 import com.pandulapeter.campfire.presentation.localization.StringsHu
 import com.pandulapeter.campfire.presentation.localization.StringsIt
+import com.pandulapeter.campfire.presentation.localization.StringsNl
 import com.pandulapeter.campfire.presentation.localization.StringsPl
 import com.pandulapeter.campfire.presentation.localization.StringsPt
 import com.pandulapeter.campfire.presentation.localization.StringsRo
@@ -120,6 +121,7 @@ internal open class PrepareScope(
             AppLanguage.CZECH -> StringsCs.strings[key]
             AppLanguage.SLOVAK -> StringsSk.strings[key]
             AppLanguage.UKRAINIAN -> StringsUk.strings[key]
+            AppLanguage.DUTCH -> StringsNl.strings[key]
             AppLanguage.ENGLISH, AppLanguage.SYSTEM_DEFAULT -> StringsDefault.strings[key]
         } ?: StringsDefault.strings[key],
     ) { "There is no string resource called $key." }

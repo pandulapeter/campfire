@@ -62,7 +62,7 @@ Akordy a stupnice
 
 Ladička
 • Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo struna po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
-• Referenční tóny pro ladění podle sluchu, otevřené nad písní, kterou se chystáš hrát
+• Referenční tóny pro ladění podle sluchu, přímo nad písní, kterou budeš hrát
 • Poslouchá, jen když je na obrazovce, a nic si neuchovává
 
 Metronom
@@ -78,7 +78,7 @@ Setlisty
 
 Organizace a úpravy
 • Hledej podle názvu, interpreta nebo štítku
-• Vyber několik písní najednou a přidej je do setlistů, označ je štítky nebo je exportuj
+• Vyber několik písní najednou a přidej je do setlistů, označ štítky nebo exportuj
 • Štítky a jazyky uložené v souborech písní, se 14 barvami štítků
 • Obaly a podrobnosti písní z internetu, jen když o ně požádáš
 • Editor ChordPro se zvýrazněním syntaxe, označením chyb, živým náhledem, tučným písmem, kurzívou, podtržením a barvami
@@ -96,10 +96,10 @@ Po tvém
 • Ikona aplikace se přizpůsobí barvě, kterou si vybereš
 • Vypni každou funkci, kterou nepoužíváš
 • Widgety na ploše a rychlé akce na ikoně aplikace
-• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština a ukrajinština, přepínatelné v aplikaci
+• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština a nizozemština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
-Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá žádná data: žádná analytika, sledování ani reklamy. Na internet se připojí jen kvůli tomu, o co ho požádáš, bez serveru Campfire mezi tím. Všechno můžeš kdykoli exportovat.
+Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá žádná data: žádná analytika, sledování ani reklamy. Na internet se připojí jen na tvou žádost, bez serveru Campfire mezi tím. Všechno můžeš kdykoli exportovat.
 
 Campfire je open source pod licencí Mozilla Public License 2.0.
 ```

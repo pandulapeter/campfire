@@ -19,11 +19,11 @@ from store_listings import app_languages, changes, check, language, match_locale
 # documentation lists them: Play (and its Hebrew iw-IL), App Store Connect, and Partner Center, which writes them in
 # lowercase.
 STORE_LOCALES = {
-    "google-play": ["en-US", "en-GB", "de-DE", "es-ES", "es-419", "es-US", "fr-FR", "fr-CA", "hu-HU", "it-IT", "pl-PL", "cs-CZ", "pt-BR", "pt-PT", "ro", "iw-IL", "sk", "uk"],
-    "app-store": ["en-US", "en-GB", "de-DE", "es-ES", "es-MX", "fr-FR", "fr-CA", "hu", "it", "pl", "cs", "pt-BR", "pt-PT", "ro", "he", "sk", "uk"],
+    "google-play": ["en-US", "en-GB", "de-DE", "es-ES", "es-419", "es-US", "fr-FR", "fr-CA", "hu-HU", "it-IT", "pl-PL", "cs-CZ", "pt-BR", "pt-PT", "ro", "iw-IL", "sk", "uk", "nl-NL"],
+    "app-store": ["en-US", "en-GB", "de-DE", "es-ES", "es-MX", "fr-FR", "fr-CA", "hu", "it", "pl", "cs", "pt-BR", "pt-PT", "ro", "he", "sk", "uk", "nl-NL"],
     "microsoft-store": ["en", "en-us", "en-gb", "de", "de-de", "es", "es-es", "es-mx", "fr", "fr-fr", "fr-ca", "hu",
                         "hu-hu", "it", "it-it", "pl", "pl-pl", "cs", "cs-cz", "pt", "pt-br", "pt-pt", "ro", "ro-ro", "he", "he-il",
-                        "sk", "sk-sk", "uk", "uk-ua"],
+                        "sk", "sk-sk", "uk", "uk-ua", "nl", "nl-nl"],
 }
 
 

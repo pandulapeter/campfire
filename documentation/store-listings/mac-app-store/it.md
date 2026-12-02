@@ -72,7 +72,7 @@ Organizzazione e modifica
 • Copertina e dati di una canzone online, solo quando lo chiedi
 • Clic destro su una canzone o scaletta per aprirne il menu
 • Editor ChordPro con sintassi evidenziata, errori segnalati, anteprima dal vivo, grassetto, corsivo, sottolineato e colori
-• Allega a una canzone un PDF, una registrazione o un video, e aprilo dalla canzone
+• Allega a una canzone un PDF, una registrazione o un video e aprilo da lì
 
 Importa, esporta, condividi e sincronizza
 • Incolla un foglio di accordi, una pagina web o solo il suo link, o trascinalo nella finestra: il resto della pagina resta fuori, con accordi trasponibili
@@ -85,7 +85,7 @@ Rendila tua
 • Temi chiaro e scuro, un cursore Seppia e dieci combinazioni di colori
 • L'icona nel Dock segue il colore che scegli
 • Disattiva le funzionalità che non usi
-• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco e ucraino, a scelta nell'app
+• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino e olandese, a scelta nell'app
 
 Le tue canzoni sono tue
 La tua libreria è una cartella di file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, senza account, e non raccoglie dati: niente statistiche, tracciamento o pubblicità. Va online solo su tua richiesta, senza server di Campfire in mezzo. Puoi esportare tutto quando vuoi.

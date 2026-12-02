@@ -74,17 +74,17 @@ Rendszerezés és szerkesztés
 • Csatolj PDF-et, felvételt vagy videót egy dalhoz, és nyisd meg a dalból
 
 Import, export, megosztás, szinkronizálás
-• Illessz be egy akkordlapot, egy weboldalt vagy csak a linkjét, vagy húzd rá az ablakra: a lap sallangjai kimaradnak, az akkordokból transzponálható akkordok lesznek
+• Illessz be egy akkordlapot, egy weboldalt vagy csak a linkjét, vagy húzd rá az ablakra: a lap sallangjai kimaradnak, az akkordok transzponálhatók lesznek
 • Importálj ChordPro-, szöveg-, PDF-, Word- és ABC-fájlokat, zip archívumokat és más daloskönyv-appok mentéseit
 • Nyomtatásra kész PDF-export saját papírmérettel és hasábszámmal
 • Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, és a link naprakész marad
-• Opcionális, minden változtatás után automatikus szinkronizálás a saját Dropboxodon át
+• Opcionális, minden változtatás után automatikus szinkronizálás a Dropboxodon át
 
 Szabd magadra
 • Világos és sötét téma, szépia csúszka és tíz színséma
 • A Dock-ikon a választott színt követi
 • Kapcsold ki, amit sosem használsz
-• Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák és ukrán nyelv, az appban váltható
+• Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán és holland nyelv, az appban váltható
 
 A dalaid a tieid
 A könyvtárad közönséges ChordPro-szövegfájlok mappája az eszközödön. A Campfire offline működik, fiók nélkül, és nem gyűjt adatokat: nincs analitika, követés és hirdetés. Csak akkor megy online, ha kéred, és nincs közben Campfire-szerver. Bármikor mindent exportálhatsz.
