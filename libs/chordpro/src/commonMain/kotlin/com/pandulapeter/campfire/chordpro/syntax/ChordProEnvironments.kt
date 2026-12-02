@@ -13,13 +13,12 @@ package com.pandulapeter.campfire.chordpro.syntax
 internal object ChordProEnvironments {
 
     /**
-     * The `\\s` in these two means the ASCII spaces on the JVM and on Kotlin/Native and every Unicode space in a
-     * browser, unlike [ChordProTokens.words]. They are left that way because the difference only ever fails in one direction: a value
-     * with a non-breaking space in front of `label=` is not read as attributes on some platforms, and [label] then
-     * shows the user's own text as the heading rather than nothing, with nothing half-rewritten.
+     * The `\\s` in this means the ASCII spaces on the JVM and on Kotlin/Native and every Unicode space in a browser,
+     * unlike [ChordProTokens.words]. It is left that way because the difference only ever fails in one direction: a
+     * value with a non-breaking space in front of `label=` finds no label on some platforms, and [label] then gives
+     * none rather than a wrong one.
      */
     private val labelAttributeRegex = Regex("(?:^|\\s)label\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')")
-    private val attributeRegex = Regex("\\s*[A-Za-z_][A-Za-z0-9_-]*\\s*=\\s*(?:\"[^\"]*\"|'[^']*')")
 
     const val START_OF_PREFIX = "start_of_"
     const val END_OF_PREFIX = "end_of_"
@@ -61,17 +60,39 @@ internal object ChordProEnvironments {
     }
 
     /**
-     * Whether [trimmedValue] is nothing but `name="value"` attributes. It is matched one attribute at a time rather than
-     * with a single repeated group, which the JVM's regex engine matches recursively and overflows the stack on for a
-     * long enough line.
+     * Whether [trimmedValue] is nothing but `name="value"` attributes, separated by ASCII spaces as the JVM's `\\s`
+     * reads them. Walked by hand: a single repeated group is matched recursively by the JVM's regex engine, which
+     * overflows the stack on a long enough line, and a match per attribute starts a new matcher each time, which on
+     * Android copies the whole line first: a line of many attributes would take time growing with its square.
      */
     private fun isAttributes(trimmedValue: String): Boolean {
         var index = 0
         while (index < trimmedValue.length) {
-            index = (attributeRegex.matchAt(trimmedValue, index) ?: return false).range.last + 1
+            index = trimmedValue.skipSpaces(index)
+            if (index == trimmedValue.length || !trimmedValue[index].isNameStart()) return false
+            index++
+            while (index < trimmedValue.length && trimmedValue[index].isNamePart()) index++
+            index = trimmedValue.skipSpaces(index)
+            if (index == trimmedValue.length || trimmedValue[index] != '=') return false
+            index = trimmedValue.skipSpaces(index + 1)
+            val quote = trimmedValue.getOrNull(index)?.takeIf { it == '"' || it == '\'' } ?: return false
+            index = trimmedValue.indexOf(quote, startIndex = index + 1).takeIf { it >= 0 }?.plus(1) ?: return false
         }
         return true
     }
+
+    private fun String.skipSpaces(from: Int): Int {
+        var index = from
+        while (index < length && this[index] in ASCII_SPACES) index++
+        return index
+    }
+
+    private fun Char.isNameStart() = this in 'A'..'Z' || this in 'a'..'z' || this == '_'
+
+    private fun Char.isNamePart() = isNameStart() || this in '0'..'9' || this == '-'
+
+    /** What the JVM's and Kotlin/Native's `\\s` match. */
+    private const val ASCII_SPACES = " \t\n\u000B\u000C\r"
 
     /** The environment name of a `{start_of_x}` / `{soc}` style directive, or null if this is not one. */
     fun startOfEnvironment(name: String) = startShortNames[name]
