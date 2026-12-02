@@ -130,6 +130,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - **Every Gradle build goes through `.github/scripts/gradlew_retrying.sh`**, which runs it again (up to three times,
   a minute apart, then two) when its output names a failed download: Maven Central answers the runners' shared
   addresses with 429 now and then, which Gradle does not retry. Any other failure ends the step at once.
+- `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
+  links the framework the store gets.
 - `fix-issues.yml` (by hand): Claude Code lands the plans in `documentation/issues/`, one commit each in the README's
   merge order (or by `EXECUTION.md`), skipping a plan that needs iOS or changes `.github/workflows/`; it pushes main
   (a branch if main moved) and dispatches `tests.yml`.
@@ -156,6 +158,32 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   refuses them, is marked done in `preferences.json`.
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
   (https://campfire-songbook.com/app/), a folder that holds only the distribution.
+
+### Gradle's caches
+
+- **Plain `actions/cache` entries only** (MIT): `.github/actions/setup-jdk` restores them, `save-gradle-cache` saves
+  them after a job's last Gradle build. Never setup-gradle's caching (its default provider is proprietary; it stays only
+  to check the wrapper jar) nor any other closed or paid cache service.
+- **Each `tests.yml` job has a build cache entry of its own**, `gradle-build-cache-<job>-<runner>@<run>`, restored as
+  the newest of its job's, so a changed build file still starts warm. Only a push to `main` saves one (`CAMPFIRE_BUILD_CACHE`
+  `write`; a PR or a dispatch reads), holding only the entries its tasks read or wrote this run: Gradle sets the time of
+  each it uses, and older ones are deleted before the save.
+- **Shared per runner type**: the dependencies and the wrapper's Gradle (`gradle-dependencies-<runner>@<build files>`,
+  saved by `compile`, `desktop-release-linux-arm64`, `test-windows`, and `compile-ios` where the key is new) and the
+  Kotlin/Native toolchain (`kotlin-native-macOS-ARM64@<Kotlin>`, saved by `compile-ios`, read by `ios-release`).
+- `prune-caches.yml` (after every `tests.yml` run on `main`, a workflow of its own for `actions: write`, which the
+  call from `publish-all.yml` cannot grant) deletes every entry a newer one of its group replaced
+  (`superseded_caches.py`).
+- **Budget**, within the 10 GB past which GitHub evicts the least recently used: the dependencies about 0.7–0.9 GB a
+  runner type (3.5 GB), the Kotlin/Native toolchain about 0.45 GB, and twelve build cache entries of a job's working
+  set each, a few hundred MB (every test of the desktop, the browser, and the simulator together, with their
+  compilations and links, is 0.3 GB): about 7 GB in use. Between a run's saves and its pruning the replaced build cache
+  entries are there too; past the cap, those are what GitHub evicts first, since nothing restores them.
+- **A cached result cannot differ from a run**: every test task declares the files, variables, and platform it depends
+  on (`gradle/build-logic/CLAUDE.md`). A release's tests (`publish-all.yml` calls with `fresh`, true by default) and the
+  Monday run are `off`: no build cache restored or saved, and `org.gradle.caching=false` in Gradle's own properties, so
+  everything compiles and every test runs. What runs the app (the release builds' start checks, the Android device
+  tests) is a workflow step or an uncacheable task, run every time. The publish workflows name no build cache.
 
 ### `publish-linux.yml`
 

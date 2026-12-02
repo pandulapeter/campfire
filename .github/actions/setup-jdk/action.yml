@@ -6,12 +6,39 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# The JDK every Gradle build runs on and Gradle's cache, for tests.yml and the publish workflows. A publish workflow
-# checks out the release's tag, so it takes this action from the workflow's own commit first, as it does the store
-# scripts.
+# The JDK every Gradle build runs on and Gradle's caches, for tests.yml and the publish workflows; .github/actions/
+# save-gradle-cache saves what a run of tests.yml on main made. A publish workflow checks out the release's tag, so it
+# takes this action from the workflow's own commit first, as it does the store scripts.
+#
+# Three caches, all plain actions/cache entries (MIT), none of them setup-gradle's, whose default provider is a
+# proprietary component a workflow accepts the terms of by running it:
+# - Gradle's build cache (~/.gradle/caches/build-cache-1), one entry per job and runner, which is what spares a job
+#   compiling and testing what did not change. Keyed by the run that saved it, and restored as the newest entry of the
+#   job's, so a changed build file still starts from everything that did not change with it. Restored only where the
+#   job names one and $CAMPFIRE_BUILD_CACHE (tests.yml's) is not 'off': a release's tests and the weekly run start
+#   from nothing.
+# - The dependencies and the Gradle distribution, one entry per runner type shared by its jobs, keyed by the build
+#   files, falling back to the newest earlier one.
+# - On macOS, the Kotlin/Native toolchain (~/.konan), keyed by the Kotlin version.
+# prune-caches.yml deletes every entry a newer one of its kind replaced. What each entry holds, and the budget they share
+# within GitHub's 10 GB, are in .github/CLAUDE.md.
 
 name: 'Set up JDK 21 and Gradle'
-description: 'The JetBrains runtime 21 and the Gradle cache.'
+description: "The JetBrains runtime 21, Gradle's wrapper checked, and the caches of the dependencies, the Kotlin/Native toolchain, and the job's task outputs."
+
+inputs:
+  build-cache:
+    description: "The name of the job's own entry of Gradle's build cache; empty restores and saves none, so every task runs."
+    required: false
+    default: ''
+  kotlin-native:
+    description: "'true' restores the Kotlin/Native toolchain, on macOS."
+    required: false
+    default: 'false'
+  save-shared:
+    description: "'true' on the one job of each runner type that saves the dependencies (and the Kotlin/Native toolchain) under a new key."
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -23,11 +50,97 @@ runs:
       with:
         distribution: 'jetbrains'
         java-version: 21
-    # Caches the dependencies, the wrapper and the build cache's task outputs. The cache is written by runs on the
-    # default branch (tests.yml on a push to main) and only read by every other run, a release's included. The basic
-    # provider is the MIT one over actions/cache: v6's default (enhanced) is a proprietary component whose terms of use
-    # a workflow accepts by running it. Basic never prunes its entries; GitHub's 10 GB cap evicts the oldest instead.
-    - name: Set up Gradle
+    # Only for what it does besides caching: it checks the committed gradle-wrapper.jar against Gradle's published
+    # checksums, so a pull request cannot swap in a wrapper that runs something else, and writes each build's tasks into
+    # the job's summary. Its caching is off: the steps below cache with actions/cache.
+    - name: Check the Gradle wrapper
       uses: gradle/actions/setup-gradle@v6
       with:
-        cache-provider: basic
+        cache-disabled: true
+    # The keys, and for save-gradle-cache what this job saves, through the job's environment. Only a push to main
+    # ('write') saves anything, as only main's entries are restored by every branch.
+    - name: Name the cache entries
+      id: keys
+      shell: bash
+      env:
+        BUILD_CACHE: ${{ inputs.build-cache }}
+        KOTLIN_NATIVE: ${{ inputs.kotlin-native }}
+        SAVE_SHARED: ${{ inputs.save-shared }}
+        BUILD_FILES: ${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/*.gradle.kts', 'kotlin-js-store/**/yarn.lock') }}
+        RUN: ${{ github.run_id }}.${{ github.run_attempt }}
+      run: |
+        mode="${CAMPFIRE_BUILD_CACHE:-read}"
+        runner="$RUNNER_OS-$RUNNER_ARCH"
+        kotlin="$(sed -n 's/^kotlin = "\([^"]*\)".*/\1/p' gradle/libs.versions.toml)"
+        {
+          echo "build-cache=$([ -n "$BUILD_CACHE" ] && [ "$mode" != off ] && echo true || echo false)"
+          echo "build-cache-group=gradle-build-cache-$BUILD_CACHE-$runner@"
+          echo "dependencies=gradle-dependencies-$runner@$BUILD_FILES"
+          echo "dependencies-group=gradle-dependencies-$runner@"
+          echo "kotlin-native=$([ "$KOTLIN_NATIVE" = true ] && [ "$RUNNER_OS" = macOS ] && echo true || echo false)"
+          echo "kotlin-native-key=kotlin-native-$runner@$kotlin"
+        } >> "$GITHUB_OUTPUT"
+        {
+          if [ -n "$BUILD_CACHE" ] && [ "$mode" = write ]; then
+            echo "CAMPFIRE_SAVE_BUILD_CACHE=gradle-build-cache-$BUILD_CACHE-$runner@$RUN"
+          fi
+          if [ "$SAVE_SHARED" = true ] && [ "$mode" = write ]; then
+            echo "CAMPFIRE_SAVE_DEPENDENCIES=gradle-dependencies-$runner@$BUILD_FILES"
+            if [ "$KOTLIN_NATIVE" = true ] && [ "$RUNNER_OS" = macOS ]; then
+              echo "CAMPFIRE_SAVE_KOTLIN_NATIVE=kotlin-native-$runner@$kotlin"
+            fi
+          fi
+        } >> "$GITHUB_ENV"
+        # Gradle's own properties override the checkout's org.gradle.caching=true, so with 'off' no build reads the
+        # cache, not even what an earlier build of the same job wrote, nor Xcode's Gradle phase.
+        if [ "$mode" = off ]; then
+          mkdir -p ~/.gradle
+          echo "org.gradle.caching=false" >> ~/.gradle/gradle.properties
+        fi
+    # The paths are repeated in save-gradle-cache, and must stay the same: an entry's version is made of them.
+    - name: Restore the dependencies
+      id: dependencies
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/journal-1
+          ~/.gradle/wrapper/dists
+        key: ${{ steps.keys.outputs.dependencies }}
+        restore-keys: ${{ steps.keys.outputs.dependencies-group }}
+    # The distribution, LLVM and the other tools it downloads, and the platform libraries' caches it compiles on first
+    # use. No workflow links a debug binary, so none of the libraries' debug caches (most of the folder on a machine
+    # that does) is ever made here.
+    - name: Restore the Kotlin/Native toolchain
+      id: kotlin-native
+      if: ${{ steps.keys.outputs.kotlin-native == 'true' }}
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.konan/kotlin-native-prebuilt-*
+          ~/.konan/dependencies
+        key: ${{ steps.keys.outputs.kotlin-native-key }}
+    - name: Restore the build cache
+      if: ${{ steps.keys.outputs.build-cache == 'true' }}
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        # Never found by itself (a key is saved once, by the run it names); the prefix restores the newest entry.
+        key: ${{ steps.keys.outputs.build-cache-group }}${{ github.run_id }}
+        restore-keys: ${{ steps.keys.outputs.build-cache-group }}
+    # An entry already under its key is not saved again. Gradle sets the time of every build cache entry a task reads or
+    # writes, so what is older than this mark when the job saves was used by no task of this run, and is left out of the
+    # new entry: each job's entry holds what its tasks use, rather than growing with every version of every output.
+    - name: Mark what the job starts from
+      shell: bash
+      env:
+        DEPENDENCIES_FOUND: ${{ steps.dependencies.outputs.cache-hit }}
+        KOTLIN_NATIVE_FOUND: ${{ steps.kotlin-native.outputs.cache-hit }}
+      run: |
+        mkdir -p ~/.gradle/caches/build-cache-1
+        touch "$RUNNER_TEMP/gradle-build-cache-since"
+        {
+          echo "CAMPFIRE_BUILD_CACHE_SINCE=$RUNNER_TEMP/gradle-build-cache-since"
+          if [ "$DEPENDENCIES_FOUND" = true ]; then echo "CAMPFIRE_SAVE_DEPENDENCIES="; fi
+          if [ "$KOTLIN_NATIVE_FOUND" = true ]; then echo "CAMPFIRE_SAVE_KOTLIN_NATIVE="; fi
+        } >> "$GITHUB_ENV"

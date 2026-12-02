@@ -1,0 +1,48 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Deletes the cache entries a run of tests.yml on main replaced: each of its jobs saves its build cache under a key of its
+# own, the dependencies and the Kotlin/Native toolchain under a new key when the build files or Kotlin change, and only
+# the newest of each is ever restored (.github/scripts/superseded_caches.py). Left in place they would fill the
+# repository's 10 GB, past which GitHub evicts entries on its own schedule, not by which are still in use. A workflow of
+# its own because deleting a cache needs `actions: write`, which tests.yml, called by publish-all.yml with only
+# `actions: read`, cannot ask for.
+
+name: 'Prune the caches'
+
+on:
+  workflow_run:
+    workflows: [ 'Run all tests' ]
+    types: [ completed ]
+    branches: [ main ]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: prune-caches
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    name: Delete the superseded cache entries
+    # Only a push to main writes the caches.
+    if: ${{ github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Delete the superseded entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?per_page=100" --jq '.actions_caches[]' > "$RUNNER_TEMP/caches.jsonl"
+          python3 .github/scripts/superseded_caches.py < "$RUNNER_TEMP/caches.jsonl" | while read -r id; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id"
+          done

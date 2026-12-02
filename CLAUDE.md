@@ -347,7 +347,8 @@ checks, runs the unit tests again on Windows, (with the UI tests) on macOS, whos
 Unicode forms, on Kotlin/Wasm in headless Chrome, on the iOS simulator, and on an Android emulator, and compiles every platform (iOS on
 macOS), starts the release builds as they ship (Android's on an emulator, iOS's on a simulator, the desktop's
 ProGuarded image on Linux amd64 and arm64, macOS in its sandbox, and Windows, the web's in headless Chrome), on every
-PR, on every push to `main` that changes more than `documentation/`, and before `publish-all.yml` builds anything.
+PR, on every push to `main` that changes more than `documentation/`, every Monday, and before `publish-all.yml` builds
+anything; a push or PR takes what did not change from Gradle's build cache, the last two nothing (`.github/CLAUDE.md`).
 
 The importer is scored against a private corpus of other programs' documents (`ImportCorpusTest`, outside git, named by
 `campfire.importCorpus` in `local.properties`; a worktree passes it with `-P`), never in CI. `PageCorpusTest`
