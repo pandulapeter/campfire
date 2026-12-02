@@ -11,8 +11,9 @@
 # framework never are, and what they break (a devirtualized call, an object frozen or initialized out of order) fails
 # only once the app runs. So the app is installed fresh and started as a first run (the demo library imported, which
 # reaches serialization, Koin, the file storage, and the ChordPro parser), then started again past the onboarding, which
-# refuses links, and taken through every app link the quick actions and the widgets open, and once more by a link; after
-# each step the process has to be alive, and neither the app's own crash marker (`campfire.crash`, written by the
+# refuses links, and started once by every app link the quick actions and the widgets open, the link named by the launch
+# (`-CampfireOpenLink`, which the app takes as iOS's own opening of it): `simctl openurl` first asks "Open in Campfire?",
+# which nothing on a runner can answer. After each step the process has to be alive, and neither the app's own crash marker (`campfire.crash`, written by the
 # process log for an exception nobody caught) nor a crash report of the system may be there; every link has to reach
 # the app (its "App link opened" line in the app's log); at the end the app's log may name no exception. A runner's
 # simulator can take many seconds to start, end, or hand a link to the app, so each step waits for what it expects
@@ -22,8 +23,9 @@
 #
 #     bash .github/scripts/start_ios_release_build.sh APP [DEVICE]
 #
-# APP is the built Campfire.app; DEVICE a simulator's name or UDID, booted here when it is not (the newest iPhone the
-# installed runtime offers when it is left out).
+# APP is the built Campfire.app; DEVICE a simulator's name or UDID, booted here when it is not (the newest iPhone of one
+# screen the installed runtime offers when it is left out: not the iPhone Duo, whose two displays a screenshot has to
+# choose between).
 
 APP="$1"
 DEVICE="$2"
@@ -35,7 +37,8 @@ if [ ! -d "$APP" ]; then
   exit 2
 fi
 if [ -z "$DEVICE" ]; then
-  DEVICE=$(xcrun simctl list devices available | sed -n 's/^ *\(iPhone[^(]*\) (\([0-9A-F-]*\)).*/\2/p' | tail -n 1)
+  DEVICE=$(xcrun simctl list devices available | grep -v "iPhone Duo" | sed -n 's/^ *\(iPhone[^(]*\) (\([0-9A-F-]*\)).*/\2/p' | \
+    tail -n 1)
   [ -n "$DEVICE" ] || { echo "::error::No iPhone simulator is available." >&2; exit 2; }
 fi
 REPORTS="$HOME/Library/Logs/DiagnosticReports"
@@ -60,6 +63,7 @@ xcrun simctl install "$DEVICE" "$APP" || exit 1
 DATA=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE_ID" data) || exit 1
 LOG="$DATA/Library/Caches/campfire.log"
 PREFERENCES="$DATA/Library/Application Support/preferences/preferences.json"
+DRAFT="$DATA/Library/Application Support/preferences/editor-draft.json"
 
 # launchctl inside the simulator names the app's process by its bundle ID; the PID column is "-" once it has ended.
 # Asked again once when it names none, since a slow runner's spawn can fail and print nothing, which is no answer.
@@ -122,12 +126,15 @@ check() {
   echo "Survived: $1."
 }
 
-# Opens the link, cold or not, and waits for the app to say it took it, which a process started by the link says once
-# it has started; a process that is gone meanwhile fails at once, a link not taken in two minutes fails as such.
+# Starts the app anew by the link and waits for it to say it took it; a process that is gone meanwhile fails at once, a
+# link not taken in two minutes fails as such. The editor's draft, which the paste and new song links leave and which
+# refuses every link after it, goes before each start.
 open_link() {
   local before
+  terminate "campfire://$1"
+  rm -f "$DRAFT"
   before=$(log_count "App link opened")
-  xcrun simctl openurl "$DEVICE" "campfire://$1" || fail "campfire://$1 (not opened)"
+  xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireOpenLink "campfire://$1" > /dev/null || fail "campfire://$1 (not launched)"
   for _ in $(seq 120); do
     [ "$(log_count "App link opened")" -gt "$before" ] && break
     [ -e "$DATA/Library/Caches/campfire.crash" ] && fail "campfire://$1 (an exception nobody caught)"
@@ -166,15 +173,9 @@ xcrun simctl launch "$DEVICE" "$BUNDLE_ID" > /dev/null || exit 1
 wait_for '[ "$(log_count " started$")" -gt "$STARTS" ]' 120 || fail "a second launch (it never started)"
 check "a second launch" 10
 
-for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlist/$SETLIST_SONG" "song/$SONG/edit"; do
+for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlist/$SETLIST_SONG" "song/$SONG/edit" paste new; do
   open_link "$LINK"
 done
-
-# Last, since the editor they open keeps its text over a restart and refuses every link after it.
-terminate "the editor's link"
-open_link "song/$SONG"
-open_link paste
-open_link new
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
 # An exception the app caught and logged is a failure too, as the desktop's start counts one (start_release_build.sh).
 grep -q "Exception" "$LOG" && fail "the whole run (the log names an exception)"

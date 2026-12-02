@@ -34,6 +34,12 @@ struct iOSApp: App {
                 .deliverImmediately
             )
         }
+        // A link the launch names (-CampfireOpenLink campfire://…), taken as if iOS had opened it: how CI's start of the
+        // release build follows each app link, since a simulator's `simctl openurl` first asks "Open in Campfire?", which
+        // nothing there can answer. Only a developer's tools (Xcode, simctl, devicectl) start the app with arguments.
+        if let link = UserDefaults.standard.string(forKey: "CampfireOpenLink"), let url = URL(string: link) {
+            IosFileImportKt.openUrl(url: url)
+        }
     }
 
     var body: some Scene {

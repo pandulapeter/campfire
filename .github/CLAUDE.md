@@ -161,7 +161,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   each compares one run's times (root `CLAUDE.md`'s Tests). `ios-release` builds the app as `publish-ios.yml` archives
   it (Release, the release framework) for the simulator, signed ad hoc (whose entitlements the simulator reads), and
   starts it with `start_ios_release_build.sh`, following the app links Android's script does once the onboarding, which
-  refuses them, is marked done in `preferences.json`. A runner's simulator is slow to start, end, and hand over a link,
+  refuses them, is marked done in `preferences.json`, each by a start of its own that names it (`-CampfireOpenLink`:
+  `simctl openurl` waits on an "Open in" confirmation nothing answers). A runner's simulator is slow to start and end,
   so each step waits (bounded) for what it expects, every link for the app's "App link opened" line, and a failure
   prints the simulator's own log of the app.
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
