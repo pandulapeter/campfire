@@ -19,9 +19,9 @@ import kotlin.time.measureTime
 /**
  * The wall-clock limit of a `runTest` that times its own work over and over: `runTest`'s default minute is a harness
  * limit, not a performance guard, and an unoptimized iOS test binary or a busy CI runner reads the whole input of such a
- * test ten times well past it. What guards against the slowdown is the comparison inside the test.
+ * test a dozen times past ten minutes. What guards against the slowdown is the comparison inside the test.
  */
-internal val TIMED_TEST_TIMEOUT = 10.minutes
+internal val TIMED_TEST_TIMEOUT = 30.minutes
 
 /**
  * Compares the time [read] takes over the input [inputOf] builds of [wholeSize] with the time it takes over one a

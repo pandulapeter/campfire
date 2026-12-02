@@ -309,7 +309,7 @@ class PdfTextExtractorTest {
     }
 
     @Test
-    fun `nested actual text sequences over many glyphs hit the work budget`() = runTest {
+    fun `nested actual text sequences over many glyphs hit the work budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val shown = "BT /F1 10 Tf 50 700 Td (" + "a".repeat(55_000) + ") Tj 0 -20 Td (" + "a".repeat(55_000) + ") Tj ET "
         val content = "/Span << /ActualText (x) >> BDC ".repeat(1_000) + shown + "EMC ".repeat(1_000)
         assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(PdfTestWriter.song(content)) }

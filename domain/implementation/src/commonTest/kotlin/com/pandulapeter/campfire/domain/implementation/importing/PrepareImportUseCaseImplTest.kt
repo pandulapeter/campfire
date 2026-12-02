@@ -41,6 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Which files of a batch the preparation leaves out, and under which heading the import report names them: a file
@@ -129,9 +130,10 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `a song that formatting grows past the limit of a song is oversized`() = runTest {
+    fun `a song that formatting grows past the limit of a song is oversized`() = runTest(timeout = 10.minutes) {
         // Formatting puts a blank line between sections, which makes each of these one byte longer: the file is within
         // the limit as it arrives, and over it as it would be written.
+        // Formatting eight megabytes takes an unoptimized iOS test binary past runTest's default minute, a harness limit.
         val sections = "{sov}\nx\n{eov}\n".repeat(580_000)
         val text = "{title: Long}\n$sections"
         assertTrue(text.length < ImportLimits.MAX_TEXT_FILE_SIZE)
