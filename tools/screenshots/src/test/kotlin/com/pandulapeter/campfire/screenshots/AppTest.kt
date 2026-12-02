@@ -208,13 +208,16 @@ private fun runApp(
     // The scene is given the keyboard as well as the app's composition: a dialog, every bottom sheet among them, is a
     // layer of the scene with a root of its own, and Modifier.imePadding reads the insets of that root, which the
     // scene hands it, rather than the ones Content provides.
+    // The composition's effects run on a standard test dispatcher: on an unconfined one, an effect coming back from
+    // Dispatchers.Default resumes on that worker, and the snapshot notifications it sends then reach layout off the
+    // scene's thread, which Compose refuses as multithreaded access to its SnapshotStateObserver.
     SkikoComposeUiTest(
         width = window.width.value.toInt(),
         height = window.height.value.toInt(),
         density = Density(1f, appearance.textScale),
         semanticsOwnerListener = null,
         windowInsets = KeyboardInsets(keyboardHeight),
-        useStandardTestDispatcherForComposition = false,
+        useStandardTestDispatcherForComposition = true,
     ).runTest {
         var isAppReady by mutableStateOf(false)
         var viewModel: CampfireViewModel? = null
@@ -238,6 +241,9 @@ private fun runApp(
             }
         }
         waitUntil(timeoutMillis = LAUNCH_TIMEOUT_MILLIS) { isAppReady }
+        // The first screen still has queued effects once the app is ready, and a test that stops the clock before
+        // touching it would otherwise touch a screen that has not taken its place yet.
+        waitForIdle()
         AppTestScope(
             test = this,
             dataDirectory = host.dataDirectory,

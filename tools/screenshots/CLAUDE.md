@@ -126,5 +126,7 @@ model, use cases, repositories, and files in a temporary home — and drives it 
 - **The test's picker receives an archive into the staging folder** as a platform's intake does, so the import's
   tests drive the streaming import the app runs.
 - The view model keeps `Dispatchers.Main` (Swing) while the composition runs on the test clock, and library writes
-  happen on IO threads: wait with `waitForLibrary` / `waitUntil`, never a sleep. A flaky test is fixed or deleted the
-  same day, never retried.
+  happen on IO threads: wait with `waitForLibrary` / `waitUntil`, never a sleep. The composition's effects run on a
+  standard test dispatcher, never an unconfined one, which would resume an effect back from `Dispatchers.Default` on
+  that worker and let layout race it. So queued effects run only as the clock moves, and `runAppTest` waits for idle
+  before handing over. A flaky test is fixed or deleted the same day, never retried.
