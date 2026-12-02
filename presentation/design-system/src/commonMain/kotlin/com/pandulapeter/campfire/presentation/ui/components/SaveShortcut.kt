@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut

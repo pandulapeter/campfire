@@ -20,7 +20,7 @@ class XmlPullParserTest {
     @Test
     fun `many cdata sections in one element parse in linear time`() {
         val xml = "<a>" + ("<![CDATA[" + "x".repeat(54) + "]]>").repeat(120_000) + "</a>"
-        lateinit var root: XmlElement
+        val root: XmlElement
         val elapsed = measureTime { root = parseXml(xml) }
         assertEquals(120_000 * 54, root.text.length)
         assertTrue(elapsed < 2.seconds, "Took $elapsed")

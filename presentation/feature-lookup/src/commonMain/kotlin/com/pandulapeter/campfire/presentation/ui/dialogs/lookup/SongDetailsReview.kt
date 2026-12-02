@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
 import com.pandulapeter.campfire.presentation.ui.songInfo.durationDigitsOf
 import com.pandulapeter.campfire.presentation.ui.songInfo.durationTextOf
-import com.pandulapeter.campfire.presentation.ui.songInfo.toSongMetadataDraft
 import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.data.model.catalogue.SongCredits

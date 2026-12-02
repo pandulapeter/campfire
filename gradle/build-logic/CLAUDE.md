@@ -28,7 +28,10 @@ invalidate the main build.
 - `campfire-style`: the library plugins apply it; plain `:app:*` modules and `:tools:screenshots` name it in their own
   `plugins {}` — never a root `subprojects {}` (cross-project configuration). It makes every Kotlin compilation's
   warnings errors: with most compilations restored from the build cache, a warning is printed once and never again.
-  Fix the warning; a `@Suppress` only where the code cannot avoid it, saying why.
+  It also turns on the compiler's extra checks (`extraWarnings`: an unused variable, a `var` or `lateinit` that can be a
+  `val`, a redundant modifier or template), which only `:presentation:resources` narrows, for its generated accessors.
+  Fix the warning; a `@Suppress` only where the code cannot avoid it, saying why. ktlint's `no-unused-imports` is
+  enabled here: it runs only when named, and the root `.editorconfig` does not reach that check through Spotless.
 
 ## Shared configuration (`extensions/KotlinMultiplatform.kt`)
 

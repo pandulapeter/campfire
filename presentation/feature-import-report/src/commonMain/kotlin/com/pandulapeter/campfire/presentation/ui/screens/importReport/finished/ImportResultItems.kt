@@ -17,26 +17,17 @@ import com.pandulapeter.campfire.presentation.ui.screens.importReport.ItemWidth
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.text
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ReportNote
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.SectionTitle
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportResult
@@ -50,7 +41,6 @@ import com.pandulapeter.campfire.presentation.resources.import_report_clean
 import com.pandulapeter.campfire.presentation.resources.import_report_converted
 import com.pandulapeter.campfire.presentation.resources.import_report_edit
 import com.pandulapeter.campfire.presentation.resources.import_report_left_out
-import com.pandulapeter.campfire.presentation.resources.import_report_search
 import com.pandulapeter.campfire.presentation.resources.import_status_duplicates
 import com.pandulapeter.campfire.presentation.resources.import_status_failed
 import com.pandulapeter.campfire.presentation.resources.import_status_files_left_out
@@ -65,8 +55,6 @@ import com.pandulapeter.campfire.presentation.resources.import_status_songs
 import com.pandulapeter.campfire.presentation.resources.import_status_unknown_failure
 import com.pandulapeter.campfire.presentation.resources.import_status_unprocessed
 import com.pandulapeter.campfire.presentation.resources.import_status_unreadable
-import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
-import com.pandulapeter.campfire.presentation.ui.components.SearchState
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.painterResource
 

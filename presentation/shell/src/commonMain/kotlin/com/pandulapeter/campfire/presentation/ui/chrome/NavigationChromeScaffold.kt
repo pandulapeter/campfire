@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.chrome
 
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme

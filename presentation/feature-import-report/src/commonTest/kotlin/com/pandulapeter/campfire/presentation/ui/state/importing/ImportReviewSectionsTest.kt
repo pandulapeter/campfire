@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
-import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.matching
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.sections
 import androidx.compose.ui.state.ToggleableState
 import com.pandulapeter.campfire.data.model.importing.ImportChoices

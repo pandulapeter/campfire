@@ -84,6 +84,10 @@ jobs:
       # Kotlin/Native refuses a comma in a test name the JVM accepts, in the modules whose tests run on the iOS simulator.
       - name: Check the iOS-tested test names
         run: python3 .github/scripts/check_test_names.py
+      # The compiler does not report a constructor property only the object's initialization reads, which the IDE does;
+      # the pre-commit hook judges every commit's Kotlin files the same way.
+      - name: Check the constructor properties
+        run: python3 .github/scripts/check_constructor_properties.py
       # A pull request or a push to main pushes no Kotlin file or top-level function past the code-style skill's
       # limits; what was past them already may change. The pre-commit hook judges every commit the same way; this is
       # the backstop. A push is judged against what main was before it, all of its commits together.

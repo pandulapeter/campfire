@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
 import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenChanged
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect

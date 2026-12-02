@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

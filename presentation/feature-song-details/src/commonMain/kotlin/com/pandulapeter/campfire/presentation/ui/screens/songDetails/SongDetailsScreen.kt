@@ -26,7 +26,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememberDockMetronome
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememberSongDock
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
-import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +35,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -98,7 +96,6 @@ fun SongDetailsScreen(
 ) {
     val setlists by holders.libraryState.setlists.collectAsStateWithLifecycle()
     val songTexts by holders.songTextStore.songTexts.collectAsStateWithLifecycle()
-    val transpositions by holders.overrides.transpositions.collectAsStateWithLifecycle()
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     // Only what is drawn over the screen, which the keys are then meant for instead.
     val visibleDialog by holders.dialogHost.visibleDialog.collectAsStateWithLifecycle()

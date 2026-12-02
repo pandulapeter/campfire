@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.data.model.preferences
 
 import com.pandulapeter.campfire.data.model.setlist.Setlist
-import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.tagKey
 
 /**

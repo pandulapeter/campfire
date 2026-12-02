@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.text.TextRange
-import com.pandulapeter.campfire.presentation.resources.save
 
 /**
  * The editor's field, and what became of it on the way back from a saved state.

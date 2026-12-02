@@ -12,12 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongLyricsModel
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
@@ -25,7 +20,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
-import com.pandulapeter.campfire.chordpro.scales.SongScaleGroups
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
@@ -39,8 +33,6 @@ import com.pandulapeter.campfire.presentation.ui.pictures.imageSizesOf
 import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
 
 /**

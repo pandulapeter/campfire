@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
 import com.pandulapeter.campfire.presentation.ui.components.fadingUnderStartOverlay
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.controls.CONTROLS_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.controls.SORTING_TOGGLE_GAP

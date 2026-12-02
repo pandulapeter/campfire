@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.appBar
 
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState

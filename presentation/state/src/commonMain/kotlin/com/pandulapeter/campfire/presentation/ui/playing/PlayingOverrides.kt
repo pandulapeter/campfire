@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.combine
  * @param pendingWrites How long a stepper has to hold still before its value is written, and what writes it on the way out.
  */
 class PlayingOverrides(
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     userPreferences: StateFlow<UserPreferences?>,
     setlists: StateFlow<List<Setlist>>,
     private val songsByFileName: () -> Map<String, Song>,

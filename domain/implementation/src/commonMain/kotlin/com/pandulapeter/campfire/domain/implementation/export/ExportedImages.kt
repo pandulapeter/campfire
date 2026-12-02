@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.data.repository.api.ImageRepository
  */
 internal class ExportedImages private constructor(
     private val imageRepository: ImageRepository,
-    private val libraryImageNames: List<String>,
+    libraryImageNames: List<String>,
 ) {
 
     private val held = libraryImageNames.toHashSet()

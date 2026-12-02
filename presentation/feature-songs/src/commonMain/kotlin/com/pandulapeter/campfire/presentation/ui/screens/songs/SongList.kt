@@ -44,7 +44,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -141,7 +140,6 @@ internal fun SongList(
     val cardOptions = SongCardOptions.forSongs(userPreferences = userPreferences)
     val filePicker = LocalFilePicker.current
     val clipboardReader = rememberClipboardTextReader()
-    val keyboardController = LocalSoftwareKeyboardController.current
     // One boundary and label per group, in lazy-grid item coordinates, for the fast scroller and pushed header.
     val sectionIndex = remember(groups) {
         SongSectionIndex(

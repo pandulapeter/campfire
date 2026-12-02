@@ -89,7 +89,6 @@ fun TunerSheet(
     val notice by remember(status, hasRequested) {
         derivedStateOf { tunerNoticeOf(status = status, listening = state.value.listening, hasRequested = hasRequested) }
     }
-    val isHearing by remember { derivedStateOf { state.value.listening is TunerListening.Hearing } }
     val tone by remember { derivedStateOf { state.value.tone } }
     val issue by remember { derivedStateOf { (state.value.listening as? TunerListening.Hearing)?.issue } }
     val heardNote by remember { derivedStateOf { (state.value.listening as? TunerListening.Hearing)?.reading?.note } }

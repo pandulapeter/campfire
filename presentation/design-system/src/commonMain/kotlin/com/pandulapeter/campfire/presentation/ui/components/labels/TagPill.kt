@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import androidx.compose.foundation.BorderStroke

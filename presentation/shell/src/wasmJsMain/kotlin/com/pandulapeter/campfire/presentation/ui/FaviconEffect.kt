@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.theme.appIconColor
 import com.pandulapeter.campfire.presentation.ui.theme.appIconThemeColor
-import kotlinx.browser.window
 import kotlin.js.ExperimentalWasmJsInterop
 
 /**

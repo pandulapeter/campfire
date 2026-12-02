@@ -56,7 +56,7 @@ class PdfTextExtractorTest {
     fun `many font selections of a large font are fast`() = runTest {
         val font = "/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 0 /Widths [${"600 ".repeat(90_000)}]"
         val bytes = PdfTestWriter.song("BT 50 700 Td " + "/F1 10 Tf ".repeat(100_000) + "(hi) Tj ET", font)
-        lateinit var text: String
+        val text: String
         val elapsed = measureTime { text = PdfTextExtractor.extract(bytes).pages.single().lines.single().spans.joinToString("") { it.text } }
         assertEquals("hi", text)
         assertTrue(elapsed < 3.seconds, "Took $elapsed")
@@ -212,7 +212,7 @@ class PdfTextExtractorTest {
         // is several times slower than a developer's machine: re-filtering every glyph per full-width row made this page about
         // twenty times slower than that one, the single pass about as slow.
         lines(unsplit)
-        lateinit var splitLines: List<String>
+        val splitLines: List<String>
         val unsplitElapsed = measureTime { lines(unsplit) }
         val splitElapsed = measureTime { splitLines = lines(split) }
         assertTrue(splitElapsed < unsplitElapsed * 4, "Took $splitElapsed, against $unsplitElapsed without the full-width rows")

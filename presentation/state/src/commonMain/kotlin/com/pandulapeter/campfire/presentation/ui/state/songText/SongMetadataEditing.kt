@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorTextEdit
 import com.pandulapeter.campfire.presentation.ui.songInfo.hasSongInfo
-import kotlinx.coroutines.flow.map
 
 /**
  * The sheets that each write one part of what a song says about itself - its tags, languages, details, links, cover

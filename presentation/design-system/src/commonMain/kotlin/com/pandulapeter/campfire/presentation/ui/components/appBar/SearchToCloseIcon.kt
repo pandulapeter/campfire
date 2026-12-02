@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.appBar
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing

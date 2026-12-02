@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.labels.SongLabels
 import com.pandulapeter.campfire.presentation.ui.components.appBar.searchTravelSpec
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnChange
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedVisibilityOnChange
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -76,7 +75,6 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOrDefault
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
-import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Duration
 
 /**

@@ -9,18 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
-import com.pandulapeter.campfire.presentation.ui.chrome.toolsItemDestination
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
-import com.pandulapeter.campfire.chordpro.model.ChordProLink
-import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
-import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
-import com.pandulapeter.campfire.data.model.importing.ImportProgress
-import com.pandulapeter.campfire.data.model.importing.ImportResult
-import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -30,11 +22,9 @@ import com.pandulapeter.campfire.presentation.ui.firstRun.isFirstLaunchAsync
 import com.pandulapeter.campfire.presentation.ui.spreadTheWord.SpreadTheWordController
 import com.pandulapeter.campfire.presentation.ui.launch.LaunchState
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
-import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
-import com.pandulapeter.campfire.presentation.ui.playing.Transpositions
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.sync.CancelSyncConnectionUseCase
@@ -80,44 +70,27 @@ import com.pandulapeter.campfire.domain.api.sync.SynchronizeOnReturnUseCase
 import com.pandulapeter.campfire.domain.api.sync.WatchRemoteChangesUseCase
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
-import com.pandulapeter.campfire.presentation.ui.components.SearchState
 import com.pandulapeter.campfire.metronome.api.Metronome
-import com.pandulapeter.campfire.metronome.api.model.BeatLevel
-import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
-import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.tuner.api.Tuner
-import com.pandulapeter.campfire.tuner.api.model.InstrumentTuning
-import com.pandulapeter.campfire.tuner.api.model.TunerConfig
 import com.pandulapeter.campfire.presentation.ui.dialogs.lookup.filledForm
-import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
-import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.playing.Tempos
 import com.pandulapeter.campfire.presentation.ui.metronome.SoundLifetime
-import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.dialogs.SavedDialogRestorer
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.navigation.NavigationState
 import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
-import com.pandulapeter.campfire.presentation.ui.platform.LibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.platform.requestLibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncConsentOrigins
 import com.pandulapeter.campfire.presentation.ui.sync.showSyncConsentAnswer
 import com.pandulapeter.campfire.presentation.ui.sync.syncConsentOriginOf
-import com.pandulapeter.campfire.presentation.ui.playing.Capos
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportController
 import com.pandulapeter.campfire.presentation.ui.screens.export.onBeforeDialogChange
 import com.pandulapeter.campfire.presentation.ui.screens.export.ExportUseCases
-import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
-import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.presentation.ui.navigation.onboardingSteps
-import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import com.pandulapeter.campfire.presentation.ui.state.logBreadcrumbs
-import com.pandulapeter.campfire.presentation.ui.state.SongLookup
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.AppExitController
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
@@ -154,7 +127,6 @@ import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import kotlinx.coroutines.Dispatchers
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -165,21 +137,21 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class CampfireViewModel(
-    private val getScreenData: GetScreenDataUseCase,
+    getScreenData: GetScreenDataUseCase,
     getUserPreferences: GetUserPreferencesUseCase,
-    private val getSyncState: GetSyncStateUseCase,
+    getSyncState: GetSyncStateUseCase,
     getSyncProviders: GetSyncProvidersUseCase,
-    private val loadScreenData: LoadScreenDataUseCase,
-    private val isFirstRun: IsFirstRunUseCase,
+    loadScreenData: LoadScreenDataUseCase,
+    isFirstRun: IsFirstRunUseCase,
     private val getSongContent: GetSongContentUseCase,
-    private val editorUseCases: EditorUseCases,
+    editorUseCases: EditorUseCases,
     createSong: CreateSongUseCase,
     duplicateSong: DuplicateSongUseCase,
-    private val editSongs: EditSongsUseCase,
+    editSongs: EditSongsUseCase,
     deleteSong: DeleteSongUseCase,
     private val deleteLibrary: DeleteLibraryUseCase,
     importWork: ImportWork,
-    private val exportUseCases: ExportUseCases,
+    exportUseCases: ExportUseCases,
     songTextUseCases: SongTextUseCases,
     private val createSetlist: CreateSetlistUseCase,
     private val saveSetlist: SaveSetlistUseCase,
@@ -187,25 +159,25 @@ class CampfireViewModel(
     private val updateSetlist: UpdateSetlistUseCase,
     renameSongFile: RenameSongFileUseCase,
     private val deleteSetlist: DeleteSetlistUseCase,
-    private val saveSongContent: SaveSongContentUseCase,
+    saveSongContent: SaveSongContentUseCase,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val setChordProTag: SetChordProTagUseCase,
     private val connectSyncProvider: ConnectSyncProviderUseCase,
-    private val disconnectSyncProvider: DisconnectSyncProviderUseCase,
-    private val cancelSyncConnection: CancelSyncConnectionUseCase,
-    private val forgetSyncConnection: ForgetSyncConnectionUseCase,
-    private val cancelSynchronization: CancelSynchronizationUseCase,
-    private val restoreSync: RestoreSyncUseCase,
-    private val synchronizeLibrary: SynchronizeLibraryUseCase,
-    private val synchronizeOnReturn: SynchronizeOnReturnUseCase,
-    private val watchRemoteChanges: WatchRemoteChangesUseCase,
-    private val startScheduledSynchronization: StartScheduledSynchronizationUseCase,
+    disconnectSyncProvider: DisconnectSyncProviderUseCase,
+    cancelSyncConnection: CancelSyncConnectionUseCase,
+    forgetSyncConnection: ForgetSyncConnectionUseCase,
+    cancelSynchronization: CancelSynchronizationUseCase,
+    restoreSync: RestoreSyncUseCase,
+    synchronizeLibrary: SynchronizeLibraryUseCase,
+    synchronizeOnReturn: SynchronizeOnReturnUseCase,
+    watchRemoteChanges: WatchRemoteChangesUseCase,
+    startScheduledSynchronization: StartScheduledSynchronizationUseCase,
     private val normalizeSearchText: NormalizeSearchTextUseCase,
-    private val searchCoverArt: SearchCoverArtUseCase,
+    searchCoverArt: SearchCoverArtUseCase,
     getCoverArtCacheSize: GetCoverArtCacheSizeUseCase,
-    private val clearCoverArtCache: ClearCoverArtCacheUseCase,
-    private val searchSongDetails: SearchSongDetailsUseCase,
-    private val loadSongCredits: LoadSongCreditsUseCase,
+    clearCoverArtCache: ClearCoverArtCacheUseCase,
+    searchSongDetails: SearchSongDetailsUseCase,
+    loadSongCredits: LoadSongCreditsUseCase,
     getSharedLinks: GetSharedLinksUseCase,
     getPendingShareStops: GetPendingShareStopsUseCase,
     createShareLink: CreateShareLinkUseCase,

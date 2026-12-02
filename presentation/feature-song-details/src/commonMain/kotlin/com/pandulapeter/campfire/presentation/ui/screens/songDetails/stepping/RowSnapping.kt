@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
-import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStarts
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first

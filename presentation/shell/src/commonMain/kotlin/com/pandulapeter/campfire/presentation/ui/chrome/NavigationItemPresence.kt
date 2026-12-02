@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chrome
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition

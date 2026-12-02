@@ -70,7 +70,6 @@ import kotlinx.datetime.number
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
-import kotlin.time.Instant
 
 /**
  * Everything the user gets to say about a setlist: its title, the description that goes under its header on the

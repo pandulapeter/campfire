@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.instrument
 
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable

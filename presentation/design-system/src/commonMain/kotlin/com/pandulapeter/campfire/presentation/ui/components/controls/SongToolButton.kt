@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
-import com.pandulapeter.campfire.presentation.ui.components.scaled
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -23,7 +22,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut

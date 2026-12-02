@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.searchTravelS
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box

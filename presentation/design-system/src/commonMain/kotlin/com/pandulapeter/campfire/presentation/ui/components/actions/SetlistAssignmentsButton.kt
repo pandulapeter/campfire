@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.components.actions
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.ChangeGate
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing

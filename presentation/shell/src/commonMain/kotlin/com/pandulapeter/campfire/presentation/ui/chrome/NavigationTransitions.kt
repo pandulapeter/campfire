@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation3.scene.Scene
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabSwap

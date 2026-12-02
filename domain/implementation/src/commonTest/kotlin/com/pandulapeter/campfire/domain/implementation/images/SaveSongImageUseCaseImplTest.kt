@@ -59,8 +59,7 @@ class SaveSongImageUseCaseImplTest {
 
     @Test
     fun `a stored picture takes the missing name's place in every directive - written while pictures are kept`() = runTest {
-        lateinit var library: Library
-        library = Library(ImageIntake.Accepted("3f9a0c1d2e4b5a69.jpg"))
+        val library = Library(ImageIntake.Accepted("3f9a0c1d2e4b5a69.jpg"))
         val songs = Songs(text) { library }
         val result = SaveSongImageUseCaseImpl(library, songs)("chart.cho", text, "photo.heic", byteArrayOf(1, 2, 3))
         val expected = "{title: Chart}\n{image: src=3f9a0c1d2e4b5a69.jpg}\n{image: src=other.png}\n{image: 3f9a0c1d2e4b5a69.jpg}\n"
@@ -71,8 +70,7 @@ class SaveSongImageUseCaseImplTest {
 
     @Test
     fun `a refused picture writes nothing`() = runTest {
-        lateinit var library: Library
-        library = Library(ImageIntake.Refused(ImageRefusal.UNSUPPORTED_FORMAT))
+        val library = Library(ImageIntake.Refused(ImageRefusal.UNSUPPORTED_FORMAT))
         val songs = Songs(text) { library }
         val result = SaveSongImageUseCaseImpl(library, songs)("chart.cho", text, "photo.heic", byteArrayOf(1))
         assertEquals(SaveSongImageResult.Refused(ImageRefusal.UNSUPPORTED_FORMAT), result)
@@ -81,8 +79,7 @@ class SaveSongImageUseCaseImplTest {
 
     @Test
     fun `a file changed since it was read is left alone`() = runTest {
-        lateinit var library: Library
-        library = Library(ImageIntake.Accepted("3f9a0c1d2e4b5a69.jpg"))
+        val library = Library(ImageIntake.Accepted("3f9a0c1d2e4b5a69.jpg"))
         val songs = Songs("$text\nMore") { library }
         val result = SaveSongImageUseCaseImpl(library, songs)("chart.cho", text, "photo.heic", byteArrayOf(1))
         assertEquals(SaveSongImageResult.SongChanged, result)

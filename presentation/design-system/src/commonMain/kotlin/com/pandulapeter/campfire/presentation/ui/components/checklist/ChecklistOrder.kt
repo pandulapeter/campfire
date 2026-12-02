@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import androidx.compose.foundation.layout.PaddingValues

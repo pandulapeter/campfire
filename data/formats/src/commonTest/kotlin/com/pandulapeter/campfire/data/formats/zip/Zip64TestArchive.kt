@@ -42,7 +42,7 @@ internal enum class Zip64Field { UNCOMPRESSED_SIZE, COMPRESSED_SIZE, LOCAL_HEADE
  */
 internal class Zip64TestArchive(
     private val entries: List<Zip64TestEntry>,
-    private val base: Long = 0,
+    base: Long = 0,
     private val endEntries: Int? = null,
     private val endSize: Long? = null,
     private val endOffset: Long? = null,

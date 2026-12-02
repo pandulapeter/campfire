@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.coverArt
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.runtime.Composable
 import coil3.ImageLoader
 import coil3.PlatformContext

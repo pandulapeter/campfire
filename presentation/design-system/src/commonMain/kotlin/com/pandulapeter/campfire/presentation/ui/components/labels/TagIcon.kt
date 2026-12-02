@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor

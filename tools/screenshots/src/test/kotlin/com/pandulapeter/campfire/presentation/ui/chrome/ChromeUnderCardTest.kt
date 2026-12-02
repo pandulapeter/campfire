@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chrome
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap

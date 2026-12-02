@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.preferences
 
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.controls.ColorChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.ColorChoiceOption
 import com.pandulapeter.campfire.presentation.ui.components.controls.colorChoiceWidth

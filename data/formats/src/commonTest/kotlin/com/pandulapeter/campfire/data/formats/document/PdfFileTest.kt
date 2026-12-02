@@ -81,7 +81,7 @@ class PdfFileTest {
         rows += compressed + row(1, xref, 0)
         bytes += "$xrefNumber 0 obj\n<< /Type /XRef /Root 1 0 R /Size ${xrefNumber + 1} /W [1 4 2] /Length ${rows.size} >>\nstream\n".encodeToByteArray() +
             rows + "\nendstream\nendobj\nstartxref\n$xref\n%%EOF\n".encodeToByteArray()
-        lateinit var file: PdfFile
+        val file: PdfFile
         val elapsed = measureTime {
             file = PdfFile(bytes)
             for (number in 3 until count + 3) file.resolve(PdfReference(number))

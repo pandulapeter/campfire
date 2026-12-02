@@ -9,10 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.sheet
 
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue

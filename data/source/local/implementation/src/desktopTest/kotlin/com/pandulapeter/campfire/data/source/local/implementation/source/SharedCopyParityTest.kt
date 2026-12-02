@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
-import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

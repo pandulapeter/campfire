@@ -51,7 +51,7 @@ import kotlinx.coroutines.flow.update
  * @param randomPicksSeed What the random picks are drawn with, see [RandomPicksDraw].
  */
 class SongListState(
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     savedStateStore: SavedStateStore,
     private val mutableSongFilter: MutableStateFlow<SongFilter>,
     screenData: StateFlow<DataState<ScreenData>>,

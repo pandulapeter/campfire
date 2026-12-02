@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.components.songFilters
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.labels.TAG_GAP
 import com.pandulapeter.campfire.presentation.ui.components.labels.TagIcon
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.padding

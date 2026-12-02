@@ -19,16 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.model.ChordTuning
-import com.pandulapeter.campfire.chordpro.model.ChordProSong
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
-import com.pandulapeter.campfire.presentation.ui.chords.model.hasSongChords
-import com.pandulapeter.campfire.presentation.ui.chords.model.songChordsOf
 import com.pandulapeter.campfire.presentation.ui.chords.model.withSearchedShapes
-import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext

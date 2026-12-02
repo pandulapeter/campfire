@@ -25,6 +25,9 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
  * configuration. The Kotlin sources are found by path, so every source set of every kind of module is covered without
  * asking a Kotlin or Android plugin for its source sets.
  *
+ * ktlint runs `no-unused-imports` only when it is enabled by name, and the root `.editorconfig` does not reach that
+ * check through Spotless, so it is enabled here.
+ *
  * Every Kotlin compilation also treats its warnings as errors. A warning is only printed by the compilation that runs,
  * and with most of them restored from the build cache, one left behind (an unnecessary safe call, an unused variable,
  * a deprecated call) scrolls past once and is never seen again. Matched by task type, so the multiplatform libraries,
@@ -36,18 +39,20 @@ class StylePlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         pluginManager.apply(libs.pluginId("spotless"))
         val ktlintVersion = libs.version("ktlint")
+        val enabledOptInRules = mapOf("ktlint_standard_no-unused-imports" to "enabled")
         extensions.configure<SpotlessExtension> {
             kotlin {
                 target("src/**/*.kt")
-                ktlint(ktlintVersion)
+                ktlint(ktlintVersion).editorConfigOverride(enabledOptInRules)
             }
             kotlinGradle {
                 target("*.gradle.kts")
-                ktlint(ktlintVersion)
+                ktlint(ktlintVersion).editorConfigOverride(enabledOptInRules)
             }
         }
         tasks.withType<KotlinCompilationTask<*>>().configureEach {
             compilerOptions.allWarningsAsErrors.set(true)
+            compilerOptions.extraWarnings.set(true)
         }
     }
 }

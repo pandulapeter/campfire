@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.update
 
 /** The song picker sheet's songs and filter chips, and the chips it has ticked, which outlive the sheet for the session. */
 class SongPickerState(
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     savedStateStore: SavedStateStore,
     indexedSongs: StateFlow<LibraryState.IndexedSongs>,
     screenData: StateFlow<DataState<ScreenData>>,

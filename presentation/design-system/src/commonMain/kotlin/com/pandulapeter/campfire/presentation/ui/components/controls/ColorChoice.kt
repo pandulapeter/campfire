@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn

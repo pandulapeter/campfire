@@ -18,6 +18,11 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/check_sync_seams.py\" --hook",
             "statusMessage": "Checking the sync engine's and provider core's imports"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/scripts/check_constructor_properties.py\" --hook",
+            "statusMessage": "Checking constructor properties"
           }
         ]
       },

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
-import com.pandulapeter.campfire.presentation.ui.songView.grid.concatenated
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
 

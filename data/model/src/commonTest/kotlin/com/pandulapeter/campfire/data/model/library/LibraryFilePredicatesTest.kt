@@ -71,7 +71,7 @@ class LibraryFilePredicatesTest {
         assertFalse(LibraryFiles.isLibraryAttachmentName("$digits.exe"))
         assertFalse(LibraryFiles.isLibraryAttachmentName("$digits.html"))
         assertFalse(LibraryFiles.isLibraryAttachmentName("$digits.PDF"))
-        assertFalse(LibraryFiles.isLibraryAttachmentName("$digits"))
+        assertFalse(LibraryFiles.isLibraryAttachmentName(digits))
         assertFalse(LibraryFiles.isLibraryAttachmentName("${digits.take(15)}.pdf"))
         assertFalse(LibraryFiles.isLibraryAttachmentName("Rehearsal take.pdf"))
         assertTrue(LibraryFiles.isLibraryFileName("$digits.mp3"))

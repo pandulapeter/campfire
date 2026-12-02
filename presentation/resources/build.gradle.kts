@@ -38,3 +38,9 @@ localization {
 tasks.named("generateTranslateFile") {
     inputs.files(fileTree("src/commonMain/composeResources") { include("values*/strings.xml") })
 }
+
+// The generated resource accessors spell out `public` on every declaration, which the extra checks every other
+// compilation runs with (campfire-style) report as redundant; only that one check is left out, and only here.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+    compilerOptions.freeCompilerArgs.add("-Xwarning-level=REDUNDANT_VISIBILITY_MODIFIER:disabled")
+}

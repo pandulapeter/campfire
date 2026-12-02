@@ -9,14 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.grid
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 
 /**
  * Where a column of a page spread out over it starts ([top], below the top of its page) and how much its section gaps

@@ -34,8 +34,6 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWorkState
 import kotlinx.browser.window
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import org.w3c.dom.events.KeyboardEvent
 import kotlin.js.ExperimentalWasmJsInterop
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel

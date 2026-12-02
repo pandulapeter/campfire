@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
-import com.pandulapeter.campfire.presentation.ui.components.only
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding

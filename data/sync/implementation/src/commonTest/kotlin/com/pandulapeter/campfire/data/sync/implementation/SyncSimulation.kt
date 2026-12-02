@@ -212,7 +212,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         device.library.files.values.forEach { saved -= it.decodeToString() }
         // And any file the device alone held, which a song held elsewhere may name: one whose upload failed, say.
         val elsewhere = (devices.filter { it !== device }.map { it.library.files } + cloud.files.mapValues { it.value.first } + cloud.deletedFiles)
-        lostOutsideSync += device.library.files.filter { (key, bytes) ->
+        lostOutsideSync += device.library.files.filter { (key, _) ->
             key.kind == LibraryCollections.FILES && elsewhere.none { files -> files[key]?.let { isIntact(key, it) } == true }
         }.keys.map { it.name }
         device.library.files.clear()

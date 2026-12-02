@@ -142,7 +142,6 @@ internal class PrintPdfWriter(
                     isArrayOpen = true
                     current = font
                     currentSize = glyph.height
-                    currentRun = glyph.run
                     currentY = glyph.y
                     nextX = glyph.x
                 } else if (!isArrayOpen) {

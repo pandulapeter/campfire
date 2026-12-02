@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.components.checklist
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding

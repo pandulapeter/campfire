@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songText
 
-import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.importing.ImportedFile

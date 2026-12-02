@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.importReport.ImportFeat
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ItemWidth
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.text
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.ReportNote
-import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.matching
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.sections
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically

@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.setlists
 
-import androidx.compose.ui.state.ToggleableState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist

@@ -304,7 +304,7 @@ internal class PrintRows(
         val wrappingStyle = stripped.formatting.wrappingStyle(style)
         var start = 0
         val fragments = wrapPrintText(stripped.text, width) { measure(it, wrappingStyle) }
-        return fragments.mapIndexed { index, fragment ->
+        return fragments.map { fragment ->
             val formatting = stripped.formatting.clippedTo(start, fragment)
             val x = if (style.isRightToLeft) width - drawnWidth(fragment, style, formatting) { styledPieces(formatting, 0, fragment, style).widthUntil(fragment.length, ::measure) } else 0f
             val part = Part(fragment, x = x, style = style, formatting = formatting)

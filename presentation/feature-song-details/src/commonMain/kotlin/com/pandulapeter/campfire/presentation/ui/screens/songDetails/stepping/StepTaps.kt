@@ -88,7 +88,7 @@ internal fun Modifier.stepOnTap(
                 val mainDown = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
                 if (mainDown.isConsumed && !isSteppingOn) return@awaitEachGesture
                 var isDragged = false
-                var up: PointerInputChange
+                val up: PointerInputChange
                 while (true) {
                     val event = awaitPointerEvent()
                     if (event.changes.any { it.id != down.id && it.pressed }) return@awaitEachGesture logDroppedTap("a second pointer")

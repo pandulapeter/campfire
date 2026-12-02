@@ -111,7 +111,7 @@ class MergedFolderDocumentTest {
     @Test
     fun `a document past the bounds is replaced with this device's values`() = runTest {
         val nested = "[".repeat(200) + "]".repeat(200)
-        provider.documents[NotesSettingsCodec.FILE_NAME] = """{"version":1,"notes":{},"deep":}""".encodeToByteArray() to "r1"
+        provider.documents[NotesSettingsCodec.FILE_NAME] = """{"version":1,"notes":{},"deep":$nested}""".encodeToByteArray() to "r1"
         codec.state.value = NotesSettings(pinned = setOf("a.note"))
 
         val settled = document("a").synchronize(base = json("""{"version":1,"notes":{"a.note":{"pinned":true}}}"""))

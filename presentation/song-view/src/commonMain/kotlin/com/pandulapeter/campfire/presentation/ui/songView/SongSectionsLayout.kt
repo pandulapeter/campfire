@@ -27,7 +27,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.placeSections
 import com.pandulapeter.campfire.presentation.ui.songView.grid.placeStrip
 import com.pandulapeter.campfire.presentation.ui.songView.grid.sectionWidthsOf
 import com.pandulapeter.campfire.presentation.ui.songView.grid.songRowsOf
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.runtime.Composable
@@ -49,7 +48,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
-import kotlin.math.roundToInt
 
 /**
  * Flows its children (the song sections, followed by the cards the sections on one are drawn on) into columns, and

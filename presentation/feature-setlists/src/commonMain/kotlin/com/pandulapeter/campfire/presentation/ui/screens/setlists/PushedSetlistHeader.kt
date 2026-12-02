@@ -25,7 +25,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderState
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActionHandler
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
-import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.list.pushedSectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.pushedSectionHeaderPlacement
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingUpUnderStatusBar

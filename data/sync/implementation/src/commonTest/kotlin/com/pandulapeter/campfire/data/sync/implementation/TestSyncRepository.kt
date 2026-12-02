@@ -92,7 +92,10 @@ internal fun TestScope.syncRepository(
         logger = logger,
         buildNumber = 1,
     )
-    // Late, so that a step a test adds can try the lock of the runner that runs it.
+
+    // Late, so that a step a test adds can try the lock of the runner that runs it: a lambda cannot capture a local `val`
+    // before its assignment, which the compiler's suggestion would need.
+    @Suppress("CAN_BE_VAL_LATEINIT")
     lateinit var runner: SyncRunner
     val steps = SyncRunSteps(
         all = listOf(SharedCopyStep(sharedCopySync, sharedLinksRegistry, sharedLinksMirror, sharedLinksJournal, logger)) +

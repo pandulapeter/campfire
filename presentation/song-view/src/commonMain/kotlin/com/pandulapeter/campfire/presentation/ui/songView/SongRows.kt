@@ -10,8 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStarts
-import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.first
 
 /**
  * The rows of a song read across the columns, in the coordinates of whatever scrolls it: where a scroll comes to rest

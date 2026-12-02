@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.data.sync.implementation.RemoteFileState
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
-import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import kotlin.test.Test
 import kotlin.test.assertEquals
