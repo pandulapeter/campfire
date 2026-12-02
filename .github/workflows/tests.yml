@@ -7,8 +7,8 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Every test the repository has: the unit tests of every module, run on the desktop target and again on macOS and
-# Windows, the UI tests (again on macOS), the large-archive import test, the build logic's tests, the storage contract in headless Chrome and on the iOS
-# simulator, the Node tests of the web build's storage worker and offline support, and every Python script's tests
+# Windows and in headless Chrome, the UI tests (again on macOS), the large-archive import test, the build logic's tests,
+# the storage contract on the iOS simulator, the Node tests of the web build's storage worker and offline support, and every Python script's tests
 # (test_*.py); the checks the pre-commit hook runs too (license headers, store listings, regular expressions, iOS-tested
 # test names, file and function sizes, presentation modules' packages, and sync seams); and a compilation of every
 # platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
@@ -167,10 +167,6 @@ jobs:
           :app:desktop:compileWebViewHelper
           :app:web:wasmJsBrowserDistribution
           :tools:screenshots:compileKotlin
-      # The web's file storage is the origin private file system, which only a browser has: the contract every
-      # platform's storage keeps runs over it in headless Chrome, as it runs on the desktop and the iOS simulator.
-      - name: Run the storage tests in headless Chrome
-        run: bash .github/scripts/gradlew_retrying.sh :data:source:local:implementation:wasmJsBrowserTest
       # Binaryen's optimizer and the production build's dead code elimination change what runs, and nothing else here
       # loads the site publish-web.yml ships: it is opened in headless Chrome at a few addresses.
       - name: Start the web release build in headless Chrome
@@ -295,6 +291,30 @@ jobs:
           path: |
             **/build/reports/tests/desktopTest/**
             **/build/test-results/desktopTest/*.xml
+          retention-days: 7
+
+  # Kotlin/Wasm has its own regular expressions, number and text formatting, and string identity, and the browser runs
+  # the code single-threaded: every module's common tests run again there, in headless Chrome, the web's file storage's
+  # contract over the origin private file system among them, which only a browser has. Unqualified, so a module that
+  # gains tests is run with no change here; --continue reports every module's failures rather than the first.
+  test-web:
+    name: Run the unit tests in headless Chrome
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      - name: Run the unit tests
+        run: bash .github/scripts/gradlew_retrying.sh wasmJsBrowserTest --continue
+      - name: Upload failed unit test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-unit-test-reports
+          path: |
+            **/build/reports/tests/wasmJsBrowserTest/**
+            **/build/test-results/wasmJsBrowserTest/*.xml
           retention-days: 7
 
   # APFS, which every Mac formats its disk with, ignores case in file names as Windows does, and keeps a name in the
@@ -483,6 +503,7 @@ jobs:
       - compile-ios
       - compile-ios-again
       - test-windows
+      - test-web
       - test-macos
       - test-macos-again
       - desktop-release-macos
