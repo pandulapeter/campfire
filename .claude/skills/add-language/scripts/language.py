@@ -16,8 +16,9 @@ that the model doing the translation only has to translate.
     python3 .claude/skills/add-language/scripts/language.py strings <code>
     python3 .claude/skills/add-language/scripts/language.py wiring <code> <EnglishName>
 
-`preflight` exits 2 when the language needs groundwork the skill cannot do (a script no bundled face covers, a plural
-rule the app does not know, a regional variant). A language written from the right is no blocker: it is a checklist,
+`preflight` exits 2 when the language needs groundwork the skill cannot do (a script no bundled face covers, a regional
+variant). A plural rule the app does not know is groundwork the run does first (CLDR has every language's), so it is a
+note. A language written from the right is no blocker: it is a checklist,
 which `preflight` prints and `wiring` checks. `strings` and `wiring` exit 1 on an error. Standard library only: the
 bundled fonts' character maps are read directly, and the tables this script follows (the script faces, the plural
 rules, the right-to-left languages, the retired codes) are read from the Kotlin that holds them.
@@ -185,8 +186,9 @@ def preflight(code, sample):
                             f"\"{code}\"; add it there (CLDR's list) first, so a song in the language reads from the right.")
     categories = plural_categories(code)
     if categories is None:
-        blockers.append("PluralRules.kt has no row for the language: add its CLDR cardinal rule to PLURAL_RULES (with a "
-                        "test of the counts that pick each category) first, or every count would read like English.")
+        notes.append("Plurals: PluralRules.kt has no row for the language. First add its CLDR cardinal rule to "
+                     "PLURAL_RULES (whole counts only: the rule's other operands are 0), with a test of the counts that "
+                     "pick each category, and commit it; then run preflight again for the categories the brief names.")
     else:
         notes.append(f"Plurals: the language's rule picks {', '.join(categories)}; give every <plurals> an item for each "
                      "(only `one` and `other` are required: a missing category reads `other`), and a `zero` item where "
@@ -367,6 +369,9 @@ def check_wiring(code, english_name):
     checks += [(APP_LANGUAGE, rf'\b{enum}\("{code}", Direction\.{direction}\),')]
     if direction == "RIGHT_TO_LEFT":
         checks += [("app/web/src/wasmJsMain/resources/index.html", rf"\n            {code}: \{{\n                dir: 'rtl',")]
+    # Every store creates the language's first listing at the locale LOCALES names, and the test lists each store's codes.
+    checks += [(str(STORE_LISTINGS.relative_to(ROOT)), rf'"{code}": "[A-Za-z-]+"(?s:.*)"{code}": "[A-Za-z-]+"(?s:.*)"{code}": "[A-Za-z-]+"')]
+    checks += [(".github/scripts/test_store_listings.py", rf'(?s)STORE_LOCALES = \{{.*"{code}(?:-[A-Za-z]+)?".*"{code}(?:-[A-Za-z]+)?".*"{code}(?:-[A-Za-z]+)?".*\n\}}')]
     # A retired code needs an alias only where a store still spells the language by it (Play's `iw-IL`), not Romanian's `mo`.
     store_codes = STORE_LISTINGS.read_text()
     checks += [(str(STORE_LISTINGS.relative_to(ROOT)), rf'"{old}": "{code}"') for old, new in retired_codes().items()
