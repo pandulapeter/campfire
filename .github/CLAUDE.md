@@ -36,14 +36,16 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   but nothing publishes them.
 - **A macOS job GitHub finds no runner for gets one more try**: GitHub cancels it after a quarter of an hour, without
   a step run ("not acquired"), and macOS runners run short often enough to have cost one release its screenshots and
-  another every store build. `tests.yml`'s `compile-ios-again`, `screenshots.yml`'s `frame-again`, and
-  `publish-ios.yml`'s and `publish-macos.yml`'s `build-again` rerun their job when it was cancelled while the run was
-  not, and `screenshots.yml`'s `render-again` reruns only the legs `unacquired_jobs.py` finds never started (none when
+  another every store build. `tests.yml`'s `compile-ios-again`, `test-macos-again`, and `desktop-release-macos-again`,
+  `screenshots.yml`'s `frame-again`, and `publish-ios.yml`'s and `publish-macos.yml`'s `build-again` rerun their job
+  when it was cancelled while the run was not (`passed` counts the second try), and `screenshots.yml`'s `render-again` reruns only the legs `unacquired_jobs.py` finds never started (none when
   any leg failed otherwise). The cancelled job fails its workflow for good, so `publish-all.yml` reads the tests' and
   the screenshots' output (`passed`, `ready`) besides their result; nothing waits on the iOS and macOS builds.
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only a start shows, see
-  `app/desktop`) via `.github/scripts/start_release_build.sh`, in an empty data directory; `tests.yml`'s `compile`
-  starts the Linux one too.
+  `app/desktop`) via `.github/scripts/start_release_build.sh`, in an empty data directory. `tests.yml` starts every
+  one of them too, as its publishing workflow does: Linux amd64 in `compile`, and `desktop-release-macos` (the ad hoc
+  signed sandboxed copy), `desktop-release-windows` (the image the `.msix` packages), and
+  `desktop-release-linux-arm64` (on the oldest Ubuntu, as `publish-linux.yml` builds it).
 
 ### Release notes and per-store switches
 
@@ -127,8 +129,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   merge order (or by `EXECUTION.md`), skipping a plan that needs iOS or changes `.github/workflows/`; it pushes main
   (a branch if main moved) and dispatches `tests.yml`.
 - The desktop's web view helper is compiled only for the machine Gradle runs on, so `tests.yml` compiles each
-  operating system's on its own runner (Linux in `compile`, macOS in `compile-ios`, Windows in `test-windows`). `CI`
-  makes a missing toolchain fail it, there and in every desktop package a release builds (`app/desktop/CLAUDE.md`).
+  operating system's on its own runner (Linux in `compile` and `desktop-release-linux-arm64`, macOS in `compile-ios`
+  and `desktop-release-macos`, Windows in `test-windows` and `desktop-release-windows`). `CI` makes a missing toolchain
+  fail it, there and in every desktop package a release builds (`app/desktop/CLAUDE.md`).
 - `tests.yml`'s `android-release` starts `assembleRelease` (R8 full mode, as Play gets it) on an emulator with
   `.github/scripts/start_android_release_build.sh`, the only run of shrunk Android code before a release. It follows
   the app links by the demo library's file names, so a renamed demo song is renamed there too. It cannot press a

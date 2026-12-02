@@ -6,13 +6,15 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# Every test the repository has: the unit tests of every module, run on the desktop target and again on Windows, the UI
-# tests, the large-archive import test, the build logic's tests, the storage contract in headless Chrome and on the iOS
+# Every test the repository has: the unit tests of every module, run on the desktop target and again on macOS and
+# Windows, the UI tests (again on macOS), the large-archive import test, the build logic's tests, the storage contract in headless Chrome and on the iOS
 # simulator, the Node tests of the web build's storage worker and offline support, and every Python script's tests
 # (test_*.py); the checks the pre-commit hook runs too (license headers, store listings, regular expressions, iOS-tested
 # test names, file and function sizes, presentation modules' packages, and sync seams); and a compilation of every
 # platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
-# started as they ship: Android's on an emulator, the desktop's ProGuarded app image, and the web's in headless Chrome.
+# started as they ship: Android's on an emulator, the desktop's ProGuarded app image on every system it ships for (Linux
+# on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
+# headless Chrome.
 # Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
 # documentation/, and by publish-all.yml before it starts a single store build, so a failing test or a platform that
 # does not compile stops every store's release rather than one of them.
@@ -30,7 +32,7 @@ on:
   workflow_call:
     outputs:
       passed:
-        description: "'true' when every test passed, a compile-ios that got no runner counted by its second try"
+        description: "'true' when every test passed, a macOS job that got no runner counted by its second try"
         value: ${{ jobs.passed.outputs.passed }}
   workflow_dispatch:
 
@@ -295,11 +297,198 @@ jobs:
             **/build/test-results/desktopTest/*.xml
           retention-days: 7
 
-  # What publish-all.yml asks rather than the workflow's result, which the cancelled compile-ios fails for good even
-  # when its second try passed.
+  # APFS, which every Mac formats its disk with, ignores case in file names as Windows does, and keeps a name in the
+  # Unicode form it was given yet finds it by either form, which neither Linux nor Windows does: the library's file
+  # names (LibraryFiles.identityKey, NFC) meet both here. The UI tests too, over a Mac's file system and fonts.
+  test-macos:
+    name: Run the unit and UI tests on macOS
+    runs-on: macos-latest
+    steps: &test-macos
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      - name: Run the unit and UI tests
+        run: bash .github/scripts/gradlew_retrying.sh desktopTest :tools:screenshots:test --continue
+      - name: Upload failed unit test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-unit-test-reports
+          path: |
+            **/build/reports/tests/desktopTest/**
+            **/build/test-results/desktopTest/*.xml
+            tools/screenshots/build/reports/tests/test/**
+            tools/screenshots/build/test-results/test/*.xml
+          retention-days: 7
+
+  # A test-macos that never got a runner gets one more try, for compile-ios-again's reason; `passed` counts the second.
+  test-macos-again:
+    name: Run the unit and UI tests on macOS, again
+    needs: test-macos
+    if: ${{ !cancelled() && needs.test-macos.result == 'cancelled' }}
+    runs-on: macos-latest
+    steps: *test-macos
+
+  # The Mac App Store build, sandboxed, started as publish-macos.yml starts it before it uploads one: ProGuard and the
+  # sandbox break things only a start shows, which a release would otherwise be the first to find, after other stores'
+  # builds went out. Apple silicon, as the store build is.
+  desktop-release-macos:
+    name: Start the macOS desktop release build
+    runs-on: macos-latest
+    steps: &desktop-release-macos
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      # Asking for the .pkg is what makes the store build, sandbox entitlements and all (app/desktop/CLAUDE.md); with no
+      # signing identity or provisioning profile configured it is signed ad hoc, as the copy below is anyway.
+      - name: Build the Mac App Store package
+        run: bash .github/scripts/gradlew_retrying.sh :app:desktop:packageReleasePkg
+      # A store-signed build starts only under TestFlight, so publish-macos.yml signs a copy ad hoc with the same
+      # entitlements, less the two that tie it to the App ID, and starts it in a fresh sandbox container
+      # (.github/scripts/start_release_build.sh, which says what it checks); the same steps here, on a runner whose
+      # container is empty.
+      - name: Start the release build
+        run: |
+          COPY="$RUNNER_TEMP/Campfire.app"
+          cp -R app/desktop/build/compose/binaries/main-release/app/Campfire.app "$COPY"
+          rm -f "$COPY/Contents/embedded.provisionprofile" "$COPY/Contents/runtime/Contents/embedded.provisionprofile"
+          python3 - app/desktop/app-store.entitlements "$RUNNER_TEMP/local.entitlements" <<'PYTHON'
+          import plistlib, sys
+          with open(sys.argv[1], "rb") as source:
+              entitlements = plistlib.load(source)
+          entitlements.pop("com.apple.application-identifier")
+          entitlements.pop("com.apple.developer.team-identifier")
+          with open(sys.argv[2], "wb") as target:
+              plistlib.dump(entitlements, target)
+          PYTHON
+          find "$COPY/Contents/runtime" "$COPY/Contents/app" -type f \( -name '*.dylib' -o -perm -u+x \) -print0 \
+            | xargs -0 codesign --force --sign - --options runtime --entitlements app/desktop/app-store-runtime.entitlements
+          codesign --force --sign - "$COPY/Contents/runtime"
+          codesign --force --sign - --options runtime --entitlements "$RUNNER_TEMP/local.entitlements" "$COPY"
+          bash .github/scripts/start_release_build.sh \
+            --launcher "$COPY/Contents/MacOS/Campfire" \
+            --data "$HOME/Library/Containers/com.pandulapeter.campfire/Data/Library/Application Support/Campfire" \
+            --log "$RUNNER_TEMP/campfire.log" \
+            --started "The release build started in the sandbox"
+
+  # A desktop-release-macos that never got a runner gets one more try, for compile-ios-again's reason; `passed` counts
+  # the second.
+  desktop-release-macos-again:
+    name: Start the macOS desktop release build, again
+    needs: desktop-release-macos
+    if: ${{ !cancelled() && needs.desktop-release-macos.result == 'cancelled' }}
+    runs-on: macos-latest
+    steps: *desktop-release-macos
+
+  # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things
+  # only a start shows, and the Windows image has a launcher, ANGLE's libraries, and a class data sharing archive of its
+  # own.
+  desktop-release-windows:
+    name: Start the Windows desktop release build
+    runs-on: windows-latest
+    defaults:
+      run:
+        # Git Bash, so the steps read as publish-windows.yml's do.
+        shell: bash
+    steps:
+      # Git for Windows checks text files out with CRLF line endings unless told otherwise, and a gradlew that has them
+      # is not a script Bash can run.
+      - name: Keep the line endings as committed
+        run: git config --global core.autocrlf false
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      # The .msix as the release makes it (makeappx and makepri from the runner image's Windows SDK), packaging the
+      # image started below. Its packaging starts the image once to record the class data sharing archive, and the
+      # runner has no GPU, for the start check's reason below. The daemon is stopped because the Gradle cache is saved
+      # when the job ends, and the lock files a running daemon holds on Windows fail the save.
+      - name: Build the Microsoft Store package
+        run: |
+          export SKIKO_RENDER_API=SOFTWARE_FAST
+          bash .github/scripts/gradlew_retrying.sh :app:desktop:packageReleaseMsix
+          ./gradlew --stop
+      # publish-windows.yml's start check: the app image the package was made of, in an empty data directory, the log
+      # the app writes there read for an exception, and its class loading for the archive the packaging recorded
+      # (.github/scripts/start_release_build.sh, which says what it checks).
+      - name: Start the release build
+        run: |
+          HOME_DIRECTORY="$RUNNER_TEMP/campfire-home"
+          DATA="$HOME_DIRECTORY/AppData/Roaming/Campfire"
+          mkdir -p "$HOME_DIRECTORY"
+          # The log is a relative name, resolved against the checkout this step runs in: a drive letter's colon is a
+          # separator to -Xlog.
+          export JAVA_TOOL_OPTIONS="-Duser.home=$(cygpath -w "$HOME_DIRECTORY") -Xlog:class+load=info:file=class-load.txt"
+          export APPDATA="$(cygpath -w "$HOME_DIRECTORY/AppData/Roaming")"
+          # The runner has no GPU. Skiko would fall back to software rendering on its own, but it logs the failed
+          # attempt as a RenderException first, which the check would take for a crash.
+          export SKIKO_RENDER_API=SOFTWARE_FAST
+          bash .github/scripts/start_release_build.sh --windows \
+            --launcher "app/desktop/build/compose/binaries/main-release/app/Campfire/Campfire.exe" \
+            --data "$DATA" \
+            --log "$DATA/campfire.log" \
+            --class-load class-load.txt --min-shared-percent 80
+
+  # The arm64 .deb and AppImage of publish-linux.yml are otherwise first built and started in a release: its arm64 leg
+  # up to the .deb, the web view helper compiled for arm64 included, and the image started as `compile` starts the
+  # amd64 one. On the runner publish-linux.yml builds on, the oldest Ubuntu the package supports, rather than a newer
+  # one: the helper and the launcher are built against its libraries, and the app starts over those the oldest
+  # supported system has.
+  desktop-release-linux-arm64:
+    name: Start the Linux arm64 desktop release build
+    runs-on: ubuntu-22.04-arm
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      # As publish-linux.yml installs them: jpackage builds the .deb with dpkg-deb under fakeroot, Xvfb is the display
+      # the image is started on, and the GL libraries, which the arm64 runner image lacks, are what Skiko's native
+      # library is linked against.
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install --yes fakeroot xvfb libegl1 libgl1
+      # publish-linux.yml's build of the .deb, whose packaging starts the image once to record its class data sharing
+      # archive, on Xvfb with Skiko drawing in software.
+      - name: Build the .deb
+        run: |
+          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash .github/scripts/gradlew_retrying.sh \
+            :app:desktop:createReleaseDistributable :app:desktop:packageReleaseDeb
+      - name: Start the desktop release build
+        run: |
+          APP="app/desktop/build/compose/binaries/main-release/app/Campfire/bin/Campfire"
+          HOME_DIRECTORY="$RUNNER_TEMP/campfire-home"
+          mkdir -p "$HOME_DIRECTORY"
+          export JAVA_TOOL_OPTIONS="-Duser.home=$HOME_DIRECTORY -Xlog:class+load=info:file=$RUNNER_TEMP/class-load.txt"
+          unset XDG_DATA_HOME
+          # Xvfb has no OpenGL. Skiko would fall back to software rendering on its own, but it logs the failed attempt
+          # as a RenderException first, which the check would take for a crash.
+          export SKIKO_RENDER_API=SOFTWARE_FAST
+          bash .github/scripts/start_release_build.sh \
+            --launcher "$APP" \
+            --data "$HOME_DIRECTORY/.local/share/campfire" \
+            --log "$RUNNER_TEMP/campfire.log" \
+            --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
+            -- xvfb-run --auto-servernum "$APP"
+
+  # What publish-all.yml asks rather than the workflow's result, which a cancelled macOS job fails for good even when
+  # its second try passed.
   passed:
     name: Every test passed
-    needs: [test, compile, android-release, compile-ios, compile-ios-again, test-windows]
+    needs:
+      - test
+      - compile
+      - android-release
+      - compile-ios
+      - compile-ios-again
+      - test-windows
+      - test-macos
+      - test-macos-again
+      - desktop-release-macos
+      - desktop-release-macos-again
+      - desktop-release-windows
+      - desktop-release-linux-arm64
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:
@@ -310,9 +499,11 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
+          # Every macOS job with a second try: the second's success stands for both, else the first's result does.
           failed=$(jq --raw-output '
-            (if .["compile-ios-again"].result == "success" then del(.["compile-ios"], .["compile-ios-again"])
-             else del(.["compile-ios-again"]) end)
+            reduce ("compile-ios", "test-macos", "desktop-release-macos") as $job (.;
+              if .["\($job)-again"].result == "success" then del(.[$job], .["\($job)-again"])
+              else del(.["\($job)-again"]) end)
             | to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$RESULTS")
           if [ -n "$failed" ]; then
             echo "::error::Not every test passed: $failed" >&2
