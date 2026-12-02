@@ -59,6 +59,10 @@ tasks.named<Test>("desktopTest") {
     val pageModelWeights = rootProject.file("presentation/resources/src/commonMain/composeResources/files/page-model.bin")
     systemProperty("pageModelWeights", pageModelWeights.absolutePath)
     inputs.files(pageModelWeights).withPropertyName("pageModelWeights")
+    // The models export.py --held-out trained, each without half the corpus's songs, which ImportCorpusTest crops by instead.
+    val pageModelHeldOut = project.property("campfire.pageModelHeldOut").toString()
+    systemProperty("campfire.pageModelHeldOut", pageModelHeldOut)
+    if (pageModelHeldOut.isNotBlank()) inputs.dir(pageModelHeldOut).withPropertyName("pageModelHeldOut")
     val sharedCopyParitySeeds = project.property("campfire.sharedCopyParitySeeds").toString()
     systemProperty("campfire.sharedCopyParitySeeds", sharedCopyParitySeeds)
     inputs.property("sharedCopyParitySeeds", sharedCopyParitySeeds)

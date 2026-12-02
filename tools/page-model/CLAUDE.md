@@ -39,8 +39,7 @@ Two folders feed it, both named in `local.properties`:
 
 1. **Collect** (`collect.py <corpus>`): every page of `urls.tsv` rendered in headless Chrome into `pages/<id>.json`
    (its text as the app's web views read it, by the app's own `PAGE_SNAPSHOT_SCRIPT`, and that script's structure marks,
-   one per line) and `printed/<id>.pdf`; `collect.tsv` says what each came
-   to. A rerun picks up where the last stopped; a page that turns the browser away is left out.
+   one per line) and `printed/<id>.pdf`; `collect.tsv` says what each came to.
 2. **Label the pages** (`teacher.py prepare <corpus>`, then Claude, then `teacher.py merge <corpus>`): `prepare` writes
    each page as numbered lines and `teacher/INSTRUCTIONS.md`; Claude labels every page twice, independently, by those
    instructions, answering line numbers only (`teacher/<id>.run1.json` and `.run2.json`); `merge` keeps a page whose
@@ -53,26 +52,27 @@ Two folders feed it, both named in `local.properties`:
    `ChordSheetPageLines` into `documents/<id>.json`, so training sees what the app hands the model. It runs with every
    `desktopTest` while `campfire.pageCorpus` is set, or alone:
    `./gradlew :data:source:local:implementation:desktopTest --tests '*PageCorpusDocumentsDump'`.
-5. **Label the documents** (`align_documents.py <corpus>`): import documents by their `.cho`, printed pages by their
-   page's agreed labels, and made-up ones by the lines they were made from, into `labels/<document id>.json`, each
-   naming its song's group; one aligned too poorly is left out, never fixed by hand. Run it again after any dump that
-   changed a document's lines: the gate and the export refuse to start until it has.
+5. **Label the documents** (`align_documents.py <corpus>`) into `labels/<document id>.json`, each naming its song's
+   group; one aligned too poorly is left out, never fixed by hand. Run it again after any dump that changed a document's
+   lines: the gate and the export refuse to start until it has.
 6. **Gate** (`gate.py <corpus> --synthetic <import corpus>`): five-fold cross-validation grouped by song, for pages
-   only, documents only, and both, with each fold's training widened by `synthetic.py`'s made-up pages (built in
-   memory; that script has no command). A staff string after a song's first line labelled clutter trains as `IGNORE`,
-   since the crop keeps it anyway (`tab_lines`, `CropRule.kt`'s staff rule, which the gate scores with). Writes `.runs/gate.txt`, `gate.tsv`, `lost.txt` (each song line a crop lost),
-   and `predictions.json`, which `--rescore` scores again without training. Training (`training.py`) takes the GPU about
-   an hour; run one at a time.
+   only, documents only, and both, with each fold's training widened by `synthetic.py`'s made-up pages. A staff string
+   after a song's first line labelled clutter trains as `IGNORE`, since the crop keeps it anyway (`tab_lines`,
+   `CropRule.kt`'s staff rule, which the gate scores with). Writes `.runs/gate.txt` (with a row per language),
+   `gate.tsv`, `lost.txt` (each song line a crop lost), and `predictions.json`, which `--rescore` scores again without
+   training. Training (`training.py`) takes the GPU about an hour; run one at a time.
 7. **Export**, twice: `export.py <corpus> --synthetic <import corpus> --weights
-   presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the same with
-   `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe trained once on
-   every labelled page and document, its weights quantized and written where the app reads them (`PageCropperImpl`). A model trained with marks crops pages read with them better but pastes and
-   documents worse, so the app crops a page that came with marks by the marked model and everything else by the plain
-   one. The plain model is gated with `--no-marks`.
-8. **Check the shipped weights** (`./gradlew :domain:implementation:desktopTest --tests '*PageCorpusTest'`, also part
-   of `desktopTest` while the property is set): the import's own crop (`PageTextCrop`), over the labelled pages, against
+   presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the
+   same with `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe trained
+   once on every labelled page and document, its weights quantized and written where the app reads them
+   (`PageCropperImpl`). The app crops a page read with marks by the marked model, and pastes and documents by the plain
+   one, which crops those better. The plain model is gated with `--no-marks`.
+8. **Check the shipped weights** (`./gradlew :domain:implementation:desktopTest --tests '*PageCorpusTest'`, also part of
+   `desktopTest` while the property is set): the import's own crop (`PageTextCrop`), over the labelled pages, against
    keeping every line, a page with marks by the marked model and one without by the plain one, as the app chooses, and
-   every page again by the plain model as a paste. `ImportCorpusTest` crops documents with the plain weights.
+   every page again by the plain model as a paste. `ImportCorpusTest` crops documents with the plain weights, which
+   learned them all; `export.py --held-out <folder> --no-marks` trains two that each never saw half of their songs,
+   which it crops by with `-Pcampfire.pageModelHeldOut=<folder>`: its report is the documents' held-out score.
 
 ## How a model is judged
 

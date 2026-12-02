@@ -13,6 +13,7 @@ pass and line features against. The app ships two: one trained with the pages' s
 itself, and one with `--no-marks`, for a paste and a document, which the marked one crops worse.
 
     .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --weights <file> [--no-marks]
+    .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --held-out <folder> [--no-marks]
     .venv/bin/python -I tools/page-model/export.py --fixtures <folder>
 
 The weights file, little-endian: the magic `CFPM`, the format version, then the shape (buckets, characters a line,
@@ -21,11 +22,18 @@ order. A matrix is int8 with one float32 scale a row (the row's largest magnitud
 convolution's kernel is a matrix of its output channels by input channel × tap. `--fixtures` writes, from text written
 here and a tiny model of random weights, `tiny.bin` and `golden.json` (each line's hashed characters at the app's bucket count, its features, and the
 logits PyTorch gives for the tiny model's quantized weights), so the tests never hold a page of the private corpus.
+
+`--held-out` trains the same model twice instead, each time without the import corpus's documents of half its songs,
+and the made-up pages and documents of those songs, into `fold-0.bin` and `fold-1.bin` beside `folds.json` (each import
+document's id, as the dump names it, and the fold that never saw its song), for `ImportCorpusTest` to score every
+document by a model that did not learn it (`-Pcampfire.pageModelHeldOut=<folder>`). A fold whose weights are there is
+not trained again.
 """
 
 import argparse
 import json
 import os
+import random
 import struct
 import sys
 
@@ -159,6 +167,54 @@ def fixtures(folder):
     print(f"fixtures written to {folder}")
 
 
+HELD_OUT_FOLDS = 2
+DOCUMENTS = (".pdf", ".docx")
+
+
+def import_folds(import_corpus, seed):
+    """Each import document beside a `.cho` (the dump's `import__` id) and its fold, by its song as `align_documents` groups it."""
+    from align_documents import group_of  # noqa: E402
+
+    groups = {}
+    for folder, names, files in os.walk(import_corpus):
+        names[:] = [name for name in names if not name.startswith(".")]
+        for name in files:
+            stem, extension = os.path.splitext(name)
+            cho = os.path.join(folder, stem + ".cho")
+            if extension.lower() not in DOCUMENTS or not os.path.isfile(cho):
+                continue
+            identity = "import__" + os.path.relpath(os.path.join(folder, stem), import_corpus).replace(os.sep, "_")
+            with open(cho, encoding="utf-8", errors="replace") as file:
+                groups[identity] = group_of(file.read()) or identity
+    songs = sorted(set(groups.values()))
+    random.Random(seed).shuffle(songs)
+    fold_of = {song: index % HELD_OUT_FOLDS for index, song in enumerate(songs)}
+    return {identity: fold_of[group] for identity, group in groups.items()}, fold_of
+
+
+def held_out(arguments, examples):
+    from gate import train, training_set  # noqa: E402
+
+    documents, fold_of = import_folds(arguments.synthetic, arguments.seed)
+    os.makedirs(arguments.held_out, exist_ok=True)
+    with open(os.path.join(arguments.held_out, "folds.json"), "w", encoding="utf-8") as file:
+        json.dump({"folds": HELD_OUT_FOLDS, "documents": documents}, file, indent=1, sort_keys=True)
+    for fold in range(HELD_OUT_FOLDS):
+        weights = os.path.join(arguments.held_out, f"fold-{fold}.bin")
+        if os.path.isfile(weights):
+            continue
+        held = {song for song, index in fold_of.items() if index == fold}
+        kept = [example for example in examples if example["group"] not in held]
+        chosen = training_set(kept, arguments.synthetic, held, arguments.seed + fold)
+        checkpoint = os.path.join(arguments.corpus, ".runs", f"held-out-{fold}.checkpoint")
+        model = train(chosen, arguments.epochs, arguments.seed + fold, checkpoint=checkpoint)
+        os.remove(checkpoint)
+        model.eval()
+        with torch.no_grad():
+            write(model, weights)
+        print(f"fold {fold}: {len(held)} songs held out, trained on {len(chosen)} examples", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("corpus", nargs="?")
@@ -168,6 +224,7 @@ def main():
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--fixtures", metavar="FOLDER")
     parser.add_argument("--no-marks", action="store_true", help="leave the pages' structure marks out: the model for pastes and documents")
+    parser.add_argument("--held-out", metavar="FOLDER", help="train a model per half of the import corpus's songs, each without them")
     arguments = parser.parse_args()
     if arguments.fixtures:
         fixtures(arguments.fixtures)
@@ -175,6 +232,9 @@ def main():
     from gate import load, train, training_set  # noqa: E402
 
     torch.set_num_threads(max(1, (os.cpu_count() or 2) - 2))
+    if arguments.held_out:
+        held_out(arguments, load(arguments.corpus, use_marks=not arguments.no_marks))
+        return
     examples = training_set(load(arguments.corpus, use_marks=not arguments.no_marks), arguments.synthetic, set(), arguments.seed)
     # Kept in the corpus, not beside the weights, so a stopped run leaves nothing in the repository to stage.
     checkpoint = os.path.join(arguments.corpus, ".runs", os.path.basename(arguments.weights) + ".checkpoint")

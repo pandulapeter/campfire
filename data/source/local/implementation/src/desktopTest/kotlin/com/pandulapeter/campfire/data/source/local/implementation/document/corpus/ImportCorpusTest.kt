@@ -25,11 +25,19 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Scores the importer against the private corpus named by `campfire.importCorpus`: other programs' documents, each beside
  * the `.cho` a careful person would have typed from it. It measures and never fails on a score; it fails only when the
  * property names a folder with nothing to score, which would make every run look clean. See `convert/CLAUDE.md`.
+ *
+ * With `campfire.pageModelHeldOut` naming the folder `export.py --held-out` wrote, each document is cropped by the model
+ * that never trained on its song instead of the shipped one, which learned every document here, and the report goes to
+ * `.runs/held-out/`, so its changes are against the last such run.
  */
 class ImportCorpusTest {
 
@@ -42,7 +50,8 @@ class ImportCorpusTest {
         }
         val corpus = File(path)
         if (!corpus.isDirectory) fail("The import corpus $path is not a folder")
-        val runs = File(corpus, RUNS)
+        val heldOut = System.getProperty("campfire.pageModelHeldOut").orEmpty().takeIf { it.isNotBlank() }?.let(::HeldOutModels)
+        val runs = File(corpus, if (heldOut == null) RUNS else "$RUNS/held-out")
         val output = File(runs, "out").apply { deleteRecursively() }
         val scores = sortedMapOf<String, CorpusScore>()
         val unscored = mutableListOf<String>()
@@ -51,7 +60,7 @@ class ImportCorpusTest {
             val document = file.relativeTo(corpus).invariantSeparatorsPath.substringBeforeLast('.')
             val expected = File(file.parentFile, "${file.nameWithoutExtension}.cho").takeIf { it.isFile }?.readBytes()?.decodeLibraryText()
             val actual = try {
-                converted(file) ?: error("Not readable as a document")
+                converted(file, heldOut?.of(document) ?: pageSong) ?: error("Not readable as a document")
             } catch (exception: Exception) {
                 failures[document] = exception.toString().lines().first()
                 null
@@ -89,7 +98,7 @@ class ImportCorpusTest {
      * with an `.html` of the same name beside it is one clipboard's two flavours, read as the app's paste reads them
      * (`pastedText`): the chord sheet the HTML holds, else the text.
      */
-    private suspend fun converted(file: File): String? {
+    private suspend fun converted(file: File, pageSong: PageSong?): String? {
         val songs = if (file.extension.equals("txt", ignoreCase = true)) {
             val html = File(file.parentFile, "${file.nameWithoutExtension}.html").takeIf { it.isFile }?.readBytes()?.decodeLibraryText()
             val text = html?.let(ChordSheetHtml::chordSheetText) ?: file.readBytes().decodeLibraryText()
@@ -103,6 +112,20 @@ class ImportCorpusTest {
     }
 
     private val pageSong = File(System.getProperty("pageModelWeights").orEmpty()).takeIf { it.isFile }?.let { PageSong(it.readBytes()) }
+
+    /** The fold models `export.py --held-out` trained, each document's by its id in the page corpus's dump. */
+    private class HeldOutModels(path: String) {
+        private val folder = File(path)
+        private val folds = File(folder, "folds.json").takeIf { it.isFile }?.readText()
+            ?.let { Json.parseToJsonElement(it).jsonObject.getValue("documents").jsonObject.mapValues { (_, fold) -> fold.jsonPrimitive.int } }
+            ?: fail("$path holds no folds.json: run export.py --held-out first")
+        private val models = mutableMapOf<Int, PageSong>()
+
+        /** None for a document no fold names (one without a `.cho`, never scored), which the shipped model crops. */
+        fun of(document: String) = folds["import__" + document.replace('/', '_')]?.let { fold ->
+            models.getOrPut(fold) { PageSong(File(folder, "fold-$fold.bin").readBytes()) }
+        }
+    }
 
     private companion object {
         const val RUNS = ".runs"
