@@ -51,3 +51,8 @@ class PageModel(nn.Module):
         lines = self.line(torch.cat([pooled, features], dim=1))
         sequence, _ = self.sequence(lines.unsqueeze(0))
         return self.output(sequence.squeeze(0))
+
+
+def probabilities(models, characters, features):
+    """The mean of the models' softmax, lines × labels: what the app crops by, a weights file's models averaged (`PageSong`)."""
+    return torch.stack([model(characters, features).softmax(dim=1) for model in models]).mean(dim=0)

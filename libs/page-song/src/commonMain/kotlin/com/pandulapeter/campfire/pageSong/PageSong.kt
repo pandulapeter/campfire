@@ -16,18 +16,21 @@ import kotlin.math.exp
  * its details, keeping every line the model is not sure is clutter. It never changes a line's text: it only answers which
  * lines to keep, so what the caller converts is the page's own lines.
  *
- * Built once from the weights `tools/page-model/export.py` writes, which the caller reads from wherever it ships them;
- * [crop] holds no state between calls and may be called from several threads at once. The work grows with the lines'
- * characters (about a tenth of a second for a page of three hundred lines on a desktop), so call it off the main thread.
+ * Built once from the weights `tools/page-model/export.py` writes, which the caller reads from wherever it ships them. A
+ * weights file holds several models trained alike from different seeds, and a line's scores are the mean of their
+ * probabilities: one model's mistakes are mostly its own, so the mean loses far fewer of the song's lines at the same
+ * threshold. [crop] holds no state between calls and may be called from several threads at once. The work grows with the
+ * lines' characters and the models' count (about a tenth of a second a model for a page of three hundred lines on a
+ * desktop, so two for a file of two), so call it off the main thread.
  *
  * @param weights the weights file's bytes, parsed once here.
- * @throws IllegalArgumentException when [weights] is not a page model's weights of the version this library reads, or
- * is cut short or too long for the shape it names.
+ * @throws IllegalArgumentException when [weights] is not a page model's weights of the version this library reads, names
+ * no model or too many, or is cut short or too long for the shapes it names.
  */
 public class PageSong(
     weights: ByteArray,
 ) {
-    private val model = PageModel(PageModelWeights(weights))
+    private val models = PageModelWeights.of(weights).map(::PageModel)
 
     /**
      * Labels the first [MAX_LINES] of [lines] and crops them; lines past that are kept only in a crop holding no song, which
@@ -35,10 +38,11 @@ public class PageSong(
      */
     public fun crop(lines: List<PageLine>, source: PageLineSource): PageCrop {
         val read = lines.take(MAX_LINES)
-        return cropOf(scores = logitsOf(read, source).map(::scoresOf), lineCount = lines.size, blankLines = blankLinesOf(read), staffLines = staffLinesOf(read.map { it.text }))
+        return cropOf(scores = scoresOf(logitsOf(read, source)), lineCount = lines.size, blankLines = blankLinesOf(read), staffLines = staffLinesOf(read.map { it.text }))
     }
 
-    internal fun logitsOf(lines: List<PageLine>, source: PageLineSource) = model.logitsOf(lines, source)
+    /** Each model's logits for each line, in the weights file's order. */
+    internal fun logitsOf(lines: List<PageLine>, source: PageLineSource) = models.map { it.logitsOf(lines, source) }
 
     /**
      * The lines the gate does not score: those `strip()` empties, every character Python's `isspace` (read on the raw
@@ -47,11 +51,17 @@ public class PageSong(
     internal fun blankLinesOf(lines: List<PageLine>): Set<Int> =
         lines.indices.filterTo(mutableSetOf()) { index -> lines[index].text.all { isSpace(it.code) } }
 
-    private fun scoresOf(logits: FloatArray): PageLineScores {
-        val largest = logits.max()
-        val exponents = FloatArray(logits.size) { exp(logits[it] - largest) }
-        val sum = exponents.sum()
-        return PageLineScores(FloatArray(exponents.size) { exponents[it] / sum })
+    /** Each line's probabilities, the mean of the models' softmax as `gate.py` averages them. */
+    private fun scoresOf(logitsByModel: List<List<FloatArray>>) = List(logitsByModel.first().size) { line ->
+        val sum = FloatArray(PageLineLabel.entries.size)
+        for (logits in logitsByModel) {
+            val row = logits[line]
+            val largest = row.max()
+            val exponents = FloatArray(row.size) { exp(row[it] - largest) }
+            val total = exponents.sum()
+            for (label in sum.indices) sum[label] += exponents[label] / total
+        }
+        PageLineScores(FloatArray(sum.size) { sum[it] / logitsByModel.size })
     }
 
     public companion object {

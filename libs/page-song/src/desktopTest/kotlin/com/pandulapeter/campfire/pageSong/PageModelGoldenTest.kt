@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 
 /**
  * The library against what the trainer's PyTorch side computed for the same lines (`tools/page-model/export.py
- * --fixtures`): the hash, the features, and a tiny random model's logits.
+ * --fixtures`): the hash, the features, and a file of two tiny random models' logits and their averaged probabilities.
  */
 class PageModelGoldenTest {
 
@@ -38,15 +38,31 @@ class PageModelGoldenTest {
     }
 
     @Test
-    fun `the tiny model's logits are PyTorch's for a page and a document`() {
-        val pageSong = PageSong(resource("tiny.bin"))
+    fun `each tiny model's logits are PyTorch's for a page and a document`() {
         for (example in examples) {
-            val logits = pageSong.logitsOf(example.lines, example.source)
-            assertEquals(example.logits.size, logits.size)
-            logits.forEachIndexed { index, row ->
-                row.forEachIndexed { label, value ->
-                    val expected = example.logits[index][label]
-                    assertTrue(abs(value - expected) < 1e-3, "line $index (${example.lines[index].text.debug()}) label $label: $value, not $expected")
+            val logitsByModel = pageSong.logitsOf(example.lines, example.source)
+            assertEquals(example.logits.size, logitsByModel.size)
+            logitsByModel.forEachIndexed { model, logits ->
+                assertEquals(example.logits[model].size, logits.size)
+                logits.forEachIndexed { index, row ->
+                    row.forEachIndexed { label, value ->
+                        val expected = example.logits[model][index][label]
+                        assertTrue(abs(value - expected) < 1e-3, "model $model line $index (${example.lines[index].text.debug()}) label $label: $value, not $expected")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a line's scores are the mean of the tiny models' probabilities as PyTorch averages them`() {
+        for (example in examples) {
+            val scores = pageSong.crop(example.lines, example.source).scores
+            assertEquals(example.probabilities.size, scores.size)
+            scores.forEachIndexed { index, lineScores ->
+                PageLineLabel.entries.forEach { label ->
+                    val expected = example.probabilities[index][label.ordinal]
+                    assertTrue(abs(lineScores[label] - expected) < 1e-4, "line $index (${example.lines[index].text.debug()}) $label: ${lineScores[label]}, not $expected")
                 }
             }
         }
@@ -63,12 +79,15 @@ class PageModelGoldenTest {
         val lines: List<PageLine>,
         val codes: List<IntArray>,
         val features: List<FloatArray>,
-        val logits: List<FloatArray>,
+        val logits: List<List<FloatArray>>,
+        val probabilities: List<FloatArray>,
     )
 
     private companion object {
         const val APP_BUCKETS = 4096
         const val MAX_CHARACTERS = 160
+
+        val pageSong = PageSong(resource("tiny.bin"))
 
         fun resource(name: String) = requireNotNull(PageModelGoldenTest::class.java.getResource("/$name")) { name }.readBytes()
 
@@ -81,7 +100,8 @@ class PageModelGoldenTest {
                     lines = (example["lines"] as List<Map<String, Any?>>).map(::lineOf),
                     codes = (example["codes"] as List<List<Double>>).map { row -> IntArray(row.size) { row[it].toInt() } },
                     features = (example["features"] as List<List<Double>>).map(::floatsOf),
-                    logits = (example["logits"] as List<List<Double>>).map(::floatsOf),
+                    logits = (example["logits"] as List<List<List<Double>>>).map { model -> model.map(::floatsOf) },
+                    probabilities = (example["probabilities"] as List<List<Double>>).map(::floatsOf),
                 )
             }
 

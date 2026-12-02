@@ -79,10 +79,14 @@ class PageSongTest {
     }
 
     @Test
-    fun `weights of another format or version or size are refused`() {
+    fun `weights of another format or version or model count or size are refused`() {
         assertFailsWith<IllegalArgumentException> { PageSong(ByteArray(0)) }
         assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[0] = 'X'.code.toByte() }) }
-        assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[4] = 1 }) }
+        assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[4] = 2 }) }
+        assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[8] = 0 }) }
+        assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[8] = 9 }) }
+        assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[8] = 1 }) }
+        assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf().also { it[8] = 3 }) }
         assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf(weights.size - 1)) }
         assertFailsWith<IllegalArgumentException> { PageSong(weights.copyOf(weights.size + 1)) }
     }

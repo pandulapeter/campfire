@@ -10,16 +10,15 @@
 package com.pandulapeter.campfire.pageSong
 
 /**
- * The page model's weights as `tools/page-model/export.py` writes them (its docstring is the format), dequantized once
- * into floats. The convolutions' kernels are rearranged for the loops that read them: the first's as output channel, tap,
- * input channel (each bucket's taps are computed once a call), the second's as tap, input channel, output channel, so a
- * character position adds each input times a contiguous column, which the platforms' compilers vectorize, and skips the
- * inputs the ReLU left at zero.
+ * One model's weights as `tools/page-model/export.py` writes them (its docstring is the format), dequantized once into
+ * floats; a weights file holds one or more, which [of] reads. The convolutions' kernels are rearranged for the loops that
+ * read them: the first's as output channel, tap, input channel (each bucket's taps are computed once a call), the
+ * second's as tap, input channel, output channel, so a character position adds each input times a contiguous column,
+ * which the platforms' compilers vectorize, and skips the inputs the ReLU left at zero.
  */
-internal class PageModelWeights(
-    bytes: ByteArray,
+internal class PageModelWeights private constructor(
+    reader: Reader,
 ) {
-    private val reader = Reader(bytes)
     val buckets: Int
     val maxCharacters: Int
     val embeddingSize: Int
@@ -40,10 +39,6 @@ internal class PageModelWeights(
     val outputBias: FloatArray
 
     init {
-        require(bytes.size >= HEADER_SIZE && bytes.decodeToString(0, 4) == MAGIC) { "Not a page model's weights." }
-        reader.position = 4
-        val version = reader.int()
-        require(version == VERSION) { "Page model weights of version $version, not $VERSION." }
         buckets = reader.int()
         maxCharacters = reader.int()
         embeddingSize = reader.int()
@@ -81,7 +76,6 @@ internal class PageModelWeights(
         }
         output = reader.matrix(labels, hidden * 2)
         outputBias = reader.bias(labels)
-        require(reader.position == bytes.size) { "Page model weights of ${bytes.size} bytes, not the ${reader.position} their shape needs." }
     }
 
     /** One GRU pass's matrices, its rows the reset, update, and new gates in PyTorch's order. */
@@ -151,10 +145,23 @@ internal class PageModelWeights(
         }
     }
 
-    private companion object {
-        const val MAGIC = "CFPM"
-        const val VERSION = 2
-        const val HEADER_SIZE = 4 + 4 + 8 * 4
-        const val MAX_DIMENSION = 1 shl 16
+    companion object {
+        private const val MAGIC = "CFPM"
+        private const val VERSION = 3
+        private const val MAX_MODELS = 8
+        private const val MAX_DIMENSION = 1 shl 16
+
+        /** Every model of a weights file, in its order, refusing one that is not exactly the models its header names. */
+        fun of(bytes: ByteArray): List<PageModelWeights> {
+            require(bytes.size >= MAGIC.length && bytes.decodeToString(0, MAGIC.length) == MAGIC) { "Not a page model's weights." }
+            val reader = Reader(bytes).apply { position = MAGIC.length }
+            val version = reader.int()
+            require(version == VERSION) { "Page model weights of version $version, not $VERSION." }
+            val count = reader.int()
+            require(count in 1..MAX_MODELS) { "Page model weights of $count models, not 1 to $MAX_MODELS." }
+            val models = List(count) { PageModelWeights(reader) }
+            require(reader.position == bytes.size) { "Page model weights of ${bytes.size} bytes, not the ${reader.position} their shapes need." }
+            return models
+        }
     }
 }

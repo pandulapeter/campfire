@@ -16,12 +16,14 @@ itself, and one with `--no-marks`, for a paste and a document, which the marked 
     .venv/bin/python -I tools/page-model/export.py <corpus folder> --synthetic <import corpus> --held-out <folder> [--no-marks]
     .venv/bin/python -I tools/page-model/export.py --fixtures <folder>
 
-The weights file, little-endian: the magic `CFPM`, the format version, then the shape (buckets, characters a line,
-embedding, channels, line width, features, hidden, labels) as 32-bit integers, then every tensor in the forward pass's
-order. A matrix is int8 with one float32 scale a row (the row's largest magnitude over 127), a bias is float32. A
-convolution's kernel is a matrix of its output channels by input channel × tap. `--fixtures` writes, from text written
-here and a tiny model of random weights, `tiny.bin` and `golden.json` (each line's hashed characters at the app's bucket count, its features, and the
-logits PyTorch gives for the tiny model's quantized weights), so the tests never hold a page of the private corpus.
+The weights file, little-endian: the magic `CFPM`, the format version, and the count of models (1 to 8) as 32-bit
+integers, then each model: its shape (buckets, characters a line, embedding, channels, line width, features, hidden,
+labels) as 32-bit integers, then every tensor in the forward pass's order. A matrix is int8 with one float32 scale a row
+(the row's largest magnitude over 127), a bias is float32. A convolution's kernel is a matrix of its output channels by
+input channel × tap. The app scores a line by the mean of the models' softmax (`model.probabilities`). `--fixtures`
+writes, from text written here and two tiny models of random weights, `tiny.bin` and `golden.json` (each line's hashed
+characters at the app's bucket count, its features, the logits PyTorch gives for each tiny model's quantized weights,
+and their averaged probabilities), so the tests never hold a page of the private corpus.
 
 `--held-out` trains the same model twice instead, each time without the import corpus's documents of half its songs,
 and the made-up pages and documents of those songs, into `fold-0.bin` and `fold-1.bin` beside `folds.json` (each import
@@ -44,10 +46,11 @@ import training  # noqa: E402
 import torch  # noqa: E402
 
 from lines import FEATURES, LABELS, features  # noqa: E402
-from model import MAX_CHARS, PageModel, hashed  # noqa: E402
+from model import MAX_CHARS, PageModel, hashed, probabilities  # noqa: E402
 
 MAGIC = b"CFPM"
-VERSION = 2
+VERSION = 3
+MAX_MODELS = 8
 
 
 def quantized(matrix):
@@ -84,20 +87,22 @@ def shape(model):
             model.sequence.hidden_size, len(LABELS)]
 
 
-def write(model, path):
-    """Writes the weights and loads the quantized values back into `model`, so what it answers is what the app answers."""
+def write(models, path):
+    """Writes the models' weights and loads the quantized values back into each, so what they answer is what the app answers."""
+    assert 1 <= len(models) <= MAX_MODELS
     with open(path, "wb") as file:
-        file.write(MAGIC + struct.pack("<I", VERSION))
-        file.write(struct.pack(f"<{8}i", *shape(model)))
-        for kind, tensor in tensors(model):
-            if kind == "matrix":
-                values, scales = quantized(tensor)
-                file.write(struct.pack(f"<{scales.numel()}f", *scales.tolist()))
-                file.write(values.numpy().tobytes())
-                # A convolution's matrix is a view of its kernel, so this also writes the kernel back.
-                tensor.copy_(values.float() * scales.unsqueeze(1))
-            else:
-                file.write(struct.pack(f"<{tensor.numel()}f", *tensor.tolist()))
+        file.write(MAGIC + struct.pack("<Ii", VERSION, len(models)))
+        for model in models:
+            file.write(struct.pack(f"<{8}i", *shape(model)))
+            for kind, tensor in tensors(model):
+                if kind == "matrix":
+                    values, scales = quantized(tensor)
+                    file.write(struct.pack(f"<{scales.numel()}f", *scales.tolist()))
+                    file.write(values.numpy().tobytes())
+                    # A convolution's matrix is a view of its kernel, so this also writes the kernel back.
+                    tensor.copy_(values.float() * scales.unsqueeze(1))
+                else:
+                    file.write(struct.pack(f"<{tensor.numel()}f", *tensor.tolist()))
 
 
 # Lines written for the fixtures: a chord sheet with its page's clutter, every script the app's languages use, chord
@@ -147,21 +152,24 @@ FIXTURE_DOCUMENT = [
 def fixtures(folder):
     torch.manual_seed(3)
     buckets = 61
-    tiny = PageModel(embedding=4, channels=6, line=8, hidden=5, buckets=buckets)
-    for parameter in tiny.parameters():
+    tiny = [PageModel(embedding=4, channels=6, line=8, hidden=5, buckets=buckets) for _ in range(2)]
+    for parameter in (parameter for model in tiny for parameter in model.parameters()):
         torch.nn.init.uniform_(parameter, -0.6, 0.6)
     os.makedirs(folder, exist_ok=True)
     with torch.no_grad():
         write(tiny, os.path.join(folder, "tiny.bin"))
-    tiny.eval()
+    for model in tiny:
+        model.eval()
     examples = []
     page = [{"text": text, **({"marks": FIXTURE_PAGE_MARKS[index]} if index in FIXTURE_PAGE_MARKS else {})} for index, text in enumerate(FIXTURE_PAGE)]
     for source, lines in (("page", page), ("document", FIXTURE_DOCUMENT)):
         values = [features(line, source) for line in lines]
+        characters, values_tensor = torch.tensor([hashed(line["text"], buckets) for line in lines]), torch.tensor(values, dtype=torch.float32)
         with torch.no_grad():
-            logits = tiny(torch.tensor([hashed(line["text"], buckets) for line in lines]), torch.tensor(values, dtype=torch.float32))
+            logits = [model(characters, values_tensor).tolist() for model in tiny]
+            mean = probabilities(tiny, characters, values_tensor).tolist()
         codes = [[code for code in hashed(line["text"]) if code] for line in lines]
-        examples.append({"source": source, "lines": lines, "codes": codes, "features": values, "logits": logits.tolist()})
+        examples.append({"source": source, "lines": lines, "codes": codes, "features": values, "logits": logits, "probabilities": mean})
     with open(os.path.join(folder, "golden.json"), "w", encoding="utf-8") as file:
         json.dump({"labels": LABELS, "examples": examples}, file, ensure_ascii=False, indent=1)
     print(f"fixtures written to {folder}")
@@ -211,7 +219,7 @@ def held_out(arguments, examples):
         os.remove(checkpoint)
         model.eval()
         with torch.no_grad():
-            write(model, weights)
+            write([model], weights)
         print(f"fold {fold}: {len(held)} songs held out, trained on {len(chosen)} examples", flush=True)
 
 
@@ -243,7 +251,7 @@ def main():
     os.remove(checkpoint)
     model.eval()
     with torch.no_grad():
-        write(model, arguments.weights)
+        write([model], arguments.weights)
     print(f"trained on {len(examples)} examples; weights written to {arguments.weights} ({os.path.getsize(arguments.weights)} bytes)")
 
 
