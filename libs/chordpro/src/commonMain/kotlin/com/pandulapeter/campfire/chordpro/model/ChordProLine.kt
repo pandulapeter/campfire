@@ -136,10 +136,13 @@ public sealed interface GridToken {
     public data class Repeat(val text: String) : GridToken // "%" (repeat previous cell), "%%"
 
     /**
-     * One cell of a strum row (`|S dn up |`): the strokes [text] writes, joined by `~` where the cell holds several, and the
-     * [arrows] they are drawn as, an empty one for a part of the cell nothing is struck on.
+     * One cell of a strum row (`|S dn up |`): the strokes [text] writes, joined by `~` where the cell holds several, and what
+     * each of the [strokes] is, null for a part of the cell nothing is struck on.
      */
-    public data class Strum(val text: String, val arrows: List<String>) : GridToken
+    public data class Strum(val text: String, val strokes: List<GridStroke?>) : GridToken
 
     public data class Text(val text: String) : GridToken // a margin label before the first bar, a comment after the last one, or a "/" chord position
 }
+
+/** What a stroke of a strum row is: the direction the strings are struck in, or a stroke on muted strings. */
+public enum class GridStroke { DOWN, UP, MUTED }

@@ -18,7 +18,14 @@ import kotlin.test.assertEquals
 
 class GridLineDescriptionTest {
 
-    private val words = GridLineWords(held = "held", repeatBar = "repeat bar", repeatTwoBars = "repeat two bars") { "$it beats" }
+    private val words = GridLineWords(
+        held = "held",
+        repeatBar = "repeat bar",
+        repeatTwoBars = "repeat two bars",
+        down = "down",
+        up = "up",
+        muted = "muted",
+    ) { if (it == 1) "1 beat" else "$it beats" }
 
     private fun described(line: String) = gridLineDescription(
         gridBarLinesOf(
@@ -34,5 +41,15 @@ class GridLineDescriptionTest {
             "Intro; C, 4 beats; Dm, 2 beats, Am, 2 beats; held, 4 beats; repeat bar; x2",
             described("Intro |: C . . . | Dm . Am . | | % :| x2"),
         )
+    }
+
+    @Test
+    fun `a strum row is read as strokes in words`() {
+        assertEquals("down, 1 beat, up down, 1 beat, muted, 2 beats", described("|S dn up~dn x . |"))
+    }
+
+    @Test
+    fun `an empty stroke in a cell is not read`() {
+        assertEquals("down, 1 beat", described("|S dn~. |"))
     }
 }

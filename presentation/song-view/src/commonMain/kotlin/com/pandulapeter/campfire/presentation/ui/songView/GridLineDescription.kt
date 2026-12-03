@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.model.GridStroke
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.pluralTemplate
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -20,6 +21,9 @@ import com.pandulapeter.campfire.presentation.resources.song_details_grid_beats
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_held
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_repeat_two_bars
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_down
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_muted
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_up
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridSegment
 
@@ -28,6 +32,9 @@ internal class GridLineWords(
     val held: String,
     val repeatBar: String,
     val repeatTwoBars: String,
+    val down: String,
+    val up: String,
+    val muted: String,
     val beats: (Int) -> String,
 )
 
@@ -37,8 +44,11 @@ internal fun rememberGridLineWords(): GridLineWords {
     val held = stringResource(Res.string.song_details_grid_held)
     val repeatBar = stringResource(Res.string.song_details_grid_repeat_bar)
     val repeatTwoBars = stringResource(Res.string.song_details_grid_repeat_two_bars)
-    return remember(language, held, repeatBar, repeatTwoBars) {
-        GridLineWords(held, repeatBar, repeatTwoBars) { count ->
+    val down = stringResource(Res.string.song_details_grid_stroke_down)
+    val up = stringResource(Res.string.song_details_grid_stroke_up)
+    val muted = stringResource(Res.string.song_details_grid_stroke_muted)
+    return remember(language, held, repeatBar, repeatTwoBars, down, up, muted) {
+        GridLineWords(held = held, repeatBar = repeatBar, repeatTwoBars = repeatTwoBars, down = down, up = up, muted = muted) { count ->
             pluralTemplate(Res.plurals.song_details_grid_beats, count, language).withTexts(count.toString())
         }
     }
@@ -46,15 +56,15 @@ internal fun rememberGridLineWords(): GridLineWords {
 
 /**
  * A grid line as a screen reader reads it: chords and beats rather than bar characters, a bar being "C, 4 beats" or
- * "Dm, 2 beats, Am, 2 beats", a held stretch "held", and a repeat sign "repeat bar", with the margin label first and the
- * trailing text last.
+ * "Dm, 2 beats, Am, 2 beats", a held stretch "held", a repeat sign "repeat bar", and a strum row's strokes "down up, 1 beat",
+ * with the margin label first and the trailing text last.
  */
 internal fun gridLineDescription(line: GridBarLine, words: GridLineWords) = buildList {
     line.margin?.let(::add)
     line.bars.forEach { bar ->
         val segments = bar.segments.joinToString(", ") { segment ->
             when (segment) {
-                is GridSegment.Chord -> "${segment.names.joinToString(" ")}, ${words.beats(segment.beats)}"
+                is GridSegment.Chord -> "${segment.strokes?.let { strokesDescription(it, words) } ?: segment.names.joinToString(" ")}, ${words.beats(segment.beats)}"
                 is GridSegment.Hold -> "${words.held}, ${words.beats(segment.beats)}"
                 is GridSegment.Repeat -> if (segment.bars > 1) words.repeatTwoBars else words.repeatBar
             }
@@ -63,3 +73,11 @@ internal fun gridLineDescription(line: GridBarLine, words: GridLineWords) = buil
     }
     line.trailing?.let(::add)
 }.joinToString("; ")
+
+private fun strokesDescription(strokes: List<GridStroke?>, words: GridLineWords) = strokes.filterNotNull().joinToString(" ") { stroke ->
+    when (stroke) {
+        GridStroke.DOWN -> words.down
+        GridStroke.UP -> words.up
+        GridStroke.MUTED -> words.muted
+    }
+}.ifEmpty { words.held }

@@ -1153,6 +1153,9 @@
     <string name="song_details_grid_held">held</string>
     <string name="song_details_grid_repeat_bar">repeat bar</string>
     <string name="song_details_grid_repeat_two_bars">repeat two bars</string>
+    <string name="song_details_grid_stroke_down">down</string>
+    <string name="song_details_grid_stroke_up">up</string>
+    <string name="song_details_grid_stroke_muted">muted</string>
     <string name="song_details_sheet_music_parts">Parts</string>
     <string name="song_details_sheet_music_part_unnamed">Voice %1$s</string>
     <string name="song_details_sheet_music_part_choose">Choose the part shown</string>

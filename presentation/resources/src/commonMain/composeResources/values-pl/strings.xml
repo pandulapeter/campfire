@@ -1189,6 +1189,9 @@
     <string name="song_details_grid_held">trzymane</string>
     <string name="song_details_grid_repeat_bar">powtórz takt</string>
     <string name="song_details_grid_repeat_two_bars">powtórz dwa takty</string>
+    <string name="song_details_grid_stroke_down">w dół</string>
+    <string name="song_details_grid_stroke_up">w górę</string>
+    <string name="song_details_grid_stroke_muted">tłumione</string>
     <string name="song_details_sheet_music_parts">Partie</string>
     <string name="song_details_sheet_music_part_unnamed">Głos %1$s</string>
     <string name="song_details_sheet_music_part_choose">Wybierz wyświetlaną partię</string>

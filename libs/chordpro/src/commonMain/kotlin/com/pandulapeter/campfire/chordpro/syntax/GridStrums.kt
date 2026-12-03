@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.syntax
 
+import com.pandulapeter.campfire.chordpro.model.GridStroke
 import com.pandulapeter.campfire.chordpro.model.GridToken
 
 /**
@@ -41,15 +42,15 @@ internal object GridStrums {
     private fun strumOf(cell: String): GridToken.Strum? {
         val strokes = cell.split(ChordProTokens.GRID_CELL_CHORD_SEPARATOR).map { if (it == BEAT) "" else it }
         if (strokes.all { it.isEmpty() } || strokes.any { it.isNotEmpty() && !strokeRegex.matches(it) }) return null
-        return GridToken.Strum(text = cell, arrows = strokes.map(::arrowOf))
+        return GridToken.Strum(text = cell, strokes = strokes.map(::strokeOf))
     }
 
-    private fun arrowOf(stroke: String) = when (stroke.firstOrNull()) {
-        'u' -> MarkupSymbols.symbolOf("arrow-up")
-        'd' -> MarkupSymbols.symbolOf("arrow-down")
-        'x' -> MarkupSymbols.symbolOf("arrow-mute")
+    private fun strokeOf(stroke: String) = when (stroke.firstOrNull()) {
+        'u' -> GridStroke.UP
+        'd' -> GridStroke.DOWN
+        'x' -> GridStroke.MUTED
         else -> null
-    }.orEmpty()
+    }
 
     private const val BEAT = "."
 }

@@ -1153,6 +1153,9 @@
     <string name="song_details_grid_held">aangehouden</string>
     <string name="song_details_grid_repeat_bar">maat herhalen</string>
     <string name="song_details_grid_repeat_two_bars">twee maten herhalen</string>
+    <string name="song_details_grid_stroke_down">omlaag</string>
+    <string name="song_details_grid_stroke_up">omhoog</string>
+    <string name="song_details_grid_stroke_muted">gedempt</string>
     <string name="song_details_sheet_music_parts">Partijen</string>
     <string name="song_details_sheet_music_part_unnamed">Stem %1$s</string>
     <string name="song_details_sheet_music_part_choose">Kies de getoonde partij</string>

@@ -1199,6 +1199,9 @@
     <string name="song_details_grid_held">утримання</string>
     <string name="song_details_grid_repeat_bar">повтор такту</string>
     <string name="song_details_grid_repeat_two_bars">повтор двох тактів</string>
+    <string name="song_details_grid_stroke_down">вниз</string>
+    <string name="song_details_grid_stroke_up">вгору</string>
+    <string name="song_details_grid_stroke_muted">приглушено</string>
     <string name="song_details_sheet_music_parts">Партії</string>
     <string name="song_details_sheet_music_part_unnamed">Голос %1$s</string>
     <string name="song_details_sheet_music_part_choose">Вибрати показану партію</string>

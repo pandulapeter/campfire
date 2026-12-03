@@ -1194,6 +1194,9 @@
     <string name="song_details_grid_held">výdrž</string>
     <string name="song_details_grid_repeat_bar">opakovat takt</string>
     <string name="song_details_grid_repeat_two_bars">opakovat dva takty</string>
+    <string name="song_details_grid_stroke_down">dolů</string>
+    <string name="song_details_grid_stroke_up">nahoru</string>
+    <string name="song_details_grid_stroke_muted">tlumeně</string>
     <string name="song_details_sheet_music_parts">Hlasy</string>
     <string name="song_details_sheet_music_part_unnamed">Hlas %1$s</string>
     <string name="song_details_sheet_music_part_choose">Vybrat zobrazený hlas</string>

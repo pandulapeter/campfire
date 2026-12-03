@@ -1155,6 +1155,9 @@
     <string name="song_details_grid_held">sustentado</string>
     <string name="song_details_grid_repeat_bar">repetir compasso</string>
     <string name="song_details_grid_repeat_two_bars">repetir dois compassos</string>
+    <string name="song_details_grid_stroke_down">para baixo</string>
+    <string name="song_details_grid_stroke_up">para cima</string>
+    <string name="song_details_grid_stroke_muted">abafado</string>
     <string name="song_details_sheet_music_parts">Partes</string>
     <string name="song_details_sheet_music_part_unnamed">Voz %1$s</string>
     <string name="song_details_sheet_music_part_choose">Escolher a parte exibida</string>

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songLayout
 
+import com.pandulapeter.campfire.chordpro.model.GridStroke
 import com.pandulapeter.campfire.chordpro.model.GridToken
 
 /**
@@ -45,8 +46,11 @@ internal enum class GridEdge { PLAIN, HEAVY, REPEAT }
 internal sealed interface GridSegment {
     val beats: Int
 
-    /** One chord or several (`C~G`), or a strum row's arrows, played on the cell the segment starts on and held for its beats. */
-    data class Chord(val names: List<String>, override val beats: Int) : GridSegment
+    /**
+     * One chord or several (`C~G`), or a strum row's arrows, [strokes] saying what each is, played on the cell the segment
+     * starts on and held for its beats.
+     */
+    data class Chord(val names: List<String>, override val beats: Int, val strokes: List<GridStroke?>? = null) : GridSegment
 
     /** Beats in which the chord before is still held: an empty bar, or the beats before a bar's first chord. */
     data class Hold(override val beats: Int) : GridSegment
@@ -99,7 +103,7 @@ private fun List<GridToken>.segments(): List<GridSegment> = buildList {
     this@segments.forEach { cell ->
         when (cell) {
             is GridToken.Chord -> add(GridSegment.Chord(names = cell.name.split(CHORD_SEPARATOR), beats = 1))
-            is GridToken.Strum -> add(GridSegment.Chord(names = cell.arrows, beats = 1))
+            is GridToken.Strum -> add(GridSegment.Chord(names = cell.strokes.map { it.arrow }, beats = 1, strokes = cell.strokes))
             is GridToken.Repeat -> add(GridSegment.Repeat(bars = cell.text.length, beats = 1))
             else -> when (val last = lastOrNull()) {
                 null -> add(GridSegment.Hold(1))
@@ -110,6 +114,15 @@ private fun List<GridToken>.segments(): List<GridSegment> = buildList {
         }
     }
 }
+
+/** The character a stroke is drawn as, which the app's fonts have. */
+private val GridStroke?.arrow
+    get() = when (this) {
+        GridStroke.DOWN -> "↓"
+        GridStroke.UP -> "↑"
+        GridStroke.MUTED -> "×"
+        null -> ""
+    }
 
 private class RawBar(
     val opening: GridEdge,

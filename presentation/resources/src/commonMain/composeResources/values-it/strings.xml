@@ -1153,6 +1153,9 @@
     <string name="song_details_grid_held">tenuto</string>
     <string name="song_details_grid_repeat_bar">ripeti la battuta</string>
     <string name="song_details_grid_repeat_two_bars">ripeti due battute</string>
+    <string name="song_details_grid_stroke_down">giù</string>
+    <string name="song_details_grid_stroke_up">su</string>
+    <string name="song_details_grid_stroke_muted">stoppato</string>
     <string name="song_details_sheet_music_parts">Parti</string>
     <string name="song_details_sheet_music_part_unnamed">Voce %1$s</string>
     <string name="song_details_sheet_music_part_choose">Scegli la parte mostrata</string>

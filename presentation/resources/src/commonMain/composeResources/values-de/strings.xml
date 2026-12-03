@@ -1153,6 +1153,9 @@
     <string name="song_details_grid_held">gehalten</string>
     <string name="song_details_grid_repeat_bar">Takt wiederholen</string>
     <string name="song_details_grid_repeat_two_bars">zwei Takte wiederholen</string>
+    <string name="song_details_grid_stroke_down">ab</string>
+    <string name="song_details_grid_stroke_up">auf</string>
+    <string name="song_details_grid_stroke_muted">gedämpft</string>
     <string name="song_details_sheet_music_parts">Stimmen</string>
     <string name="song_details_sheet_music_part_unnamed">Stimme %1$s</string>
     <string name="song_details_sheet_music_part_choose">Angezeigte Stimme wählen</string>

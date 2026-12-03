@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songLayout
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.GridStroke
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -99,7 +100,13 @@ class GridBarsTest {
     fun `a strum row lines up with the chords over it - its bars unboxed where it has no bar lines`() {
         val (chords, strums, bare) = grid("| C . G . | D . . . |", "|S d u~ d u | . . x . |", "|s d u d u | d u d u |")
         assertEquals(chords.bars.map { it.beats }, strums.bars.map { it.beats })
-        assertEquals(listOf(chord("↓", beats = 1), chord("↑", "", beats = 1)), strums.bars.first().segments.take(2))
+        assertEquals(
+            listOf(
+                GridSegment.Chord(listOf("↓"), beats = 1, strokes = listOf(GridStroke.DOWN)),
+                GridSegment.Chord(listOf("↑", ""), beats = 1, strokes = listOf(GridStroke.UP, null)),
+            ),
+            strums.bars.first().segments.take(2),
+        )
         assertTrue(strums.bars.all { it.isBoxed })
         assertTrue(bare.bars.size == 2 && bare.bars.none { it.isBoxed })
     }

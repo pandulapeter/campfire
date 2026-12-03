@@ -1158,6 +1158,9 @@
     <string name="song_details_grid_held">tenu</string>
     <string name="song_details_grid_repeat_bar">répéter la mesure</string>
     <string name="song_details_grid_repeat_two_bars">répéter deux mesures</string>
+    <string name="song_details_grid_stroke_down">bas</string>
+    <string name="song_details_grid_stroke_up">haut</string>
+    <string name="song_details_grid_stroke_muted">étouffé</string>
     <string name="song_details_sheet_music_parts">Parties</string>
     <string name="song_details_sheet_music_part_unnamed">Voix %1$s</string>
     <string name="song_details_sheet_music_part_choose">Choisir la partie affichée</string>

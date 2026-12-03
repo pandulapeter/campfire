@@ -1196,6 +1196,9 @@
     <string name="song_details_grid_held">מוחזק</string>
     <string name="song_details_grid_repeat_bar">חזרה על התיבה</string>
     <string name="song_details_grid_repeat_two_bars">חזרה על שתי התיבות</string>
+    <string name="song_details_grid_stroke_down">למטה</string>
+    <string name="song_details_grid_stroke_up">למעלה</string>
+    <string name="song_details_grid_stroke_muted">מושתק</string>
     <string name="song_details_sheet_music_parts">תפקידים</string>
     <string name="song_details_sheet_music_part_unnamed">קול %1$s</string>
     <string name="song_details_sheet_music_part_choose">בחירת התפקיד המוצג</string>
