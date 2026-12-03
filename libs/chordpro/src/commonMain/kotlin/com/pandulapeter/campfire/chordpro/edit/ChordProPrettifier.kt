@@ -124,9 +124,12 @@ public object ChordProPrettifier {
             if (hoisted[song]?.contains(index) == true) continue
             if (environments.isNotEmpty()) {
                 // A section ends with its last line: blank lines before its end separate nothing from anything. A tab's
-                // or a grid's are their literal text, and delegated notation is another language's.
+                // or a grid's are their literal text, and delegated notation is another language's. One the line above it
+                // goes on in is the end of that line, and without it the line would go on in the section's end.
                 if (!delegated && end != null && end != "tab" && end != "grid" && end in environments) {
-                    while (output.lastOrNull()?.isBlank() == true) output.removeAt(output.lastIndex)
+                    while (output.lastOrNull()?.isBlank() == true && !continuesLineAbove(output, output.lastIndex, environments.last())) {
+                        output.removeAt(output.lastIndex)
+                    }
                 }
                 output += rawLine
                 if (!delegated && start != null) environments += start

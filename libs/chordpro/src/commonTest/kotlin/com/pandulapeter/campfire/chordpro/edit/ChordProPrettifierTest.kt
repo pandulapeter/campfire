@@ -300,6 +300,12 @@ class ChordProPrettifierTest {
         assertEquals(formatted, ChordProPrettifier.prettify(formatted))
     }
 
+    @Test
+    fun `a blank line that a line of a section goes on in stays before the end of the section`() {
+        val raw = "{title: X}\n\n{start_of_verse}\nSome words \\\n\n{end_of_verse}\n\nAfter\n"
+        assertEquals(raw, ChordProPrettifier.prettify(raw))
+    }
+
     private companion object {
         const val NEW_SONG_IN_CHORUS =
             "{title: A}\n{start_of_chorus}\nla\n{new_song}\n{title: B}\nlb\n{tempo: 100}\n{end_of_chorus}\n{new_song}\n{title: C}\n\nlc"
