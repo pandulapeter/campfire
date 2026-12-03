@@ -288,6 +288,8 @@ public object ChordProPrettifier {
         }
         lines.forEachIndexed { index, rawLine ->
             val trimmed = rawLine.trim()
+            // The rest of a line written over several is that line's text, whatever it looks like.
+            if (continuesLineAbove(lines, index, environments.lastOrNull())) return@forEachIndexed
             val delegated = environments.lastOrNull() in ChordProEnvironments.delegateEnvironments
             val directive = if (delegated) ChordProDirectives.matchDelegatedDirective(trimmed) else ChordProDirectives.matchDirective(trimmed)
             val end = directive?.name?.let(ChordProEnvironments::endOfEnvironment)

@@ -306,6 +306,12 @@ class ChordProPrettifierTest {
         assertEquals(raw, ChordProPrettifier.prettify(raw))
     }
 
+    @Test
+    fun `a tempo that a line above it goes on in is no tempo to move into the header`() {
+        val raw = "{title: X}\n\nWords \\\n{tempo: 100}\nMore\n"
+        assertEquals(raw, ChordProPrettifier.prettify(raw))
+    }
+
     private companion object {
         const val NEW_SONG_IN_CHORUS =
             "{title: A}\n{start_of_chorus}\nla\n{new_song}\n{title: B}\nlb\n{tempo: 100}\n{end_of_chorus}\n{new_song}\n{title: C}\n\nlc"
