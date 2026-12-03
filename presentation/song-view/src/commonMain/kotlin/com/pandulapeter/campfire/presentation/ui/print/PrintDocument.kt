@@ -223,7 +223,7 @@ data class PrintStyle(
  *
  * @property isSelectable False for the names over the chord diagrams, which are left out of the file's selectable text:
  *   read back by an import, a row of them would be a line of chords above the song's first line.
- * @property formatting The bold, italic, and underlined ranges of a lyric's or a comment's markup, as offsets into [text].
+ * @property formatting The ranges of a lyric's or a comment's markup and their styles, as offsets into [text].
  *   They are drawn as spans of the one text, laid out once, so that the bidirectional algorithm sees the whole line and a
  *   right-to-left one keeps its order; the selectable text is written in [style] alone, since the importer would read a
  *   bold word that is a chord name back as a chord.

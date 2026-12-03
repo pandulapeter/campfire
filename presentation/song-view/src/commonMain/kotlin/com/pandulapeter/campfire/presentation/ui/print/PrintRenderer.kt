@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -47,6 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.notation.NotationSystemPaint
 import com.pandulapeter.campfire.presentation.ui.notation.drawNotationSystem
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
+import com.pandulapeter.campfire.presentation.ui.songView.formattingSpans
 import com.pandulapeter.campfire.presentation.ui.theme.ScriptFace
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.yield
@@ -309,14 +309,7 @@ private fun String.withSpans(formatting: List<Formatting>, scriptFontFamilies: L
     if (formatting.isEmpty() && scriptRuns.isEmpty()) return AnnotatedString(this)
     return buildAnnotatedString {
         append(this@withSpans)
-        formatting.forEach { range ->
-            val span = when (range.style) {
-                Formatting.Style.BOLD -> SpanStyle(fontWeight = FontWeight.Bold)
-                Formatting.Style.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
-                Formatting.Style.UNDERLINE -> SpanStyle(textDecoration = TextDecoration.Underline)
-            }
-            addStyle(span, range.start, range.end)
-        }
+        formattingSpans(formatting, background = null).forEach { addStyle(it.item, it.start, it.end) }
         scriptRuns.forEach { (run, fontFamily) -> addStyle(SpanStyle(fontFamily = fontFamily), run.first, run.last + 1) }
     }
 }

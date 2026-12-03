@@ -25,15 +25,16 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
  * kept from these keys by the shell while the editor is on top.
  */
 internal fun Modifier.editorFormattingShortcuts(isEnabled: Boolean, onToggle: (Formatting.Style) -> Unit) = onPreviewKeyEvent { keyEvent ->
-    val style = if (isEnabled) Formatting.Style.entries.firstOrNull { it.keyShortcut.matches(keyEvent) } else null
+    val style = if (isEnabled) Formatting.Style.entries.firstOrNull { it.keyShortcut?.matches(keyEvent) == true } else null
     if (style != null && keyEvent.type == KeyEventType.KeyDown) onToggle(style)
     style != null
 }
 
-/** The shortcut that toggles this style, on the toolbar's buttons as well. */
+/** The shortcut that toggles this style, on the toolbar's buttons as well; null for a style the editor has no button for. */
 internal val Formatting.Style.keyShortcut
     get() = when (this) {
         Formatting.Style.BOLD -> KeyShortcut.BOLD
         Formatting.Style.ITALIC -> KeyShortcut.ITALIC
         Formatting.Style.UNDERLINE -> KeyShortcut.UNDERLINE
+        else -> null
     }

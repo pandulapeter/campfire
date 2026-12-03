@@ -44,10 +44,11 @@ internal fun SongComment(
         if (comment.style == CommentStyle.ITALIC) it.copy(fontStyle = FontStyle.Italic) else it
     }
     val chordColor = LocalSecondAccentColor.current
+    val background = MaterialTheme.colorScheme.surface
     // The transposition moves the brackets of a comment as it moves those of the lyrics, so they are drawn as chords.
-    val annotatedText = remember(comment, notation, chordColor) {
+    val annotatedText = remember(comment, notation, chordColor, background) {
         buildAnnotatedString {
-            append(formattedText(comment.text, comment.formatting))
+            append(formattedText(comment.text, comment.formatting, background))
             ChordProHighlighter.chordsOfShownText(comment.text, notation).forEach { addStyle(SpanStyle(color = chordColor, fontWeight = FontWeight.Bold), it.start, it.end) }
         }
     }

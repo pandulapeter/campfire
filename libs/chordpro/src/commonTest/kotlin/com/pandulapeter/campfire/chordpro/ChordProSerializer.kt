@@ -347,7 +347,10 @@ object ChordProSerializer {
         for (index in start..end) {
             line.formatting.filter { it.end == index && (index > start || start == 0) }.forEach { append("</${ChordProMarkup.tagOf(it.style)}>") }
             if (index == end) break
-            line.formatting.filter { it.start == index }.forEach { append("<${ChordProMarkup.tagOf(it.style)}>") }
+            line.formatting.filter { it.start == index }.forEach { range ->
+                val color = range.color?.let { " foreground=\"#${it.toString(16).padStart(6, '0')}\"" }.orEmpty()
+                append("<${ChordProMarkup.tagOf(range.style)}$color>")
+            }
             append(line.text[index])
         }
     }

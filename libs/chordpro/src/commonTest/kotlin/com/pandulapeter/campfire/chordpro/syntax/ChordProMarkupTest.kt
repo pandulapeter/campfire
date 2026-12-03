@@ -67,7 +67,7 @@ class ChordProMarkupTest {
 
     @Test
     fun `tags without a style are hidden and keep their text`() {
-        val line = lyrics("x<SUP>2</SUP> <span foreground=\"red\" size='large'>red</span> <font color=red>d</font>")
+        val line = lyrics("x<BIG>2</BIG> <span size='large'>red</span> <font color=red>d</font>")
 
         assertEquals("x2 red d", line.text)
         assertEquals(emptyList(), line.formatting)
@@ -126,7 +126,7 @@ class ChordProMarkupTest {
         val line = lyrics("<span weight=\"bold\">a<span color=\"red\">b</span>c</span>d</span><span style=\"italic\">e")
 
         assertEquals("abcde", line.text)
-        assertEquals(listOf(Formatting(0, 3, Style.BOLD), Formatting(4, 5, Style.ITALIC)), line.formatting)
+        assertEquals(listOf(Formatting(0, 3, Style.BOLD), Formatting(1, 2, Style.COLOR, color = 0xFF0000), Formatting(4, 5, Style.ITALIC)), line.formatting)
     }
 
     @Test
@@ -199,4 +199,33 @@ class ChordProMarkupTest {
 
     private fun lines(text: String) = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Section>()
         .flatMap { it.lines }.filterIsInstance<ChordProLine.Lyrics>()
+
+    @Test
+    fun `struck and raised and lowered and coloured text`() {
+        val line = lyrics("<s>a</s> <del>b</del> <span strikethrough=\"true\" foreground=\"#f00\">c</span> x<sup>2</sup>y<sub>1</sub>")
+        assertEquals("a b c x2y1", line.text)
+        assertEquals(
+            listOf(
+                Formatting(0, 1, Style.STRIKETHROUGH),
+                Formatting(2, 3, Style.STRIKETHROUGH),
+                Formatting(4, 5, Style.STRIKETHROUGH),
+                Formatting(4, 5, Style.COLOR, color = 0xFF0000),
+                Formatting(7, 8, Style.SUPERSCRIPT),
+                Formatting(9, 10, Style.SUBSCRIPT),
+            ),
+            line.formatting,
+        )
+    }
+
+    @Test
+    fun `a colour inside another takes its place until it ends`() {
+        assertEquals(
+            listOf(
+                Formatting(0, 1, Style.COLOR, color = 0xFF0000),
+                Formatting(1, 2, Style.COLOR, color = 0x0000FF),
+                Formatting(2, 4, Style.COLOR, color = 0xFF0000),
+            ),
+            lyrics("<span color=\"red\">a<span color=\"blue\">b</span>c<span color=\"foreground\">d</span>").formatting,
+        )
+    }
 }

@@ -28,7 +28,7 @@ internal object MarkupAttributes {
     }
 
     /** A part of a span's attributes that sets [style]: a whole attribute, a word of a font, or a CSS declaration. */
-    class StyledPart(val style: Formatting.Style, val attribute: Attribute, val range: IntRange)
+    class StyledPart(val style: Formatting.Style, val attribute: Attribute, val range: IntRange, val color: Int? = null)
 
     /**
      * The attributes starting at [start], or null where the text there is not attributes: each is a name, an `=`, and a
@@ -82,9 +82,12 @@ internal object MarkupAttributes {
     /** The styles a `<span>` with [attributes] sets, see [styledParts]. */
     fun spanStyles(attributes: List<Attribute>): Set<Formatting.Style> = styledParts(attributes).mapTo(mutableSetOf()) { it.style }
 
+    /** The colour a `<span>` with [attributes] sets, the first it names, or null. */
+    fun colorOf(attributes: List<Attribute>): Int? = styledParts(attributes).firstNotNullOfOrNull { it.color }
+
     /**
-     * The parts of a `<span>`'s [attributes] that set a style a line can show: Pango's `weight`, `style`, and `underline`
-     * (with their `font_` spellings, and the words of a `font` or `font_desc`), and the same in an HTML `style`, whose
+     * The parts of a `<span>`'s [attributes] that set a style a line can show: Pango's `weight`, `style`, `underline`,
+     * `strikethrough`, and `foreground` (with their `font_` spellings, and the words of a `font` or `font_desc`), and the same in an HTML `style`, whose
      * value is CSS. A value that takes a style away (`weight="normal"`) sets nothing: the text keeps what the tags
      * around it give it. Each part's range is what taking its style off cuts out of the text.
      */
@@ -95,6 +98,8 @@ internal object MarkupAttributes {
                 "weight", "font_weight" -> weightOf(attribute.value)?.let { add(StyledPart(it, attribute, whole)) }
                 "font_style" -> fontStyleOf(attribute.value)?.let { add(StyledPart(it, attribute, whole)) }
                 "underline" -> if (attribute.value.trim().lowercase() in underlines) add(StyledPart(Formatting.Style.UNDERLINE, attribute, whole))
+                "strikethrough" -> if (attribute.value.trim().lowercase() in trueValues) add(StyledPart(Formatting.Style.STRIKETHROUGH, attribute, whole))
+                "foreground", "fgcolor", "color" -> colorPart(attribute.value, attribute, whole)?.let(::add)
                 "font", "font_desc" -> attribute.wordRanges().forEach { (word, range) ->
                     (weightOf(word) ?: fontStyleOf(word))?.let { add(StyledPart(it, attribute, range)) }
                 }
@@ -104,13 +109,12 @@ internal object MarkupAttributes {
                 } else {
                     attribute.declarationRanges().forEach { (declaration, range) ->
                         val value = declaration.substringAfter(':', "")
-                        val style = when (declaration.substringBefore(':').trim().lowercase()) {
-                            "font-weight" -> weightOf(value)
-                            "font-style" -> fontStyleOf(value)
-                            "text-decoration", "text-decoration-line" -> Formatting.Style.UNDERLINE.takeIf { "underline" in value.lowercase() }
-                            else -> null
+                        when (declaration.substringBefore(':').trim().lowercase()) {
+                            "font-weight" -> weightOf(value)?.let { add(StyledPart(it, attribute, range)) }
+                            "font-style" -> fontStyleOf(value)?.let { add(StyledPart(it, attribute, range)) }
+                            "text-decoration", "text-decoration-line" -> decorationsOf(value).forEach { add(StyledPart(it, attribute, range)) }
+                            "color" -> colorPart(value, attribute, range)?.let(::add)
                         }
-                        style?.let { add(StyledPart(it, attribute, range)) }
                     }
                 }
             }
@@ -120,6 +124,14 @@ internal object MarkupAttributes {
     private fun weightOf(value: String) = value.trim().lowercase().let { trimmed ->
         Formatting.Style.BOLD.takeIf { trimmed in boldWeights || (trimmed.toIntOrNull() ?: 0) >= 600 }
     }
+
+    private fun decorationsOf(value: String) = listOfNotNull(
+        Formatting.Style.UNDERLINE.takeIf { "underline" in value.lowercase() },
+        Formatting.Style.STRIKETHROUGH.takeIf { "line-through" in value.lowercase() },
+    )
+
+    private fun colorPart(value: String, attribute: Attribute, range: IntRange) =
+        ChordProColors.parse(value)?.let { StyledPart(Formatting.Style.COLOR, attribute, range, it) }
 
     private fun fontStyleOf(value: String) = Formatting.Style.ITALIC.takeIf { value.trim().lowercase() in italicStyles }
 
@@ -155,6 +167,7 @@ internal object MarkupAttributes {
 
     private val boldWeights = setOf("bold", "bolder", "semibold", "ultrabold", "heavy", "ultraheavy")
     private val italicStyles = setOf("italic", "oblique")
+    private val trueValues = setOf("true", "yes", "t", "y", "1")
     private val underlines = setOf("single", "double", "low", "error")
 
     private fun Char.isNameCharacter() = isLetterOrDigit() || this == '-' || this == '_' || this == ':'

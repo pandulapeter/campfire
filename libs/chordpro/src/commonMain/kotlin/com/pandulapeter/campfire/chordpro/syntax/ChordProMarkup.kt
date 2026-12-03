@@ -14,9 +14,10 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 
 /**
  * The markup of a lyrics line or a comment: the subset of ChordPro's Pango markup that sets text in bold (`<b>`,
- * `<strong>`), italic (`<i>`, `<em>`), or underlined (`<u>`), in any letter case, and a `<span>` whose attributes say the
- * same ([MarkupAttributes.spanStyles]). The other tags of Pango, of ChordPro (`<strut/>`), and of HTML's inline text
- * (`<sup>`, `<font>`, `<img>`…) are markup too, read and dropped: the file keeps them, the page shows the text they wrap.
+ * `<strong>`), italic (`<i>`, `<em>`), underlined (`<u>`), struck through (`<s>`, `<strike>`, `<del>`), raised (`<sup>`),
+ * or lowered (`<sub>`), in any letter case, and a `<span>` whose attributes say the same or name a colour
+ * ([MarkupAttributes.spanStyles]). The other tags of Pango, of ChordPro (`<strut/>`), and of HTML's inline text
+ * (`<big>`, `<font>`, `<img>`…) are markup too, read and dropped: the file keeps them, the page shows the text they wrap.
  * A `<br>` is a space, since the words on either side of it are two, and a `<sym flat/>` its symbol
  * ([MarkupSymbols.symbolOf]). Character references (`&lt;`, `&amp;`) are read as the characters they name. A tag may
  * carry attributes written `name=value` and close itself (`<br/>`). Anything else in angle brackets is lyrics, so a
@@ -37,10 +38,15 @@ public object ChordProMarkup {
         "i" to Formatting.Style.ITALIC,
         "em" to Formatting.Style.ITALIC,
         "u" to Formatting.Style.UNDERLINE,
+        "s" to Formatting.Style.STRIKETHROUGH,
+        "strike" to Formatting.Style.STRIKETHROUGH,
+        "del" to Formatting.Style.STRIKETHROUGH,
+        "sup" to Formatting.Style.SUPERSCRIPT,
+        "sub" to Formatting.Style.SUBSCRIPT,
     )
     private val ignoredTags = setOf(
-        "a", "abbr", "big", "br", "cite", "code", "del", "div", "font", "img", "ins", "kbd", "mark", "p", "q", "s", "samp",
-        "small", "span", "strike", "strut", "sub", "sup", "sym", "tt", "var", "wbr",
+        "a", "abbr", "big", "br", "cite", "code", "div", "font", "img", "ins", "kbd", "mark", "p", "q", "samp",
+        "small", "span", "strut", "sym", "tt", "var", "wbr",
     )
     private val longestTagName = (tags.keys + ignoredTags).maxOf { it.length }
 
@@ -86,6 +92,7 @@ public object ChordProMarkup {
         val starts = IntArray(Formatting.Style.entries.size)
         val formatting = mutableListOf<Formatting>()
         val spans = mutableListOf<Set<Formatting.Style>>()
+        val colors = mutableListOf<Int?>()
         var index = 0
         while (index < text.length) {
             val entity = if (text[index] == '&') MarkupSymbols.entityAt(text, index) else null
@@ -123,7 +130,12 @@ public object ChordProMarkup {
             }
             styles.forEach { style ->
                 val styleIndex = style.ordinal
-                if (tag.isClosing) {
+                if (style == Formatting.Style.COLOR) {
+                    // A colour inside another takes its place until it ends, so the one around it is cut in two.
+                    if (colors.isNotEmpty()) formatting.addRange(starts[styleIndex], result.length, style, colors.last())
+                    if (tag.isClosing) colors.removeLast() else colors.add(tag.color)
+                    starts[styleIndex] = result.length
+                } else if (tag.isClosing) {
                     // Nested tags of one style (`<b><strong>`) are one range, ending with the outermost.
                     if (depths[styleIndex] > 0 && --depths[styleIndex] == 0) formatting.addRange(starts[styleIndex], result.length, style)
                 } else if (!tag.isSelfClosing && depths[styleIndex]++ == 0) {
@@ -135,21 +147,27 @@ public object ChordProMarkup {
         Formatting.Style.entries.forEach { style ->
             if (depths[style.ordinal] > 0) formatting.addRange(starts[style.ordinal], result.length, style)
         }
+        if (colors.isNotEmpty()) formatting.addRange(starts[Formatting.Style.COLOR.ordinal], result.length, Formatting.Style.COLOR, colors.last())
         return Stripped(text = result.toString(), formatting = formatting.sortedWith(compareBy({ it.start }, { it.style })), offsets = offsets, sources = sources)
     }
 
-    /** The tag that writes [style], without its angle brackets: `b`, `i`, or `u`. */
+    /** The tag that writes [style], without its angle brackets or attributes: `b`, `i`, `u`… */
     public fun tagOf(style: Formatting.Style): String = when (style) {
         Formatting.Style.BOLD -> "b"
         Formatting.Style.ITALIC -> "i"
         Formatting.Style.UNDERLINE -> "u"
+        Formatting.Style.STRIKETHROUGH -> "s"
+        Formatting.Style.SUPERSCRIPT -> "sup"
+        Formatting.Style.SUBSCRIPT -> "sub"
+        Formatting.Style.COLOR -> "span"
     }
 
     /** Adds the range, joined onto one of the same style it continues (`<b>a</b><b>b</b>`), unless it is empty. */
-    private fun MutableList<Formatting>.addRange(start: Int, end: Int, style: Formatting.Style) {
+    private fun MutableList<Formatting>.addRange(start: Int, end: Int, style: Formatting.Style, color: Int? = null) {
         if (end <= start) return
         val previous = indexOfLast { it.style == style }
-        if (previous >= 0 && this[previous].end == start) this[previous] = this[previous].copy(end = end) else add(Formatting(start, end, style))
+        val isContinued = previous >= 0 && this[previous].end == start && this[previous].color == color
+        if (isContinued) this[previous] = this[previous].copy(end = end) else add(Formatting(start, end, style, color))
     }
 
     /** Whether a line break read at [index] stands between words, which a space then keeps apart, rather than beside a space. */
@@ -168,7 +186,10 @@ public object ChordProMarkup {
         val length: Int,
         val attributes: MarkupAttributes.Read?,
         val symbol: String?,
-    )
+    ) {
+        /** The colour an opening tag with [Formatting.Style.COLOR] sets. */
+        val color get() = attributes?.let { MarkupAttributes.colorOf(it.attributes) }
+    }
 
     /** The tag starting at [start] of [text], or null where none does. */
     internal fun tagAt(text: String, start: Int): Tag? {

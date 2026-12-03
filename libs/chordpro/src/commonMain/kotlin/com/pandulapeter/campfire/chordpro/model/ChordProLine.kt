@@ -54,15 +54,17 @@ public sealed interface ChordProLine {
 
         /**
          * The characters of [text] from [start] (inclusive) to [end] (exclusive) set in [style], never empty. Ranges of
-         * different styles may overlap, and one of a style never overlaps or touches another of the same style.
+         * different styles may overlap, and one of a style never overlaps another of the same style, nor touches one of the
+         * same [color], which only a [Style.COLOR] has: the colour the markup asks for, as [Chord.color] says it.
          */
         public data class Formatting(
             val start: Int,
             val end: Int,
             val style: Style,
+            val color: Int? = null,
         ) {
 
-            public enum class Style { BOLD, ITALIC, UNDERLINE }
+            public enum class Style { BOLD, ITALIC, UNDERLINE, STRIKETHROUGH, SUPERSCRIPT, SUBSCRIPT, COLOR }
         }
     }
 

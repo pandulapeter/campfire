@@ -197,7 +197,7 @@ internal fun SongSectionContent(
                     is ChordProLine.Lyrics -> if (line.chords.isEmpty()) {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = remember(line) { line.formattedText() },
+                            text = rememberFormattedText(line),
                             style = lyricsStyle,
                             color = lyricsColor(line),
                         )

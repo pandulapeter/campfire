@@ -21,7 +21,7 @@ internal data class PrintLyricPiece(
 /**
  * The pieces of [fragment], the text from [start] on, each in [base] with the bold and italic of the [formatting] that
  * covers it, which is what the width of a styled prefix of the row is measured in. A fragment no formatting reaches is one
- * piece; underlining changes no width.
+ * piece; the lines and colours change no width, and a raised or lowered text is taken at its full size.
  */
 internal fun styledPieces(formatting: List<Formatting>, start: Int, fragment: String, base: PrintStyle): List<PrintLyricPiece> {
     val end = start + fragment.length
@@ -47,7 +47,7 @@ internal fun List<Formatting>.clippedTo(start: Int, fragment: String): List<Form
     return mapNotNull { range ->
         val from = maxOf(range.start, start)
         val to = minOf(range.end, end)
-        if (from < to) Formatting(from - start, to - start, range.style) else null
+        if (from < to) range.copy(start = from - start, end = to - start) else null
     }
 }
 

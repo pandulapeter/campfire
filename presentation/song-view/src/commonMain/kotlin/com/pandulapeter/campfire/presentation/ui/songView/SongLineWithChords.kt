@@ -75,7 +75,7 @@ internal fun SongLineWithChords(
             paragraphDirection = paragraphDirection,
         )
     }
-    val paddedText = remember(paddedLine) { paddedLine.formattedText() }
+    val paddedText = rememberFormattedText(paddedLine)
     val chordLineHeight = chordLayouts.maxOf { it.size.height }
     // Lines without any lyrics (e.g. an intro) only need to be as tall as the chords themselves. The height is in pixels
     // and is handed over as a multiple of the font size rather than in sp: under Android's non-linear font scaling a
