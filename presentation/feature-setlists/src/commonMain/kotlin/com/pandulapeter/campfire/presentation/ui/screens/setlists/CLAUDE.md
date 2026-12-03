@@ -58,6 +58,7 @@
 
 ## Setlist files
 
+- A setlist shows every song it names whatever the filters hide (`songLookup`, `ui/state`).
 - Archived, description, date, and countdown are fields of the file (not preferences), so they travel through export,
   import, and sync. Every setlist has a date (`data/repository/implementation/CLAUDE.md`).
 - The countdown (off by default) is the only place the date shows outside the sheet, so the only way in performance
