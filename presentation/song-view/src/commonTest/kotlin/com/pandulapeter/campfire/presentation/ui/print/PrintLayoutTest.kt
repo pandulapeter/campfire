@@ -1049,6 +1049,14 @@ internal class PrintLayoutTest {
         assertTrue(layout(source, PrintSettings(showChordDiagrams = false)).pages.single().diagrams.isEmpty())
     }
 
+    @Test fun `a section is printed whole over a diagram the options leave out`() = runTest {
+        suspend fun secondLineOf(text: String): Float {
+            val source = source(PrintSong("song.cho", "A song", null, song = ChordProParser.parse(text)))
+            return layout(source, PrintSettings(showChordDiagrams = false)).pages.single().texts.single { it.text.contains("Two") }.y
+        }
+        assertEquals(secondLineOf("{soc}\n[G]One\nTwo\n{eoc}"), secondLineOf("{soc}\n[G]One\n{chord: Am}\nTwo\n{eoc}"))
+    }
+
     @Test fun `a missing song prints no diagrams`() = runTest {
         val entry = PrintSong("gone.cho", "Gone", null, song = null, chords = listOf(guitarChord("D")))
         assertTrue(layout(source(entry), PrintSettings(showChordDiagrams = true)).pages.single().diagrams.isEmpty())

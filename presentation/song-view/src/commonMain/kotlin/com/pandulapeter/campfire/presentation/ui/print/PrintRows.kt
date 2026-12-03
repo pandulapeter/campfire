@@ -323,7 +323,7 @@ internal class PrintRows(
     private fun recallRows(recall: ChordProBlock.ChorusRecall, width: Float, startOffset: Int): List<Row> {
         val recalled = recall.blocks.firstOrNull { it is ChordProBlock.Section } as? ChordProBlock.Section
         var header: String? = recall.label ?: recalled?.header(labels.sections) ?: labels.sections.chorus
-        val rows = recall.blocks.joinCutSections().flatMap { group ->
+        val rows = recall.blocks.joinCutSections(joinsDiagram = { true }).flatMap { group ->
             when (val first = group.firstSection()) {
                 is ChordProBlock.Section -> sectionSegments(group, first, width, labelOverride = header, startOffset).let {
                     if (it.isLabelled) header = null

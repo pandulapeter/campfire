@@ -124,6 +124,59 @@ class RenderSectionsTest {
         assertTrue(prepareSongLyrics(song = song, shouldShowChords = true, labels = labels).sections.none { it is RenderSection.Chords })
     }
 
+    private fun linesOf(text: String, shouldShowChords: Boolean = true, showsTiming: Boolean = true, chordTuning: ChordTuning? = null) = prepareSongLyrics(
+        song = ChordProParser.parse(text),
+        shouldShowChords = shouldShowChords,
+        labels = labels,
+        showsTiming = showsTiming,
+        chordTuning = chordTuning,
+    ).sections.filterIsInstance<RenderSection.Lines>()
+
+    @Test
+    fun `a chorus with a chord diagram in it is one card where the diagram draws nothing`() {
+        val text = "{soc}\n[Am]Line one\n{chord: Am}\n[G]Line two\n{eoc}"
+        listOf(linesOf(text, shouldShowChords = false), linesOf(text)).forEach { sections ->
+            val lines = (sections.single().parts.single() as SectionPart.Lines).lines
+            assertEquals(listOf("Line one", "Line two"), lines.map { (it as ChordProLine.Lyrics).text })
+        }
+    }
+
+    @Test
+    fun `a section a drawn diagram cuts keeps the fold keys of the sections after it`() {
+        val text = "{soc}\n[Am]One\n{chord: Am}\n[G]Two\n{eoc}\n{soc}\n[G]Three\n{eoc}"
+        assertEquals(listOf("chorus#1", "chorus#1~1", "chorus#2"), linesOf(text, chordTuning = ChordTuning.GUITAR).map { it.foldKey })
+        assertEquals(listOf("chorus#1", "chorus#2"), linesOf(text).map { it.foldKey })
+    }
+
+    @Test
+    fun `a part after a tempo change keeps its key whether a diagram before it draws or not`() {
+        val text = "{tempo: 120}\n{soc}\n[G]One\n{chord: Am}\n[G]Two\n{tempo: 90}\n[G]Three\n{eoc}"
+        assertEquals(listOf("chorus#1", "chorus#1~1", "chorus#1~2"), linesOf(text, chordTuning = ChordTuning.GUITAR).map { it.foldKey })
+        assertEquals(listOf("chorus#1", "chorus#1~2"), linesOf(text).map { it.foldKey })
+    }
+
+    @Test
+    fun `a song without diagrams keeps the keys of the parts after its tempo changes`() {
+        val text = "{tempo: 120}\n{sov}\n[G]One\n{tempo: 90}\n[G]Two\n{tempo: 80}\n{image: a.jpg}\n[G]Three\n{eov}"
+        assertEquals(listOf("verse#1", "verse#1~1"), linesOf(text, showsTiming = false).map { it.foldKey })
+        assertEquals(listOf("verse#1", "verse#1~1", "verse#1~2"), linesOf(text).map { it.foldKey })
+    }
+
+    @Test
+    fun `a recalled chorus with a diagram in it is one card`() {
+        val sections = linesOf("{soc}\n[Am]One\n{chord: Am}\n[G]Two\n{eoc}\n{chorus}", chordTuning = ChordTuning.GUITAR)
+        assertEquals(listOf("chorus#1", "chorus#1~1", "chorus#2"), sections.map { it.foldKey })
+    }
+
+    @Test
+    fun `a diagram joined over leaves the places of the next diagram`() {
+        val song = ChordProParser.parse("{sov}\n[G]One\n{chord: what}\n[Am]Two\n{eov}\n{chord: C}")
+        val model = prepareSongLyrics(song = song, shouldShowChords = true, labels = labels, chordTuning = ChordTuning.GUITAR)
+        val sections = withPlacedDiagrams(model.sections, chordCellsOf(model.chords, ChordTuning.GUITAR, emptyMap()))
+        assertEquals(2, sections.size)
+        assertEquals(listOf("C"), (sections.last() as RenderSection.Chords).cells.map { it.name })
+    }
+
     @Test
     fun `a comment is shown without its markup - the formatting kept beside it - after the transposition moved its chords`() {
         val comment = prepareSongLyrics(

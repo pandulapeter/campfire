@@ -26,6 +26,8 @@
 - **A picture is a unit of its own** (`RenderSection.Image`), never joined, cut, or folded, kept in lyrics-only mode; one
   written inside a section cuts it, the rest headed by its fold toggle alone. Its size is part of it (null while read),
   so a picture added measures it again and keys it afresh (it fades in).
+- **A `{chord}` diagram cuts its section only where it draws**; one that draws nothing (lyrics-only, no tuning, a chord
+  the song lacks) is joined over, and the rest of a section a drawn one cut folds under the section's key plus `~n`.
 
 ### Tempo and time changes (product side: `ui/metronome/CLAUDE.md`)
 

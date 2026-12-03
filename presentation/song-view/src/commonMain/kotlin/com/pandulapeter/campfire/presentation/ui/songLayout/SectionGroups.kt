@@ -18,9 +18,17 @@ import com.pandulapeter.campfire.chordpro.model.CommentPlacement
  * Consecutive chord diagrams are one group too. Every
  * other block is a group of its own, and so is a comment written between two sections, or a break or a transposition
  * that no continuation follows.
+ *
+ * A diagram [joinsDiagram] holds for, given its place among the diagrams of the list, is one that draws nothing, and is
+ * joined over like a comment.
  */
-internal fun List<ChordProBlock>.joinCutSections(joinsTimings: Boolean = true): List<List<ChordProBlock>> {
-    fun ChordProBlock.isJoinedCut() = isSectionCut() || (joinsTimings && this is ChordProBlock.Timing)
+internal fun List<ChordProBlock>.joinCutSections(
+    joinsTimings: Boolean = true,
+    joinsDiagram: (Int) -> Boolean = { false },
+): List<List<ChordProBlock>> {
+    val diagramPlaces = runningFold(0) { count, block -> if (block is ChordProBlock.ChordDiagram) count + 1 else count }
+    fun isJoinedDiagram(index: Int) = this[index] is ChordProBlock.ChordDiagram && joinsDiagram(diagramPlaces[index])
+    fun isJoinedCut(index: Int) = this[index].isSectionCut() || (joinsTimings && this[index] is ChordProBlock.Timing) || isJoinedDiagram(index)
     val groups = mutableListOf<List<ChordProBlock>>()
     var start = 0
     while (start < size) {
@@ -32,7 +40,7 @@ internal fun List<ChordProBlock>.joinCutSections(joinsTimings: Boolean = true): 
         if (this[end] is ChordProBlock.Section) {
             while (true) {
                 var next = end + 1
-                while (next < size && this[next].isJoinedCut()) next++
+                while (next < size && isJoinedCut(next)) next++
                 val continuation = getOrNull(next) as? ChordProBlock.Section
                 if (continuation?.isContinuation != true) break
                 end = next
@@ -41,7 +49,7 @@ internal fun List<ChordProBlock>.joinCutSections(joinsTimings: Boolean = true): 
             // between two of its halves.
             var next = end + 1
             while (next < size && (this[next] is ChordProBlock.Break || this[next] is ChordProBlock.Transpose ||
-                    (joinsTimings && this[next] is ChordProBlock.Timing) || this[next].isCommentPlaced(CommentPlacement.IN_SECTION))) {
+                    (joinsTimings && this[next] is ChordProBlock.Timing) || isJoinedDiagram(next) || this[next].isCommentPlaced(CommentPlacement.IN_SECTION))) {
                 if (this[next] is ChordProBlock.Comment) end = next
                 next++
             }
@@ -59,6 +67,7 @@ private fun ChordProBlock.isCommentPlaced(placement: CommentPlacement) = this is
 
 /**
  * Whether the block is one that cuts a section in two without being a section itself (see `ChordProParser`), and is
- * always joined over; a [ChordProBlock.Timing] is one too, joined over only where it is not shown.
+ * always joined over; a [ChordProBlock.Timing] and a [ChordProBlock.ChordDiagram] are too, joined over only where they
+ * are not shown.
  */
 private fun ChordProBlock.isSectionCut() = this is ChordProBlock.Comment || this is ChordProBlock.Break || this is ChordProBlock.Transpose

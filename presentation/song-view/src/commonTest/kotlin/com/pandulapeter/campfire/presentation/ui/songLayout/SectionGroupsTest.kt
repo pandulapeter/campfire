@@ -73,6 +73,14 @@ class SectionGroupsTest {
     }
 
     @Test
+    fun `a diagram the caller joins over is joined like a comment`() {
+        val blocks = listOf(section("One"), ChordProBlock.ChordDiagram("Am"), section("Two", isContinuation = true))
+
+        assertEquals(listOf(blocks), blocks.joinCutSections(joinsDiagram = { true }))
+        assertEquals(blocks.map(::listOf), blocks.joinCutSections())
+    }
+
+    @Test
     fun `the first section of a group led by a comment is the section`() {
         val verse = section("One")
         val group = listOf(comment("Softly", CommentPlacement.START_OF_SECTION), verse)

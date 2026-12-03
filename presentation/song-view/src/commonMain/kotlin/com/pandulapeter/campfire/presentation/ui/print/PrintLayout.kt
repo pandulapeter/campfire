@@ -242,8 +242,11 @@ private class PrintLayouter(
         // or with the chord diagrams and scales where the song has them: that segment whole where heading and segment fit
         // a column together, otherwise its first two rows, after which it flows on from under its heading. A break before
         // the first segment is ignored, since the heading has just started the song where it is. The blocks are grouped
-        // as the screen groups them, which joins a change of tempo or time over exactly where it is not shown.
-        val groups = entry.song?.blocks.orEmpty().withNumberedSections(labels.sections).joinCutSections(joinsTimings = !options.showTempo)
+        // as the screen groups them, which joins a change of tempo or time or a diagram over exactly where it is not shown.
+        val groups = entry.song?.blocks.orEmpty().withNumberedSections(labels.sections).joinCutSections(
+            joinsTimings = !options.showTempo,
+            joinsDiagram = { place -> !options.showChordDiagrams || entry.chords.none { place in it.places } },
+        )
         // Worked out once rather than kept while placing, since the groups up to the first that prints are asked for twice.
         val startOffsets = groupStartOffsetsOf(groups)
         val chordRows = entry.song?.let { diagramRows.songRows(entry.chords).withSpaceBetween(scaleRows(entry.scales)) }.orEmpty()

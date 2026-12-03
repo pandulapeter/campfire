@@ -56,7 +56,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
  * rest of it is headed by its fold toggle alone, as a recall's cut is), and is drawn at the size [imageSizes] read it as.
  *
  * The diagrams `{chord}` asks for ([ChordProBlock.ChordDiagram]) cut their section the same way. [placedChords] is the
- * chord of the model each of them is ([placedChordsOf]), none shown where it has none.
+ * chord of the model each of them is ([placedChordsOf]). A diagram that draws nothing is joined over like a comment; the
+ * rest of a section one that draws cut is folded under the section's key plus `~n`, as after a timing change.
  *
  * [sectionBlocks], where given, is handed one range per section returned: the indices of the song's blocks the section
  * was made from (with whatever was joined to them), which is how a section is told which group of scales it is in.
@@ -70,15 +71,8 @@ internal fun ChordProSong.toRenderSections(
     sectionBlocks: MutableList<IntRange>? = null,
 ): List<RenderSection> {
     val sections = mutableListOf<RenderSection>()
-    // The rest of a section a change cut is folded under a key of the section it continues, so that switching the
-    // metronome on or off, which decides whether the change cuts it, does not renumber the folds after it.
-    var lastFoldKey: String? = null
-    var timingContinuations = 0
-    var isAfterTiming = false
     var diagramCount = 0
-    // Counted for every section the file has, whether or not this mode shows it, so that lyrics-only mode dropping a
-    // tab does not rename the sections after it.
-    val foldNameCounts = mutableMapOf<String, Int>()
+    val foldKeys = SectionFoldKeys(countsJoinedParts = blocks.any { it is ChordProBlock.ChordDiagram })
 
     /**
      * Adds a section and what [joinCutSections] joined to it, or only the comments where lyrics-only mode leaves it
@@ -110,15 +104,17 @@ internal fun ChordProSong.toRenderSections(
         return true
     }
 
-    val groups = blocks.withNumberedSections(defaultLabels).joinCutSections(joinsTimings = !showsTiming)
+    val groups = blocks.withNumberedSections(defaultLabels).joinCutSections(
+        joinsTimings = !showsTiming,
+        joinsDiagram = { (placedChords.getOrNull(it) ?: -1) < 0 },
+    )
     // The key change each group starts under, which moves the ABC tunes in it as it moves the chords.
     val startOffsets = groupStartOffsetsOf(groups)
     var groupStart = 0
     groups.forEachIndexed { groupIndex, pieces ->
         val sectionCount = sections.size
         val block = pieces.firstSection()
-        val continuesAfterTiming = isAfterTiming && block is ChordProBlock.Section && block.isContinuation
-        isAfterTiming = block is ChordProBlock.Timing || (isAfterTiming && block !is ChordProBlock.Section)
+        val sectionFoldKey = foldKeys.keyOf(pieces)
         when (block) {
             is ChordProBlock.Break -> Unit // The column layout makes its own breaks.
 
@@ -126,7 +122,6 @@ internal fun ChordProSong.toRenderSections(
             is ChordProBlock.Image -> sections += RenderSection.Image(block, imageSizes[block.src])
 
             is ChordProBlock.ChordDiagram -> placedChords.drop(diagramCount).take(pieces.size).filter { it >= 0 }.let { places ->
-                diagramCount += pieces.size
                 if (places.isNotEmpty()) sections += RenderSection.Chords(cells = emptyList(), places = places)
             }
 
@@ -144,8 +139,9 @@ internal fun ChordProSong.toRenderSections(
                 var header: String? = block.header(defaultLabels)
                 // A recall is folded apart from the chorus it repeats, as the chorus it is, and whatever of it is
                 // shown after its first piece is named after that piece.
-                val recallFoldKey = foldNameCounts.nextFoldKey(label ?: SectionType.Chorus.foldName)
-                block.blocks.joinCutSections().forEachIndexed { index, recalled ->
+                val recallFoldKey = foldKeys.next(label ?: SectionType.Chorus.foldName)
+                // It never repeats the diagrams of the chorus, so it is whole over every one of them.
+                block.blocks.joinCutSections(joinsDiagram = { true }).forEachIndexed { index, recalled ->
                     when (val first = recalled.firstSection()) {
                         is ChordProBlock.Section -> {
                             val foldKey = if (index == 0) recallFoldKey else "$recallFoldKey/$index"
@@ -165,18 +161,59 @@ internal fun ChordProSong.toRenderSections(
             is ChordProBlock.Section -> addSection(
                 pieces = pieces,
                 header = if (block.isContinuation) UNNAMED_SECTION_HEADER else block.header(defaultLabels),
-                foldKey = lastFoldKey?.takeIf { continuesAfterTiming }?.let { "$it$TIMING_CONTINUATION_SEPARATOR${++timingContinuations}" }
-                    ?: foldNameCounts.nextFoldKey(block.foldName()).also {
-                        lastFoldKey = it
-                        timingContinuations = 0
-                    },
+                foldKey = checkNotNull(sectionFoldKey),
                 startOffset = startOffsets[groupIndex],
             )
         }
         sectionBlocks?.let { ranges -> repeat(sections.size - sectionCount) { ranges += groupStart until groupStart + pieces.size } }
         groupStart += pieces.size
+        diagramCount += pieces.count { it is ChordProBlock.ChordDiagram }
     }
     return sections
+}
+
+/**
+ * The keys the sections of a song are folded under, counted for every section the file has, whether or not this mode
+ * shows it, so that lyrics-only mode dropping a tab does not rename the sections after it.
+ *
+ * The rest of a section a change of tempo or time or a diagram cut is keyed by the section it continues, numbered among
+ * the parts after either, so that switching the metronome or the diagrams on or off, which decides what cuts the section,
+ * neither renumbers the folds after it nor moves a fold to another part of it. For that the parts joined inside a group
+ * are counted too where [countsJoinedParts], which a song without diagrams does not need: only one kind of cut is ever
+ * switched in it, and its saved folds are keyed without them.
+ */
+private class SectionFoldKeys(private val countsJoinedParts: Boolean) {
+    private val nameCounts = mutableMapOf<String, Int>()
+    private var lastKey: String? = null
+    private var continuations = 0
+    private var isAfterCut = false
+
+    fun next(name: String) = nameCounts.nextFoldKey(name)
+
+    /** The key of the section the group [pieces] of [joinCutSections] is of, or null for any other; asked for each in order. */
+    fun keyOf(pieces: List<ChordProBlock>): String? {
+        var key: String? = null
+        (if (countsJoinedParts) pieces else listOf(pieces.firstSection())).forEach { piece ->
+            when (piece) {
+                is ChordProBlock.Section -> {
+                    val continuedKey = lastKey?.takeIf { isAfterCut && piece.isContinuation }
+                    if (continuedKey != null) continuations++
+                    if (key == null) {
+                        key = continuedKey?.let { "$it$CUT_CONTINUATION_SEPARATOR$continuations" } ?: next(piece.foldName()).also {
+                            lastKey = it
+                            continuations = 0
+                        }
+                    }
+                    isAfterCut = false
+                }
+
+                is ChordProBlock.Timing, is ChordProBlock.ChordDiagram -> isAfterCut = true
+
+                else -> Unit
+            }
+        }
+        return key
+    }
 }
 
 /**
@@ -260,8 +297,8 @@ private val SectionType.foldName
         is SectionType.Custom -> name
     }
 
-/** What joins the fold key of a section to the number of the stretch a change of tempo or time cut it into. */
-private const val TIMING_CONTINUATION_SEPARATOR = "~"
+/** What joins the fold key of a section to the number of the stretch a change of tempo or time or a diagram cut it into. */
+private const val CUT_CONTINUATION_SEPARATOR = "~"
 
 /**
  * Drops the chords when they are not wanted, along with the lines that were nothing but chords, and trims the blank
