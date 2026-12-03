@@ -19,11 +19,12 @@ import com.pandulapeter.campfire.domain.api.library.SongSection
  */
 internal fun List<Song>.sortedFor(sortingMode: UserPreferences.SortingMode, normalize: (String) -> String): SortMemo {
     // One artist is one section of the list, so a sort name any of their songs gives them is the one they all sort by;
-    // of several, the first in the alphabet, whatever order the library is read in.
+    // of several, the first in the alphabet, whatever order the library is read in. The songs that name no artist are no
+    // artist's, so one of them names a sort name for nobody.
     val artistSortNames = mutableMapOf<String, String>()
     forEach { song ->
         val sortName = song.sortArtist?.let(normalize)?.takeIf { it.isNotEmpty() } ?: return@forEach
-        val artist = normalize(song.filedArtist)
+        val artist = normalize(song.filedArtist).takeIf { it.isNotEmpty() } ?: return@forEach
         artistSortNames[artist] = artistSortNames[artist]?.let { minOf(it, sortName) } ?: sortName
     }
     val sortable = map { song ->

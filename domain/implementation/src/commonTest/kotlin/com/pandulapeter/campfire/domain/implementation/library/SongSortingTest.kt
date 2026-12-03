@@ -73,6 +73,13 @@ class SongSortingTest {
         assertEquals(listOf("שלוה", "שָׁלוֹם", "שלום", "שלומית"), sorted.songs.map { it.title })
     }
 
+    @Test
+    fun `a sort name in a song that names no artist leaves the songs without an artist where they are`() {
+        val sections = sections(SortingMode.BY_ARTIST, song("Roar", artist = "Katy"), song("Traditional").copy(sortArtist = "Zappa"), song("Anonymous"))
+
+        assertEquals(listOf(listOf("Anonymous", "Traditional"), listOf("Roar")), sections.map { section -> section.songs.map { it.title } })
+    }
+
     private fun sections(sortingMode: SortingMode, vararg songs: Song): List<SongSection> {
         val sorted = songs.toList().sortedFor(sortingMode, NormalizeTextUseCaseImpl()::invoke)
         return sorted.songs.map { sorted.byFileName.getValue(it.fileName) }.cutIntoSections(sortingMode)
