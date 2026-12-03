@@ -176,7 +176,7 @@ internal class IosFilePicker(
 
     override suspend fun saveFile(file: ExportedFile): Boolean {
         // The picker exports a file that already exists, so bytes go to a temporary one first.
-        val url = file.toTemporaryFile() ?: return false
+        val url = file.toTemporaryFile()
         return try {
             withContext(Dispatchers.Main) {
                 suspendCancellableCoroutine { continuation ->
@@ -194,7 +194,7 @@ internal class IosFilePicker(
     override val canShare = true
 
     override suspend fun shareFile(file: ExportedFile): Boolean {
-        val url = file.toTemporaryFile() ?: return false
+        val url = file.toTemporaryFile()
         return withContext(Dispatchers.Main) {
             suspendCancellableCoroutine { continuation ->
                 val host = viewController()
@@ -389,16 +389,16 @@ private fun NSURL.readMapped(limit: Long): ByteArray? {
 /**
  * The export as a file, which is what both the picker and the share sheet take: neither takes bytes. An archive or a
  * PDF already is one, in the exports folder under its own name, which the sheet shows; bytes are written to the
- * temporary directory first. Either is the caller's to delete once the sheet is done with it. Null where the write
- * failed, which the caller reports as an export that did not come out.
+ * temporary directory first. Either is the caller's to delete once the sheet is done with it. A write that fails
+ * throws, since the pickers' false means a sheet that was dismissed, which nobody is told about.
  *
  * On [Dispatchers.IO] because the callers are called on the main dispatcher, where writing would freeze the app.
  */
-private suspend fun ExportedFile.toTemporaryFile(): NSURL? = when (val content = content) {
+private suspend fun ExportedFile.toTemporaryFile(): NSURL = when (val content = content) {
     is ExportedContent.TemporaryFile -> NSURL.fileURLWithPath(content.path)
     is ExportedContent.Bytes -> withContext(Dispatchers.IO) {
         val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + name)
-        if (content.bytes.toNSData().writeToURL(url, atomically = true)) url else null
+        url.also { check(content.bytes.toNSData().writeToURL(it, atomically = true)) { "Could not write \"$name\"." } }
     }
 }
 
