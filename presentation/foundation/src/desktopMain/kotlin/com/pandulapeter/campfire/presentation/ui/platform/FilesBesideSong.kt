@@ -42,7 +42,9 @@ internal fun File.fileBeside(source: String): File? {
     return listOf(path, path.substringAfterLast('/')).distinct()
         .flatMap { listOf(it, LibraryFiles.ARCHIVE_FILES_FOLDER + it) }
         .firstNotNullOfOrNull { candidate ->
-            folder.resolve(candidate).realFile()?.takeIf { file ->
+            // Judged by its spelling before the disk is asked: a rooted name is looked up where it points, which on Windows
+            // may be another computer (`\\host\share\a.png`).
+            folder.resolve(candidate).normalize().takeIf { it.startsWith(folder) }?.realFile()?.takeIf { file ->
                 file.isFile && file.startsWith(folder) && file.length() in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE &&
                     !LibraryFiles.isHiddenFileName(file.name) && LibraryFiles.isAttachmentFileName(file.name)
             }
