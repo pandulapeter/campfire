@@ -45,12 +45,19 @@ internal class FoldStage(private val scope: CoroutineScope) {
     var hiddenKeys by mutableStateOf(emptySet<String>())
         private set
 
+    /** Whether [leavingKey] was toggled again before it had faded out, and is fading back in. */
+    var isReturning by mutableStateOf(false)
+        private set
+
     private val leavingAlpha = Animatable(1f)
     private var job: Job? = null
     private var pendingFold: (() -> Unit)? = null
 
     /** Whether what [key] folds is drawn hidden or fading out, so that its chevron already says folded. */
-    fun isHiding(key: String) = key == leavingKey || key in hiddenKeys
+    fun isHiding(key: String) = key == leavingKey && !isReturning || key in hiddenKeys
+
+    /** Whether what [key] folds is drawn at [alphaOf]: hidden, fading out, or fading back in. */
+    fun isFading(key: String) = key == leavingKey || key in hiddenKeys
 
     /** How opaque what [key] folds is drawn, which is state: read it where it is drawn. */
     fun alphaOf(key: String) = when (key) {
@@ -62,32 +69,35 @@ internal class FoldStage(private val scope: CoroutineScope) {
     /**
      * Folds or unfolds [key], [isCollapsed] saying which one it is in the saved folds, by calling [onToggled] at once for
      * an unfold and once it has faded out on [spec] for a fold. A second toggle while it fades out keeps it unfolded,
-     * fading it back in, and one of another key folds the first at once.
+     * fading it back in, folding another key folds the first at once, and unfolding another lets the first fade on.
      */
     fun toggle(key: String, isCollapsed: Boolean, spec: AnimationSpec<Float>, onToggled: () -> Unit) {
-        val wasLeaving = key == leavingKey && pendingFold != null
-        job?.cancel()
         when {
-            wasLeaving -> {
+            key == leavingKey && pendingFold != null -> {
+                job?.cancel()
                 pendingFold = null
+                isReturning = true
                 job = scope.launch {
                     leavingAlpha.animateTo(1f, spec)
                     leavingKey = null
+                    isReturning = false
                 }
             }
 
-            isCollapsed || isHiding(key) -> {
-                if (key == leavingKey) leavingKey = null
+            isCollapsed || key in hiddenKeys -> {
                 hiddenKeys -= key
                 onToggled()
             }
 
             else -> {
+                job?.cancel()
                 finishPendingFold()
+                val startAlpha = if (key == leavingKey) leavingAlpha.value else 1f
                 pendingFold = onToggled
                 leavingKey = key
+                isReturning = false
                 job = scope.launch {
-                    leavingAlpha.snapTo(1f)
+                    leavingAlpha.snapTo(startAlpha)
                     leavingAlpha.animateTo(0f, spec)
                     finishPendingFold()
                 }
@@ -109,9 +119,9 @@ internal class FoldStage(private val scope: CoroutineScope) {
     }
 }
 
-/** Fades out what [key] folds while its fold is on its way out ([FoldStage]). */
+/** Fades what [key] folds while its fold is on its way out, or back in ([FoldStage]). */
 internal fun Modifier.foldingAway(foldedRuns: FoldedRuns?, key: String) =
-    if (foldedRuns?.isHiding(key) == true) graphicsLayer { alpha = foldedRuns.alphaOf(key) } else this
+    if (foldedRuns?.isFading(key) == true) graphicsLayer { alpha = foldedRuns.alphaOf(key) } else this
 
 /**
  * The [FoldedRuns] of a song whose saved folds are [foldedSections], each toggle staged by a [FoldStage] on [scope] and
@@ -129,11 +139,12 @@ internal fun rememberFoldedRuns(foldedSections: Set<String>, scope: CoroutineSco
     val stage = remember(scope) { FoldStage(scope) }
     SideEffect { stage.forgetShown(foldedSections) }
     val leavingSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    return if (onFoldToggled == null) null else remember(foldedSections, toggledFolds, stage.leavingKey, stage.hiddenKeys, leavingSpec) {
+    return if (onFoldToggled == null) null else remember(foldedSections, toggledFolds, stage.leavingKey, stage.isReturning, stage.hiddenKeys, leavingSpec) {
         FoldedRuns(
             collapsed = foldedSections,
             toggled = toggledFolds,
             hiding = stage::isHiding,
+            fading = stage::isFading,
             alpha = stage::alphaOf,
             onToggled = { key ->
                 stage.toggle(key = key, isCollapsed = key in foldedSections, spec = leavingSpec) {

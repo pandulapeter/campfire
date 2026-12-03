@@ -10,13 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.animation.core.snap
+import androidx.compose.runtime.MonotonicFrameClock
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** The fades are launched on the test's background scope and never run, so a fold is only saved where it is said to be at once. */
+/** The fades are launched on the test's background scope and run only where a test asks for it, so a fold is otherwise saved only where it is said to be at once. */
 class FoldStageTest {
 
     @Test
@@ -43,6 +45,18 @@ class FoldStageTest {
         stage.toggle(key = VERSE, isCollapsed = false, spec = snap()) { saved += VERSE }
         stage.toggle(key = VERSE, isCollapsed = false, spec = snap()) { saved += VERSE }
         assertEquals(emptyList(), saved)
+        assertFalse(stage.isHiding(VERSE))
+        assertTrue(stage.isFading(VERSE))
+    }
+
+    @Test
+    fun `unfolding another section lets a fold fade out and be saved`() = runTest {
+        val stage = FoldStage(CoroutineScope(backgroundScope.coroutineContext + ImmediateFrames))
+        val saved = mutableListOf<String>()
+        stage.toggle(key = VERSE, isCollapsed = false, spec = snap()) { saved += VERSE }
+        stage.toggle(key = CHORUS, isCollapsed = true, spec = snap()) { saved += CHORUS }
+        testScheduler.runCurrent()
+        assertEquals(listOf(CHORUS, VERSE), saved)
     }
 
     @Test
@@ -56,6 +70,10 @@ class FoldStageTest {
         stage.forgetShown(setOf(VERSE))
         assertFalse(stage.isHiding(VERSE))
         assertTrue(stage.isHiding(CHORUS))
+    }
+
+    private object ImmediateFrames : MonotonicFrameClock {
+        override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = onFrame(0)
     }
 
     private companion object {
