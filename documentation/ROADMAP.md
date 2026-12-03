@@ -13,6 +13,9 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Top priority: releases prepared before they are published**: tests, store builds, and screenshots are finished ahead of
+  time, so that publishing takes minutes, needs no macOS runner, and can be repeated store by store.
+  Plan: [release-preparation.md](plans/release-preparation.md)
 - **The full gate of the plain page model**: five held-out folds of the two-model ensemble that now crops pastes and
   documents, as the baseline for later retrains; about ten hours on the GPU, started from a copy-paste prompt.
   Plan: [page-model-full-gate.md](plans/page-model-full-gate.md)
