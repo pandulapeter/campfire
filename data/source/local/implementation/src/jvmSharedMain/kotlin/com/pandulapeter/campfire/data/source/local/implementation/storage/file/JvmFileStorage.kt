@@ -72,24 +72,22 @@ internal class JvmFileStorage(
 
     /**
      * One attribute read per entry, which answers whether it is a file, its size and its date at once, where asking
-     * [File] for the three is three calls into the file system each.
+     * [File] for the three is three calls into the file system each. An entry whose attributes cannot be read is listed
+     * all the same, see [FileStorage.list].
      */
     override suspend fun list(directory: StorageDirectory) = withContext(Dispatchers.IO) {
         listPaths(directory)
             .mapNotNull { path ->
-                // Gone since the listing, or not something the attributes can be read of: left out, as File.isFile
-                // leaves it out.
-                val attributes = try {
+                val name = path.fileName.toString().toLibraryName()
+                try {
                     Files.readAttributes(path, BasicFileAttributes::class.java)
-                } catch (_: IOException) {
+                        .takeIf { it.isRegularFile }
+                        ?.let { StoredFileInfo(name = name, size = it.size(), lastModified = it.lastModifiedTime().toMillis()) }
+                } catch (_: NoSuchFileException) {
+                    // Gone since the listing, or a link to nothing.
                     null
-                }
-                attributes?.takeIf { it.isRegularFile }?.let {
-                    StoredFileInfo(
-                        name = path.fileName.toString().toLibraryName(),
-                        size = it.size(),
-                        lastModified = it.lastModifiedTime().toMillis(),
-                    )
+                } catch (_: IOException) {
+                    StoredFileInfo(name = name, size = 0, lastModified = 0)
                 }
             }
             .sortedBy { it.name }

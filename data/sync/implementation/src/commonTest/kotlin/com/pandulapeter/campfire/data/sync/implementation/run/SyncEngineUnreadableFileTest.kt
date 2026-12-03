@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation.run
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.RecordingLogger
+import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.foreign
 import com.pandulapeter.campfire.data.sync.implementation.indexOf
@@ -20,6 +21,7 @@ import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
 import com.pandulapeter.campfire.data.sync.implementation.tooLarge
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -126,6 +128,33 @@ class SyncEngineUnreadableFileTest {
 
         assertTrue(song(1) in provider.files)
         assertTrue(provider.deleteCalls.isEmpty())
+    }
+
+    @Test
+    fun `a picture listed without its size whose read fails is neither deleted in the folder nor overwritten`() = runTest {
+        val picture = SyncKey(kind = LibraryCollections.FILES, name = "0123456789abcdef.png")
+        val bytes = "Picture".encodeToByteArray()
+        val song = "{image: src=${picture.name}}".encodeToByteArray()
+        val document = syncedIndexOf(mapOf(song(1) to song, picture to bytes)).let { document ->
+            document.copy(
+                entries = document.entries.mapValues { (path, entry) ->
+                    if (path == picture.path) entry.copy(localHash = localImageHash(bytes.size.toLong())) else entry
+                },
+            )
+        }
+        val local = FakeLibraryFileLocalSource(
+            files = mapOf(song(1) to song, picture to ByteArray(0)),
+            onRead = { key -> if (key == picture) throw LibraryStorageException("Damaged") },
+            onWrite = { fail("Written") },
+        )
+        val provider = FakeSyncProvider(files = mapOf(song(1) to song, picture to bytes))
+
+        val completed = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, document))
+
+        assertEquals(listOf(picture.name), completed.summary.failed)
+        assertContentEquals(bytes, provider.files.getValue(picture).first)
+        assertTrue(provider.deleteCalls.isEmpty())
+        assertTrue(picture in local.files)
     }
 
     @Test

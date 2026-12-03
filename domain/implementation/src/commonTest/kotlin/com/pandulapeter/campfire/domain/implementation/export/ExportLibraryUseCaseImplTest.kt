@@ -130,6 +130,18 @@ class ExportLibraryUseCaseImplTest {
     }
 
     @Test
+    fun `names a setlist whose read fails and exports the rest`() = runTest {
+        val result = useCase(
+            songs = listOf(song("a")),
+            setlists = listOf(setlist("x"), setlist("y")),
+            failing = setOf("x.setlist.json"),
+        ).invoke()
+
+        assertEquals(listOf("x.setlist.json"), assertNotNull(result).skippedFileNames)
+        assertEquals(setOf("songs/a.cho", "setlists/y.setlist.json"), archive.packed.keys)
+    }
+
+    @Test
     fun `exports a setlist in the folder that the scan could not decode as it is stored`() = runTest {
         val result = useCase(
             songs = listOf(song("a")),
@@ -229,6 +241,7 @@ class ExportLibraryUseCaseImplTest {
         setlists: List<Setlist>? = emptyList(),
         folder: Map<String, Long> = songs.orEmpty().associate { it.fileName to 10L },
         unreadable: Set<String> = emptySet(),
+        failing: Set<String> = emptySet(),
         setlistFolder: Map<String, Long> = setlists.orEmpty().associate { it.fileName to 2L },
         setlistDocument: String = "{}",
         memoryBudget: Long = ExportLibraryUseCase.MEMORY_BUDGET,
@@ -241,7 +254,11 @@ class ExportLibraryUseCaseImplTest {
         setlistRepository = object : SetlistRepositoryStub() {
             override suspend fun loadSetlistsIfNeeded() = setlists
             override suspend fun loadSetlistFileSizes() = setlistFolder
-            override suspend fun loadSetlistDocument(fileName: String) = if (fileName in unreadable) null else setlistDocument
+            override suspend fun loadSetlistDocument(fileName: String) = when (fileName) {
+                in failing -> throw IllegalStateException("Damaged")
+                in unreadable -> null
+                else -> setlistDocument
+            }
         },
         archiveRepository = archive,
         exportFileRepository = exportFiles,

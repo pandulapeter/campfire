@@ -111,6 +111,10 @@ sealed interface ScannedFile {
  */
 interface FileStorage {
 
+    /**
+     * The files of the directory, without its folders. A file that is there and whose attributes cannot be read is listed
+     * with size 0 and date 0, never left out: sync takes a file missing from the listing for a deleted one.
+     */
     suspend fun list(directory: StorageDirectory): List<StoredFileInfo>
 
     /** The unfiltered directory names, without opening each entry. */

@@ -13,12 +13,16 @@ package com.pandulapeter.campfire.data.source.local.implementation.storage.file
 
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.convert
 import kotlinx.coroutines.test.runTest
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSNumber
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
+import platform.posix.S_IRUSR
+import platform.posix.S_IRWXU
+import platform.posix.chmod
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -153,6 +157,19 @@ class IosFileStorageContractTest : FileStorageContractTest() {
             storage.takeInto(StorageDirectory.IMPORTS, "archive.zip", "$root/missing.zip") { }
         }
         assertFalse(storage.exists(StorageDirectory.IMPORTS, "archive.zip"))
+    }
+
+    @Test
+    fun `a file whose attributes cannot be read fails its read rather than being missing`() = runTest {
+        val storage = newStorage()
+        storage.writeText(StorageDirectory.SONGS, "a.cho", "content")
+        val directory = directoryPath(StorageDirectory.SONGS)
+        chmod(directory, S_IRUSR.convert())
+        try {
+            assertFailsWith<LibraryStorageException> { storage.readBytes(StorageDirectory.SONGS, "a.cho") }
+        } finally {
+            chmod(directory, S_IRWXU.convert())
+        }
     }
 
     /**

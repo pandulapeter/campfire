@@ -30,12 +30,16 @@ import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import platform.Foundation.NSCocoaErrorDomain
 import platform.Foundation.NSData
 import platform.Foundation.NSDataWritingAtomic
 import platform.Foundation.NSDate
 import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileModificationDate
+import platform.Foundation.NSFileNoSuchFileError
+import platform.Foundation.NSFileReadInvalidFileNameError
+import platform.Foundation.NSFileReadNoSuchFileError
 import platform.Foundation.NSFileSize
 import platform.Foundation.NSFileType
 import platform.Foundation.NSFileTypeDirectory
@@ -124,8 +128,12 @@ internal class FoundationFileStorage(
     /** What [list] fetched about one entry, null for a directory and for one gone since the listing. */
     private fun NSURL.listedInfo(): StoredFileInfo? {
         val name = lastPathComponent ?: return null
-        val values = resourceValuesForKeys(LISTED_KEYS, null) ?: return null
-        if ((values[NSURLIsDirectoryKey] as? NSNumber)?.boolValue != false) return null
+        val values = memScoped {
+            val error = alloc<ObjCObjectVar<NSError?>>()
+            resourceValuesForKeys(LISTED_KEYS, error.ptr)
+                ?: return if (error.value.isNoSuchFile()) null else StoredFileInfo(name = name, size = 0, lastModified = 0)
+        }
+        if ((values[NSURLIsDirectoryKey] as? NSNumber)?.boolValue == true) return null
         return StoredFileInfo(
             name = name,
             size = (values[NSURLFileSizeKey] as? NSNumber)?.longLongValue ?: 0L,
@@ -252,8 +260,8 @@ internal class FoundationFileStorage(
     /**
      * `dataWithContentsOfFile` answers nil for a file that is not there and for one it could not read alike, and only
      * the first of those may come back as null: a file reported as missing is a deletion as far as sync is concerned.
-     * So the read comes first, and only a nil is asked about: a file that is not there is missing, and one that is
-     * there could not be read. A directory under the name is missing too, as it is to [list], which leaves it out.
+     * The read's own error tells them apart, since `fileExistsAtPath` is false for a file whose attributes cannot be read
+     * too. A name too long for any file is missing, and so is a directory under the name, which [list] leaves out.
      */
     private fun readData(directory: StorageDirectory, name: String): NSData? {
         val path = filePath(directory, name)
@@ -261,11 +269,16 @@ internal class FoundationFileStorage(
             val error = alloc<ObjCObjectVar<NSError?>>()
             NSData.dataWithContentsOfFile(path, options = 0u, error = error.ptr) ?: run {
                 val isDirectory = alloc<BooleanVar>()
-                if (!fileManager.fileExistsAtPath(path, isDirectory = isDirectory.ptr) || isDirectory.value) return null
+                if (error.value.isNoSuchFile() || error.value.isCocoaError(NSFileReadInvalidFileNameError)) return null
+                if (fileManager.fileExistsAtPath(path, isDirectory = isDirectory.ptr) && isDirectory.value) return null
                 throw LibraryStorageException("Could not read \"$name\": ${error.value?.localizedDescription}")
             }
         }
     }
+
+    private fun NSError?.isNoSuchFile() = isCocoaError(NSFileReadNoSuchFileError) || isCocoaError(NSFileNoSuchFileError)
+
+    private fun NSError?.isCocoaError(code: Long) = this != null && domain == NSCocoaErrorDomain && this.code == code
 
     /** Creates the directory where it is not there yet, a [FOLDER_MARKED] one with its folder kept out of the backup. */
     private fun createDirectory(directory: StorageDirectory) {

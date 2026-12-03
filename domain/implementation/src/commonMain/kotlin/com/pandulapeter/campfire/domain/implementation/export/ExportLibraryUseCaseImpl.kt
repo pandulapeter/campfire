@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.domain.api.export.ExportLibraryUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -93,7 +94,7 @@ internal class ExportLibraryUseCaseImpl(
                 val document = if (setlistFileSizes.getValue(fileName) > ImportLimits.MAX_TEXT_FILE_SIZE) {
                     null
                 } else {
-                    setlistRepository.loadSetlistDocument(fileName)
+                    readSetlist(fileName)
                 }
                 if (document == null) skipped += fileName
                 document?.let { ArchiveEntry(name = "$SETLISTS_DIRECTORY/$fileName", bytes = it.encodeToByteArray()) }
@@ -107,6 +108,15 @@ internal class ExportLibraryUseCaseImpl(
             images = images,
         ) ?: return@withContext null
         ExportLibraryUseCase.Result(file = file, skippedFileNames = skipped)
+    }
+
+    /** Null where the setlist is gone or could not be read, which costs the archive that one file. */
+    private suspend fun readSetlist(fileName: String) = try {
+        setlistRepository.loadSetlistDocument(fileName)
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (_: Exception) {
+        null
     }
 
     /** [fileNames] read in parallel, each answered with null where it is larger than a song can be or could not be read. */

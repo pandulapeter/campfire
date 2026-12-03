@@ -44,10 +44,12 @@ Skipped or unreadable files are logged to the injected `Logger`.
   OPFS root.
 - **Missing vs. failed**: a read returns null **only** for a file that is not there. A file that cannot be read,
   written, or deleted, or a directory that cannot be listed, throws `LibraryStorageException` everywhere, because sync
-  plans a missing file as a deletion that reaches every device. iOS asks `dataWithContentsOfFile` for its `NSError` and
-  re-checks `fileExistsAtPath` on nil (a directory under the name is missing, as in a listing); the JVM catches `java.nio.file.NoSuchFileException` (not Kotlin's) and wraps
-  other `IOException`s; OPFS folds only `NotFoundError` into null, and drops an entry that vanishes between listing and
-  stat (sync deletes while the live rescan lists).
+  plans a missing file as a deletion that reaches every device. For the same reason `list` keeps a file whose attributes
+  cannot be read, with size 0 and date 0. iOS decides by `dataWithContentsOfFile`'s `NSError`, never by
+  `fileExistsAtPath`, which is false for such a file too (a directory under the name is missing, as in a listing); the
+  JVM catches `java.nio.file.NoSuchFileException` (not Kotlin's) and wraps other `IOException`s; OPFS folds only
+  `NotFoundError` into null, and drops an entry that vanishes between listing and stat (sync deletes while the live
+  rescan lists).
 - Every `catch (Exception)` around a read rethrows `CancellationException` first.
 - **Out of space**: a write refused for room carries `OutOfSpaceException` (`:data:model`) as its cause, told by the
   message on the JVM (`ENOSPC`, Windows' wording; `JvmOutOfSpace.kt`), Cocoa's or POSIX's error on iOS, and

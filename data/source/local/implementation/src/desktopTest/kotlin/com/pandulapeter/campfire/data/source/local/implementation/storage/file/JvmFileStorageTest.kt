@@ -103,6 +103,22 @@ class JvmFileStorageTest {
     }
 
     @Test
+    fun `lists a file whose attributes cannot be read`() = runBlocking {
+        fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
+        val directory = root.resolve("library/songs")
+        // A folder that can be listed but not searched.
+        directory.setExecutable(false)
+        try {
+            // Permissions mean nothing to a superuser or on Windows, and the case cannot be set up there.
+            if (directory.resolve("a.cho").exists()) return@runBlocking
+
+            assertEquals(listOf(StoredFileInfo(name = "a.cho", size = 0, lastModified = 0)), fileStorage.list(StorageDirectory.SONGS))
+        } finally {
+            directory.setExecutable(true)
+        }
+    }
+
+    @Test
     fun `reports a directory it cannot list as a storage failure`() = runBlocking {
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
         val directory = root.walk().first { it.name == "songs" && it.isDirectory }
