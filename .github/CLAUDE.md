@@ -129,7 +129,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 
 - **Every Gradle build goes through `.github/scripts/gradlew_retrying.sh`**, which runs it again (up to three times,
   a minute apart, then two) when its output names a failed download: Maven Central answers the runners' shared
-  addresses with 429 now and then, which Gradle does not retry. Any other failure ends the step at once.
+  addresses with 429 now and then, which Gradle does not retry. The runs again read Google's mirror of it
+  instead. Any other failure ends the step at once.
 - `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
   links the framework the store gets.
 - `fix-issues.yml` (by hand): Claude Code lands the plans in `documentation/issues/`, one commit each in the README's

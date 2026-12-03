@@ -8,8 +8,9 @@
 
 # Runs ./gradlew with the given arguments, and runs it again when it failed on a download, for every workflow. Maven
 # Central answers the runners' shared addresses with 429 Too Many Requests now and then, and Gradle retries only 5xx
-# answers, then disables the repository for the rest of the build. A failure whose output names no download error (a
-# compilation, a test) is not retried. Stdout and stderr come out merged.
+# answers, then disables the repository for the rest of the build. The runs again take Central's files from Google's
+# mirror of it (maven_central_mirror.init.gradle), as the refusals can outlast every wait. A failure whose output names no
+# download error (a compilation, a test) is not retried. Stdout and stderr come out merged.
 #
 #     bash .github/scripts/gradlew_retrying.sh ARGUMENTS ...
 #
@@ -34,4 +35,7 @@ while true; do
     echo "::warning::Gradle failed on a download (attempt $attempt of $ATTEMPTS); trying again in ${delay}s."
     sleep "$delay"
     attempt=$((attempt + 1))
+    if [ "$attempt" -eq 2 ]; then
+        set -- --init-script "$(dirname "$0")/maven_central_mirror.init.gradle" "$@"
+    fi
 done
