@@ -60,6 +60,8 @@ fun CampfireListItem(
         hoveredShape = shape,
         draggedShape = shape,
     )
+    // A disabled row keeps its container, which Material paints in the surface color whatever the row stands on.
+    val itemColors = colors.copy(disabledContainerColor = colors.containerColor)
     val insetModifier = modifier.padding(horizontal = ROW_SHAPE_INSET)
     when {
         onClick == null -> ListItem(
@@ -71,7 +73,7 @@ fun CampfireListItem(
             trailingContent = trailingContent,
             verticalAlignment = Alignment.CenterVertically,
             shapes = shapes,
-            colors = colors,
+            colors = itemColors,
             contentPadding = contentPadding,
             content = headlineContent,
         )
@@ -86,7 +88,7 @@ fun CampfireListItem(
             trailingContent = trailingContent,
             verticalAlignment = Alignment.CenterVertically,
             shapes = shapes,
-            colors = colors,
+            colors = itemColors,
             contentPadding = contentPadding,
             content = headlineContent,
         )
@@ -100,7 +102,7 @@ fun CampfireListItem(
             trailingContent = trailingContent,
             verticalAlignment = Alignment.CenterVertically,
             shapes = shapes,
-            colors = colors,
+            colors = itemColors,
             contentPadding = contentPadding,
             content = headlineContent,
         )
