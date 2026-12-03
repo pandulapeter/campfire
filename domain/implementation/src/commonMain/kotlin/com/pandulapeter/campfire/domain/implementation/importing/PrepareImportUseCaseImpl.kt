@@ -120,9 +120,15 @@ internal class PrepareImportUseCaseImpl(
             }
         }
 
+        val looseFiles = LooseSongFiles.of(files, songRepository, songContentRepository, imageRepository)
+        if (looseFiles.taken.isNotEmpty()) {
+            logger.log("Import: ${looseFiles.taken.size} loose files belong to songs, ${looseFiles.restoring.size} of them in the library.")
+        }
         val unpacking = UnpackingProgress(files, onProgress)
-        files.forEachIndexed { index, file ->
+        files.forEachIndexed { index, arrived ->
             yield()
+            // A file a song names is that song's, neither a song of its own nor one the import skips.
+            val file = if (index in looseFiles.taken) return@forEachIndexed else looseFiles.songs[index] ?: arrived
             unpacking.start(index)
             val isArchiveByName = LibraryFiles.isArchiveFileName(file.name)
             val staged = file.staged
@@ -175,7 +181,7 @@ internal class PrepareImportUseCaseImpl(
             (intake != ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)).also { isPicture -> if (!isPicture) triage.skippedFileNames += file.name }
         }
         val linkedImages = pictureLinks.planned(files = songFiles.map { it.file }, remainingImageSize = ImportLimits.MAX_IMPORT_IMAGES_SIZE, onProgress = onProgress)
-        val songs = planSongs(songFiles, documentFiles, triage, linkedImages, onProgress)
+        val songs = planSongs(songFiles, documentFiles, triage, linkedImages, onProgress) + looseFiles.restoring
         return ImportPlan(
             songs = songs,
             setlists = planSetlists(setlistFiles, triage, songs),

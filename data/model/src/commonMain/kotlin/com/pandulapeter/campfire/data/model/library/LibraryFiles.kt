@@ -174,6 +174,9 @@ object LibraryFiles {
         ".gp", ".gp3", ".gp4", ".gp5", ".gpx", ".mscz", ".musicxml", ".mxl", ".abc",
     )
 
+    /** Whether a file called [name] is of a type a song can attach. */
+    fun isAttachmentFileName(name: String) = ATTACHMENT_EXTENSIONS.any { name.endsWith(it, ignoreCase = true) }
+
     /** The fewest and the most hex digits of its SHA-256 a library file is named by, see [isLibraryImageName]. */
     const val MIN_IMAGE_NAME_DIGITS = 16
     const val MAX_IMAGE_NAME_DIGITS = 64

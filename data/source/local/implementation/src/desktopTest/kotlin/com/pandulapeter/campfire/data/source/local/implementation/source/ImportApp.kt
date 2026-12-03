@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.data.model.importing.ImportBookkeeping
 import com.pandulapeter.campfire.data.model.importing.ImportBudget
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
-import com.pandulapeter.campfire.data.model.importing.ImportIntake
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.ExportedContent
@@ -55,25 +54,36 @@ internal class ImportApp : AutoCloseable {
     private val koin = koinApplication.koin
 
     /** [archive] received into the staging folder, as the intake receives one, and imported. */
-    suspend fun import(name: String, archive: ByteArray): ImportOutcome {
-        val staged = koin.get<ImportStagingLocalSource>().receiveArchive(announcedSize = archive.size.toLong()).run {
-            write(archive, 0, archive.size)
+    suspend fun import(name: String, archive: ByteArray) = importFile(staged(name, archive))
+
+    private suspend fun staged(name: String, bytes: ByteArray) = ImportedFile(
+        name = name,
+        bytes = ByteArray(0),
+        staged = koin.get<ImportStagingLocalSource>().receiveArchive(announcedSize = bytes.size.toLong()).run {
+            write(bytes, 0, bytes.size)
             finish()
-        }
-        return importFile(ImportedFile(name = name, bytes = ByteArray(0), staged = staged))
-    }
+        },
+    )
 
     /**
-     * A file picked as the platforms read one ([ImportIntake.decide] on its head, then [ImportBudget]): an archive by its
+     * A file picked as the platforms read one ([ImportBudget.take]): an archive by its
      * name or its bytes received into the staging folder, anything else read whole or left unread as a picker leaves it.
      */
-    suspend fun importPicked(name: String, bytes: ByteArray): ImportOutcome {
-        val head = bytes.copyOf(minOf(bytes.size, ImportLimits.SNIFF_LENGTH))
-        return when (val decision = ImportIntake.decide(name = name, size = bytes.size.toLong(), head = head)) {
-            ImportIntake.Decision.Stage -> import(name = name, archive = bytes)
-            is ImportIntake.Decision.LeaveUnread -> importFile(ImportedFile.unread(name, isTooLarge = decision.isTooLarge))
-            is ImportIntake.Decision.ReadWhole -> importFile(ImportBudget().read(name = name, size = bytes.size.toLong()) { bytes } ?: fail("$name was not read"))
+    suspend fun importPicked(name: String, bytes: ByteArray) = importPicked(listOf(name to bytes))
+
+    /** [importPicked] of several files picked together. */
+    suspend fun importPicked(files: List<Pair<String, ByteArray>>): ImportOutcome {
+        val budget = ImportBudget()
+        val picked = files.map { (name, bytes) ->
+            budget.take(
+                name = name,
+                size = bytes.size.toLong(),
+                head = bytes.copyOf(minOf(bytes.size, ImportLimits.SNIFF_LENGTH)),
+                readBytes = { bytes },
+                stage = { staged(name, bytes) },
+            ) ?: fail("$name was not read")
         }
+        return importFile(*picked.toTypedArray())
     }
 
     /** The whole library as the app exports it, failing where the export leaves anything out. */
@@ -86,10 +96,9 @@ internal class ImportApp : AutoCloseable {
         }
     }
 
-    private suspend fun importFile(file: ImportedFile): ImportOutcome {
-        val staged = file.staged
+    private suspend fun importFile(vararg files: ImportedFile): ImportOutcome {
         val outcome = try {
-            val plan = koin.get<PrepareImportUseCase>()(listOf(file))
+            val plan = koin.get<PrepareImportUseCase>()(files.toList())
             val result = koin.get<ApplyImportUseCase>()(plan = plan, choices = ImportChoices(), bookkeeping = ImportBookkeeping())
             ImportOutcome(plan = plan, result = result, library = library(), failure = null)
         } catch (exception: CancellationException) {
@@ -97,8 +106,8 @@ internal class ImportApp : AutoCloseable {
         } catch (exception: Exception) {
             ImportOutcome(plan = null, result = null, library = library(), failure = exception::class.simpleName + ": " + exception.message)
         }
-        koin.get<DeleteImportStagingUseCase>()(listOfNotNull(staged))
-        assertEquals(emptyList(), storage.listNames(StorageDirectory.IMPORTS), "The staging folder after importing ${file.name} settled")
+        koin.get<DeleteImportStagingUseCase>()(files.mapNotNull { it.staged })
+        assertEquals(emptyList(), storage.listNames(StorageDirectory.IMPORTS), "The staging folder after importing ${files.map { it.name }} settled")
         return outcome
     }
 

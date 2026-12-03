@@ -391,7 +391,7 @@ class ImportController(
                     if (isReviewed) reportState.closeLoading()
                     activeRequest = null
                     return newSong
-                } else if (request.shouldReview && areSongsEnabled && (plan.librarySong != null || plan.librarySetlist != null)) {
+                } else if (request.shouldReview && areSongsEnabled && plan.isInLibrary) {
                     // The library holds the song or the setlist as it is, so there is nothing to review and nothing to write: it is opened.
                     activeRequest = null
                     applyImportPlan(
@@ -600,7 +600,7 @@ class ImportController(
                     if (request.shouldAnnounceResult) {
                         // A lone song or setlist opened from the library wrote nothing, which one sentence says better than counts.
                         messageSink.sendMessage(
-                            if (opensLibraryItem) Message.AlreadyInLibrary else Message.ImportFinished(result, hasDetails = false),
+                            if (opensLibraryItem && result.restoredFileCount == 0) Message.AlreadyInLibrary else Message.ImportFinished(result, hasDetails = false),
                         )
                     }
                 }

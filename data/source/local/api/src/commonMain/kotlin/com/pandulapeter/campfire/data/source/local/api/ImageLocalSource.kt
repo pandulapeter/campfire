@@ -55,6 +55,9 @@ interface ImageLocalSource {
      */
     suspend fun readStagedHead(staged: StagedFile, length: Int): ByteArray?
 
+    /** [hashImage] of a staged file, where it is now; null where it is gone or no longer of its size. */
+    suspend fun hashStaged(staged: StagedFile): String?
+
     /**
      * Puts a file the import staged into the shelf as [name], its content name. A rename where the platform has one
      * (atomic, the file never read), on the web the file written whole with the atomic write of [writeImage], then the

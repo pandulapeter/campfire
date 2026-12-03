@@ -400,8 +400,8 @@ class ImportWork(
                 files.map { file ->
                     val reception = file.receiving
                     when {
-                        reception != null -> receivedFile(file.name) { reception.await() }
-                        file.isArchiveHeldInMemory -> receivedFile(file.name) {
+                        reception != null -> receivedFile(file) { reception.await() }
+                        file.isArchiveHeldInMemory -> receivedFile(file) {
                             useCases.receiveImportArchive.stage(file.bytes).also { stagedFromMemory += it }
                         }
                         else -> file
@@ -422,16 +422,17 @@ class ImportWork(
         }
     }
 
-    private suspend fun receivedFile(name: String, receive: suspend () -> StagedFile): ImportedFile = try {
-        ImportedFile(name = name, bytes = ByteArray(0), staged = receive())
+    private suspend fun receivedFile(file: ImportedFile, receive: suspend () -> StagedFile): ImportedFile = try {
+        ImportedFile(name = file.name, bytes = ByteArray(0), staged = receive(), isCompanion = file.isCompanion)
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: StagingRefusedException.TooLarge) {
-        ImportedFile.unread(name, isTooLarge = true)
+        ImportedFile.unread(file.name, isTooLarge = true)
     } catch (exception: Exception) {
-        if (exception.isOutOfSpace()) throw ArchiveNotReceivedException(exception)
-        println("Could not receive \"$name\": ${exception.message}")
-        ImportedFile.unread(name)
+        // A file only a song could attach is no reason to refuse the songs it came with.
+        if (exception.isOutOfSpace() && !file.isCompanion) throw ArchiveNotReceivedException(exception)
+        println("Could not receive \"${file.name}\": ${exception.message}")
+        ImportedFile.unread(file.name)
     }
 
     /**

@@ -69,6 +69,8 @@ internal class FakeImageLocalSource : ImageLocalSource {
 
     override suspend fun readStagedHead(staged: StagedFile, length: Int) = bytesOf(staged)?.let { it.copyOf(minOf(length, it.size)) }
 
+    override suspend fun hashStaged(staged: StagedFile) = bytesOf(staged)?.let(Sha256::hashToHex)
+
     override suspend fun moveStagedFile(staged: StagedFile, shelf: ImageShelf, name: String) {
         val bytes = bytesOf(staged) ?: throw LibraryStorageException("${staged.name} is gone.")
         shelves.getValue(shelf).getOrPut(name) { bytes }

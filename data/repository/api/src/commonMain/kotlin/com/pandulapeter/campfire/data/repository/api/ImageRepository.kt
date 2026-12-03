@@ -65,6 +65,12 @@ interface ImageRepository {
      */
     suspend fun loadStagedImage(file: StagedFile): ByteArray?
 
+    /**
+     * [file], received into the staging folder with no hash, with its content's, which a file a song shows or attaches is
+     * named by; null where it is gone.
+     */
+    suspend fun hashedStagedFile(file: StagedFile): StagedFile?
+
     /** The names of the library's files, pictures and attachments (never the draft's), sorted: what an export may carry. */
     suspend fun loadLibraryImageNames(): List<String>
 

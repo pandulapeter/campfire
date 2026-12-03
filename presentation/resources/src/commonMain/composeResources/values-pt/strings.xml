@@ -116,6 +116,10 @@
         <item quantity="one">%1$d repertório importado</item>
         <item quantity="other">%1$d repertórios importados</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">%1$d arquivo que faltava adicionado</item>
+        <item quantity="other">%1$d arquivos que faltavam adicionados</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d música já está na sua biblioteca</item>
         <item quantity="other">%1$d músicas já estão na sua biblioteca</item>

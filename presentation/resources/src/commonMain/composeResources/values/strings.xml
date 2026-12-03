@@ -116,6 +116,10 @@
         <item quantity="one">%1$d setlist imported</item>
         <item quantity="other">%1$d setlists imported</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">%1$d missing file added</item>
+        <item quantity="other">%1$d missing files added</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d song already in your library</item>
         <item quantity="other">%1$d songs already in your library</item>

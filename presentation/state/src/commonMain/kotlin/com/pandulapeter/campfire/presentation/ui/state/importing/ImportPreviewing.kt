@@ -43,6 +43,14 @@ internal val ImportPlan.librarySetlist
             skippedFileNames.isEmpty() && oversizedFileNames.isEmpty() && unreadableDocumentFileNames.isEmpty()
     }
 
+/**
+ * Whether there is nothing to ask about the batch: one song or setlist the library holds as it is, or nothing but files its
+ * songs were missing, which a review would have no Import to put back with.
+ */
+internal val ImportPlan.isInLibrary
+    get() = librarySong != null || librarySetlist != null ||
+        songs.any { it.isRestoringFiles } && songs.all { it.status == ImportPlan.Status.IDENTICAL } && setlists.all { it.status == ImportPlan.Status.IDENTICAL }
+
 /** The entry the preview of a batch of one song is about, see [ImportPreview.singleSong]. */
 internal val PREVIEWED_SONG_KEY = ImportEntryKey(ImportEntryKey.Kind.SONG, 0)
 

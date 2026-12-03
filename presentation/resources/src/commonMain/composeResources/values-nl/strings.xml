@@ -116,6 +116,10 @@
         <item quantity="one">%1$d setlist geïmporteerd</item>
         <item quantity="other">%1$d setlists geïmporteerd</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">%1$d ontbrekend bestand toegevoegd</item>
+        <item quantity="other">%1$d ontbrekende bestanden toegevoegd</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d nummer al in je bibliotheek</item>
         <item quantity="other">%1$d nummers al in je bibliotheek</item>

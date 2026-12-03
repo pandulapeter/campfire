@@ -100,6 +100,15 @@ class ImportOutcomeTest {
     }
 
     @Test
+    fun `a batch that only puts back missing files is not reviewed`() {
+        val restoring = entry(ImportPlan.Status.IDENTICAL).copy(isRestoringFiles = true)
+
+        assertTrue(ImportPlan(songs = listOf(restoring, restoring), skippedFileNames = listOf("other.mp3")).isInLibrary)
+        assertFalse(ImportPlan(songs = listOf(restoring, entry(ImportPlan.Status.NEW))).isInLibrary)
+        assertFalse(ImportPlan(songs = listOf(entry(ImportPlan.Status.IDENTICAL), entry(ImportPlan.Status.IDENTICAL))).isInLibrary)
+    }
+
+    @Test
     fun `a batch of one setlist the library holds as it is - songs and all - is the library’s setlist`() {
         val setlist = setlistEntry(ImportPlan.Status.IDENTICAL)
 

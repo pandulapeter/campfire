@@ -116,6 +116,10 @@
         <item quantity="one">%1$d scaletta importata</item>
         <item quantity="other">%1$d scalette importate</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">%1$d file mancante aggiunto</item>
+        <item quantity="other">%1$d file mancanti aggiunti</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d canzone già nella tua libreria</item>
         <item quantity="other">%1$d canzoni già nella tua libreria</item>

@@ -39,6 +39,8 @@ internal class RecordingImageRepository : ImageRepository {
 
     override suspend fun loadStagedImage(file: StagedFile): ByteArray? = throw UnsupportedOperationException()
 
+    override suspend fun hashedStagedFile(file: StagedFile): StagedFile? = throw UnsupportedOperationException()
+
     override suspend fun loadLibraryImageNames(): List<String> = throw UnsupportedOperationException()
 
     override suspend fun libraryNameOf(content: IncomingContent): ImageIntake = throw UnsupportedOperationException()

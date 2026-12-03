@@ -23,6 +23,12 @@ object ImportIntake {
         /** Copied into the staging folder as it is read, and unpacked from there as an archive. */
         data object Stage : Decision
 
+        /**
+         * Copied into the staging folder as it is read, for a song that names it ([ImportedFile.isCompanion]), and never
+         * unpacked: a recording, a video, or another file the import makes no song of.
+         */
+        data object StageCompanion : Decision
+
         /** Not read at all: reported as too large ([isTooLarge]), or as a file the import does not take. */
         data class LeaveUnread(val isTooLarge: Boolean) : Decision
     }
@@ -37,7 +43,8 @@ object ImportIntake {
      * picture chosen on its own is only ever read as a picture; both keep their limits. An archive is left unread as too
      * large only past [ImportLimits.MAX_STAGED_ARCHIVE_SIZE], every other file within the limit it is read with today,
      * which the head now tells before anything else is read: a text name that is no zip by its bytes is held to
-     * [ImportLimits.MAX_TEXT_FILE_SIZE], and a name the import does not know is read only as a text within it.
+     * [ImportLimits.MAX_TEXT_FILE_SIZE], and a name the import does not know is read only as a text within it. What is no
+     * text either is kept only where a song could attach it, within [ImportLimits.MAX_ATTACHMENT_FILE_SIZE].
      */
     fun decide(name: String, size: Long?, head: ByteArray): Decision = when {
         LibraryFiles.isImageFileName(name) -> Decision.ReadWhole(ImportLimits.MAX_PICKED_IMAGE_FILE_SIZE)
@@ -53,7 +60,11 @@ object ImportIntake {
             Decision.ReadWhole(ImportLimits.maxSizeOf(name))
         }
         LibraryFiles.isBinaryFileName(name) || !LibraryFiles.isTextLike(head.copyOf(minOf(head.size, ImportLimits.SNIFF_LENGTH))) ->
-            Decision.LeaveUnread(isTooLarge = false)
+            if (size != null && size in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE && LibraryFiles.isAttachmentFileName(name)) {
+                Decision.StageCompanion
+            } else {
+                Decision.LeaveUnread(isTooLarge = false)
+            }
         size != null && size > ImportLimits.MAX_TEXT_FILE_SIZE -> Decision.LeaveUnread(isTooLarge = false)
         else -> Decision.ReadWhole(ImportLimits.MAX_TEXT_FILE_SIZE)
     }

@@ -42,6 +42,8 @@ data class ImportResult(
      * each once, as the review counted them; their files show as missing.
      */
     val songsWithFilesLeftOut: List<SongWithFilesLeftOut> = emptyList(),
+    /** How many files songs of the library were missing the batch put back, see [ImportPlan.SongEntry.isRestoringFiles]. */
+    val restoredFileCount: Int = 0,
 ) {
 
     /** A song of [songsWithFilesLeftOut], by its library name, and how many of the files it names it came without. */

@@ -239,7 +239,7 @@ class ImportBudget {
 
     /**
      * [read] for a platform that has peeked at the file's first bytes ([head]): an archive is handed to [stage] instead
-     * of being read, costing the selection nothing, and anything else is read whole as [read] reads it, or left unread where [ImportIntake.decide] says so.
+     * of being read, costing the selection nothing, as is a file only a song could attach, and anything else is read whole as [read] reads it, or left unread where [ImportIntake.decide] says so.
      *
      * @param readBytes As for [read], the bytes of the whole file, [head] included.
      * @param stage Starts receiving the file into the staging folder and hands it over as such; null for a file that
@@ -253,6 +253,7 @@ class ImportBudget {
         stage: () -> ImportedFile?,
     ): ImportedFile? = when (val decision = ImportIntake.decide(name = name, size = size, head = head)) {
         ImportIntake.Decision.Stage -> stage()
+        ImportIntake.Decision.StageCompanion -> stage()?.copy(isCompanion = true)
         is ImportIntake.Decision.LeaveUnread -> ImportedFile.unread(name, isTooLarge = decision.isTooLarge)
         is ImportIntake.Decision.ReadWhole -> read(name = name, size = size, readBytes = readBytes)
     }

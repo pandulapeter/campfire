@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.import_details
 import com.pandulapeter.campfire.presentation.resources.import_status_stopped
 import com.pandulapeter.campfire.presentation.resources.import_preview_already_there
 import com.pandulapeter.campfire.presentation.resources.import_result_setlists_already_there
+import com.pandulapeter.campfire.presentation.resources.import_result_files_restored
 import com.pandulapeter.campfire.presentation.resources.import_result_songs_already_there
 import com.pandulapeter.campfire.presentation.resources.import_result_nothing
 import com.pandulapeter.campfire.presentation.resources.import_result_setlists
@@ -279,6 +280,7 @@ private fun importCounts(result: ImportResult) = listOf(
     Res.plurals.import_result_songs to result.importedSongFileNames.size,
     Res.plurals.import_result_setlists to result.importedSetlistFileNames.size,
     // One list holds both, and a bare count beside "1 setlist imported" would read as that many setlists.
+    Res.plurals.import_result_files_restored to result.restoredFileCount,
     Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) },
     Res.plurals.import_result_setlists_already_there to result.duplicateFileNames.count(LibraryFiles::isSetlistFileName),
     Res.plurals.import_result_skipped to result.skippedFileNames.size,

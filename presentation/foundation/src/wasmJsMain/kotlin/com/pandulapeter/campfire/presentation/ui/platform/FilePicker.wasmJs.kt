@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportBudget
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.songFileReferenceKey
 import com.pandulapeter.campfire.data.model.web.PickedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import kotlinx.coroutines.CancellationException
@@ -297,13 +298,23 @@ fun droppedFiles(): Flow<List<ImportedFile>> = flow {
  */
 private suspend fun JsArray<JsAny>.toImportedFiles(isDrop: Boolean = false, receiver: ArchiveReceiver? = null): List<ImportedFile> {
     val budget = ImportBudget()
-    return (0 until length).mapNotNull { index ->
+    val read = (0 until length).mapNotNull { index ->
         get(index)?.let { item ->
-            if (isDrop) {
-                droppedFile(item).toImportedFile(budget, isInFolder = isDroppedInFolder(item), receiver = receiver)
-            } else {
-                item.toImportedFile(budget, isInFolder = false, receiver = receiver)
-            }
+            val file = if (isDrop) droppedFile(item) else item
+            file.toImportedFile(budget, isInFolder = isDrop && isDroppedInFolder(item), receiver = receiver)?.let { file to it }
+        }
+    }
+    if (!isDrop || receiver == null) return read.map { it.second }
+    // What a folder's walk left unread (its pictures and recordings) is received after all where one of its songs names it.
+    val named = read.flatMapTo(hashSetOf()) { (_, imported) -> imported.songFileSources.mapNotNull(::songFileReferenceKey) }
+    return read.map { (file, imported) ->
+        val isWanted = imported.bytes.isEmpty() && imported.receiving == null && !imported.isTooLarge &&
+            LibraryFiles.isAttachmentFileName(imported.name) && LibraryFiles.identityKey(imported.name) in named
+        val size = if (isWanted) fileSize(file).toLong() else 0L
+        if (size in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE) {
+            receiver.receive(name = imported.name, announcedSize = size) { archive -> archive.take(file = PickedFile(file), size = size) {} }.copy(isCompanion = true)
+        } else {
+            imported
         }
     }
 }

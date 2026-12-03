@@ -129,6 +129,11 @@
         <item quantity="two">שני סט־ליסטים יובאו</item>
         <item quantity="other">%1$d סט־ליסטים יובאו</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">קובץ חסר אחד נוסף</item>
+        <item quantity="two">שני קבצים חסרים נוספו</item>
+        <item quantity="other">%1$d קבצים חסרים נוספו</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">שיר אחד כבר נמצא בספרייה</item>
         <item quantity="two">שני שירים כבר נמצאים בספרייה</item>

@@ -128,6 +128,11 @@
         <item quantity="few">Zaimportowano %1$d setlisty</item>
         <item quantity="other">Zaimportowano %1$d setlist</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">Dodano %1$d brakujący plik</item>
+        <item quantity="few">Dodano %1$d brakujące pliki</item>
+        <item quantity="other">Dodano %1$d brakujących plików</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d piosenka jest już w bibliotece</item>
         <item quantity="few">%1$d piosenki są już w bibliotece</item>

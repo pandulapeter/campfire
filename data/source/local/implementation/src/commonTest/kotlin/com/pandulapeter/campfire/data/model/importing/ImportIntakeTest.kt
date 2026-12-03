@@ -32,10 +32,10 @@ internal class ImportIntakeTest {
     private val textHead = "G   D\nDown by the river\n".encodeToByteArray()
 
     @Test
-    fun `a file of an unknown type is staged only where it is an archive`() = runTest {
+    fun `a file of an unknown type is staged as an archive or for a song that names it`() = runTest {
         val archive = ZipWriter.write(listOf(ZipEntry("a.cho", "{title: A}".encodeToByteArray())))
 
-        assertEquals(Decision.LeaveUnread(isTooLarge = false), ImportIntake.decide("0.mp4", 10L shl 20, ByteArray(512)))
+        assertEquals(Decision.StageCompanion, ImportIntake.decide("0.mp4", 10L shl 20, ByteArray(512)))
         assertEquals(Decision.Stage, ImportIntake.decide("library.sbpbackup2", archive.size.toLong(), archive))
     }
 
@@ -45,7 +45,7 @@ internal class ImportIntakeTest {
 
         assertEquals(Decision.ReadWhole(ImportLimits.MAX_TEXT_FILE_SIZE), ImportIntake.decide("riverlight.songsheet", textHead.size.toLong(), textHead))
         assertEquals(Decision.LeaveUnread(isTooLarge = false), ImportIntake.decide("riverlight", binary.size.toLong(), binary))
-        assertEquals(Decision.LeaveUnread(isTooLarge = false), ImportIntake.decide("take.mp3", textHead.size.toLong(), textHead))
+        assertEquals(Decision.StageCompanion, ImportIntake.decide("take.mp3", textHead.size.toLong(), textHead))
     }
 
     @Test
@@ -128,10 +128,10 @@ internal class ImportIntakeTest {
         val budget = ImportBudget()
 
         val song = budget.take("huge.txt", ImportLimits.MAX_TEXT_FILE_SIZE + 1, textHead, readBytes = { error("read") }, stage = { error("staged") })
-        val video = budget.take("video.mp4", 100, ByteArray(100), readBytes = { error("read") }, stage = { error("staged") })
+        val video = budget.take("video.avi", 100, ByteArray(100), readBytes = { error("read") }, stage = { error("staged") })
 
         assertEquals(ImportedFile.unread("huge.txt", isTooLarge = true), song)
-        assertEquals(ImportedFile.unread("video.mp4"), video)
+        assertEquals(ImportedFile.unread("video.avi"), video)
     }
 
     @Test

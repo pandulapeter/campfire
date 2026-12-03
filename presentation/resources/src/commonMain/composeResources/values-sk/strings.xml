@@ -129,6 +129,11 @@
         <item quantity="few">%1$d setlisty importované</item>
         <item quantity="other">%1$d setlistov importovaných</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">Doplnený %1$d chýbajúci súbor</item>
+        <item quantity="few">Doplnené %1$d chýbajúce súbory</item>
+        <item quantity="other">Doplnených %1$d chýbajúcich súborov</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d pieseň už je v knižnici</item>
         <item quantity="few">%1$d piesne už sú v knižnici</item>

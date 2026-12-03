@@ -41,6 +41,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * page clutter the import crops before it converts the text (`PageCropper`); a text file picked or opened is read whole.
  * [pageMarks] are the structure marks of such a text's lines where the app read the page itself (see
  * [LoadedPage.Read.marks]), null for a paste or a drop.
+ *
+ * [isCompanion] marks a file staged (or being received) only for a song that names it, which is never unpacked.
  */
 data class ImportedFile(
     val name: String,
@@ -53,6 +55,7 @@ data class ImportedFile(
     val setlistSongTitles: Map<String, String> = emptyMap(),
     val isPageText: Boolean = false,
     val pageMarks: List<PageLineMarks?>? = null,
+    val isCompanion: Boolean = false,
 ) {
 
     /**
@@ -74,14 +77,16 @@ data class ImportedFile(
      * name's word, since a Word file is a zip archive of its parts.
      */
     val isArchive: Boolean
-        get() = staged != null || receiving != null || LibraryFiles.isArchiveFileName(name) ||
-            (!LibraryFiles.isDocumentFileName(name) && LibraryFiles.isZipArchive(bytes))
+        get() = !isCompanion && (
+            staged != null || receiving != null || LibraryFiles.isArchiveFileName(name) ||
+                (!LibraryFiles.isDocumentFileName(name) && LibraryFiles.isZipArchive(bytes))
+            )
 
     override fun equals(other: Any?) = this === other || (
         other is ImportedFile && name == other.name && isTooLarge == other.isTooLarge &&
             isPlainTextByContent == other.isPlainTextByContent && bytes.contentEquals(other.bytes) && images == other.images &&
             staged == other.staged && receiving == other.receiving && setlistSongTitles == other.setlistSongTitles &&
-            isPageText == other.isPageText && pageMarks == other.pageMarks
+            isPageText == other.isPageText && pageMarks == other.pageMarks && isCompanion == other.isCompanion
         )
 
     override fun hashCode() =

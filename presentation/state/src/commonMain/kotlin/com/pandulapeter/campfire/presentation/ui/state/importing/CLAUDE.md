@@ -82,9 +82,11 @@ How files, texts, links, and pages become an import.
 - What the review chose is written by `ApplyImportUseCase`, with what it records for the demo and each shared link;
   the link's trust rule (`sharedLinkChoices`) is `:data:model`'s.
 - Summaries report unreadable documents separately and append the number of converted songs actually written.
+- **Loose files find their songs** (`LooseSongFiles`, `domain/implementation`): a batch that only puts back files the
+  library's songs were missing is written with no review, there being nothing to tick (`isInLibrary`).
 - Pictures arriving alone (`ImportPlan.imageFiles`, nothing else in the batch, read behind no screen) are one new song
   in the editor (`pictureSong`): titled by the first file's name, a directive per picture in order, each kept as a draft
   picture as the editor opens, a refused one said why (none kept, no editor), one over 40 MB among them (unread, so an
-  oversized name, never a review for it). A picture beside anything else, or with
-  the songs off, is reported as skipped. A review row counts the pictures its song brings and the ones it names but
+  oversized name, never a review for it). A picture no song names beside anything else, or
+  with the songs off, is reported as skipped. A review row counts the pictures its song brings and the ones it names but
   leaves out.

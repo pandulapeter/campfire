@@ -162,11 +162,12 @@ private fun File.withExtensionOf(offeredName: String): File {
  * With a [receiver], an archive is not read but received into the staging folder, its copy
  * starting at once over a stream opened as it arrives (`Files.newInputStream`, which Windows opens with delete sharing,
  * so the user's file is never locked against a rename or a deletion) and closed as soon as the copy ends; whatever else
- * is read whole as before, once its first bytes have told it from an archive. Pictures picked for a song pass none.
+ * is read whole as before, once its first bytes have told it from an archive; the files the songs name are found beside
+ * them ([withFilesBesideSongs]). Pictures picked for a song pass none.
  */
 fun List<String>.readAsImportedFiles(receiver: ArchiveReceiver? = archiveReceiver()): List<ImportedFile> {
     val budget = ImportBudget()
-    return flatMap { path ->
+    val read = flatMap { path ->
         val file = File(path)
         if (file.isDirectory) file.filesBelow().map { it to true } else listOf(file to false)
     }.mapNotNull { (file, isInFolder) ->
@@ -190,8 +191,9 @@ fun List<String>.readAsImportedFiles(receiver: ArchiveReceiver? = archiveReceive
         } catch (exception: Exception) {
             println("Could not read \"${file.path}\": ${exception.message}")
             ImportedFile.unread(file.name)
-        }
+        }?.let { file to it }
     }
+    return if (receiver == null) read.map { it.second } else withFilesBesideSongs(read, receiver)
 }
 
 private fun File.isWorthReadingUnknown() = ImportBudget.isWorthReadingUnknown(inputStream().use { it.readNBytes(ImportLimits.SNIFF_LENGTH) })

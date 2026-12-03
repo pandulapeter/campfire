@@ -123,6 +123,7 @@ internal class ImportFilesUseCaseImpl(
         private var adoptedSetlistCount = 0
         private val duplicateFileNames = mutableListOf<String>()
         private val convertedSongFileNames = mutableListOf<String>()
+        private var restoredFileCount = 0
         private val songsWithFilesLeftOut = mutableListOf<ImportResult.SongWithFilesLeftOut>()
 
         /**
@@ -244,6 +245,7 @@ internal class ImportFilesUseCaseImpl(
                         if (entry.isIdenticalToLibraryFile) {
                             IncomingImages.store(entry, writer, storedImages)
                             noteFilesLeftOut(entry, it)
+                            if (entry.isRestoringFiles) restoredFileCount += entry.images.size
                         }
                         // A repeat of an entry left out goes with it, and is not reported again: the review lists only
                         // the first of the repeats, which is already there.
@@ -385,6 +387,7 @@ internal class ImportFilesUseCaseImpl(
             unreadableDocumentFileNames = plan.unreadableDocumentFileNames,
             convertedSongFileNames = convertedSongFileNames,
             songsWithFilesLeftOut = songsWithFilesLeftOut,
+            restoredFileCount = restoredFileCount,
         )
     }
 

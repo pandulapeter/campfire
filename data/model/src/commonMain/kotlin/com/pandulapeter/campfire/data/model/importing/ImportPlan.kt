@@ -99,6 +99,11 @@ data class ImportPlan(
          */
         val pageTitle: String? = null,
         val pageArtist: String? = null,
+        /**
+         * A song of the library's own, [Status.IDENTICAL], listed only because the batch brought files it names and the
+         * library lacks ([images]), which the import puts back; nothing of the song itself arrived.
+         */
+        val isRestoringFiles: Boolean = false,
     )
 
     /**

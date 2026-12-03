@@ -116,6 +116,10 @@
         <item quantity="one">%1$d lista importálva</item>
         <item quantity="other">%1$d lista importálva</item>
     </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">%1$d hiányzó fájl pótolva</item>
+        <item quantity="other">%1$d hiányzó fájl pótolva</item>
+    </plurals>
     <plurals name="import_result_songs_already_there">
         <item quantity="one">%1$d dal már megvolt</item>
         <item quantity="other">%1$d dal már megvolt</item>

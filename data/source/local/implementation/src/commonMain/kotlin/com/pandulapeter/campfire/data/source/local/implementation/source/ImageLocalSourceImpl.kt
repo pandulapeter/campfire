@@ -80,6 +80,8 @@ internal class ImageLocalSourceImpl(
         head
     }
 
+    override suspend fun hashStaged(staged: StagedFile) = importStaging.openSource(staged)?.use { it.sha256Hex() }
+
     override suspend fun moveStagedFile(staged: StagedFile, shelf: ImageShelf, name: String) {
         require(LibraryFiles.isLibraryFileName(name)) { "Not a library file's name: \"$name\"." }
         importStaging.moveOut(staged, shelf.directory, name)

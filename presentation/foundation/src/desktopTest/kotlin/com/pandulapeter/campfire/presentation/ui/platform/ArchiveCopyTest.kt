@@ -248,6 +248,28 @@ class ArchiveCopyTest {
         assertTrue(archive.delete(), "The copy left the file open.")
     }
 
+    @Test
+    fun `the desktop intake finds the files a song names beside it and nothing outside its folder`() = runBlocking<Unit> {
+        val parent = Files.createTempDirectory("campfire-intake").toFile().apply { deleteOnExit() }
+        val folder = parent.resolve("songs").apply { resolve("images").mkdirs() }
+        parent.resolve("secret.pdf").writeText("secret")
+        folder.resolve("images/take.mp3").writeBytes(bytes(5000))
+        folder.resolve("images/unnamed.mp3").writeBytes(bytes(10))
+        Files.createSymbolicLink(folder.resolve("link.pdf").toPath(), parent.resolve("secret.pdf").toPath())
+        val song = folder.resolve("a.cho").apply {
+            writeText("{title: A}\n{meta: attachment take.mp3}\n{meta: attachment link.pdf}\n{image: src=../secret.pdf}\n{image: src=${parent.resolve("secret.pdf")}}\n")
+        }
+
+        val alone = listOf(song.absolutePath).readAsImportedFiles(receiver = receiver)
+        val inFolder = listOf(folder.absolutePath).readAsImportedFiles(receiver = receiver)
+
+        assertEquals(listOf("a.cho", "take.mp3"), alone.map { it.name })
+        assertContentEquals(bytes(5000), staged[withTimeout(TIMEOUT) { assertNotNull(alone[1].receiving).await() }.name])
+        assertTrue(alone[1].isCompanion)
+        assertEquals(listOf("take.mp3"), inFolder.filter { it.receiving != null }.map { it.name })
+        inFolder.forEach { file -> file.receiving?.let { withTimeout(TIMEOUT) { it.await() } } }
+    }
+
     private companion object {
         const val TIMEOUT = 10_000L
     }

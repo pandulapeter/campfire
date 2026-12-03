@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.song.EditedSongs
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
@@ -273,6 +274,8 @@ internal open class ImageRepositoryStub : ImageRepository {
     override suspend fun loadImageSize(name: String): ImageSize? = unexpected()
     override suspend fun readImageSize(bytes: ByteArray): ImageSize? = unexpected()
     override suspend fun loadStagedImage(file: StagedFile): ByteArray? = unexpected()
+
+    override suspend fun hashedStagedFile(file: StagedFile): StagedFile? = unexpected()
     override suspend fun loadLibraryImageNames(): List<String> = unexpected()
     override suspend fun libraryNameOf(content: IncomingContent): ImageIntake = unexpected()
 
@@ -316,6 +319,8 @@ internal class FakeImageRepository(
     override suspend fun readImageSize(bytes: ByteArray): ImageSize? = unexpected()
 
     override suspend fun loadStagedImage(file: StagedFile) = staging.bytesOf(file)
+
+    override suspend fun hashedStagedFile(file: StagedFile) = staging.bytesOf(file)?.let { file.copy(sha256Hex = Sha256.hashToHex(it)) }
 
     override suspend fun loadLibraryImageNames() = library.keys.sorted()
 
