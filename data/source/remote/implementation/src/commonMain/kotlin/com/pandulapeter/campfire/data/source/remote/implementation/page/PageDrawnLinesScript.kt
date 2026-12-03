@@ -1,0 +1,265 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.page
+
+/**
+ * The functions [PAGE_SNAPSHOT_SCRIPT] reads a page's right-to-left chord sheets with, declared inside it (so hoisted)
+ * and kept apart only for the size of the file. They write a sheet the way `:libs:chord-sheet` reads a right-to-left
+ * plain text (`ChordSheetPlainText`): every line as a right-to-left display shows it, flush right, a chord row one
+ * left-to-right run whose spaces before it stand at its right, and a chord row over a lyric as `ChordSheetHtmlRightToLeft`
+ * writes one, each chord hanging from the right edge of the right-to-left letter it is sung on.
+ *
+ * `drawnRegions` finds the parts of a page whose lines `innerText` cannot give as they are drawn, and reads them again
+ * from where each character is drawn:
+ * - **A preformatted block (`white-space: pre`) set flush right in a left-to-right paragraph, inside a right-to-left one
+ *   or holding right-to-left letters** (a chord row of a line of its own has none). Each of its lines is drawn left to
+ *   right from the right edge, so its spaces at the end stand at the right and a colon after a Hebrew label at its left:
+ *   a right-to-left display shows the same characters elsewhere. A block that wraps its lines (`pre-wrap`) hangs the
+ *   spaces at their ends past its edge, so it is not one.
+ * - **A grid of characters, one in a box, a chord's letter stacked over the lyric's** (the highest element all of whose
+ *   texts are one character each, `innerText` reading it a character a line, at least a third of its characters drawn
+ *   straight under the one before, and some row holding two). Its rows are read as drawn, in whichever order the boxes
+ *   are laid out (a row-reversed flex row draws them against the order they are read in), and a row of no character is
+ *   left out.
+ *
+ * A part that comes out as `innerText` reads it (its lines' ends aside) is left to it, and keeps the marks its nodes give.
+ *
+ * A region holding right-to-left letters is written as a right-to-left display would draw it the same: its characters
+ * from the right, each left-to-right run (a chord's name, a number) turned back to its own order, and a bracket
+ * mirrored where one display draws it mirrored and the other not. Any other region is written from the left.
+ */
+internal const val PAGE_DRAWN_LINES_SCRIPT = """
+    function isRightToLeftLetter(character) {
+        return /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(character) && /\p{L}/u.test(character);
+    }
+
+    // BidiOrder's classes and levels (:libs:chordpro), which the import draws a right-to-left sheet by.
+    function bidiClass(unit) {
+        let digit = false;
+        for (const character of unit) {
+            if (isRightToLeftLetter(character)) return 2;
+            if (/\p{L}/u.test(character)) return 1;
+            if (/\p{Nd}/u.test(character)) digit = true;
+        }
+        return digit ? 3 : 0;
+    }
+
+    function bidiLevels(units, rtl) {
+        const classes = units.map(bidiClass);
+        const nearest = (index, step, fallback, wanted) => {
+            for (let at = index + step; at >= 0 && at < classes.length; at += step) if (wanted(classes[at])) return classes[at];
+            return fallback;
+        };
+        if (!rtl) for (let index = 0; index < classes.length; index++) {
+            if (classes[index] !== 3) continue;
+            const strong = (k) => k === 1 || k === 2;
+            classes[index] = nearest(index, -1, 1, strong) === 2 && nearest(index, 1, 1, strong) === 2 ? 4 : 1;
+        }
+        const base = rtl ? 2 : 1;
+        return classes.map((k, index) => {
+            if (k === 2) return 1;
+            if (k === 1 || k === 3) return rtl ? 2 : 0;
+            if (k === 4) return 2;
+            const before = nearest(index, -1, base, (other) => other !== 0);
+            const after = nearest(index, 1, base, (other) => other !== 0);
+            if (rtl) return before !== 2 && after !== 2 && !(before === 3 && after === 3 && /\s/.test(units[index])) ? 2 : 1;
+            return (before === 2 || before === 4) && (after === 2 || after === 4) ? 1 : 0;
+        });
+    }
+
+    function drawnOrder(levels) {
+        const order = levels.map((level, index) => index);
+        for (let level = Math.max(0, ...levels); level >= 1; level--) {
+            for (let index = 0; index < order.length;) {
+                if (levels[order[index]] < level) { index++; continue; }
+                let end = index;
+                while (end < order.length && levels[order[end]] >= level) end++;
+                const run = order.slice(index, end).reverse();
+                for (let at = 0; at < run.length; at++) order[index + at] = run[at];
+                index = end;
+            }
+        }
+        return order;
+    }
+
+    function mirrored(character) {
+        const pairs = {'(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '\u00AB': '\u00BB', '\u00BB': '\u00AB'};
+        return pairs[character[0]] ? pairs[character[0]] + character.slice(1) : character;
+    }
+
+    // A line drawn from the right, as the characters a right-to-left display draws the same: read from the right, each run it
+    // would draw left to right turned back, a bracket mirrored where only one of the two draws it so.
+    function rightToLeftLine(drawn) {
+        const levels = bidiLevels(drawn.map((unit) => unit.text), true);
+        const order = [];
+        for (let index = 0; index < drawn.length;) {
+            let end = index + 1;
+            if (levels[index] >= 2) while (end < drawn.length && levels[end] >= 2) end++;
+            for (let at = end - 1; at >= index; at--) order.push(levels[index] >= 2 ? at : index + end - 1 - at);
+            index = end;
+        }
+        return order.map((index) => (drawn[index].odd !== (levels[index] % 2 === 1) ? mirrored(drawn[index].text) : drawn[index].text)).join('');
+    }
+
+    function drawnRegions(body) {
+        const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
+        const blockOf = (element) => { while (element.parentElement && isInline(element)) element = element.parentElement; return element; };
+        const characters = (text) => text.match(/[\s\S][\p{M}\p{Cf}]*/gu) || [];
+        const regions = [];
+        const multi = new Set();
+        const single = [];
+        const looked = new Set();
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement || node.parentElement.closest('script, style, noscript, template, textarea') || /^[ \t\n\r\f]*$/.test(node.data)) continue;
+            if (characters(node.data).length === 1) single.push(node);
+            else for (let at = node.parentElement; at && at !== body && !multi.has(at); at = at.parentElement) multi.add(at);
+            const block = blockOf(node.parentElement);
+            if (looked.has(block)) continue;
+            looked.add(block);
+            const style = getComputedStyle(block);
+            if (style.whiteSpace !== 'pre' || style.direction !== 'ltr' || !/^(right|end|-webkit-right)$/.test(style.textAlign)) continue;
+            const inside = block.parentElement && getComputedStyle(block.parentElement).direction === 'rtl';
+            if (!inside && !/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(block.textContent)) continue;
+            if (Array.prototype.some.call(block.querySelectorAll('*'), (element) => !isInline(element))) continue;
+            regions.push({element: block, preformatted: true, rtl: true});
+        }
+        const tops = new Map();
+        for (const node of single) {
+            let top = node.parentElement;
+            while (top.parentElement && top.parentElement !== body && !multi.has(top.parentElement)) top = top.parentElement;
+            if (top !== body && !multi.has(top)) tops.set(top, (tops.get(top) || 0) + 1);
+        }
+        tops.forEach((count, top) => {
+            if (count < 4 || regions.some((region) => region.element.contains(top) || top.contains(region.element))) return;
+            if (typeof top.innerText !== 'string' || top.innerText.split('\n').some((line) => characters(line.trim()).length > 1)) return;
+            regions.push({element: top, preformatted: false});
+        });
+        const written = [];
+        for (const region of regions) {
+            const text = drawnText(region, blockOf, characters);
+            if (text !== null) written.push({element: region.element, text: text});
+        }
+        return written;
+    }
+
+    function drawnText(region, blockOf, characters) {
+        const units = [];
+        const range = document.createRange();
+        const walker = document.createTreeWalker(region.element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement || node.parentElement.closest('script, style, noscript, template, textarea')) continue;
+            const block = blockOf(node.parentElement);
+            let offset = 0;
+            for (const character of characters(node.data)) {
+                const start = offset;
+                offset += character.length;
+                if (character === '\n') { if (region.preformatted) units.push(null); continue; }
+                range.setStart(node, start);
+                range.setEnd(node, offset);
+                const box = range.getClientRects().length ? range.getBoundingClientRect() : null;
+                if (!box || !box.height || !box.width) continue;
+                units.push({text: character, left: box.left, right: box.right, top: box.top, bottom: box.bottom, block: block});
+            }
+        }
+        // Each character's level in the paragraph it is drawn in (a line of the block, or a box of its own), which says
+        // whether it was drawn mirrored.
+        for (let index = 0; index < units.length;) {
+            if (!units[index]) { index++; continue; }
+            let end = index + 1;
+            while (end < units.length && units[end] && units[end].block === units[index].block) end++;
+            const paragraph = units.slice(index, end);
+            const levels = bidiLevels(paragraph.map((unit) => unit.text), getComputedStyle(units[index].block).direction === 'rtl');
+            paragraph.forEach((unit, at) => { unit.odd = levels[at] % 2 === 1; });
+            index = end;
+        }
+        const rtl = region.rtl || units.some((unit) => unit && bidiClass(unit.text) === 2);
+        const lines = [];
+        if (region.preformatted) {
+            let line = [];
+            for (const unit of units.concat([null])) {
+                if (unit) { line.push(unit); continue; }
+                lines.push(line);
+                line = [];
+            }
+        } else {
+            let stacked = 0;
+            for (let index = 1; index < units.length; index++) {
+                const above = units[index - 1];
+                const unit = units[index];
+                if (unit.top >= above.bottom - 2 && Math.min(unit.right, above.right) - Math.max(unit.left, above.left) >= Math.min(unit.right - unit.left, above.right - above.left) / 2) stacked++;
+            }
+            if (stacked * 3 < units.length) return null;
+            const sorted = units.slice().sort((a, b) => a.top + a.bottom - b.top - b.bottom);
+            for (const unit of sorted) {
+                const last = lines.length ? lines[lines.length - 1] : null;
+                const middle = (unit.top + unit.bottom) / 2;
+                if (last && middle >= last.top && middle <= last.bottom) last.push(unit);
+                else { const line = [unit]; line.top = unit.top; line.bottom = unit.bottom; lines.push(line); }
+            }
+        }
+        const written = lines.map((line) => {
+            if (!line.length) return '';
+            const wrapped = line.some((unit) => unit.top >= line[0].bottom - 2 || unit.bottom <= line[0].top + 2);
+            if (wrapped) return line.map((unit) => unit.text).join('').trimEnd();
+            const drawn = line.slice().sort((a, b) => (rtl ? b.left + b.right - a.left - a.right : a.left + a.right - b.left - b.right));
+            return (rtl ? rightToLeftLine(drawn) : drawn.map((unit) => unit.text).join('')).trimEnd();
+        });
+        if (!region.preformatted && !lines.some((line) => line.length > 1)) return null;
+        const text = (region.preformatted ? written : written.filter((line) => line.trim())).join('\n');
+        return text === region.element.innerText.replace(/[ \t\u00A0]+(?=\n|$)/g, '') ? null : text;
+    }
+
+    // A lyric read from the right and the chords standing over it, each at the index of the character it is sung on, as
+    // ChordSheetHtmlRightToLeft writes them: a chord row as wide as the lyric, which is padded to one column more than
+    // either needs, each chord ending at the right edge of its right-to-left letter (starting at a Latin one's left),
+    // moved left past a chord it would touch, and the chords after the lyric's end standing further left.
+    function rightToLeftRows(text, chords) {
+        const lyric = text.replace(/\u00A0/g, ' ').trimEnd();
+        if (!chords.length) return [lyric];
+        if (!lyric.trim()) return [chords.map((chord) => chord.name).join(' ')];
+        const units = [];
+        const unitOf = [];
+        for (let index = 0; index < lyric.length; index++) {
+            const character = lyric[index];
+            const next = lyric[index + 1];
+            if (/\s/.test(character)) units.push(' ');
+            else if (/[\uD800-\uDBFF]/.test(character) && next && /[\uDC00-\uDFFF]/.test(next)) { units.push(character + next); unitOf[index] = units.length - 1; index++; }
+            else if (units.length && units[units.length - 1] !== ' ' && /\p{M}/u.test(character)) units[units.length - 1] += character;
+            else units.push(character);
+            unitOf[index] = units.length - 1;
+        }
+        const column = [];
+        drawnOrder(bidiLevels(units, true)).forEach((unit, position) => { column[unit] = position - units.length; });
+        const placed = [];
+        const past = [];
+        for (const chord of chords) {
+            if (chord.at >= lyric.length) { past.push(chord.name); continue; }
+            const unit = unitOf[chord.at];
+            const latin = /[\p{L}\p{Nd}]/u.test(units[unit][0]) && !isRightToLeftLetter(units[unit][0]);
+            let start = latin ? column[unit] : column[unit] + 1 - chord.name.length;
+            for (;;) {
+                const overlapped = placed.filter((other) => start < other.start + other.name.length + 1 && other.start < start + chord.name.length + 1);
+                if (!overlapped.length) break;
+                start = Math.min(...overlapped.map((other) => other.start)) - 1 - chord.name.length;
+            }
+            placed.push({start: start, name: chord.name});
+        }
+        let end = Math.min(-units.length, ...placed.map((chord) => chord.start)) - 3 + 1;
+        for (const name of past) {
+            placed.push({start: end - name.length, name: name});
+            end -= name.length + 1;
+        }
+        const width = Math.max(units.length, ...placed.map((chord) => -chord.start)) + 1;
+        const row = new Array(width).fill(' ');
+        for (const chord of placed) for (let index = 0; index < chord.name.length; index++) row[width + chord.start + index] = chord.name[index];
+        return [row.join(''), lyric + ' '.repeat(width - units.length)];
+    }
+"""

@@ -13,9 +13,10 @@
 // steps as PAGE_SNAPSHOT_SCRIPT in :data:source:remote:implementation (PageSnapshotScript.kt, which says why each is
 // there), answering the same fields: innerText, read with every element drawn even where content-visibility: auto
 // would skip it, and with a chord drawn above its syllable (inline, as Polish and Czech songbooks do, or stacked over a
-// chunk of its own) written as a chord row over its line instead of glued into the word or left a chunk a line, its
-// title and address, and per line of it the structure marks the page
-// model reads (a field the extension does not pass on yet).
+// chunk of its own) written as a chord row over its line instead of glued into the word or left a chunk a line, a
+// right-to-left sheet innerText reads out of its drawn order read again from where its characters are drawn
+// (PageDrawnLinesScript.kt), its title and address, and per line of it the structure marks the page model reads
+// (PageLineMarksScript.kt; a field the extension does not pass on yet). The three constants are written in here as one.
 function readPage() {
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
@@ -32,7 +33,7 @@ function readPage() {
     }
     const sentinels = [];
     try {
-        const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s)?(?:m|min|maj|dim|aug|sus|add|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
+        const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
         const beside = (element, back) => {
@@ -85,14 +86,39 @@ function readPage() {
             return row;
         };
         // A run's text, its visual lines one under the other, or null where it is not one: a piece drawn neither beside
-        // the last one nor under it, or no visual line made of more than one block (innerText already reads those whole).
+        // the last one (further left in a run read from the right) nor under it, or no visual line made of more than one
+        // block (innerText already reads those whole). A run read from the right marks its lines so for the chord rows.
+        // A chord's name the run draws above its line after the chunk it stands over (so not found as stacked) goes before
+        // the character drawn under its middle, marked apart so the page model's marks, which cannot find it where the
+        // page has it, leave it out.
+        const lateNodes = new Set();
         const rowText = (row) => {
+            const rtl = getComputedStyle(row).direction === 'rtl';
             const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
             let text = '';
             let pending = '';
             let line = null;
             let blocks = [];
             let joined = false;
+            let pieces = [];
+            const late = (name, middle) => {
+                const range = document.createRange();
+                for (let p = pieces.length - 1; p >= 0; p--) {
+                    const data = pieces[p].node.data;
+                    for (let at = 0; at < data.length; at++) {
+                        range.setStart(pieces[p].node, at);
+                        range.setEnd(pieces[p].node, at + 1);
+                        const box = range.getBoundingClientRect();
+                        if (!box.width || middle < box.left || middle > box.right) continue;
+                        const index = pieces[p].start + data.slice(0, at).replace(/\s+/g, ' ').trimStart().length;
+                        const marker = '\uE005' + name + '\uE001';
+                        text = text.slice(0, index) + marker + text.slice(index);
+                        for (let q = p + 1; q < pieces.length; q++) pieces[q].start += marker.length;
+                        return true;
+                    }
+                }
+                return false;
+            };
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
                 const parent = node.parentElement;
                 if (!parent || parent.closest('script, style, noscript, template')) continue;
@@ -107,26 +133,47 @@ function readPage() {
                 if (style.textTransform === 'lowercase') piece = piece.toLowerCase();
                 const blank = !piece.trim();
                 if (!blank && range.getClientRects().length !== 1) return null;
+                const name = piece.trim();
+                const match = line && box.bottom <= line.top + 2 && name.length <= 12 && chord.exec(name);
+                if (match && match[0] === name) {
+                    if (!late(name, (box.left + box.right) / 2)) pending += '\uE005' + name + '\uE001';
+                    lateNodes.add(node);
+                    continue;
+                }
                 let gap = false;
-                if (line && Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) >= Math.min(line.bottom - line.top, box.height) / 2 && box.left >= line.right - 2) {
-                    gap = box.left - line.right > (parseFloat(style.fontSize) || 16) * 0.2;
+                const ahead = line && (rtl ? box.right <= line.left + 2 : box.left >= line.right - 2);
+                if (ahead && Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) >= Math.min(line.bottom - line.top, box.height) / 2) {
+                    gap = (rtl ? line.left - box.right : box.left - line.right) > (parseFloat(style.fontSize) || 16) * 0.2;
+                    line.left = box.left;
                     line.right = box.right;
                 } else if (!line || box.top >= line.bottom - 2) {
                     if (text.length && text.slice(-1) !== '\n') text += '\n';
-                    line = {top: box.top, bottom: box.bottom, right: box.right};
+                    line = {top: box.top, bottom: box.bottom, left: box.left, right: box.right};
                     blocks = [];
+                    pieces = [];
                 } else if (blank) continue; else return null;
                 // Inside a visual line, a space a gap or the piece's own whitespace draws, never two, and the chords standing
                 // over the piece just before its first character.
                 const open = text.length && text.slice(-1) !== '\n' && text.slice(-1) !== ' ';
-                if (blank) { text += (open ? ' ' : '') + (pending ? pending + ' ' : ''); pending = ''; continue; }
-                text += (open && (gap || piece[0] === ' ') ? ' ' : '') + pending + piece.trimStart();
-                pending = '';
                 const owner = block(parent);
+                if (blank) {
+                    // A blank chunk under a chord is a place in a row of chords alone.
+                    if (pending && blocks.indexOf(owner) < 0) blocks.push(owner);
+                    if (blocks.length > 1) joined = true;
+                    text += (open ? ' ' : '') + (pending ? pending + ' ' : '');
+                    pending = '';
+                    continue;
+                }
+                text += (open && (gap || piece[0] === ' ') ? ' ' : '') + pending;
+                pieces.push({node: node, start: text.length});
+                text += piece.trimStart();
+                pending = '';
                 if (blocks.indexOf(owner) < 0) blocks.push(owner);
                 if (blocks.length > 1) joined = true;
             }
-            return joined ? (text + pending).replace(/ +(?=\n|$)/g, '') : null;
+            if (!joined) return null;
+            const written = (text + pending).replace(/ +(?=\n|$)/g, '');
+            return rtl ? written.split('\n').map((line) => line + '\uE004').join('\n') : written;
         };
         const raised = [];
         const stacked = new Map();
@@ -145,12 +192,21 @@ function readPage() {
             const isAt = (line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
             if ((isOver(after) && isOver(before)) || (isOver(after) && isAt(after, false)) || (isOver(before) && isAt(before, true))) { raised.push(element); continue; }
             const under = below(element);
-            if (under && block(under.node.parentElement) !== block(element) && isOver(under.box) && isAt(under.box, false)) stacked.set(element, under.box.bottom - box.top);
+            if (!under || block(under.node.parentElement) === block(element) || !isOver(under.box)) continue;
+            // A chunk read from the right starts at its right edge; a chord centred over a chunk of one line stands over it
+            // wherever the chunk starts.
+            const chunk = document.createRange();
+            chunk.selectNodeContents(under.node);
+            const chunkBox = chunk.getClientRects().length === 1 ? chunk.getBoundingClientRect() : null;
+            const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(under.box, false);
+            if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(element, under.box.bottom - box.top);
         }
         // A chord stacked over a chunk that is a block or a flex item of its own reaches innerText a chunk a line. The run of
         // such chunks it stands in is written again from what is drawn: the chunks of one visual line joined in their order,
-        // a space where a gap is drawn between two, each chord before the chunk under it.
-        const rows = [];
+        // a space where a gap is drawn between two, each chord before the chunk under it. A part of the page read again from
+        // where its characters are drawn (PAGE_DRAWN_LINES_SCRIPT) comes first and is always written so.
+        const rows = document.body ? drawnRegions(document.body) : [];
+        const drawnCount = rows.length;
         stacked.forEach((height, element) => {
             const row = rowOf(element, height);
             for (let i = 0; i < rows.length; i++) if (rows[i].element.contains(row) || row.contains(rows[i].element)) return;
@@ -161,7 +217,15 @@ function readPage() {
         const inline = [];
         for (const element of raised) if (!inRow(element)) inline.push(element);
         let chords = inline.length;
-        stacked.forEach((height, element) => { if (inRow(element)) chords++; });
+        stacked.forEach((height, element) => { for (let i = drawnCount; i < rows.length; i++) if (rows[i].element.contains(element)) { chords++; return; } });
+        for (let i = 0; i < rows.length; i++) {
+            if (i >= drawnCount && chords < 2) break;
+            const open = document.createTextNode('\uE002' + i + '\uE002');
+            const close = document.createTextNode('\uE003');
+            rows[i].element.insertBefore(open, rows[i].element.firstChild);
+            rows[i].element.appendChild(close);
+            sentinels.push(open, close);
+        }
         if (chords >= 2) {
             for (const element of inline) {
                 const open = document.createTextNode('\uE000');
@@ -170,61 +234,84 @@ function readPage() {
                 element.appendChild(close);
                 sentinels.push(open, close);
             }
-            for (let i = 0; i < rows.length; i++) {
-                const open = document.createTextNode('\uE002' + i + '\uE002');
-                const close = document.createTextNode('\uE003');
-                rows[i].element.insertBefore(open, rows[i].element.firstChild);
-                rows[i].element.appendChild(close);
-                sentinels.push(open, close);
-            }
         }
         // Only what the run's own markers enclose is written again: a page may draw its own private-use characters (a
-        // music font's glyphs).
-        const read = (document.body ? document.body.innerText : '')
-            .replace(/\uE002(\d+)\uE002[^\uE003]*\uE003/g, (whole, index) => rows[+index].text);
+        // music font's glyphs). A character reference the page prints as text (a site escaping its text twice) is read as
+        // the character it names. Where each part read from its drawing ends up is kept for its marks.
+        const inner = document.body ? document.body.innerText : '';
+        const spans = [];
+        let read = '';
+        let last = 0;
+        inner.replace(/\uE002(\d+)\uE002[^\uE003]*\uE003/g, (whole, index, offset) => {
+            read += decodeReferences(inner.slice(last, offset));
+            const text = decodeReferences(rows[+index].text);
+            if (+index < drawnCount) spans.push({from: read.length, to: read.length + text.length, element: rows[+index].element});
+            read += text;
+            last = offset + whole.length;
+            return whole;
+        });
+        read += decodeReferences(inner.slice(last));
         for (const sentinel of sentinels) if (sentinel.data[0] === '\uE002' || sentinel.data === '\uE003') sentinel.remove();
         const lines = read.split('\n');
-        const lineMarks = document.body ? marksOf(document.body, read) : [{}];
+        const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans) : [{}];
         if (!sentinels.length) return {text: read, title: document.title || '', address: document.location.href, marks: lineMarks};
         // A line split into a chord row and its words gives both its marks; the words follow their own chord row in the
         // same card, so they start no new block.
         const written = [];
         const marks = [];
         for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
+            const rtl = lines[i].includes('\uE004');
+            const line = lines[i].replace(/\uE004/g, '');
             const mark = lineMarks[i];
-            if (!line.includes('\uE000')) { written.push(line); marks.push(mark); continue; }
+            if (!/[\uE000\uE005]/.test(line)) { written.push(line); marks.push(mark); continue; }
             let words = '';
             let chords = '';
-            line.split(/\uE000([^\uE001]*)\uE001/).forEach((part, index) => {
+            const placed = [];
+            line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
                 if (index % 2 === 0) { words += part; return; }
                 const name = part.trim();
                 if (!name) return;
+                placed.push({at: words.length, name: name});
                 chords = chords.padEnd(chords.length && chords.length >= words.length ? chords.length + 1 : words.length) + name;
             });
+            if (rtl) {
+                const rows = rightToLeftRows(words, placed);
+                if (rows.length === 1) { written.push(rows[0]); marks.push(mark); continue; }
+                chords = rows[0];
+                words = rows[1];
+            }
             if (!words.trim()) { written.push(chords); marks.push(mark); continue; }
-            written.push(chords, words.trimEnd());
+            written.push(chords, rtl ? words : words.trimEnd());
             if (!chords) { marks.push({}, mark); continue; }
             const below = {};
             for (const key in mark) if (Object.prototype.hasOwnProperty.call(mark, key)) below[key] = mark[key];
             if (below.newBlock) below.newBlock = 0;
             marks.push(mark, below);
         }
-        const text = written.join('\n').replace(/[\uE000\uE001]/g, '');
+        const text = written.join('\n').replace(/[\uE000\uE001\uE004\uE005]/g, '');
         return {text: text, title: document.title || '', address: document.location.href, marks: marks};
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         shown.remove();
     }
 
-    function marksOf(body, text) {
+    function decodeReferences(text) {
+        const named = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00A0'};
+        return text.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos|nbsp));/g, (whole, decimal, hex, name) => {
+            if (name) return named[name];
+            const code = decimal ? parseInt(decimal, 10) : parseInt(hex, 16);
+            return code < 0x20 || (code >= 0x7F && code < 0xA0) || (code >= 0xD800 && code < 0xE000) || code > 0x10FFFF ? whole : String.fromCodePoint(code);
+        });
+    }
+
+    function marksOf(body, text, skipped, regions) {
         const CARD_TAGS = new Set(['ARTICLE', 'SECTION', 'ASIDE', 'NAV', 'HEADER', 'FOOTER', 'FORM', 'LI', 'MAIN', 'TABLE', 'DIALOG']);
         const LANDMARK = 'nav,header,footer,aside,form,[role=navigation],[role=banner],[role=contentinfo],[role=complementary],[role=search]';
         const LINK = 'a[href],button,[role=button],[role=link],summary,label';
         const MONO = 'pre,code,kbd,samp,tt';
         // A raised chord's sentinels are no character the reader sees: they neither count toward a line nor stand between
         // two words.
-        const isGap = (character) => /[\s\uE000\uE001]/.test(character);
+        const isGap = (character) => /[\s\uE000\uE001\uE004]/.test(character);
         const styles = new Map();
         const style = (element) => {
             let found = styles.get(element);
@@ -269,25 +356,29 @@ function readPage() {
         const n = text.length;
         // How many printed characters come before each position, so the search window ignores whitespace.
         const printed = new Int32Array(n + 1);
-        for (let i = 0; i < n; i++) printed[i + 1] = printed[i] + (isGap(text[i]) ? 0 : 1);
+        const late = new Uint8Array(n);
+        for (let i = 0, inside = false; i < n; i++) {
+            if (text[i] === '\uE005') inside = true;
+            late[i] = inside ? 1 : 0;
+            if (text[i] === '\uE001') inside = false;
+        }
+        for (let i = 0; i < n; i++) printed[i + 1] = printed[i] + (isGap(text[i]) || late[i] ? 0 : 1);
+        // A word a late chord was set inside of is found around it.
+        const hasLate = late.indexOf(1) >= 0;
+        const find = (word, from) => (hasLate ? lower.indexOf(word[0], from) : lower.indexOf(word, from));
+        const ends = (at, word) => {
+            let i = at;
+            for (let j = 0; j < word.length; j++, i++) {
+                while (j && i < n && late[i]) i++;
+                if (lower[i] !== word[j]) return -1;
+            }
+            return i;
+        };
         // Per character of the text: -1 where no text node was aligned, else the index of the run of marks covering it.
         const owner = new Int32Array(n).fill(-1);
         const runs = [];
-        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-        let cursor = 0;
-        const WINDOW = 400;
-        const BACK = 2000;
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            const element = node.parentElement;
-            const words = fold(node.data).split(/[\s\uE000\uE001]+/).filter((word) => word);
-            if (!element || !words.length) continue;
-            if (element.closest('script,style,noscript,template,head')) continue;
-            // A select's options print in innerText although the browser calls them invisible.
-            const control = element.closest('select,datalist');
-            const drawn = control || element;
-            if (drawn.checkVisibility && !drawn.checkVisibility({checkVisibilityCSS: true, contentVisibilityAuto: true})) continue;
+        const runOf = (element, control) => {
             const s = style(element);
-            const run = runs.length;
             runs.push({
                 link: control || element.closest(LINK) ? 1 : 0,
                 landmark: element.closest(LANDMARK) ? 1 : 0,
@@ -298,19 +389,41 @@ function readPage() {
                 monospace: element.closest(MONO) || /mono|courier|consol|menlo/i.test(s.fontFamily) ? 1 : 0,
                 heading: element.closest('h1,h2,h3,h4,h5,h6,[role=heading]') ? 1 : 0,
             });
+            return runs.length - 1;
+        };
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        let cursor = 0;
+        const WINDOW = 400;
+        const BACK = 2000;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const element = node.parentElement;
+            const words = fold(decodeReferences(node.data)).split(/[\s\uE000\uE001]+/).filter((word) => word);
+            if (!element || !words.length || skipped.has(node)) continue;
+            if (element.closest('script,style,noscript,template,head')) continue;
+            // A part read from its drawing holds its characters in another order than its nodes: its last one's marks are
+            // its own, below.
+            const region = regions.find((candidate) => candidate.element.contains(node));
+            if (region) { region.last = node; cursor = Math.max(cursor, region.to); continue; }
+            // A select's options print in innerText although the browser calls them invisible.
+            const control = element.closest('select,datalist');
+            const drawn = control || element;
+            if (drawn.checkVisibility && !drawn.checkVisibility({checkVisibilityCSS: true, contentVisibilityAuto: true})) continue;
+            const run = runOf(element, control);
             // The node's words found one after another, only whitespace between them, from where the last node ended (or a
             // little before it, so one node matched too far ahead cannot throw the rest of the page off). A node not found
             // that way is left unmarked and does not move the cursor.
             const place = (from) => {
-                for (let at = lower.indexOf(words[0], from); at >= 0 && printed[at] - printed[from] <= WINDOW; at = lower.indexOf(words[0], at + 1)) {
-                    const spans = [[at, at + words[0].length]];
-                    let end = at + words[0].length;
+                for (let at = find(words[0], from); at >= 0 && printed[at] - printed[from] <= WINDOW; at = find(words[0], at + 1)) {
+                    let end = ends(at, words[0]);
+                    if (end < 0) continue;
+                    const spans = [[at, end]];
                     for (let w = 1; w < words.length; w++) {
                         let next = end;
                         while (next < n && isGap(lower[next])) next++;
-                        if (lower.slice(next, next + words[w].length) !== words[w]) break;
-                        spans.push([next, next + words[w].length]);
-                        end = next + words[w].length;
+                        const after = ends(next, words[w]);
+                        if (after < 0) break;
+                        spans.push([next, after]);
+                        end = after;
                     }
                     if (spans.length === words.length) return spans;
                 }
@@ -321,6 +434,7 @@ function readPage() {
             for (const [from, to] of spans) owner.fill(run, from, to);
             cursor = spans[spans.length - 1][1];
         }
+        for (const region of regions) if (region.last) owner.fill(runOf(region.last.parentElement, null), region.from, region.to);
         const marks = [];
         let start = 0;
         let previousCard = -1;
@@ -329,7 +443,7 @@ function readPage() {
             let visible = 0, covered = 0, link = 0, landmark = 0, bold = 0, italic = 0, monospace = 0, heading = 0, size = 0;
             let card = -1;
             for (let i = start; i < end; i++) {
-                if (isGap(text[i])) continue;
+                if (isGap(text[i]) || late[i]) continue;
                 visible++;
                 const run = owner[i];
                 if (run < 0) continue;
@@ -356,6 +470,235 @@ function readPage() {
         }
         return marks;
     }
+
+
+    function isRightToLeftLetter(character) {
+        return /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(character) && /\p{L}/u.test(character);
+    }
+
+    // BidiOrder's classes and levels (:libs:chordpro), which the import draws a right-to-left sheet by.
+    function bidiClass(unit) {
+        let digit = false;
+        for (const character of unit) {
+            if (isRightToLeftLetter(character)) return 2;
+            if (/\p{L}/u.test(character)) return 1;
+            if (/\p{Nd}/u.test(character)) digit = true;
+        }
+        return digit ? 3 : 0;
+    }
+
+    function bidiLevels(units, rtl) {
+        const classes = units.map(bidiClass);
+        const nearest = (index, step, fallback, wanted) => {
+            for (let at = index + step; at >= 0 && at < classes.length; at += step) if (wanted(classes[at])) return classes[at];
+            return fallback;
+        };
+        if (!rtl) for (let index = 0; index < classes.length; index++) {
+            if (classes[index] !== 3) continue;
+            const strong = (k) => k === 1 || k === 2;
+            classes[index] = nearest(index, -1, 1, strong) === 2 && nearest(index, 1, 1, strong) === 2 ? 4 : 1;
+        }
+        const base = rtl ? 2 : 1;
+        return classes.map((k, index) => {
+            if (k === 2) return 1;
+            if (k === 1 || k === 3) return rtl ? 2 : 0;
+            if (k === 4) return 2;
+            const before = nearest(index, -1, base, (other) => other !== 0);
+            const after = nearest(index, 1, base, (other) => other !== 0);
+            if (rtl) return before !== 2 && after !== 2 && !(before === 3 && after === 3 && /\s/.test(units[index])) ? 2 : 1;
+            return (before === 2 || before === 4) && (after === 2 || after === 4) ? 1 : 0;
+        });
+    }
+
+    function drawnOrder(levels) {
+        const order = levels.map((level, index) => index);
+        for (let level = Math.max(0, ...levels); level >= 1; level--) {
+            for (let index = 0; index < order.length;) {
+                if (levels[order[index]] < level) { index++; continue; }
+                let end = index;
+                while (end < order.length && levels[order[end]] >= level) end++;
+                const run = order.slice(index, end).reverse();
+                for (let at = 0; at < run.length; at++) order[index + at] = run[at];
+                index = end;
+            }
+        }
+        return order;
+    }
+
+    function mirrored(character) {
+        const pairs = {'(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '\u00AB': '\u00BB', '\u00BB': '\u00AB'};
+        return pairs[character[0]] ? pairs[character[0]] + character.slice(1) : character;
+    }
+
+    // A line drawn from the right, as the characters a right-to-left display draws the same: read from the right, each run it
+    // would draw left to right turned back, a bracket mirrored where only one of the two draws it so.
+    function rightToLeftLine(drawn) {
+        const levels = bidiLevels(drawn.map((unit) => unit.text), true);
+        const order = [];
+        for (let index = 0; index < drawn.length;) {
+            let end = index + 1;
+            if (levels[index] >= 2) while (end < drawn.length && levels[end] >= 2) end++;
+            for (let at = end - 1; at >= index; at--) order.push(levels[index] >= 2 ? at : index + end - 1 - at);
+            index = end;
+        }
+        return order.map((index) => (drawn[index].odd !== (levels[index] % 2 === 1) ? mirrored(drawn[index].text) : drawn[index].text)).join('');
+    }
+
+    function drawnRegions(body) {
+        const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
+        const blockOf = (element) => { while (element.parentElement && isInline(element)) element = element.parentElement; return element; };
+        const characters = (text) => text.match(/[\s\S][\p{M}\p{Cf}]*/gu) || [];
+        const regions = [];
+        const multi = new Set();
+        const single = [];
+        const looked = new Set();
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement || node.parentElement.closest('script, style, noscript, template, textarea') || /^[ \t\n\r\f]*$/.test(node.data)) continue;
+            if (characters(node.data).length === 1) single.push(node);
+            else for (let at = node.parentElement; at && at !== body && !multi.has(at); at = at.parentElement) multi.add(at);
+            const block = blockOf(node.parentElement);
+            if (looked.has(block)) continue;
+            looked.add(block);
+            const style = getComputedStyle(block);
+            if (style.whiteSpace !== 'pre' || style.direction !== 'ltr' || !/^(right|end|-webkit-right)$/.test(style.textAlign)) continue;
+            const inside = block.parentElement && getComputedStyle(block.parentElement).direction === 'rtl';
+            if (!inside && !/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(block.textContent)) continue;
+            if (Array.prototype.some.call(block.querySelectorAll('*'), (element) => !isInline(element))) continue;
+            regions.push({element: block, preformatted: true, rtl: true});
+        }
+        const tops = new Map();
+        for (const node of single) {
+            let top = node.parentElement;
+            while (top.parentElement && top.parentElement !== body && !multi.has(top.parentElement)) top = top.parentElement;
+            if (top !== body && !multi.has(top)) tops.set(top, (tops.get(top) || 0) + 1);
+        }
+        tops.forEach((count, top) => {
+            if (count < 4 || regions.some((region) => region.element.contains(top) || top.contains(region.element))) return;
+            if (typeof top.innerText !== 'string' || top.innerText.split('\n').some((line) => characters(line.trim()).length > 1)) return;
+            regions.push({element: top, preformatted: false});
+        });
+        const written = [];
+        for (const region of regions) {
+            const text = drawnText(region, blockOf, characters);
+            if (text !== null) written.push({element: region.element, text: text});
+        }
+        return written;
+    }
+
+    function drawnText(region, blockOf, characters) {
+        const units = [];
+        const range = document.createRange();
+        const walker = document.createTreeWalker(region.element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement || node.parentElement.closest('script, style, noscript, template, textarea')) continue;
+            const block = blockOf(node.parentElement);
+            let offset = 0;
+            for (const character of characters(node.data)) {
+                const start = offset;
+                offset += character.length;
+                if (character === '\n') { if (region.preformatted) units.push(null); continue; }
+                range.setStart(node, start);
+                range.setEnd(node, offset);
+                const box = range.getClientRects().length ? range.getBoundingClientRect() : null;
+                if (!box || !box.height || !box.width) continue;
+                units.push({text: character, left: box.left, right: box.right, top: box.top, bottom: box.bottom, block: block});
+            }
+        }
+        // Each character's level in the paragraph it is drawn in (a line of the block, or a box of its own), which says
+        // whether it was drawn mirrored.
+        for (let index = 0; index < units.length;) {
+            if (!units[index]) { index++; continue; }
+            let end = index + 1;
+            while (end < units.length && units[end] && units[end].block === units[index].block) end++;
+            const paragraph = units.slice(index, end);
+            const levels = bidiLevels(paragraph.map((unit) => unit.text), getComputedStyle(units[index].block).direction === 'rtl');
+            paragraph.forEach((unit, at) => { unit.odd = levels[at] % 2 === 1; });
+            index = end;
+        }
+        const rtl = region.rtl || units.some((unit) => unit && bidiClass(unit.text) === 2);
+        const lines = [];
+        if (region.preformatted) {
+            let line = [];
+            for (const unit of units.concat([null])) {
+                if (unit) { line.push(unit); continue; }
+                lines.push(line);
+                line = [];
+            }
+        } else {
+            let stacked = 0;
+            for (let index = 1; index < units.length; index++) {
+                const above = units[index - 1];
+                const unit = units[index];
+                if (unit.top >= above.bottom - 2 && Math.min(unit.right, above.right) - Math.max(unit.left, above.left) >= Math.min(unit.right - unit.left, above.right - above.left) / 2) stacked++;
+            }
+            if (stacked * 3 < units.length) return null;
+            const sorted = units.slice().sort((a, b) => a.top + a.bottom - b.top - b.bottom);
+            for (const unit of sorted) {
+                const last = lines.length ? lines[lines.length - 1] : null;
+                const middle = (unit.top + unit.bottom) / 2;
+                if (last && middle >= last.top && middle <= last.bottom) last.push(unit);
+                else { const line = [unit]; line.top = unit.top; line.bottom = unit.bottom; lines.push(line); }
+            }
+        }
+        const written = lines.map((line) => {
+            if (!line.length) return '';
+            const wrapped = line.some((unit) => unit.top >= line[0].bottom - 2 || unit.bottom <= line[0].top + 2);
+            if (wrapped) return line.map((unit) => unit.text).join('').trimEnd();
+            const drawn = line.slice().sort((a, b) => (rtl ? b.left + b.right - a.left - a.right : a.left + a.right - b.left - b.right));
+            return (rtl ? rightToLeftLine(drawn) : drawn.map((unit) => unit.text).join('')).trimEnd();
+        });
+        if (!region.preformatted && !lines.some((line) => line.length > 1)) return null;
+        const text = (region.preformatted ? written : written.filter((line) => line.trim())).join('\n');
+        return text === region.element.innerText.replace(/[ \t\u00A0]+(?=\n|$)/g, '') ? null : text;
+    }
+
+    // A lyric read from the right and the chords standing over it, each at the index of the character it is sung on, as
+    // ChordSheetHtmlRightToLeft writes them: a chord row as wide as the lyric, which is padded to one column more than
+    // either needs, each chord ending at the right edge of its right-to-left letter (starting at a Latin one's left),
+    // moved left past a chord it would touch, and the chords after the lyric's end standing further left.
+    function rightToLeftRows(text, chords) {
+        const lyric = text.replace(/\u00A0/g, ' ').trimEnd();
+        if (!chords.length) return [lyric];
+        if (!lyric.trim()) return [chords.map((chord) => chord.name).join(' ')];
+        const units = [];
+        const unitOf = [];
+        for (let index = 0; index < lyric.length; index++) {
+            const character = lyric[index];
+            const next = lyric[index + 1];
+            if (/\s/.test(character)) units.push(' ');
+            else if (/[\uD800-\uDBFF]/.test(character) && next && /[\uDC00-\uDFFF]/.test(next)) { units.push(character + next); unitOf[index] = units.length - 1; index++; }
+            else if (units.length && units[units.length - 1] !== ' ' && /\p{M}/u.test(character)) units[units.length - 1] += character;
+            else units.push(character);
+            unitOf[index] = units.length - 1;
+        }
+        const column = [];
+        drawnOrder(bidiLevels(units, true)).forEach((unit, position) => { column[unit] = position - units.length; });
+        const placed = [];
+        const past = [];
+        for (const chord of chords) {
+            if (chord.at >= lyric.length) { past.push(chord.name); continue; }
+            const unit = unitOf[chord.at];
+            const latin = /[\p{L}\p{Nd}]/u.test(units[unit][0]) && !isRightToLeftLetter(units[unit][0]);
+            let start = latin ? column[unit] : column[unit] + 1 - chord.name.length;
+            for (;;) {
+                const overlapped = placed.filter((other) => start < other.start + other.name.length + 1 && other.start < start + chord.name.length + 1);
+                if (!overlapped.length) break;
+                start = Math.min(...overlapped.map((other) => other.start)) - 1 - chord.name.length;
+            }
+            placed.push({start: start, name: chord.name});
+        }
+        let end = Math.min(-units.length, ...placed.map((chord) => chord.start)) - 3 + 1;
+        for (const name of past) {
+            placed.push({start: end - name.length, name: name});
+            end -= name.length + 1;
+        }
+        const width = Math.max(units.length, ...placed.map((chord) => -chord.start)) + 1;
+        const row = new Array(width).fill(' ');
+        for (const chord of placed) for (let index = 0; index < chord.name.length; index++) row[width + chord.start + index] = chord.name[index];
+        return [row.join(''), lyric + ' '.repeat(width - units.length)];
+    }
+
 }
 
 var ExtensionPreprocessingJS = {

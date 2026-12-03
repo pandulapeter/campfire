@@ -9,7 +9,8 @@
 """
 Renders each page `urls.tsv` names in headless Chrome and saves what a share or a copy of it would hand the app: its
 text as the app's own web views read it (`PAGE_SNAPSHOT_SCRIPT`, taken from `PageSnapshotScript.kt` so the two never
-differ: `innerText` with every element drawn and a raised inline chord set as a chord row), split into lines, the
+differ, with the constants it writes in from the files beside it: `innerText` with every element drawn, a raised inline
+chord set as a chord row, and a right-to-left sheet read as it is drawn), split into lines, the
 structure marks that script gives each line (`marks`, one per line), its title, and its final address, as
 `pages/<id>.json`, and the page
 printed the way a browser prints it, as `printed/<id>.pdf` (Letter for English, A4 for the rest, the print stylesheet
@@ -27,6 +28,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sys
 
 from playwright.async_api import async_playwright
@@ -39,9 +41,16 @@ CHALLENGES = ("just a moment", "attention required", "access denied", "are you a
 
 
 def snapshot_script():
-    with open(SCRIPT_FILE, encoding="utf-8") as file:
-        source = file.read()
-    return source[source.index('"""') + 3 : source.rindex('"""')]
+    """The script as the app builds it: `PAGE_SNAPSHOT_SCRIPT` with each `$NAME` of another constant in its package (the
+    functions it declares from files of their own) written in."""
+    constants = {}
+    folder = os.path.dirname(SCRIPT_FILE)
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name), encoding="utf-8") as file:
+            source = file.read()
+        for match in re.finditer(r'const val (\w+) = """(.*?)"""', source, re.S):
+            constants[match.group(1)] = match.group(2)
+    return re.sub(r"\$([A-Z_]+)\b", lambda match: constants[match.group(1)], constants["PAGE_SNAPSHOT_SCRIPT"])
 
 
 SCRIPT = snapshot_script()

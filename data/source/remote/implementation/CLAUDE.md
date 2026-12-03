@@ -141,14 +141,20 @@ cannot tell from no answer.
 - `OffscreenPageSource` is the common loop over a platform's `OffscreenBrowser`: a look (`PAGE_SNAPSHOT_SCRIPT`:
   `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what it
   skips, and a chord drawn above its syllable written as a chord row over its line, not glued into the word (inline) or
-  left a chunk a line (stacked over a block or flex item of its own) (`PageSnapshotScript.kt`); title, address; per line, the structure marks the page model can read, found by aligning
-  the visible text nodes with `innerText`, decoded only for the look taken into `LoadedPage.Read.marks`, none where any
+  left a chunk a line (stacked over a block or flex item of its own) (`PageSnapshotScript.kt`), a right-to-left sheet
+  `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a box) read again from where
+  its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain text (`PageDrawnLinesScript.kt`),
+  and a character reference printed as text decoded; title, address; per line, the structure marks the page model can
+  read, found by aligning the visible text nodes with `innerText` (`PageLineMarksScript.kt`), decoded only for the look taken into `LoadedPage.Read.marks`, none where any
   is malformed) every 500 ms, taken once loaded and its text, title, and address unchanged for 1.5 s (a style changing
   alone changes only the marks), else the last readable look at 20 s;
   a bot check (`PageSnapshot.isBotCheck`, short pages only) is waited past, never taken. The view is let go of
   however the read ends. Nothing read is `UNREACHABLE` where the load failed for the network (`PageLook.isUnreachable`)
   or the page was still loading with nothing readable at 20 s, which trying again may get past; else `UNREADABLE` (a
   bot check, an error page, a page loaded with no text). An `http` address is read by its `https` form.
+- The script is one constant built of three (`$PAGE_LINE_MARKS_SCRIPT` and `$PAGE_DRAWN_LINES_SCRIPT` written into
+  `PAGE_SNAPSHOT_SCRIPT`, for the files' size): `tools/page-model/collect.py` writes them in the same way, and the iOS
+  share extension's `PageText.js` holds them all as one function.
 - Android: a `WebView` attached to no window, laid out at the screen's size, scripts on, no file or content access,
   pictures not loaded, third-party cookies refused; navigations and every subresource (a service worker's too, through
   the process-wide `ServiceWorkerClient` set with the first view) refused off a public `https` host (`data:` and
