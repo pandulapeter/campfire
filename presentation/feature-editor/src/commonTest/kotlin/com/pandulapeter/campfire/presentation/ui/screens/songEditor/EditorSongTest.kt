@@ -33,7 +33,7 @@ class EditorSongTest {
         Song(
             fileName = "file_name.cho",
             title = "Hello (Live)",
-            artist = "Me",
+            artist = "Me, You",
             key = "G",
             transpose = 0,
             tags = listOf("Rock"),
@@ -43,12 +43,14 @@ class EditorSongTest {
             canUpdateFileName = false,
             lastModified = 0,
             size = 0,
+            filedArtist = "Me",
         ),
         ChordProParser.summarize(
             """
             {title: Hello}
             {subtitle: Live}
             {artist: Me}
+            {artist: You}
             {key: G}
             {tag: Rock}
             {tag: rock}

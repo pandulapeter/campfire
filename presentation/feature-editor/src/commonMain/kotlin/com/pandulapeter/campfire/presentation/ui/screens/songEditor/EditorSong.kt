@@ -38,6 +38,7 @@ internal fun ChordProSummary.toEditorSong(
     canUpdateFileName = false,
     lastModified = 0,
     size = 0,
+    filedArtist = metadata.artists.firstOrNull().orEmpty(),
 )
 
 /**

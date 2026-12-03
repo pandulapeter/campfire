@@ -80,7 +80,13 @@ fun SongInfoSheet(
     val metadata = remember(text) { text?.let(songMetadataEditing::songMetadataOf) }
     // Over the editor the header names the song the way the editor's title does, from the text being typed.
     val song = if (isDraft) {
-        metadata?.let { dialog.song.copy(title = it.displayTitle(fallback = dialog.song.title), artist = it.artist.orEmpty()) } ?: dialog.song
+        metadata?.let {
+            dialog.song.copy(
+                title = it.displayTitle(fallback = dialog.song.title),
+                artist = it.artist.orEmpty(),
+                filedArtist = it.artists.firstOrNull().orEmpty(),
+            )
+        } ?: dialog.song
     } else {
         songs.firstOrNull { it.fileName == dialog.song.fileName } ?: dialog.song
     }
