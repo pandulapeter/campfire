@@ -514,6 +514,23 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
+    fun `a song getting its files back that is gone by the answer stays gone`() = runTest {
+        val plan = ImportPlan(
+            songs = listOf(
+                ImportPlan.SongEntry(fileName = "song.cho", text = "{title: Song}\n", status = ImportPlan.Status.IDENTICAL, sourceFileName = null, isRestoringFiles = true),
+            ),
+        )
+        val songs = FakeSongRepository(files = mutableMapOf())
+
+        val result = ImportFilesUseCaseImpl(songs, FakeSetlistRepository(), Logger.Standard, FakeImageRepository(), importStagingRepository = FakeStaging()).invoke(plan, plan.leavingOutConflicts())
+
+        assertTrue(songs.importCalls.isEmpty())
+        assertTrue(songs.files.isEmpty())
+        assertTrue(result.importedSongFileNames.isEmpty())
+        assertTrue(result.duplicateFileNames.isEmpty())
+    }
+
+    @Test
     fun `the applier refuses to replace a kept name even if the plan asks`() = runTest {
         val songs = FakeSongRepository(files = mutableMapOf("foo.cho" to A))
         val plan = ImportPlan(

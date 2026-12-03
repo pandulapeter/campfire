@@ -200,8 +200,10 @@ internal class ImportFilesUseCaseImpl(
                 currentFileName = entry.sourceFileName ?: entry.fileName
                 onProgress(ImportProgress(ImportProgress.Phase.IMPORTING, processedSongs, total, currentFileName))
                 yield()
-                val isLibraryFileGone = entry.isIdenticalToLibraryFile && libraryNames != null &&
-                    LibraryFiles.identityKey(entry.fileName) !in libraryNames
+                val isGone = entry.isIdenticalToLibraryFile && libraryNames != null && LibraryFiles.identityKey(entry.fileName) !in libraryNames
+                // A song that only gets its files back is the library's own, never the batch's: one deleted meanwhile
+                // stays deleted, and its files are not stored for nobody.
+                val isLibraryFileGone = isGone && !entry.isRestoringFiles
                 val storedName = when (val action = if (isLibraryFileGone) Action.WRITE else action(ImportEntryKey(ImportEntryKey.Kind.SONG, index), entry.status)) {
                     Action.WRITE, Action.REPLACE -> {
                         // A replacement goes over the file as the library lists it; anything else is written under the
@@ -242,14 +244,14 @@ internal class ImportFilesUseCaseImpl(
                     // The library's copy names the same pictures, which a library restored without them (Android's
                     // backup leaves them out) gets back from the archive here; a picture it holds is not written again.
                     Action.DISREGARD -> (entry.repeatedEntryIndex?.let(storedNames::getOrNull) ?: entry.fileName).also {
-                        if (entry.isIdenticalToLibraryFile) {
+                        if (entry.isIdenticalToLibraryFile && !isGone) {
                             IncomingImages.store(entry, writer, storedImages)
                             noteFilesLeftOut(entry, it)
                             if (entry.isRestoringFiles) restoredFileCount += entry.images.size
                         }
                         // A repeat of an entry left out goes with it, and is not reported again: the review lists only
                         // the first of the repeats, which is already there.
-                        if (entry.repeatedEntryIndex in leftAloneIndices) {
+                        if (isGone || entry.repeatedEntryIndex in leftAloneIndices) {
                             leftAloneIndices += index
                         } else {
                             duplicateFileNames += it
