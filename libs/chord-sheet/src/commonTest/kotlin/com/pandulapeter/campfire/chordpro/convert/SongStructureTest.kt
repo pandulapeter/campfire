@@ -70,4 +70,20 @@ class SongStructureTest {
         assertTrue(result.contains("{start_of_verse: 2}\n[Am]The [C]second verse\n"), result)
         assertTrue(result.contains("{start_of_verse: 3}\n[Am]The [C]third verse\n"), result)
     }
+
+    @Test
+    fun `a heading in a sheet that leaves its verses unlabelled names only the paragraph under it`() {
+        val sheet = "G     C\nFirst verse here\n\nChorus:\nD     G\nSing the chorus\n\nG     C\nSecond verse here"
+        assertEquals(
+            "[G]First [C]verse here\n\n{start_of_chorus: Chorus}\n[D]Sing [G]the chorus\n{end_of_chorus}\n\n[G]Second [C]verse here\n",
+            ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single(),
+        )
+    }
+
+    @Test
+    fun `a heading in a sheet labelling its first verse too holds every paragraph up to the next heading`() {
+        val sheet = "Verse 1:\nG     C\nFirst verse here\n\nG     C\nStill the verse\n\nChorus:\nD     G\nSing the chorus"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+        assertTrue("{start_of_verse: Verse 1}\n[G]First [C]verse here\n\n[G]Still [C]the verse\n" in result, result)
+    }
 }

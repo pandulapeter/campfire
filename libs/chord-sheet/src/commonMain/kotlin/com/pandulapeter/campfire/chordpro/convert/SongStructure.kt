@@ -179,7 +179,7 @@ internal object SongStructure {
                     if (!line.isFromLabel && kinds.getOrNull(index + 1) == LineKind.LYRIC && index + 1 !in omitted && !isUnaligned(line, candidates[index]!!, lyricAt(index + 1))) {
                         closeInstrumental()
                         follow(index + 1)
-                        addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1))
+                        addLyric(merge(line, lyricAt(index + 1), convertParentheses), continues(index + 1), isChorded = true)
                         index++
                     } else add(Line.Chords(bracketed(candidates[index]!!, chordRow(line))))
                 }
@@ -191,9 +191,9 @@ internal object SongStructure {
                     val lyric = inline(lyricAt(index), convertParentheses)
                     // A lyric under a row of beats was indented to line up under it, which means nothing once the row is a
                     // grid of its own.
-                    addLyric(if (kinds.getOrNull(index - 1) == LineKind.GRID) lyric.trimStart() else lyric, continues(index))
+                    addLyric(if (kinds.getOrNull(index - 1) == LineKind.GRID) lyric.trimStart() else lyric, continues(index), isChorded = false)
                 }
-                LineKind.BLANK -> { closeNumbered(); add(Line.Blank) }
+                LineKind.BLANK -> { closeNumbered(); closeParagraph(); add(Line.Blank) }
                 LineKind.METADATA -> Unit
             }
             index++
@@ -266,12 +266,16 @@ internal object SongStructure {
 
         fun endsInText() = lastWritten()?.isNotBlank() == true
 
-        /** A lyric line, or where it [continues] the one before (a row a narrow column wrapped), the rest of that line. */
-        fun addLyric(line: String, continues: Boolean) {
+        /**
+         * A lyric line, or where it [continues] the one before (a row a narrow column wrapped), the rest of that line;
+         * [isChorded] where a chord row was set into it.
+         */
+        fun addLyric(line: String, continues: Boolean, isChorded: Boolean) {
             val previous = lastWritten()
             if (continues && previous != null && previous.isNotBlank() && !previous.startsWith('{')) {
                 container[container.lastIndex] = Line.Lyric("$previous ${line.trimStart()}")
             } else add(Line.Lyric(line))
+            if (isChorded && section == null && run == null) hasLooseVerse = true
         }
 
         fun openTab(label: String?) {
@@ -308,6 +312,24 @@ internal object SongStructure {
         fun open(type: String, label: String) {
             openSection(type, label)
             sections.opened()
+            isParagraph = hasLooseVerse
+        }
+
+        /**
+         * Whether the song sang lyrics under a chord row outside any section, a verse its sheet labels with no heading
+         * (rather than a note or the page's text before the song).
+         */
+        private var hasLooseVerse = false
+
+        /**
+         * Whether the open section is one a heading opened after such a verse, in a sheet that labels only some of its
+         * paragraphs: the heading names the paragraph under it, and the next one is another unlabelled verse.
+         */
+        private var isParagraph = false
+
+        /** Ends a section that names its paragraph alone at the blank line ending that paragraph. */
+        fun closeParagraph() {
+            if (isParagraph && run == null && section?.lines?.any { it is Line.Lyric || it is Line.Chords } == true) closeSection()
         }
 
         /** A chorus no heading names, set apart by its type alone, which a return to plain type ends. */
@@ -362,6 +384,7 @@ internal object SongStructure {
             section = null
             isNumbered = false
             isInstrumental = false
+            isParagraph = false
             parts += Part.Section(open.type, open.label, open.lines.toList())
         }
 
