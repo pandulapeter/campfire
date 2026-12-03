@@ -34,6 +34,10 @@ in the listing's order, so a shot taken out of the listing leaves the store too,
 A set with no images is left alone. The Chromebook screenshots are not among them: Play's API has no image type for
 them, so they are still uploaded by hand. Without --screenshots no image is touched.
 
+Running it again is safe: a release of this name already on the production track keeps its APK, which Play would refuse a
+second time, and its notes, and only the listings and images are written again. A draft is completed unless --draft asks
+for one still.
+
 With --no-listings only the notes are written: no listing text, no images (they follow the listings, whatever
 --screenshots says), and an app language with no listing is skipped rather than created.
 
@@ -158,6 +162,12 @@ def replace_images(edit_path, locale, sets):
         print(f"{locale}: replaced {kind} with {len(paths)} image{'' if len(paths) == 1 else 's'}.")
 
 
+def release_on_production(edit_path, name):
+    """The release of this name on the production track, or None."""
+    track = request("GET", f"{edit_path}/tracks/production") or {}
+    return next((release for release in track.get("releases", []) if release.get("name") == name), None)
+
+
 def main(package_name, apk, mapping, release_name, priority, notes_file, draft, write_listings, screenshots=None):
     with open(notes_file, encoding="utf-8") as file:
         notes = store_listings.notes_by_language(file.read().strip())
@@ -198,10 +208,21 @@ def main(package_name, apk, mapping, release_name, priority, notes_file, draft, 
         print(f"::warning::Play has no listing in {', '.join(missing)}, and with the listings off none is created, so "
               f"those languages get no release notes.")
 
-    version_code = upload(f"{edit_path}/apks", apk, "application/vnd.android.package-archive")["versionCode"]
-    print(f"Uploaded {os.path.basename(apk)} as version code {version_code}.")
-    upload(f"{edit_path}/apks/{version_code}/deobfuscationFiles/proguard", mapping, "application/octet-stream")
-    print(f"Uploaded {os.path.basename(mapping)}.")
+    existing = release_on_production(edit_path, release_name)
+    if existing is not None and (draft or existing["status"] != "draft"):
+        print(f"{release_name} is already on the production track ({existing['status']}), so its APK and notes are left as they are.")
+        if write_listings:
+            request("POST", f"{edit_path}:commit?changesNotSentForReview=false", {})
+            print("Committed the listings.")
+        return
+    if existing is not None:
+        version_code = existing["versionCodes"][0]
+        print(f"Completing the draft {release_name} with the APK it has.")
+    else:
+        version_code = upload(f"{edit_path}/apks", apk, "application/vnd.android.package-archive")["versionCode"]
+        print(f"Uploaded {os.path.basename(apk)} as version code {version_code}.")
+        upload(f"{edit_path}/apks/{version_code}/deobfuscationFiles/proguard", mapping, "application/octet-stream")
+        print(f"Uploaded {os.path.basename(mapping)}.")
 
     release_notes = []
     for locale, code in locales.items():

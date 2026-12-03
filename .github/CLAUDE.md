@@ -45,6 +45,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   `needs.<job>.result`: dependents are told `abandoned` for such a job, a value GitHub does not document. `!cancelled()`
   stays true for them, and false in a run cancelled by hand or by a newer push. The cancelled job fails its workflow for
   good, so `publish-all.yml` reads the tests' and the screenshots' outputs, never their result.
+- **Every store job can be run again**: a release Play has and a build App Store Connect has are kept, never sent twice.
 - **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled:
   `desktop-release-macos` runs after `test-macos`, and a release renders Apple's images after its macOS tests.
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows, see

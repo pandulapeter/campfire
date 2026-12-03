@@ -65,7 +65,7 @@ class SignedJwtTest(unittest.TestCase):
 
 class RunTest(unittest.TestCase):
 
-    def run_main(self, locales, *, draft=False, listings=True, images=None):
+    def run_main(self, locales, *, draft=False, listings=True, images=None, releases=()):
         """The calls main makes, with images ({language: [file names]}) framed into a store folder when given."""
         calls = []
 
@@ -76,6 +76,8 @@ class RunTest(unittest.TestCase):
             if path.endswith("/listings") and method == "GET":
                 return {"listings": [{"language": locale, "title": "old", "shortDescription": "old", "fullDescription": "old"}
                                      for locale in locales]}
+            if path.endswith("/tracks/production") and method == "GET":
+                return {"releases": list(releases)}
             return None
 
         def upload(path, file, content_type):
@@ -121,7 +123,8 @@ class RunTest(unittest.TestCase):
     def test_an_app_language_without_a_listing_gets_one_before_the_notes_name_it(self):
         calls = self.run_main(["en-US"])
         create = calls.index(("PUT", "/com.example/edits/e1/listings/de-DE", {"language": "de-DE", **LISTINGS["de"]}))
-        track = next(index for index, (method, path, _) in enumerate(calls) if path.endswith("/tracks/production"))
+        track = next(index for index, (method, path, _) in enumerate(calls)
+                     if method == "PUT" and path.endswith("/tracks/production"))
         apk = next(index for index, (method, path, _) in enumerate(calls) if path.endswith("/apks"))
         self.assertLess(create, apk)
         self.assertLess(apk, track)
@@ -177,6 +180,26 @@ class RunTest(unittest.TestCase):
         track = next(body for method, path, body in calls if method == "PUT")["releases"][0]
         self.assertEqual("draft", track["status"])
         self.assertTrue(calls[-1][1].endswith(":commit?changesNotSentForReview=false"))
+
+
+    def test_a_release_that_is_already_out_keeps_its_apk_and_gets_only_its_listings_again(self):
+        release = {"name": "5.1.0 (510)", "versionCodes": ["7"], "status": "completed"}
+        calls = self.run_main(["en-US"], releases=[release])
+        self.assertFalse(any(path.endswith(("/apks", "/proguard")) for _, path, _ in calls))
+        self.assertFalse(any(method == "PUT" and path.endswith("/tracks/production") for method, path, _ in calls))
+        self.assertTrue(any(method == "PATCH" for method, _, _ in calls))
+        self.assertTrue(calls[-1][1].endswith(":commit?changesNotSentForReview=false"))
+
+    def test_a_draft_left_by_an_earlier_run_is_completed_with_its_own_apk(self):
+        release = {"name": "5.1.0 (510)", "versionCodes": ["6"], "status": "draft"}
+        calls = self.run_main(["en-US"], releases=[release])
+        self.assertFalse(any(path.endswith("/apks") for _, path, _ in calls))
+        track = next(body for method, path, body in calls if method == "PUT" and path.endswith("/tracks/production"))["releases"][0]
+        self.assertEqual((["6"], "completed"), (track["versionCodes"], track["status"]))
+
+    def test_another_release_on_the_track_changes_nothing(self):
+        calls = self.run_main(["en-US"], releases=[{"name": "5.0.0 (500)", "versionCodes": ["5"], "status": "completed"}])
+        self.assertTrue(any(path.endswith("/apks") for _, path, _ in calls))
 
 
 class ArgumentsTest(unittest.TestCase):

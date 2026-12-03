@@ -988,4 +988,4 @@ jobs:
           windows=test,compile,test-windows,desktop-release-windows
           ios=compile-ios,ios-release
           macos=test-macos,desktop-release-macos
-          | tee -a "$GITHUB_OUTPUT"
+          >> "$GITHUB_OUTPUT"
