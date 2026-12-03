@@ -1205,6 +1205,7 @@
     <string name="song_details_attachment_add">Datei hinzufügen</string>
     <string name="song_details_attachment_remove">%1$s entfernen</string>
     <string name="song_details_attachment_missing">Nicht auf diesem Gerät</string>
+    <string name="song_details_attachments_missing">Ein Anhang fehlt</string>
     <string name="song_details_attachments_hint">Ein PDF der Noten, eine Aufnahme, ein Video oder eine andere Datei bis 50 MB, die den Song überallhin begleitet</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Aufnahme</string>
@@ -1304,6 +1305,8 @@
     <string name="song_image_view">Im Vollbild anzeigen</string>
     <string name="song_image_not_found">Bild nicht gefunden: %1$s</string>
     <string name="song_image_add">Bild hinzufügen</string>
+    <string name="song_file_remove">Entfernen</string>
+    <string name="song_file_remove_confirmation">%1$s aus dem Song entfernen? Falls ein anderes deiner Geräte diese Datei noch hat, wird sie auch dort gelöscht.</string>
     <string name="song_image_download">Herunterladen</string>
     <string name="picture_link_missing">Unter dieser Adresse gibt es kein Bild zum Herunterladen.</string>
     <string name="picture_link_not_picture">Diese Adresse führt zu einer Seite, nicht zu einem Bild. Verwende die Adresse des Bildes selbst.</string>

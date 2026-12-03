@@ -40,6 +40,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import com.pandulapeter.campfire.presentation.ui.songInfo.hasMissingAttachments
 import kotlin.test.assertNull
 
 class SongAttachmentEditingTest {
@@ -102,6 +105,40 @@ class SongAttachmentEditingTest {
         runCurrent()
         assertEquals(listOf(attachment), ChordProParser.parse(files.files.getValue(FILE)).metadata.attachments)
         assertEquals(files.files[FILE], store.songTexts.value[FILE])
+    }
+
+    @Test
+    fun `a file added for a missing attachment takes its place and its name - held until the song names it`() = runTest {
+        val missing = ChordProAttachment(source = "0000000000000001.pdf", name = "Sheet")
+        val other = ChordProAttachment(source = "0000000000000002.mp3")
+        files.files[FILE] = ChordProAttachments.setAttachments("{title: A}", listOf(missing, other))
+        val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
+        store.loadSongContent(FILE)
+        runCurrent()
+        editing(store).addMissing(SongEditTarget.File(FILE), missing) { ImportedFile(name = "scan.pdf", bytes = ByteArray(1)) }
+        runCurrent()
+        assertEquals(listOf(missing.copy(source = PICKED), other), ChordProParser.parse(files.files.getValue(FILE)).metadata.attachments)
+        assertEquals(listOf(setOf(PICKED)), heldAtSave)
+        assertEquals(emptySet(), holds.last())
+    }
+
+    @Test
+    fun `a file added for an attachment its song no longer names is let go of`() = runTest {
+        val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
+        store.loadSongContent(FILE)
+        runCurrent()
+        editing(store).addMissing(SongEditTarget.File(FILE), ChordProAttachment(source = "0000000000000001.pdf")) { ImportedFile(name = "scan.pdf", bytes = ByteArray(1)) }
+        runCurrent()
+        assertEquals("{title: A}", files.files[FILE])
+    }
+
+    @Test
+    fun `an attachment is missing only once the files are listed without it`() {
+        val text = "{title: A}\n{meta: attachment 0000000000000001.pdf Sheet}\n"
+        assertFalse(hasMissingAttachments(text, fileSizes = null))
+        assertTrue(hasMissingAttachments(text, fileSizes = emptyMap()))
+        assertFalse(hasMissingAttachments(text, fileSizes = mapOf("0000000000000001.pdf" to 1L)))
+        assertFalse(hasMissingAttachments("{title: My attachment}", fileSizes = emptyMap()))
     }
 
     @Test

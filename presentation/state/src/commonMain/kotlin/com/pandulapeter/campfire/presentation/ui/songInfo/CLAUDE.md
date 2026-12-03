@@ -25,7 +25,9 @@ The About the song body, shared by its sheet and the editor's preview card.
 - **Attachments** follow the links (`SongInfoGroupKind.ATTACHMENTS`): one full-width outlined row each, as tall as a link
   button (the same slack taken out), its type's icon (`AttachmentKind`), its name (else the type's), and its size; a
   press opens it (`SongAttachmentEditing.open`, read only mode too). A file this device lacks (sync not done, a song
-  copied in by hand) is the same row disabled, "Not on this device" in place of the size; presence and size are
+  copied in by hand) says "Not on this device" in the error color, and a press offers Add file, which takes its place
+  in the song at once (`addMissing`), and Remove, which asks first (disabled in read only mode); the song's title marks
+  it too (`hasMissingAttachments`). Presence and size are
   `LibraryFileSizes.fileSizes`, the draft shelf's included. The compact card shows them as chips. The group is left
   out where `SongInfoEditing.onEditAttachments` is null (the Features switch), and then they do not count towards
   `hasSongInfo`, which offers read only mode the sheet only where it has something to show.

@@ -52,6 +52,8 @@ import com.pandulapeter.campfire.presentation.localization.isolatedLeftToRight
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_expand
+import com.pandulapeter.campfire.presentation.resources.ic_warning
+import com.pandulapeter.campfire.presentation.resources.song_details_attachments_missing
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_key_short
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_transposition
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
@@ -89,7 +91,7 @@ internal fun SongDetailsTitle(
     playingOverrides: PlayingOverridesSnapshot,
     songRenderer: SongRenderer,
     showsCoverInBar: Boolean,
-    openCurrentSongInfo: (() -> Unit)?,
+    openCurrentSongInfo: SongInfoOpener?,
     inferredKeyOf: (fileName: String) -> String?,
     barKeyChipOf: (fileName: String) -> KeyChipText?,
 ) {
@@ -102,7 +104,7 @@ internal fun SongDetailsTitle(
                 isEnabled = currentSong != null && openCurrentSongInfo != null,
                 interactionSource = titleInteractionSource,
                 onClickLabel = stringResource(Res.string.song_details_song_info),
-                onClick = { openCurrentSongInfo?.invoke() },
+                onClick = { openCurrentSongInfo?.open?.invoke() },
             )
             .graphicsLayer { alpha = titleAlpha },
         targetState = currentSong,
@@ -128,6 +130,7 @@ internal fun SongDetailsTitle(
             headerTransposition = keyChip?.transpositionInSubtitle?.takeIf { headerKey != null },
             showsCoverInBar = showsCoverInBar,
             hasChevron = openCurrentSongInfo != null,
+            isAttachmentMissing = openCurrentSongInfo?.isAttachmentMissing == true,
         )
     }
 }
@@ -167,6 +170,7 @@ internal fun headerKeyOf(
  *
  * @param hasChevron Whether the chevron saying that the title opens the sheet is there, which it is wherever the sheet is
  *   offered.
+ * @param isAttachmentMissing Whether a warning takes the chevron's place, the sheet being where the file is added.
  */
 @Composable
 private fun SongTitleBlock(
@@ -175,6 +179,7 @@ private fun SongTitleBlock(
     headerTransposition: String?,
     showsCoverInBar: Boolean,
     hasChevron: Boolean,
+    isAttachmentMissing: Boolean,
 ) = Row(
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -218,14 +223,17 @@ private fun SongTitleBlock(
             }
             // What says that the title opens the sheet.
             if (hasChevron) {
-                Icon(
-                    modifier = Modifier
-                        .padding(start = APP_BAR_TITLE_CHEVRON_GAP)
-                        .size(APP_BAR_TITLE_CHEVRON_SIZE),
-                    painter = painterResource(Res.drawable.ic_expand),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Crossfade(
+                    modifier = Modifier.padding(start = APP_BAR_TITLE_CHEVRON_GAP),
+                    targetState = isAttachmentMissing,
+                ) { isWarning ->
+                    Icon(
+                        modifier = Modifier.size(APP_BAR_TITLE_CHEVRON_SIZE),
+                        painter = painterResource(if (isWarning) Res.drawable.ic_warning else Res.drawable.ic_expand),
+                        contentDescription = if (isWarning) stringResource(Res.string.song_details_attachments_missing) else null,
+                        tint = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         Row(

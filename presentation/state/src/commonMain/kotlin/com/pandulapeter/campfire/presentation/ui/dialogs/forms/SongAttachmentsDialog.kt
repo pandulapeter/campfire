@@ -124,7 +124,7 @@ fun SongAttachmentsDialog(
                     SongAttachmentFields(
                         modifier = Modifier.animateItem(),
                         attachment = attachment,
-                        size = fileSizes[attachment.source],
+                        size = fileSizes?.get(attachment.source),
                         onChange = { updated -> rows = rows.map { if (it.source == attachment.source) updated else it } },
                         onRemove = { rows = rows.filterNot { it.source == attachment.source } },
                     )

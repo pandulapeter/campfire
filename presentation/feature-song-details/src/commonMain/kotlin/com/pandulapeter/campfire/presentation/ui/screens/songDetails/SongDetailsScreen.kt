@@ -58,6 +58,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.songInfo.hasMissingAttachments
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
@@ -429,10 +430,16 @@ private fun rememberOpenSongInfo(
     songText: String?,
     isReadOnly: Boolean,
     areAttachmentsEnabled: Boolean,
-): (() -> Unit)? {
+): SongInfoOpener? {
+    val fileSizes by holders.songAttachmentEditing.fileSizes.collectAsStateWithLifecycle()
+    val isAttachmentMissing = remember(songText, fileSizes, isReadOnly, areAttachmentsEnabled) {
+        !isReadOnly && areAttachmentsEnabled && songText != null && hasMissingAttachments(songText, fileSizes)
+    }
     val hasSongInfo = remember(songText, isReadOnly, areAttachmentsEnabled) {
         isReadOnly && songText?.let { holders.songMetadataEditing.hasSongInfo(it, areAttachmentsEnabled) } == true
     }
     if (song == null || songText == null || (isReadOnly && !hasSongInfo)) return null
-    return { holders.dialogHost.showDialog(DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName))) }
+    return SongInfoOpener(isAttachmentMissing = isAttachmentMissing) {
+        holders.dialogHost.showDialog(DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName)))
+    }
 }

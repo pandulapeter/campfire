@@ -82,10 +82,13 @@ class SongAttachmentEditing(
         }
     }
 
-    /** The size of every file this device holds for a song, by name, the draft shelf's included; see `LibraryFileSizes`. */
-    val fileSizes: StateFlow<Map<String, Long>> = librarySizes
-        .map { it?.fileSizes.orEmpty() }
-        .stateIn(scope, SharingStarted.Eagerly, librarySizes.value?.fileSizes.orEmpty())
+    /**
+     * The size of every file this device holds for a song, by name, the draft shelf's included; see `LibraryFileSizes`.
+     * Null until they are first listed, when none can be said to be missing.
+     */
+    val fileSizes: StateFlow<Map<String, Long>?> = librarySizes
+        .map { it?.fileSizes }
+        .stateIn(scope, SharingStarted.Eagerly, librarySizes.value?.fileSizes)
 
     /**
      * Files the sheet's Add file kept on the draft shelf, each for the sheet of its target to add as a row. A channel, so
@@ -108,6 +111,38 @@ class SongAttachmentEditing(
                 reportHeldPicks()
             }
             _picked.send(PickedAttachment(target = target, attachment = attachment))
+        }
+    }
+
+    /**
+     * A missing attachment's Add file: [pickAttachment] asks for a file, which takes the place of [missing] in the song at
+     * once, under the name [missing] has. Refused as [pick] refuses one, and let go of where the song no longer names
+     * [missing] by then.
+     */
+    fun addMissing(target: SongEditTarget, missing: ChordProAttachment, pickAttachment: suspend () -> ImportedFile?) {
+        scope.launch {
+            val file = pickAttachment() ?: return@launch
+            val picked = intake.keep(file) ?: return@launch
+            val attachments = songMetadataEditing.songTextOf(target)?.let { ChordProParser.parseMetadata(it).attachments }.orEmpty()
+            if (attachments.none { it.source == missing.source }) {
+                println("Let go of a file picked for a missing attachment its song no longer names")
+                return@launch
+            }
+            // Counted as a save from here, so that the file is held until the song names it.
+            savesUnderway++
+            try {
+                heldPicks += picked.source
+                reportHeldPicks()
+                val isAdded = save(
+                    target = target,
+                    attachments = attachments.map { if (it.source == missing.source) picked.copy(name = it.name ?: picked.name) else it },
+                    offered = attachments,
+                ).await()
+                if (isAdded) println("Missing attachment added")
+            } finally {
+                savesUnderway--
+                reportHeldPicks()
+            }
         }
     }
 

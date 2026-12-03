@@ -1242,6 +1242,7 @@
     <string name="song_details_attachment_add">Dodaj plik</string>
     <string name="song_details_attachment_remove">Usuń %1$s</string>
     <string name="song_details_attachment_missing">Nie ma go na tym urządzeniu</string>
+    <string name="song_details_attachments_missing">Brakuje załącznika</string>
     <string name="song_details_attachments_hint">PDF z nutami, nagranie, film lub dowolny inny plik do 50 MB, który towarzyszy piosence, dokądkolwiek trafi</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nagranie</string>
@@ -1342,6 +1343,8 @@
     <string name="song_image_view">Pokaż na pełnym ekranie</string>
     <string name="song_image_not_found">Nie znaleziono obrazu: %1$s</string>
     <string name="song_image_add">Dodaj obraz</string>
+    <string name="song_file_remove">Usuń</string>
+    <string name="song_file_remove_confirmation">Usunąć %1$s z piosenki? Jeśli ten plik jest jeszcze na innym Twoim urządzeniu, zostanie usunięty także stamtąd.</string>
     <string name="song_image_download">Pobierz</string>
     <string name="picture_link_missing">Pod tym adresem nie ma obrazu do pobrania.</string>
     <string name="picture_link_not_picture">Ten adres prowadzi do strony, a nie do obrazu. Użyj adresu samego obrazu.</string>

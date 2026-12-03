@@ -1252,6 +1252,7 @@
     <string name="song_details_attachment_add">Adaugă fișier</string>
     <string name="song_details_attachment_remove">Elimină %1$s</string>
     <string name="song_details_attachment_missing">Nu este pe acest dispozitiv</string>
+    <string name="song_details_attachments_missing">Lipsește un atașament</string>
     <string name="song_details_attachments_hint">Un PDF cu partitura, o înregistrare, un videoclip sau orice alt fișier de până la 50 MB, păstrat împreună cu cântecul oriunde ar ajunge</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Înregistrare</string>
@@ -1352,6 +1353,8 @@
     <string name="song_image_view">Afișează pe tot ecranul</string>
     <string name="song_image_not_found">Imaginea nu a fost găsită: %1$s</string>
     <string name="song_image_add">Adaugă imagine</string>
+    <string name="song_file_remove">Elimină</string>
+    <string name="song_file_remove_confirmation">Elimini %1$s din cântec? Dacă fișierul se mai află pe alt dispozitiv al tău, va fi șters și de acolo.</string>
     <string name="song_image_download">Descarcă</string>
     <string name="picture_link_missing">La această adresă nu există nicio imagine de descărcat.</string>
     <string name="picture_link_not_picture">Această adresă duce la o pagină, nu la o imagine. Folosește adresa imaginii înseși.</string>

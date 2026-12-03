@@ -32,9 +32,10 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   (desktop, iOS, web; tested on the desktop, `SongPictureOrientationTest`) and Coil's BitmapFactory decoder on Android,
   which reads the type from the bytes, so nothing here turns a picture. The viewer (`ImageViewer`, a `Dialog`) decodes at twice the window, which is as far
   as zooming in stays sharp; zoom and pan are `ImageZoom` (tested).
-- **A missing picture** (no file, or one some platform cannot show) is `MissingImage`: the sentence, and Add image
-  where `LocalSongImageAdder` is given (never in read only mode or a preview), asking Photos or Files in a popup where
-  there is a photo library, taking one picture. The button keeps its room where hidden, since read only mode changes
+- **A missing picture** (no file, or one some platform cannot show) is `MissingImage`: the sentence, and Add image and Remove
+  where `LocalMissingImageActions` is given (never in read only mode or a preview), asking Photos or Files in a popup where
+  there is a photo library, taking one picture. Remove takes its lines out of the song, asked first (`RemoveSongFile`),
+  since another device may still have the file. The buttons keep their room where hidden, since read only mode changes
   nothing a song's measurements are kept by. Add stores the picked file and points the
   song's directives at it in one step (`SaveSongImageUseCase`, under `SongTextStore`'s write lock); a refused file is a
   snackbar saying why, and a song that no longer names the picture by then is left alone.

@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songText
 
+import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
+import com.pandulapeter.campfire.chordpro.edit.ChordProImages
+import com.pandulapeter.campfire.chordpro.edit.ChordProAttachments
 import com.pandulapeter.campfire.chordpro.edit.ChordProLinks
 import com.pandulapeter.campfire.chordpro.edit.ChordProLanguages
 import com.pandulapeter.campfire.chordpro.edit.ChordProCoverArt
@@ -180,6 +183,18 @@ class SongMetadataEditing(
      */
     fun setSongCoverArt(target: SongEditTarget, url: String?) = editSong(target) { text ->
         ChordProCoverArt.set(text, url)
+    }
+
+    /** Asks whether the song should stop naming [attachment], which this device lacks, shown as [name]. */
+    fun showRemoveAttachmentDialog(song: Song, target: SongEditTarget, attachment: ChordProAttachment, name: String) =
+        dialogHost.showDialog(DialogType.RemoveSongFile(song = song, target = target, source = attachment.source, name = name, isPicture = false))
+
+    /** Takes every line naming the file [source] out of the song: the ones drawing it where [isPicture], else the ones attaching it. */
+    fun removeSongFile(target: SongEditTarget, source: String, isPicture: Boolean) {
+        println("Missing ${if (isPicture) "picture" else "attachment"} removed from its song")
+        editSong(target) { text ->
+            if (isPicture) ChordProImages.withoutImage(text, source) else ChordProAttachments.withoutAttachments(text, setOf(source))
+        }
     }
 
     /**

@@ -43,7 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.song_image_titled
 import com.pandulapeter.campfire.presentation.resources.song_image_view
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.pictures.ImageViewer
-import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageAdder
+import com.pandulapeter.campfire.presentation.ui.pictures.LocalMissingImageActions
 import com.pandulapeter.campfire.presentation.ui.pictures.MissingImage
 import com.pandulapeter.campfire.presentation.ui.pictures.SongImageSize
 import com.pandulapeter.campfire.presentation.ui.pictures.SongPicture
@@ -79,8 +79,8 @@ internal fun SongImageBlock(
     section: RenderSection.Image,
 ) = when (val size = section.size) {
     is SongImageSize.Known -> KnownImage(modifier = modifier, image = section.image, size = size)
-    SongImageSize.Missing -> MissingImage(modifier = modifier, name = section.image.src, adder = LocalSongImageAdder.current)
-    null -> MissingImage(modifier = modifier, name = section.image.src, adder = null, isShown = false)
+    SongImageSize.Missing -> MissingImage(modifier = modifier, name = section.image.src, actions = LocalMissingImageActions.current)
+    null -> MissingImage(modifier = modifier, name = section.image.src, actions = null, isShown = false)
 }
 
 @Composable

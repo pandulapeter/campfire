@@ -224,6 +224,19 @@ sealed interface DialogType {
     data class CoverArtSearch(override val song: Song, override val target: SongEditTarget) : SongEdit
     /** Removing a cover rewrites the file, so the cover art sheet asks before doing it. */
     data class RemoveSongCoverArt(override val song: Song, override val target: SongEditTarget) : SongEdit
+
+    /**
+     * Asked before the song stops naming the file [source], which this device lacks: another device may still have it, and
+     * lets go of it once no song names it. [name] is what the file is shown as, and [isPicture] tells a picture drawn in
+     * the song from an attachment.
+     */
+    data class RemoveSongFile(
+        override val song: Song,
+        override val target: SongEditTarget,
+        val source: String,
+        val name: String,
+        val isPicture: Boolean,
+    ) : SongEdit
     /**
      * The recordings the song's title names in the music catalogues, put up over the metadata editor, whose [values]
      * and [draft] it carries so that it can put the form back as it was — or with what the user picked filled into the

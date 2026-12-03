@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportState
+import com.pandulapeter.campfire.presentation.ui.state.songText.SongAttachmentEditing
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
@@ -45,6 +46,7 @@ data class SongDetailsHolders(
     val navigator: Navigator,
     val overrides: PlayingOverrides,
     val preferencesController: PreferencesController,
+    val songAttachmentEditing: SongAttachmentEditing,
     val songFilesController: SongFilesController,
     val songImages: LibrarySongImages,
     val songLyricsModels: SongLyricsModelCache,

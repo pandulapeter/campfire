@@ -1205,6 +1205,7 @@
     <string name="song_details_attachment_add">Añadir archivo</string>
     <string name="song_details_attachment_remove">Quitar %1$s</string>
     <string name="song_details_attachment_missing">No está en este dispositivo</string>
+    <string name="song_details_attachments_missing">Falta un adjunto</string>
     <string name="song_details_attachments_hint">Un PDF de la partitura, una grabación, un vídeo o cualquier otro archivo de hasta 50 MB, que acompaña a la canción allá donde vaya</string>
     <string name="song_details_attachment_document">Documento</string>
     <string name="song_details_attachment_audio">Grabación</string>
@@ -1304,6 +1305,8 @@
     <string name="song_image_view">Ver en pantalla completa</string>
     <string name="song_image_not_found">No se encontró la imagen: %1$s</string>
     <string name="song_image_add">Añadir imagen</string>
+    <string name="song_file_remove">Quitar</string>
+    <string name="song_file_remove_confirmation">¿Quitar %1$s de la canción? Si otro de tus dispositivos aún tiene este archivo, también se eliminará allí.</string>
     <string name="song_image_download">Descargar</string>
     <string name="picture_link_missing">En esa dirección no hay ninguna imagen que descargar.</string>
     <string name="picture_link_not_picture">Esa dirección lleva a una página, no a una imagen. Usa la dirección de la propia imagen.</string>

@@ -89,10 +89,10 @@ fun rememberSongImageSizes(text: String): Map<String, SongImageSize> {
 val LocalSongImageLoader = staticCompositionLocalOf<SongImageLoader> { NoSongImages }
 
 /**
- * Picks a picture for a missing one a song names and stores it under that song: only where the song may be written
- * (never in read only mode or a preview), null elsewhere, which hides the placeholder's button.
+ * Adds a missing picture a song names, or takes it out of the song: only where the song may be written
+ * (never in read only mode or a preview), null elsewhere, which hides the placeholder's buttons.
  */
-val LocalSongImageAdder = compositionLocalOf<MissingImageAdder?> { null }
+val LocalMissingImageActions = compositionLocalOf<MissingImageActions?> { null }
 
 private object NoSongImages : SongImageLoader {
     private val _sizes = MutableStateFlow(emptyMap<String, SongImageSize>())

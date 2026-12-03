@@ -1252,6 +1252,7 @@
     <string name="song_details_attachment_add">Додати файл</string>
     <string name="song_details_attachment_remove">Прибрати %1$s</string>
     <string name="song_details_attachment_missing">Немає на цьому пристрої</string>
+    <string name="song_details_attachments_missing">Бракує вкладення</string>
     <string name="song_details_attachments_hint">PDF з нотами, запис, відео або будь-який інший файл до 50 МБ, що зберігається разом із піснею, куди б вона не потрапила</string>
     <string name="song_details_attachment_document">Документ</string>
     <string name="song_details_attachment_audio">Запис</string>
@@ -1352,6 +1353,8 @@
     <string name="song_image_view">На весь екран</string>
     <string name="song_image_not_found">Зображення не знайдено: %1$s</string>
     <string name="song_image_add">Додати зображення</string>
+    <string name="song_file_remove">Прибрати</string>
+    <string name="song_file_remove_confirmation">Прибрати %1$s з пісні? Якщо цей файл ще є на іншому твоєму пристрої, його буде видалено й там.</string>
     <string name="song_image_download">Завантажити</string>
     <string name="picture_link_missing">За цією адресою немає зображення для завантаження.</string>
     <string name="picture_link_not_picture">Ця адреса веде на сторінку, а не на зображення. Використай адресу самого зображення.</string>

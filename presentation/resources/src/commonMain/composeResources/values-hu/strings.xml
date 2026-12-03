@@ -1204,6 +1204,7 @@
     <string name="song_details_attachment_add">Fájl hozzáadása</string>
     <string name="song_details_attachment_remove">%1$s eltávolítása</string>
     <string name="song_details_attachment_missing">Nincs ezen az eszközön</string>
+    <string name="song_details_attachments_missing">Hiányzik egy csatolmány</string>
     <string name="song_details_attachments_hint">A kotta PDF-je, egy felvétel, egy videó vagy bármilyen más, legfeljebb 50 MB-os fájl, amely mindenhová a dallal tart</string>
     <string name="song_details_attachment_document">Dokumentum</string>
     <string name="song_details_attachment_audio">Felvétel</string>
@@ -1303,6 +1304,8 @@
     <string name="song_image_view">Megjelenítés teljes képernyőn</string>
     <string name="song_image_not_found">A kép nem található: %1$s</string>
     <string name="song_image_add">Kép hozzáadása</string>
+    <string name="song_file_remove">Eltávolítás</string>
+    <string name="song_file_remove_confirmation">Eltávolítod a dalból ezt: %1$s? Ha egy másik eszközödön még megvan ez a fájl, onnan is törlődik.</string>
     <string name="song_image_download">Letöltés</string>
     <string name="picture_link_missing">Ezen a címen nincs letölthető kép.</string>
     <string name="picture_link_not_picture">Ez a cím egy oldalra vezet, nem képre. Magának a képnek a címét add meg.</string>

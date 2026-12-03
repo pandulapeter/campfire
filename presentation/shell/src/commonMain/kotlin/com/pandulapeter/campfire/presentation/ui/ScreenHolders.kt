@@ -169,6 +169,7 @@ internal fun CampfireViewModel.songDetailsHolders() = SongDetailsHolders(
     navigator = navigator,
     overrides = overrides,
     preferencesController = preferencesController,
+    songAttachmentEditing = songAttachmentEditing,
     songFilesController = songFilesController,
     songImages = songImages,
     songLyricsModels = songLyricsModels,

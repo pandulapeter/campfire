@@ -80,8 +80,8 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
 import com.pandulapeter.campfire.presentation.ui.components.EmptyStateAction
 import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
-import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageAdder
-import com.pandulapeter.campfire.presentation.ui.pictures.MissingImageAdder
+import com.pandulapeter.campfire.presentation.ui.pictures.LocalMissingImageActions
+import com.pandulapeter.campfire.presentation.ui.pictures.MissingImageActions
 import com.pandulapeter.campfire.presentation.ui.pictures.rememberSongImageSizes
 import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
 import com.pandulapeter.campfire.presentation.ui.playing.shownSongOf
@@ -144,7 +144,7 @@ import org.jetbrains.compose.resources.painterResource
  * @param turnsByColumn Whether a song in pages is turned a column at a time (`PageTurn.COLUMN`): set as a strip that
  *   scrolls sideways wherever it is stepped through, see [songPageScroll], and stepped by a row of buttons along the
  *   bottom ([StepControls]) rather than a column of them at the end edge, whose room it leaves under it instead.
- * @param onAddImage Picks and stores a picture the song names but the library lacks, see [LocalSongImageAdder].
+ * @param missingImageActions Picks and stores a picture the song names but the library lacks, see [LocalMissingImageActions].
  * @param onDockContent Handed what the dock draws for this song (its playing controls, diagrams, and scale chips, which
  *   are not part of the song on this screen) whenever it changes, see [DockContent].
  */
@@ -191,7 +191,7 @@ internal fun SongDetailsPage(
     showsDegrees: Boolean,
     isContinuous: Boolean,
     turnsByColumn: Boolean,
-    onAddImage: MissingImageAdder?,
+    missingImageActions: MissingImageActions?,
     onDockContent: (DockContent) -> Unit,
 ) = AnimatedContent(
     modifier = modifier.fillMaxSize(),
@@ -343,7 +343,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalSongImageAdder provides onAddImage, LocalTapsStepSong provides true) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

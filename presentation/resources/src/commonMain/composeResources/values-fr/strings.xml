@@ -1210,6 +1210,7 @@
     <string name="song_details_attachment_add">Ajouter un fichier</string>
     <string name="song_details_attachment_remove">Supprimer %1$s</string>
     <string name="song_details_attachment_missing">Absent de cet appareil</string>
+    <string name="song_details_attachments_missing">Une pièce jointe est manquante</string>
     <string name="song_details_attachments_hint">Un PDF de la partition, un enregistrement, une vidéo ou tout autre fichier jusqu\'à 50 Mo, qui suit la chanson partout</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Enregistrement</string>
@@ -1309,6 +1310,8 @@
     <string name="song_image_view">Afficher en plein écran</string>
     <string name="song_image_not_found">Image introuvable : %1$s</string>
     <string name="song_image_add">Ajouter une image</string>
+    <string name="song_file_remove">Supprimer</string>
+    <string name="song_file_remove_confirmation">Supprimer %1$s de la chanson ? Si ce fichier est encore sur un autre de tes appareils, il y sera aussi supprimé.</string>
     <string name="song_image_download">Télécharger</string>
     <string name="picture_link_missing">Il n\'y a aucune image à télécharger à cette adresse.</string>
     <string name="picture_link_not_picture">Cette adresse mène à une page, pas à une image. Utilise l\'adresse de l\'image elle-même.</string>

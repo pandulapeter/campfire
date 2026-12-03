@@ -121,6 +121,14 @@ class ChordProImagesTest {
     }
 
     @Test
+    fun `a removed image takes every line naming it and nothing else`() {
+        val text = "{title: T}\r\n{image: src=a.png width=20}\r\n[C]La\r\n# {image: a.png}\r\n{image: src=b.png}\r\n"
+
+        assertEquals("{title: T}\r\n[C]La\r\n{image: src=b.png}\r\n", ChordProImages.withoutImage(text, "a.png"))
+        assertEquals(text, ChordProImages.withoutImage(text, "c.png"))
+    }
+
+    @Test
     fun `the summary names the same files as referencedSources`() {
         val corpus = listOf(
             "",

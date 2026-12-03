@@ -1247,6 +1247,7 @@
     <string name="song_details_attachment_add">Přidat soubor</string>
     <string name="song_details_attachment_remove">Odebrat %1$s</string>
     <string name="song_details_attachment_missing">Není v tomto zařízení</string>
+    <string name="song_details_attachments_missing">Chybí příloha</string>
     <string name="song_details_attachments_hint">PDF s notami, nahrávka, video nebo jakýkoli jiný soubor do 50 MB, který píseň provází, kamkoli se dostane</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nahrávka</string>
@@ -1347,6 +1348,8 @@
     <string name="song_image_view">Zobrazit na celou obrazovku</string>
     <string name="song_image_not_found">Obrázek nebyl nalezen: %1$s</string>
     <string name="song_image_add">Přidat obrázek</string>
+    <string name="song_file_remove">Odebrat</string>
+    <string name="song_file_remove_confirmation">Odebrat %1$s z písně? Pokud je tento soubor ještě na jiném tvém zařízení, smaže se i tam.</string>
     <string name="song_image_download">Stáhnout</string>
     <string name="picture_link_missing">Na této adrese není žádný obrázek ke stažení.</string>
     <string name="picture_link_not_picture">Tato adresa vede na stránku, ne na obrázek. Použij adresu samotného obrázku.</string>

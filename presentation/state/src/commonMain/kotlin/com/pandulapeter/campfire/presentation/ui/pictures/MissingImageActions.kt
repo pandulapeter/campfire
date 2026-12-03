@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.pictures
 import com.pandulapeter.campfire.presentation.ui.platform.PictureSource
 
 /**
- * What a missing picture's Add image and Download do ([LocalSongImageAdder]).
+ * What a missing picture's buttons do ([LocalMissingImageActions]).
  *
  * @param canPickPhotos Whether the button asks which [PictureSource] to pick from first (`FilePicker.canPickPhotos`);
  *   where it does not, it picks from [PictureSource.FILES].
@@ -20,9 +20,11 @@ import com.pandulapeter.campfire.presentation.ui.platform.PictureSource
  *   stores it under that song.
  * @param download Downloads the picture a missing one names by its address (`PictureLinks.isLink`), and stores it under
  *   that song as [add] would.
+ * @param remove Asks whether to take the missing picture out of the song, and does.
  */
-class MissingImageAdder(
+class MissingImageActions(
     val canPickPhotos: Boolean,
     val add: (name: String, source: PictureSource) -> Unit,
     val download: (name: String) -> Unit,
+    val remove: (name: String) -> Unit,
 )

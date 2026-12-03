@@ -1249,6 +1249,7 @@
     <string name="song_details_attachment_add">הוספת קובץ</string>
     <string name="song_details_attachment_remove">הסרת %1$s</string>
     <string name="song_details_attachment_missing">לא נמצא במכשיר הזה</string>
+    <string name="song_details_attachments_missing">חסר קובץ מצורף</string>
     <string name="song_details_attachments_hint">קובץ PDF של התווים, הקלטה, סרטון או כל קובץ אחר עד 50 MB, שנשאר עם השיר לאן שהוא הולך</string>
     <string name="song_details_attachment_document">מסמך</string>
     <string name="song_details_attachment_audio">הקלטה</string>
@@ -1349,6 +1350,8 @@
     <string name="song_image_view">הצגה במסך מלא</string>
     <string name="song_image_not_found">התמונה לא נמצאה: %1$s</string>
     <string name="song_image_add">הוספת תמונה</string>
+    <string name="song_file_remove">הסרה</string>
+    <string name="song_file_remove_confirmation">להסיר את %1$s מהשיר? אם הקובץ עדיין נמצא במכשיר אחר שלך, הוא יימחק גם שם.</string>
     <string name="song_image_download">הורדה</string>
     <string name="picture_link_missing">אין תמונה להורדה בכתובת הזאת.</string>
     <string name="picture_link_not_picture">הכתובת הזאת מובילה לדף, לא לתמונה. השתמשו בכתובת של התמונה עצמה.</string>

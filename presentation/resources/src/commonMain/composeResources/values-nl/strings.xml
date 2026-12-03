@@ -1205,6 +1205,7 @@
     <string name="song_details_attachment_add">Bestand toevoegen</string>
     <string name="song_details_attachment_remove">%1$s verwijderen</string>
     <string name="song_details_attachment_missing">Niet op dit apparaat</string>
+    <string name="song_details_attachments_missing">Er ontbreekt een bijlage</string>
     <string name="song_details_attachments_hint">Een PDF van de bladmuziek, een opname, een video of elk ander bestand tot 50 MB, dat overal met het nummer meegaat</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Opname</string>
@@ -1304,6 +1305,8 @@
     <string name="song_image_view">Volledig scherm</string>
     <string name="song_image_not_found">Afbeelding niet gevonden: %1$s</string>
     <string name="song_image_add">Afbeelding toevoegen</string>
+    <string name="song_file_remove">Verwijderen</string>
+    <string name="song_file_remove_confirmation">%1$s uit het nummer verwijderen? Als een ander apparaat van jou dit bestand nog heeft, wordt het daar ook verwijderd.</string>
     <string name="song_image_download">Downloaden</string>
     <string name="picture_link_missing">Op dat adres staat geen afbeelding om te downloaden.</string>
     <string name="picture_link_not_picture">Dat adres leidt naar een pagina, niet naar een afbeelding. Gebruik het adres van de afbeelding zelf.</string>

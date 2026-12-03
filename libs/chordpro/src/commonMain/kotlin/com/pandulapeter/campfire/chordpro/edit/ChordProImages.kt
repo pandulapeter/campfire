@@ -56,6 +56,16 @@ public object ChordProImages {
     }
 
     /**
+     * [text] without the image directives whose file is [source], commented-out ones included, so that nothing in it names
+     * the file any more. A text naming it nowhere returns unchanged.
+     */
+    public fun withoutImage(text: String, source: String): String {
+        val lines = linesOf(text)
+        val kept = lines.filterNot { line -> ChordProImageDirectives.sourcesOn(line).any { it.value == source } }
+        return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
+    }
+
+    /**
      * The line that draws the picture in [src], quoted where it needs to be: what the editor inserts. A line break in
      * [src] is written as a space, so the directive stays one line.
      */

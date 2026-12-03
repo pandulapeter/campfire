@@ -265,7 +265,7 @@ internal fun SongPages(
             showsDegrees = showsDegrees,
             isContinuous = isContinuous,
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
-            onAddImage = rememberSongImageAdder(songTextStore, song.fileName, isWritable = !isReadOnly && importPreview == null),
+            missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
             onDockContent = { content -> if (dock.contents[page] != content) dock.contents[page] = content },
         )

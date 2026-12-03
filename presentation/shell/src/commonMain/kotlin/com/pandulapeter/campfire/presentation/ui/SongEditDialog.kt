@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cover_art_search_remove
 import com.pandulapeter.campfire.presentation.resources.song_details_remove_cover_art_confirmation
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.resources.song_file_remove_confirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongAttachmentsDialog
@@ -91,6 +93,17 @@ internal fun SongEditDialog(
             dialogHost = viewModel.dialogHost,
             setSongCoverArt = viewModel.songMetadataEditing::setSongCoverArt,
             dialog = dialog,
+        )
+
+        is DialogType.RemoveSongFile -> ConfirmationDialog(
+            title = stringResource(Res.string.song_file_remove),
+            text = textResource(Res.string.song_file_remove_confirmation, dialog.name),
+            confirmLabel = stringResource(Res.string.song_file_remove),
+            onDismiss = { viewModel.dialogHost.dismissDialog() },
+            onConfirm = {
+                viewModel.songMetadataEditing.removeSongFile(target = dialog.target, source = dialog.source, isPicture = dialog.isPicture)
+                viewModel.dialogHost.dismissDialog()
+            },
         )
 
         is DialogType.RemoveSongCoverArt -> ConfirmationDialog(

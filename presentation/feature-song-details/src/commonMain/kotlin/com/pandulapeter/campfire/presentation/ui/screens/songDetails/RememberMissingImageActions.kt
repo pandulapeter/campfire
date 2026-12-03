@@ -10,29 +10,40 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import com.pandulapeter.campfire.presentation.ui.pictures.MissingImageAdder
+import androidx.compose.runtime.rememberUpdatedState
+import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.ui.pictures.MissingImageActions
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.pickPictures
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 
 /**
- * What a page's missing pictures' Add image and Download do (`LocalSongImageAdder`): picks or downloads one picture and
- * stores it under the song [fileName] ([SongTextStore.addMissingImage], [SongTextStore.downloadMissingImage]). Null where
+ * What a page's missing pictures' buttons do (`LocalMissingImageActions`): picks or downloads one picture and
+ * stores it under [song] ([SongTextStore.addMissingImage], [SongTextStore.downloadMissingImage]), or asks whether to take it out of the song. Null where
  * the song may not be written ([isWritable] false: read only mode, or a preview's file that is not written yet), which
  * hides the buttons.
  */
 @Composable
-internal fun rememberSongImageAdder(songTextStore: SongTextStore, fileName: String, isWritable: Boolean): MissingImageAdder? {
+internal fun rememberMissingImageActions(songTextStore: SongTextStore, dialogHost: DialogHost, song: Song, isWritable: Boolean): MissingImageActions? {
     val filePicker = LocalFilePicker.current
+    val latestSong by rememberUpdatedState(song)
+    val fileName = song.fileName
     return if (isWritable) {
-        remember(songTextStore, fileName, filePicker) {
-            MissingImageAdder(
+        remember(songTextStore, dialogHost, fileName, filePicker) {
+            MissingImageActions(
                 canPickPhotos = filePicker.canPickPhotos,
                 add = { name, source ->
                     songTextStore.addMissingImage(fileName = fileName, missingName = name, pickFiles = { filePicker.pickPictures(source, isMultiple = false) })
                 },
                 download = { name -> songTextStore.downloadMissingImage(fileName = fileName, missingName = name) },
+                remove = { name ->
+                    dialogHost.showDialog(DialogType.RemoveSongFile(song = latestSong, target = SongEditTarget.File(fileName), source = name, name = name, isPicture = true))
+                },
             )
         }
     } else {
