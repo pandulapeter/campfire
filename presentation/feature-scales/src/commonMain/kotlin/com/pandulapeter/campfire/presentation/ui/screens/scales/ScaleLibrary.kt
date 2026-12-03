@@ -85,9 +85,9 @@ private val ROOTED_SEARCH = Regex("""([^\s-]+)[\s-]+(\S.*)""")
 private val NOTE = Regex("[A-G][#b]?")
 
 /**
- * [text] in lowercase with the accents of Latin letters taken off, as a search compares it, and the signs a name is
- * written with as a keyboard types them: `#` for ♯ and `b` for ♭, a ♮ dropped (the id spells it `natural`), and a hyphen
- * for the dash of "whole–half".
+ * [text] in lowercase with its accents taken off, as a search compares it, and the signs a name is written with as a
+ * keyboard types them: `#` for ♯ and `b` for ♭, a ♮ dropped (the id spells it `natural`), and a hyphen for the dash of
+ * "whole–half". A final ς is a σ, since lowercasing the capitals of a half-typed word ends it in one.
  */
 private fun folded(text: String) = text.lowercase().map { char ->
     when (char) {
@@ -95,6 +95,7 @@ private fun folded(text: String) = text.lowercase().map { char ->
         '♭' -> "b"
         '♮' -> ""
         '–' -> "-"
+        'ς' -> "σ"
         else -> char.withoutAccent().toString()
     }
 }.joinToString("")

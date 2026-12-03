@@ -112,5 +112,18 @@ class ScaleLibraryTest {
     }
 
     @Test
+    fun `a half-typed Greek name in capitals is found when it ends in a sigma`() {
+        val results = scaleLibraryResults(
+            familyIndex = 0,
+            query = "ΠΕΡΣ",
+            keyName = "C",
+            notation = ChordNotation.STANDARD,
+            nameOf = { if (it.id == "dorian") "Περσική" else it.id },
+            aliasesOf = { null },
+        )
+        assertEquals(listOf("dorian"), results.scales.map { it.id })
+    }
+
+    @Test
     fun `a search no scale matches finds nothing`() = assertTrue(search("maqam").isEmpty())
 }
