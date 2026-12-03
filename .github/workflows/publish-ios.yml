@@ -102,6 +102,8 @@ env:
 jobs:
   build:
     name: Build and Upload the iOS App
+    # A listing written for a build App Store Connect has needs no macOS runner.
+    if: github.event_name != 'workflow_dispatch' || inputs.upload
     # Named rather than "latest", so that the Xcode the project was last saved with is the one that opens it. App Store
     # Connect refuses builds made with an SDK older than iOS 27 from April 2027. While GitHub calls this image a
     # preview, its label may become macos-27 once it is generally available. tests.yml's compile-ios and
@@ -159,7 +161,6 @@ jobs:
             exit 1
           fi
       - name: Set up JDK 21 and Gradle
-        if: github.event_name != 'workflow_dispatch' || inputs.upload
         uses: ./.github/actions/setup-jdk
       # Gradle is started by a build phase of the Xcode project here, which passes it no properties, and the version
       # build phase reads local.properties after gradle.properties with the last value winning — so both the sync key
@@ -232,7 +233,6 @@ jobs:
       # A release run again after its upload went through, whatever failed later, keeps that build.
       - name: Ask whether App Store Connect has the build
         id: existing
-        if: github.event_name != 'workflow_dispatch' || inputs.upload
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -325,54 +325,6 @@ jobs:
           fi
           xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "Uploaded ${{ steps.version.outputs.name }} (${{ steps.version.outputs.build }}). It appears in TestFlight once App Store Connect has processed it."
-      # The release's images (publish-all.yml, after screenshots.yml rendered them), or a run's named by hand.
-      - name: Download the screenshots
-        if: inputs.screenshots || inputs.screenshots_run != ''
-        uses: ./.github/actions/screenshots
-        with:
-          name: screenshots-apple
-          run_id: ${{ inputs.screenshots_run }}
-          path: ${{ runner.temp }}/screenshots
-      # A hand dispatch given no notes takes the release's own, every language's, read from its description as
-      # publish-all.yml reads them.
-      - name: Read the release notes
-        id: notes
-        if: github.event_name == 'workflow_dispatch' && inputs.release_notes == ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          RELEASE_BODY=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
-          RELEASE_BODY="$RELEASE_BODY" python3 .github/scripts/release_description.py
-      # Waits for App Store Connect to process the build, which can take half an hour, and submits it with the release's
-      # notes as its "What's New" - in the draft version already prepared in App Store Connect where there is one, whose
-      # release option is kept, and whose screenshots are kept unless the run has new ones
-      # (.github/scripts/app_store_submission.py).
-      - name: Submit for review
-        env:
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          RELEASE_NOTES: ${{ steps.notes.outputs.release_notes || inputs.release_notes }}
-          TYPED_NOTES: ${{ github.event_name == 'workflow_dispatch' && inputs.release_notes != '' }}
-          SUBMIT: ${{ inputs.submit }}
-          RELEASE_NOTES_BY_LANGUAGE: ${{ steps.notes.outputs.release_notes_by_language || inputs.release_notes_by_language }}
-          LISTINGS: ${{ inputs.listings }}
-          SCREENSHOTS: ${{ (inputs.screenshots || inputs.screenshots_run != '') && format('{0}/screenshots/store', runner.temp) || '' }}
-        run: |
-          # Without the submission the run leaves the version ready, its screenshots included, to be submitted by hand.
-          FLAGS=()
-          [ "$SUBMIT" = true ] || FLAGS+=(--prepare)
-          [ "$LISTINGS" = true ] || FLAGS+=(--no-listings)
-          [ -z "$SCREENSHOTS" ] || FLAGS+=(--screenshots "$SCREENSHOTS")
-          # A single-line text box has no other way to ask for a line break; the notes read from the release are
-          # carried through as they are, backslashes included.
-          if [ "$TYPED_NOTES" = true ]; then
-            printf '%b\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/release-notes.txt"
-          else
-            printf '%s\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/release-notes.txt"
-          fi
-          python3 .github/scripts/app_store_submission.py com.pandulapeter.campfire IOS \
-            "${{ steps.version.outputs.name }}" "${{ steps.version.outputs.build }}" "$RUNNER_TEMP/release-notes.txt" "${FLAGS[@]}"
       - name: Clean up credentials
         if: always()
         run: |
@@ -425,3 +377,22 @@ jobs:
     runs-on: xcode-27
     env: *build-env
     steps: *build
+
+  submit:
+    name: Submit
+    needs: [build, build-again, build-third]
+    if: >-
+      ${{ !cancelled() && (needs.build.result == 'success' || needs.build-again.result == 'success'
+      || needs.build-third.result == 'success' || (github.event_name == 'workflow_dispatch' && !inputs.upload)) }}
+    uses: ./.github/workflows/submit-app-store.yml
+    with:
+      platform: IOS
+      release_tag: ${{ inputs.release_tag }}
+      build_number: ${{ inputs.build_number }}
+      release_notes: ${{ inputs.release_notes }}
+      release_notes_by_language: ${{ inputs.release_notes_by_language }}
+      submit: ${{ inputs.submit }}
+      listings: ${{ inputs.listings }}
+      screenshots: ${{ inputs.screenshots || false }}
+      screenshots_run: ${{ inputs.screenshots_run }}
+    secrets: inherit

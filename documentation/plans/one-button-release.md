@@ -9,7 +9,7 @@
 -->
 # Plan: a release is one button
 
-**Status:** not started; the next thing to build once 5.8.0 is out.
+**Status:** steps 1 and 2 are done; nothing of them has run in a release yet.
 
 **The button is the one there is today: publishing the GitHub release.** It takes the latest `main`, regenerates every
 screenshot, updates every store listing, and submits every store. The owner presses it and leaves. Nothing has to be
@@ -34,10 +34,9 @@ half, and Windows would have been left unpublished (Partner Center creates no li
 
 Each lands by itself and leaves releases working.
 
-1. **Safe to run again**: `play_store_release.py` uses the APK Play already has and leaves a finished release alone, and the
-   iOS and macOS uploads skip a build App Store Connect already has. Tests for each store script's second run.
-2. **Build and submit apart**: each `publish-*.yml` builds in one job and submits in another, so that a submission is retried
-   without building again. Apple's submission, which is only API calls, moves to a Linux runner.
+1. **Safe to run again** (done): a release Play has and a build App Store Connect has are kept, never sent twice.
+2. **Build and submit apart** (done): Apple's submission is a job of its own on Linux (`submit-app-store.yml`), retried without
+   building again. The other stores build in minutes on runners that are always there, so they stay one job.
 3. **Wait for runners, up to a day**, and for each store's images before it is submitted.
 4. **The closing message**: a last job with the summary and the links, which fails only if a store was not submitted.
 5. **A rehearsal**: the whole release by hand with every store's last call left out, with a missing runner, a failed render,
@@ -47,7 +46,6 @@ Each lands by itself and leaves releases working.
 
 - Whether a caller gets a called workflow's outputs when one of its jobs failed. `publish-all.yml` relies on it, and GitHub's
   documentation does not say; a throwaway workflow answers it.
-- Whether the App Store scripts run on Linux as they are.
 
 ## Done when
 

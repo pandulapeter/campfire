@@ -1,0 +1,133 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Writes a version's listing, notes, and images in App Store Connect around a build that publish-ios.yml or
+# publish-macos.yml has uploaded, and submits it for review. A job of its own on Linux, since it is only API calls: it
+# needs no macOS runner, and one that failed is run again without building anything.
+
+name: 'Submit to the App Store'
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: 'IOS or MAC_OS'
+        type: string
+        required: true
+      release_tag:
+        type: string
+        required: true
+      build_number:
+        type: string
+        required: false
+      release_notes:
+        type: string
+        required: false
+      release_notes_by_language:
+        type: string
+        required: false
+      submit:
+        type: boolean
+        required: true
+      listings:
+        type: boolean
+        required: true
+      screenshots:
+        type: boolean
+        default: false
+      screenshots_run:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  submit:
+    name: Submit to the App Store
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag }}
+      # The tag decides what is built, and the scripts and the shared actions come from the commit this workflow runs
+      # from: the tag's on a release, so a re-run of it takes the same ones, and the branch's when it is dispatched by
+      # hand with release_tag set, which is how a fix to them reaches a release that is already tagged. A step cannot
+      # fetch the action it is written in, so this one is written out in every publish workflow.
+      - name: Take the scripts and the actions from the workflow's commit
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          git fetch --depth 1 origin "$WORKFLOW_SHA"
+          git checkout FETCH_HEAD -- .github/scripts .github/actions
+      - name: Read the version and the API key
+        id: version
+        env:
+          BUILD_NUMBER_OVERRIDE: ${{ inputs.build_number }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          BUILD_NUMBER=$(sed -n 's/^campfire\.buildNumber=//p' gradle.properties | tr -d '\r')
+          echo "name=$(sed -n 's/^campfire\.versionName=//p' gradle.properties | tr -d '\r')" >> "$GITHUB_OUTPUT"
+          echo "build=${BUILD_NUMBER_OVERRIDE:-$BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          ASC_KEY_PATH="$RUNNER_TEMP/asc-key.p8"
+          (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH")
+          echo "ASC_KEY_PATH=$ASC_KEY_PATH" >> "$GITHUB_ENV"
+      # The release's images (publish-all.yml, after screenshots.yml rendered them), or a run's named by hand.
+      - name: Download the screenshots
+        if: inputs.screenshots || inputs.screenshots_run != ''
+        uses: ./.github/actions/screenshots
+        with:
+          name: screenshots-apple
+          run_id: ${{ inputs.screenshots_run }}
+          path: ${{ runner.temp }}/screenshots
+      # A hand dispatch given no notes takes the release's own, every language's, read from its description as
+      # publish-all.yml reads them.
+      - name: Read the release notes
+        id: notes
+        if: github.event_name == 'workflow_dispatch' && inputs.release_notes == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          RELEASE_BODY=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          RELEASE_BODY="$RELEASE_BODY" python3 .github/scripts/release_description.py
+      # Waits for App Store Connect to process the build, which can take half an hour, and submits it with the release's
+      # notes as its "What's New" - in the draft version already prepared in App Store Connect where there is one, whose
+      # release option is kept, and whose screenshots are kept unless the run has new ones
+      # (.github/scripts/app_store_submission.py).
+      - name: Submit for review
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          RELEASE_NOTES: ${{ steps.notes.outputs.release_notes || inputs.release_notes }}
+          TYPED_NOTES: ${{ github.event_name == 'workflow_dispatch' && inputs.release_notes != '' }}
+          SUBMIT: ${{ inputs.submit }}
+          PLATFORM: ${{ inputs.platform }}
+          RELEASE_NOTES_BY_LANGUAGE: ${{ steps.notes.outputs.release_notes_by_language || inputs.release_notes_by_language }}
+          LISTINGS: ${{ inputs.listings }}
+          SCREENSHOTS: ${{ (inputs.screenshots || inputs.screenshots_run != '') && format('{0}/screenshots/store', runner.temp) || '' }}
+        run: |
+          # Without the submission the run leaves the version ready, its screenshots included, to be submitted by hand.
+          FLAGS=()
+          [ "$SUBMIT" = true ] || FLAGS+=(--prepare)
+          [ "$LISTINGS" = true ] || FLAGS+=(--no-listings)
+          [ -z "$SCREENSHOTS" ] || FLAGS+=(--screenshots "$SCREENSHOTS")
+          # A single-line text box has no other way to ask for a line break; the notes read from the release are
+          # carried through as they are, backslashes included.
+          if [ "$TYPED_NOTES" = true ]; then
+            printf '%b\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/release-notes.txt"
+          else
+            printf '%s\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/release-notes.txt"
+          fi
+          python3 .github/scripts/app_store_submission.py com.pandulapeter.campfire "$PLATFORM" \
+            "${{ steps.version.outputs.name }}" "${{ steps.version.outputs.build }}" "$RUNNER_TEMP/release-notes.txt" "${FLAGS[@]}"
+      - name: Clean up credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc-key.p8"
