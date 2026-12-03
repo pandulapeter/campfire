@@ -95,6 +95,7 @@ internal object LayoutBudget {
                 is GridToken.Chord -> token.name.length
                 GridToken.Beat -> 1
                 is GridToken.Repeat -> token.text.length
+                is GridToken.Strum -> token.text.length
                 is GridToken.Text -> token.text.length
             }
         }

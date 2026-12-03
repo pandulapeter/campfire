@@ -125,13 +125,19 @@ public sealed interface ChordProLine {
 
 public sealed interface GridToken {
 
-    public data class Bar(val text: String) : GridToken // "|", "||", "|.", "|:", ":|", ":|:", voltas such as "|1" and ":|2>"
+    public data class Bar(val text: String) : GridToken // "|", "||", "|.", "|:", ":|", ":|:", voltas such as "|1" and ":|2>", the "|S" or "|s" a strum row opens with
 
     public data class Chord(val name: String) : GridToken // "Am", or "C~G" for several chords in one cell
 
     public data object Beat : GridToken // "."
 
     public data class Repeat(val text: String) : GridToken // "%" (repeat previous cell), "%%"
+
+    /**
+     * One cell of a strum row (`|S dn up |`): the strokes [text] writes, joined by `~` where the cell holds several, and the
+     * [arrows] they are drawn as, an empty one for a part of the cell nothing is struck on.
+     */
+    public data class Strum(val text: String, val arrows: List<String>) : GridToken
 
     public data class Text(val text: String) : GridToken // a margin label before the first bar, a comment after the last one, or a "/" chord position
 }

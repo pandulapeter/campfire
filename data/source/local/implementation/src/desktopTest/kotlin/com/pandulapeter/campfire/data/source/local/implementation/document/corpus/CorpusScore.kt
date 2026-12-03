@@ -146,6 +146,7 @@ private fun gridText(token: GridToken) = when (token) {
     is GridToken.Chord -> chordName(token.name)
     GridToken.Beat -> "."
     is GridToken.Repeat -> token.text
+    is GridToken.Strum -> token.text
     is GridToken.Text -> token.text
 }
 

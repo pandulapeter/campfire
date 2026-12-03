@@ -23,7 +23,8 @@ internal data class GridBarLine(
 
 /**
  * One bar of a grid line, drawn as a box: the [opening] and [closing] edges its bar lines make of it, the [volta] its
- * opening bar line numbers it with (`1.`), and its [segments], which together last [beats].
+ * opening bar line numbers it with (`1.`), and its [segments], which together last [beats]. Not [isBoxed] in a strum row
+ * written without bar lines (`|s`), whose bars only keep the width of the ones over them.
  */
 internal data class GridBar(
     val opening: GridEdge,
@@ -31,6 +32,7 @@ internal data class GridBar(
     val volta: String?,
     val segments: List<GridSegment>,
     val beats: Int,
+    val isBoxed: Boolean = true,
 )
 
 /**
@@ -43,7 +45,7 @@ internal enum class GridEdge { PLAIN, HEAVY, REPEAT }
 internal sealed interface GridSegment {
     val beats: Int
 
-    /** One chord or several (`C~G`) played on the cell the segment starts on and held for its beats. */
+    /** One chord or several (`C~G`), or a strum row's arrows, played on the cell the segment starts on and held for its beats. */
     data class Chord(val names: List<String>, override val beats: Int) : GridSegment
 
     /** Beats in which the chord before is still held: an empty bar, or the beats before a bar's first chord. */
@@ -81,6 +83,7 @@ internal fun gridBarLinesOf(run: List<List<GridToken>>): List<GridBarLine> {
                     volta = bar.volta,
                     segments = segments,
                     beats = if (bar.isTimed) bar.cells.size else commonLength,
+                    isBoxed = line.isBoxed,
                 )
             },
             trailing = line.trailing,
@@ -96,6 +99,7 @@ private fun List<GridToken>.segments(): List<GridSegment> = buildList {
     this@segments.forEach { cell ->
         when (cell) {
             is GridToken.Chord -> add(GridSegment.Chord(names = cell.name.split(CHORD_SEPARATOR), beats = 1))
+            is GridToken.Strum -> add(GridSegment.Chord(names = cell.arrows, beats = 1))
             is GridToken.Repeat -> add(GridSegment.Repeat(bars = cell.text.length, beats = 1))
             else -> when (val last = lastOrNull()) {
                 null -> add(GridSegment.Hold(1))
@@ -117,7 +121,7 @@ private class RawBar(
     val isTimed get() = cells.isNotEmpty() && !(cells.size == 1 && cells.single() is GridToken.Repeat)
 }
 
-private class RawLine(val margin: String?, val bars: List<RawBar>, val trailing: String?)
+private class RawLine(val margin: String?, val bars: List<RawBar>, val trailing: String?, val isBoxed: Boolean)
 
 private fun List<GridToken>.toRawLine(): RawLine {
     val isLabel = { token: GridToken -> token is GridToken.Text && token.text != CHORD_POSITION }
@@ -131,7 +135,7 @@ private fun List<GridToken>.toRawLine(): RawLine {
     for (index in firstCell..lastCell) {
         val token = this[index]
         if (token is GridToken.Bar) {
-            val core = token.text.trimEnd('>').trimEnd { it.isDigit() }
+            val core = token.text.trimEnd('>', 'S', 's').trimEnd { it.isDigit() }
             if (isOpen) bars += RawBar(opening, volta, cells, closing = closingEdgeOf(core))
             opening = if (core.endsWith(":")) GridEdge.REPEAT else GridEdge.PLAIN
             volta = token.text.filter { it.isDigit() }.takeIf { it.isNotEmpty() }?.let { "$it." }
@@ -148,6 +152,7 @@ private fun List<GridToken>.toRawLine(): RawLine {
         margin = take(firstCell).labelText(),
         bars = bars,
         trailing = if (lastCell < 0) null else drop(lastCell + 1).labelText(),
+        isBoxed = (firstOrNull() as? GridToken.Bar)?.text?.endsWith('s') != true,
     )
 }
 

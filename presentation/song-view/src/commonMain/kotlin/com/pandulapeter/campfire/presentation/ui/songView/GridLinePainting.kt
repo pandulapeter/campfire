@@ -53,8 +53,9 @@ internal fun DrawScope.drawGridLine(placement: GridLinePlacement, metrics: GridM
     placement.margin?.let { drawCentred(texts.text(it), x = 0f, top = placement.rowTops.first(), metrics, colors.text) }
     placement.bars.forEachIndexed { index, placed ->
         val top = placement.rowTops[placed.row]
-        drawRoundRect(colors.fill, Offset(placed.x, top), Size(placed.width, metrics.boxHeight), CornerRadius(metrics.cornerRadius))
-        placed.segments.drop(1).forEach { segment ->
+        val isBoxed = placed.bar.isBoxed
+        if (isBoxed) drawRoundRect(colors.fill, Offset(placed.x, top), Size(placed.width, metrics.boxHeight), CornerRadius(metrics.cornerRadius))
+        if (isBoxed) placed.segments.drop(1).forEach { segment ->
             drawLine(colors.divider, Offset(segment.x, top + stroke), Offset(segment.x, top + metrics.boxHeight - stroke), stroke)
         }
         placed.segments.forEach { segment ->
@@ -74,6 +75,7 @@ internal fun DrawScope.drawGridLine(placement: GridLinePlacement, metrics: GridM
                 }
             }
         }
+        if (!isBoxed) return@forEachIndexed
         drawEdges(placed, top, metrics, colors.sign)
         drawRoundRect(colors.box, Offset(placed.x, top), Size(placed.width, metrics.boxHeight), CornerRadius(metrics.cornerRadius), style = Stroke(stroke))
         placed.bar.volta?.let { drawVolta(texts.volta(it), placed, top, metrics, colors.sign, stroke) }

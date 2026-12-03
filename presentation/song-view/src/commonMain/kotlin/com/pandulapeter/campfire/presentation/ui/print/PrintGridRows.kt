@@ -102,8 +102,9 @@ private class PrintGridLine(
     private fun bar(index: Int, placed: PlacedGridBar) {
         val top = placement.rowTops[placed.row]
         val stroke = metrics.strokeWidth
-        boxes += PrintBox(placed.x, top, placed.width, metrics.boxHeight, metrics.cornerRadius, fillGray = FILL_GRAY)
-        placed.segments.drop(1).forEach { segment ->
+        val isBoxed = placed.bar.isBoxed
+        if (isBoxed) boxes += PrintBox(placed.x, top, placed.width, metrics.boxHeight, metrics.cornerRadius, fillGray = FILL_GRAY)
+        if (isBoxed) placed.segments.drop(1).forEach { segment ->
             rules += PrintRule(segment.x - stroke / 2, top + stroke, stroke, metrics.boxHeight - stroke * 2, gray = DIVIDER_GRAY)
         }
         placed.segments.forEach { segment ->
@@ -121,6 +122,7 @@ private class PrintGridLine(
                 }
             }
         }
+        if (!isBoxed) return
         edge(placed.bar.opening, side = placed.x, inwards = 1f, top)
         edge(placed.bar.closing, side = placed.x + placed.width, inwards = -1f, top)
         boxes += PrintBox(placed.x, top, placed.width, metrics.boxHeight, metrics.cornerRadius, strokeGray = BOX_GRAY, lineWidth = stroke)
@@ -164,6 +166,7 @@ private fun ChordProLine.Grid.writtenText() = tokens.joinToString(" ") { token -
         is GridToken.Chord -> token.name
         GridToken.Beat -> "."
         is GridToken.Repeat -> token.text
+        is GridToken.Strum -> token.text
         is GridToken.Text -> token.text
     }
 }

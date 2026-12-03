@@ -37,6 +37,7 @@ class AbcGridTest {
         is GridToken.Chord -> token.name
         GridToken.Beat -> "."
         is GridToken.Repeat -> token.text
+        is GridToken.Strum -> token.text
         is GridToken.Text -> token.text
     }
 

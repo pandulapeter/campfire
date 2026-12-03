@@ -96,6 +96,15 @@ class GridBarsTest {
     }
 
     @Test
+    fun `a strum row lines up with the chords over it - its bars unboxed where it has no bar lines`() {
+        val (chords, strums, bare) = grid("| C . G . | D . . . |", "|S d u~ d u | . . x . |", "|s d u d u | d u d u |")
+        assertEquals(chords.bars.map { it.beats }, strums.bars.map { it.beats })
+        assertEquals(listOf(chord("↓", beats = 1), chord("↑", "", beats = 1)), strums.bars.first().segments.take(2))
+        assertTrue(strums.bars.all { it.isBoxed })
+        assertTrue(bare.bars.size == 2 && bare.bars.none { it.isBoxed })
+    }
+
+    @Test
     fun `a margin label and a trailing count stay text`() {
         val line = grid("Intro | C . | G . | x2").single()
         assertEquals("Intro", line.margin)

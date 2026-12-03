@@ -61,9 +61,12 @@ public object ChordProTokens {
      * cells, since a note there (`x2`, `(twice)`) is never a chord name. A left margin is read as cells only when it is
      * made of them, the line's first bar line is a plain `|`, and the right margin holds no label either: a part name
      * is written before a `||` or a `|:` (`A || G7 . |`), and a line with a label on its right has its margins in use.
+     *
+     * A row opened by a `|S` is a strum pattern ([GridStrums]).
      */
     internal fun parseGridTokens(trimmedLine: String): List<GridToken> {
         val words = words(trimmedLine).map { it.value }
+        if (words.firstOrNull()?.let(GridStrums::opensRow) == true) return GridStrums.parseRow(words)
         val firstBarIndex = words.indexOfFirst { isBar(it) }
         val lastBarIndex = words.indexOfLast { isBar(it) }
         val isRightMarginCells = firstBarIndex >= 0 && words.drop(lastBarIndex + 1).all(::isMarginCell)
