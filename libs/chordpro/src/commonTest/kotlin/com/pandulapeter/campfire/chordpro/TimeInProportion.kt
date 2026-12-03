@@ -9,9 +9,10 @@
  */
 package com.pandulapeter.campfire.chordpro
 
-import kotlin.test.assertTrue
+import kotlin.test.fail
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
 
@@ -19,35 +20,46 @@ import kotlin.time.measureTime
  * Compares the time [read] takes over the input [inputOf] builds of [wholeSize] with the time it takes over one a
  * sixty-fourth as large, rather than with a fixed bound, since a CI runner is several times slower than a laptop and an
  * unoptimized test binary (the iOS simulator's) several times slower again. Both inputs are built before any run is
- * timed, then timed five times, alternately, after a warm-up, and their fastest runs compared: another test worker or a
- * collection pause lands on single runs. Even the fastest run of linear work over the whole takes several times its
+ * timed, and their fastest runs compared. Even the fastest run of linear work over the whole takes several times its
  * share, the small input living in the caches and the whole in memory, so the sizes lie far apart: linear work grows
  * sixty-four times, a step gone quadratic four thousand, and the bound sits between them, eight times from either.
  * `:data:formats` and `:libs:chord-sheet` keep copies of their own, test sources not being shared between modules.
  */
 internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
-    val (part, whole) = fastestRuns(inputOf(wholeSize / 64), inputOf(wholeSize), read)
-    assertTrue(whole < part * 512, "$whole for the whole input, $part for a sixty-fourth of it")
+    assertTakesLessThan(times = 512, baseline = inputOf(wholeSize / 64), input = inputOf(wholeSize), read = read)
 }
 
 /**
- * The fastest of five runs of [read] over [first] and over [second], timed alternately after a warm-up run of [first],
- * so that a pause of the runner or the collector lands on single runs rather than on one side. A browser's clock is
- * coarse on purpose, and a run shorter than its tick reads as nothing, or as a whole tick when it happens to straddle
- * one, so each run repeats [read] the same number of times on both sides, which keeps their ratio, and the five runs are
- * timed again with twice the repetitions until even the fastest over [first] reads at least twenty milliseconds.
+ * Fails unless [read] takes less than [times] as long over [input] as over [baseline], by the fastest run of each: a pause
+ * of the runner or the collector lands on single runs. The baseline is timed five times, or for a second, which no pause
+ * outweighs, and the input until a run is within the bound, five times at most: a further run could only lower its fastest,
+ * so the one that passes settles it, and a large input, which takes nearly all of the time, is read once.
  */
-internal inline fun <T> fastestRuns(first: T, second: T, read: (input: T) -> Unit): Pair<Duration, Duration> {
-    read(first)
+internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
+    var fastestBaseline = Duration.INFINITE
+    val started = TimeSource.Monotonic.markNow()
+    for (round in 1..5) {
+        fastestBaseline = minOf(fastestBaseline, timeOfOneRun { read(baseline) })
+        if (started.elapsedNow() > 1.seconds) break
+    }
+    var fastestInput = Duration.INFINITE
+    repeat(5) {
+        fastestInput = minOf(fastestInput, timeOfOneRun { read(input) })
+        if (fastestInput < fastestBaseline * times) return
+    }
+    fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
+}
+
+/**
+ * The time one [run] takes. A browser's clock is coarse on purpose, and a run shorter than its tick reads as nothing, or
+ * as a whole tick when it happens to straddle one, so a quick run is repeated until the clock reads at least twenty
+ * milliseconds, and each input only as often as it needs: the small one's repetitions would take the large one minutes.
+ */
+internal inline fun timeOfOneRun(run: () -> Unit): Duration {
     var repetitions = 1
     while (true) {
-        val firsts = mutableListOf<Duration>()
-        val seconds = mutableListOf<Duration>()
-        repeat(5) {
-            firsts += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } }
-            seconds += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(second) } }
-        }
-        if (firsts.min() >= 20.milliseconds || repetitions >= 1 shl 20) return firsts.min() to seconds.min()
+        val time = TimeSource.Monotonic.measureTime { repeat(repetitions) { run() } }
+        if (time >= 20.milliseconds || repetitions >= 1 shl 20) return time / repetitions
         repetitions *= 2
     }
 }

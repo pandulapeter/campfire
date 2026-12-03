@@ -9,17 +9,17 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
-import kotlin.test.assertTrue
+import kotlin.test.fail
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlin.time.measureTime
 
 /**
- * The wall-clock limit of a `runTest` that times its own work over and over: `runTest`'s default minute is a harness
- * limit, not a performance guard, and an unoptimized iOS test binary or a busy CI runner reads the whole input of such a
- * test a dozen times past ten minutes. What guards against the slowdown is the comparison inside the test.
+ * The wall-clock limit of a `runTest` that times its own work: `runTest`'s default minute is a harness limit, not a
+ * performance guard, and an unoptimized iOS test binary on a busy CI runner takes minutes over such a test. What guards against the slowdown is the comparison inside the test.
  */
 internal val TIMED_TEST_TIMEOUT = 30.minutes
 
@@ -29,16 +29,14 @@ internal val TIMED_TEST_TIMEOUT = 30.minutes
  * unoptimized test binary several times slower again: work growing with the product of two parts of a hostile document
  * (a margin's lines and the page's, a run of marks and what follows each) outgrows the reader's own work in proportion
  * to the input at the sizes these tests pick. Both inputs are built before any run is timed, since building a million
- * spans is often slower than reading them and the collections its garbage brings land on whichever run follows. Both
- * sizes are then timed five times, alternately, and their fastest runs compared: a shared runner's other test workers
- * and a collection pause land on single runs, often ten times slower than the rest. Even the fastest run of a linear
- * reader over the whole there takes several times its share, the small input living in the caches and the whole in
- * memory, so the sizes lie far apart: a linear reader grows sixty-four times, a step gone quadratic four thousand, and
- * the bound sits between them, eight times from either.
+ * spans is often slower than reading them and the collections its garbage brings land on whichever run follows. Their
+ * fastest runs are then compared: a shared runner's other test workers and a collection pause land on single runs, often
+ * ten times slower than the rest. Even the fastest run of a linear reader over the whole there takes several times its
+ * share, the small input living in the caches and the whole in memory, so the sizes lie far apart: a linear reader grows
+ * sixty-four times, a step gone quadratic four thousand, and the bound sits between them, eight times from either.
  */
 internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
-    val (part, whole) = fastestRuns(inputOf(wholeSize / 64), inputOf(wholeSize), read)
-    assertTrue(whole < part * 512, "$whole for the whole input, $part for a sixty-fourth of it")
+    assertTakesLessThan(times = 512, baseline = inputOf(wholeSize / 64), input = inputOf(wholeSize), read = read)
 }
 
 /**
@@ -50,8 +48,7 @@ internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (si
  * sits between, four times from either, and holds on any machine and binary, since both sides run on the same one.
  */
 internal inline fun <T> assertTakesTimeCapped(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
-    val (part, whole) = fastestRuns(inputOf(wholeSize / 16), inputOf(wholeSize), read)
-    assertTrue(whole < part * 4, "$whole for the whole input, $part for a sixteenth of it")
+    assertTakesLessThan(times = 4, baseline = inputOf(wholeSize / 16), input = inputOf(wholeSize), read = read)
 }
 
 /**
@@ -61,28 +58,40 @@ internal inline fun <T> assertTakesTimeCapped(wholeSize: Int, inputOf: (size: In
  * asks for (billions of writes) takes thousands of times as long, on any machine and binary.
  */
 internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int, read: (input: T) -> Unit) {
-    val (twinTime, inputTime) = fastestRuns(twin, input, read)
-    assertTrue(inputTime < twinTime * times, "$inputTime for the input, $twinTime for its twin")
+    assertTakesLessThan(times = times, baseline = twin, input = input, read = read)
 }
 
 /**
- * The fastest of five runs of [read] over [first] and over [second], timed alternately after a warm-up run of [first],
- * so that a pause of the runner or the collector lands on single runs rather than on one side. A browser's clock is
- * coarse on purpose, and a run shorter than its tick reads as nothing, or as a whole tick when it happens to straddle
- * one, so each run repeats [read] the same number of times on both sides, which keeps their ratio, and the five runs are
- * timed again with twice the repetitions until even the fastest over [first] reads at least twenty milliseconds.
+ * Fails unless [read] takes less than [times] as long over [input] as over [baseline], by the fastest run of each: a pause
+ * of the runner or the collector lands on single runs. The baseline is timed five times, or for a second, which no pause
+ * outweighs, and the input until a run is within the bound, five times at most: a further run could only lower its fastest,
+ * so the one that passes settles it, and a large input, which takes nearly all of the time, is read once.
  */
-internal inline fun <T> fastestRuns(first: T, second: T, read: (input: T) -> Unit): Pair<Duration, Duration> {
-    read(first)
+internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
+    var fastestBaseline = Duration.INFINITE
+    val started = TimeSource.Monotonic.markNow()
+    for (round in 1..5) {
+        fastestBaseline = minOf(fastestBaseline, timeOfOneRun { read(baseline) })
+        if (started.elapsedNow() > 1.seconds) break
+    }
+    var fastestInput = Duration.INFINITE
+    repeat(5) {
+        fastestInput = minOf(fastestInput, timeOfOneRun { read(input) })
+        if (fastestInput < fastestBaseline * times) return
+    }
+    fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
+}
+
+/**
+ * The time one [run] takes. A browser's clock is coarse on purpose, and a run shorter than its tick reads as nothing, or
+ * as a whole tick when it happens to straddle one, so a quick run is repeated until the clock reads at least twenty
+ * milliseconds, and each input only as often as it needs: the small one's repetitions would take the large one minutes.
+ */
+internal inline fun timeOfOneRun(run: () -> Unit): Duration {
     var repetitions = 1
     while (true) {
-        val firsts = mutableListOf<Duration>()
-        val seconds = mutableListOf<Duration>()
-        repeat(5) {
-            firsts += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(first) } }
-            seconds += TimeSource.Monotonic.measureTime { repeat(repetitions) { read(second) } }
-        }
-        if (firsts.min() >= 20.milliseconds || repetitions >= 1 shl 20) return firsts.min() to seconds.min()
+        val time = TimeSource.Monotonic.measureTime { repeat(repetitions) { run() } }
+        if (time >= 20.milliseconds || repetitions >= 1 shl 20) return time / repetitions
         repetitions *= 2
     }
 }

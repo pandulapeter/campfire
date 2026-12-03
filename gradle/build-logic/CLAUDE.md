@@ -65,7 +65,7 @@ such thing is an input:
   (Kotlin's default, a quick link) unless it says `release` (optimized, as the app ships, each module's link several
   times longer), which only `tests.yml`'s runs from scratch set (`.github/CLAUDE.md`). A debug binary runs about five
   times slower, so no test compares a time with a fixed bound (root `CLAUDE.md`'s Tests), and a `runTest` that times
-  its work over and over takes a longer timeout than the default minute. `campfire.iosTestShard` (`<shard>/<shards>`)
+  its work takes a longer timeout than the default minute. `campfire.iosTestShard` (`<shard>/<shards>`)
   switches off the iOS test compilation, link, and run of every module but its share, the modules with tests dealt out
   in the order of their paths.
 - The Android target has a device test (`androidDeviceTest`) holding commonTest, run by `connectedAndroidDeviceTest`,
