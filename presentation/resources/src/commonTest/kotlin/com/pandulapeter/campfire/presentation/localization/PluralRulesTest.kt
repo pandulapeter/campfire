@@ -21,8 +21,8 @@ class PluralRulesTest {
     }
 
     @Test
-    fun `english and german and hungarian and dutch read 1 as one and every other count as other`() {
-        listOf("en", "de", "hu", "nl").forEach { language ->
+    fun `english and german and hungarian and dutch and greek read 1 as one and every other count as other`() {
+        listOf("en", "de", "hu", "nl", "el").forEach { language ->
             assertEquals(PluralCategory.ONE, pluralCategoryOf(language, 1), language)
             listOf(0, 2, 5, 21, 101, 1_000_000).forEach { assertEquals(PluralCategory.OTHER, pluralCategoryOf(language, it), language) }
         }

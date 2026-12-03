@@ -44,6 +44,7 @@ private val PLURAL_RULES: Map<String, (Int) -> PluralCategory> = mapOf(
     "de" to { n -> if (n == 1) ONE else OTHER },
     "hu" to { n -> if (n == 1) ONE else OTHER },
     "nl" to { n -> if (n == 1) ONE else OTHER },
+    "el" to { n -> if (n == 1) ONE else OTHER },
     "es" to { n -> if (n == 1) ONE else millionsOrOther(n) },
     "it" to { n -> if (n == 1) ONE else millionsOrOther(n) },
     "fr" to { n -> if (n == 0 || n == 1) ONE else millionsOrOther(n) },
