@@ -57,6 +57,35 @@ internal enum class Device(
         density = 2f,
         chrome = SystemChrome.AndroidTablet,
     ),
+
+    /**
+     * The foldables of Google Play's foldable screenshots, at the pixels of its `foldable_1_1` and `foldable_4_3`
+     * emulators: a square one and a 4:3 one, both unfolded, and the 4:3 one folded, upright.
+     */
+    ANDROID_FOLDABLE_SQUARE(
+        folder = "Play Store - Android Foldable Square",
+        platform = ImpersonatedPlatform.ANDROID,
+        widthPx = 2106,
+        heightPx = 2106,
+        density = 2.625f,
+        chrome = SystemChrome.AndroidFoldable,
+    ),
+    ANDROID_FOLDABLE_LANDSCAPE(
+        folder = "Play Store - Android Foldable Landscape",
+        platform = ImpersonatedPlatform.ANDROID,
+        widthPx = 2688,
+        heightPx = 2016,
+        density = 2.625f,
+        chrome = SystemChrome.AndroidFoldable,
+    ),
+    ANDROID_FOLDABLE_FOLDED(
+        folder = "Play Store - Android Foldable Folded",
+        platform = ImpersonatedPlatform.ANDROID,
+        widthPx = 1260,
+        heightPx = 2016,
+        density = 2.625f,
+        chrome = SystemChrome.AndroidPhone,
+    ),
     CHROMEBOOK(
         folder = "Play Store - Chromebook",
         platform = ImpersonatedPlatform.ANDROID,
@@ -137,7 +166,7 @@ internal enum class Device(
         isInListing = false,
     );
 
-    val isPhone get() = this == ANDROID_PHONE || this == IPHONE
+    val isPhone get() = this == ANDROID_PHONE || this == ANDROID_FOLDABLE_FOLDED || this == IPHONE
 
     /** Whether the system chrome drawn around the app is set in Apple's own fonts ([Fonts]), which only a Mac has. */
     val hasAppleChrome get() = chrome != SystemChrome.None && (platform == ImpersonatedPlatform.IOS || platform == ImpersonatedPlatform.MACOS)

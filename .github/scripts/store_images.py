@@ -63,6 +63,7 @@ SETS = {
 MANUAL = {
     "google-play": {
         "chromebook": "Play's API has no image type for Chromebook screenshots",
+        "foldable": "Play's API has no image type for foldable screenshots",
         "icon": "set once, in the Play Console",
     },
     "app-store": {},

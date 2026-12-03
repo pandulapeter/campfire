@@ -88,7 +88,7 @@ fun main(args: Array<String>) {
     val languages = AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }
     val listing = Device.entries.filter { it.isInListing }.flatMap { device ->
         languages.flatMap { language ->
-            shots.map { shot -> Job("listing", "${device.folder}/${language.id}", shot.id, device, shot.inTheme(shot.uiMode, language)) }
+            device.listingShots.map { shot -> Job("listing", "${device.folder}/${language.id}", shot.id, device, shot.inTheme(shot.uiMode, language)) }
         }
     }
     val bannerJobs = banners.flatMap { banner ->

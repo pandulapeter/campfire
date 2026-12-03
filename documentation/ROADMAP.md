@@ -18,8 +18,9 @@ What's planned for Campfire, grouped by area.
   collected, labelled, and trained on as `tools/page-model/CLAUDE.md` says, so that Greek songs import well by the time
   the language ships.
 - **Google Play's foldable screenshots, before April 2027**: from then on Play takes an update only with at least three (an
-  unfolded 1:1 and 4:3, and a folded 10:16). Its API has no type for them yet (checked in December 2026): look again in
-  March, and either have the release upload them or upload three English ones by hand, once.
+  unfolded 1:1 and 4:3, and a folded 10:16). Every release renders them (`google-play/<language>/foldable-<n>.png`), but
+  Play's API has no type for them yet (checked in December 2026): look again in March, and either have the release
+  upload them or upload the English ones by hand, once.
 - **The full gate of the plain page model**: five held-out folds of the two-model ensemble that now crops pastes and
   documents, as the baseline for later retrains; about ten hours on the GPU, started from a copy-paste prompt.
   Plan: [page-model-full-gate.md](plans/page-model-full-gate.md)

@@ -42,7 +42,7 @@ PNG with no alpha channel (Apple refuses screenshots that have one, Play a featu
 
 | What | Made from | File |
 |---|---|---|
-| Store listings (9 devices × 8 shots × every language) | `Shot.kt`, the texts in `documentation/store-listings/screenshot-texts/<language>.md`, `ListingChipStyles.kt` | `<store>/<language>/<device>-<n>.png` |
+| Store listings (10 rows of 8 shots × every language; Play's foldable row is three devices' images, `ListingCanvas.kt`) | `Shot.kt`, the texts in `documentation/store-listings/screenshot-texts/<language>.md`, `ListingChipStyles.kt` | `<store>/<language>/<device>-<n>.png` |
 | Play Store feature graphic (every language) and icon | `Compositions.kt` | `google-play/<language>/feature-graphic.png`, `google-play/icon.png` |
 | Apple's product page header and search results image (every language; the caption is `search-results` in the texts) | `Compositions.kt` | `app-store/<language>/header.png`, `app-store/<language>/search-results.png` |
 | Microsoft's poster and box art (the same in every language) | `Compositions.kt` | `microsoft-store/<language>/poster-art.png`, `microsoft-store/<language>/box-art.png` |
@@ -59,7 +59,7 @@ nothing of them is committed; an edit to the shots, texts, or tools is committed
    `tools/screenshots/progress.sh <scratchpad>/render.log`: it prints the shots done and the time left every two
    minutes, relayed to the user as they come, and stops once the build ends (a render without
    `--out` empties `renders/` first, so nothing else may render in the clone until the framing is done) (one app start
-   per image, a few seconds each; the listing is 9 devices × 8 shots × 11 languages, about 790 images, some three quarters of an hour): every shot of `Shot.kt` on every
+   per image, a few seconds each; the listing is 10 rows × 8 shots × 14 languages, about 1,120 images, about an hour): every shot of `Shot.kt` on every
    listing `Device` in every language, into `renders/<row label>/<language>/`, and the stores' shots of `Banners.kt`.
    `--only` also takes device enum names and shot ids. A failed render is reported and the run goes on; grep the log
    for `Exception` as well, since a broken class fails a shot that still counts as written.
@@ -80,7 +80,9 @@ screenshots are shown at 9:41 on Wednesday, October 7, 2026 (setlist dates are m
 countdowns always read the same); the iPhone Duo is always part of the listing, shown unfolded and on its side
 (its inner display, 2853×2007 at 3x, as the iOS 27.1 simulator lays it out: no status bar across the top, but an 84pt
 strip along the right edge that the app is inset from and draws under, with the time and the status ring at its top,
-insets of 16pt at the top and 34pt at the bottom, and no home indicator drawn); the app icon anywhere in the system chrome is the default gradient one; Share is shown on Android and iOS only; sync is a fake connected
+insets of 16pt at the top and 34pt at the bottom, and no home indicator drawn); Google Play's foldable row shows a
+square and a 4:3 foldable unfolded and the 4:3 one folded, at the sizes Google asks for; the app icon anywhere in the
+system chrome is the default gradient one; Share is shown on Android and iOS only; sync is a fake connected
 account, "Connected as Péter Pandula"; only public domain songs are opened full screen in the listing.
 
 Each shot's headline and chips are in `documentation/store-listings/screenshot-texts`.

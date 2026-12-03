@@ -371,7 +371,7 @@ internal val shots = listOf(
     // The ChordPro editor on the public domain Home on the Range: the text on its own where the window has room for one
     // pane, side by side with its live preview where it has room for two, and the Shortcuts always unfolded. The text is
     // scrolled past the directives the file starts with, and the preview past the song's details to its comment and first verse, so
-    // that the page shows the song being written. The iPhone Duo draws the text largest, so its text goes furthest.
+    // that the page shows the song being written. The foldables draw the text largest, so theirs goes furthest.
     Shot(
         id = "05-editor",
         uiMode = UserPreferences.UiMode.DARK,
@@ -379,7 +379,7 @@ internal val shots = listOf(
             viewModel.editorSession.openEditor(HOME_ON_THE_RANGE)
             settle()
             tapIfPresent(string("song_editor_show_shortcuts"))
-            scrollTextField(if (device == Device.IPHONE_DUO) EDITOR_SCROLL_LARGE_TEXT else EDITOR_SCROLL)
+            scrollTextField(if (device == Device.IPHONE_DUO || device == Device.ANDROID_FOLDABLE_LANDSCAPE) EDITOR_SCROLL_LARGE_TEXT else EDITOR_SCROLL)
             // Where the preview is a narrow pane, its details are taller than the window, the comment below it until they
             // are moved up out of the way.
             val year = string("song_details_year")

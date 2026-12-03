@@ -33,15 +33,15 @@ internal suspend fun frameListing(renders: File, texts: File, output: File, stor
     devices.forEach { device ->
         val canvas = checkNotNull(device.listingCanvas)
         byLanguage.forEach { (language, byShot) ->
-            shots.forEachIndexed { index, shot ->
+            for (shot in device.listingShots) {
                 val source = File(renders, "${device.folder}/$language/${shot.id}.png")
                 val text = byShot[shot.id]
                 if (!source.isFile || text == null) {
                     missing++
                     println("missing: ${source.relativeTo(renders)}${if (text == null) " (no text)" else ""}")
-                    return@forEach
+                    continue
                 }
-                val file = File(output, "${canvas.store}/$language/${canvas.name}-${index + 1}.png")
+                val file = File(output, "${canvas.store}/$language/${canvas.name}-${shots.indexOf(shot) + 1}.png")
                 file.parentFile.mkdirs()
                 val framed = Image.makeFromEncoded(source.readBytes()).use { screen -> frame(canvas = canvas, shot = shot, text = text, language = language, screen = screen) }
                 file.writeBytes(framed.use { encodeImage(image = it, extension = "png") })

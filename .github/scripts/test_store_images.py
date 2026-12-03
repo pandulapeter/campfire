@@ -37,6 +37,7 @@ def framed(folder, languages=("en",)):
             write_png(folder / f"google-play/{code}/small-tablet-{number}.png", 1200, 1920)
             write_png(folder / f"google-play/{code}/large-tablet-{number}.png", 2752, 2064)
             write_png(folder / f"google-play/{code}/chromebook-{number}.png", 1920, 1080)
+            write_png(folder / f"google-play/{code}/foldable-{number}.png", 2106, 2106)
             write_png(folder / f"app-store/{code}/iphone-{number}.png", 1320, 2868)
             write_png(folder / f"app-store/{code}/iphone-duo-{number}.png", 2853, 2007)
             write_png(folder / f"app-store/{code}/ipad-{number}.png", 2752, 2064)
@@ -129,7 +130,7 @@ class StoreImagesTest(unittest.TestCase):
         framed(self.folder, ["en", "hu"])
         lines = [line for line in manual_summary(self.folder).splitlines() if line.startswith("- ")]
         self.assertIn("- `google-play/<language>/chromebook-<n>.png`: Play's API has no image type for Chromebook screenshots.", lines)
-        self.assertEqual(2, len(lines))
+        self.assertEqual(3, len(lines))
 
     def test_a_file_that_is_not_a_png_fails(self):
         framed(self.folder)

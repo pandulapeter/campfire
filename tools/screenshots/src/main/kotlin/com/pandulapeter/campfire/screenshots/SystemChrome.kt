@@ -116,6 +116,28 @@ internal sealed interface SystemChrome {
         )
     }
 
+    /** A tablet's bars on an unfolded phone: with a signal, and clear of its screen's rounder corners. */
+    data object AndroidFoldable : SystemChrome {
+        override val statusBar = 24.dp
+        override val navigationBar = 32.dp
+
+        @Composable
+        override fun Overlay(appearance: ChromeAppearance) = AndroidBars(
+            appearance = appearance,
+            statusBar = statusBar,
+            navigationBar = navigationBar,
+            metrics = AndroidBarMetrics(
+                timeSize = 14.sp,
+                startPadding = 40.dp,
+                endPadding = 40.dp,
+                iconHeight = 12.dp,
+                batteryWidth = 24.dp,
+                handleWidth = 220.dp,
+                hasCellular = true,
+            ),
+        )
+    }
+
     data object ChromeOs : SystemChrome {
         override val windowBottom = 48.dp
 

@@ -31,6 +31,9 @@ internal val Device.listingCanvas
         Device.ANDROID_PHONE -> ListingCanvas(GOOGLE_PLAY, "phone", 1440, 2560, FrameKind.PHONE)
         Device.ANDROID_SMALL_TABLET -> ListingCanvas(GOOGLE_PLAY, "small-tablet", 1200, 1920, FrameKind.TABLET)
         Device.ANDROID_LARGE_TABLET -> ListingCanvas(GOOGLE_PLAY, "large-tablet", 2752, 2064, FrameKind.TABLET)
+        Device.ANDROID_FOLDABLE_SQUARE -> ListingCanvas(GOOGLE_PLAY, "foldable", 2106, 2106, FrameKind.FOLDABLE)
+        Device.ANDROID_FOLDABLE_LANDSCAPE -> ListingCanvas(GOOGLE_PLAY, "foldable", 2688, 2016, FrameKind.FOLDABLE)
+        Device.ANDROID_FOLDABLE_FOLDED -> ListingCanvas(GOOGLE_PLAY, "foldable", 1260, 2016, FrameKind.PHONE)
         Device.CHROMEBOOK -> ListingCanvas(GOOGLE_PLAY, "chromebook", 1920, 1080, FrameKind.LAPTOP)
         Device.IPHONE -> ListingCanvas(APP_STORE, "iphone", 1320, 2868, FrameKind.PHONE)
         Device.IPHONE_DUO -> ListingCanvas(APP_STORE, "iphone-duo", 2853, 2007, FrameKind.FOLDABLE)
@@ -38,6 +41,30 @@ internal val Device.listingCanvas
         Device.MAC -> ListingCanvas("mac-app-store", "mac", 2880, 1800, FrameKind.LAPTOP)
         Device.WINDOWS -> ListingCanvas("microsoft-store", "windows", 2880, 1800, FrameKind.LAPTOP)
         Device.IPAD_PORTRAIT, Device.LAPTOP -> null
+    }
+
+/**
+ * The device each of [shots] is taken on for Google Play's foldable screenshots, which are one row of three devices'
+ * images, since it asks for at least one in each of their shapes: the folded one takes the shots that leave its short
+ * screen room for their chips.
+ */
+private val foldableRow = listOf(
+    Device.ANDROID_FOLDABLE_SQUARE,
+    Device.ANDROID_FOLDABLE_LANDSCAPE,
+    Device.ANDROID_FOLDABLE_FOLDED,
+    Device.ANDROID_FOLDABLE_SQUARE,
+    Device.ANDROID_FOLDABLE_LANDSCAPE,
+    Device.ANDROID_FOLDABLE_SQUARE,
+    Device.ANDROID_FOLDABLE_FOLDED,
+    Device.ANDROID_FOLDABLE_LANDSCAPE,
+)
+
+/** The listing's shots taken on this device: all of them, or a foldable's share of [foldableRow]. */
+internal val Device.listingShots
+    get() = when {
+        !isInListing -> emptyList()
+        this in foldableRow -> shots.filterIndexed { index, _ -> foldableRow[index] == this }
+        else -> shots
     }
 
 private const val GOOGLE_PLAY = "google-play"
