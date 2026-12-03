@@ -62,7 +62,7 @@ import kotlin.test.Test
 import kotlin.test.fail
 
 /**
- * Root `CLAUDE.md`'s pinned height budget, checked by semantics on every sheet with a text field: on the smallest phone
+ * `presentation/CLAUDE.md`'s pinned height budget, checked by semantics on every sheet with a text field: on the smallest phone
  * with the keyboard up, the header's finishing action and the field being typed into are both inside the room the
  * keyboard leaves. New song is also checked in Hungarian's longer words at a large text size, where a longer title can
  * push the header's Create off the sheet and the pinned header grow taller than that room.

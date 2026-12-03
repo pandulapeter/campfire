@@ -15,7 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The iOS device backup's allow-list, which has to agree with the root `CLAUDE.md`'s privacy section and with
+ * The iOS device backup's allow-list, which has to agree with `data/CLAUDE.md`'s library layout and with
  * Android's backup rules: the songs, the setlists, the pictures, and `preferences.json`.
  */
 class DeviceBackupTest {

@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** The connection to a sync provider and the runs it does, see the root `CLAUDE.md`'s Sync section. */
+/** The connection to a sync provider and the runs it does, see `data/sync/implementation/CLAUDE.md`. */
 class SyncController(
     private val scope: CoroutineScope,
     private val messageSink: MessageSink,

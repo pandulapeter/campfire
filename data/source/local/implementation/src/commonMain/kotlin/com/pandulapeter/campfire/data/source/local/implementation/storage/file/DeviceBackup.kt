@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 internal const val PREFERENCES_DOCUMENT_NAME = "preferences.json"
 
 /**
- * Whether the file called [name] in [directory] goes into the device backup, as the root `CLAUDE.md`'s privacy section
+ * Whether the file called [name] in [directory] goes into the device backup, as `data/CLAUDE.md`'s library layout
  * lists it: the songs, the setlists, the pictures songs show, and the preferences document. Everything else describes
  * this installation rather than the user's work (the sync index, the shared links' mirror and journal, the editor's
  * draft, an unreadable preferences document's copy), can be downloaded again (the covers), or comes and goes (the
