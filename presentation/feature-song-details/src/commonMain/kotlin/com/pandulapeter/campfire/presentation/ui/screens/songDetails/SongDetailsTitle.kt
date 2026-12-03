@@ -124,13 +124,17 @@ internal fun SongDetailsTitle(
             chordSpelling = chordSpelling,
             inferredKey = song?.let { inferredKeyOf(it.fileName) },
         )?.takeUnless { key -> key == keyChip?.key }
+        // The current song's, kept by the block of the song it was worked out for: the one fading out as another song
+        // arrives keeps its own mark.
+        var isAttachmentMissing by remember { mutableStateOf(false) }
+        if (song?.fileName == currentSong?.fileName) isAttachmentMissing = openCurrentSongInfo?.isAttachmentMissing == true
         SongTitleBlock(
             song = song,
             headerKey = headerKey,
             headerTransposition = keyChip?.transpositionInSubtitle?.takeIf { headerKey != null },
             showsCoverInBar = showsCoverInBar,
             hasChevron = openCurrentSongInfo != null,
-            isAttachmentMissing = openCurrentSongInfo?.isAttachmentMissing == true,
+            isAttachmentMissing = isAttachmentMissing,
         )
     }
 }
