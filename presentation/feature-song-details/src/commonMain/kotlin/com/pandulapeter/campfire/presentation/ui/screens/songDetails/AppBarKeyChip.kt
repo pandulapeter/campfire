@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 
@@ -46,7 +45,7 @@ internal fun AppBarKeyChip(
     enter = fadeIn() + expandHorizontally(),
     exit = fadeOut() + shrinkHorizontally(),
 ) {
-    CompositionLocalProvider(LocalDensity provides chipDensity()) {
+    CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
         AnimatedContent(
             targetState = targetPage(),
             contentAlignment = Alignment.CenterEnd,
@@ -67,15 +66,3 @@ internal fun AppBarKeyChip(
 
 /** What parts the key chip from the title before it, whose touch target reaches up to it. */
 internal val APP_BAR_KEY_CHIP_GAP = 4.dp
-
-/**
- * The bar's density with the system's text size capped at [MAX_CHIP_FONT_SCALE]: past it the chip would take the title's
- * room in a narrow bar, and the sheet it opens says the same at the full size.
- */
-@Composable
-private fun chipDensity(): Density {
-    val density = LocalDensity.current
-    return if (density.fontScale <= MAX_CHIP_FONT_SCALE) density else Density(density = density.density, fontScale = MAX_CHIP_FONT_SCALE)
-}
-
-private const val MAX_CHIP_FONT_SCALE = 1.3f

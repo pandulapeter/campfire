@@ -19,8 +19,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,14 +65,16 @@ internal fun SongHeaderNote(
                     contentDescription = null,
                 )
             }
-            Text(
-                modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
-                text = currentText,
-                style = MaterialTheme.typography.labelMedium,
-                color = LocalSecondAccentColor.current,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
+                Text(
+                    modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
+                    text = currentText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = LocalSecondAccentColor.current,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
