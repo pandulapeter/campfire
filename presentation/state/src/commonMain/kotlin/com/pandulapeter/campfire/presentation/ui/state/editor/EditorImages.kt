@@ -161,7 +161,7 @@ class EditorImages(
         var refusal: Message? = null
         var notice: Message? = null
         files.forEach { file ->
-            val outcome = outcomeOf(file) ?: return@withLock emptyList<String>().also { messageSink.sendMessage(Message.OperationFailed) }
+            val outcome = outcomeOf(file) ?: return@withLock emptyList<String>()
             when (val name = outcome.name) {
                 null -> if (refusal == null) refusal = outcome.message
                 else -> {
@@ -177,7 +177,7 @@ class EditorImages(
     /** What became of one picture: the [name] it is kept under (null where refused), and the snackbar it asks for. */
     private class Outcome(val name: String?, val message: Message?)
 
-    /** What [file] came to, fitted and then handed to [addDraftImage], or null where it could not be written. */
+    /** What [file] came to, fitted and then handed to [addDraftImage], or null where it could not be written, which is said here. */
     private suspend fun outcomeOf(file: ImportedFile): Outcome? = try {
         when (val fit = pictureFitter.fit(file)) {
             is PictureFit.NotUsable -> Outcome(name = null, message = fit.message)
@@ -190,6 +190,7 @@ class EditorImages(
         throw exception
     } catch (exception: Exception) {
         println("Could not keep a picture for the editor: ${exception::class.simpleName}")
+        messageSink.sendFailure(exception, Message.OperationFailed)
         null
     }
 

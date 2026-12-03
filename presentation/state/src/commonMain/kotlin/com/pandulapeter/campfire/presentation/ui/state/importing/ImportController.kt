@@ -632,7 +632,7 @@ class ImportController(
                 activeRequest = readAgain
                 reportState.report = ImportReport.Failed(ImportFailure.UNREADABLE, readAgain.source.name, readAgain.source.fileCount)
             } else if (preview != null && reportState.isOnBackStack) {
-                restorePreview(preview, request, sharedLinkParts)
+                restorePreview(preview, request, sharedLinkParts, exception)
             } else if (isReported && reportState.isOnBackStack) {
                 reportState.report = ImportReport.Finished(null)
             } else {
@@ -669,11 +669,11 @@ class ImportController(
      * Puts the preview of one song back as it was where its import wrote nothing, so that its button can be pressed again:
      * the failure is a snackbar, since the preview is still the screen for the song.
      */
-    private fun restorePreview(preview: ImportReport.Review, request: ImportRequest, parts: List<SharedLinkPart>) {
+    private fun restorePreview(preview: ImportReport.Review, request: ImportRequest, parts: List<SharedLinkPart>, exception: Exception? = null) {
         activeRequest = request
         sharedLinkParts = parts
         reportState.report = preview
-        if (request.shouldAnnounceResult) messageSink.sendMessage(Message.ImportFailed)
+        if (request.shouldAnnounceResult) exception?.let { messageSink.sendFailure(it, Message.ImportFailed) } ?: messageSink.sendMessage(Message.ImportFailed)
     }
 
     /** The snackbar's way into the import screen, for an outcome that did not need it but has more to it than one line. */

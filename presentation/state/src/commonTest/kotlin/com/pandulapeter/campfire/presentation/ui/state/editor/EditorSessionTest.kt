@@ -59,6 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongImageAdding
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.Dispatchers
 import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
+import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.domain.api.images.AddDraftAttachmentUseCase
 import com.pandulapeter.campfire.presentation.ui.pictures.AttachmentIntake
 import kotlinx.coroutines.CoroutineScope
@@ -113,6 +114,7 @@ class EditorSessionTest {
             },
             createSongFromText = object : CreateSongFromTextUseCase {
                 override suspend fun invoke(text: String): Song {
+                    if (isWriteFailing) throw IllegalStateException("The song could not be written.", OutOfSpaceException())
                     val title = Regex("""\{title: (.*)\}""").find(text)?.groupValues?.get(1).orEmpty()
                     val fileName = title.lowercase().replace(' ', '_') + ".cho"
                     files[fileName] = text
@@ -325,6 +327,17 @@ class EditorSessionTest {
         assertNull(fixture.dialogHost.visibleDialog.value)
         assertEquals(listOf<Message>(Message.SaveFailed), fixture.messages)
         assertEquals("[C]One", files["a.cho"])
+    }
+
+    @Test
+    fun `a new song that does not fit on the device says so and stays in the editor`() = runTest {
+        isWriteFailing = true
+        val fixture = fixture()
+        fixture.session.openNewSongEditor("{title: Song}\n[G]Hello", null)
+        fixture.session.saveEditorChangesAndLeave()
+        runCurrent()
+        assertTrue(backStack.last() is CampfireDestination.SongEditor)
+        assertEquals(listOf<Message>(Message.StorageFull), fixture.messages)
     }
 
     @Test

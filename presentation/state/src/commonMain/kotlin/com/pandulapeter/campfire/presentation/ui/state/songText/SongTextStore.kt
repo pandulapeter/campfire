@@ -294,7 +294,7 @@ class SongTextStore(
         throw exception
     } catch (exception: Exception) {
         println("Could not store a picture for a missing one: ${exception::class.simpleName}")
-        messageSink.sendMessage(Message.OperationFailed)
+        messageSink.sendFailure(exception, Message.OperationFailed)
     }
 
     private suspend fun writeMissingImage(fileName: String, missingName: String, file: ImportedFile) {
