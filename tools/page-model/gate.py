@@ -28,6 +28,11 @@ ways: as itself, and as an `unmarked page`, the way a paste of the same text rea
 against the last model there too. `--no-marks` leaves every mark out (the model before them); `--group-by site` holds
 out a whole site a fold instead of a song, for how the model does on a site it never saw.
 A song line shown as the title or artist is not counted lost, since the app shows those lines too.
+
+Each fold's models save their run after every epoch in the report's folder, as `<variant>-<fold>.checkpoint.<k>`, and a
+finished fold its predictions, as `<variant>-<fold>.json`, so the same command run again resumes the model it stopped in
+and trains no finished fold. All of them are deleted once the report is written: where a run was stopped for good, or its
+arguments or the corpus change before it is started again, delete them by hand.
 """
 
 import argparse
@@ -277,6 +282,13 @@ def by_language(scores, language_of):
     return "\n".join(rows)
 
 
+def write_json(value, path):
+    """Written whole or not at all, since a file that exists is taken as finished."""
+    with open(path + ".tmp", "w", encoding="utf-8") as file:
+        json.dump(value, file)
+    os.replace(path + ".tmp", path)
+
+
 def mean(values):
     values = list(values)
     return sum(values) / max(len(values), 1)
@@ -312,7 +324,7 @@ def main():
             saved = json.load(file)
     by_id = {e["id"]: e for e in scored}
     by_id.update({u["id"]: u for u in (unmarked(e) for e in scored if is_marked(e))})
-    report, rows, lost = [], [], []
+    report, rows, lost, finished_folds = [], [], [], []
     for variant in chosen:
         sources = variants[variant]
         if not any(e["source"] in sources for e in scored):
@@ -321,19 +333,31 @@ def main():
         if not arguments.rescore:
             predictions = {}
             for fold in range(FOLDS):
+                finished = os.path.join(runs, f"{variant.replace(' ', '-')}-{fold}.json")
+                checkpoint = finished[:-len("json")] + "checkpoint"
+                finished_folds.append(finished)
+                if os.path.isfile(finished):
+                    with open(finished, encoding="utf-8") as file:
+                        predictions.update(json.load(file))
+                    print(f"{variant}, fold {fold + 1}/{FOLDS}: scored already", flush=True)
+                    continue
+                print(f"{variant}, fold {fold + 1}/{FOLDS}", flush=True)
                 held = held_folds[fold]
                 held_groups = {e["group"] for e in held}
                 held_keys = {e[arguments.group_by] for e in held}
                 chosen_examples = [e for e in examples if e["source"] in sources and e["group"] not in held_groups and e[arguments.group_by] not in held_keys]
                 models = train(lambda each: training_set(chosen_examples, arguments.synthetic, held_groups, each), arguments.models, arguments.epochs,
-                               arguments.seed + fold)
+                               arguments.seed + fold, checkpoint)
+                answers = {}
                 for example in held:
-                    predictions[example["id"]] = predict(models, example)
+                    answers[example["id"]] = predict(models, example)
                     if example["source"] == "page" and is_marked(example):
-                        predictions[example["id"] + "~unmarked"] = predict(models, unmarked(example))
+                        answers[example["id"] + "~unmarked"] = predict(models, unmarked(example))
+                write_json(answers, finished)
+                training.remove(checkpoint, arguments.models)
+                predictions.update(answers)
             saved[variant] = predictions
-            with open(saved_path, "w", encoding="utf-8") as file:
-                json.dump(saved, file)
+            write_json(saved, saved_path)
         for rule in RULES:
             scores = [score(by_id[identity], predicted, rule) for identity, predicted in saved[variant].items() if identity in by_id]
             for source in ("page", "unmarked page", "document"):
@@ -351,6 +375,8 @@ def main():
         file.write("variant\tsource\tid\tkeepAllF1\tcropF1\tlostSongLines\tsongLines\textraLines\n" + "\n".join(rows) + "\n")
     with open(os.path.join(runs, "lost.txt"), "w", encoding="utf-8") as file:
         file.write("\n\n".join(lost) + "\n")
+    for finished in finished_folds:
+        os.remove(finished)
     print("\n\n".join(report))
 
 
