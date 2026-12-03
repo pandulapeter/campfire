@@ -118,11 +118,13 @@ internal object PdfLineLayout {
             right = items.maxOf { it.span.end },
             direction = writingDirectionOf(lines.map { it.text }.filterNot(ChordSheetConverter::isChordLine).joinToString("\n")),
         )
-        // The parts [apart] cut a baseline into are read in the column's direction.
-        val ordered = if (column.direction == WritingDirection.RIGHT_TO_LEFT) {
-            lines.groupBy { it.y }.values.flatMap { it.asReversed() }
-        } else {
-            lines
+        // The parts [apart] cut a baseline into are read in the column's direction, but a monospace chord row's last: it is
+        // set over the line under it, so a control printed beside it must not come between them. A proportional part that
+        // is a chord's name is the label of the monospace line it stands beside.
+        fun isChordRow(line: Line) = line.spans.all { it.isMonospace || it.text.isBlank() } && ChordSheetConverter.isChordLine(line.text)
+        val ordered = lines.groupBy { it.y }.values.flatMap { parts ->
+            val read = if (column.direction == WritingDirection.RIGHT_TO_LEFT) parts.asReversed() else parts
+            if (read.size == 1) read else read.sortedBy(::isChordRow)
         }
         return ordered.map { line -> line.copy(spans = PdfBidi.readingOrder(line.spans, column), column = column) }
     }
@@ -132,6 +134,8 @@ internal object PdfLineLayout {
      * glyphs all set in monospace from glyphs set in none, the two are no line together. A page's controls printed beside
      * a sheet typed in monospace (a "change key" button level with a chord row) are such a run; a chord row's own gaps
      * part monospace from monospace, and a sheet set in one proportional type has no such edge, so both stay whole.
+     * A control read before a lyric on its baseline still stands between that lyric and the chord row above it, since
+     * nothing on one baseline tells a control from a lyric's margin label.
      */
     private fun apart(group: List<Positioned>): List<List<Positioned>> {
         val sorted = group.sortedBy { it.span.start }

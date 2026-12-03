@@ -1881,6 +1881,43 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a margin label cut off its monospace line still opens its section and keeps the others`() {
+        fun line(baseline: Double, vararg spans: ChordSheet.Span) = ChordSheet.Line(spans.toList(), baseline = baseline)
+        val page = ChordSheet.Page(
+            listOf(
+                line(100.0, span("G", 60.0, 66.0), span("C", 120.0, 126.0)),
+                line(112.0, span("V1", 0.0, 12.0), span("Amazing grace how sweet", 60.0, 180.0)),
+                line(124.0, span("Solo", 0.0, 20.0)),
+                line(124.0, span("e|---0---2---|", 60.0, 144.0).copy(isMonospace = true)),
+                line(136.0, span("B|---1---3---|", 60.0, 144.0).copy(isMonospace = true)),
+                line(148.0, span("Ch1", 0.0, 16.0), span("Oh happy day", 60.0, 130.0)),
+            ),
+        )
+        val result = ChordSheetConverter.convert(ChordSheet(listOf(page))).single()
+        assertTrue("{start_of_verse: V1}" in result, result)
+        assertTrue("{start_of_chorus: Ch1}" in result, result)
+        assertTrue("Solo" in result.substringBefore("e|---0"), result)
+    }
+
+    @Test
+    fun `a control printed left of a monospace chord row is no margin label`() {
+        fun line(baseline: Double, text: String, start: Double, isMonospace: Boolean = true) =
+            ChordSheet.Line(listOf(span(text, start, start + text.length * 6.0).copy(isMonospace = isMonospace)), baseline = baseline)
+        val page = ChordSheet.Page(
+            listOf(
+                line(100.0, "Change key", 0.0, isMonospace = false),
+                line(100.0, "Cm      G", 120.0),
+                line(112.0, "Hello there world", 120.0),
+                line(124.0, "Change key", 0.0, isMonospace = false),
+                line(124.0, "Cm      G", 120.0),
+                line(136.0, "Another line of it", 120.0),
+            ),
+        )
+        val result = ChordSheetConverter.convert(ChordSheet(listOf(page))).single()
+        assertTrue("{start_of_" !in result, result)
+    }
+
+    @Test
     fun `margin labels I and O beside labels of a letter each are an intro and an outro - written as headings of no type are`() {
         val sheet = listOf(
             "        C            G",

@@ -86,7 +86,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   line, and a literal `{chorus}` recall, which would otherwise make it pass for ChordPro, are read as headings, the title,
   and a recall.
 - What the ChordPro app prints is read back too: margin section labels (`ChordSheetMarginLabels`, only where every
-  other line of their column starts right of them, so a lyric against the left edge keeps its first word) and
+  other line of their column starts right of them, so a lyric against the left edge keeps its first word; one the PDF
+  reader made a line of its own, beside a monospace line on its baseline, is read as on that line) and
   header lines printed in left, centre, and right parts (`ChordSheetHeaderParts`; a right-to-left line's parts by where
   its glyphs are drawn).
 - A page whose chords lose their places on copy, leaving each on a row of its own and its spoken name in the lyric

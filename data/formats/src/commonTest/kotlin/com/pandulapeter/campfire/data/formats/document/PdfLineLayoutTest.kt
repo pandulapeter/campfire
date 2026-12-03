@@ -69,6 +69,26 @@ class PdfLineLayoutTest {
     }
 
     @Test
+    fun `a control printed right of a monospace chord row leaves the row over its lyric`() {
+        val button = glyphs("Change key", 300.0, 100.3, isMonospace = false)
+        val row = glyphs("Cm      G", 50.0, 100.0, isMonospace = true)
+        val lyric = glyphs("Hello there world", 50.0, 112.0, isMonospace = true)
+
+        assertEquals(listOf("Change key", "Cm      G", "Hello there world"), texts(PdfLineLayout.rows(row + button + lyric) {}))
+    }
+
+    @Test
+    fun `a control printed left of a monospace chord row on a right-to-left page leaves the row over its lyric`() {
+        val button = glyphs("Change key", 50.0, 100.3, isMonospace = false)
+        val row = glyphs("Am", 300.0, 100.0, isMonospace = true)
+        val lyric = glyphs("שלום עולם אחד שתיים שלוש", 230.0, 112.0, isMonospace = true)
+
+        val lines = texts(PdfLineLayout.rows(button + row + lyric) {})
+        assertEquals(listOf("Change key", "Am"), lines.take(2))
+        assertEquals(3, lines.size)
+    }
+
+    @Test
     fun `a monospace chord row keeps its wide gaps`() {
         val row = glyphs("Am", 50.0, 100.0, isMonospace = true) + glyphs("G", 250.0, 100.0, isMonospace = true)
 

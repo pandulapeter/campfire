@@ -52,8 +52,8 @@ Documents are read locally, never rendered, uploaded, or kept.
   page (`2 / 3`) is dropped anywhere in the lower half (a wide margin lifts it), as is a lowest line outside the margins
   in the lower half that is the same at the same place on every page (an album and its year).
 - On one baseline, glyphs all set in monospace and glyphs set in none, four ems apart or more, are two lines (a page's
-  button printed level with a sheet typed in monospace), each read in the column's direction; a chord row's gaps and a
-  proportional line stay whole.
+  button printed level with a sheet typed in monospace), each read in the column's direction, a monospace chord row
+  last, so nothing stands between it and its lyric; a chord row's gaps and a proportional line stay whole.
 - A span is italic by its font's name or italic flag; a line carries its baseline.
 - Chord diagrams (`PdfChordDiagrams`) are left out before the lines are set: a run of rows in type under 0.85 of the
   song's text holding both chord names and a row of at least two marks (fret and finger numbers, `x`, `o`, a lone

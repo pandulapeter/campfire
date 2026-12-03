@@ -16,10 +16,13 @@ import com.pandulapeter.campfire.chordpro.convert.PlacedLine.Companion.text
  * `label` (`V1`, `Ch1`, `Br`, `A1`) on the first line of the section. A label is short, is no chord, and stands a gap
  * apart from the line it is printed on; it is one only where every line between the page's first and last label starts
  * right of all of them, so that a lyric or a chord row set against the left edge never loses its first word.
+ * A proportional label far left of a monospace line arrives as a line of its own on that line's baseline, the PDF reader
+ * taking the two apart as it does a page's controls beside a song, and is read as printed on that line.
  */
 internal object ChordSheetMarginLabels {
     private const val MAX_LENGTH = 12
 
+    /** A label's [spans] and the [rest] of the line it is printed on, empty where the rest is the next line. */
     private class Label(
         val spans: List<ChordSheet.Span>,
         val rest: List<ChordSheet.Span>,
@@ -27,7 +30,9 @@ internal object ChordSheetMarginLabels {
         val end: Double,
         val contentStart: Double,
         val size: Double,
-    )
+    ) {
+        fun withoutRest() = Label(spans, emptyList(), start, end, contentStart, size)
+    }
 
     /**
      * The page's lines with every margin label split off its line into one of its own, flagged true. The label goes
@@ -38,7 +43,7 @@ internal object ChordSheetMarginLabels {
         // Each column has a margin of its own, so a label beside the second column is measured against that column's body.
         val labels = MutableList<Label?>(lines.size) { null }
         for (column in lines.indices.groupBy { lines[it].column }.values) {
-            labels(column.map { lines[it] })?.forEachIndexed { index, label -> labels[column[index]] = label }
+            columnLabels(column.map { placed[it] })?.forEachIndexed { index, label -> labels[column[index]] = label }
         }
         if (labels.all { it == null }) return placed
         val result = mutableListOf<PlacedLine>()
@@ -50,7 +55,7 @@ internal object ChordSheetMarginLabels {
             val above = previous?.line?.spans?.let(::text)
             if (above != null && !previous.isMarginLabel && (ChordSheetConverter.isChordRow(above) || ChordSheetRomanChords.isNumeralLine(above))) result.add(result.lastIndex, heading)
             else result += heading
-            result += line.copy(line = line.line.copy(spans = label.rest))
+            if (label.rest.isNotEmpty()) result += line.copy(line = line.line.copy(spans = label.rest))
         }
         return result
     }
@@ -71,6 +76,39 @@ internal object ChordSheetMarginLabels {
 
     private val introAndOutro = setOf("I", "O")
     private val letterLabel = Regex("[A-Za-z][0-9]*")
+
+    /**
+     * The labels of one column, its [placed] lines first read with each label that is a line of its own joined to the line
+     * it is printed on. Such labels are only kept beside one printed on its own line: a page's control left of two
+     * monospace chord rows would otherwise be a label too.
+     */
+    private fun columnLabels(placed: List<PlacedLine>): List<Label?>? {
+        val lines = placed.map { it.line }
+        val apart = (0 until placed.lastIndex).filterTo(mutableSetOf()) { isLabelApart(placed[it], placed[it + 1]) }
+        if (apart.isEmpty()) return labels(lines)
+        val rows = lines.indices.filterNot { it - 1 in apart }
+        val found = labels(rows.map { if (it in apart) joined(lines[it], lines[it + 1]) else lines[it] })
+        if (found == null || rows.indices.none { found[it] != null && rows[it] !in apart }) return labels(lines)
+        val labels = MutableList<Label?>(lines.size) { null }
+        rows.forEachIndexed { row, index -> labels[index] = found[row]?.let { if (index in apart) it.withoutRest() else it } }
+        return labels
+    }
+
+    /**
+     * Whether [line] is shaped like the label of [next], a monospace line right of it on its baseline. The parts of a
+     * header line ([ChordSheetHeaderParts]) share a baseline too, but also the line they were cut from.
+     */
+    private fun isLabelApart(line: PlacedLine, next: PlacedLine): Boolean {
+        if (line.line.baseline == null || line.line.baseline != next.line.baseline || line.origin == next.origin) return false
+        val ink = line.line.spans.filter { it.text.isNotBlank() }
+        val nextInk = next.line.spans.filter { it.text.isNotBlank() }
+        if (ink.isEmpty() || nextInk.isEmpty() || ink.any { it.isMonospace } || nextInk.any { !it.isMonospace }) return false
+        if (ink.last().end >= nextInk.first().start) return false
+        val label = label(joined(line.line, next.line)) ?: return false
+        return label.spans.size <= line.line.spans.size && label.rest.size <= next.line.spans.size
+    }
+
+    private fun joined(line: ChordSheet.Line, next: ChordSheet.Line) = line.copy(spans = line.spans + next.spans)
 
     /** The labels of [lines], which are one column's, or null where they have none. */
     private fun labels(lines: List<ChordSheet.Line>): List<Label?>? {
