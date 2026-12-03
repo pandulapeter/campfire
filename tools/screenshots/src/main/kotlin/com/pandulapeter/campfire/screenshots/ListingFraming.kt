@@ -26,8 +26,8 @@ import java.io.File
  * as `<store>/<language>/<device>-<n>.png`, numbered by the shot's place in the listing, or only those of [stores].
  * Returns how many images were missing their render or their text.
  */
-internal suspend fun frameListing(renders: File, texts: File, output: File, stores: Set<String>?): Int {
-    val byLanguage = readAllListingTexts(texts)
+internal suspend fun frameListing(renders: File, texts: File, output: File, stores: Set<String>?, languages: Set<String>?): Int {
+    val byLanguage = readAllListingTexts(texts).filterKeys { languages == null || it in languages }
     val devices = Device.entries.filter { it.isInListing && (stores == null || it.listingCanvas?.store in stores) }
     var missing = 0
     devices.forEach { device ->

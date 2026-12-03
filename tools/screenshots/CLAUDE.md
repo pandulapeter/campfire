@@ -17,7 +17,8 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
 
 - `./gradlew :tools:screenshots:run` writes `renders/<row label>/<NN-id>.png` (gitignored, replaced every run);
   `--args="--out <folder> --only <names>"`; `--apple-chrome true|false` and `--shard <index>/<count>` render a part, as
-  the release's jobs do (a device whose chrome is set in Apple's fonts needs a Mac). `--semantics true` writes a
+  the release's jobs do (a device whose chrome is set in Apple's fonts needs a Mac), and `--languages <codes>` only those
+  languages (`--frame` takes it too). `--semantics true` writes a
   `<NN-id>.txt` beside each render, its screen's semantics pruned to an indented line a node that says or does
   something (`SemanticsSnapshot.kt`), to check a state without reading the picture.
 - **Every framed file is named by `.github/scripts/store_images.py`** (`SETS`, what a store's API takes; `MANUAL`, what

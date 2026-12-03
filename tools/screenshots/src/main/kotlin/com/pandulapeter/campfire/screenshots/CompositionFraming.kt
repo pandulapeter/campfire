@@ -37,6 +37,7 @@ internal suspend fun frameCompositions(
     readme: File,
     isForStores: Boolean,
     stores: Set<String>?,
+    onlyLanguages: Set<String>?,
 ): Int {
     val byLanguage = readAllListingTexts(texts)
     var missing = 0
@@ -45,7 +46,7 @@ internal suspend fun frameCompositions(
     }.forEach { composition ->
         val banner = composition.banner?.let(::banner)
         val isPerLanguage = banner?.isForStores == true || composition.outputs.any { "{language}" in it.path }
-        val languages = if (isPerLanguage) byLanguage.keys.toList() else listOf(ENGLISH)
+        val languages = if (isPerLanguage) byLanguage.keys.filter { onlyLanguages == null || it in onlyLanguages } else listOf(ENGLISH)
         languages.forEach { language ->
             val folder = if (banner?.isForStores == true) "${banner.folder}/$language" else banner?.folder
             val slots = composition.elements.filterIsInstance<Composition.Screen>().map { it.slot }

@@ -29,7 +29,8 @@ import kotlin.system.exitProcess
  * file of what its screen shows as the app's semantics say it, for checking a state without reading the picture. `--shard <index>/<count>` renders every
  * count-th image from the index-th (to split a run across machines), and `--parallel <processes>` splits what is left
  * across that many processes of the tool ([renderInParallel]), by default half the processors and at most four, as each
- * takes about 1.6 GB. `--frame store` renders nothing: it frames the renders (from `--renders <folder>`, by default the
+ * takes about 1.6 GB. `--languages <codes>` (comma separated) renders, or frames, the images of those languages of the
+ * app only. `--frame store` renders nothing: it frames the renders (from `--renders <folder>`, by default the
  * renders folder) into the store images in `~/Desktop/Campfire store images <version>` (or `--out <folder>`), the
  * listing ([frameListing]) and the stores' images laid out by hand ([frameCompositions]), of every store or only of
  * `--stores <names>` (comma separated, each a store's folder); `--frame readme` composes the
@@ -38,6 +39,7 @@ import kotlin.system.exitProcess
  */
 fun main(args: Array<String>) {
     val options = args.toList().windowed(size = 2, step = 2, partialWindows = false).associate { (key, value) -> key to value }
+    val onlyLanguages = options["--languages"]?.split(',')?.map(String::trim)?.toSet()
     options["--frame"]?.let { set ->
         require(set == "store" || set == "readme") { "--frame takes store or readme, not $set." }
         val isForStores = set == "store"
@@ -53,7 +55,7 @@ fun main(args: Array<String>) {
         val texts = File(requireProperty("campfire.screenshots.screenshotTexts"))
         val readme = File(requireProperty("campfire.screenshots.readme"))
         val missing = runBlocking(Dispatchers.Main) {
-            val listing = if (isForStores) frameListing(renders = renders, texts = texts, output = output, stores = stores) else 0
+            val listing = if (isForStores) frameListing(renders = renders, texts = texts, output = output, stores = stores, languages = onlyLanguages) else 0
             listing + frameCompositions(
                 renders = renders,
                 texts = texts,
@@ -61,6 +63,7 @@ fun main(args: Array<String>) {
                 readme = readme,
                 isForStores = isForStores,
                 stores = stores,
+                onlyLanguages = onlyLanguages,
             )
         }
         println("Framed into $output")
@@ -85,7 +88,7 @@ fun main(args: Array<String>) {
     )
     // The listing, and the banners the stores show in every language, are taken in every language of the app, each in a
     // folder of its own, which the framing reads.
-    val languages = AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }
+    val languages = AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT && (onlyLanguages == null || it.id in onlyLanguages) }
     val listing = Device.entries.filter { it.isInListing }.flatMap { device ->
         languages.flatMap { language ->
             device.listingShots.map { shot -> Job("listing", "${device.folder}/${language.id}", shot.id, device, shot.inTheme(shot.uiMode, language)) }
