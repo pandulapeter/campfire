@@ -49,7 +49,7 @@ def summary(needs, run_url):
     rows = [(label, is_done(name, needs[name], with_images)) for name, label in {**STORES, **IMAGES}.items()]
     lines = ["## The release", "", "| | |", "|---|---|", *(f"| {label} | {'done' if done else '**not done**'} |" for label, done in rows)]
     if with_images:
-        lines += ["", f"Uploaded by hand: Google Play's Chromebook screenshots, in the `screenshots` artifact of [this run]({run_url}#artifacts)."]
+        lines += ["", f"Uploaded by hand: Google Play's Chromebook and foldable screenshots, in the `screenshots` artifact of [this run]({run_url}#artifacts)."]
     missing = [label for label, done in rows if not done]
     if missing:
         lines += ["", f"Not done: {', '.join(missing)}. Re-run the failed jobs to finish; what is done stays as it is."]

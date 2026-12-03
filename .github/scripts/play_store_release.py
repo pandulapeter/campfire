@@ -31,7 +31,7 @@ language it does not name, each cut to Play's 500 characters at a line boundary,
 --screenshots names the store folder the screenshot tool's framing wrote (store_images.py, which has already checked
 the images). For every locale written, each set it has images for in that locale's language is emptied and refilled
 in the listing's order, so a shot taken out of the listing leaves the store too, and running it again ends the same.
-A set with no images is left alone. The Chromebook screenshots are not among them: Play's API has no image type for
+A set with no images is left alone. The Chromebook and foldable screenshots are not among them: Play's API has no image type for
 them, so they are still uploaded by hand. Without --screenshots no image is touched.
 
 Running it again is safe: a release of this name already on the production track keeps its APK, which Play would refuse a
