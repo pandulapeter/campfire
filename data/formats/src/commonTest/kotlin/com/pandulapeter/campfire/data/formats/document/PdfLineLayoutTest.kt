@@ -43,6 +43,35 @@ class PdfLineLayoutTest {
         }
     }
 
+    /** [text] set from [start] at [y], a glyph every [width] points, in monospace where [isMonospace] says. */
+    private fun glyphs(text: String, start: Double, y: Double, isMonospace: Boolean, width: Double = 5.0) = text.mapIndexed { index, character ->
+        PdfLineLayout.Positioned(ChordSheet.Span(character.toString(), start + index * width, start + (index + 1) * width, 8.0, isMonospace = isMonospace), y)
+    }
+
+    private fun texts(lines: List<PdfLineLayout.Line>) = lines.map { it.text.trim() }
+
+    @Test
+    fun `a control printed far beside a monospace row on its baseline is a line of its own`() {
+        val row = glyphs("Cm      G", 300.0, 100.0, isMonospace = true)
+        val button = glyphs("Change key", 50.0, 100.3, isMonospace = false)
+
+        assertEquals(listOf("Change key", "Cm      G"), texts(PdfLineLayout.rows(button + row) {}))
+    }
+
+    @Test
+    fun `a monospace chord row keeps its wide gaps`() {
+        val row = glyphs("Am", 50.0, 100.0, isMonospace = true) + glyphs("G", 250.0, 100.0, isMonospace = true)
+
+        assertEquals(1, PdfLineLayout.rows(row) {}.size)
+    }
+
+    @Test
+    fun `a proportional line keeps a monospace word set a little apart`() {
+        val line = glyphs("Play", 50.0, 100.0, isMonospace = false) + glyphs("Am", 80.0, 100.0, isMonospace = true)
+
+        assertEquals(1, PdfLineLayout.rows(line) {}.size)
+    }
+
     @Test
     fun `two columns are read one after the other`() = runTest {
         val left = (1..6).map { Placed(50, 700 - it * 12, "Left $it") }

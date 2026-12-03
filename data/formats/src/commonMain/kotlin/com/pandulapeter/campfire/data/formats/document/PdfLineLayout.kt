@@ -96,7 +96,7 @@ internal object PdfLineLayout {
             if (group == null || abs(group.first().y - glyph.y) > minOf(group.first().span.size, glyph.span.size) * 0.22) groups += mutableListOf(glyph)
             else group += glyph
         }
-        val lines = attachRaised(groups).map { (y, group) ->
+        val lines = attachRaised(groups).flatMap { (y, group) -> apart(group).map { y to it } }.map { (y, group) ->
             val spans = mutableListOf<ChordSheet.Span>()
             for (glyph in group.sortedBy { it.span.start }) {
                 val previous = spans.lastOrNull()
@@ -118,7 +118,37 @@ internal object PdfLineLayout {
             right = items.maxOf { it.span.end },
             direction = writingDirectionOf(lines.map { it.text }.filterNot(ChordSheetConverter::isChordLine).joinToString("\n")),
         )
-        return lines.map { line -> line.copy(spans = PdfBidi.readingOrder(line.spans, column), column = column) }
+        // The parts [apart] cut a baseline into are read in the column's direction.
+        val ordered = if (column.direction == WritingDirection.RIGHT_TO_LEFT) {
+            lines.groupBy { it.y }.values.flatMap { it.asReversed() }
+        } else {
+            lines
+        }
+        return ordered.map { line -> line.copy(spans = PdfBidi.readingOrder(line.spans, column), column = column) }
+    }
+
+    /**
+     * The glyphs of one baseline, [group], cut into the runs a page sets apart on it: where a gap of [APART] ems parts
+     * glyphs all set in monospace from glyphs set in none, the two are no line together. A page's controls printed beside
+     * a sheet typed in monospace (a "change key" button level with a chord row) are such a run; a chord row's own gaps
+     * part monospace from monospace, and a sheet set in one proportional type has no such edge, so both stay whole.
+     */
+    private fun apart(group: List<Positioned>): List<List<Positioned>> {
+        val sorted = group.sortedBy { it.span.start }
+        val runs = mutableListOf(mutableListOf(sorted.first()))
+        for ((before, glyph) in sorted.zipWithNext()) {
+            if (glyph.span.start - before.span.end >= minOf(before.span.size, glyph.span.size) * APART) runs += mutableListOf(glyph)
+            else runs.last() += glyph
+        }
+        if (runs.size == 1) return listOf(group)
+        fun type(run: List<Positioned>) = run.filter { it.span.text.isNotBlank() }.map { it.span.isMonospace }.distinct().singleOrNull()
+        val parts = mutableListOf(runs.first())
+        for (run in runs.drop(1)) {
+            val previous = type(parts.last())
+            val next = type(run)
+            if (previous != null && next != null && previous != next) parts += run else parts.last() += run
+        }
+        return if (parts.size == 1) listOf(group) else parts
     }
 
     /**
@@ -322,6 +352,9 @@ internal object PdfLineLayout {
 
     /** How many positions a gutter is looked for at, every half point up to this, which bounds the work on a wide page. */
     private const val MAX_GUTTER_POSITIONS = 4096.0
+
+    /** The gap, in ems, that parts a run set in monospace from one set in none on one baseline ([apart]). */
+    private const val APART = 4.0
 
     /** How many glyph comparisons the superscripts and subscripts of one set of lines may take. */
     private const val MAX_RAISED_WORK = 1L shl 24
