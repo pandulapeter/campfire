@@ -57,6 +57,10 @@ on:
       screenshots:
         type: boolean
         default: false
+    outputs:
+      submitted:
+        description: "'true' once App Store Connect has the version"
+        value: ${{ jobs.submit.outputs.submitted }}
   workflow_dispatch:
     inputs:
       release_tag:

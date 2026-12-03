@@ -27,7 +27,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **Publishing a GitHub release is the release**: `publish-all.yml` answers a published release (not a pre-release).
   Before any build it checks that the tag equals the commit's `campfire.versionName` and that `campfire.buildNumber` is
   higher than the last published release's (stores would refuse a reused one only after the other builds went out),
-  runs the tests, and calls the six publishing workflows.
+  runs the tests, and calls the publishing workflows.
 - **No store waits for another platform**: each waits for the shared tests and its own (`passed_tests.py`, in `tests.yml`'s
   `passed`), and for its own images. A caller hears of nothing before every job it called is done, so `publish-all.yml`
   calls `tests.yml` and `screenshots.yml` twice, `part: others` and `part: apple`: a shortage of macOS runners delays the
@@ -44,8 +44,9 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   and waits (20, then 60 minutes) before the next, since a retry made at once is cancelled too. Never by
   `needs.<job>.result`: dependents are told `abandoned` for such a job, a value GitHub does not document. `!cancelled()`
   stays true for them, and false in a run cancelled by hand or by a newer push. The cancelled job fails its workflow for
-  good, so `publish-all.yml` reads the tests' and the screenshots' outputs, never their result.
-- **Every store job can be run again**: a release Play has and a build App Store Connect has are kept, never sent twice.
+  good, so `publish-all.yml` reads outputs, never results.
+- **A release finishes itself**: `finish-release.yml` re-runs the latest one's failed jobs hourly, for a day, until `publish-all.yml`'s
+  closing job passes, so every store job must be safe to run again.
 - **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled:
   `desktop-release-macos` runs after `test-macos`, and a release renders Apple's images after its macOS tests.
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows, see
@@ -106,8 +107,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   framed file named by `SETS` or `MANUAL`), drawn as contact sheets (`contact_sheets.py`), and uploaded as an artifact kept
   90 days: `screenshots` (Google Play, Microsoft) and `screenshots-apple` (Apple's stores, `website/`, `readme/`). The
   summary lists the images left to upload by hand. Dispatchable by hand on any ref; it publishes nothing, needs no secret.
-- **The store jobs wait for their images, never on them**: a failed render ships the build with the images its store has,
-  the run red. Each store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run has no
+- **A store waits for its new images**: a failed render holds it back until a later run makes them.
+  Each store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run has no
   images for is left alone; a store whose `listings` are off keeps its images.
 - **By store**: Play replaces phone, 7" and 10" screenshots and the feature graphic in the release's edit. App Store
   Connect replaces the 6.9" iPhone, 13" iPad, and Mac sets of each localization and submits only once every image is

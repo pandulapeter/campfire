@@ -1,0 +1,62 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+import unittest
+from datetime import datetime, timezone
+
+import release_outcome
+
+NOW = datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc)
+
+
+def needs(**changes):
+    every = {name: {"result": "success", "outputs": {}} for name in [*release_outcome.STORES, *release_outcome.IMAGES]}
+    every["ios"] = every["macos"] = {"result": "failure", "outputs": {"submitted": "true"}}
+    every["prepare"] = {"result": "success", "outputs": {"screenshots": "true"}}
+    return {**every, **{name.replace("_", "-"): need for name, need in changes.items()}}
+
+
+class SummaryTest(unittest.TestCase):
+
+    def test_an_apple_store_submitted_on_a_later_try_is_done(self):
+        self.assertEqual([], release_outcome.summary(needs(), "url")[1])
+
+    def test_a_store_that_was_skipped_is_not_done(self):
+        text, missing = release_outcome.summary(needs(windows={"result": "skipped", "outputs": {}}), "url")
+        self.assertEqual(["Microsoft Store"], missing)
+        self.assertIn("| Microsoft Store | **not done** |", text)
+
+    def test_a_release_without_screenshots_misses_none(self):
+        skipped = {"result": "skipped", "outputs": {}}
+        changed = needs(website_screenshots=skipped, readme_screenshots=skipped, prepare={"result": "success", "outputs": {"screenshots": "false"}})
+        self.assertEqual([], release_outcome.summary(changed, "url")[1])
+
+
+class ShouldRerunTest(unittest.TestCase):
+
+    def should_rerun(self, *, closing="failure", attempt=2, created="2026-12-03T10:00:00Z", conclusion="failure", unacquired=True):
+        jobs = [{"name": "Release finished", "conclusion": closing, "runner_name": "r", "steps": [{}]}]
+        if unacquired:
+            jobs.append({"name": "iOS / Build", "conclusion": "cancelled", "runner_name": "", "steps": []})
+        return release_outcome.should_rerun({"conclusion": conclusion, "created_at": created, "run_attempt": attempt}, jobs, NOW)
+
+    def test_a_release_short_of_runners_is_run_again_for_a_day(self):
+        self.assertTrue(self.should_rerun())
+        self.assertFalse(self.should_rerun(created="2026-12-02T10:00:00Z"))
+
+    def test_any_other_failure_is_run_again_once(self):
+        self.assertTrue(self.should_rerun(unacquired=False, attempt=1))
+        self.assertFalse(self.should_rerun(unacquired=False))
+
+    def test_a_finished_or_cancelled_release_is_left_alone(self):
+        self.assertFalse(self.should_rerun(closing="success"))
+        self.assertFalse(self.should_rerun(conclusion="cancelled"))
+
+
+if __name__ == "__main__":
+    unittest.main()

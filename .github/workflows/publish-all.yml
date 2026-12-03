@@ -58,9 +58,9 @@
 # (readme-screenshots). It is the one switch whose default is the weaker action, false: the render costs an hour of
 # macOS runners and replaces what every store shows. A language the app gained since the previous release turns it on
 # where it is absent, since a store may need the new listing's images, and stops the release where it says
-# "screenshots: false" or a store's "listings: false", either of which would leave that listing unmade. The images
-# never hold the app back: the store jobs wait for the render, but where it failed they ship with the images they
-# have, and the run ends red with the reason in the Screenshots job.
+# "screenshots: false" or a store's "listings: false", either of which would leave that listing unmade. A store
+# waits for its new images, and for nothing of another store's: where they failed, it is released once a later run of
+# the failed jobs has made them. finish-release.yml starts that run, for a day, whatever kept a store from its release.
 
 name: 'Publish all'
 
@@ -332,9 +332,8 @@ jobs:
   android:
     name: Android
     needs: [prepare, test, screenshots]
-    # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
-    # it: without the images the store keeps the ones it has.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.android == 'true' }}
+    # Waits for its images: a release that asked for new ones never reaches a store with the old.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.android == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-android.yml
     with:
       update_priority: ${{ needs.prepare.outputs.update_priority }}
@@ -367,9 +366,8 @@ jobs:
   windows:
     name: Windows
     needs: [prepare, test, screenshots]
-    # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
-    # it: without the images the store keeps the ones it has.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.windows == 'true' }}
+    # Waits for its images: a release that asked for new ones never reaches a store with the old.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.windows == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-windows.yml
     # The Microsoft Store is signed into with the job's OIDC token (see publish-windows.yml), and a called workflow
     # gets no permission its caller does not grant.
@@ -388,9 +386,8 @@ jobs:
   ios:
     name: iOS
     needs: [prepare, test, test-apple, screenshots-apple]
-    # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
-    # it: without the images the store keeps the ones it has.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.ios == 'true' }}
+    # Waits for its images: a release that asked for new ones never reaches a store with the old.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.ios == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots-apple.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-ios.yml
     permissions:
       contents: read
@@ -407,9 +404,8 @@ jobs:
   macos:
     name: macOS
     needs: [prepare, test, test-apple, screenshots-apple]
-    # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
-    # it: without the images the store keeps the ones it has.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.macos == 'true' }}
+    # Waits for its images: a release that asked for new ones never reaches a store with the old.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.macos == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots-apple.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-macos.yml
     permissions:
       contents: read
@@ -422,3 +418,19 @@ jobs:
       listings: ${{ needs.prepare.outputs.mac_app_store_listings == 'true' }}
       screenshots: ${{ needs.screenshots-apple.outputs.ready == 'true' }}
     secrets: inherit
+
+  # The run's one verdict, which finish-release.yml goes by: the run itself is red after any job that got no runner, even
+  # where a later try went through.
+  finished:
+    name: Release finished
+    needs: [prepare, android, web, linux, windows, ios, macos, website-screenshots, readme-screenshots]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Say which stores have the release
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/scripts/release_outcome.py summary
