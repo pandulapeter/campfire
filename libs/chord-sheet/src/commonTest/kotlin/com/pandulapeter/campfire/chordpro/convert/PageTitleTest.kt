@@ -30,6 +30,14 @@ class PageTitleTest {
     }
 
     @Test
+    fun `a Hebrew page title naming chords for the song by an artist gives both`() {
+        assertEquals(
+            PageTitle(title = "גשם קל", artist = "דנה לוי"),
+            PageTitle.of("אקורדים לשיר גשם קל של דנה לוי"),
+        )
+    }
+
+    @Test
     fun `a page word inside a title is the title’s own and one ending a part of it is the page’s`() {
         assertEquals(
             PageTitle(title = "The Lost Chord", artist = "The Invented Band"),

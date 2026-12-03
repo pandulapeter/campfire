@@ -19,6 +19,7 @@ internal object ChordSheetTitles {
     /** The title [line] names, and the artist where it names one too. */
     fun split(line: String): Pair<String, String?> {
         val text = line.trim()
+        kindFirst(text)?.let { return it }
         val kind = pageKind.matchEntire(text)
         val rest = kind?.groupValues?.get(1)?.trim() ?: text
         kind?.groupValues?.get(2)?.trim()?.takeIf { it.isNotEmpty() }?.let { return rest to it }
@@ -41,6 +42,23 @@ internal object ChordSheetTitles {
         }.toSet()
     }
 
+    /**
+     * The title and the artist of a heading that names the page's kind before the song, as a Hebrew page does:
+     * `אקורדים לשיר <title> של <artist>` ("chords for the song … by …"), with lyrics or tabs for chords, or both. "For the
+     * song" is required, since a kind word alone before a name may as well be the title's own; the artist follows the
+     * last "of", which a title holds more often than a name does. Null for any other heading.
+     */
+    internal fun kindFirst(text: String): Pair<String, String?>? {
+        val match = hebrewKindFirst.matchEntire(text.trim()) ?: return null
+        val named = match.groupValues[1].trim()
+        val of = named.lastIndexOf(HEBREW_OF)
+        return if (of > 0 && of + HEBREW_OF.length < named.length) {
+            named.substring(0, of).trim() to named.substring(of + HEBREW_OF.length).trim()
+        } else {
+            named to null
+        }
+    }
+
     private fun comparable(text: String) = text.trim().lowercase().replace(spaces, " ")
 
     private val restatement = Regex("\\s*:\\s+|\\s+[-\u2013\u2014]\\s+")
@@ -53,4 +71,12 @@ internal object ChordSheetTitles {
         RegexOption.IGNORE_CASE,
     )
     private val dash = Regex(" +[-\u2013\u2014] +")
+
+    /** "Chords", "lyrics", "tabs", or two of them joined by "and" (`\u05de\u05d9\u05dc\u05d9\u05dd \u05d5\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd`), then "for the song". */
+    private val hebrewKindFirst = Regex(
+        "^(?:\u05de\u05d9\u05dc\u05d9\u05dd|\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd|\u05d8\u05d0\u05d1\u05d9\u05dd)" +
+            "(?: \u05d5(?:\u05de\u05d9\u05dc\u05d9\u05dd|\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd|\u05d8\u05d0\u05d1\u05d9\u05dd))? " +
+            "\u05dc\u05e9\u05d9\u05e8:? +(.+)$",
+    )
+    private const val HEBREW_OF = " \u05e9\u05dc "
 }

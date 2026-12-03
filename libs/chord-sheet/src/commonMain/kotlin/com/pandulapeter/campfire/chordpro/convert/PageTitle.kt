@@ -27,8 +27,9 @@ public data class PageTitle(
         /**
          * What [text] (a page's title, or its title line) names: the title, and the artist where it reads
          * "<title> <page kind> by <artist>". The site's own name, a version number, and the words saying what kind of page
-         * it is, where they end the title or a part of it, are left out. A bare " by " is never split, since it is as often
-         * part of the title ("Stand by Me"), and neither is a dash. Null for no text.
+         * it is, where they end the title or a part of it, are left out, as they are where they open a Hebrew one
+         * ("chords for the song <title> of <artist>", [ChordSheetTitles.kindFirst]). A bare " by " is never split, since it
+         * is as often part of the title ("Stand by Me"), and neither is a dash. Null for no text.
          */
         public fun of(text: String?): PageTitle? {
             val spaced = text?.replace(WHITESPACE, " ")?.trim()?.ifEmpty { null } ?: return null
@@ -39,6 +40,7 @@ public data class PageTitle(
                 .replace(VERSION, " ")
                 .replace(WHITESPACE, " ")
                 .trim()
+            ChordSheetTitles.kindFirst(named)?.let { (title, artist) -> return PageTitle(title = title, artist = artist) }
             val byArtist = PAGE_KIND_BY_ARTIST.matchEntire(named)
             val title = (byArtist?.groupValues?.get(1) ?: named).withoutPageKind()
             // A title that was nothing but those words ("Chords") is still what the page called it.

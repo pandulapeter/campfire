@@ -1,0 +1,52 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.convert
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ChordSheetTitlesTest {
+
+    @Test
+    fun `a Hebrew heading naming chords for the song by an artist gives the title and the artist`() {
+        // "Chords for the song Light Rain by Dana Levi".
+        assertEquals(
+            "גשם קל" to "דנה לוי",
+            ChordSheetTitles.split("אקורדים לשיר גשם קל של דנה לוי"),
+        )
+    }
+
+    @Test
+    fun `a Hebrew heading naming lyrics and chords takes the artist after the last of`() {
+        // "Lyrics and chords for the song A Song of Spring by Dana Levi": the title has an "of" of its own.
+        assertEquals(
+            "שיר של אביב" to "דנה לוי",
+            ChordSheetTitles.split(
+                "מילים ואקורדים לשיר " +
+                    "שיר של אביב של דנה לוי",
+            ),
+        )
+    }
+
+    @Test
+    fun `a Hebrew heading naming no artist is the title alone`() {
+        assertEquals(
+            "גשם קל" to null,
+            ChordSheetTitles.split("אקורדים לשיר גשם קל"),
+        )
+    }
+
+    @Test
+    fun `a Hebrew title starting with chords but not for the song stays whole`() {
+        // "Chords of the heart", a title of its own.
+        val title = "אקורדים של הלב"
+        assertEquals(title to null, ChordSheetTitles.split(title))
+    }
+}
