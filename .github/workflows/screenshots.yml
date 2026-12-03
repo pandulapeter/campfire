@@ -156,7 +156,9 @@ jobs:
           python3 -I .github/scripts/unacquired_jobs.py --plan "$PLAN" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
 
   render-again:
-    name: ${{ matrix.title }}, again
+    # Not matrix.title: a skipped job's matrix is never expanded, and GitHub would show the expression itself. A leg that
+    # runs has its matrix values added to the name.
+    name: Render, again
     needs: unacquired
     if: ${{ !cancelled() && needs.unacquired.outputs.include != '[]' && needs.unacquired.outputs.include != '' }}
     runs-on: ${{ matrix.runner }}

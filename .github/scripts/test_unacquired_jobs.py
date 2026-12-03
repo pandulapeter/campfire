@@ -29,6 +29,16 @@ def unacquired(name):
     return job(name, "cancelled", runner_name=None, steps=())
 
 
+def printed(test, what, jobs):
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as file:
+        file.writelines(json.dumps(job) + "\n" for job in jobs)
+    test.addCleanup(os.remove, file.name)
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+        main([*what, "--jobs", file.name])
+    return output.getvalue().strip()
+
+
 class UnacquiredJobsTest(unittest.TestCase):
 
     def test_a_leg_that_never_got_a_runner_runs_again(self):
@@ -55,18 +65,15 @@ class UnacquiredJobsTest(unittest.TestCase):
                 unacquired("Screenshots / Re-Render Apple (1/2)")]
         self.assertEqual(entries_to_retry(PLAN, jobs), ([], None))
 
+    def test_the_legs_are_printed_without_their_titles(self):
+        jobs = [job("Render Apple (0/2)", "success"), unacquired("Render Apple (1/2)")]
+        self.assertEqual(printed(self, ["--plan", json.dumps(PLAN)], jobs), 'include=[{"runner":"macos-latest"}]')
 
 
 class OneJobTest(unittest.TestCase):
 
     def retry(self, title, jobs):
-        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as file:
-            file.writelines(json.dumps(job) + "\n" for job in jobs)
-        self.addCleanup(os.remove, file.name)
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
-            main(["--title", title, "--jobs", file.name])
-        return output.getvalue().strip()
+        return printed(self, ["--title", title], jobs)
 
     # As the API listed run 46901851442's: the job's dependents were handed the result "abandoned", the API says
     # "cancelled", with no runner and no step.

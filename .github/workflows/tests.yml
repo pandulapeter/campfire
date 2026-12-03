@@ -450,7 +450,9 @@ jobs:
   # The second try of the legs that got no runner, `passed` counting it for the first: the decider retries none unless
   # every leg that did not pass never started, so this one passing means every leg has.
   compile-ios-again:
-    name: ${{ matrix.title }}, again
+    # Not matrix.title: a skipped job's matrix is never expanded, and GitHub would show the expression itself. A leg that
+    # runs has its matrix values added to the name.
+    name: Compile the iOS app and run its tests, again
     needs: compile-ios-unacquired
     if: >-
       ${{ !cancelled() && needs.compile-ios-unacquired.outputs.include != '[]'

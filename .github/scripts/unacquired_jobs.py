@@ -18,8 +18,8 @@ nothing, and the run fails as it would have.
 The plan is the matrix's `include` list, each entry with the `title` its job is named by; the jobs are the run
 attempt's as the API lists them (`gh api --paginate .../attempts/N/jobs --jq '.jobs[]'`, one object a line), where a
 job of a called workflow is named "<caller's job> / <title>". Prints `include=<the entries to run again>` for
-$GITHUB_OUTPUT, `[]` when there are none. Given a job's `--title` instead of a plan, prints `retry=true` when that job
-never started, else `retry=false`.
+$GITHUB_OUTPUT, without their titles (GitHub adds the matrix values to the second try's name), `[]` when there are
+none. Given a job's `--title` instead of a plan, prints `retry=true` when that job never started, else `retry=false`.
 
     unacquired_jobs.py --plan '<json>' --jobs jobs.jsonl
     unacquired_jobs.py --title 'Compile the iOS app' --jobs jobs.jsonl
@@ -75,7 +75,8 @@ def main(arguments):
     if options.title:
         print(f"retry={'true' if retry else 'false'}")
     else:
-        print(f"include={json.dumps(retry, separators=(',', ':'))}")
+        legs = [{key: value for key, value in entry.items() if key != "title"} for entry in retry]
+        print(f"include={json.dumps(legs, separators=(',', ':'))}")
     return 0
 
 
