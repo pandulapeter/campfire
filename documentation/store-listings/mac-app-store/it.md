@@ -21,7 +21,7 @@ review notes and App Sandbox information stay in `en.md`.
 ## Promotional text (170 characters max)
 
 ```
-Novità della 5.7.0: schermata della canzone ridisegnata, con accordi, scale e tempo in un dock a parte che segue la pagina, accanto alla canzone in una finestra larga.
+Novità della 5.8.0: importazioni più pulite da pagine web e PDF, accordi sopra il testo spostati al suo interno, schemi di pennata e app in slovacco, ucraino e olandese.
 ```
 
 ## Description (4,000 characters max)

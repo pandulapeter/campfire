@@ -32,7 +32,7 @@ Texty, akordy a setlisty
 ## Promotional text (170 characters max)
 
 ```
-Novinka ve verzi 5.7.0: nová obrazovka písně s diagramy akordů, stupnicemi a tempem v docku, který sleduje stránku, a widgety na ploše pro náhodný výběr a příští koncert.
+Novinka ve verzi 5.8.0: čistší import z webu a PDF, přesun akordů napsaných nad textem do textu, rytmické vzory a aplikace ve slovenštině, ukrajinštině a nizozemštině.
 ```
 
 ## Description (4,000 characters max)

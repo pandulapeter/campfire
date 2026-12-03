@@ -32,7 +32,7 @@ Teksten, akkoorden en setlists
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 5.7.0: vernieuwd nummerscherm met akkoorden, toonladders en tempo in een dock die je pagina volgt, en widgets voor willekeurige keuzes en je volgende optreden.
+Nieuw in 5.8.0: schonere import van webpagina's en pdf's, akkoorden boven de tekst in de tekst zetten, slagpatronen, en de app in het Slowaaks, Oekraïens en Nederlands.
 ```
 
 ## Description (4,000 characters max)

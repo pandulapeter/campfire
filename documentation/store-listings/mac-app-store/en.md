@@ -18,7 +18,7 @@ sheet, or the wallpaper's colors.
 ## Promotional text (170 characters max)
 
 ```
-New in 5.7.0: a redesigned song screen, with chord diagrams, scales, and tempo in a separate dock that follows the page you are reading, beside the song in a wide window.
+New in 5.8.0: cleaner imports from web pages and PDFs, chords typed above the lyrics moved into them, strum patterns, and the app in Slovak, Ukrainian, and Dutch.
 ```
 
 ## Description (4,000 characters max)
@@ -100,6 +100,11 @@ tuner,metronome,chordpro,guitar,ukulele,mandolin,banjo,bass,piano,capo,transpose
 
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
+
+New in 5.8.0:
+• The app is also in Slovak, Ukrainian, and Dutch: Settings → General → Language.
+• Edit song file, in a song's menu, opens its editor. Chords typed in brackets on a line of their own, spaced out over the line of lyrics under it, bring up a card there; clicking Move into lyrics sets each chord at its syllable.
+• Strum patterns are drawn as arrows in a song that has them, such as one with these three lines typed in the editor: {start_of_grid}, |S dn up dn up |, {end_of_grid}.
 
 Files are only read and written where the user picks them in the system's open and save panels (Import files in the New button's menu on the Songs screen or in Settings → Library; Share or export in a song's or setlist's menu; Save QR code for a shared link; Files in the song editor's Image menu and Attachment), or dropped onto the window; the library itself stays inside the app's sandbox container.
 

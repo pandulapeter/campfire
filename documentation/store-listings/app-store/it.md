@@ -32,7 +32,7 @@ Testi, accordi e scalette
 ## Promotional text (170 characters max)
 
 ```
-Novità della 5.7.0: schermata della canzone ridisegnata, con accordi, scale e tempo in un dock che segue la pagina, e widget Home per scelte a caso e prossimo concerto.
+Novità della 5.8.0: importazioni più pulite da pagine web e PDF, accordi sopra il testo spostati al suo interno, schemi di pennata e app in slovacco, ucraino e olandese.
 ```
 
 ## Description (4,000 characters max)

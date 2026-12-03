@@ -30,7 +30,7 @@ Chords, lyrics, and setlists
 ## Promotional text (170 characters max)
 
 ```
-New in 5.7.0: a redesigned song screen, its chord diagrams, scales, and tempo in a dock that follows your page, and Home Screen widgets for random picks and the next gig.
+New in 5.8.0: cleaner imports from web pages and PDFs, chords typed above the lyrics moved into them, strum patterns, and the app in Slovak, Ukrainian, and Dutch.
 ```
 
 ## Description (4,000 characters max)
@@ -130,6 +130,11 @@ https://campfire-songbook.com/
 
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
+
+New in 5.8.0:
+• The app is also in Slovak, Ukrainian, and Dutch: Settings → General → Language.
+• Edit song file, in a song's menu, opens its editor. Chords typed in brackets on a line of their own, spaced out over the line of lyrics under it, bring up a card there; tapping Move into lyrics sets each chord at its syllable.
+• Strum patterns are drawn as arrows in a song that has them, such as one with these three lines typed in the editor: {start_of_grid}, |S dn up dn up |, {end_of_grid}.
 
 The microphone is used only by the Tuner tab (and the tuner sheet opened from a song), and is asked for only when the user taps the button on that page. It is listened to only while that page is on screen; nothing it hears is recorded, kept, or sent anywhere.
 

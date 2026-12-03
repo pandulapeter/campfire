@@ -32,7 +32,7 @@ Akkordok, dalszövegek, listák
 ## Promotional text (170 characters max)
 
 ```
-Újdonság az 5.7.0-ban: megújult dalképernyő, akkordábrák, skálák és tempó az oldalt követő dokkban, és Főképernyő-widgetek véletlen dalokhoz és a következő fellépéshez.
+Újdonság az 5.8.0-ban: tisztább importálás weboldalakról és PDF-ekből, a szöveg fölé írt akkordok a szövegbe illesztve, pengetési minták, szlovák, ukrán és holland nyelv.
 ```
 
 ## Description (4,000 characters max)

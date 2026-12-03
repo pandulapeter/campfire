@@ -21,7 +21,7 @@ in `../app-store/es.md`; the review notes and App Sandbox information are single
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 5.7.0: pantalla de canción rediseñada, con diagramas de acordes, escalas y tempo en un dock aparte que sigue tu página, a su lado en una ventana ancha.
+Novedad en 5.8.0: importaciones más limpias de webs y PDF, acordes escritos encima que pasan a la letra, patrones de rasgueo y la app en eslovaco, ucraniano y neerlandés.
 ```
 
 ## Description (4,000 characters max)

@@ -32,7 +32,7 @@ Teksty, chwyty i setlisty
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 5.7.0: nowy ekran piosenki z diagramami akordów, skalami i tempem w docku podążającym za stroną i widżety ekranu początkowego: losowy wybór i następny koncert.
+Nowość w 5.8.0: czystszy import stron WWW i PDF-ów, wstawianie do tekstu akordów wpisanych nad nim, schematy bicia i aplikacja po słowacku, ukraińsku i niderlandzku.
 ```
 
 ## Description (4,000 characters max)

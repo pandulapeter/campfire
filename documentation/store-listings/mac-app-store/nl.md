@@ -21,7 +21,7 @@ Paste into App Store Connect's nl-NL (Dutch) localization of the macOS version. 
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 5.7.0: een vernieuwd nummerscherm met akkoorddiagrammen, toonladders en tempo in een aparte dock die je pagina volgt, in een breed venster naast het nummer.
+Nieuw in 5.8.0: schonere import van webpagina's en pdf's, akkoorden boven de tekst in de tekst zetten, slagpatronen, en de app in het Slowaaks, Oekraïens en Nederlands.
 ```
 
 ## Description (4,000 characters max)

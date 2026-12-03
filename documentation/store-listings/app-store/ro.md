@@ -32,7 +32,7 @@ Versuri, acorduri și liste
 ## Promotional text (170 characters max)
 
 ```
-Nou în 5.7.0: ecran de cântec regândit, cu acorduri, game și tempo într-un dock ce urmează pagina și widgeturi pe ecranul principal: alegeri aleatorii, concertul următor.
+Nou în 5.8.0: importuri mai curate din pagini web și PDF-uri, acordurile de deasupra mutate în versuri, modele de ritm și aplicația în slovacă, ucraineană și neerlandeză.
 ```
 
 ## Description (4,000 characters max)

@@ -33,7 +33,7 @@ Songtexte, Akkorde, Setlists
 ## Promotional text (170 characters max)
 
 ```
-Neu in 5.7.0: ein neuer Song-Bildschirm mit Akkorddiagrammen, Tonleitern und Tempo im Dock, das deiner Seite folgt, und Widgets für Zufallsauswahl und den nächsten Gig.
+Neu in 5.8.0: sauberere Importe aus Webseiten und PDFs, Akkorde über dem Text wandern hinein, Schlagmuster und die App auf Slowakisch, Ukrainisch und Niederländisch.
 ```
 
 ## Description (4,000 characters max)

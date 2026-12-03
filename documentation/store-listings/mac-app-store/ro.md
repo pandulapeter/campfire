@@ -20,7 +20,7 @@ Paste into the App Store Connect locale: ro (the Mac version's own fields; the n
 ## Promotional text (170 characters max)
 
 ```
-Nou în 5.7.0: ecranul cântecului regândit, cu diagramele de acorduri, gamele și tempoul într-un dock separat ce urmează pagina citită, lângă cântec în fereastra lată.
+Nou în 5.8.0: importuri mai curate din pagini web și PDF-uri, acordurile de deasupra mutate în versuri, modele de ritm și aplicația în slovacă, ucraineană și neerlandeză.
 ```
 
 ## Description (4,000 characters max)

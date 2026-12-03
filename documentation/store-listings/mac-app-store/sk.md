@@ -21,7 +21,7 @@ Paste into App Store Connect's sk localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Novinka v 5.7.0: prepracovaná obrazovka piesne s diagramami akordov, stupnicami a tempom v samostatnom docku, ktorý sleduje čítanú stranu, v širokom okne vedľa piesne.
+Novinka v 5.8.0: čistejší import z webových stránok a PDF, presun akordov napísaných nad textom do textu, rytmické vzory a aplikácia po slovensky, ukrajinsky a holandsky.
 ```
 
 ## Description (4,000 characters max)

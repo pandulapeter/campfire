@@ -21,7 +21,7 @@ Paste into App Store Connect's pt-BR localization of the macOS version. The name
 ## Promotional text (170 characters max)
 
 ```
-Novo na 5.7.0: tela da música redesenhada, com diagramas de acordes, escalas e andamento num dock à parte que segue sua página, ao lado da música numa janela larga.
+Novo na 5.8.0: importações mais limpas de páginas web e PDFs, acordes acima da letra passados para ela, padrões de batida e o app em eslovaco, ucraniano e holandês.
 ```
 
 ## Description (4,000 characters max)

@@ -33,7 +33,7 @@ Letras, acordes y repertorios
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 5.7.0: nueva pantalla de canción, con diagramas de acordes, escalas y tempo en un dock que sigue tu página, y widgets de canciones al azar y próximo concierto.
+Novedad en 5.8.0: importaciones más limpias de webs y PDF, acordes escritos encima que pasan a la letra, patrones de rasgueo y la app en eslovaco, ucraniano y neerlandés.
 ```
 
 ## Description (4,000 characters max)

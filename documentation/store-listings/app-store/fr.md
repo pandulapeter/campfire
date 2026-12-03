@@ -32,7 +32,7 @@ Chansonnier et setlists
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 5.7.0 : écran de chanson repensé, diagrammes d'accords, gammes et tempo dans un dock qui suit ta page, et widgets d'écran d'accueil : hasard, prochain concert.
+Nouveau en 5.8.0 : imports web et PDF plus propres, accords de la ligne du dessus placés dans les paroles, rythmiques, et l'appli en slovaque, ukrainien et néerlandais.
 ```
 
 ## Description (4,000 characters max)
