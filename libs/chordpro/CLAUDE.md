@@ -16,8 +16,9 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
 ## Rules that span the module
 
 - **The dialect is defined once, in `syntax/`.** `ChordProLineScanner` is the one walk over lines; only
-  `ChordProSummaryCache.safeLineAt` and `ChordProPrettifier` keep their own. `MetadataKind` describes every metadata
-  directive once, in header order, for every reader.
+  `ChordProSummaryCache.safeLineAt` and `ChordProPrettifier` keep their own. A line ending in a backslash goes on in the
+  next (`ChordProContinuations`): what reads a song `read`s joined lines, what edits its text `scan`s them as written.
+  `MetadataKind` describes every metadata directive once, in header order, for every reader.
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
 - **`text/findAllInOnePass` is every module's `findAll`** in code Android runs (`.github/scripts/check_regexes.py`
@@ -57,18 +58,24 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
 - **Recalls are capped** (`ChorusRecall`): past an allowance proportional to the song, a recall draws as its heading,
   since every later step expands each recall and a tiny file could otherwise become millions of lines.
 - **The parser is total: it never throws or rejects** — the file is the user's and half of it may be under the caret.
-- **Say-once fields**: the first readable line wins. **Key, tempo, time** come from the header; a body line counts only
-  where the header has *no* line of that field, an empty one included, which is how a cleared value stays cleared.
+- **Credits** (`MetadataKind.isCredit`: artist, composer, album…) name one more with each line, shown joined by ", " and
+  edited as one value. **Say-once fields**: the first readable line wins. **Key, tempo, time** come from the header; a
+  body line counts only where the header has *no* line of that field, an empty one included, which is how a cleared
+  value stays cleared.
 - `{transpose}` before the first line transposes the whole song; later ones, and body `{tempo}`/`{time}` that differ
   from the one in force, are mid-song changes that cut the section. Recalled choruses leave them out.
-- **Markup** (`ChordProMarkup`): `<b>`, `<i>`, and `<u>` (and their HTML and Pango spellings, a `<span>` included) in a
-  lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text, the file keeping them;
-  tags are read inside one line only, and any other angle bracket (`<intro>`) is lyrics. A chord renamed inside markup
-  keeps the tags around it. A comment keeps its markup in its text, since its chords are rewritten there after parsing:
-  whoever draws it calls `ChordProMarkup.strip`.
+- **A plain `{chord}`** is a `ChordDiagram` block where it stands, cutting its section as a picture does, and defines
+  the shape only where no `{define}` does; a name in brackets (`{define: [Am] …}`) is renamed and kept in them.
+- **A grid row opened by `|S` (or `|s`, without bar lines) is a strum pattern** (`GridStrums`): its strokes are never
+  chords, whatever the notation.
+- **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
+  and Pango spellings) in a lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text,
+  the file keeping them; tags are read inside one line only, and any other angle bracket (`<intro>`) is lyrics. A chord
+  renamed inside markup keeps the tags around it. A comment keeps its markup in its text, since its chords are rewritten
+  there after parsing: whoever draws it calls `ChordProMarkup.strip`.
 - **`{chordcolour}`** (`ChordProColors`: `#RRGGBB`, `#RGB`, or a CSS name) colours every real chord after it, across
-  sections, until the next one; an empty or unreadable value, and `foreground`, give back the reader's colour. It is
-  the one look the model carries (`Lyrics.Chord.color`), since the file asks for it; annotations and marks never take it.
+  sections, until the next one; an empty or unreadable value, and `foreground`, give back the reader's colour. It is the
+  one look the model carries (`Lyrics.Chord.color`), since the file asks for it; annotations and marks never take it.
   `{textcolour}` is read the same way into `Lyrics.color`, for the words of every lyrics line after it (never a comment,
   tab, grid, text block, or delegated line).
 - **A chord row's repeat counts, bar lines, and beat dots are marks** (`ChordProRowMarks`), written back as their bare

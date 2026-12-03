@@ -267,8 +267,9 @@ whichever `:presentation` module holds it: `presentation/CLAUDE.md`).
   their sets into setlists (an OpenSong set's songs found in its archive, else by title), and ABC tunes into one song
   each with a chord grid and the tune kept; backups are read as archives:
   `domain/implementation`, `data/source/local/implementation`, `chordpro/abc`.
-- Lyrics and comments may carry `<b>`, `<i>`, and `<u>` markup (or a `<span>` saying the same), drawn on screen and in
-  the PDF, toggled by the editor's buttons and Ctrl / Cmd + B, I, and U; other markup tags are hidden, kept in the
+- Lyrics and comments may carry `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, and `<sub>` markup (or a `<span>` saying the same or
+  a colour), drawn on screen and in the (gray) PDF, the first three toggled by the editor's buttons and Ctrl / Cmd + B, I,
+  and U; other markup tags are hidden, kept in the
   file: `chordpro`, `ui/songView`, `ui/print`, `ui/screens/songEditor/toolbar`.
 - An `abc` block is drawn as staff notation (abc2svg, bundled, run locally), on screen and in the PDF, its text until
   the rendering arrives or where it fails, in the song's transposition and chord notation: `abc`, `ui/notation`,
