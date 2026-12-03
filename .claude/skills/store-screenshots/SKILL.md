@@ -59,7 +59,7 @@ nothing of them is committed; an edit to the shots, texts, or tools is committed
    `tools/screenshots/progress.sh <scratchpad>/render.log`: it prints the shots done and the time left every two
    minutes, relayed to the user as they come, and stops once the build ends (a render without
    `--out` empties `renders/` first, so nothing else may render in the clone until the framing is done) (one app start
-   per image, a few seconds each; the listing is 10 rows × 8 shots × 14 languages, about 1,120 images, about an hour): every shot of `Shot.kt` on every
+   per image, a few seconds each; the listing is 10 rows × 8 shots × 15 languages, about 1,200 images, about an hour): every shot of `Shot.kt` on every
    listing `Device` in every language, into `renders/<row label>/<language>/`, and the stores' shots of `Banners.kt`.
    `--only` also takes device enum names and shot ids. `--languages el` renders, and with `--frame` frames, only those
    languages (a new one's check; give its framing an `--out` of its own, since framing replaces the folder). A failed render is reported and the run goes on; grep the log
