@@ -44,6 +44,9 @@ internal class FakeLibraryFileLocalSource(
 
     val files = files.toMutableMap()
 
+    /** The collections whose folder is not there. */
+    var missingFolders = emptySet<SyncCollection>()
+
     private val modifiedAt = mutableMapOf<SyncKey, Long>()
 
     /** The key [kind] / [name] finds on this file system, or null for a name no file answers to. */
@@ -70,6 +73,8 @@ internal class FakeLibraryFileLocalSource(
     override suspend fun loadLibraryFiles() = files.filterKeys { it.kind.matches(it.name) }.map { (key, bytes) ->
         LibraryFile(kind = key.kind, name = key.name, size = bytes.size.toLong(), lastModified = modifiedAt[key] ?: 0)
     }
+
+    override suspend fun isFolderMissing(kind: SyncCollection) = kind in missingFolders
 
     override suspend fun readLibraryFile(kind: SyncCollection, name: String): ByteArray? {
         val key = SyncKey(kind = kind, name = name)

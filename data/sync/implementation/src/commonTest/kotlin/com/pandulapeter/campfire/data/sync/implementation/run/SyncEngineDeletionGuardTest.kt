@@ -11,12 +11,15 @@ package com.pandulapeter.campfire.data.sync.implementation.run
 
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
+import com.pandulapeter.campfire.data.sync.implementation.GIG
+import com.pandulapeter.campfire.data.sync.implementation.GIG_COPY
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.indexOf
 import com.pandulapeter.campfire.data.sync.implementation.librarySongs
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import kotlinx.coroutines.test.runTest
@@ -235,6 +238,57 @@ class SyncEngineDeletionGuardTest {
     }
 
     @Test
+    fun `a missing setlists folder stops a run that would delete its few setlists from the cloud`() = runTest {
+        val songs = librarySongs(20)
+        val local = FakeLibraryFileLocalSource(files = songs).apply { missingFolders = setOf(LibraryCollections.SETLISTS) }
+        val provider = FakeSyncProvider(files = songs + SETLISTS)
+
+        val result = synchronize(local, provider, syncedIndexOf(songs + SETLISTS))
+
+        assertEquals(
+            SyncEngine.Result.DeletionsNeedConfirmation(
+                count = 2,
+                total = 22,
+                direction = SyncDeletionDirection.REMOTE,
+                missingFolders = setOf(LibraryCollections.SETLISTS),
+            ),
+            result,
+        )
+        assertEquals((songs + SETLISTS).keys, provider.files.keys)
+    }
+
+    @Test
+    fun `setlists deleted one by one are deleted from the cloud without asking`() = runTest {
+        val songs = librarySongs(20)
+        val provider = FakeSyncProvider(files = songs + SETLISTS)
+
+        val result = synchronize(FakeLibraryFileLocalSource(files = songs), provider, syncedIndexOf(songs + SETLISTS))
+
+        assertEquals(2, assertIs<SyncEngine.Result.Completed>(result).summary.deletedRemotely)
+        assertEquals(songs.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `a missing folder the index knows no file of asks nothing`() = runTest {
+        val songs = librarySongs(20)
+        val local = FakeLibraryFileLocalSource(files = songs - song(1)).apply { missingFolders = setOf(LibraryCollections.SETLISTS) }
+
+        val result = synchronize(local, FakeSyncProvider(files = songs), syncedIndexOf(songs))
+
+        assertEquals(1, assertIs<SyncEngine.Result.Completed>(result).summary.deletedRemotely)
+    }
+
+    @Test
+    fun `a song deleted beside a missing folder whose files are gone from the cloud too asks nothing`() = runTest {
+        val songs = librarySongs(20)
+        val local = FakeLibraryFileLocalSource(files = songs - song(1)).apply { missingFolders = setOf(LibraryCollections.SETLISTS) }
+
+        val result = synchronize(local, FakeSyncProvider(files = songs), syncedIndexOf(songs + SETLISTS))
+
+        assertEquals(1, assertIs<SyncEngine.Result.Completed>(result).summary.deletedRemotely)
+    }
+
+    @Test
     fun `a run with no index never asks`() = runTest {
         val result = synchronize(FakeLibraryFileLocalSource(files = emptyMap()), FakeSyncProvider(), SyncIndexDocument())
 
@@ -274,5 +328,9 @@ class SyncEngineDeletionGuardTest {
         assertEquals(0, uploads)
         assertNull(provider.downloadCounts[song(1)])
         assertEquals(setOf(song(1).path), completed.index.entries.keys)
+    }
+
+    private companion object {
+        val SETLISTS = mapOf(GIG to "{}".encodeToByteArray(), GIG_COPY to "{ }".encodeToByteArray())
     }
 }

@@ -117,6 +117,13 @@ interface FileStorage {
      */
     suspend fun list(directory: StorageDirectory): List<StoredFileInfo>
 
+    /**
+     * Whether [directory] itself is there, which a [list] of one that is not does not say: both list as empty. It is made
+     * by its first write and never removed by the app, so one that held files and is not there was moved or deleted from
+     * outside. True where the platform cannot tell, and by default, since nothing outside the page can remove one on the web.
+     */
+    suspend fun isDirectoryThere(directory: StorageDirectory): Boolean = true
+
     /** The unfiltered directory names, without opening each entry. */
     suspend fun listNames(directory: StorageDirectory): List<String>
 

@@ -27,12 +27,13 @@ internal object DeletionGuard {
      * two questions about one folder are better than one answer that empties both of them.
      *
      * @param planningIndexSize How many documents the index the plan was made from knows.
-     * @param isLocalListingEmpty Whether this device listed no document at all.
+     * @param isLocalFolderLost Whether this device listed no document at all, or [plan] deletes in the cloud what a folder
+     *   missing here held.
      */
     fun check(
         plan: List<SyncOperation>,
         planningIndexSize: Int,
-        isLocalListingEmpty: Boolean,
+        isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
     ) = check(
         // Content files follow the documents that name them, so a question about deleting much of a library counts what
@@ -40,7 +41,7 @@ internal object DeletionGuard {
         localDeletions = plan.count { it is SyncOperation.DeleteLocal && it.key.kind.isDocument },
         remoteDeletions = plan.count { it is SyncOperation.DeleteRemote && it.key.kind.isDocument },
         indexSize = planningIndexSize,
-        isLocalListingEmpty = isLocalListingEmpty,
+        isLocalFolderLost = isLocalFolderLost,
         policy = policy,
     )
 
@@ -53,7 +54,7 @@ internal object DeletionGuard {
         localDeletions: Int,
         remoteDeletions: Int,
         indexSize: Int,
-        isLocalListingEmpty: Boolean,
+        isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
     ): SyncEngine.Result.DeletionsNeedConfirmation? {
         if (!policy.waivesLocalGuard && indexSize > 0 && localDeletions.isTooManyToDeleteOutOf(indexSize)) {
@@ -63,15 +64,13 @@ internal object DeletionGuard {
                 direction = SyncDeletionDirection.LOCAL,
             )
         }
-        // A library folder that is gone rather than emptied looks exactly like one emptied on purpose: the JVM
-        // storage recreates it and lists nothing, and iOS lists nothing for a directory that is not there. So an
-        // empty local listing with an index that is not empty always asks, however small the library - the
-        // proportional rule below would let most of a small library go without a word.
-        val hasLostEverythingLocally = isLocalListingEmpty && indexSize > 0
+        // A library folder that is gone rather than emptied lists as one emptied on purpose, and so does a device that
+        // lost all of them. Both always ask, however few files it is about: the proportional rule below would let most
+        // of a small library go without a word, or every setlist beside many songs.
         if (!policy.waivesRemoteGuard &&
             indexSize > 0 &&
             remoteDeletions > 0 &&
-            (hasLostEverythingLocally || remoteDeletions.isTooManyToDeleteOutOf(indexSize))
+            (isLocalFolderLost || remoteDeletions.isTooManyToDeleteOutOf(indexSize))
         ) {
             return SyncEngine.Result.DeletionsNeedConfirmation(
                 count = remoteDeletions,

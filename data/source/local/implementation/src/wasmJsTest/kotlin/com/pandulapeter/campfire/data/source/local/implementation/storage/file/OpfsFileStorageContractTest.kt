@@ -33,6 +33,8 @@ class OpfsFileStorageContractTest : FileStorageContractTest() {
 
     private val root = "campfire-file-storage-${Uuid.random()}"
 
+    override val canLackDirectories = false
+
     override fun newStorage(): FileStorage = OpfsFileStorage(rootSegments = listOf(root))
 
     /**

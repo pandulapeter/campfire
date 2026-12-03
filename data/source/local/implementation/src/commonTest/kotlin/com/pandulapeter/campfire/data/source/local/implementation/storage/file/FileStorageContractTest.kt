@@ -46,8 +46,24 @@ abstract class FileStorageContractTest {
     /** Creates a directory called [name] inside [directory], which the storage itself never makes. */
     abstract suspend fun makeDirectoryUnderFileName(directory: StorageDirectory, name: String)
 
+    /** Whether a directory can be missing on this file system at all. */
+    open val canLackDirectories = true
+
     @AfterTest
     open fun tearDown() = Unit
+
+    @Test
+    fun `a directory is there from its first write until it is removed from outside`() = runTest {
+        if (canLackDirectories) assertFalse(fileStorage.isDirectoryThere(StorageDirectory.SETLISTS))
+
+        fileStorage.writeText(StorageDirectory.SETLISTS, "a.setlist.json", "{}")
+        assertTrue(fileStorage.isDirectoryThere(StorageDirectory.SETLISTS))
+        fileStorage.delete(StorageDirectory.SETLISTS, "a.setlist.json")
+        assertTrue(fileStorage.isDirectoryThere(StorageDirectory.SETLISTS))
+
+        deleteDirectoryBehindItsBack(StorageDirectory.SETLISTS)
+        if (canLackDirectories) assertFalse(fileStorage.isDirectoryThere(StorageDirectory.SETLISTS))
+    }
 
     @Test
     fun `writes and lists and reads back text files`() = runTest {

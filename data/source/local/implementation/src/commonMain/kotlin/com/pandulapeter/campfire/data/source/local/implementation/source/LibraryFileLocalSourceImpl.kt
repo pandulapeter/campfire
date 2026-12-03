@@ -37,6 +37,8 @@ internal class LibraryFileLocalSourceImpl(
             .flatten()
     }
 
+    override suspend fun isFolderMissing(kind: SyncCollection) = !fileStorage.isDirectoryThere(kind.directory)
+
     override suspend fun readLibraryFile(kind: SyncCollection, name: String) = fileStorage.readBytes(kind.directory, name)
 
     override suspend fun libraryFileSize(kind: SyncCollection, name: String) = fileStorage.info(kind.directory, name)?.size

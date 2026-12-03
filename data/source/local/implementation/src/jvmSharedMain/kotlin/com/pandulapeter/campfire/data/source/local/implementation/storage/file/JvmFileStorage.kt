@@ -152,6 +152,11 @@ internal class JvmFileStorage(
         return paths.filterNot { it.fileName.toString().endsWith(TEMPORARY_FILE_SUFFIX) }
     }
 
+    override suspend fun isDirectoryThere(directory: StorageDirectory) = withContext(Dispatchers.IO) {
+        // Not Files.exists, which is false for a directory that cannot be checked too.
+        !Files.notExists(directoryFile(directory).toPath())
+    }
+
     override suspend fun listNames(directory: StorageDirectory) = withContext(Dispatchers.IO) {
         val directoryFile = directoryFile(directory)
         directoryFile.list()?.toList() ?: if (directoryFile.isDirectory) throw LibraryStorageException("Could not read \"${directoryFile.absolutePath}\".") else emptyList()

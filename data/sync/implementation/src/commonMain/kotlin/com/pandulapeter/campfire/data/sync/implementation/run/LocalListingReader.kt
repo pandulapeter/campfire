@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.sync.implementation.run
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.LocalFileState
@@ -27,6 +28,7 @@ import kotlinx.coroutines.coroutineScope
  * @param imageReferences The content files each referencing document of this device names ([SyncReferences]), or null
  *   where such a document could not be read (or was too large to be), which may name any of them: the planner then
  *   deletes no content file on either side.
+ * @param missingFolders The document collections whose folder was not there at all, which lists as an empty one.
  */
 internal class LocalListing(
     val states: List<LocalFileState>,
@@ -34,6 +36,7 @@ internal class LocalListing(
     val unreadable: Set<SyncKey>,
     val largeFiles: Set<SyncKey>,
     val imageReferences: Map<SyncKey, Set<String>>?,
+    val missingFolders: Set<SyncCollection>,
 )
 
 /**
@@ -53,10 +56,13 @@ internal class LocalListing(
 internal suspend fun readLocalListing(
     libraryFileLocalSource: LibraryFileLocalSource,
     logger: Logger,
+    collections: SyncCollections,
     references: Map<SyncCollection, SyncReferences>,
     batchSize: Int,
     largeFileThreshold: Long,
 ): LocalListing = coroutineScope {
+    // Before the listing, so that a save making the folder again meanwhile does not hide that its files are gone.
+    val missingFolders = collections.filterTo(mutableSetOf()) { it.isDocument && libraryFileLocalSource.isFolderMissing(it) }
     val (tooLarge, files) = libraryFileLocalSource.loadLibraryFiles().partition { it.size > it.kind.maxSize }
     tooLarge.forEach { logger.log("Skipped \"${it.name}\": ${it.size} bytes is more than a library file can hold.") }
     val (images, documents) = files.partition { it.kind.role == SyncCollection.Role.CONTENT_FILE }
@@ -80,6 +86,7 @@ internal suspend fun readLocalListing(
         } else {
             null
         },
+        missingFolders = missingFolders,
     )
 }
 

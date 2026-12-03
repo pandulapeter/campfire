@@ -64,13 +64,13 @@ class DeletionGuardTest {
     fun `an empty library folder asks before a single remote deletion`() {
         assertEquals(
             question(1, 20, SyncDeletionDirection.REMOTE),
-            check(remoteDeletions = 1, total = 20, isLocalListingEmpty = true),
+            check(remoteDeletions = 1, total = 20, isLocalFolderLost = true),
         )
     }
 
     @Test
     fun `an empty library folder with nothing to delete in the cloud goes ahead`() {
-        assertNull(check(total = 20, isLocalListingEmpty = true))
+        assertNull(check(total = 20, isLocalFolderLost = true))
     }
 
     @Test
@@ -96,14 +96,14 @@ class DeletionGuardTest {
         localDeletions: Int = 0,
         remoteDeletions: Int = 0,
         total: Int,
-        isLocalListingEmpty: Boolean = false,
+        isLocalFolderLost: Boolean = false,
         policy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     ) = DeletionGuard.check(
         plan = List(localDeletions) { SyncOperation.DeleteLocal(key(it)) } +
             List(remoteDeletions) { SyncOperation.DeleteRemote(key(100 + it), revision = "r") } +
             SyncOperation.Upload(key(1_000), expectedRevision = null),
         planningIndexSize = total,
-        isLocalListingEmpty = isLocalListingEmpty,
+        isLocalFolderLost = isLocalFolderLost,
         policy = policy,
     )
 

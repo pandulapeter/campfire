@@ -62,6 +62,12 @@ internal data class SyncIndexDocument(
      * other write of a run starts from, leaves it null, so a run that ends any other way downloads the document next time.
      */
     val syncedPreferencesRevision: String? = null,
+    /**
+     * The ids of the collections whose folder was missing on this device when a run stopped to ask about deletions. Kept
+     * while the question is open, since a file saved meanwhile makes the folder again and the files it held would then read
+     * as deleted one by one. [of] leaves it out, so a run that completes clears it.
+     */
+    val missingFolders: Set<String> = emptySet(),
 ) {
 
     @Serializable

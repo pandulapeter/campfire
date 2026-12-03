@@ -31,7 +31,7 @@ internal class RunDeletions {
     fun check(
         plan: List<SyncOperation>,
         planningIndex: Map<SyncKey, SyncIndexEntry>,
-        isLocalListingEmpty: Boolean,
+        isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
     ): SyncEngine.Result.DeletionsNeedConfirmation? {
         known += planningIndex.keys.filter { it.kind.isDocument }.map { it.folded() }
@@ -46,7 +46,7 @@ internal class RunDeletions {
             localDeletions = local.size,
             remoteDeletions = remote.size,
             indexSize = known.size,
-            isLocalListingEmpty = isLocalListingEmpty,
+            isLocalFolderLost = isLocalFolderLost,
             policy = policy,
         )
     }

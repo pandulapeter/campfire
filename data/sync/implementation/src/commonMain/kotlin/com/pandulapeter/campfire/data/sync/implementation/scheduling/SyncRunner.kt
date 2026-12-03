@@ -155,7 +155,7 @@ internal class SyncRunner(
                         // Asked before the deletions moved, but not necessarily before anything did: a second pass
                         // can find the folder emptied after the first one had already brought files in, and those
                         // are on disk whether the question is answered.
-                        indexStore.saveQuietly(latestIndex().markedAsFinished())
+                        indexStore.saveQuietly(latestIndex().markedAsFinished().copy(missingFolders = result.missingFolders.mapTo(mutableSetOf()) { it.id }))
                         libraryRefresher.refreshAfterRun()
                         stateHolder.updateConnected {
                             it.copy(

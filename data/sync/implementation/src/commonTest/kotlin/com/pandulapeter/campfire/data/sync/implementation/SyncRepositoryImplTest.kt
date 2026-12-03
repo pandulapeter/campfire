@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocumen
 import com.pandulapeter.campfire.data.sync.implementation.index.indexKey
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.havePreferencesFailed
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
@@ -33,6 +34,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -329,6 +331,43 @@ class SyncRepositoryImplTest {
             state.lastOutcome,
         )
         assertEquals(library.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `a setlist saved while a run asks about the missing setlists folder does not let the rest go`() = runTest {
+        val songs = (1..20).associate { song(it) to "Song $it".encodeToByteArray() }
+        val library = songs + (GIG to "{}".encodeToByteArray())
+        val stateLocalSource = FakeSyncIndexLocalSource(
+            index = SyncIndexDocument.of(
+                providerId = SyncProviderId.DROPBOX.id,
+                accountId = TEST_ACCOUNT.indexKey(),
+                lastSyncedAt = 1,
+                syncedPreferences = null,
+                syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
+                index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
+            ).encoded(),
+        )
+        val provider = FakeSyncProvider(files = library, account = TEST_ACCOUNT)
+        val local = FakeLibraryFileLocalSource(files = songs).apply { missingFolders = setOf(LibraryCollections.SETLISTS) }
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource, libraryFileLocalSource = local)
+        val question = SyncOutcome.DeletionsNeedConfirmation(count = 1, total = 21, direction = SyncDeletionDirection.REMOTE)
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        assertEquals(question, repository.awaitOutcome().lastOutcome)
+
+        local.missingFolders = emptySet()
+        local.files[GIG_COPY] = "{ }".encodeToByteArray()
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        advanceUntilIdle()
+        assertEquals(question, repository.awaitOutcome().lastOutcome)
+        assertEquals(library.keys, provider.files.keys)
+
+        repository.synchronize(SyncDeletionPolicy.KEEP_AND_DOWNLOAD)
+        advanceUntilIdle()
+        assertIs<SyncOutcome.Success>(repository.awaitOutcome().lastOutcome)
+        assertEquals(library.keys + GIG_COPY, local.files.keys)
+        assertEquals(library.keys + GIG_COPY, provider.files.keys)
+        assertEquals(emptySet(), assertNotNull(stateLocalSource.document).missingFolders)
     }
 
     /** What the browser engine of the HTTP client throws for a request that failed, were it to get past the provider. */

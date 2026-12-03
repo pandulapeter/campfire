@@ -29,6 +29,12 @@ interface LibraryFileLocalSource {
     suspend fun loadLibraryFiles(): List<LibraryFile>
 
     /**
+     * Whether the folder of [kind] is not there at all: never written to on this device, or moved or deleted from outside
+     * the app, which deletes files and never the folder. [loadLibraryFiles] lists such a folder as an empty one.
+     */
+    suspend fun isFolderMissing(kind: SyncCollection): Boolean
+
+    /**
      * Null if the file does not exist, and only then: a file that is there but cannot be read throws
      * [LibraryStorageException]. Sync is why the two must never be confused - a file reported as missing is planned
      * as a deletion, and that deletion reaches every other device.

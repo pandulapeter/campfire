@@ -111,6 +111,10 @@ internal class FoundationFileStorage(
             .sortedBy { it.name }
     }
 
+    override suspend fun isDirectoryThere(directory: StorageDirectory) = withContext(Dispatchers.IO) {
+        fileManager.fileExistsAtPath(directoryPath(directory))
+    }
+
     override suspend fun listNames(directory: StorageDirectory) = withContext(Dispatchers.IO) {
         val directoryPath = directoryPath(directory)
         fileManager.contentsOfDirectoryAtPath(directoryPath, null)?.filterIsInstance<String>()

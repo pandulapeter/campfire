@@ -114,6 +114,8 @@ internal class SyncEngine(
         // that folder's absent files as deletions of this one's files.
         var index = document.takeIf { it.accountId == accountId }?.toIndex(collections).orEmpty()
         var syncedPreferences = folderDocument.baseIn(document).takeIf { document.accountId == accountId }
+        // A save made while the question about them is open has made the folder again, without the files it held.
+        val missingFoldersAskedAbout = document.takeIf { it.accountId == accountId }?.missingFolders.orEmpty().mapNotNull(collections::byId)
         var summary = SyncSummary()
         val run = SyncRun(
             provider = provider,
@@ -151,6 +153,7 @@ internal class SyncEngine(
             val localListing = readLocalListing(
                 libraryFileLocalSource = libraryFileLocalSource,
                 logger = logger,
+                collections = collections,
                 references = references,
                 batchSize = READ_BATCH_SIZE,
                 largeFileThreshold = largeFileThreshold,
@@ -198,14 +201,16 @@ internal class SyncEngine(
                 unresolved = emptySet()
                 break
             }
+            val missingFolders = localListing.missingFolders + missingFoldersAskedAbout
             runDeletions.check(
                 plan = plan,
                 planningIndex = planningIndex,
-                isLocalListingEmpty = local.none { it.key.kind.isDocument },
+                isLocalFolderLost = local.none { it.key.kind.isDocument } ||
+                    plan.any { it is SyncOperation.DeleteRemote && it.key.kind in missingFolders },
                 policy = deletionPolicy,
             )?.let { question ->
                 logger.log("Sync: stopped to ask before ${question.count} of ${question.total} files are deleted (${question.direction})")
-                return question
+                return question.copy(missingFolders = missingFolders)
             }
             val outcome = apply(
                 pass = SyncPass(
@@ -413,12 +418,14 @@ internal class SyncEngine(
 
         /**
          * Nothing moved: the plan would have deleted [count] of the [total] files the index knows from the side
-         * [direction] names, and asks first.
+         * [direction] names, and asks first. [missingFolders] are the document collections whose folder is gone from this
+         * device, or was when an earlier run asked: remembered in the index for as long as the question is open.
          */
         data class DeletionsNeedConfirmation(
             val count: Int,
             val total: Int,
             val direction: SyncDeletionDirection,
+            val missingFolders: Set<SyncCollection> = emptySet(),
         ) : Result
     }
 

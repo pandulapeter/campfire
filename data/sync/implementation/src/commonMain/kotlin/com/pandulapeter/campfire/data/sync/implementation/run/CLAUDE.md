@@ -36,7 +36,10 @@
   which the repositories hold from their check to their write, so a save is never overwritten or deleted silently.
 - **Deletion guard** (`DeletionGuard`): a plan stops with `Result.DeletionsNeedConfirmation` if its deletions on one
   side exceed half the index (at least `MIN_DELETIONS_TO_ASK`) or are all of it, or if it would delete remotely while
-  the local listing is empty and the index is not (a missing library folder lists as empty everywhere).
+  the local listing holds no document, or what a collection's missing folder held (it lists as empty everywhere; the app
+  never removes one, so a folder emptied file by file does not ask).
+  - The missing folders asked about stay in the index (`SyncIndexDocument.missingFolders`) until a run completes: a save
+    made while the question is open makes the folder again.
   - `KEEP_AND_UPLOAD` drops the index entries of files here and not there (so they read as new) and their entries from
     the folder document's base (`merge/`), so their overrides travel back; `KEEP_AND_DOWNLOAD` is the mirror image.
   - It judges the run, not the pass (`RunDeletions`): a second pass happens exactly when another device writes during
