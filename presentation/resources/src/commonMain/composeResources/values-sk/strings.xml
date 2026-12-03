@@ -622,7 +622,7 @@
     <string name="settings_accidentals_sharps">Krížiky (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Vybrať nástroj</string>
-    <string name="instrument_tuning_standard">Štandardné</string>
+    <string name="instrument_tuning_standard">Štandard</string>
     <string name="instrument_tuning_choose">Vybrať ladenie</string>
     <string name="instrument_guitar">Gitara</string>
     <string name="instrument_guitar_strings">%1$d-strunová gitara</string>

@@ -615,7 +615,7 @@
     <string name="settings_accidentals_sharps">Krzyżyki (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Wybierz instrument</string>
-    <string name="instrument_tuning_standard">Standardowy</string>
+    <string name="instrument_tuning_standard">Standard</string>
     <string name="instrument_tuning_choose">Wybierz strój</string>
     <string name="instrument_guitar">Gitara</string>
     <string name="instrument_guitar_strings">Gitara %1$d-strunowa</string>

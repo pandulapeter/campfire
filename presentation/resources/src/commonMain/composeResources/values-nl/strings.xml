@@ -923,10 +923,10 @@
     <string name="scale_hungarian_major">Hongaars majeur</string>
     <string name="scale_neapolitan_major">Napolitaans majeur</string>
     <string name="scale_neapolitan_minor">Napolitaans mineur</string>
-    <string name="scale_major_pentatonic">pentatonisch majeur</string>
-    <string name="scale_minor_pentatonic">pentatonisch mineur</string>
-    <string name="scale_minor_6_pentatonic">pentatonisch mineur 6</string>
-    <string name="scale_dominant_pentatonic">pentatonisch dominant</string>
+    <string name="scale_major_pentatonic">majeur pentatonisch</string>
+    <string name="scale_minor_pentatonic">mineur pentatonisch</string>
+    <string name="scale_minor_6_pentatonic">mineur 6 pentatonisch</string>
+    <string name="scale_dominant_pentatonic">dominant pentatonisch</string>
     <string name="scale_egyptian">Egyptisch</string>
     <string name="scale_man_gong">Man Gong</string>
     <string name="scale_ritusen">Ritusen</string>
@@ -1253,7 +1253,7 @@
     <string name="song_details_overrides_kept_app">Wijzigingen bewaard in de app. Het bestand van het nummer blijft zoals het is.</string>
     <string name="song_details_tempo_kept_setlist">Het tempo wordt bewaard in deze setlist, de accenten in de app. Het bestand van het nummer blijft zoals het is.</string>
     <string name="song_details_dock_key">Toonsoort</string>
-    <string name="song_details_dock_key_short">Toonsoort %1$s</string>
+    <string name="song_details_dock_key_short">Toons. %1$s</string>
     <string name="song_details_dock_shapes_short">%1$s-grepen</string>
     <string name="song_details_shapes_of">%1$s-grepen</string>
     <string name="song_details_dock_transposition">Transpositie: %1$s</string>

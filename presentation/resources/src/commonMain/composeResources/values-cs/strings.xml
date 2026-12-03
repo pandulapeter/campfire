@@ -620,7 +620,7 @@
     <string name="settings_accidentals_sharps">Křížky (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Vybrat nástroj</string>
-    <string name="instrument_tuning_standard">Standardní</string>
+    <string name="instrument_tuning_standard">Standard</string>
     <string name="instrument_tuning_choose">Vybrat ladění</string>
     <string name="instrument_guitar">Kytara</string>
     <string name="instrument_guitar_strings">%1$d strunná kytara</string>

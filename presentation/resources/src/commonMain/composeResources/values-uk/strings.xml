@@ -625,7 +625,7 @@
     <string name="settings_accidentals_sharps">Дієзи (♯)</string>
     <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
     <string name="instrument_choose">Вибрати інструмент</string>
-    <string name="instrument_tuning_standard">Стандартний</string>
+    <string name="instrument_tuning_standard">Стандарт</string>
     <string name="instrument_tuning_choose">Вибрати стрій</string>
     <string name="instrument_guitar">Гітара</string>
     <string name="instrument_guitar_strings">%1$d-струнна гітара</string>
@@ -1300,7 +1300,7 @@
     <string name="song_details_tempo_kept_setlist">Темп збережено в цьому сетлисті, акценти – у застосунку. Файл пісні залишається без змін.</string>
     <string name="song_details_dock_key">Тональність</string>
     <string name="song_details_dock_key_short">Тон. %1$s</string>
-    <string name="song_details_dock_shapes_short">Аплікатури %1$s</string>
+    <string name="song_details_dock_shapes_short">Апл. %1$s</string>
     <string name="song_details_shapes_of">Аплікатури %1$s</string>
     <string name="song_details_dock_transposition">Транспонування: %1$s</string>
     <string name="song_details_dock_open_playing">Відкрити параметри гри</string>
