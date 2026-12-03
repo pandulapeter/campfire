@@ -49,7 +49,9 @@ import com.pandulapeter.campfire.presentation.resources.song_details_attachments
 import com.pandulapeter.campfire.presentation.resources.song_details_attachments_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_info_attachments
 import com.pandulapeter.campfire.presentation.resources.song_details_change_cover_art
+import com.pandulapeter.campfire.presentation.resources.song_details_arranger
 import com.pandulapeter.campfire.presentation.resources.song_details_composer
+import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_details_duration
 import com.pandulapeter.campfire.presentation.resources.song_details_info_languages
 import com.pandulapeter.campfire.presentation.resources.song_details_info_links
@@ -71,6 +73,18 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.languageLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.sortedAlphabeticallyBy
 import com.pandulapeter.campfire.presentation.ui.components.labels.tagColor
 import org.jetbrains.compose.resources.painterResource
+
+/** The label and the value of every detail [metadata] gives, in the order the tiles show them. */
+@Composable
+private fun songDetailRows(metadata: ChordProMetadata) = listOfNotNull(
+    metadata.album?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_album) to it },
+    metadata.year?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_year) to it },
+    metadata.composer?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_composer) to it },
+    metadata.lyricist?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_lyricist) to it },
+    metadata.arranger?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_arranger) to it },
+    metadata.copyright?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_copyright) to it },
+    ChordProDuration.parse(metadata.duration)?.let { stringResource(Res.string.song_details_duration) to ChordProDuration.format(it) },
+)
 
 /**
  * What the sheet and the editor preview's card of what the song is hold, as the tiles of one grouped list: the cover
@@ -101,13 +115,7 @@ internal fun SongInfoBody(
     attachments: SongInfoAttachments?,
     onOpenLink: ((String) -> Unit)?,
 ) {
-    val rows = listOfNotNull(
-        metadata.album?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_album) to it },
-        metadata.year?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_year) to it },
-        metadata.composer?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_composer) to it },
-        metadata.lyricist?.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.song_details_lyricist) to it },
-        ChordProDuration.parse(metadata.duration)?.let { stringResource(Res.string.song_details_duration) to ChordProDuration.format(it) },
-    )
+    val rows = songDetailRows(metadata)
     val onSetCoverArt = editing?.onEditCoverArt
     val isCompact = onOpenLink == null
     val groups = songInfoGroupsOf(

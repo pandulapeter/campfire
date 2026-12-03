@@ -1323,6 +1323,8 @@
     <string name="song_details_timing">מכאן: %1$s</string>
     <string name="song_details_composer">מלחין</string>
     <string name="song_details_lyricist">כותב המילים</string>
+    <string name="song_details_arranger">מעבד</string>
+    <string name="song_details_copyright">זכויות יוצרים</string>
     <string name="song_details_album">אלבום</string>
     <string name="song_details_year">שנה</string>
     <string name="song_details_duration">משך</string>

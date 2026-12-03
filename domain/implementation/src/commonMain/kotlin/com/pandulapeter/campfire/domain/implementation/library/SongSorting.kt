@@ -18,7 +18,24 @@ import com.pandulapeter.campfire.domain.api.library.SongSection
  * comparator runs on every comparison.
  */
 internal fun List<Song>.sortedFor(sortingMode: UserPreferences.SortingMode, normalize: (String) -> String): SortMemo {
-    val sortable = map { SortableSong(song = it, sortingMode = sortingMode, artist = normalize(it.filedArtist), title = normalize(it.title)) }
+    // One artist is one section of the list, so a sort name any of their songs gives them is the one they all sort by;
+    // of several, the first in the alphabet, whatever order the library is read in.
+    val artistSortNames = mutableMapOf<String, String>()
+    forEach { song ->
+        val sortName = song.sortArtist?.let(normalize)?.takeIf { it.isNotEmpty() } ?: return@forEach
+        val artist = normalize(song.filedArtist)
+        artistSortNames[artist] = artistSortNames[artist]?.let { minOf(it, sortName) } ?: sortName
+    }
+    val sortable = map { song ->
+        val artist = normalize(song.filedArtist)
+        SortableSong(
+            song = song,
+            sortingMode = sortingMode,
+            artist = artist,
+            artistSortName = artistSortNames[artist] ?: artist,
+            title = normalize(song.sortTitle ?: song.title),
+        )
+    }
         .sortedWith(SortableSong.ORDER)
     return SortMemo(input = this, sortingMode = sortingMode, songs = sortable.map { it.song }, byFileName = sortable.associateBy { it.song.fileName })
 }
@@ -56,16 +73,21 @@ internal fun List<SortableSong>.cutIntoSections(sortingMode: UserPreferences.Sor
     }
 }
 
-/** @param artist Normalized, like [title]. */
+/**
+ * @param artist Normalized, like the others.
+ * @param artistSortName What [artist] is sorted by, the same for every song of theirs.
+ * @param title What the song is sorted by, its sort title where it names one.
+ */
 internal class SortableSong(
     val song: Song,
     sortingMode: UserPreferences.SortingMode,
     artist: String,
+    artistSortName: String,
     title: String,
 ) {
     /** The text the list is sorted by, and the one that orders the songs the first one ties. */
-    val primaryText = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artist else title
-    val secondaryText = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) title else artist
+    val primaryText = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artistSortName else title
+    val secondaryText = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) title else artistSortName
 
     /** The upper case first character of [primaryText] where that is a letter, of any script. */
     val initial = primaryText.firstOrNull()?.takeIf { it.isLetter() }?.uppercaseChar()
@@ -76,6 +98,9 @@ internal class SortableSong(
      * upper case one (`ı` and `i`), and they share a header then.
      */
     val sectionKey = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artist else initial?.toString().orEmpty()
+
+    /** Where the section stands among the others: by its artist's sort name, or by the initial itself. */
+    private val sectionOrder = if (sortingMode == UserPreferences.SortingMode.BY_ARTIST) artistSortName else sectionKey
 
     companion object {
 
@@ -88,6 +113,6 @@ internal class SortableSong(
          * song tie on everything before it, and would otherwise be listed in the order of the repository's
          * list, where a song moves to the end every time it is saved.
          */
-        val ORDER = compareBy<SortableSong>({ it.initial != null }, { it.sectionKey }, { it.primaryText }, { it.secondaryText }, { it.song.fileName })
+        val ORDER = compareBy<SortableSong>({ it.initial != null }, { it.sectionOrder }, { it.sectionKey }, { it.primaryText }, { it.secondaryText }, { it.song.fileName })
     }
 }

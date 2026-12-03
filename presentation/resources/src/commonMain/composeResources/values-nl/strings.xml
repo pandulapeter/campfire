@@ -1279,6 +1279,8 @@
     <string name="song_details_timing">Vanaf hier: %1$s</string>
     <string name="song_details_composer">Componist</string>
     <string name="song_details_lyricist">Tekstschrijver</string>
+    <string name="song_details_arranger">Arrangeur</string>
+    <string name="song_details_copyright">Copyright</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Jaar</string>
     <string name="song_details_duration">Duur</string>

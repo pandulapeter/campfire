@@ -1279,6 +1279,8 @@
     <string name="song_details_timing">Desde aquí: %1$s</string>
     <string name="song_details_composer">Compositor</string>
     <string name="song_details_lyricist">Letrista</string>
+    <string name="song_details_arranger">Arreglista</string>
+    <string name="song_details_copyright">Derechos de autor</string>
     <string name="song_details_album">Álbum</string>
     <string name="song_details_year">Año</string>
     <string name="song_details_duration">Duración</string>

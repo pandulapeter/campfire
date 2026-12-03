@@ -60,5 +60,7 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
         imageNames = summary.imageSources,
         attachmentNames = summary.attachmentSources,
         filedArtist = filedArtist,
+        sortTitle = summary.metadata.sortTitle?.takeIf { it.isNotBlank() },
+        sortArtist = summary.metadata.sortArtist?.takeIf { it.isNotBlank() },
     )
 }

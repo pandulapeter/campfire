@@ -37,6 +37,8 @@ import com.pandulapeter.campfire.presentation.resources.ic_format_underlined
 import com.pandulapeter.campfire.presentation.resources.song_editor_format_bold
 import com.pandulapeter.campfire.presentation.resources.song_editor_format_italic
 import com.pandulapeter.campfire.presentation.resources.song_editor_format_underline
+import com.pandulapeter.campfire.presentation.resources.song_details_arranger
+import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_annotation
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
@@ -318,8 +320,10 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_subtitle), name = "subtitle"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_composer), name = "composer"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_lyricist), name = "lyricist"),
+                EditorInsertion.metadata(stringResource(Res.string.song_details_arranger), name = "arranger"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_album), name = "album"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_year), name = "year"),
+                EditorInsertion.metadata(stringResource(Res.string.song_details_copyright), name = "copyright"),
                 EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_duration), name = "duration"),
                 EditorInsertion.meta(stringResource(Res.string.song_editor_insert_cover_art), key = "cover"),
             ),

@@ -77,6 +77,10 @@ internal class MetadataBuilder {
     private val artist = CreditValue()
     private val composer = CreditValue()
     private val lyricist = CreditValue()
+    private val arranger = CreditValue()
+    private val sortTitle = OnceValue()
+    private var sortArtist: String? = null
+    private val copyright = OnceValue()
     private val album = CreditValue()
     private val year = OnceValue()
     private var coverArt: String? = null
@@ -104,6 +108,11 @@ internal class MetadataBuilder {
             "artist" -> artist.consume(value)
             "composer" -> composer.consume(value)
             "lyricist" -> lyricist.consume(value)
+            "arranger" -> arranger.consume(value)
+            "sorttitle" -> sortTitle.consume(value)
+            // Paired with the artists by position, so an empty first one leaves the first artist sorted by its own name.
+            "sortartist" -> if (sortArtist == null) sortArtist = value
+            "copyright" -> copyright.consume(value)
             "album" -> album.consume(value)
             "year" -> year.consume(value)
             "key" -> key.consume(value, isInBody)
@@ -174,6 +183,10 @@ internal class MetadataBuilder {
         artists = artist.names,
         composer = composer.value,
         lyricist = lyricist.value,
+        arranger = arranger.value,
+        sortTitle = sortTitle.value,
+        sortArtist = sortArtist,
+        copyright = copyright.value,
         album = album.value,
         year = year.value,
         coverArt = coverArt,

@@ -18,10 +18,16 @@ public data class ChordProMetadata(
     val subtitle: String? = null, // {subtitle} / {st}
     /** The artists of the song, one per `{artist}` line, in file order. The first is the one it is filed under, see [artist]. */
     val artists: List<String> = emptyList(),
+    /** What the song is sorted by in place of its title, from `{sorttitle}`; never shown. */
+    val sortTitle: String? = null,
+    /** What the first of [artists] is sorted by ("Beatles, The"), from the first `{sortartist}`; never shown. */
+    val sortArtist: String? = null,
     val composer: String? = null, // {composer}, several joined like [artist]
     val lyricist: String? = null, // {lyricist}, joined the same way
+    val arranger: String? = null, // {arranger}, joined the same way
     val album: String? = null, // {album}, joined the same way
     val year: String? = null,
+    val copyright: String? = null,
     /**
      * The address of the song's cover image, from the first `{meta: cover https://…}` directive that holds an `http`
      * or `https` URL. ChordPro has no directive for it, so it is a custom metadata item, which any other ChordPro

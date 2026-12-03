@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.songInfo
 import androidx.compose.runtime.saveable.listSaver
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_arranger
+import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
@@ -34,8 +36,10 @@ val Field.label: StringResource
         Field.ARTIST -> Res.string.song_editor_insert_artist
         Field.COMPOSER -> Res.string.song_editor_insert_composer
         Field.LYRICIST -> Res.string.song_editor_insert_lyricist
+        Field.ARRANGER -> Res.string.song_details_arranger
         Field.ALBUM -> Res.string.song_editor_insert_album
         Field.YEAR -> Res.string.song_editor_insert_year
+        Field.COPYRIGHT -> Res.string.song_details_copyright
         Field.DURATION -> Res.string.song_editor_insert_duration
         Field.KEY -> Res.string.song_editor_insert_key
         Field.CAPO -> Res.string.song_editor_insert_capo
@@ -55,6 +59,8 @@ val SONG_METADATA_FIELDS = listOf(
     Field.ALBUM,
     Field.COMPOSER,
     Field.LYRICIST,
+    Field.ARRANGER,
+    Field.COPYRIGHT,
     Field.YEAR,
     Field.DURATION,
 )

@@ -111,6 +111,8 @@ fun NewSongDialog(
                 field(Modifier.fillMaxWidth(), Field.ALBUM)
                 field(Modifier.fillMaxWidth(), Field.COMPOSER)
                 field(Modifier.fillMaxWidth(), Field.LYRICIST)
+                field(Modifier.fillMaxWidth(), Field.ARRANGER)
+                field(Modifier.fillMaxWidth(), Field.COPYRIGHT)
                 SongMetadataShortFields(field)
             }
         },

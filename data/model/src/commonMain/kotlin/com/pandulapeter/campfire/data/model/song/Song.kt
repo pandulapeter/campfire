@@ -103,6 +103,10 @@ data class Song(
     val attachmentNames: Set<String> = emptySet(),
     /** The first `{artist}`, which the song is filed under: in its file name and in the list by artist. */
     val filedArtist: String = artist,
+    /** What the lists sort the song by in place of [title], from `{sorttitle}`, or null. */
+    val sortTitle: String? = null,
+    /** What the lists sort [filedArtist] by in place of its own name, from `{sortartist}`, or null. */
+    val sortArtist: String? = null,
 ) {
 
     /** Every library file the song keeps, its pictures and its attachments: what the pruning and sync keep for it. */

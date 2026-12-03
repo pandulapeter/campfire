@@ -1326,6 +1326,8 @@
     <string name="song_details_timing">De aici: %1$s</string>
     <string name="song_details_composer">Compozitor</string>
     <string name="song_details_lyricist">Textier</string>
+    <string name="song_details_arranger">Aranjor</string>
+    <string name="song_details_copyright">Drepturi de autor</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">An</string>
     <string name="song_details_duration">Durată</string>

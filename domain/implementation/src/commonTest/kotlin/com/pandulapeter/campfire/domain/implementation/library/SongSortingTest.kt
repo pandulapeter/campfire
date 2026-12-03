@@ -43,6 +43,21 @@ class SongSortingTest {
     }
 
     @Test
+    fun `sort names decide the order and the initial while the header names the artist as written`() {
+        val songs = arrayOf(
+            song("Yesterday", artist = "The Beatles").copy(sortArtist = "Beatles, The"),
+            song("The Sound of Silence", artist = "Simon").copy(sortTitle = "Sound of Silence"),
+            song("Help!", artist = "The Beatles"),
+            song("Roar", artist = "Katy"),
+        )
+        val byArtist = sections(SortingMode.BY_ARTIST, *songs)
+
+        assertEquals(listOf("The Beatles" to 'B', "Katy" to 'K', "Simon" to 'S'), byArtist.map { (it.header as SongSection.Header.Artist).let { header -> header.name to header.initial } })
+        assertEquals(listOf("Help!", "Yesterday"), byArtist.first().songs.map { it.title })
+        assertEquals(listOf("Help!", "Roar", "The Sound of Silence", "Yesterday"), sections(SortingMode.BY_TITLE, *songs).flatMap { it.songs }.map { it.title })
+    }
+
+    @Test
     fun `songs that tie on everything else are in the order of their file names`() {
         val sorted = listOf(song("Yesterday", fileName = "yesterday_2.cho"), song("Yesterday", fileName = "yesterday.cho"))
             .sortedFor(SortingMode.BY_TITLE, NormalizeTextUseCaseImpl()::invoke)

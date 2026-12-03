@@ -89,6 +89,10 @@ object ChordProSerializer {
         metadata.artists.forEach { add("{artist: $it}") }
         metadata.composer?.let { add("{composer: $it}") }
         metadata.lyricist?.let { add("{lyricist: $it}") }
+        metadata.arranger?.let { add("{arranger: $it}") }
+        metadata.sortTitle?.let { add("{sorttitle: $it}") }
+        metadata.sortArtist?.let { add("{sortartist: $it}") }
+        metadata.copyright?.let { add("{copyright: $it}") }
         metadata.album?.let { add("{album: $it}") }
         metadata.coverArt?.let { add("{meta: ${ChordProMetaItems.COVER_NAME} $it}") }
         metadata.year?.let { add("{year: $it}") }

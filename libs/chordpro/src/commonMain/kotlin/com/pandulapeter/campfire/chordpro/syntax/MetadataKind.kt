@@ -48,12 +48,16 @@ internal enum class MetadataKind(
 ) {
     TITLE(longName = "title", aliases = setOf("t"), isStandardMeta = true),
     SUBTITLE(longName = "subtitle", aliases = setOf("st"), isStandardMeta = true),
+    SORT_TITLE(longName = "sorttitle", isStandardMeta = true),
     ARTIST(longName = "artist", isStandardMeta = true, isCredit = true),
+    SORT_ARTIST(longName = "sortartist", isStandardMeta = true, isCredit = true),
     COMPOSER(longName = "composer", isStandardMeta = true, isCredit = true),
     LYRICIST(longName = "lyricist", isStandardMeta = true, isCredit = true),
+    ARRANGER(longName = "arranger", isStandardMeta = true, isCredit = true),
     ALBUM(longName = "album", isStandardMeta = true, isCredit = true),
     COVER(longName = ChordProMetaItems.COVER_NAME),
     YEAR(longName = "year", isStandardMeta = true),
+    COPYRIGHT(longName = "copyright", isStandardMeta = true),
     KEY(longName = ChordProVocabulary.KEY, isStandardMeta = true, isKeptInBody = true),
     CAPO(longName = "capo", isStandardMeta = true, isReadable = { value -> value.toIntOrNull()?.let { it >= 0 } == true }),
     TEMPO(

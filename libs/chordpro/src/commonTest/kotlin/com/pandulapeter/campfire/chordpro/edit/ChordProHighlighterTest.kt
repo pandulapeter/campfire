@@ -544,6 +544,10 @@ class ChordProHighlighterTest {
         "artist" -> artist
         "composer" -> composer
         "lyricist" -> lyricist
+        "arranger" -> arranger
+        "sorttitle" -> sortTitle
+        "sortartist" -> sortArtist
+        "copyright" -> copyright
         "album" -> album
         "year" -> year
         // The parser keeps any key, but one that names none is as good as missing to the stepper that shows it.

@@ -41,8 +41,10 @@ public object ChordProMetadataFields {
         ARTIST(MetadataKind.ARTIST),
         COMPOSER(MetadataKind.COMPOSER),
         LYRICIST(MetadataKind.LYRICIST),
+        ARRANGER(MetadataKind.ARRANGER),
         ALBUM(MetadataKind.ALBUM),
         YEAR(MetadataKind.YEAR),
+        COPYRIGHT(MetadataKind.COPYRIGHT),
         DURATION(MetadataKind.DURATION),
         KEY(MetadataKind.KEY),
         CAPO(MetadataKind.CAPO),
@@ -61,8 +63,10 @@ public object ChordProMetadataFields {
         Field.ARTIST -> metadata.artist
         Field.COMPOSER -> metadata.composer
         Field.LYRICIST -> metadata.lyricist
+        Field.ARRANGER -> metadata.arranger
         Field.ALBUM -> metadata.album
         Field.YEAR -> metadata.year
+        Field.COPYRIGHT -> metadata.copyright
         Field.DURATION -> metadata.duration
         Field.KEY -> metadata.key
         Field.CAPO -> metadata.capo?.toString()

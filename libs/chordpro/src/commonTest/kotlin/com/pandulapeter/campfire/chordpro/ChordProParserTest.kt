@@ -1112,6 +1112,11 @@ class ChordProParserTest {
             {meta: year 2001}
             {meta: composer Meta Composer}
             {meta: lyricist Meta Lyricist}
+            {arranger: One}
+            {meta: arranger Two}
+            {meta: copyright 1999 Records}
+            {sorttitle: Sound of Silence}
+            {sortartist: Simon, Paul}
             {meta: duration 3:45}
             {meta: tag Meta}
             {meta: language eng}

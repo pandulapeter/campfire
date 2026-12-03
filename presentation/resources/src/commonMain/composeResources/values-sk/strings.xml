@@ -1323,6 +1323,8 @@
     <string name="song_details_timing">Odtiaľto: %1$s</string>
     <string name="song_details_composer">Skladateľ</string>
     <string name="song_details_lyricist">Textár</string>
+    <string name="song_details_arranger">Aranžér</string>
+    <string name="song_details_copyright">Copyright</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Dĺžka</string>

@@ -1316,6 +1316,8 @@
     <string name="song_details_timing">Od tego miejsca: %1$s</string>
     <string name="song_details_composer">Kompozytor</string>
     <string name="song_details_lyricist">Autor tekstu</string>
+    <string name="song_details_arranger">Aranżer</string>
+    <string name="song_details_copyright">Prawa autorskie</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Czas trwania</string>

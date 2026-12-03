@@ -1279,6 +1279,8 @@
     <string name="song_details_timing">Da qui: %1$s</string>
     <string name="song_details_composer">Compositore</string>
     <string name="song_details_lyricist">Paroliere</string>
+    <string name="song_details_arranger">Arrangiatore</string>
+    <string name="song_details_copyright">Copyright</string>
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Anno</string>
     <string name="song_details_duration">Durata</string>
