@@ -318,6 +318,7 @@ internal object ChordSheetChordPlacement {
     private fun withoutBidiPadding(lyrics: Rendered, insertions: MutableMap<Int, MutableList<String>>, chordLefts: Map<Int, Double>): String {
         val text = lyrics.text
         val raw = lyrics.source.spans.joinToString("") { it.text }.takeIf { lyrics.bidi != null && clean(it).trimEnd() == text } ?: return text
+        val size = lyrics.source.spans.firstOrNull { it.text.isNotBlank() }?.size ?: 1.0
         val dropped = mutableSetOf<Int>()
         var index = 0
         while (index < text.length) {
@@ -326,7 +327,8 @@ internal object ChordSheetChordPlacement {
             while (index < text.length && raw[index] == '\u00a0') index++
             val isInWord = first > 0 && !raw[first - 1].isWhitespace() && index < text.length && !raw[index].isWhitespace()
             val before = insertions.keys.filter { it < first }.maxOrNull()
-            val isReachedInto = before != null && chordLefts.getValue(before) < lyrics.positions[first - 1]
+            // A chord ending flush with the letter before the run, as wide as the letters it hangs over, reaches no further.
+            val isReachedInto = before != null && chordLefts.getValue(before) < lyrics.positions[first - 1] - size * REACH
             if (isInWord && insertions.containsKey(index) && isReachedInto) dropped += first until index
         }
         if (dropped.isEmpty()) return text
@@ -394,4 +396,10 @@ internal object ChordSheetChordPlacement {
 
     /** How far from a syllable's first glyph a chord set on it may start, as a share of the lyric's type size. */
     private const val CHORD_ANCHOR = 0.05
+
+    /**
+     * How far past a right-to-left letter's left edge a chord must reach to reach into the no-break spaces after it, as a
+     * share of the lyric's type size: well short of a glyph, well past a rounding.
+     */
+    private const val REACH = 0.25
 }

@@ -1333,6 +1333,25 @@ class ChordSheetConverterTest {
         val page = ChordSheet.Page(listOf(ChordSheet.Line(listOf(span("\u05e9\u05d9\u05e8", 70.0, 100.0, size = 19.0, bold = true))), chords, row))
         val result = ChordSheetConverter.convert(ChordSheet(listOf(page))).single()
         assertTrue("[D]\u05e9\u05dc\u05d5\u05dd [A]\u05e2\u05d5\u05dc\u05dd" in result, result)
+        // A chord exactly as wide as the word before the space reaches no further than its last letter either.
+        val flush = ChordSheet.Line(listOf(span("A", 66.0, 74.0, bold = true), span("Dmaj7", 77.0, 100.0, bold = true)))
+        val flushPage = ChordSheet.Page(listOf(page.lines.first(), flush, row))
+        val flushResult = ChordSheetConverter.convert(ChordSheet(listOf(flushPage))).single()
+        assertTrue("[Dmaj7]\u05e9\u05dc\u05d5\u05dd [A]\u05e2\u05d5\u05dc\u05dd" in flushResult, flushResult)
+    }
+
+    @Test
+    fun `a right-to-left lyric under another in a column filled to its gutter stays a line of its own`() {
+        fun line(span: ChordSheet.Span, column: Int) = ChordSheet.Line(listOf(span), column = column)
+        val lines = listOf(
+            line(span("\u05e9\u05d9\u05e8", 70.0, 100.0, size = 19.0, bold = true), 0),
+            line(span("Am", 90.0, 100.0, bold = true), 0),
+            line(span("\u05e9\u05dc\u05d5\u05dd \u05e2\u05d5\u05dc\u05dd", 20.0, 100.0), 0),
+            line(span("\u05d0\u05d7\u05ea \u05e9\u05ea\u05d9\u05d9\u05dd", 50.0, 100.0), 0),
+            line(span("\u05e2\u05de\u05d5\u05d3\u05d4 \u05e9\u05e0\u05d9\u05d9\u05d4", 110.0, 200.0), 1),
+        )
+        val result = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single()
+        assertTrue("\n\u05d0\u05d7\u05ea \u05e9\u05ea\u05d9\u05d9\u05dd\n" in result, result)
     }
 
     @Test

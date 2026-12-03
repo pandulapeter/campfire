@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordPlacement.noBre
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.labelledRow
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetMetadata.metadata
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 import kotlin.math.abs
 
 /**
@@ -90,7 +92,8 @@ internal data class LineFeatures(
          * a row starting where that lyric does and in its type, whose first word, or the chord over it where that is wider,
          * would not have fit after it before the column's edge, and opening without a capital, since a line of its own would
          * open with one, unless the lyric was broken at a space it kept ([isBrokenAtSpace]): a name or a capitalised word
-         * wrapped onto the next row goes on the line all the same. A chord row between the two is the wrapped row's own.
+         * wrapped onto the next row goes on the line all the same. A chord row between the two is the wrapped row's own. A
+         * right-to-left row is never taken for one.
          */
         private fun wrapped(lines: List<Rendered>, bodySize: Double): List<Boolean> {
             if (lines.none { (it.source.column ?: 0) > 0 }) return lines.map { false }
@@ -115,6 +118,11 @@ internal data class LineFeatures(
                 val above = if (index > 0 && isChordRow[index - 1]) index - 2 else index - 1
                 val lyric = lines.getOrNull(above)
                 if (line.text.isBlank() || isChordRow[index] || lyric == null || lyric.text.isBlank() || isChordRow[above] || lyric.source.column != line.source.column) {
+                    return@map false
+                }
+                // The room a word needs is measured rightwards from where a row starts, and a right-to-left row's free end
+                // is its left; its letters have no case to tell a line of its own by either.
+                if (writingDirectionOf(lyric.text) == WritingDirection.RIGHT_TO_LEFT || writingDirectionOf(line.text) == WritingDirection.RIGHT_TO_LEFT) {
                     return@map false
                 }
                 val start = line.text.indexOfFirst { !it.isWhitespace() }
