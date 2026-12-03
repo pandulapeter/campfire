@@ -324,19 +324,25 @@ internal object ChordSheetChordPlacement {
         // spaces too tells padding only by a chord reaching into it.
         val spacesWithPlainSpaces = (1 until raw.length - 1).any { raw[it] == ' ' && !raw[it - 1].isWhitespace() && !raw[it + 1].isWhitespace() }
         val dropped = mutableSetOf<Int>()
+        // Walked along with the row, since a hostile one has a run and a chord at every other letter.
+        val chordsAt = insertions.keys.sorted()
+        var chordsBefore = 0
         var index = 0
         while (index < text.length) {
             if (raw[index] != '\u00a0') { index++; continue }
             val first = index
             while (index < text.length && raw[index] == '\u00a0') index++
             val isInWord = first > 0 && !raw[first - 1].isWhitespace() && index < text.length && !raw[index].isWhitespace()
-            val before = insertions.keys.filter { it < first }.maxOrNull()
+            while (chordsBefore < chordsAt.size && chordsAt[chordsBefore] < first) chordsBefore++
+            val before = chordsAt.getOrNull(chordsBefore - 1)
             // A chord ending flush with the letter before the run, as wide as the letters it hangs over, reaches no further.
             val isReachedInto = before != null && chordLefts.getValue(before) < lyrics.positions[first - 1] - size * REACH
             if (isInWord && insertions.containsKey(index) && before != null && (spacesWithPlainSpaces || isReachedInto)) dropped += first until index
         }
         if (dropped.isEmpty()) return text
-        val moved = insertions.entries.associate { (at, values) -> at - dropped.count { it < at } to values }
+        val droppedBefore = IntArray(text.length + 1)
+        for (at in text.indices) droppedBefore[at + 1] = droppedBefore[at] + if (at in dropped) 1 else 0
+        val moved = insertions.entries.associate { (at, values) -> at - droppedBefore[at.coerceIn(0, text.length)] to values }
         insertions.clear()
         insertions.putAll(moved)
         return text.filterIndexed { at, _ -> at !in dropped }
