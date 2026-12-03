@@ -159,4 +159,23 @@ class ChordProLinksTest {
     fun `metadata defaults to no links`() {
         assertEquals(emptyList(), ChordProMetadata().links)
     }
+
+    @Test
+    fun `a link written over several lines is removed`() {
+        val text = "{title: T}\n{meta: link https://example.com/\\\n   tabs/song}\n\n[C]Line"
+
+        assertEquals("{title: T}\n\n[C]Line", ChordProLinks.removeLink(text, tab))
+        assertEquals("{title: T}\n\n[C]Line", ChordProLinks.setLinks(text, emptyList()))
+    }
+
+    @Test
+    fun `a link written over several lines is not written again by setLinks`() {
+        val text = "{title: T}\n{meta: link https://example.com/\\\n   tabs/song}\n\n[C]Line"
+
+        assertSame(text, ChordProLinks.setLinks(text, listOf(ChordProLink(tab))))
+        assertEquals(
+            "{title: T}\n{meta: link $tab}\n{meta: link $video}\n\n[C]Line",
+            ChordProLinks.setLinks(text, listOf(ChordProLink(tab), ChordProLink(video))),
+        )
+    }
 }

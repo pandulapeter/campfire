@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -36,7 +37,7 @@ public object ChordProTags {
         val trimmedTag = tag.asTag()
         val key = fold(trimmedTag)
         if (trimmedTag.isEmpty()) return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
+        val lines = linesOf(text).toMutableList()
         // The lines rather than the parsed tags, which stop at ChordProMetadata.MAX_TAGS: a tag the file carries past
         // them is carried all the same, and writing it again would only add a duplicate line.
         if (lines.any { line -> line.tag()?.let(fold)?.equals(key, ignoreCase = true) == true }) return text
@@ -54,9 +55,13 @@ public object ChordProTags {
         val trimmedTag = tag.asTag()
         if (trimmedTag.isEmpty()) return text
         val key = fold(trimmedTag)
-        val lines = ChordProLines.splitLines(text).filterNot { line -> line.tag()?.let(fold)?.equals(key, ignoreCase = true) == true }
-        return ChordProLines.joinLines(lines, text)
+        val lines = linesOf(text)
+        val kept = lines.filterNot { line -> line.tag()?.let(fold)?.equals(key, ignoreCase = true) == true }
+        return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
     }
+
+    private fun linesOf(text: String) =
+        ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProMetaItems.tag(it) != null }
 
     /** The tag of a line that is a tag directive, null for every other line. */
     private fun String.tag() = ChordProDirectives.matchDirective(trim())?.let { ChordProMetaItems.tag(it) }

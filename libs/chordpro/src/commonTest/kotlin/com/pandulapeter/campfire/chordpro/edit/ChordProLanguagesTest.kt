@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class ChordProLanguagesTest {
 
@@ -178,5 +179,22 @@ class ChordProLanguagesTest {
         val text = "{title: T}\n" + codes.joinToString("\n") { "{meta: language $it}" } + "\n{lang: Q0}"
 
         assertEquals(codes, ChordProLanguages.declaredIn(text))
+    }
+
+    @Test
+    fun `a language written over several lines is declared`() {
+        assertEquals(listOf("en", "hu"), ChordProLanguages.declaredIn("{meta: language \\\n    en}\n{meta: language hu}"))
+    }
+
+    @Test
+    fun `a language written over several lines is dropped`() {
+        assertEquals("{title: T}\n{meta: language hu}", ChordProLanguages.setLanguages("{title: T}\n{meta: language \\\n    en}\n{meta: language hu}", listOf("hu")))
+    }
+
+    @Test
+    fun `setting the languages a continued line already declares returns the text unchanged`() {
+        val text = "{title: T}\n{meta: language \\\n    en}\n[C]Line"
+
+        assertSame(text, ChordProLanguages.setLanguages(text, listOf("en")))
     }
 }

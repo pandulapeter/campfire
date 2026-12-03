@@ -100,7 +100,8 @@ public object ChordProMetadataFields {
      * [ChordProHeaderLayout.metadataInsertionIndex] puts them, every other byte of [text] kept.
      */
     public fun declare(text: String, values: Map<Field, String>): String {
-        val lines = ChordProLines.splitLines(text).toMutableList()
+        val names = values.keys.map { it.directiveName }
+        val lines = linesOf(text) { it in names }.toMutableList()
         var isChanged = false
         values.forEach { (field, value) ->
             if (lines.none { it.kind() == field.directiveName }) {
@@ -120,7 +121,7 @@ public object ChordProMetadataFields {
      * changes those. A text in which nothing changes returns unchanged.
      */
     public fun mapTempoChanges(text: String, transform: (String) -> String?): String {
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text) { it == Field.TEMPO.directiveName }
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
         val kept = lines.mapIndexed { index, line ->
             val isChange = index >= bodyStart && line.kind() == Field.TEMPO.directiveName
@@ -132,7 +133,7 @@ public object ChordProMetadataFields {
 
     private fun set(text: String, field: Field, value: String?): String {
         val newValue = value?.replace('\r', ' ')?.replace('\n', ' ')?.trim()?.takeIf { it.isNotEmpty() }
-        val lines = ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProHeaderLayout.metadataKind(it) == field.directiveName }
+        val lines = linesOf(text) { it == field.directiveName }
         val indices = lines.indices.filter { lines[it].kind() == field.directiveName }
         // Several lines of a credit are edited as the one value they are shown as, so the same value keeps them apart.
         if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(lines[it].value().orEmpty()) } }.value) {
@@ -168,6 +169,10 @@ public object ChordProMetadataFields {
         }
         return if (kept == lines) text else ChordProLines.joinLines(kept, text)
     }
+
+    /** The lines of [text], the directives of the kinds [isEdited] holds for on one line each. */
+    private fun linesOf(text: String, isEdited: (kind: String?) -> Boolean) =
+        ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { isEdited(ChordProHeaderLayout.metadataKind(it)) }
 
     private fun String.directive() = ChordProDirectives.matchDirective(trim())
 

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class ChordProCoverArtTest {
 
@@ -132,4 +133,26 @@ class ChordProCoverArtTest {
 
         assertEquals(url, text.substring(insertion.caretOffset, insertion.selectionEnd))
     }
+
+    @Test
+    fun `a cover written over several lines is removed`() {
+        assertEquals("{title: T}\n\n[G]Line", ChordProCoverArt.set("{title: T}\n$continuedCover\n\n[G]Line", null))
+    }
+
+    @Test
+    fun `a cover written over several lines is replaced rather than written again`() {
+        val result = ChordProCoverArt.set("{title: T}\n$continuedCover\n\n[G]Line", url)
+
+        assertEquals("{title: T}\n{meta: cover $url}\n\n[G]Line", result)
+        assertEquals(url, ChordProParser.parseMetadata(result).coverArt)
+    }
+
+    @Test
+    fun `setting the cover a line written over several lines already names returns the text unchanged`() {
+        val text = "{title: T}\n$continuedCover\n\n[G]Line"
+
+        assertSame(text, ChordProCoverArt.set(text, "https://example.com/very/long/path.jpg"))
+    }
+
+    private val continuedCover = "{meta: cover https://example.com/very/long/\\\n   path.jpg}"
 }

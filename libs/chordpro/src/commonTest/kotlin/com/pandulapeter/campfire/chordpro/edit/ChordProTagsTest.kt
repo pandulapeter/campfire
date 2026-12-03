@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProSerializer
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class ChordProTagsTest {
 
@@ -187,5 +188,27 @@ class ChordProTagsTest {
         val text = "{title: T}\n" + (0..ChordProMetadata.MAX_TAGS).joinToString("\n") { "{tag: t$it}" }
 
         assertEquals(text, ChordProTags.addTag(text, "t${ChordProMetadata.MAX_TAGS}"))
+    }
+
+    @Test
+    fun `a tag written over several lines is not added again`() {
+        val text = "{title: T}\n{tag: Needs\\\n    study}\n{tag: Slow \\\n    song}\n[C]Line"
+
+        assertSame(text, ChordProTags.addTag(text, "Slow song"))
+    }
+
+    @Test
+    fun `a tag written over several lines is removed`() {
+        val text = "{title: T}\n{tag: Slow \\\n    song}\n[C]Line"
+
+        assertEquals("{title: T}\n[C]Line", ChordProTags.removeTag(text, "Slow song"))
+        assertSame(text, ChordProTags.removeTag(text, "Campfire"))
+    }
+
+    @Test
+    fun `a tag goes after a title written over several lines`() {
+        val title = "{title: A very \\\n    long title}"
+
+        assertEquals("$title\n{tag: Slow}\n\n[C]Line", ChordProTags.addTag("$title\n\n[C]Line", "Slow"))
     }
 }

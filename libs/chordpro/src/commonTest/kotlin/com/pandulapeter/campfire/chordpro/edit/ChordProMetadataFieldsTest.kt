@@ -211,4 +211,26 @@ class ChordProMetadataFieldsTest {
         val headerOnly = "{title: S}\n{tempo: 120}\n[C]a\n"
         assertSame(headerOnly, ChordProMetadataFields.mapTempoChanges(headerOnly) { "55" })
     }
+
+    @Test
+    fun `declare leaves a key written over several lines alone`() {
+        val text = "{title: T}\n{key: \\\n    G}\n[G]La"
+
+        assertSame(text, ChordProMetadataFields.declare(text, mapOf(Field.KEY to "")))
+    }
+
+    @Test
+    fun `a tempo change written over several lines is mapped`() {
+        val text = "{title: T}\n{tempo: 90}\n[G]La\n{tempo: \\\n    120}\n[G]La"
+
+        assertEquals("{title: T}\n{tempo: 90}\n[G]La\n{tempo: 60}\n[G]La", ChordProMetadataFields.mapTempoChanges(text) { if (it == "120") "60" else null })
+        assertSame(text, ChordProMetadataFields.mapTempoChanges(text) { null })
+    }
+
+    @Test
+    fun `the key after a title written over several lines is the header’s`() {
+        val title = "{title: A very \\\n    long title}"
+
+        assertEquals("$title\n{key: }\n[G]La\n{key: D}\n[D]La", ChordProMetadataFields.set("$title\n{key: G}\n[G]La\n{key: D}\n[D]La", mapOf(Field.KEY to null)))
+    }
 }

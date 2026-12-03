@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -31,7 +32,7 @@ public object ChordProCoverArt {
      */
     public fun set(text: String, url: String?): String {
         val cover = url?.let(ChordProMetaItems::webUrl)
-        val lines = ChordProLines.splitLines(text)
+        val lines = ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text), ChordProMetaItems::isCoverMeta)
         val newLine = cover?.let { "{meta: ${ChordProMetaItems.COVER_NAME} $it}" }
         val kept = mutableListOf<String>()
         var hasWritten = false

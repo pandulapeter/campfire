@@ -17,8 +17,10 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
 
 - **The dialect is defined once, in `syntax/`.** `ChordProLineScanner` is the one walk over lines; only
   `ChordProSummaryCache.safeLineAt` and `ChordProPrettifier` keep their own. A line ending in a backslash goes on in the
-  next (`ChordProContinuations`): what reads a song `read`s joined lines, what edits its text `scan`s them as written.
-  `MetadataKind` describes every metadata directive once, in header order, for every reader.
+  next (`ChordProContinuations`): what reads a song `read`s joined lines, what edits its text `scan`s them as written,
+  except that an editor of one kind of directive joins that kind's (`withDirectivesJoined`) and `ChordProHeaderLayout`
+  reads a continued directive as one. `MetadataKind` describes every metadata directive once, in header order, for every
+  reader.
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
 - **`text/findAllInOnePass` is every module's `findAll`** in code Android runs (`.github/scripts/check_regexes.py`

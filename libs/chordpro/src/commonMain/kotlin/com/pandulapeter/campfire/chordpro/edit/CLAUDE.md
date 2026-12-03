@@ -14,6 +14,8 @@
   exists (a region or three-letter code would split a filter group); `und` and `zxx` mean no language. Values cannot
   inject braces or line breaks; what a value may be typed as and a link's or attachment's name is written as are
   `ChordProDirectiveValues`', which the form sheets ask too.
+- An editor that rewrites a kind of directive joins that kind's continued lines first
+  (`ChordProContinuations.withDirectivesJoined`), so it is one line, and written as one once anything changes.
 - `ChordProMetadataFields.set` rewrites the line the parser reads, in its own spelling, **but never a body
   `{key}`/`{tempo}`/`{time}`**; a cleared header value the body still changes is kept as an empty line, so the song
   does not start in its first change.

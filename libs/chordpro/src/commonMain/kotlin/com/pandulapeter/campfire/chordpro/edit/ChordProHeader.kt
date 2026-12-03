@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.edit
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
@@ -65,10 +66,57 @@ public object ChordProHeader {
         val cleanedValue = value.replace(valueBreakRegex, " ").trim()
         if (name in changeableMetadata) return insertChangeable(text, name, caretOffset, prefix, suffix, cleanedValue)
         if (name in repeatableMetadata) return insert(text, name, prefix, suffix, cleanedValue)
-        val lines = ChordProLines.splitLines(text)
-        val index = lines.indexOfFirst { line -> ChordProDirectives.matchDirective(line.trim())?.let(ChordProHeaderLayout::metadataKind) == name }
-        if (index < 0) return insert(text, name, prefix, suffix, cleanedValue)
-        return valueOfLine(lines[index], ChordProLines.lineStartOffsets(text)[index], prefix, suffix, cleanedValue)
+        val line = ChordProLineScanner.read(text).firstOrNull { it.directive?.let(ChordProHeaderLayout::metadataKind) == name }
+            ?: return insert(text, name, prefix, suffix, cleanedValue)
+        return valueOfReadLine(line, ChordProLines.lineStartOffsets(text), prefix, suffix, cleanedValue)
+    }
+
+    /** [valueOfLine] for a directive that may be written over several lines, [lineStarts] being where the text's lines start. */
+    private fun valueOfReadLine(line: ChordProLineScanner.ScannedLine, lineStarts: IntArray, prefix: String, suffix: String, value: String) =
+        if (line.writtenLines.size == 1) {
+            valueOfLine(line.raw, lineStarts[line.index], prefix, suffix, value)
+        } else {
+            valueOfContinuedLine(line, lineStarts, prefix, suffix, value)
+        }
+
+    /**
+     * [valueOfLine] for a directive written over several lines: a value that is only to be selected, and stands on one of
+     * them, is selected there; anything else takes the place of them all, as the one line they are read as.
+     */
+    private fun valueOfContinuedLine(
+        line: ChordProLineScanner.ScannedLine,
+        lineStarts: IntArray,
+        prefix: String,
+        suffix: String,
+        value: String,
+    ): Insertion {
+        val joined = valueOfLine(line.raw, lineStart = 0, prefix = prefix, suffix = suffix, value = value)
+        if (joined.text.isEmpty()) {
+            writtenOffset(line, lineStarts, joined.caretOffset, joined.selectionEnd)?.let { offset ->
+                return Insertion(offset = offset, text = "", caretOffset = offset, selectionEnd = offset + joined.selectionEnd - joined.caretOffset)
+            }
+        }
+        val lineStart = lineStarts[line.index]
+        val lastLine = line.writtenLines.lastIndex
+        return Insertion(
+            offset = lineStart,
+            text = line.raw.replaceRange(joined.offset, joined.offset + joined.replacedLength, joined.text),
+            caretOffset = lineStart + joined.caretOffset,
+            replacedLength = lineStarts[line.index + lastLine] + line.writtenLines[lastLine].length - lineStart,
+            selectionEnd = lineStart + joined.selectionEnd,
+        )
+    }
+
+    /** Where the text holds what [line] reads from [start] until [end], or null where a break of its lines runs through it. */
+    private fun writtenOffset(line: ChordProLineScanner.ScannedLine, lineStarts: IntArray, start: Int, end: Int): Int? {
+        var readStart = 0
+        line.writtenLines.forEachIndexed { index, written ->
+            val indentation = if (index == 0) 0 else written.length - written.trimStart().length
+            val readEnd = readStart + written.length - indentation - if (index < line.writtenLines.lastIndex) 1 else 0
+            if (start >= readStart && end <= readEnd) return lineStarts[line.index + index] + indentation + start - readStart
+            readStart = readEnd
+        }
+        return null
     }
 
     /**
@@ -177,14 +225,12 @@ public object ChordProHeader {
     public fun insertChangeable(text: String, name: String, caretOffset: Int, prefix: String, suffix: String, value: String = ""): Insertion {
         val lines = ChordProLines.splitLines(text)
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
-        val headerIndex = (0 until bodyStart).firstOrNull { index ->
-            ChordProDirectives.matchDirective(lines[index].trim())?.let(ChordProHeaderLayout::metadataKind) == name
-        } ?: return insert(text, name, prefix, suffix, value)
+        val headerLine = ChordProLineScanner.read(text).takeWhile { it.index < bodyStart }
+            .firstOrNull { it.directive?.let(ChordProHeaderLayout::metadataKind) == name }
+        val directive = headerLine?.directive ?: return insert(text, name, prefix, suffix, value)
         val lineStarts = ChordProLines.lineStartOffsets(text)
-        val headerLine = lines[headerIndex]
-        val directive = ChordProDirectives.matchDirective(headerLine.trim())!!
         if ((ChordProMetaItems.standardMeta(directive) ?: directive).value.isNullOrEmpty()) {
-            return valueOfLine(headerLine, lineStarts[headerIndex], prefix, suffix, value)
+            return valueOfReadLine(headerLine, lineStarts, prefix, suffix, value)
         }
         val caretLine = lineStarts.indexOfLast { it <= caretOffset }
         // Nothing of the song is played before its first line, so a change there would be the song's own value written
@@ -195,7 +241,7 @@ public object ChordProHeader {
             val directive = ChordProDirectives.matchDirective(trimmed) ?: return@firstOrNull true
             directive.name == "chorus"
         } ?: lines.size
-        if (caretLine <= firstContentLine) return valueOfLine(headerLine, lineStarts[headerIndex], prefix, suffix, value)
+        if (caretLine <= firstContentLine) return valueOfReadLine(headerLine, lineStarts, prefix, suffix, value)
         // A caret past the final line break is on a line of its own already, the one after the last.
         val offset = if (caretOffset >= text.length && ChordProLines.endsWithLineBreak(text)) text.length else lineStarts[caretLine]
         return Insertion(

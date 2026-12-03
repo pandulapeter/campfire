@@ -309,4 +309,47 @@ class ChordProHeaderTest {
         val noBreak = ChordProHeader.insertDefinition("{title: X}", line)
         assertEquals("\n$line", noBreak.text)
     }
+
+    @Test
+    fun `the title button selects a title written over several lines in place`() {
+        val text = "{artist: A}\n{title:\\\n   A long title}\n\n[C]Line"
+        val insertion = ChordProHeader.write(text, name = "title", caretOffset = 0, prefix = "{title: ", suffix = "}", value = "")
+
+        assertEquals("", insertion.text)
+        assertEquals(0, insertion.replacedLength)
+        assertEquals("A long title", text.substring(insertion.caretOffset, insertion.selectionEnd))
+    }
+
+    @Test
+    fun `the title button joins a title whose words are on several lines to select it`() {
+        val (result, selection) = "{artist: A}\n{title: A long \\\n   title}\n\n[C]Line".write("title")
+
+        assertEquals("{artist: A}\n{title: A long title}\n\n[C]Line", result)
+        assertEquals("A long title", result.substring(selection.first, selection.last))
+    }
+
+    @Test
+    fun `the title button writes over a title written over several lines on one line`() {
+        val (result, selection) = "{artist: A}\n{title:\\\n   A long title}\n\n[C]Line".write("title", value = "Short")
+
+        assertEquals("{artist: A}\n{title:Short}\n\n[C]Line", result)
+        assertEquals("Short", result.substring(selection.first, selection.last))
+    }
+
+    @Test
+    fun `a key is inserted after a title written over several lines`() {
+        val title = "{title: A long \\\n   title}"
+
+        assertEquals("$title\n{key: }\n\n[C]Line", "$title\n\n[C]Line".insert("key"))
+        assertEquals("$title\n{key: G}\n\n[C]Line", "$title\n{key: G}\n\n[C]Line".write("key", caret = 0).first)
+    }
+
+    @Test
+    fun `the key button selects a header key written over several lines`() {
+        val text = "{title: T}\n{key: \\\n   G}\n\n[C]Line"
+        val (result, selection) = text.write("key", caret = 0)
+
+        assertEquals(text, result)
+        assertEquals("G", result.substring(selection.first, selection.last))
+    }
 }

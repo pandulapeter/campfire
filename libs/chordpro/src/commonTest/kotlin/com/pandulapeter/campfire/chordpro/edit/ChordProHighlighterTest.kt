@@ -691,4 +691,14 @@ class ChordProHighlighterTest {
         val highlighting = ChordProHighlighter.highlight(longSong)
         assertSame(highlighting, ChordProHighlighter.highlight(longSong, highlighting))
     }
+
+    @Test
+    fun `a key after a title written over several lines is the header’s`() {
+        val text = "{title: A long \\\n   title}\n{key: }\n[C]la\n{key: D}\n[D]la"
+
+        // The song starts in the header's key, empty or not, so the line in the body says it again.
+        assertEquals(listOf("{key: D}"), spans(text).filter { it.first == TokenType.DUPLICATE }.map { it.second })
+        assertIncremental(text.replace("\\", ""), text)
+        assertIncremental(text, text.replace("\\", ""))
+    }
 }

@@ -70,18 +70,17 @@ internal object ChordProHeaderLayout {
      */
     fun metadataInsertionIndex(lines: List<String>, name: String): Int {
         val searched = if (name in ChordProHeader.changeableMetadata) lines.subList(0, bodyStartIndex(lines)) else lines
-        searched.indexOfLast { line -> matchDirective(line.trim())?.let(::metadataKind) == name }.takeIf { it >= 0 }?.let { return it + 1 }
+        readLines(searched).lastOrNull { line -> matchDirective(line.trimmed)?.let(::metadataKind) == name }?.let { return it.end }
         val rank = metadataOrder.indexOf(name).takeIf { it >= 0 } ?: metadataOrder.size
         var headerIndex = -1
         var insertionIndex = -1
-        for ((index, line) in lines.withIndex()) {
-            val trimmedLine = line.trim()
-            if (trimmedLine.isEmpty() || trimmedLine.startsWith(SOURCE_COMMENT)) continue
-            val directive = matchDirective(trimmedLine) ?: break
+        for (line in readLines(lines)) {
+            if (line.trimmed.isEmpty() || line.trimmed.startsWith(SOURCE_COMMENT)) continue
+            val directive = matchDirective(line.trimmed) ?: break
             if (!directive.isMetadata) break
-            if (headerIndex < 0) headerIndex = index
+            if (headerIndex < 0) headerIndex = line.start
             val otherRank = metadataKind(directive)?.let(metadataOrder::indexOf) ?: continue
-            if (otherRank < rank) insertionIndex = index + 1
+            if (otherRank < rank) insertionIndex = line.end
         }
         return if (insertionIndex >= 0) insertionIndex else headerIndex.coerceAtLeast(0)
     }
@@ -92,12 +91,11 @@ internal object ChordProHeaderLayout {
      */
     fun headerEndIndex(lines: List<String>): Int {
         var end = 0
-        for ((index, line) in lines.withIndex()) {
-            val trimmedLine = line.trim()
-            if (trimmedLine.isEmpty() || trimmedLine.startsWith(SOURCE_COMMENT)) continue
-            val directive = matchDirective(trimmedLine) ?: break
+        for (line in readLines(lines)) {
+            if (line.trimmed.isEmpty() || line.trimmed.startsWith(SOURCE_COMMENT)) continue
+            val directive = matchDirective(line.trimmed) ?: break
             if (!directive.isMetadata) break
-            end = index + 1
+            end = line.end
         }
         return end
     }
@@ -128,10 +126,22 @@ internal object ChordProHeaderLayout {
      * with a selector suffix puts nothing in the song, so it begins nothing either. What stands before it is the
      * header, which is what a song opens with: its `{transpose}`, and the first of its `{key}`, `{tempo}` and `{time}`.
      */
-    fun bodyStartIndex(lines: List<String>): Int = lines.indexOfFirst { line ->
-        val trimmedLine = line.trim()
-        if (trimmedLine.isEmpty() || trimmedLine.startsWith(SOURCE_COMMENT)) return@indexOfFirst false
-        val directive = matchDirective(trimmedLine) ?: return@indexOfFirst true
+    fun bodyStartIndex(lines: List<String>): Int = readLines(lines).firstOrNull { line ->
+        if (line.trimmed.isEmpty() || line.trimmed.startsWith(SOURCE_COMMENT)) return@firstOrNull false
+        val directive = matchDirective(line.trimmed) ?: return@firstOrNull true
         !hasSelectorSuffix(directive.name) && startsBody(directive)
-    }.takeIf { it >= 0 } ?: lines.size
+    }?.start ?: lines.size
+
+    /** A line of the header as it is read: the written lines from [start] until [end], more than one only for a directive. */
+    private class ReadLine(val trimmed: String, val start: Int, val end: Int)
+
+    /** [lines] with every directive written over several as one, lazily, so that a caller done with the header stops there. */
+    private fun readLines(lines: List<String>): Sequence<ReadLine> = sequence {
+        var index = 0
+        while (index < lines.size) {
+            val end = index + if (ChordProContinuations.opensDirective(lines[index])) ChordProContinuations.lineCountAt(lines, index) else 1
+            yield(ReadLine(trimmed = ChordProContinuations.joined(lines.subList(index, end)).trim(), start = index, end = end))
+            index = end
+        }
+    }
 }

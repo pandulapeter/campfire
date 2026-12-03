@@ -11,8 +11,9 @@ package com.pandulapeter.campfire.chordpro.syntax
 
 /**
  * Lines written over several: one ending in a backslash goes on in the next, whose leading whitespace is dropped, as the
- * reference program joins them (`\\` at the end is therefore one backslash and still goes on). Only reading joins: the
- * file keeps its lines, and a text edit sees them as they are written.
+ * reference program joins them (`\\` at the end is therefore one backslash and still goes on). Reading joins: the
+ * file keeps its lines, and a text edit sees them as they are written, except that an editor of one kind of directive
+ * joins that kind's ([withDirectivesJoined]) and [ChordProHeaderLayout] reads a directive written over several as one.
  */
 internal object ChordProContinuations {
 
@@ -54,5 +55,6 @@ internal object ChordProContinuations {
         return if (result.size == lines.size) lines else result
     }
 
-    private fun opensDirective(line: String) = line.endsWith(MARKER) && line.trimStart().startsWith('{')
+    /** Whether [line] begins a directive that goes on in the next line. */
+    fun opensDirective(line: String) = line.endsWith(MARKER) && line.trimStart().startsWith('{')
 }

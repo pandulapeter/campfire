@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -33,7 +34,7 @@ public object ChordProLinks {
     internal fun addLink(text: String, url: String): String {
         val link = usableUrl(url) ?: return text
         if (ChordProParser.parseMetadata(text).links.any { it.url == link }) return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
+        val lines = linesOf(text).toMutableList()
         lines.add(ChordProHeaderLayout.metadataInsertionIndex(lines, ChordProMetaItems.LINK_NAME), "{meta: ${ChordProMetaItems.LINK_NAME} $link}")
         return ChordProLines.joinLines(lines, text)
     }
@@ -41,7 +42,7 @@ public object ChordProLinks {
     /** Drops every link line naming [url], which is more than one only in a file written by hand. */
     internal fun removeLink(text: String, url: String): String {
         val link = ChordProMetaItems.webUrl(url) ?: return text
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         val kept = lines.filterNot { line -> ChordProDirectives.matchDirective(line.trim())?.let(ChordProMetaItems::link)?.url == link }
         return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
     }
@@ -63,7 +64,7 @@ public object ChordProLinks {
         // since there are no more such places than wanted addresses.
         val inOrder = wanted.iterator()
         val declared = mutableSetOf<String>()
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         val kept = mutableListOf<String>()
         lines.forEach { line ->
             val directive = ChordProDirectives.matchDirective(line.trim())
@@ -99,4 +100,6 @@ public object ChordProLinks {
      * save something the file would not keep.
      */
     public fun usableUrl(value: String): String? = ChordProMetaItems.typedWebUrl(value)
+
+    private fun linesOf(text: String) = ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text), ChordProMetaItems::isLinkMeta)
 }

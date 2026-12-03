@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -37,7 +38,7 @@ public object ChordProLanguages {
      */
     public fun setLanguages(text: String, codes: List<String>): String {
         val wanted = codes.mapNotNull(ChordProMetaItems::languageCode).distinct()
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         val kept = mutableListOf<String>()
         val declared = mutableListOf<String>()
         lines.forEach { line ->
@@ -74,7 +75,10 @@ public object ChordProLanguages {
      * normalizes them. Unlike the parsed `ChordProMetadata.languages`, which stop at `ChordProMetadata.MAX_LANGUAGES`,
      * this is the whole set, so an edit built on it never drops the languages past that.
      */
-    public fun declaredIn(text: String): List<String> = ChordProLines.splitLines(text).mapNotNull { it.language() }.distinct()
+    public fun declaredIn(text: String): List<String> = linesOf(text).mapNotNull { it.language() }.distinct()
+
+    private fun linesOf(text: String) =
+        ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProMetaItems.language(it) != null }
 
     /** The language of a line that is a language directive, null for every other line. */
     private fun String.language() = ChordProDirectives.matchDirective(trim())?.let { ChordProMetaItems.language(it) }
