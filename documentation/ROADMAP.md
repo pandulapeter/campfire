@@ -13,6 +13,10 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Greek**: the app's language (the `add-language` skill; the bundled fonts cover it) and about 40 pages of the Greek
+  chord sites people use for the page model, which has seen four Greek songs, none with chords. The pages are
+  collected, labelled, and trained on as `tools/page-model/CLAUDE.md` says, so that Greek songs import well by the time
+  the language ships.
 - **Top priority: a release is one button**: publishing the GitHub release takes the latest version, regenerates every
   screenshot, updates every listing, and submits every store, waiting and retrying by itself.
   Plan: [one-button-release.md](plans/one-button-release.md)
