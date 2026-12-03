@@ -9,5 +9,5 @@
  */
 package com.pandulapeter.campfire.chordpro.text
 
-/** A JavaScript expression starts each match where the last ended (`lastIndex`), copying nothing. */
+/** Kotlin/Wasm's own engine starts each match where the last ended, copying nothing. */
 public actual fun Regex.findAllInOnePass(input: CharSequence): Sequence<MatchResult> = findAll(input)

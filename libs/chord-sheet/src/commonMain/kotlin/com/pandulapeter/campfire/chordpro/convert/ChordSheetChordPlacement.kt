@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -236,7 +237,7 @@ internal object ChordSheetChordPlacement {
             }
         }
         // Inline conversion uses different offsets after insertion; convert those tokens in the merged string.
-        val converted = if (convertParentheses) parentheses.replace(merged) { if (chord(it.groupValues[1])) "[${ascii(it.groupValues[1])}]" else it.value } else merged
+        val converted = if (convertParentheses) parentheses.replaceInOnePass(merged) { if (chord(it.groupValues[1])) "[${ascii(it.groupValues[1])}]" else it.value } else merged
         return converted + row?.annotation?.let { " " + ChordProLiteralText.escape(it) }.orEmpty()
     }
 

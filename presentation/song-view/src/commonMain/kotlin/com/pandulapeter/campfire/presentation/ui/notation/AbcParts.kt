@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.notation
 
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
+import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
 
 /**
  * One instrument's part of a score: the staves one player reads, which is a single voice, a grand staff (`{2 | 3}`),
@@ -80,7 +81,7 @@ internal fun abcTuneWithPart(tune: String, part: AbcPart): String {
         }
         voice == null || voice in voiceIds
     }.map { line ->
-        if (VOICE_LINE.matches(line)) line.withoutVoiceNames() else line.replace(INLINE_VOICE) { it.value.withoutVoiceNames() }
+        if (VOICE_LINE.matches(line)) line.withoutVoiceNames() else INLINE_VOICE.replaceInOnePass(line) { it.value.withoutVoiceNames() }
     }
     val tuneStart = kept.indexOfFirst { it.startsWith("X:") }
     return (kept.take(tuneStart + 1) + "%%score ${part.score}" + kept.drop(tuneStart + 1)).joinToString(separator = "\n")

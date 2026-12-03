@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.abc.implementation
 
+import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
+
 /**
  * [tune] with its own page geometry, overall scale, and text fonts turned into comments, so that the renderer's header
  * decides them for every tune. Notation programs export the page they were printed on (xml2abc writes `%%scale 0.83`,
@@ -19,7 +21,7 @@ package com.pandulapeter.campfire.abc.implementation
  * still the tune's. A voice's own scale (`%%staffscale`, `%%voicescale`, `V:… scale=`) is relative to the rest of the
  * score and is kept.
  */
-internal fun withoutOwnPageFormat(tune: String): String = PAGE_FORMAT.replace(tune) { match -> COMMENT + match.value.drop(COMMENT.length) }
+internal fun withoutOwnPageFormat(tune: String): String = PAGE_FORMAT.replaceInOnePass(tune) { match -> COMMENT + match.value.drop(COMMENT.length) }
 
 private val PAGE_FORMAT = Regex(
     """(?m)^(?:%%|I:)[ \t]*(?:scale|pagescale|pagewidth|leftmargin|rightmargin|staffwidth|printmargin|print-leftmargin|landscape|gchordfont|annotationfont|vocalfont)\b""",

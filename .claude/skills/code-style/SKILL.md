@@ -98,7 +98,7 @@ wrong or undo it".
   passes every argument explicitly.
 - Cross layers through the `mapper/` packages; never leak a document/entity type upwards.
 - `Regex.findAllInOnePass` (`:libs:chordpro`), never `findAll`, in code Android runs: on Android every match of
-  `findAll` copies the whole input.
+  `findAll` copies the whole input. `replaceInOnePass` likewise, never `replace` with a lambda, where the text may be long.
 
 ## Files and packages
 

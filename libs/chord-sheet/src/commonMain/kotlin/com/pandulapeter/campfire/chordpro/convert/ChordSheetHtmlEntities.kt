@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
+
 /**
  * The character references of a copied HTML fragment. Numeric ones are read whole; of the named ones only those a
  * browser writes into a copy of lyrics are known (it writes most characters as themselves, in UTF-8), and any other is
@@ -16,7 +18,7 @@ package com.pandulapeter.campfire.chordpro.convert
  */
 internal object ChordSheetHtmlEntities {
 
-    fun decode(text: String): String = if ('&' !in text) text else REFERENCE.replace(text) { match ->
+    fun decode(text: String): String = if ('&' !in text) text else REFERENCE.replaceInOnePass(text) { match ->
         val name = match.groupValues[1]
         val code = when {
             name.startsWith("#x", ignoreCase = true) -> name.drop(2).toIntOrNull(16)
