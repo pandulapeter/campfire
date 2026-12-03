@@ -20,11 +20,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /**
- * The cards [cardKeys] name, each drawn as tall as [sectionGlides] says it still is on its way to the height the layout
- * gave it. The height is read in the card's own measure, so only the card is measured again on every frame of it, never
+ * The cards [cardKeys] name, each drawn as large as [sectionGlides] says it still is on its way to the size the layout
+ * gave it. The size is read in the card's own measure, so only the card is measured again on every frame of it, never
  * the layout around it; in the lookahead pass, which decides where the song rests, it is the card's own.
  */
 @Composable
@@ -39,8 +40,13 @@ internal fun SectionCards(
             Box(
                 modifier = Modifier
                     .layout { measurable, constraints ->
-                        val heightOffset = if (isLookingAhead || sectionGlides == null) 0 else sectionGlides.heightOffsetOf(cardKey)
-                        val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, (constraints.maxHeight + heightOffset).coerceAtLeast(0)))
+                        val sizeOffset = if (isLookingAhead || sectionGlides == null) IntOffset.Zero else sectionGlides.sizeOffsetOf(cardKey)
+                        val placeable = measurable.measure(
+                            Constraints.fixed(
+                                width = (constraints.maxWidth + sizeOffset.x).coerceAtLeast(0),
+                                height = (constraints.maxHeight + sizeOffset.y).coerceAtLeast(0),
+                            ),
+                        )
                         layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
                     }
                     .graphicsLayer {

@@ -16,6 +16,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -56,7 +57,7 @@ internal class SectionGlides(
 ) {
 
     private val glides = HashMap<Any, SectionGlide>()
-    private val heightGlides = HashMap<Any, SectionGlide>()
+    private val sizeGlides = HashMap<Any, SectionGlide>()
     private var lastKeys: List<Any>? = null
     private var lastGrid: DecidedGrid? = null
     private var lastArrival: Any? = null
@@ -64,18 +65,18 @@ internal class SectionGlides(
     /** How far from its place the chunk or the card of [key] is drawn, which is state. */
     fun offsetOf(key: Any) = glides[key]?.offset ?: IntOffset.Zero
 
-    /** How much taller than its place the card of [key] is drawn, which is state. */
-    fun heightOffsetOf(key: Any) = heightGlides[key]?.offset?.y ?: 0
+    /** How much wider and taller than its place the card of [key] is drawn, which is state. */
+    fun sizeOffsetOf(key: Any) = sizeGlides[key]?.offset ?: IntOffset.Zero
 
     /**
      * Takes the [positions] the sections of [keys] are placed at in [grid], and starts a glide for every one whose
      * position moved: every one where [glidesEveryMove], otherwise only where the grid changed (see [SectionMotion]).
-     * A new [arrival] (`SongNotations.arrival`) places every one at once for the pass that first sees it. The [heights]
-     * the same keys are placed at, where one is not negative (the cards'), change the same way: a card is only a
+     * A new [arrival] (`SongNotations.arrival`) places every one at once for the pass that first sees it. The [sizes]
+     * the same keys are placed at, where one is not null (the cards'), change the same way: a card is only a
      * background, so growing it on the spring its neighbours move on re-arranges nothing in it, and a card that shrank or
      * grew at once would have its edge jump while everything around it glides.
      */
-    fun follow(keys: List<Any>, grid: DecidedGrid, positions: Array<IntOffset>, heights: IntArray, glidesEveryMove: Boolean, arrival: Any?) {
+    fun follow(keys: List<Any>, grid: DecidedGrid, positions: Array<IntOffset>, sizes: List<IntSize?>, glidesEveryMove: Boolean, arrival: Any?) {
         // A tune's first rendering is data arriving: the pass that lays it out sends every section straight to its new
         // place, the grid's jump included, and only that pass. A token rather than a flag, which would stay set until the
         // song is next composed and silence a later move that only measures.
@@ -85,7 +86,7 @@ internal class SectionGlides(
         if (keys != lastKeys) {
             val current = keys.toHashSet()
             glides.entries.removeAll { (key, glide) -> (key !in current).also { if (it) glide.stop() } }
-            heightGlides.entries.removeAll { (key, glide) -> (key !in current).also { if (it) glide.stop() } }
+            sizeGlides.entries.removeAll { (key, glide) -> (key !in current).also { if (it) glide.stop() } }
             lastKeys = keys
         }
         val isNewGrid = lastGrid.let { it != null && !it.hasSameCellsAs(grid) }
@@ -93,7 +94,7 @@ internal class SectionGlides(
         val isGliding = !isArrival && (glidesEveryMove || isNewGrid)
         keys.forEachIndexed { index, key ->
             glides.getOrPut(key) { SectionGlide(scope, spec) }.follow(positions[index], isGliding)
-            if (heights[index] >= 0) heightGlides.getOrPut(key) { SectionGlide(scope, spec) }.follow(IntOffset(0, heights[index]), isGliding)
+            sizes[index]?.let { size -> sizeGlides.getOrPut(key) { SectionGlide(scope, spec) }.follow(IntOffset(size.width, size.height), isGliding) }
         }
     }
 }

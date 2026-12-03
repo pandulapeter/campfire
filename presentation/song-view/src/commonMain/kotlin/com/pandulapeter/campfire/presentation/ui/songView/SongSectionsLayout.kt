@@ -301,7 +301,7 @@ internal fun SongSectionsLayout(
 
 /**
  * Hands the glides where the chunks of [unitKeys] ([placeables] at [positions]), the [cards], and the dividers at
- * [dividerTops] are placed now, and how tall the cards are.
+ * [dividerTops] are placed now, and how large the cards are.
  */
 private fun SectionGlides.followPlacement(
     unitKeys: List<UnitKey>,
@@ -329,7 +329,7 @@ private fun SectionGlides.followPlacement(
                 else -> IntOffset(0, dividerTops[it - unitCount - cards.size])
             }
         },
-        heights = IntArray(count) { if (it in unitCount..<unitCount + cards.size) cards[it - unitCount].second.height else -1 },
+        sizes = List(count) { cards.getOrNull(it - unitCount)?.second?.size },
         glidesEveryMove = glidesEveryMove,
         arrival = arrival,
     )

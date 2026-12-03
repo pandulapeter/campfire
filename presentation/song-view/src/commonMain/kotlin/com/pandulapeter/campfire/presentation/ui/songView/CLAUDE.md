@@ -119,7 +119,7 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
 - **Motion**: a single change glides every section, card, and divider from its old place to its new (`SectionGlides`);
   continuous changes (pinch, resize, title row collapse, the dock) follow directly, only a new grid's jump
   glided. **Only places are animated, never sizes** (no `animateBounds`): content is arranged once at its new size, not
-  re-wrapped every frame. A card, only a background, is the exception: its height follows on the same glide, measured
+  re-wrapped every frame. A card, only a background, is the exception: its size follows on the same glide, measured
   in its own node. One spring for all (`SongMotionSpec`). Controls, diagrams, and scale chips travel to a new row
   arrangement too, except during a pinch. **A tune's first rendering is data arriving**: that pass places everything at
   once, never springing the song during an enter transition.
