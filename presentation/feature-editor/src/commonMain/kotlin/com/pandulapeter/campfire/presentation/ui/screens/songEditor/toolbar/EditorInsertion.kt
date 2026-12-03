@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * @param imagePick What the Image button, which writes nothing at once, does instead: picks pictures, which arrive at the
  *   caret later (`EditorImageButton`). Null for every other button.
  * @param action What a button that writes nothing itself does instead (the Attach button, whose line arrives once the
- *   file picked is kept); null for every button that writes.
+ *   file picked is kept, and what is written into a grid); null for every button that writes.
  * @param wrapsEachLine True for a directive whose value is one line of text (a comment), which puts each selected line
  *   into a directive of its own, since ChordPro reads a directive from one line only.
  */

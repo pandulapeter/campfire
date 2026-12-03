@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -85,6 +88,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_intr
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_outro
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_pre_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_solo
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_strum_pattern
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
 import com.pandulapeter.campfire.presentation.resources.song_editor_tab_any_instrument
@@ -108,6 +112,9 @@ import org.jetbrains.compose.resources.painterResource
  * tags), then the tabs, grids, sheet music, and comments a song holds a few of at most. The two are kept about as long
  * as each other, so that neither is the one always scrolled through, and what is reached for less often waits behind a
  * menu rather than lengthening its row.
+ *
+ * In a grid the second row holds what its rows are made of instead ([gridRowInsertions]), since neither a bracketed chord nor
+ * markup is read there.
  *
  * Each row scrolls horizontally rather than wrapping, because the alternative on a phone is four rows of buttons
  * over an editor that is two lines tall. The buttons take no focus ([Modifier.focusProperties]): a toolbar that
@@ -137,7 +144,13 @@ internal fun EditorToolbar(
     imagePick: EditorImagePick?,
     onValueToType: () -> Unit,
 ) {
+    val gridRow by rememberGridRowAtCaret(textFieldState)
+    val contentScrollState = rememberScrollState()
     val onInsert = onInsert@{ insertion: EditorInsertion ->
+        insertion.action?.let { action ->
+            action()
+            return@onInsert
+        }
         val textBefore = textFieldState.text.toString()
         val selectionBefore = textFieldState.selection
         val instrument = insertion.chordShapeInstrument
@@ -151,15 +164,19 @@ internal fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(tabStaff, sheetMusicHeader, imagePick),
+            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(textFieldState::insertStrumPattern, tabStaff, sheetMusicHeader, imagePick),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
-        EditorToolbarRow(
-            groups = contentInsertions(),
-            contentPadding = contentPadding,
-            onInsert = onInsert,
-        )
+        Crossfade(targetState = gridRow) { shownGridRow ->
+            EditorToolbarRow(
+                groups = if (shownGridRow == null) contentInsertions() else gridRowInsertions(shownGridRow, textFieldState::insertGridCell),
+                contentPadding = contentPadding,
+                // Kept while a grid's buttons stand in, so that leaving the grid finds the row where it was.
+                scrollState = if (shownGridRow == null) contentScrollState else rememberScrollState(),
+                onInsert = onInsert,
+            )
+        }
     }
 }
 
@@ -171,13 +188,14 @@ private fun EditorToolbarRow(
     modifier: Modifier = Modifier,
     groups: List<List<EditorInsertion>>,
     contentPadding: PaddingValues,
+    scrollState: ScrollState = rememberScrollState(),
     onInsert: (EditorInsertion) -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .bounceHorizontalScroll(rememberScrollState())
+            .bounceHorizontalScroll(scrollState)
             .padding(
                 start = contentPadding.calculateStartPadding(layoutDirection) + TOOLBAR_PADDING,
                 end = contentPadding.calculateEndPadding(layoutDirection) + TOOLBAR_PADDING,
@@ -354,6 +372,8 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
  * are: a `{start_of_tab}` says how the next few lines are written and can open inside a solo or a verse without
  * breaking it in two, see [SectionType][com.pandulapeter.campfire.chordpro.model.SectionType].
  *
+ * The Grid button asks whether the grid is of chords or a strum pattern, which starts as an empty row ([strumPatternEdit]).
+ *
  * The Tab button first asks what the tab is for: any instrument, which writes a plain `{start_of_tab}`, or one of the
  * instruments with frets ([tabInstruments]), whose id becomes its selector (`{start_of_tab-ukulele}`), so that of the
  * tabs written one after the other for several instruments each player is shown theirs. A tab with nothing selected
@@ -366,12 +386,19 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
  */
 @Composable
 private fun lineKindInsertions(
+    onStrumPattern: () -> Unit,
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
 ): List<List<EditorInsertion>> = listOf(
     listOfNotNull(
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_grid), name = "grid"),
+        EditorInsertion.menu(
+            label = stringResource(Res.string.song_editor_section_grid),
+            choices = listOf(
+                EditorInsertion.section(stringResource(Res.string.song_editor_section_grid), name = "grid"),
+                EditorInsertion.action(stringResource(Res.string.song_editor_section_strum_pattern), action = onStrumPattern),
+            ),
+        ),
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_section_tab),
             choices = listOf(EditorInsertion.tab(stringResource(Res.string.song_editor_tab_any_instrument), selector = null, staff = tabStaff(null))) +

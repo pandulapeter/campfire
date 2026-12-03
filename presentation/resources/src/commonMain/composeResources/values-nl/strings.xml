@@ -1018,6 +1018,8 @@
     <string name="song_editor_section_tab">Tab</string>
     <string name="song_editor_tab_any_instrument">Elk instrument</string>
     <string name="song_editor_section_grid">Raster</string>
+    <string name="song_editor_section_strum_pattern">Slagpatroon</string>
+    <string name="song_editor_insert_bar_line">Maatstreep</string>
     <string name="song_editor_section_abc">Bladmuziek</string>
     <string name="song_editor_insert_image">Afbeelding</string>
     <string name="picture_source_photos">Foto\'s</string>

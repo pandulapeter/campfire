@@ -40,6 +40,10 @@ The editor's Shortcuts rows and its control row.
   spelling, anywhere) selects that line's value; Tag, Language, and Link add another. A selection is *copied* in as the
   value (one line, no braces), since it stays part of the song. Tempo and Time signature go into the header while it has
   none of their kind, else at the caret's line as a change.
+- Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding, not
+  music), added to the grid the caret is in. **In a grid the second row holds what its rows are made of** (strokes in a
+  strum row), since brackets and markup mean nothing there.
+- Chord and Annotation pressed inside brackets select what they hold, never nest.
 - Tab asks what the tab is for (Any, or a fretted instrument → `{start_of_tab-<id>}`, closed by plain `{end_of_tab}`)
   and writes one empty bar in that instrument's standard tuning (Any: the player's instrument's, a guitar's for a
   fretless one), whatever the player's tuning. With a selection it only wraps it.

@@ -1020,6 +1020,8 @@
     <string name="song_editor_section_tab">Tablatura</string>
     <string name="song_editor_tab_any_instrument">Qualquer instrumento</string>
     <string name="song_editor_section_grid">Grade</string>
+    <string name="song_editor_section_strum_pattern">Batida</string>
+    <string name="song_editor_insert_bar_line">Barra de compasso</string>
     <string name="song_editor_section_abc">Partitura</string>
     <string name="song_editor_insert_image">Imagem</string>
     <string name="picture_source_photos">Fotos</string>

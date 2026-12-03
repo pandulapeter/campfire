@@ -1062,6 +1062,8 @@
     <string name="song_editor_section_tab">Tabulatură</string>
     <string name="song_editor_tab_any_instrument">Orice instrument</string>
     <string name="song_editor_section_grid">Grilă</string>
+    <string name="song_editor_section_strum_pattern">Model de ritm</string>
+    <string name="song_editor_insert_bar_line">Bară de măsură</string>
     <string name="song_editor_section_abc">Partitură</string>
     <string name="song_editor_insert_image">Imagine</string>
     <string name="picture_source_photos">Fotografii</string>

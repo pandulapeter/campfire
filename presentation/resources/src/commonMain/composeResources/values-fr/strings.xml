@@ -1023,6 +1023,8 @@
     <string name="song_editor_section_tab">Tablature</string>
     <string name="song_editor_tab_any_instrument">Tout instrument</string>
     <string name="song_editor_section_grid">Grille</string>
+    <string name="song_editor_section_strum_pattern">Rythmique</string>
+    <string name="song_editor_insert_bar_line">Barre de mesure</string>
     <string name="song_editor_section_abc">Partition</string>
     <string name="song_editor_insert_image">Image</string>
     <string name="picture_source_photos">Photos</string>

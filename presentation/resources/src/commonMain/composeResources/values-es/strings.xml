@@ -1018,6 +1018,8 @@
     <string name="song_editor_section_tab">Tablatura</string>
     <string name="song_editor_tab_any_instrument">Cualquier instrumento</string>
     <string name="song_editor_section_grid">Cuadrícula</string>
+    <string name="song_editor_section_strum_pattern">Patrón de rasgueo</string>
+    <string name="song_editor_insert_bar_line">Línea de compás</string>
     <string name="song_editor_section_abc">Partitura</string>
     <string name="song_editor_insert_image">Imagen</string>
     <string name="picture_source_photos">Fotos</string>

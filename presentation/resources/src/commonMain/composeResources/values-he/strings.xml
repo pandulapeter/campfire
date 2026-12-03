@@ -1060,6 +1060,8 @@
     <string name="song_editor_section_tab">טאב</string>
     <string name="song_editor_tab_any_instrument">כל כלי</string>
     <string name="song_editor_section_grid">גריד</string>
+    <string name="song_editor_section_strum_pattern">תבנית פריטה</string>
+    <string name="song_editor_insert_bar_line">קו תיבה</string>
     <string name="song_editor_section_abc">תווים</string>
     <string name="song_editor_insert_image">תמונה</string>
     <string name="picture_source_photos">תמונות</string>
