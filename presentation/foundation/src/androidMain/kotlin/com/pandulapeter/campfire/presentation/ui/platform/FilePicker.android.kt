@@ -357,7 +357,7 @@ class AndroidFilePicker(@Provided private val context: Context) : FilePicker {
      */
     private fun write(uri: Uri, content: (OutputStream) -> Unit): Boolean {
         val isWritten = try {
-            context.contentResolver.openOutputStream(uri)?.use(content) != null
+            openEmptied(uri)?.use(content) != null
         } catch (exception: Exception) {
             println("Could not write \"$uri\": ${exception.message}")
             false
@@ -371,6 +371,18 @@ class AndroidFilePicker(@Provided private val context: Context) : FilePicker {
             }
         }
         return isWritten
+    }
+
+    /**
+     * The document's stream with nothing left of what it held. The dialog also lets a file that is already there be
+     * overwritten, and since Android 10 the default mode, "w", writes over its start and keeps the rest: a smaller library
+     * exported over a larger one would be an archive no app can open. A provider that does not know "wt" gets "w".
+     */
+    private fun openEmptied(uri: Uri) = try {
+        context.contentResolver.openOutputStream(uri, "wt")
+    } catch (exception: Exception) {
+        println("Could not open \"$uri\" emptied: ${exception.message}")
+        context.contentResolver.openOutputStream(uri, "w")
     }
 
     /**
