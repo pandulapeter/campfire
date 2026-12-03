@@ -128,6 +128,8 @@ internal object ChordSheetChordPlacement {
     internal fun merge(chords: Rendered, lyricLine: Rendered, convertParentheses: Boolean): String {
         val lyrics = withoutChordGaps(chords, withoutChordPadding(chords, withoutChordFill(chords, lyricLine)))
         val insertions = mutableMapOf<Int, MutableList<String>>()
+        // The left edge of the leftmost chord set at each index, which tells a right-to-left row's padding from its spaces.
+        val chordLefts = mutableMapOf<Int, Double>()
         val starts = tokens(lyrics.text).map { it.index }
         val positions = lyrics.positions
         // The binary searches below need positions and spans that never go back, which padding stacked chords breaks;
@@ -205,13 +207,14 @@ internal object ChordSheetChordPlacement {
             if (bidi == null) at = at.coerceAtLeast(previous)
             previous = at
             val chord = if (word in notes) note(word.text) else "[${rowChordName(word.text)}]"
+            chordLefts[at] = minOf(chordLefts[at] ?: x, x)
             val atSameIndex = insertions.getOrPut(at) { mutableListOf() }
             // A row read from the right reads the chord further right first: of two chords on one right-to-left letter, or
             // after the lyric's end, the one met later from the left goes in first.
             val isReadFromTheRight = lyrics.text.getOrNull(at)?.let { it.isLetterOrDigit() && !isStrongRtl(it.code) } != true
             if (bidi != null && isReadFromTheRight) atSameIndex.add(0, chord) else atSameIndex += chord
         }
-        var escaped = ChordProLiteralText.escape(withoutBidiPadding(lyrics, insertions))
+        var escaped = ChordProLiteralText.escape(withoutBidiPadding(lyrics, insertions, chordLefts))
         // A lyric printed a few columns in from the chord over it starts where that chord does, which is all its indent
         // says; written as it is, it would be sung after a pause of spaces. Two chords or more in the indent are played
         // before the words, so it is kept where they would otherwise run together.
@@ -306,10 +309,13 @@ internal object ChordSheetChordPlacement {
     /**
      * The text of a right-to-left row ([Rendered.bidi]) without the no-break spaces a layout pads a word with to make room
      * for the wide chord before the next chord set in it, `קט°°[C]נה`, with [insertions] moved onto what is left: a run
-     * of them inside a word, a chord set on the letter after it and another before it in the row. [withoutChordPadding]
-     * finds the same padding by where it is drawn, which a row written in its reading order over its glyphs does not keep.
+     * of them between two letters, a chord set on the letter after it and another before it in the row that reaches
+     * past the letter before it, left into the run ([chordLefts], each insertion's left edge). A page that spaces its
+     * words with no-break spaces too (`אין°[A]לי`) has a run between two words that no chord reaches into, which stays.
+     * [withoutChordPadding] finds the same padding by where it is drawn, which a row written in its reading order over
+     * its glyphs does not keep.
      */
-    private fun withoutBidiPadding(lyrics: Rendered, insertions: MutableMap<Int, MutableList<String>>): String {
+    private fun withoutBidiPadding(lyrics: Rendered, insertions: MutableMap<Int, MutableList<String>>, chordLefts: Map<Int, Double>): String {
         val text = lyrics.text
         val raw = lyrics.source.spans.joinToString("") { it.text }.takeIf { lyrics.bidi != null && clean(it).trimEnd() == text } ?: return text
         val dropped = mutableSetOf<Int>()
@@ -319,7 +325,9 @@ internal object ChordSheetChordPlacement {
             val first = index
             while (index < text.length && raw[index] == '\u00a0') index++
             val isInWord = first > 0 && !raw[first - 1].isWhitespace() && index < text.length && !raw[index].isWhitespace()
-            if (isInWord && insertions.containsKey(index) && insertions.keys.any { it < first }) dropped += first until index
+            val before = insertions.keys.filter { it < first }.maxOrNull()
+            val isReachedInto = before != null && chordLefts.getValue(before) < lyrics.positions[first - 1]
+            if (isInWord && insertions.containsKey(index) && isReachedInto) dropped += first until index
         }
         if (dropped.isEmpty()) return text
         val moved = insertions.entries.associate { (at, values) -> at - dropped.count { it < at } to values }

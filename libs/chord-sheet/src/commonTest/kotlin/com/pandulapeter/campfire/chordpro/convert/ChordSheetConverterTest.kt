@@ -1322,6 +1322,20 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a no-break space between two right-to-left words that no chord reaches into stays their space`() {
+        // "\u05e9\u05dc\u05d5\u05dd \u05e2\u05d5\u05dc\u05dd" spaced with a no-break space, a chord on each word's first letter, the first no wider than it.
+        val glyphs = listOf(
+            span("\u05e9", 92.0, 100.0), span("\u05dc", 86.0, 92.0), span("\u05d5", 83.0, 86.0), span("\u05dd", 77.0, 83.0),
+            span("\u00a0", 74.0, 77.0), span("\u05e2", 66.0, 74.0), span("\u05d5", 63.0, 66.0), span("\u05dc", 57.0, 63.0), span("\u05dd", 51.0, 57.0),
+        )
+        val row = ChordSheet.Line(listOf(span(glyphs.joinToString("") { it.text }, 51.0, 100.0).copy(pieces = glyphs)))
+        val chords = ChordSheet.Line(listOf(span("A", 66.0, 74.0, bold = true), span("D", 92.0, 100.0, bold = true)))
+        val page = ChordSheet.Page(listOf(ChordSheet.Line(listOf(span("\u05e9\u05d9\u05e8", 70.0, 100.0, size = 19.0, bold = true))), chords, row))
+        val result = ChordSheetConverter.convert(ChordSheet(listOf(page))).single()
+        assertTrue("[D]\u05e9\u05dc\u05d5\u05dd [A]\u05e2\u05d5\u05dc\u05dd" in result, result)
+    }
+
+    @Test
     fun `a chord ending short of a right-to-left word’s first letter where a space starts is the letter’s`() {
         val glyphs = listOf(
             span("\u05e9", 92.0, 100.0), span("\u05dc", 86.0, 92.0), span("\u05d5", 83.0, 86.0), span("\u05dd", 77.0, 83.0),
