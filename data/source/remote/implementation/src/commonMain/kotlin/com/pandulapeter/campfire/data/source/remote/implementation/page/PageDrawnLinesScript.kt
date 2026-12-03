@@ -24,10 +24,11 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *   a right-to-left display shows the same characters elsewhere. A block that wraps its lines (`pre-wrap`) hangs the
  *   spaces at their ends past its edge, so it is not one.
  * - **A grid of characters, one in a box, a chord's letter stacked over the lyric's** (the highest element all of whose
- *   texts are one character each, `innerText` reading it a character a line, at least a third of its characters drawn
- *   straight under the one before, and some row holding two). Its rows are read as drawn, in whichever order the boxes
- *   are laid out (a row-reversed flex row draws them against the order they are read in), and a row of no character is
- *   left out.
+ *   texts are one character each, any invisible direction marks around it aside, `innerText` reading it a character a
+ *   line, at least a third of its characters drawn straight under the one before, and some row holding two), or one row
+ *   of characters drawn touching, as chords with no lyric under them are. Its rows are read as drawn, in whichever order
+ *   the boxes are laid out (a row-reversed flex row draws them against the order they are read in), and a row of no
+ *   character is left out.
  *
  * A part that comes out as `innerText` reads it (its lines' ends aside) is left to it, and keeps the marks its nodes give.
  *
@@ -111,7 +112,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
     function drawnRegions(body) {
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const blockOf = (element) => { while (element.parentElement && isInline(element)) element = element.parentElement; return element; };
-        const characters = (text) => text.match(/[\s\S][\p{M}\p{Cf}]*/gu) || [];
+        const characters = (text) => text.match(/\p{Cf}*[^\p{Cf}][\p{M}\p{Cf}]*|\p{Cf}+/gu) || [];
         const regions = [];
         const multi = new Set();
         const single = [];
@@ -166,7 +167,9 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
                 range.setEnd(node, offset);
                 const box = range.getClientRects().length ? range.getBoundingClientRect() : null;
                 if (!box || !box.height || !box.width) continue;
-                units.push({text: character, left: box.left, right: box.right, top: box.top, bottom: box.bottom, block: block});
+                // A character held in an embedding or override of its own is drawn by that one's direction, and written without it.
+                const held = /^[\u202A-\u202E\u2066-\u2068][\s\S]*[\u202C\u2069]$/.test(character);
+                units.push({text: held ? character.replace(/[\u202A-\u202E\u2066-\u2069]/g, '') : character, held: held ? /^[\u202B\u202E\u2067]/.test(character) : null, left: box.left, right: box.right, top: box.top, bottom: box.bottom, block: block});
             }
         }
         // Each character's level in the paragraph it is drawn in (a line of the block, or a box of its own), which says
@@ -177,7 +180,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             while (end < units.length && units[end] && units[end].block === units[index].block) end++;
             const paragraph = units.slice(index, end);
             const levels = bidiLevels(paragraph.map((unit) => unit.text), getComputedStyle(units[index].block).direction === 'rtl');
-            paragraph.forEach((unit, at) => { unit.odd = levels[at] % 2 === 1; });
+            paragraph.forEach((unit, at) => { unit.odd = unit.held === null ? levels[at] % 2 === 1 : unit.held; });
             index = end;
         }
         const rtl = region.rtl || units.some((unit) => unit && bidiClass(unit.text) === 2);
@@ -196,7 +199,9 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
                 const unit = units[index];
                 if (unit.top >= above.bottom - 2 && Math.min(unit.right, above.right) - Math.max(unit.left, above.left) >= Math.min(unit.right - unit.left, above.right - above.left) / 2) stacked++;
             }
-            if (stacked * 3 < units.length) return null;
+            // A row of chords with no lyric under it stacks nothing, but draws its characters touching.
+            const isRow = units.every((unit, index) => !index || (Math.abs(unit.top - units[index - 1].top) <= 1 && Math.min(Math.abs(unit.left - units[index - 1].right), Math.abs(unit.right - units[index - 1].left)) <= 1));
+            if (stacked * 3 < units.length && !isRow) return null;
             const sorted = units.slice().sort((a, b) => a.top + a.bottom - b.top - b.bottom);
             for (const unit of sorted) {
                 const last = lines.length ? lines[lines.length - 1] : null;
