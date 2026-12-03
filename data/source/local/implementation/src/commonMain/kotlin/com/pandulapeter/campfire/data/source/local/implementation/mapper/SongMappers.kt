@@ -30,11 +30,11 @@ import com.pandulapeter.campfire.data.source.local.implementation.withoutExtensi
 internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song {
     val key = summary.metadata.key?.takeIf { it.isNotBlank() }
     val title = summary.metadata.displayTitle(fallback = name.withoutExtension())
-    val artist = summary.metadata.artist?.takeIf { it.isNotBlank() }.orEmpty()
+    val filedArtist = summary.metadata.artists.firstOrNull().orEmpty()
     return Song(
         fileName = name,
         title = title,
-        artist = artist,
+        artist = summary.metadata.artist.orEmpty(),
         key = key,
         transpose = summary.metadata.transpose,
         // Composed, so that a tag written on a Mac and the same tag typed anywhere else are one tag to the filter:
@@ -46,7 +46,7 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
         // A file that names no title of its own is titled by its file name, so there is nothing better to rename it
         // to: deriving a name from the name would only fold the user's own spelling of it.
         canUpdateFileName = summary.metadata.title?.isNotBlank() == true &&
-            !name.isNamed(songFileName(title = title, artist = artist, extension = name.knownExtension())),
+            !name.isNamed(songFileName(title = title, artist = filedArtist, extension = name.knownExtension())),
         lastModified = lastModified,
         size = size,
         duration = ChordProDuration.parse(summary.metadata.duration),
@@ -59,5 +59,6 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
         hasSheetMusic = summary.hasSheetMusic,
         imageNames = summary.imageSources,
         attachmentNames = summary.attachmentSources,
+        filedArtist = filedArtist,
     )
 }

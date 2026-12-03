@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.domain.api.library.SongSection
  * comparator runs on every comparison.
  */
 internal fun List<Song>.sortedFor(sortingMode: UserPreferences.SortingMode, normalize: (String) -> String): SortMemo {
-    val sortable = map { SortableSong(song = it, sortingMode = sortingMode, artist = normalize(it.artist), title = normalize(it.title)) }
+    val sortable = map { SortableSong(song = it, sortingMode = sortingMode, artist = normalize(it.filedArtist), title = normalize(it.title)) }
         .sortedWith(SortableSong.ORDER)
     return SortMemo(input = this, sortingMode = sortingMode, songs = sortable.map { it.song }, byFileName = sortable.associateBy { it.song.fileName })
 }
@@ -48,7 +48,7 @@ internal fun List<SortableSong>.cutIntoSections(sortingMode: UserPreferences.Sor
         val first = songs.first()
         SongSection(
             header = when (sortingMode) {
-                UserPreferences.SortingMode.BY_ARTIST -> SongSection.Header.Artist(name = first.song.artist, initial = first.initial, key = key)
+                UserPreferences.SortingMode.BY_ARTIST -> SongSection.Header.Artist(name = first.song.filedArtist, initial = first.initial, key = key)
                 UserPreferences.SortingMode.BY_TITLE -> first.initial?.let { SongSection.Header.Letter(it) } ?: SongSection.Header.Symbols
             },
             songs = songs.map { it.song },

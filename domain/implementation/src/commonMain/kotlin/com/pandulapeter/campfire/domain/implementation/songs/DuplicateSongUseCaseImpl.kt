@@ -38,7 +38,7 @@ internal class DuplicateSongUseCaseImpl(
         val metadata = ChordProParser.parseMetadata(text)
         return songRepository.createSong(
             title = metadata.displayTitle(fallback = fileName.substringBeforeLast('.')),
-            artist = metadata.artist.orEmpty().trim(),
+            artist = metadata.artists.firstOrNull().orEmpty(),
             text = text,
         )
     }

@@ -109,7 +109,7 @@ internal class SongLocalSourceImpl(
     override fun importFileName(fallbackTitle: String, text: String) = ChordProParser.parseMetadata(text).let {
         // The subtitle is part of the title everywhere else in the app, which is what tells two arrangements of one
         // song apart - and two files that differ only by it would otherwise be a collision rather than two songs.
-        songFileName(title = it.displayTitle(fallback = fallbackTitle), artist = it.artist.orEmpty())
+        songFileName(title = it.displayTitle(fallback = fallbackTitle), artist = it.artists.firstOrNull().orEmpty())
     }
 
     override suspend fun importSong(fileName: String, text: String, shouldReplace: Boolean, takenNames: Set<String>?): Song {
@@ -127,7 +127,7 @@ internal class SongLocalSourceImpl(
 
     override suspend fun copySongToItsName(song: Song): Song? {
         val extension = song.fileName.knownExtension()
-        val desired = songFileName(title = song.title, artist = song.artist, extension = extension)
+        val desired = songFileName(title = song.title, artist = song.filedArtist, extension = extension)
         if (song.fileName.isNamed(desired)) return null
         val text = fileStorage.readText(StorageDirectory.SONGS, song.fileName) ?: return null
         val fileName = fileStorage.uniqueName(StorageDirectory.SONGS, desired, currentName = song.fileName)

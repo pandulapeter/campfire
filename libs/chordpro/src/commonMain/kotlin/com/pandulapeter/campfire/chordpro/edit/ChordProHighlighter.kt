@@ -358,7 +358,7 @@ public object ChordProHighlighter {
 
     /** The kind of metadata this directive declares where a song can only be one of it, see [TokenType.DUPLICATE]. */
     private fun ChordProDirectives.Directive.onceOnlyKind() = ChordProHeaderLayout.metadataKind(this)
-        ?.takeIf { kind -> MetadataKind.of(kind)?.let { it.isRepeatable || it.isTimingChange } != true }
+        ?.takeIf { kind -> MetadataKind.of(kind)?.let { it.isRepeatable || it.isCredit || it.isTimingChange } != true }
 
     /**
      * The chord cells of a grid line, read the way the parser reads them, so that a margin label or a `/` is left

@@ -97,6 +97,8 @@ data class PrintSong(
     val scales: List<PrintScaleRow> = emptyList(),
     /** How the chords over the lyrics are named, which an engraved ABC tune's staff and chord symbols follow. */
     val notationChords: NotationChordSpelling = NotationChordSpelling.AS_WRITTEN,
+    /** The artist its file is named after, the first of [artist]'s. */
+    val filedArtist: String? = artist,
 )
 
 /**

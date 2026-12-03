@@ -31,6 +31,11 @@ internal enum class MetadataKind(
     val isStandardMeta: Boolean = false,
     /** Whether a song may declare it more than once, see [ChordProHeader.repeatableMetadata]. */
     val isRepeatable: Boolean = false,
+    /**
+     * Whether each line of it names one more of the same credit (`{artist}` twice is two artists), shown joined as one
+     * value. The editor's button still goes to the line there is, which is how a credit is corrected.
+     */
+    val isCredit: Boolean = false,
     /** Whether a later line of it is a change of the song's timing from where it stands, see [ChordProHeader.changeableMetadata]. */
     val isTimingChange: Boolean = false,
     /**
@@ -43,10 +48,10 @@ internal enum class MetadataKind(
 ) {
     TITLE(longName = "title", aliases = setOf("t"), isStandardMeta = true),
     SUBTITLE(longName = "subtitle", aliases = setOf("st"), isStandardMeta = true),
-    ARTIST(longName = "artist", isStandardMeta = true),
-    COMPOSER(longName = "composer", isStandardMeta = true),
-    LYRICIST(longName = "lyricist", isStandardMeta = true),
-    ALBUM(longName = "album", isStandardMeta = true),
+    ARTIST(longName = "artist", isStandardMeta = true, isCredit = true),
+    COMPOSER(longName = "composer", isStandardMeta = true, isCredit = true),
+    LYRICIST(longName = "lyricist", isStandardMeta = true, isCredit = true),
+    ALBUM(longName = "album", isStandardMeta = true, isCredit = true),
     COVER(longName = ChordProMetaItems.COVER_NAME),
     YEAR(longName = "year", isStandardMeta = true),
     KEY(longName = ChordProVocabulary.KEY, isStandardMeta = true, isKeptInBody = true),

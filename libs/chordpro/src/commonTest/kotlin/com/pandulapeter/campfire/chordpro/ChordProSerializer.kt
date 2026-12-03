@@ -86,7 +86,7 @@ object ChordProSerializer {
     private fun serializeMetadata(metadata: ChordProMetadata) = buildList {
         metadata.title?.let { add("{title: $it}") }
         metadata.subtitle?.let { add("{subtitle: $it}") }
-        metadata.artist?.let { add("{artist: $it}") }
+        metadata.artists.forEach { add("{artist: $it}") }
         metadata.composer?.let { add("{composer: $it}") }
         metadata.lyricist?.let { add("{lyricist: $it}") }
         metadata.album?.let { add("{album: $it}") }

@@ -23,7 +23,7 @@ data class Song(
      * which is how a song is named everywhere in the app, see `ChordProMetadata.displayTitle`.
      */
     val title: String,
-    /** `{artist}`, or an empty string. */
+    /** Every `{artist}`, joined, or an empty string. */
     val artist: String,
     /** `{key}` as written, null if the song does not declare one. */
     val key: String?,
@@ -101,6 +101,8 @@ data class Song(
     val imageNames: Set<String> = emptySet(),
     /** Every file the file's attachment lines name, read as generously as [imageNames] and for the same reason. */
     val attachmentNames: Set<String> = emptySet(),
+    /** The first `{artist}`, which the song is filed under: in its file name and in the list by artist. */
+    val filedArtist: String = artist,
 ) {
 
     /** Every library file the song keeps, its pictures and its attachments: what the pruning and sync keep for it. */

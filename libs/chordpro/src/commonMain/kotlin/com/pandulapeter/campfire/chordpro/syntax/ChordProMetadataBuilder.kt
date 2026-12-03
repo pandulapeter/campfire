@@ -59,14 +59,25 @@ internal class OnceValue(private val isReadable: (String) -> Boolean = { true })
     }
 }
 
+/** The value of a credit, of which every line that says something names one more: each name once, in file order. */
+internal class CreditValue {
+    private val written = linkedSetOf<String>()
+    val names get() = written.toList()
+    val value get() = ChordProMetadata.joinedCredit(names)
+
+    fun consume(name: String) {
+        if (name.isNotEmpty()) written += name
+    }
+}
+
 internal class MetadataBuilder {
 
     private val title = OnceValue()
     private val subtitle = OnceValue()
-    private val artist = OnceValue()
-    private val composer = OnceValue()
-    private val lyricist = OnceValue()
-    private val album = OnceValue()
+    private val artist = CreditValue()
+    private val composer = CreditValue()
+    private val lyricist = CreditValue()
+    private val album = CreditValue()
     private val year = OnceValue()
     private var coverArt: String? = null
     private val key = ChangeableValue()
@@ -160,7 +171,7 @@ internal class MetadataBuilder {
     fun build(transpose: Int) = ChordProMetadata(
         title = title.value,
         subtitle = subtitle.value,
-        artist = artist.value,
+        artists = artist.names,
         composer = composer.value,
         lyricist = lyricist.value,
         album = album.value,

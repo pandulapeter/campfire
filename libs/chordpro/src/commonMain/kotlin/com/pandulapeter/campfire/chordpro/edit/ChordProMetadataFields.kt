@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
+import com.pandulapeter.campfire.chordpro.syntax.CreditValue
 import com.pandulapeter.campfire.chordpro.syntax.MetadataKind
 
 /**
@@ -73,7 +74,7 @@ public object ChordProMetadataFields {
      * Makes each value of [values] what the song says for its field, in one pass over [text]; a field not in [values]
      * is left alone. The line the parser reads the value from is rewritten where it stands, in the spelling it was
      * written in (`{t: …}` stays short, `{meta: title …}` stays a `meta`), and the other lines of the same field, which
-     * the parser reads past, are dropped — except for [Field.KEY], [Field.TEMPO] and [Field.TIME], whose lines in the
+     * the parser reads past or joins into the value being replaced, are dropped — except for [Field.KEY], [Field.TEMPO] and [Field.TIME], whose lines in the
      * body are changes mid-song and are always kept (see [ChordProHeaderLayout.bodyStartIndex]): their value is the first line
      * of the header, or where the header has no line of the field, the first line of the body. A field the song does not
      * declare yet gets a line in the header, where [ChordProHeaderLayout.metadataInsertionIndex] puts it. A null or blank value
@@ -128,6 +129,10 @@ public object ChordProMetadataFields {
         val newValue = value?.replace('\r', ' ')?.replace('\n', ' ')?.trim()?.takeIf { it.isNotEmpty() }
         val lines = ChordProLines.splitLines(text)
         val indices = lines.indices.filter { lines[it].kind() == field.directiveName }
+        // Several lines of a credit are edited as the one value they are shown as, so the same value keeps them apart.
+        if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(lines[it].value().orEmpty()) } }.value) {
+            return text
+        }
         // The lines of a field the song changes mid-song are its changes from the body on, which are always kept; only
         // the header's are the song's own value, and every field of any other kind is all header.
         val bodyStart = if (field.kind.isKeptInBody) ChordProHeaderLayout.bodyStartIndex(lines) else lines.size

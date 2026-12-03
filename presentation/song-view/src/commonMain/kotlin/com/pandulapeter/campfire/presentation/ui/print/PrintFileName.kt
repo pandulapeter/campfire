@@ -36,7 +36,7 @@ private fun exportBaseName(source: PrintSource): String {
         source.kind == PrintSource.Kind.SETLIST -> LibraryFiles.normalizedName(source.title)
         source.kind == PrintSource.Kind.SONGS -> SONGS_FILE_NAME
         song == null -> LibraryFiles.normalizedName(source.title)
-        else -> LibraryFiles.songBaseName(title = song.title, artist = song.artist.orEmpty())
+        else -> LibraryFiles.songBaseName(title = song.title, artist = song.filedArtist.orEmpty())
     }
 }
 

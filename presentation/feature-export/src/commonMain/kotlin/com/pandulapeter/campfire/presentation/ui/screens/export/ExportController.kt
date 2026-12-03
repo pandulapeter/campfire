@@ -244,7 +244,7 @@ class ExportController(
                 emptyList()
             }
             PrintSong(entry.songFileName, song?.title ?: entry.songFileName.substringBeforeLast('.'), song?.artist,
-                index = if (setlist == null) null else index + 1, transposition = playedTransposition, song = rendered, text = content?.text, chords = chords,
+                filedArtist = song?.filedArtist, index = if (setlist == null) null else index + 1, transposition = playedTransposition, song = rendered, text = content?.text, chords = chords,
                 scaleGroups = scaleGroups, asPlayed = songAsPlayedOf(playback, preferences),
                 shapesKey = shapeNames?.shapesKey,
                 // A capo printed over chords that have no shape names is one they are named as they sound over.

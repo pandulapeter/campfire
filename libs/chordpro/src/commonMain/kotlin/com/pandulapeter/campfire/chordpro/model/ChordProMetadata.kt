@@ -16,10 +16,11 @@ package com.pandulapeter.campfire.chordpro.model
 public data class ChordProMetadata(
     val title: String? = null, // {title} / {t}
     val subtitle: String? = null, // {subtitle} / {st}
-    val artist: String? = null, // {artist}
-    val composer: String? = null,
-    val lyricist: String? = null,
-    val album: String? = null,
+    /** The artists of the song, one per `{artist}` line, in file order. The first is the one it is filed under, see [artist]. */
+    val artists: List<String> = emptyList(),
+    val composer: String? = null, // {composer}, several joined like [artist]
+    val lyricist: String? = null, // {lyricist}, joined the same way
+    val album: String? = null, // {album}, joined the same way
     val year: String? = null,
     /**
      * The address of the song's cover image, from the first `{meta: cover https://…}` directive that holds an `http`
@@ -66,7 +67,13 @@ public data class ChordProMetadata(
     val definitions: List<ChordDefinition> = emptyList(),
     val custom: Map<String, List<String>> = emptyMap(), // {meta: name value} and unknown x_* directives, in order
 ) {
+    /** Every artist of the song as one credit, the way it is shown, or null where the song names none. */
+    public val artist: String? get() = joinedCredit(artists)
+
     public companion object {
+
+        /** Several names of one credit as the one value they are shown as, null for none. */
+        internal fun joinedCredit(names: List<String>): String? = names.takeIf { it.isNotEmpty() }?.joinToString(", ")
 
         /**
          * The most tags a song is read with. Every row, details sheet, and filter draws each of a song's tags, so a file

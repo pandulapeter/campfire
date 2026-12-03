@@ -319,7 +319,7 @@ internal fun SongList(
                                 playingOverrides = playingOverrides,
                                 cardOptions = cardOptions,
                                 labelsOnEverySong = labelsOnEverySong,
-                                isArtistShown = isArtistShown,
+                                isArtistShown = isArtistShown || song.artist != song.filedArtist,
                                 songFilter = songFilter,
                                 isInSetlist = song.fileName in songFileNamesInSetlists,
                                 isTicked = song.fileName in selection,

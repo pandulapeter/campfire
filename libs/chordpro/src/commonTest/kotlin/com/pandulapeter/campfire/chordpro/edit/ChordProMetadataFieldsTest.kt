@@ -19,6 +19,23 @@ import kotlin.test.assertSame
 class ChordProMetadataFieldsTest {
 
     @Test
+    fun `several lines of a credit are read and edited as one value`() {
+        val text = "{title: T}\n{artist: Simon}\n{meta: artist Garfunkel}\n{composer: A, B}\nla"
+        val metadata = ChordProParser.parseMetadata(text)
+
+        assertEquals(listOf("Simon", "Garfunkel"), metadata.artists)
+        assertEquals("Simon, Garfunkel", ChordProMetadataFields.valueOf(metadata, Field.ARTIST))
+        assertSame(text, ChordProMetadataFields.set(text, mapOf(Field.ARTIST to "Simon, Garfunkel")))
+        assertEquals("{title: T}\n{artist: Cash}\n{composer: A, B}\nla", ChordProMetadataFields.set(text, mapOf(Field.ARTIST to "Cash")))
+        assertEquals("{title: T}\n{composer: A, B}\nla", ChordProMetadataFields.set(text, mapOf(Field.ARTIST to null)))
+    }
+
+    @Test
+    fun `a credit named twice counts once`() {
+        assertEquals("Simon", ChordProParser.parseMetadata("{artist: Simon}\n{artist: }\n{artist: Simon}").artist)
+    }
+
+    @Test
     fun `a value is rewritten where it stands - in the spelling it was written in`() {
         val text = "{t: Old}\n{meta: artist Someone}\n\n[G]La"
 

@@ -26,7 +26,7 @@ internal class CreateSongFromTextUseCaseImpl(
         // Written as it is, since it is what the editor holds and the editor compares the file with what it shows.
         return songRepository.createSong(
             title = metadata.displayTitle(fallback = ""),
-            artist = metadata.artist.orEmpty().trim(),
+            artist = metadata.artists.firstOrNull().orEmpty(),
             text = text,
         )
     }

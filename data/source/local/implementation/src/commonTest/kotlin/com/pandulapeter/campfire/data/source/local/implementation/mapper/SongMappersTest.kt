@@ -47,6 +47,14 @@ internal class SongMappersTest {
     }
 
     @Test
+    fun `a second artist is shown but changes neither the file name nor where the song is filed`() {
+        val song = song(fileName = "simon-bar.cho", text = "{title: Bar}\n{artist: Simon}\n{artist: Garfunkel}")
+        assertEquals("Simon, Garfunkel", song.artist)
+        assertEquals("Simon", song.filedArtist)
+        assertFalse(song.canUpdateFileName)
+    }
+
+    @Test
     fun `a blank artist leaves the name to the title alone`() {
         val song = song(fileName = "bar.cho", text = "{title: Bar}\n{artist:  }")
 
