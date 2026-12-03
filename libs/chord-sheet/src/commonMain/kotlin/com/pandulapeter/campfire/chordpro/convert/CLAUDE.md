@@ -117,9 +117,10 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   there only a run a chord before it reaches into, past the letter before it by more than a rounding, is padding
   (`withoutBidiPadding`); in a row spaced with plain spaces every such run inside a word is. A right-to-left row is never
   read as the wrapped rest of the one above (`LineFeatures`), which is measured from the left and by capitals.
-- A sheet that leaves its verses unlabelled (a lyric under a chord row sung outside any section) labels only the
-  paragraph under each heading: there a heading's section ends at its first blank line; one labelling its first verse
-  too keeps a section to the next heading.
+- A sheet that leaves its verses unlabelled (a paragraph of lyrics under a chord row, sung outside any section and ended
+  by a blank line; a pickup sung straight into the first heading is none) labels only the paragraph under each heading:
+  there a heading's section ends at its first blank line; one labelling its first verse too keeps a section to the next
+  heading.
 - **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web; a title
   ending in a page word with no credit after it (`Three Chords`) loses that word.
 

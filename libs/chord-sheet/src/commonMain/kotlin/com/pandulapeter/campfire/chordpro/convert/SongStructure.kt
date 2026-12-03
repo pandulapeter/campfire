@@ -193,7 +193,7 @@ internal object SongStructure {
                     // grid of its own.
                     addLyric(if (kinds.getOrNull(index - 1) == LineKind.GRID) lyric.trimStart() else lyric, continues(index), isChorded = false)
                 }
-                LineKind.BLANK -> { closeNumbered(); closeParagraph(); add(Line.Blank) }
+                LineKind.BLANK -> { closeNumbered(); endParagraph(); closeParagraph(); add(Line.Blank) }
                 LineKind.METADATA -> Unit
             }
             index++
@@ -252,6 +252,7 @@ internal object SongStructure {
         private val container get() = run?.lines ?: section?.lines ?: loose
 
         fun add(line: Line) {
+            if (run == null && section != null && (line is Line.Lyric || line is Line.Chords)) sectionHasText = true
             container += line
         }
 
@@ -275,7 +276,7 @@ internal object SongStructure {
             if (continues && previous != null && previous.isNotBlank() && !previous.startsWith('{')) {
                 container[container.lastIndex] = Line.Lyric("$previous ${line.trimStart()}")
             } else add(Line.Lyric(line))
-            if (isChorded && section == null && run == null) hasLooseVerse = true
+            if (isChorded && section == null && run == null) isLooseParagraphChorded = true
         }
 
         fun openTab(label: String?) {
@@ -315,11 +316,21 @@ internal object SongStructure {
             isParagraph = hasLooseVerse
         }
 
+        /** Whether a lyric under a chord row was sung outside any section since the last blank line or heading. */
+        private var isLooseParagraphChorded = false
+
         /**
-         * Whether the song sang lyrics under a chord row outside any section, a verse its sheet labels with no heading
-         * (rather than a note or the page's text before the song).
+         * Whether the song sang a paragraph of lyrics under a chord row outside any section, ended by a blank line: a verse
+         * its sheet labels with no heading (rather than a note or the page's text before the song, or a pickup sung
+         * straight into the first heading).
          */
         private var hasLooseVerse = false
+
+        /** Notes a verse the sheet leaves unlabelled at the blank line ending it. */
+        fun endParagraph() {
+            if (isLooseParagraphChorded) hasLooseVerse = true
+            isLooseParagraphChorded = false
+        }
 
         /**
          * Whether the open section is one a heading opened after such a verse, in a sheet that labels only some of its
@@ -327,9 +338,12 @@ internal object SongStructure {
          */
         private var isParagraph = false
 
+        /** Whether the open section holds lyrics or chords, rather than only blank lines, comments, and runs. */
+        private var sectionHasText = false
+
         /** Ends a section that names its paragraph alone at the blank line ending that paragraph. */
         fun closeParagraph() {
-            if (isParagraph && run == null && section?.lines?.any { it is Line.Lyric || it is Line.Chords } == true) closeSection()
+            if (isParagraph && run == null && sectionHasText) closeSection()
         }
 
         /** A chorus no heading names, set apart by its type alone, which a return to plain type ends. */
@@ -344,6 +358,8 @@ internal object SongStructure {
             if (loose.isNotEmpty()) parts += Part.Loose(loose.toList())
             loose.clear()
             section = OpenSection(type, label)
+            sectionHasText = false
+            isLooseParagraphChorded = false
         }
 
         /**

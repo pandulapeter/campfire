@@ -81,6 +81,37 @@ class SongStructureTest {
     }
 
     @Test
+    fun `a pickup sung straight into the first heading leaves its section to the next heading`() {
+        val sheet = "    G\nOh,\n[Verse 1]\nG         C\nFirst line here\nG          C\nSecond line here\n\nG         C\nThird line here\n\n[Chorus]\nD     G\nSing the chorus"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+        assertTrue(
+            "{start_of_verse: Verse 1}\n[G]First line [C]here\n[G]Second line [C]here\n\n[G]Third line [C]here\n\n{end_of_verse}" in result,
+            result,
+        )
+    }
+
+    @Test
+    fun `a heading over a long run of blank lines takes time in proportion to them`() {
+        // Only the structure is timed: reading each line costs enough to hide what it does at every blank one.
+        assertTakesTimeInProportion(
+            wholeSize = 200_000,
+            inputOf = { size ->
+                val texts = listOf("G     C", "First verse here", "", "Chorus:") + List(size) { "" } + "Sing the chorus"
+                val lines = ChordSheet.ofPlainText(texts.joinToString("\n")).pages.single().lines.mapIndexed { index, line ->
+                    Rendered(texts[index], DoubleArray(texts[index].length) { it.toDouble() }, line)
+                }
+                val kinds = listOf(LineKind.CHORD, LineKind.LYRIC, LineKind.BLANK, LineKind.SECTION) + List(size) { LineKind.BLANK } + LineKind.LYRIC
+                val features = LineFeatures.of(lines)
+                val candidates = lines.map(ChordSheetChordWords::chordTokens)
+                val structure = { SongStructure.of(lines, features, kinds, candidates, emptySet(), emptyMap(), convertParentheses = false) }
+                structure
+            },
+        ) { structure ->
+            structure()
+        }
+    }
+
+    @Test
     fun `a heading in a sheet labelling its first verse too holds every paragraph up to the next heading`() {
         val sheet = "Verse 1:\nG     C\nFirst verse here\n\nG     C\nStill the verse\n\nChorus:\nD     G\nSing the chorus"
         val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
