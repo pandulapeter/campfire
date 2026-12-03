@@ -70,9 +70,13 @@ fun <T> AnimatedContentOnChange(
 }
 
 /**
- * [AnimatedVisibility] composed only once [visible] first changes, for the same reason and in the same way as
- * [AnimatedContentOnChange]: [content] plainly while it is shown and nothing while it is not, until a change arms the
- * transition, which starts from the visibility the content rested at and takes over its composition.
+ * [AnimatedVisibility] composed only once [visible] first changes, for the same reason as [AnimatedContentOnChange]:
+ * [content] plainly while it is shown and nothing while it is not, until a change arms the transition, which starts from
+ * the visibility the content rested at.
+ *
+ * The transition composes [content] afresh rather than taking it over as movable content: this is used inside
+ * [AnimatedContentOnChange], and Compose's runtime crashes when movable content moves in the same frame as movable
+ * content nested in it. State that has to outlive the first change is the caller's to hold.
  */
 @Composable
 fun AnimatedVisibilityOnChange(
@@ -83,12 +87,10 @@ fun AnimatedVisibilityOnChange(
     content: @Composable () -> Unit,
 ) {
     val gate = remember { ChangeGate(visible) }
-    val currentContent by rememberUpdatedState(content)
-    val resting = remember { movableContentOf { currentContent() } }
     if (!gate.hasChangedTo(visible)) {
         if (visible) {
             Box(modifier = modifier) {
-                resting()
+                content()
             }
         }
     } else {
@@ -100,7 +102,7 @@ fun AnimatedVisibilityOnChange(
             enter = enter,
             exit = exit,
         ) {
-            resting()
+            content()
         }
     }
 }

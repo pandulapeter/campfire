@@ -73,8 +73,9 @@ The shared building blocks of the screens; subpackages with something to say hav
   leaves the content in place (Android's glow before 12, `isContentCarriedByOverscroll`), so nothing fades there.
 - **A list's cards compose an animation only once its value first changes** (`ChangeAnimations.kt`:
   `AnimatedContentOnChange`, `AnimatedVisibilityOnChange`, the star's own gate), since a pop or a tab switch composes
-  every card at once; the resting content is movable, so the arming frame keeps its state (a closing menu's fade). Their
-  icons are painters the list shares (`songCard/SongCardPainters`).
+  every card at once; `AnimatedContentOnChange`'s resting content is movable, so the arming frame keeps its state (a
+  closing menu's fade). **Never nest movable content**: both moving in one frame crashes Compose's runtime. Their icons
+  are painters the list shares (`songCard/SongCardPainters`).
 - **Every floating control that comes and goes uses `FloatingControlVisibility`**, which draws and fades the shadow
   itself (the control's elevation is zero); never `AnimatedVisibility` with `fadeIn` + `scaleIn`, whose buffer cuts the
   shadow off until it ends.
