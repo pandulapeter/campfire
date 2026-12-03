@@ -25,6 +25,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Pictures and attachments between two devices, through the real engine: they follow the songs naming them, a song
@@ -409,7 +410,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `an attachment over a picture’s limit reaches the other device`() = runTest {
+    fun `an attachment over a picture’s limit reaches the other device`() = runTest(timeout = LARGE_FILE_TIMEOUT) {
         val a = Device(mapOf(song(1) to attaching(RECORDING), RECORDING.key to RECORDING.bytes))
         val b = Device()
         a.sync(cloud)
@@ -421,7 +422,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `files over a picture’s limit move one at a time - beside the others`() = runTest {
+    fun `files over a picture’s limit move one at a time - beside the others`() = runTest(timeout = LARGE_FILE_TIMEOUT) {
         val video = attachment(Random(2).nextBytes(RECORDING.bytes.size))
         val a = Device(mapOf(song(1) to attaching(RECORDING, video), RECORDING.key to RECORDING.bytes, video.key to video.bytes))
         a.sync(cloud)
@@ -463,7 +464,7 @@ class ImageSyncTest {
     }
 
     @Test
-    fun `an attachment here over its limit is reported and neither uploaded nor taken for a deletion`() = runTest {
+    fun `an attachment here over its limit is reported and neither uploaded nor taken for a deletion`() = runTest(timeout = LARGE_FILE_TIMEOUT) {
         val huge = attachment(ByteArray((ImportLimits.MAX_ATTACHMENT_FILE_SIZE + 1).toInt()))
         val a = Device(mapOf(song(1) to attaching(huge), huge.key to huge.bytes))
 
@@ -552,6 +553,12 @@ class ImageSyncTest {
     private companion object {
 
         const val MAXIMUM_ROUNDS = 5
+
+        /**
+         * Hashing files this large takes an unoptimized iOS test binary on a busy CI runner past `runTest`'s default minute,
+         * a harness limit.
+         */
+        val LARGE_FILE_TIMEOUT = 10.minutes
 
         val PHOTO = picture("photo")
 
