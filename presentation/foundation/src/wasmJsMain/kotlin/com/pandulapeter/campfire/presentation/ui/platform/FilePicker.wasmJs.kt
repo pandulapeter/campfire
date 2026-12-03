@@ -312,7 +312,7 @@ private suspend fun JsArray<JsAny>.toImportedFiles(isDrop: Boolean = false, rece
             LibraryFiles.isAttachmentFileName(imported.name) && LibraryFiles.identityKey(imported.name) in named
         val size = if (isWanted) fileSize(file).toLong() else 0L
         if (size in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE) {
-            receiver.receive(name = imported.name, announcedSize = size) { archive -> archive.take(file = PickedFile(file), size = size) {} }.copy(isCompanion = true)
+            receiver.receiveCompanion(name = imported.name, announcedSize = size) { archive -> archive.take(file = PickedFile(file), size = size) {} }
         } else {
             imported
         }

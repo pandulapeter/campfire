@@ -27,6 +27,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
 import org.koin.mp.KoinPlatform
@@ -35,9 +37,10 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * Where the platforms' intake hands an archive that arrived (see [ImportIntake.decide]): its copy into the staging
- * folder starts at once, as a job of the app's own rather than of the screen or the batch, so that whatever lets the
- * app read the file is used while it is still valid and a batch waiting in the queue is received meanwhile. The
- * import's preparation awaits it (`ImportWork`), and the batch's settling or Cancel discards it.
+ * folder starts at once, a companion's once its turn comes ([receiveCompanion]), as a job of the app's own rather than
+ * of the screen or the batch, so that whatever lets the app read the file is used while it is still valid and a batch
+ * waiting in the queue is received meanwhile. The import's preparation awaits it (`ImportWork`), and the batch's settling
+ * or Cancel discards it.
  *
  * Public because the platforms' shells outside `:presentation` (Android's and iOS's "open with") hand files over too.
  */
@@ -47,6 +50,8 @@ class ArchiveReceiver(
     private val receiveImportArchive: ReceiveImportArchiveUseCase,
     private val deleteImportStaging: DeleteImportStagingUseCase,
 ) {
+
+    private val companions = Semaphore(COMPANIONS_AT_ONCE)
 
     /**
      * [name] as an archive being received, [announcedSize] bytes long where the platform says (the room for it is then
@@ -64,12 +69,29 @@ class ArchiveReceiver(
         announcedSize: Long?,
         close: () -> Unit = {},
         copy: suspend (archive: ReceivedArchive) -> Unit,
-    ): ImportedFile = ImportedFile(name = name, bytes = ByteArray(0), receiving = Reception(announcedSize, close, copy))
+    ): ImportedFile = ImportedFile(name = name, bytes = ByteArray(0), receiving = Reception(announcedSize, close, copy, gate = null))
+
+    /**
+     * [receive] for a file only a song names ([ImportedFile.isCompanion]), never unpacked: received [COMPANIONS_AT_ONCE] at
+     * a time across the app, the rest waiting before their staging request is opened, since a folder's songs may name
+     * thousands and each open one holds a file and its buffers.
+     */
+    fun receiveCompanion(
+        name: String,
+        announcedSize: Long?,
+        copy: suspend (archive: ReceivedArchive) -> Unit,
+    ): ImportedFile = ImportedFile(
+        name = name,
+        bytes = ByteArray(0),
+        receiving = Reception(announcedSize, close = {}, copy, gate = companions),
+        isCompanion = true,
+    )
 
     private inner class Reception(
         override val announcedSize: Long?,
         private val close: () -> Unit,
         copy: suspend (archive: ReceivedArchive) -> Unit,
+        gate: Semaphore?,
     ) : ReceivingArchive {
 
         private val isClosed = AtomicBoolean(false)
@@ -79,15 +101,19 @@ class ArchiveReceiver(
         override val receivedBytes = _receivedBytes.asStateFlow()
 
         private val job: Deferred<StagedFile> = scope.async {
+            if (gate == null) staged(copy) else gate.withPermit { staged(copy) }
+        }.also { job -> job.invokeOnCompletion { closeOnce() } }
+
+        private suspend fun staged(copy: suspend (archive: ReceivedArchive) -> Unit): StagedFile {
             val archive = receiveImportArchive(announcedSize)
             try {
                 copy(Counted(archive))
-                archive.finish()
+                return archive.finish()
             } catch (throwable: Throwable) {
                 archive.abandon()
                 throw throwable
             }
-        }.also { job -> job.invokeOnCompletion { closeOnce() } }
+        }
 
         override suspend fun await(): StagedFile = try {
             job.await().also { check(!isDiscarded.load()) { DISCARDED } }
@@ -129,6 +155,7 @@ class ArchiveReceiver(
 }
 
 private const val DISCARDED = "The archive was discarded."
+private const val COMPANIONS_AT_ONCE = 4
 
 /** The app's [ArchiveReceiver], for the platforms' intake outside a composition (the shells, the file pickers). */
 fun archiveReceiver(): ArchiveReceiver = KoinPlatform.getKoin().get()

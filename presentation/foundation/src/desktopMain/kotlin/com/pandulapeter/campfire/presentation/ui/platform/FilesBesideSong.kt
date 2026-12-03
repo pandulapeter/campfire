@@ -25,9 +25,9 @@ internal fun withFilesBesideSongs(read: List<Pair<File, ImportedFile>>, receiver
     println("Import: ${beside.size} files named by the songs found beside them.")
     val known = read.map { (file, imported) ->
         val isWanted = beside.remove(file.realFile()) && imported.bytes.isEmpty() && imported.receiving == null
-        if (isWanted) receiver.receiveCompanion(file) else imported
+        if (isWanted) receiver.companionOf(file) else imported
     }
-    return known + beside.map(receiver::receiveCompanion)
+    return known + beside.map { receiver.companionOf(it) }
 }
 
 /**
@@ -54,7 +54,7 @@ internal fun File.fileBeside(source: String): File? {
 /** This file with every link in its path followed, or null where there is none. */
 private fun File.realFile(): File? = runCatching { toPath().toRealPath().toFile() }.getOrNull()
 
-/** Opened only as its copy starts, since a folder's songs may name thousands. */
-private fun ArchiveReceiver.receiveCompanion(file: File) = receive(name = file.name, announcedSize = file.length()) { copy ->
+/** Opened only once its turn comes, see [ArchiveReceiver.receiveCompanion]. */
+private fun ArchiveReceiver.companionOf(file: File) = receiveCompanion(name = file.name, announcedSize = file.length()) { copy ->
     Files.newInputStream(file.toPath()).use { it.copyInto(copy, expectedSize = file.length()) }
-}.copy(isCompanion = true)
+}

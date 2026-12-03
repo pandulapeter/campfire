@@ -20,13 +20,19 @@ import com.pandulapeter.campfire.presentation.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -64,7 +70,7 @@ class ArchiveCopyTest {
         },
     )
 
-    private inner class MemoryArchive(private val name: String) : ReceivedArchive {
+    private inner class MemoryArchive(private val name: String, private val onEnd: () -> Unit = {}) : ReceivedArchive {
 
         private var isFinished = false
 
@@ -85,11 +91,14 @@ class ArchiveCopyTest {
 
         override suspend fun finish(): StagedFile {
             isFinished = true
+            onEnd()
             return StagedFile(name = name, size = staged.getValue(name).size.toLong(), sha256Hex = null)
         }
 
         override suspend fun abandon() {
-            if (!isFinished) synchronized(staged) { staged -= name }
+            if (isFinished) return
+            synchronized(staged) { staged -= name }
+            onEnd()
         }
     }
 
@@ -268,6 +277,55 @@ class ArchiveCopyTest {
         assertTrue(alone[1].isCompanion)
         assertEquals(listOf("take.mp3"), inFolder.filter { it.receiving != null }.map { it.name })
         inFolder.forEach { file -> file.receiving?.let { withTimeout(TIMEOUT) { it.await() } } }
+    }
+
+    /** A receiver whose jobs run on the test's scheduler, saying how many archives are [opened] and how many have [ended]. */
+    private fun TestScope.countingReceiver(opened: AtomicInteger, ended: AtomicInteger, onOpened: () -> Unit = {}) = ArchiveReceiver(
+        scope = ApplicationScope(CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+        receiveImportArchive = object : ReceiveImportArchiveUseCase {
+            override suspend fun invoke(announcedSize: Long?): ReceivedArchive {
+                val number = opened.incrementAndGet()
+                onOpened()
+                return MemoryArchive(name = "$number", onEnd = { ended.incrementAndGet() })
+            }
+        },
+        deleteImportStaging = object : DeleteImportStagingUseCase {
+            override suspend fun invoke(files: Collection<StagedFile>) = Unit
+        },
+    )
+
+    @Test
+    fun `the desktop intake receives the files beside songs a few at a time`() = runTest {
+        val opened = AtomicInteger()
+        val ended = AtomicInteger()
+        var mostOpen = 0
+        val receiver = countingReceiver(opened, ended, onOpened = { mostOpen = maxOf(mostOpen, opened.get() - ended.get()) })
+        val folder = Files.createTempDirectory("campfire-intake").toFile().apply { deleteOnExit() }
+        val songs = (1..40).map { index ->
+            folder.resolve("p$index.png").writeBytes(bytes(600 + index))
+            folder.resolve("s$index.cho").apply { writeText("{title: S$index}\n{image: src=p$index.png}\n") }
+        }
+
+        val companions = songs.map { it.absolutePath }.readAsImportedFiles(receiver = receiver).filter { it.receiving != null }
+        val received = companions.map { it.name to it.receiving!!.await() }
+
+        assertEquals((1..40).map { "p$it.png" }, received.map { it.first })
+        received.forEachIndexed { index, (_, file) -> assertContentEquals(bytes(601 + index), staged[file.name]) }
+        assertTrue(mostOpen <= 4, "$mostOpen received at once")
+    }
+
+    @Test
+    fun `a companion discarded while it waits for its turn opens nothing`() = runTest {
+        val opened = AtomicInteger()
+        val receiver = countingReceiver(opened, ended = AtomicInteger())
+        val companions = (1..8).map { receiver.receiveCompanion(name = "p$it.png", announcedSize = 1) { awaitCancellation() } }
+        runCurrent()
+        assertEquals(4, opened.get())
+
+        companions.asReversed().forEach { it.receiving!!.discard() }
+        runCurrent()
+
+        assertEquals(4, opened.get())
     }
 
     private companion object {

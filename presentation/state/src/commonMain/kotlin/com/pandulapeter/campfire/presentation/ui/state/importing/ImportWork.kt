@@ -149,7 +149,7 @@ class ImportWork(
         val receptions = arrived.mapNotNull { it.receiving }
         request.stagedFiles += arrived.mapNotNull { it.staged }
         stagingDeletions.removeAll { it.isCompleted }
-        if (receptions.isNotEmpty()) stagingDeletions += scope.launch { receptions.forEach { it.discard() } }
+        if (receptions.isNotEmpty()) stagingDeletions += scope.launch { receptions.asReversed().forEach { it.discard() } }
         if (request.stagedFiles.isNotEmpty()) {
             val staged = request.stagedFiles.toList()
             request.stagedFiles.clear()
@@ -415,7 +415,8 @@ class ImportWork(
             return received
         } catch (throwable: Throwable) {
             withContext(NonCancellable) {
-                if (throwable is CancellationException && preparationInterruption?.isCompleted != true) receptions.forEach { it.discard() }
+                // Last first: a running one discarded first would hand its turn to a waiting one, only for its copy to be deleted.
+                if (throwable is CancellationException && preparationInterruption?.isCompleted != true) receptions.asReversed().forEach { it.discard() }
                 if (stagedFromMemory.isNotEmpty()) useCases.deleteImportStaging(stagedFromMemory)
             }
             throw throwable
