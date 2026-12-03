@@ -48,6 +48,23 @@ since documents/ and labels/ were last written (compare their dates with git log
 and PageSnapshotScript.kt), dump the documents again and run align_documents.py (steps 4 and 5 of the CLAUDE.md), and
 ask the owner before re-collecting or re-labelling any page.
 
+Both changed on 2026-12-03: the PDF reader's right-to-left rules, and the snapshot script, which now reads
+right-to-left pages as drawn (decoding character references, and reading Fmaj7 and Csus4 whole). These pages' lines
+no longer match what the app reads, so ask the owner first, then re-collect and re-label them (steps 1 and 2; the
+teacher's two runs and merge), and only then dump, align, and gate:
+- unichord: 0e27bfe405b1 3b4ad95e2be8 4a6d7f1c9599 57b393eea8e0 61b9c3a6aeae 7775cb1c43a4 86d54a3b7497 b83401154651
+  bdd79d5e9086 c0b9ceef20bc cb6d3c6a756b e3a539e66578
+- chordsil: 00d4f8ef112f 32ab9f13a259 39a993aea7ba 5d8c9ae20b0b 7a4f3b73ee4e 7bc607aa977e 88c8ff82fb5b 9addb5484ca0
+  b75438a09748 c8ce1a791bfc f2beac0dffb3
+- free-chords: 036ee337d2cf 2055f9cedacb 2e0a41e5edcd 6443af811c73
+- others: 2b9396b6433a 90cc3b7d075b 06accd87958c 9cac1060479c 0d1775fcac8d ac30b4413624 7714bff2d2c1 9745d1a08c94
+  6c4cbccb3eba a8999ca781b3 f70bf7e527e4 f082da54ff72
+- JoinMyJam, in CampfirePageCorpus-incoming/teacher-skipped (never labelled; collect and label them anew):
+  4114d6aa87ae 42cca6a1f368 791ea762a407 96970bd7fbd3 a223d269ee74 ab7aaec48441 cf3f66100eba ee496ba66f15 f05a355dec88
+Others may change too: re-collect the whole of urls.tsv into a staging folder, diff its lines against pages/, and
+re-label every page that differs. Then retrain and export both models (two models each, as they ship) and compare
+the shipped-weights checks before and after, since the shipped models learned these pages' old lines.
+
 The run, from the main checkout's .venv, at low priority:
   nice -n 5 .venv/bin/python -I tools/page-model/gate.py /Users/pandulapeter/Projects/CampfirePageCorpus \
     --synthetic /Users/pandulapeter/Projects/CampfireImportCorpus --no-marks --variants both \
