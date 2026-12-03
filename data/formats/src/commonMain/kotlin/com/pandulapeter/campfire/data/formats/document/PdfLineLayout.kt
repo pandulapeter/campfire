@@ -141,12 +141,21 @@ internal object PdfLineLayout {
             else runs.last() += glyph
         }
         if (runs.size == 1) return listOf(group)
-        fun type(run: List<Positioned>) = run.filter { it.span.text.isNotBlank() }.map { it.span.isMonospace }.distinct().singleOrNull()
+        fun types(run: List<Positioned>) = run.filter { it.span.text.isNotBlank() }.mapTo(mutableSetOf()) { it.span.isMonospace }
         val parts = mutableListOf(runs.first())
+        // The types of the last part, kept as it grows: a baseline of glyphs all far apart is a run a glyph.
+        val partTypes = types(runs.first())
         for (run in runs.drop(1)) {
-            val previous = type(parts.last())
-            val next = type(run)
-            if (previous != null && next != null && previous != next) parts += run else parts.last() += run
+            val runTypes = types(run)
+            val previous = partTypes.singleOrNull()
+            val next = runTypes.singleOrNull()
+            if (previous != null && next != null && previous != next) {
+                parts += run
+                partTypes.clear()
+            } else {
+                parts.last() += run
+            }
+            partTypes += runTypes
         }
         return if (parts.size == 1) listOf(group) else parts
     }

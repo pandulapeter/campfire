@@ -43,6 +43,16 @@ class PdfLineLayoutTest {
         }
     }
 
+    @Test
+    fun `a baseline of glyphs all set far apart takes time in proportion to them`() {
+        assertTakesTimeInProportion(
+            wholeSize = 200_000,
+            inputOf = { size -> List(size) { PdfLineLayout.Positioned(ChordSheet.Span("a", it * 50.0, it * 50.0 + 5.0, 8.0), 100.0) } },
+        ) { glyphs ->
+            PdfLineLayout.rows(glyphs) {}
+        }
+    }
+
     /** [text] set from [start] at [y], a glyph every [width] points, in monospace where [isMonospace] says. */
     private fun glyphs(text: String, start: Double, y: Double, isMonospace: Boolean, width: Double = 5.0) = text.mapIndexed { index, character ->
         PdfLineLayout.Positioned(ChordSheet.Span(character.toString(), start + index * width, start + (index + 1) * width, 8.0, isMonospace = isMonospace), y)
