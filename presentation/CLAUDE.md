@@ -30,63 +30,56 @@ its destination. A feature with Koin definitions has a `@Module @ComponentScan` 
 Its tests sit in it; a test that drives the shell or two features sits in the shell. Its `CLAUDE.md` says what it holds;
 its packages keep theirs.
 
-## Text and document imports
+## UI rules
 
-- A pasted, dropped, or shared text goes down the import as a `.txt` (`isNewSongFromText`), marked as a page's
-  (`ImportedFile.isPageText`) where it is one text, so its page clutter is cropped on the device before it is converted
-  (`PageCropperImpl`: two page models, each read once on its first need, off the main thread: `files/page-model-marked.bin`
-  for a page that came with its lines' structure marks, `files/page-model.bin` for everything else, and for such a page
-  too, its marks left out, where the marked one cannot be read; any failure, unreadable weights included, keeps the whole text; a PDF's or Word file's lines are scored there too, for the converter to crop each
-  song). Several shared texts are not cropped. One song the library does not hold (a taken name included) opens the editor on it, unwritten (`EditorSession.openNewSongEditor`), read only mode too when shared,
-  with a snackbar saying how the text was read (chords over lyrics, ChordPro, lyrics only, or an ABC tune's or block's
-  notation kept), and **Use the whole page** where the crop left lines out; one the library holds is opened; anything
-  else (several ABC tunes among them) is the ordinary review. Both drafts declaring no key are given the one song details
-  would infer (`withInferredKey`, `writtenKeyOfText`), where the chords make one clear: the key of the chords as written,
-  so over a `{capo}` the shapes', as a typed `{key}` is.
-- The editor waits, as the import screen does (`ImportReportState.awaitNothingInTheWay`), for any open dialog, unsaved
-  editor text, and the onboarding; replaces an editor with nothing unsaved; and holds the queue until no editor is left,
-  so texts arriving together (an iOS inbox drained at once) open one after another.
-- A paste, and a drop on Android and the desktop, is read with its HTML flavour too, and is that HTML's chord sheet
-  where it draws chords the plain text lost (`pastedText`, `:libs:chord-sheet`'s `ChordSheetHtml`), else the text as it
-  is. The web's Paste button reads `clipboard.read()` (`readText()` only where there is no `read()`, never after a
-  refused one, which would ask twice); iOS reads `public.html` or Safari's web archive in a single `items` access, since
-  each access may ask Allow Paste.
-- A share's subject (a page title) fills in, selected, the title the text does not declare, and the artist only from
-  `<title> Chords by <artist>` (`:libs:chord-sheet`'s `PageTitle.of`): a bare " by " or a dash is never split. A cropped
-  page's own title and artist lines, read by the same rule (`SongEntry.pageTitle` / `pageArtist`), come first, field by
-  field (`pageHeaderOver`); Use the whole page, which keeps those lines, gets only the subject's.
-- A blank, links-only (an address, alone or beside a one-line title), or over-8 MB paste or share is a snackbar before
-  anything is prepared, except that a blank share goes to the import, reported as skipped; several shared texts are one
-  import.
-- **A shared link is read once on the device when the switch allows it**: a text that is one page's address
-  (`pageAddressIn`: alone, or among at most three short lines of a call to action or a title; never Campfire's own
-  site) is `ImportSource.Page`, read by `LoadPageUseCase` (an offscreen web view, `PageSource`) with the import screen's
-  loading stage up ("Reading the page…", Cancel), then cropped and converted as a pasted page (but with its lines'
-  structure marks, `LoadedPage.Read.marks`, as a Safari page shared on iOS has too), titled by the share's
-  subject, else the page's title; its song's editor takes the loading screen's place. A page that never arrived (no
-  network, a host not answering, nothing drawn in time) is the failure stage's `PAGE_UNREACHABLE` sentence (check the
-  connection); one not read otherwise (a bot check, an empty page), or one the page model finds no song on (asked before
-  conversion; a model that cannot run throws, and the page is converted whole), is `PAGE_NOT_READ`'s (open it in the
-  browser, bring the page itself); both with Try again, which reads it again. With Pages from links off it is the
-  links-only snackbar as before.
-- **Every page left unread is brought over by hand** in one sheet (`DialogType.PageLink`): where the platform cannot
-  read pages (the web, a desktop without WebView2 or WebKitGTK) a pasted, dropped, or shared address opens it at once,
-  and both page failures offer it under their sentence. Open the page (the system browser, a new tab on the web), select
-  everything and copy it, then Paste (or Ctrl / Cmd + V in the sheet), which makes the song as a pasted page
-  (`PastedSongController.newSongFromCopiedPage`); a clipboard still holding an address keeps the sheet up with a
-  sentence, and a paste over the failure closes that import screen first, since a text waits behind a failure on
-  screen. Only the web also offers the app (the website's downloads), which reads the song from the link alone.
-- A text that is one Campfire link and nothing else (`sharedLinkIn`) is that link's import; a link beside other words
-  stays text. Every way ends in `ImportController.importSharedLink`: a newer version's link is a snackbar, any other is
-  downloaded from the address `SharedLink.Readable.downloadUrl` builds (never one the text names) and reviewed, unless
-  the library holds all of it as it is: one song is then opened, one setlist scrolled to (`librarySetlist`), and a
-  snackbar says it is already there.
-- What the review chose is written by `ApplyImportUseCase`, with what it records for the demo and each shared link;
-  the link's trust rule (`sharedLinkChoices`) is `:data:model`'s.
-- Summaries report unreadable documents separately and append the number of converted songs actually written.
-- Pictures arriving alone (`ImportPlan.imageFiles`, nothing else in the batch, read behind no screen) are one new song
-  in the editor (`pictureSong`): titled by the first file's name, a directive per picture in order, each kept as a draft
-  picture as the editor opens, a refused one said why (none kept, no editor), one over 40 MB among them (unread, so an
-  oversized name, never a review for it). A picture beside anything else, or with
-  the songs off, is reported as skipped. A review row counts the pictures its song brings and the ones it names but
-  leaves out.
+- **Every user-caused change is animated** (fade, size, crossfade, morph). Data arriving or a wrong initial value is
+  fixed at the source so the first frame is right, never animated over.
+- **A resized window moves nothing abruptly**: what a new width or height rearranges (a column count, chips wrapping
+  onto another line, a tab row or chrome coming or going) travels or at least crossfades, never jumps
+  (`components/PlacementAnimation.kt` for wrapping rows, `SettingsPage`'s sliding sections for columns).
+- **Content scrolled under a bar fades out** (`fadingTopEdge` / `fadingVerticalEdges` in `components/EdgeFade.kt`,
+  `ListTopFade`); bars never gain elevation, shadow, or a divider.
+- **Every modal with a text input is a bottom sheet** (`TextFieldBottomSheet` over `CampfireBottomSheet`), the date
+  picker too (calendar only). Save, Create, Done, Delete, sorting, and Add link sit in the sheet header; its close
+  button cancels. Ctrl/Cmd + S presses Save, Create, or Done (never Delete).
+- **Pinned height budget**: a 360 × 640 dp phone with the keyboard up leaves ~330 dp. Pin only the header, tabs, and
+  a field typed into throughout; set-once controls scroll; finishing actions go in the header.
+- **A short window** (`SHORT_WINDOW_HEIGHT`, 480 dp: a phone on its side, or the smallest with the keyboard up) gives
+  the keyboard everything it can; each screen's own short-window rules are in its package `CLAUDE.md`.
+
+## Feature switches and preferences
+
+Every switch is a `UserPreferences` field, never exported or synced, and **only hides**: nothing is written or deleted.
+What a switch takes is gone everywhere, Song defaults and About the song included; an override nobody is shown is
+neither named nor reset. How a disabled feature leaves the chrome and the back stack: `navigation/`.
+The Features are listed in `ui/screens/settings`, the song preferences in `ui/preferences`.
+
+## Read only mode
+
+- `UserPreferences.isPerformanceModeEnabled` (first row of the Preferences' General page, `ui/preferences`, shown only
+  while the songs are on; with the songs off it is off in effect, `isReadOnlyInEffect`, the preference kept). Song
+  details' bar shows a mark while it is on, opening the Preferences on General.
+- Hides every way to change the library: both "New" buttons, song menus (and their long press / right click), setlist
+  header actions, reorder handles and row menus, "Add to setlist", "Choose songs", and Edit song file, which is every way into
+  the editor, and the Playing and Tempo sheets the dock's chips open. Search, sorting, filters, text size, and the chords switch stay.
+- Folds nothing: every section is shown whole and no fold toggle is offered, so nothing goes missing on stage; the
+  saved folds are kept, and come back once the mode is off.
+- Settings keeps every row; its two library actions are disabled, not hidden.
+- Files opened with, shared to, or dropped on Campfire are still imported, and a shared or dropped one-song text still
+  opens the editor (`PastedSongController.isNewSongDropAvailable`): each is the user bringing something in on purpose.
+  Only paste is refused (`isNewSongPasteAvailable`), so a stray Ctrl / Cmd + V makes no song.
+
+## Haptics
+
+- Only what the eye cannot easily follow, through `LocalHapticFeedback` (no app switch; nothing on desktop). Felt: the
+  fast scroller, setlist reorder lift/pass/drop, each repeat of a held stepper (not a tap), a `SwitchListItem` flip, and
+  a song row's long press (a missing song's too).
+- Not felt: plain buttons, menus, sheets, checkboxes, and **Tap tempo** (a buzz would compete with the beat).
+
+## Accessibility
+
+- A `Stepper`'s buttons both carry its value as state description (`valueDescription` for a spoken form).
+- Section titles use `heading()` on their own `Text` so it merges into a clickable header.
+- A notice that appears on its own is a polite live region (`SettingsMessage(isAnnounced = true)`); one present from the
+  start is not.
+- A row of `Role.RadioButton` chips is a `selectableGroup()`.

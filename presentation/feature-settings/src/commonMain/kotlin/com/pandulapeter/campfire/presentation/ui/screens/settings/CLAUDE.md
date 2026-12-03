@@ -37,7 +37,7 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - **About**: Help starts with Keyboard shortcuts on a desktop or web build, elsewhere only while a keyboard is attached.
 - **Features**: a Screens group with one switch per tab in the navigation's order, an Extras group for the parts of the
   songs that are no screen (Random picks, Attachments), then an Online group, so the switches that make requests are
-  found together (`ui/CLAUDE.md`); Pages from links is left out
+  found together (below); Pages from links is left out
   where the platform cannot read a page (the web, a desktop without WebView2 or WebKitGTK).
 
 ## Layout invariants
@@ -92,3 +92,30 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - Every About row has a description and a leading icon, none a trailing mark.
 - The log row (Help, last) is named for what it does here (email, share, or save) and opens the confirmation that
   carries the privacy warning.
+
+## What each Feature takes
+
+Features (Settings → Features):
+
+- **Songs** (`areSongsEnabled`, Settings only, never the onboarding): takes the Songs and Setlists tabs, every song and
+  editor screen, and paste (a dropped text too); disables the Setlists, Attachments, Online song details, Cover art,
+  Pictures from links, and Pages from links rows. Imports still happen, always through the review and under a warning
+  atop it (as do setlists with Setlists off, `ImportFeatureWarning`), but no preview or editor starts
+  (`ImportController`'s `areSongsEnabled`).
+- **Random picks** (`isRandomPicksEnabled`, disabled with the songs off): also answers the question under them.
+- **Metronome**: its tab, a song's tempo chip and Tempo sheet, the M and T keys, and tempo and time wherever a song is read.
+  The Song page's Dock section takes the song's part alone (`isDockMetronomeEnabled`, device-local), and its Tuner
+  (`isDockTunerEnabled`) moves the tuner between the dock's instrument card and the song's menu.
+- **Tuner**: its tab and the sheet's entry, song details' (the dock's card, the menu, U), and with them every way to ask
+  for the microphone.
+- **Chords** (`isChordLibraryEnabled`): the Chords tab and the scale sheet's chord rows, whatever songs show.
+- **Scales** (`areScalesEnabled`): the Scales tab and the scale sheet, and with them the scale suggestions.
+- **Setlists**: their tab and every way into one; files still travel through import, export, and sync. Off with the
+  songs too (`FeatureSwitches.areSetlistsEnabled`).
+- **Attachments** (`isAttachmentsEnabled`, after Setlists, disabled with the songs off): About the song's Attachments
+  group (the editor card's too) and the editor's Attachment button; the files songs name still sync, export, and import.
+- **Online song details** (`isSongDetailsLookupEnabled`): the lookup button. **Cover art** (`isCoverArtEnabled`):
+  fetching, drawing, and search. **Pictures from links** (`isPictureLinkDownloadEnabled`): an import's downloads of the
+  pictures its songs name by address; From a link and a missing picture's Download stay. **Pages from links**
+  (`isPageLinkLoadingEnabled`, only where the platform can read a page, `CanLoadPagesUseCase`): a shared or pasted
+  page's address read once on the device (`ui/state/importing`); off, the links-only snackbar.

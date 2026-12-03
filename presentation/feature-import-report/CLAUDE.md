@@ -11,5 +11,5 @@
 
 The import screen (`ui/screens/importReport`): its loading and failure stages, the review, and the report of what was
 imported, and the sheet that brings a page left unread over by hand (`ui/dialogs/pageLink`). The import itself (the
-queue, the preparation, the write) is `:presentation:state`'s `ui/state/importing`; `presentation/CLAUDE.md` holds the
-text and document imports' rules, the screen's own are in `ui/screens/importReport/CLAUDE.md`.
+queue, the preparation, the write) and the text and document imports' rules are `:presentation:state`'s
+`ui/state/importing`; the screen's own are in `ui/screens/importReport/CLAUDE.md`.

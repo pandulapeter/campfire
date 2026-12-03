@@ -135,7 +135,7 @@ key leaves numbers nothing to count from.
 ## A new song from a pasted or shared text
 
 - Opened on `NEW_SONG_FILE_NAME`, which no file has: nothing read, written, or synced before Save. A missing title and
-  artist come from the share's page title (`presentation/CLAUDE.md`), else localized placeholders, the title selected.
+  artist come from the share's page title (`ui/state/importing`), else localized placeholders, the title selected.
   Its draft goes to disk at once (it is then the only copy of an iOS share).
 - Always unsaved, so Close asks; Discard leaves nothing behind. **Save needs a title** (a kept placeholder is one);
   Revert is off.

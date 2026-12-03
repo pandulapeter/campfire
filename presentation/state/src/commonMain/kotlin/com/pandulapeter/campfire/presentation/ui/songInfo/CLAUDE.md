@@ -41,3 +41,21 @@ The About the song body, shared by its sheet and the editor's preview card.
 - Links: a draft written once on Save. Rows are keyed by an id of the dialog's own, so a moved row slides rather than
   two rows trading contents. Duplicate or unusable addresses and a named row without one block Save; empty rows are
   dropped; links synced in while open but never offered are kept.
+
+## What a song carries in its file
+
+Tags, languages, cover, and links are directives in the song file, so they travel through export, import, and sync.
+
+- **Tags**: `{tag}`; the library's tags are whatever the songs carry. Save in the tag sheet writes the whole set in one
+  rewrite, removing only tags it offered and left unticked. Tag and language sorting are shared by filters and sheets.
+- **Languages**, a category of their own: `{meta: language en}` each, lowercase ISO codes, 639-2 folded to 639-1 where
+  one exists (`eng` → `en`, `rom` kept). The filter group appears only with more than one language in the library, with
+  "Unknown" for songs declaring none.
+- A song shows its first `MAX_TAGS` tags and `MAX_LANGUAGES` languages; the file keeps the rest, and no edit drops them
+  (a sheet takes off only what it offered).
+- **A tag's color is the library's** (`UserPreferences.tagColors`, keyed by `tagKey`: case and Unicode form share one),
+  written at once from the tag sheet's popup, not on Save.
+- **Cover**: the first `http(s)` `{meta: cover …}`. Any address is kept; only public `https` ones are fetched; the
+  search only recommends.
+- **Links**: `{meta: link https://… Optional name}` each; nothing is ever fetched from them. Shown in their saved order
+  (tags and languages always alphabetical), edited with order in Manage links, written on Save.

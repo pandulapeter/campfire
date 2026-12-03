@@ -65,3 +65,32 @@ same setting**: a page is one component wherever it appears (the Metronome page 
   kept on with the diagrams off, the card staying one line for it; disabled with the chords off
   (`isDockTunerSwitchEnabled`), the menu then
   holding the tuner whatever it says.
+
+## What each song preference takes
+
+Song preferences (the Preferences' Song and Chords pages, `ui/preferences`), each disabled rather than hidden while
+another preference takes what it adds:
+
+- **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo; the chord spelling rows are disabled
+  only once neither songs nor the Chords and Scales tabs name a chord (hidden once none of those Features is on).
+- **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
+  while chords are off; takes a song's diagrams (the dock's, the preview's and the PDF's Chords section), the dock's
+  instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
+  shapes kept.
+- **Chord degrees** (`areChordDegreesEnabled`): off by default, since numerals a reader never asked for look like the
+  notation gone wrong; disabled while no diagram it labels is drawn (a song's in neither numbering, or a scale sheet's,
+  which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
+  sheet's numerals.
+- **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the Scales feature off, disabled with the chords off
+  (read off them);
+  takes the dock's scale chips (the preview's Scales section) and the chord sheets' scales.
+- **Chord names with a capo** (`chordNames`, after the accidentals): shapes fingered above the capo (default) or what
+  sounds (`ui/playing`); hidden with the songs off, disabled with their chords off and on the keyboard, which always reads what sounds, as its
+  description says. Asked once, over the first song a capo matters on, never with the layout question.
+- **Capo keeps the key** (`capoKeepsKey`, after it): a capo put on changes only the shapes, the file's `{capo}` alone
+  being pitch. Enabled on the keyboard too, which then shows no capo; the question's third answer.
+- **Layout** (`songLayout`), heading the Song page section as a segmented control: pages, or one column scrolling at the
+  song's pace, asked once over the first song (`screens/songDetails/autoScroll`). The one choice that rearranges rather
+  than hides. Under it while pages are picked, **Turn by** (`pageTurn`, asked under the layout question's cards while
+  pages are picked there): a page, or a column at a time, the song a strip sliding sideways, stepped by a row of
+  buttons along the bottom (`songView/grid`, `screens/songDetails/stepping`).

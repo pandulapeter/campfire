@@ -179,7 +179,7 @@ it; iOS marks the folder) and no sync, and is emptied of other sessions' names o
 No document type leaves this module.
 
 - Every field is defaulted and `null` reads as missing (`coerceInputValues`), so old or hand-edited files keep what they
-  carry; fields are only added (root `CLAUDE.md`, Stored formats).
+  carry; fields are only added (`data/CLAUDE.md`, Stored formats).
 - `UserPreferencesDocumentFormat` falls back to field-by-field reading: a bad entry costs that entry, not the map. Such
   a file is copied to `preferences.json.bad` before anything can save over it. Text size, metronome volume and tempo,
   tuner reference pitch, the tools' capo, and stored tempos and capos are clamped or dropped to range on read.

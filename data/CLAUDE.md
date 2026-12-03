@@ -1,0 +1,67 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+
+# data
+
+What every data module shares; the folder is not a module itself.
+
+## Library layout
+
+Inside each platform's app-private data directory:
+
+```
+library/songs/*.cho                    one song per file; the file name is its identity
+library/setlists/*.setlist.json        one setlist per file
+library/files/<sha256 hex>.<ext>       the pictures songs show and the files they attach, named by content, deleted
+                                       once no song names them
+preferences/preferences.json           UserPreferences; never exported (.bad keeps the last undecodable one)
+preferences/sync-credentials.json      desktop and web; Keystore (sync-credentials.bin) / Keychain on Android / iOS
+preferences/sync-index.json            what sync last saw of both sides, file by file
+preferences/sync-credentials-forget-pending
+preferences/shared-links.json          the account's shared links as last read (the mirror)
+preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
+preferences/editor-draft.json          the editor's unsaved text, survives process death
+editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
+covers/<sha256 of the address>         cover copies; never exported or synced, deleted once unreferenced
+exports/<name>                         an archive or PDF written before it is saved or shared, emptied on launch (iOS: Caches)
+imports/<name>                         an archive being imported and the pictures and attachments it unpacks to, named by
+                                       session and content, never backed up; another session's emptied on launch (iOS:
+                                       Library/Application Support)
+widget/snapshot.json                   Android: what the home screen widgets show, rewritten on every change, never
+                                       backed up (iOS: Widget/ in the App Group's container)
+widget/covers/<sha256 hex>.jpg         thumbnails of the covers the snapshot names (by address), deleted once unnamed
+instance.lock / instance.endpoint      desktop only: single-instance guard
+campfire.log / campfire.log.1          desktop only, here (the other platforms keep it elsewhere, ui/platform)
+```
+
+The Android/iOS system backup copies `library/` (Android without `library/files/`, whose photos would pass its 25 MB
+cap; iOS without the attachments there) and `preferences.json` — never the sync credentials, the sync index, the shared
+links mirror and journal, the editor draft and its pictures, the microphone answer (Android), the iOS share inbox, the
+widgets' snapshot and covers, `covers/`, `exports/`, or `imports/` (`app/android/src/main/res/xml`; on iOS a
+device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`), and the share inbox's own exclusion). A
+launch with no preferences document forgets any credentials it finds, since the iOS Keychain outlives an uninstall.
+
+## Stored formats
+
+- A stored document (setlist, preferences, synced preferences, sync index, shared links, credentials) only gains
+  fields: a rename or retype is a new key, the old one still read; a change older versions cannot pass through bumps
+  the document's `version`, which they refuse. A change to one comes with an `upgrade-<version>` fixture of the file as
+  the code before it writes it (from a worktree at the last tag, never regenerated) and a test reading it.
+
+## Files and names
+
+- The file name is a song's and setlist's identity. Nothing is overwritten implicitly: a collision gets `_2`, `_3`…
+  (`FileNames.kt`).
+- Every name the app writes is normalized by `LibraryFiles.normalizedName`: NFC first, lowercase words joined by
+  underscores, Latin accents folded, other scripts kept, ≤120 UTF-8 bytes per half, `artist-title.cho`; apostrophes
+  dropped, `&`/`+` spelled out, credits filed under `ft`. The rule must stay idempotent.
+- Whether two names are one file is always `LibraryFiles.identityKey` / `isSameLibraryName` (NFC + case fold). A name
+  differing only by case or Unicode form is kept as is: nothing is migrated, and only **Update file name** (or a new
+  setlist title) renames.

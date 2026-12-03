@@ -83,5 +83,5 @@ every device's clock is off in its own way; no device may hold a file whose byte
 failure prints its seed and steps (share ids aside, which are random), and a change to sync is worth a run by hand with
 far more seeds (and a longer `runTest` timeout). The upgrade-5.2.0 test resources, here and in
 `:data:source:local:implementation`, are what the 5.2.0 release's own code wrote; never regenerate them with today's
-code, which would agree with itself whatever it reads. Further fixtures follow the root `CLAUDE.md`'s Stored formats
+code, which would agree with itself whatever it reads. Further fixtures follow `data/CLAUDE.md`'s Stored formats
 rule.

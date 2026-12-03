@@ -110,7 +110,7 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   address; each line's structure marks) and is written as the share's one text, its title the subject, its marks the
   manifest's `marks` (left out where they would pass the share's bounds), nothing
   loaded again (a Campfire page's address excepted, which is its link). Any other page's address (a URL attachment that is no file's, alone or beside one-line texts) is
-  written as a text of that address, which the app reads itself (`presentation/CLAUDE.md`): a web view does not fit in
+  written as a text of that address, which the app reads itself (`ui/state/importing`): a web view does not fit in
   the extension's memory, and the extension never opens the app.
 - The extension mirrors `ImportLimits` before copying: a zip archive (by its extension) up to
   `MAX_STAGED_ARCHIVE_SIZE` (16 GiB), copied only where the volume's free space holds it beside `minFreeSpaceFor`'s

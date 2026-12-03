@@ -36,7 +36,7 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
   second (`ImportProgressThrottle`, no timer: a held-back value arrives with the next or as its phase ends).
 - **Failed**: one sentence and **Try again** (a failed download is downloaded again; once downloaded or received, the
   same staged copy is read again). A page not read also offers **Copy from your browser** under it (the page link sheet,
-  `presentation/CLAUDE.md`). An archive past 16 GB (`MAX_STAGED_ARCHIVE_SIZE`, or past `MAX_IMPORT_STAGED_SIZE`
+  `ui/state/importing`). An archive past 16 GB (`MAX_STAGED_ARCHIVE_SIZE`, or past `MAX_IMPORT_STAGED_SIZE`
   unpacked) is too large, its sentence naming 16 GB. A shared link answering 4xx, or anything but a zip (a page in its place), "no longer works"; only no
   answer or a 5xx is unreachable. No space names what the import needs where known (`preparationFailureOf`); a
   ZIP64-less archive past 4 GB has its own sentence, and so does one the platform stopped in the background
@@ -78,5 +78,5 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
   Importing lets it finish, reported by a snackbar; leaving a result lets the queue's next batch start.
 - **Never restored**: the plan is too large for saved state. A process ended behind an unwritten import says so; behind
   a result it says nothing. The web's reload at `/import` says nothing either way. A view model cleared with the
-  process alive leaves a reading or writing import running (`ui/CLAUDE.md`), so the next one says nothing of it and puts
+  process alive leaves a reading or writing import running (`ui/state/importing`), so the next one says nothing of it and puts
   Loading up again; a review or failure that was waiting is dropped and said to be interrupted.

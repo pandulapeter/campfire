@@ -39,13 +39,8 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
   the attachments its songs name) as a public link in the Dropbox connected for Sync, kept current by sync runs; opening
   one downloads that zip from `dl.dropboxusercontent.com`, needing no account and keeping nothing beyond the import.
 - Not Campfire's requests: the web build asks its own deployment which build is current; Android asks Play for updates
-  and, on a first launch, the install referrer over IPC (Play Store app); Android/iOS system backup copies `library/`
-  (Android without `library/files/`, whose photos would pass its 25 MB cap; iOS without the attachments there) and
-  `preferences.json` — never the sync credentials, the sync index, the shared links mirror and journal, the editor
-  draft and its pictures, the microphone answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`, `exports/`, or `imports/` (`app/android/src/main/res/xml`; on
-  iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`), and the share inbox's own
-  exclusion). A launch with no preferences document forgets any credentials it finds, since the iOS Keychain outlives an
-  uninstall.
+  and, on a first launch, the install referrer over IPC (Play Store app); the Android/iOS system backup copies the library
+  and the preferences, never credentials (`data/CLAUDE.md`).
 
 ## Architecture
 
@@ -94,32 +89,8 @@ Data flow: `FileStorage` → `LocalSource` → `Repository` (emits `DataState<T>
 `BaseLocalDataRepository`) → use cases (`GetScreenDataUseCase` combines songs and setlists into `ScreenData`) →
 `CampfireViewModel` (`StateFlow`s, all `SharingStarted.Eagerly`) → screens (`collectAsStateWithLifecycle`).
 
-Library layout, inside each platform's app-private data directory:
-
-```
-library/songs/*.cho                    one song per file; the file name is its identity
-library/setlists/*.setlist.json        one setlist per file
-library/files/<sha256 hex>.<ext>       the pictures songs show and the files they attach, named by content, deleted
-                                       once no song names them
-preferences/preferences.json           UserPreferences; never exported (.bad keeps the last undecodable one)
-preferences/sync-credentials.json      desktop and web; Keystore (sync-credentials.bin) / Keychain on Android / iOS
-preferences/sync-index.json            what sync last saw of both sides, file by file
-preferences/sync-credentials-forget-pending
-preferences/shared-links.json          the account's shared links as last read (the mirror)
-preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
-preferences/editor-draft.json          the editor's unsaved text, survives process death
-editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
-covers/<sha256 of the address>         cover copies; never exported or synced, deleted once unreferenced
-exports/<name>                         an archive or PDF written before it is saved or shared, emptied on launch (iOS: Caches)
-imports/<name>                         an archive being imported and the pictures and attachments it unpacks to, named by
-                                       session and content, never backed up; another session's emptied on launch (iOS:
-                                       Library/Application Support)
-widget/snapshot.json                   Android: what the home screen widgets show, rewritten on every change, never
-                                       backed up (iOS: Widget/ in the App Group's container)
-widget/covers/<sha256 hex>.jpg         thumbnails of the covers the snapshot names (by address), deleted once unnamed
-instance.lock / instance.endpoint      desktop only: single-instance guard
-campfire.log / campfire.log.1          desktop only, here (the other platforms keep it elsewhere, ui/platform)
-```
+The library folder's layout and the rules for stored formats and file names are in `data/CLAUDE.md`, the UI rules in
+`presentation/CLAUDE.md`; read them before work elsewhere that touches either (`:domain`, `:app:*`).
 
 ## Conventions
 
@@ -151,180 +122,74 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
   a second key. A `zero` item reads 0 in any language, for a 0 worded apart ("Aucune chanson"); French 0 already
   takes the singular by its rule.
 
-### UI rules
-
-- **Every user-caused change is animated** (fade, size, crossfade, morph). Data arriving or a wrong initial value is
-  fixed at the source so the first frame is right, never animated over.
-- **A resized window moves nothing abruptly**: what a new width or height rearranges (a column count, chips wrapping
-  onto another line, a tab row or chrome coming or going) travels or at least crossfades, never jumps
-  (`components/PlacementAnimation.kt` for wrapping rows, `SettingsPage`'s sliding sections for columns).
-- **Content scrolled under a bar fades out** (`fadingTopEdge` / `fadingVerticalEdges` in `components/EdgeFade.kt`,
-  `ListTopFade`); bars never gain elevation, shadow, or a divider.
-- **Every modal with a text input is a bottom sheet** (`TextFieldBottomSheet` over `CampfireBottomSheet`), the date
-  picker too (calendar only). Save, Create, Done, Delete, sorting, and Add link sit in the sheet header; its close
-  button cancels. Ctrl/Cmd + S presses Save, Create, or Done (never Delete).
-- **Pinned height budget**: a 360 × 640 dp phone with the keyboard up leaves ~330 dp. Pin only the header, tabs, and
-  a field typed into throughout; set-once controls scroll; finishing actions go in the header.
-- **A short window** (`SHORT_WINDOW_HEIGHT`, 480 dp: a phone on its side, or the smallest with the keyboard up) gives
-  the keyboard everything it can; each screen's own short-window rules are in its package `CLAUDE.md`.
-
-### Stored formats
-
-- A stored document (setlist, preferences, synced preferences, sync index, shared links, credentials) only gains
-  fields: a rename or retype is a new key, the old one still read; a change older versions cannot pass through bumps
-  the document's `version`, which they refuse. A change to one comes with an `upgrade-<version>` fixture of the file as
-  the code before it writes it (from a worktree at the last tag, never regenerated) and a test reading it.
-
-### Files and names
-
-- The file name is a song's and setlist's identity. Nothing is overwritten implicitly: a collision gets `_2`, `_3`…
-  (`FileNames.kt`).
-- Every name the app writes is normalized by `LibraryFiles.normalizedName`: NFC first, lowercase words joined by
-  underscores, Latin accents folded, other scripts kept, ≤120 UTF-8 bytes per half, `artist-title.cho`; apostrophes
-  dropped, `&`/`+` spelled out, credits filed under `ft`. The rule must stay idempotent.
-- Whether two names are one file is always `LibraryFiles.identityKey` / `isSameLibraryName` (NFC + case fold). A name
-  differing only by case or Unicode form is kept as is: nothing is migrated, and only **Update file name** (or a new
-  setlist title) renames.
-
 ## Product rules
 
-One line each; the detail is in the file named (`ui/` = the `com.pandulapeter.campfire.presentation.ui` package, in
-whichever `:presentation` module holds it: `presentation/CLAUDE.md`).
+Settled behaviour, one line each, so that nothing is proposed or built against it; **read the named package's
+`CLAUDE.md` before changing the behaviour** (`ui/` = the `com.pandulapeter.campfire.presentation.ui` package, in
+whichever `:presentation` module holds it). Every switch and preference only hides, never writes or deletes.
 
-- Setlists show every song they name regardless of filters; archive, description, date, countdown live in the file:
-  `ui/screens/setlists`.
-- List screens are searched from a button; a matching setlist is shown whole: `ui/screens`.
-- A song is read in pages turned by hand or pedal, a page or a column at a time (Preferences' Turn by, a strip sliding
-  sideways), or (Preferences' Layout, asked once) in one column scrolling at its own pace, a speed per song; pedals and
-  taps only nudge it: `ui/screens/songDetails/autoScroll`, `ui/songView/grid`.
-- Song details starts a song at its first line, a tap on it only stepping: its key chip is the app bar's, the tuner and
-  the text size the menu's, and its chords, scale suggestions, and tempo chip are in a dock under it (beside it from
-  840 dp wide), its rows decided by the switches and the song (a row the song has nothing for goes as its switch off
-  would) and its height by them, the window, and the reading mode, never by the screen of the song read:
-  `ui/screens/songDetails`, `ui/screens/songDetails/dock`.
-- Selection mode starts from a song's menu, lives while Songs is on top, never deletes in bulk: `ui/screens/songs`.
-- Tags, languages, cover, and links are ChordPro directives in the song file, so they travel with it: `ui`.
-- Pictures (`{image: src=…}`) are library files named by their content (PNG, JPEG, GIF, WebP, at most 8 MB; one the
-  user adds that is too large or HEIC is re-encoded on the device, one within the limits never), kept while a song
-  names one; a missing one draws a placeholder that can add it; the editor's Image button and a picture opened alone
-  keep it as a draft picture until Save; one named by its `https` address is downloaded into the library, never drawn
-  from the web (From a link, Download, and an import's automatic downloads): `ui/songView`, `ui/screens/songEditor`,
-  `ui/pictures`, `data/repository/implementation`, `domain/implementation`, `chordpro`.
-- Attachments (`{meta: attachment <file> <name>}`) are library files beside the pictures, any type on an allow-list of
-  documents, audio, video, pictures, and music formats (nothing that runs), at most 50 MB, never re-encoded; listed and
-  added in About the song and by the editor's Attachment, opened as a copy under the shown name with the app the system
-  picks; synced, exported, and shared like pictures; hidden by the Features switch: `ui/songInfo`, `ui/platform`,
-  `data/repository/implementation`, `chordpro`.
-- Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written: `ui`.
-- Every capo, the file's or one put on, keeps the shapes and raises the pitch; keys, cards, and scales name what sounds,
-  a song's chords the shapes above the capo or what sounds (Preferences' Chord names with a capo; the keyboard always
-  sounds), the diagrams the shapes fingered above it; with Capo keeps the key, a capo put on changes only the shapes
-  and the file's capo alone is pitch: `ui/playing`, `ui/chords`.
-- Settings → Features switches what the app has (its screens and what goes online), the Preferences how the app looks and a
-  song is read, played, and clicked (four pages, each one component: a Settings tab and a page of the sheet the
-  screens it affects open, General with read only mode first); both only hide, never write or delete: `ui/preferences`.
-- Songs can be switched off (Settings only), taking the setlists. The root is always the first main screen switched
-  on, Settings once every one is off (Features then says so, with a wink): `ui`.
-- Haptics only where the eye cannot follow (the fast scroller), through the platform's feedback: `ui`.
-- Tabs are moved to the player's instrument and tuning; the player sees only tabs for their instrument: `ui/tabs`,
-  `chordpro`.
-- With six screens on, Metronome, Tuner, Chords, and Scales go behind one Tools item on a navigation bar or a rail too
-  short for every item: `ui/chrome`.
-- One instrument preference, picked with its tuning from song details, Tuner, Chords, Scales, and onboarding:
-  `ui/instrument`.
-- A song's chords are shown fingered: its own `{define}`, then the player's library-wide pick, then the app's first,
-  each named with its degree in the song's key: `ui/chords`.
-- The Chords tab browses each key's common chords, and a search for a full name finds any drawable one (`D/F#`); a
-  shape picked there applies everywhere: `ui/screens/chords`.
-- The Scales tab shows every scale of the catalogue on the player's instrument and tuning, every stringed instrument
-  included; 12-TET only. Scale suggestions (a song preference, needing the Scales tab) add a song's scales (chips
-  in song details' dock, a Scales section in the editor's preview and the PDF), one home and at most three moments to change scale for (a key, a centre, a chord), and a chord sheet's scales:
-  `ui/screens/scales`, `ui/songView`, `chordpro/scales`.
-- The tuner asks for the microphone only on a tap, listens only while on screen, keeps nothing: `ui/tuner`.
-- The demo library (two songs, one setlist) is planted once on a fresh install through the import: `ui/firstRun`.
-- Over 20 songs, the songs list starts with five random picks, new every hour or on Refresh, device-local, switched off
-  in Settings → Features, asked about once under them: `ui/screens/songs`.
-- Under three songs, the songs list ends in a hint on pasting from a website and importing another app's songs:
+### The library
+
+- Tags, languages, covers, links, pictures, and attachments are named in the song file, so they travel with it:
+  `ui/songInfo`, `ui/pictures`, `chordpro`.
+- Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written:
+  `ui/playing`.
+- Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in
+  bulk: `ui/screens/songs`.
+- A song is named by its own header; renames happen only when asked or when lossless: `domain/implementation`.
+- Files use standard chord notation; German, Latin, Nashville, and Roman are display (German and Latin also input, Roman
+  for an import that names its key): `chordpro`, `chord-sheet`.
+
+### Importing
+
+- Nothing from outside is written before Import (or the editor's Save); existing files are skipped, collisions numbered
+  or replaced after confirmation; files and drops are taken in read only mode too: `ui/state/importing`, `ui/screens/importReport`.
+- Documents, other apps' songs and backups, ABC tunes, and pasted pages are converted on the device, never uploaded, and
+  cropped to the song by the page model: `domain/implementation`, `data/formats`, `chord-sheet`, `page-song`.
+- One new song pasted, dropped, or shared as text opens the editor, unsaved: `ui/state/importing`.
+
+### Reading and playing
+
+- A song is read in pages (by the page or the column) or in one column scrolling by itself, every line reachable by
+  pedal alone; it starts at its first line, its chords, scales, and tempo being in the dock: `ui/screens/songDetails`
+  (`dock`, `stepping`, `autoScroll`), `ui/songView`.
+- Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
+- A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
+- One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
+  `ui/tabs`.
+- Scales are 12-TET only; a song's suggestions are one home scale and at most three moments to change it:
+  `chordpro/scales`, `ui/screens/scales`.
+- The metronome is timed by sample count, never a timer, and no click outlives its screen: `libs/metronome/implementation`.
+- The tuner asks for the microphone only on a tap, listens only while on screen, and keeps nothing: `ui/tuner`.
+- `abc` blocks are drawn as notation by the bundled abc2svg, run locally: `ui/notation`, `libs/abc`.
+
+### The app
+
+- Songs can be switched off (Settings only), taking the setlists; the root is always the first main screen switched on,
+  Settings once none is (Features then says so, with a wink): `ui/navigation`, `ui/chrome`.
+- Preferences are one component, shown as Settings tabs and as the sheet's pages: `ui/preferences`.
+- Over 20 songs the songs list starts with five random picks; under three it ends in a hint on importing:
   `ui/screens/songs`.
-- First run opens a skippable onboarding, one question a page, written as answered: `ui/screens/onboarding`.
-- What's new shows once per version, after startup import questions: `ui/firstRun`.
-- Once per device, someone with 5 songs of their own who has opened songs 10 times on 3 different days gets, on the way
-  back from a song, a personal note asking them to share Campfire and, on Play and the Microsoft Store, to rate it:
-  `ui/spreadTheWord`.
-- Every platform keeps a bounded log of what the app printed and what the user did, never sent by itself; Settings →
-  About, and the launch after a crash, mail it to the developer (or share or save it) after a dialog saying it names
-  songs: `ui/platform`.
-- App icon follows the theme color where possible; brand colors are purple and orange: `ui/theme`.
-- The app is set in its bundled Inter and JetBrains Mono on every platform, never the system's fonts (but the Android
-  widgets, which Glance cannot give a bundled font): `ui/theme`.
+- The demo library is planted once, on a fresh install, through the import; What's new shows once per version:
+  `ui/firstRun`. Onboarding is skippable, one question a page: `ui/screens/onboarding`. The note asking to share Campfire
+  shows once per device: `ui/spreadTheWord`.
+- The log is bounded and never sent by itself: `ui/platform`.
+- The bundled Inter and JetBrains Mono everywhere (but the Android widgets); brand colors are purple and orange:
+  `ui/theme`.
 - Settings links only to the website, GitHub, the author's site, donations, and its own store's rating page:
   `ui/screens/settings`.
-- Printing and export: `ui/screens/export`, `ui/print`.
-- Documents are converted locally to ChordPro, never uploaded or kept, each song first cropped by the page model to
-  its lines (a running header, a page number, a printed page's address and date left out): `data/formats`,
-  `chord-sheet`, `page-song`.
-- Other apps' songs and backups are translated locally (SongbookPro, OpenSong and OpenSongApp, OnSong, JSON exports),
-  their sets into setlists (an OpenSong set's songs found in its archive, else by title), and ABC tunes into one song
-  each with a chord grid and the tune kept; backups are read as archives:
-  `domain/implementation`, `data/source/local/implementation`, `chordpro/abc`.
-- Lyrics and comments may carry `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, and `<sub>` markup (or a `<span>` saying the same or
-  a colour), drawn on screen and in the (gray) PDF, the first three toggled by the editor's buttons and Ctrl / Cmd + B, I,
-  and U; other markup tags are hidden, kept in the
-  file: `chordpro`, `ui/songView`, `ui/print`, `ui/screens/songEditor/toolbar`.
-- An `abc` block is drawn as staff notation (abc2svg, bundled, run locally), on screen and in the PDF, its text until
-  the rendering arrives or where it fails, in the song's transposition and chord notation: `abc`, `ui/notation`,
-  `ui/songView`, `ui/print`.
-- Files use standard chord notation; German, Latin, Nashville, and Roman are display (German and Latin also input, and
-  Roman for an import that names its key): `chordpro`, `chord-sheet`.
-- The editor always opens over its song's details screen (a pasted or shared new song's once saved): `ui/navigation`.
-- Nothing from outside is written before Import, and every song can be read first: a batch that is one song opens its
-  preview, anything more the review, whose song rows open the same preview; existing files are skipped, collisions
-  numbered or replaced after confirmation: `ui/screens/songDetails`, `domain/implementation`.
-- A pasted, dropped, or shared chord sheet that is one new song opens the editor on it, a drop or share in read only
-  mode included, with a share's page title, else placeholders, for a missing title and artist; its page clutter is
-  cropped on the device by the page model (`:libs:page-song`), and **Use the whole page** brings it back; nothing is
-  written before Save, which needs a title; a shared or pasted page's address alone (a call to action around it
-  included) is read once on the device where Pages from links allows it (Android, iOS, desktop); a page left unread
-  (no web view, or the read failed) opens steps for copying it from the browser, the web's also offering the app, and a
-  Campfire share link is opened as its own import: `presentation`.
-- Files and text dragged onto the app are taken on every platform (Android and iOS from another app), read only mode
-  included: `presentation`.
-- A share from another app (Android, the iOS share extension) is imported like a paste or an "Open with"; the
-  extension never opens the app, but posts a notification that does where Campfire's notifications are allowed:
-  `presentation`, `app/ios`.
-- A long press on the app icon (Android, iOS) offers Paste a song, Metronome, Tuner, Setlists, and New song, in that
-  order (never the home screen), as `campfire://` app links following the switches, read only mode, and the language:
-  `ui/shortcuts`, `app/android`, `app/ios`.
-- Home screen widgets (Android, iOS): Random picks (a few songs drawn on their own, hourly or on Shuffle, from tags
-  and languages its setup picks) and Setlist
-  (the next gig or a pinned one, opening its first song in setlist mode, each of its songs at that song), reading only a
-  snapshot the app writes in its language and theme, each song with its cover where Cover art is on (a thumbnail the app
-  writes beside it), following the Songs and Setlists switches; on Android a setlist's
-  menu adds one pinned to it (Add to home screen, iOS having no such request): `ui/widget`, `app/android`, `app/ios`.
-- A song is named by its own header; renames happen only when asked or when lossless: `domain/implementation`,
-  `data/source/local/implementation`.
-- A rename reaches sync as delete + create, and an edit beats a deletion: `data/sync/implementation`.
-- A song or setlist is shared as a link (with a QR code) from the export screen, made in the user's Dropbox, listed
-  in Settings → Library, and opened into the import review on every platform: `ui/screens/export`,
-  `data/sync/implementation/shared`.
+- Launcher shortcuts and home screen widgets (Android, iOS) follow the switches; widgets read only a snapshot the app
+  writes: `ui/shortcuts`, `ui/widget`, `app/android`, `app/ios`.
+- Play in-app updates on Android only: `ui/update`. The web library is in OPFS, owned by one tab, and works offline:
+  `app/web`.
 
-### Feature invariants (detail in the named files)
+### Sync and sharing
 
-- **Sync** (`data/sync/implementation`, `data/source/remote/api`): no Campfire server; a run belongs to the app, not
-  the screen; content decides what changed, never a clock; a run that would delete most of the library on either side
-  stops and asks; a run starts on every return to the front, unless the last one was stopped or is waiting for an
-  answer about deletions, and another device's change starts one while in front; shared copies follow the library,
-  and a share stops only by an explicit action; a picture a song names is never deleted on either side, and a copy
-  that is not what its name says never travels.
-- **Metronome** (`libs/metronome/implementation`, `ui/metronome`, `ui/playing`): timing by sample count, never a
-  timer; a click never outlives its screen; tempo overrides live where transpositions do.
-- **Tuner** (`libs/tuner/implementation`, `ui/tuner`): the desktop, which cannot tell whether it may listen, remembers
-  its first ask.
-- **Cover art** and **song details lookup** (`data/source/remote/implementation`, `data/repository/implementation`,
-  `ui/dialogs`): lookup only fills the form's draft; Save is the only write.
-- **Updates** (`ui/update`): Play in-app updates on Android only; the release's `updatePriority` is the policy.
-- **Web** (`app/web`, the `wasmJsMain` source sets of `:presentation`'s modules): library in OPFS, one tab owns it,
-  addresses mirror the back stack, works offline.
+- No Campfire server. Content decides what changed, never a clock; an edit beats a deletion; a rename reaches sync as
+  delete + create; a run that would delete most of the library on either side stops and asks: `data/sync/implementation`.
+- A shared link is a copy in the user's own Dropbox, kept current by sync, ended only by an explicit action:
+  `data/sync/implementation/shared`, `ui/screens/export`.
+- Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.
 
 ## Tests
 
@@ -346,19 +211,11 @@ A test guarding against quadratic work compares times within its own run (its in
 ```
 
 The web build's JavaScript has Node tests (`app/web`), and the Python scripts in `.github/scripts` have `unittest`s
-beside them (`test_*.py`). `.github/workflows/tests.yml` runs all of them plus `spotlessCheck` and the scripts'
-checks, runs the unit tests again on Windows, (with the UI tests) on macOS, whose file system folds case and
-Unicode forms, on Kotlin/Wasm in headless Chrome, on the iOS simulator, and on an Android emulator, and compiles every platform (iOS on
-macOS), starts the release builds as they ship (Android's on an emulator, iOS's on a simulator, the desktop's
-ProGuarded image on Linux amd64 and arm64, macOS in its sandbox, and Windows, the web's in headless Chrome), on every
-PR, on every push to `main` that changes more than `documentation/`, every night, and before `publish-all.yml` builds
-anything; a push or PR takes what did not change from Gradle's build cache and skips the iOS release start where no
-file the iOS app is made of changed since one passed, the last two nothing (`.github/CLAUDE.md`).
+beside them (`test_*.py`). `.github/workflows/tests.yml` runs all of them on every platform, and starts the release
+builds as they ship (`.github/CLAUDE.md`).
 
-The importer is scored against a private corpus of other programs' documents (`ImportCorpusTest`, outside git, named by
-`campfire.importCorpus` in `local.properties`; a worktree passes it with `-P`), never in CI. `PageCorpusTest`
-(`:domain:implementation`) runs the import's own page crop over the labelled web pages `campfire.pageCorpus` names, the
-same way.
+The importer is scored by hand against private corpora named in `local.properties` (`ImportCorpusTest`,
+`PageCorpusTest`; a worktree passes them with `-P`), never in CI: `chord-sheet`'s `convert`, `tools/page-model`.
 
 ## Build
 
@@ -390,15 +247,10 @@ same way.
 - `org.gradle.workers.max=4` because the shared Kotlin daemon ran out of memory; lower it rather than turning parallel
   off.
 - **Run `git config core.hooksPath .githooks` once per clone**: the pre-commit hook runs the `.github/scripts` checks
-  (`.githooks/lib.sh`), deletes the dead, fileless folders left in `.claude/worktrees`, refuses deleting `.run/iOS Debug.run.xml` or `.run/iOS Release.run.xml`, and, when more than Markdown (or a version bump alone) is
-  staged, `spotlessCheck`, `desktopTest`, and the UI tests of the packages it changes, unless `.githooks/verify` checked that staged tree first (or the commit
-  defers them to one `verify --branch` before landing). Sessions work in a worktree each and land on `main` by
-  fast-forward (the `commit-messages` skill).
-- `.run/` holds the IDE-written run configurations (no license header, the IDE would drop it): Android,
-  which deploys the variant selected in Build Variants (a run configuration cannot name one), and a Debug and a Release
-  one for each other platform: Desktop's are `run` / `runRelease`, iOS's the KMP plugin's (a simulator or a device), and
-  Web's `wasmJsBrowserDevelopmentRun` / `wasmJsBrowserProductionRun`. The Kotlin Multiplatform plugin's own generated
-  ones are switched off in the committed `.idea/kmp-plugin-settings.xml`.
+  and, when more than Markdown is staged, the build's, unless `.githooks/verify` checked that staged tree first. Sessions
+  work in a worktree each and land on `main` by fast-forward (the `commit-messages` skill).
+- `.run/` holds the IDE-written run configurations (no license header, the IDE would drop it). The Kotlin Multiplatform
+  plugin's own generated ones are switched off in the committed `.idea/kmp-plugin-settings.xml`.
 
 Commands:
 

@@ -13,7 +13,7 @@
 The song details screen. The song is drawn by `ui/songView/`, starting at its first line; how it is played is the app bar's
 key chip (key, transposition, capo) and the dock under it, or beside it in a wide window (its chords, its scale
 suggestions, its tempo chip), `dock/`; pedal stepping is in `stepping/`, the
-self-scrolling column in `autoScroll/`. Read only mode is in `ui/CLAUDE.md`.
+self-scrolling column in `autoScroll/`. Read only mode is in `presentation/CLAUDE.md`.
 
 The guarantee most of this file serves: **every line of a song can be reached with Up and Down alone** (a page turner
 pedal), at any text size on any screen. `LayoutBudget` is its only exception.
