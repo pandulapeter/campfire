@@ -66,4 +66,7 @@ private fun bothDecorations(formatting: List<Formatting>) = formatting.filter { 
     }
 }
 
-private val SCRIPT_SIZE = 0.7.em
+/** How large a raised or lowered text is drawn, as a part of the size of the text it stands in. */
+internal const val SCRIPT_SCALE = 0.7f
+
+private val SCRIPT_SIZE = SCRIPT_SCALE.em

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.print
 
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
+import com.pandulapeter.campfire.presentation.ui.songView.SCRIPT_SCALE
 
 /** A piece of a printed lyric row set in one style, starting at [offset] into the row's text. */
 internal data class PrintLyricPiece(
@@ -21,7 +22,8 @@ internal data class PrintLyricPiece(
 /**
  * The pieces of [fragment], the text from [start] on, each in [base] with the bold and italic of the [formatting] that
  * covers it, which is what the width of a styled prefix of the row is measured in. A fragment no formatting reaches is one
- * piece; the lines and colours change no width, and a raised or lowered text is taken at its full size.
+ * piece; the lines and colours change no width, and a raised or lowered text is measured at the size it is drawn in
+ * ([SCRIPT_SCALE]).
  */
 internal fun styledPieces(formatting: List<Formatting>, start: Int, fragment: String, base: PrintStyle): List<PrintLyricPiece> {
     val end = start + fragment.length
@@ -34,6 +36,7 @@ internal fun styledPieces(formatting: List<Formatting>, start: Int, fragment: St
             text = fragment.substring(pieceStart - start, pieceEnd - start),
             offset = pieceStart - start,
             style = base.copy(
+                size = if (has(Formatting.Style.SUPERSCRIPT) || has(Formatting.Style.SUBSCRIPT)) base.size * SCRIPT_SCALE else base.size,
                 bold = base.bold || has(Formatting.Style.BOLD),
                 italic = base.italic || has(Formatting.Style.ITALIC),
             ),
