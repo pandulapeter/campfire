@@ -297,7 +297,7 @@
     <string name="songs_empty_title">Η βιβλιοθήκη σου είναι άδεια</string>
     <string name="songs_empty_hint">Δημιούργησε ένα τραγούδι, επικόλλησε ένα από το πρόχειρο, κάνε εισαγωγή τραγουδιών, εγγράφων PDF ή Word και αρχείων zip ή πρόσθεσε τη βιβλιοθήκη επίδειξης.</string>
     <string name="songs_create_song">Δημιουργία τραγουδιού</string>
-    <string name="songs_paste_from_clipboard">Επικόλληση από το πρόχειρο</string>
+    <string name="songs_paste_from_clipboard">Επικόλληση τραγουδιού</string>
     <string name="add_songs_hint_title">Πρόσθεσε τα δικά σου τραγούδια</string>
     <string name="add_songs_tip_paste_title">Πρόσθεσε ένα τραγούδι από οποιονδήποτε ιστότοπο</string>
     <string name="add_songs_tip_paste_hint">Αντίγραψε ολόκληρη τη σελίδα ενός τραγουδιού και επικόλλησέ την εδώ. Το Campfire κρατά μόνο το τραγούδι, χωρίς διαφημίσεις και περιττά στοιχεία, και όλα γίνονται στη συσκευή σου.</string>
@@ -700,7 +700,7 @@
     <string name="settings_support">Κέρασέ με έναν καφέ</string>
     <string name="settings_support_description">Στήριξε την ανάπτυξη της εφαρμογής</string>
     <string name="settings_version">Έκδοση %1$s</string>
-    <string name="settings_created_by">Δημιουργήθηκε από τον Péter Pandula</string>
+    <string name="settings_created_by">Δημιουργός: Péter Pandula</string>
 
     <!-- Metronome screen -->
     <string name="metronome">Μετρονόμος</string>
@@ -1598,7 +1598,7 @@
     <string name="shortcut_new">Νέο τραγούδι ή νέα setlist</string>
     <string name="shortcut_paste">Νέο τραγούδι από το αντιγραμμένο κείμενο</string>
     <string name="shortcut_select_all">Επιλογή όλων των τραγουδιών της λίστας, κατά την επιλογή</string>
-    <string name="shortcut_edit">Επεξεργασία του τραγουδιού</string>
+    <string name="shortcut_edit">Επεξεργασία τραγουδιού</string>
     <string name="shortcut_zoom">Μεγαλύτερο ή μικρότερο κείμενο</string>
     <string name="shortcut_zoom_reset">Κείμενο στο κανονικό μέγεθος</string>
     <string name="shortcut_transpose">Αλλαγή τόνου κατά ένα ημιτόνιο πάνω ή κάτω</string>
