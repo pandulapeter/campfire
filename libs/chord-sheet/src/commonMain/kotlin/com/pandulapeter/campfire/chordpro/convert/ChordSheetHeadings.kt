@@ -16,7 +16,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks.repeatCount
  * line: optionally wrapped in brackets or parentheses, optionally numbered before (`1. versszak`) or after (`Verse 1`,
  * `Parte 1 de 3`), optionally marked as repeated (`Chorus x2`, `[Chorus] (x2)`), and optionally ending in a colon.
  * Free text after the heading (`[Verse 1: Some Artist]`, the singer Genius names) is read only where the line is
- * wrapped or ends in a colon, since without either "Chorus of angels sing" would be one.
+ * wrapped or ends in a colon, since without either "Chorus of angels sing" would be one. A Greek word is listed with its
+ * accent and without it, as a heading in capitals is written.
  */
 internal object ChordSheetHeadings {
     /**
@@ -96,6 +97,14 @@ internal object ChordSheetHeadings {
         "\u0441\u043e\u043b\u043e" to "solo",
         "\u043a\u043e\u0434\u0430" to "outro",
         "\u043f\u0440\u043e\u0433\u0440\u0430\u0448" to "interlude",
+        "\u03b5\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03ae" to "intro",
+        "\u03b5\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03b7" to "intro",
+        "\u03c3\u03cc\u03bb\u03bf" to "solo",
+        "\u03c3\u03bf\u03bb\u03bf" to "solo",
+        "\u03c6\u03b9\u03bd\u03ac\u03bb\u03b5" to "outro",
+        "\u03c6\u03b9\u03bd\u03b1\u03bb\u03b5" to "outro",
+        "\u03b9\u03bd\u03c4\u03b5\u03c1\u03bb\u03bf\u03cd\u03b4\u03b9\u03bf" to "interlude",
+        "\u03b9\u03bd\u03c4\u03b5\u03c1\u03bb\u03bf\u03c5\u03b4\u03b9\u03bf" to "interlude",
     )
 
     private const val PRE_CHORUS = "pre-chorus"
@@ -105,28 +114,37 @@ internal object ChordSheetHeadings {
         "Pre-Chorus", "Pre Chorus", "Prechorus", "Pr\u00e9-Refr\u00e3o", "Pre-Coro", "Pre-Estribillo", "Preestribillo", "Pr\u00e9-refrain",
         "Pre-refrain", "Pre-ritornello", "Pre-refren", "Pre-refr\u00e9n", "\u05d8\u05e8\u05d5\u05dd\u05be\u05e4\u05d6\u05de\u05d5\u05df",
         "Predrefr\u00e9n", "P\u0159edrefr\u00e9n", "\u041f\u0435\u0440\u0435\u0434\u043f\u0440\u0438\u0441\u043f\u0456\u0432",
+        "\u03a0\u03c1\u03bf\u03c1\u03b5\u03c6\u03c1\u03ad\u03bd", "\u03a0\u03c1\u03bf\u03c1\u03b5\u03c6\u03c1\u03b5\u03bd",
     )
 
     private val verse = listOf(
         "Verse", "Versszak", "Vsz.", "Vsz", "Ver.", "Ver", "Strophe", "Strofa", "Strof\u0103", "Zwrotka", "Couplet", "Estrofa", "Estrofe", "Verso", "\u05d1\u05d9\u05ea",
         "Sloka", "Sloha", "\u041a\u0443\u043f\u043b\u0435\u0442",
+        "\u039a\u03bf\u03c5\u03c0\u03bb\u03ad", "\u039a\u03bf\u03c5\u03c0\u03bb\u03b5", "\u03a3\u03c4\u03c1\u03bf\u03c6\u03ae", "\u03a3\u03c4\u03c1\u03bf\u03c6\u03b7",
     )
     private val chorus = listOf(
         "Chorus", "Refrain", "Refr\u00e9n", "Ref.", "Ref", "R.", "R", "Ritornello", "Refren", "Refrein", "Refr\u00e3o", "Refrao", "Coro",
         "Estribillo", "Hook", "\u05e4\u05d6\u05de\u05d5\u05df", "\u041f\u0440\u0438\u0441\u043f\u0456\u0432",
+        "\u03a1\u03b5\u03c6\u03c1\u03ad\u03bd", "\u03a1\u03b5\u03c6\u03c1\u03b5\u03bd", "\u03a1\u03b5\u03c6\u03c1\u03b1\u03af\u03bd", "\u03a1\u03b5\u03c6\u03c1\u03b1\u03b9\u03bd",
     )
     private val bridge = listOf(
         "Bridge", "Post-Chorus", "Post Chorus", "Postchorus", "Puente", "Ponte", "Pont", "Brug",
         "\u00c1tk\u00f6t\u00e9s", "\u00c1tvezet\u00e9s", "\u05d2\u05e9\u05e8", "\u05de\u05e2\u05d1\u05e8", "Brid\u017e", "\u0411\u0440\u0438\u0434\u0436",
+        "\u0393\u03ad\u03c6\u03c5\u03c1\u03b1", "\u0393\u03b5\u03c6\u03c5\u03c1\u03b1",
     ) + preChorus
     private val untyped = listOf(
         "Intro", "Outro", "Solo", "Interlude", "Instrumental", "Instrumental break", "Tag", "Coda", "Ending", "Break", "Breakdown", "Vamp",
         "Turnaround", "Parte", "Sz\u00f3l\u00f3", "Assolo", "\u05e4\u05ea\u05d9\u05d7\u05d4", "\u05e1\u05d9\u05d5\u05dd", "\u05e1\u05d5\u05dc\u05d5",
         "S\u00f3lo", "\u0412\u0441\u0442\u0443\u043f", "\u0421\u043e\u043b\u043e", "\u041a\u043e\u0434\u0430", "\u041f\u0440\u043e\u0433\u0440\u0430\u0448", "Tussenspel",
+        "\u0395\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03ae", "\u0395\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03b7", "\u03a3\u03cc\u03bb\u03bf", "\u03a3\u03bf\u03bb\u03bf", "\u03a6\u03b9\u03bd\u03ac\u03bb\u03b5", "\u03a6\u03b9\u03bd\u03b1\u03bb\u03b5",
+        "\u0399\u03bd\u03c4\u03b5\u03c1\u03bb\u03bf\u03cd\u03b4\u03b9\u03bf", "\u0399\u03bd\u03c4\u03b5\u03c1\u03bb\u03bf\u03c5\u03b4\u03b9\u03bf",
     )
 
     /** Words that are also sung, which make a heading on their own only with brackets, a colon, or a chord row or blank line after them. */
-    private val sung = setOf("r", "ver", "ver.", "coro", "parte", "tag", "break", "ending", "hook", "verso", "pont", "ponte", "\u05d1\u05d9\u05ea", "\u05d2\u05e9\u05e8", "\u05de\u05e2\u05d1\u05e8")
+    private val sung = setOf(
+        "r", "ver", "ver.", "coro", "parte", "tag", "break", "ending", "hook", "verso", "pont", "ponte", "\u05d1\u05d9\u05ea", "\u05d2\u05e9\u05e8", "\u05de\u05e2\u05d1\u05e8",
+        "\u03b3\u03ad\u03c6\u03c5\u03c1\u03b1", "\u03b3\u03b5\u03c6\u03c5\u03c1\u03b1", "\u03c3\u03c4\u03c1\u03bf\u03c6\u03ae", "\u03c3\u03c4\u03c1\u03bf\u03c6\u03b7", "\u03c6\u03b9\u03bd\u03ac\u03bb\u03b5", "\u03c6\u03b9\u03bd\u03b1\u03bb\u03b5",
+    )
 
     private val types = buildMap<String, String?> {
         verse.forEach { put(it.lowercase(), "verse") }
