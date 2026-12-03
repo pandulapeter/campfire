@@ -104,8 +104,9 @@ class ChordSheetSiteDetailsTest {
         val result = convert("Time signature: 6/8\nLetra y música: Someone\nComposição: Another\n\nG      C\nHello world")
         assertTrue(result.startsWith("{time: 6/8}\n{artist: Someone}\n{composer: Another}\n"), result)
         assertTrue(convert("Words and Music: Someone\n\nG      C\nHello world").startsWith("{artist: Someone}\n"))
-        // A tempo without a colon is a number alone: a strumming pattern's beat (`Tempo 4: Batida`) is no tempo.
+        // A strumming pattern's beat (`Tempo 4: Batida`) is no tempo.
         assertTrue(convert("Tempo 96\n\nG      C\nHello world").startsWith("{tempo: 96}"))
+        assertTrue(convert("Tempo 120 (swing)\n\nG      C\nHello world").contains("{tempo: 120"))
         assertFalse(convert("Tempo 4: Batida normal para baixo\n\nG      C\nHello world").contains("{tempo"))
         // A long song's composer credited under it, as Cifra Club credits every song, is read there too.
         val verses = List(12) { "G      C\nHello world\n" }.joinToString("\n")
