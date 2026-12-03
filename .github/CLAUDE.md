@@ -175,8 +175,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   to check the wrapper jar) nor any other closed or paid cache service.
 - **Each `tests.yml` job has a build cache entry of its own**, `gradle-build-cache-<job>-<runner>@<run>`, restored as
   the newest of its job's, so a changed build file still starts warm. Only a push to `main` saves one (`CAMPFIRE_BUILD_CACHE`
-  `write`; a PR or a dispatch reads), holding only the entries its tasks read or wrote this run: Gradle sets the time of
-  each it uses, and older ones are deleted before the save.
+  `write`; a PR or a dispatch reads), holding only the entries its tasks read or wrote this run: what was restored is
+  a read-only second cache (`restored-build-cache.init.gradle`), from which Gradle copies what it uses into the saved one.
 - **Shared per runner type**: the dependencies and the wrapper's Gradle (`gradle-dependencies-<runner>@<build files>`,
   saved by `compile`, `desktop-release-linux-arm64`, `test-windows`, and `compile-ios`'s first leg where the key is new) and the
   Kotlin/Native toolchain with the platform libraries' debug caches (`kotlin-native-macOS-ARM64@<Kotlin>+debug-caches`,

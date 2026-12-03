@@ -94,18 +94,20 @@ runs:
         # Gradle's own properties override the checkout's org.gradle.caching=true, so with 'off' no build reads the
         # cache, not even what an earlier build of the same job wrote, nor Xcode's Gradle phase.
         if [ "$mode" = off ]; then
-          mkdir -p ~/.gradle
-          echo "org.gradle.caching=false" >> ~/.gradle/gradle.properties
+          home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$home"
+          echo "org.gradle.caching=false" >> "$home/gradle.properties"
         fi
-    # The paths are repeated in save-gradle-cache, and must stay the same: an entry's version is made of them.
+    # The paths are repeated in save-gradle-cache, and must stay the same: an entry's version is made of them. On Windows
+    # setup-gradle moved Gradle's folder to the faster drive and says so in GRADLE_USER_HOME.
     - name: Restore the dependencies
       id: dependencies
       uses: actions/cache/restore@v6
       with:
         path: |
-          ~/.gradle/caches/modules-2
-          ~/.gradle/caches/journal-1
-          ~/.gradle/wrapper/dists
+          ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/caches/modules-2
+          ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/caches/journal-1
+          ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/wrapper/dists
         key: ${{ steps.keys.outputs.dependencies }}
         restore-keys: ${{ steps.keys.outputs.dependencies-group }}
     # The distribution, LLVM and the other tools it downloads, and the platform libraries' caches it compiles on first
@@ -124,23 +126,30 @@ runs:
       if: ${{ steps.keys.outputs.build-cache == 'true' }}
       uses: actions/cache/restore@v6
       with:
-        path: ~/.gradle/caches/build-cache-1
+        path: ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/caches/build-cache-1
         # Never found by itself (a key is saved once, by the run it names); the prefix restores the newest entry.
         key: ${{ steps.keys.outputs.build-cache-group }}${{ github.run_id }}
         restore-keys: ${{ steps.keys.outputs.build-cache-group }}
-    # An entry already under its key is not saved again. Gradle sets the time of every build cache entry a task reads or
-    # writes, so what is older than this mark when the job saves was used by no task of this run, and is left out of the
-    # new entry: each job's entry holds what its tasks use, rather than growing with every version of every output.
-    - name: Mark what the job starts from
+    # What was restored is moved beside the job's own build cache and read through a second, read-only one
+    # (restored-build-cache.init.gradle): Gradle copies each entry a task takes from there into its own, which so ends
+    # holding exactly what this run's tasks used, and is saved as it is. A file's time would not tell: Gradle leaves it
+    # alone when it reads an entry.
+    - name: Set the restored build cache apart
+      if: ${{ steps.keys.outputs.build-cache == 'true' }}
+      shell: bash
+      run: |
+        home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+        mkdir -p "$home/caches/build-cache-1" "$home/init.d"
+        mv "$home/caches/build-cache-1" "$home/caches/build-cache-restored"
+        cp "$GITHUB_ACTION_PATH/restored-build-cache.init.gradle" "$home/init.d/"
+    # An entry already under its key is not saved again.
+    - name: Leave out the shared caches already saved
       shell: bash
       env:
         DEPENDENCIES_FOUND: ${{ steps.dependencies.outputs.cache-hit }}
         KOTLIN_NATIVE_FOUND: ${{ steps.kotlin-native.outputs.cache-hit }}
       run: |
-        mkdir -p ~/.gradle/caches/build-cache-1
-        touch "$RUNNER_TEMP/gradle-build-cache-since"
         {
-          echo "CAMPFIRE_BUILD_CACHE_SINCE=$RUNNER_TEMP/gradle-build-cache-since"
           if [ "$DEPENDENCIES_FOUND" = true ]; then echo "CAMPFIRE_SAVE_DEPENDENCIES="; fi
           if [ "$KOTLIN_NATIVE_FOUND" = true ]; then echo "CAMPFIRE_SAVE_KOTLIN_NATIVE="; fi
         } >> "$GITHUB_ENV"

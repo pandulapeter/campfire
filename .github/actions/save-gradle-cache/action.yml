@@ -23,16 +23,12 @@ runs:
       if: ${{ env.CAMPFIRE_SAVE_BUILD_CACHE != '' || env.CAMPFIRE_SAVE_DEPENDENCIES != '' || env.CAMPFIRE_SAVE_KOTLIN_NATIVE != '' }}
       shell: bash
       run: ./gradlew --stop
-    # Every entry no task of this job read or wrote (its time is older than setup-jdk's mark) is left out.
-    - name: Drop the task outputs this job did not use
-      if: ${{ env.CAMPFIRE_SAVE_BUILD_CACHE != '' }}
-      shell: bash
-      run: find ~/.gradle/caches/build-cache-1 -type f ! -newer "$CAMPFIRE_BUILD_CACHE_SINCE" -delete
+    # Only what this run's tasks read or wrote is in it: setup-jdk set apart what the job started from.
     - name: Save the build cache
       if: ${{ env.CAMPFIRE_SAVE_BUILD_CACHE != '' }}
       uses: actions/cache/save@v6
       with:
-        path: ~/.gradle/caches/build-cache-1
+        path: ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/caches/build-cache-1
         key: ${{ env.CAMPFIRE_SAVE_BUILD_CACHE }}
     # The paths are setup-jdk's, which must stay the same: an entry's version is made of them.
     - name: Save the dependencies
@@ -40,9 +36,9 @@ runs:
       uses: actions/cache/save@v6
       with:
         path: |
-          ~/.gradle/caches/modules-2
-          ~/.gradle/caches/journal-1
-          ~/.gradle/wrapper/dists
+          ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/caches/modules-2
+          ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/caches/journal-1
+          ${{ runner.os == 'Windows' && env.GRADLE_USER_HOME || '~/.gradle' }}/wrapper/dists
         key: ${{ env.CAMPFIRE_SAVE_DEPENDENCIES }}
     - name: Save the Kotlin/Native toolchain
       if: ${{ env.CAMPFIRE_SAVE_KOTLIN_NATIVE != '' }}

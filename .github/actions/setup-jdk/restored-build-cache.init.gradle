@@ -1,0 +1,17 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+// The build cache a CI job restored, as the remote one Gradle copies what it takes into the local one from (action.yml).
+settingsEvaluated { settings ->
+    settings.buildCache.remote(DirectoryBuildCache) {
+        directory = new File(gradle.gradleUserHomeDir, 'caches/build-cache-restored')
+        push = false
+    }
+}
