@@ -84,7 +84,7 @@ Setlist έτοιμες
 ```
 
 ```
-Στείλε έναν σύνδεσμο
+Στείλε σύνδεσμο
 ```
 
 ## 05-editor headline (50 characters max)
