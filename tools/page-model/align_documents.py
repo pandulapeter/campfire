@@ -18,7 +18,8 @@ Labels the documents' lines (`documents/*.json`, written by `PageCorpusDocuments
   the page line it matches.
 
 Each label file names the song's group (its title, or its page), so the gate never trains on a song it scores. A
-document whose song is not found well enough among its lines is left out rather than fixed by hand.
+document whose song is not found well enough among its lines is left out rather than fixed by hand, the labels an earlier
+run gave it deleted.
 
     .venv/bin/python -I tools/page-model/align_documents.py <corpus folder>
 """
@@ -251,6 +252,10 @@ def main(corpus):
         written += 1
     for identity, reason in skipped:
         print(f"skipped {identity}: {reason}")
+        # Labels of an earlier run belong to lines the document no longer has, and the gate would train on them.
+        label_path = os.path.join(corpus, "labels", identity + ".json")
+        if os.path.isfile(label_path):
+            os.remove(label_path)
     print(f"labelled {written} documents, skipped {len(skipped)}")
 
 
