@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.edit
 import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProAttachmentDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -28,7 +29,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 public object ChordProAttachments {
 
     /** Every file an attachment directive in [text] names, read generously. */
-    public fun referencedSources(text: String): Set<String> = ChordProLines.splitLines(text)
+    public fun referencedSources(text: String): Set<String> = linesOf(text)
         .mapNotNullTo(mutableSetOf(), ChordProAttachmentDirectives::sourceOn)
 
     /**
@@ -48,7 +49,7 @@ public object ChordProAttachments {
         // since there are no more such places than wanted files.
         val inOrder = wanted.iterator()
         val declared = mutableSetOf<String>()
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         val kept = mutableListOf<String>()
         lines.forEach { line ->
             val attachment = ChordProDirectives.matchDirective(line.trim())?.let(ChordProMetaItems::attachment)
@@ -73,7 +74,7 @@ public object ChordProAttachments {
      * and every other byte stay; a text with nothing to rewrite returns unchanged.
      */
     public fun withAttachmentSourcesRewritten(text: String, rewrite: (String) -> String?): String {
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         var isChanged = false
         val rewritten = lines.map { line ->
             val range = ChordProAttachmentDirectives.sourceRangeOn(line) ?: return@map line
@@ -92,7 +93,7 @@ public object ChordProAttachments {
      */
     public fun withoutAttachments(text: String, sources: Set<String>): String {
         if (sources.isEmpty()) return text
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         val kept = lines.filterNot { ChordProAttachmentDirectives.sourceOn(it) in sources }
         return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
     }
@@ -100,4 +101,7 @@ public object ChordProAttachments {
     /** The line that carries [attachment], what the editor inserts; its name cleaned as [setAttachments] cleans it. */
     public fun directive(attachment: ChordProAttachment): String =
         "{meta: ${ChordProMetaItems.ATTACHMENT_NAME} ${listOfNotNull(attachment.source, ChordProDirectiveValues.name(attachment.name)).joinToString(" ")}}"
+
+    private fun linesOf(text: String) =
+        ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProMetaItems.attachment(it) != null }
 }

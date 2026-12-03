@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProTextChange
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 
@@ -83,7 +84,7 @@ public class ChordProSummaryCache internal constructor(
         while (start > 0 && text[start - 1] != '\n' && text[start - 1] != '\r') start--
         var end = position
         while (end < text.length && text[end] != '\n' && text[end] != '\r') end++
-        if (!isLyricLine(text, start, end)) return null
+        if (!isLyricLine(text, start, end) || text[end - 1] == ChordProContinuations.MARKER) return null
         // ChordProLineScanner's rule, walked over the offsets before the line instead of over a list of every line, since
         // it runs on each keystroke and only needs the environment the line stands in.
         var environment: String? = null
@@ -91,6 +92,8 @@ public class ChordProSummaryCache internal constructor(
         while (offset < start) {
             var lineEnd = offset
             while (lineEnd < start && text[lineEnd] != '\n' && text[lineEnd] != '\r') lineEnd++
+            // Read with the line below it, so it may be anything once that changes.
+            if (lineEnd > offset && text[lineEnd - 1] == ChordProContinuations.MARKER && ChordProContinuations.mayContinue(environment)) return null
             val trimmed = text.substring(offset, lineEnd).trim()
             val isDelegated = environment in ChordProEnvironments.delegateEnvironments
             if (!(trimmed.startsWith('#') && !isDelegated)) {

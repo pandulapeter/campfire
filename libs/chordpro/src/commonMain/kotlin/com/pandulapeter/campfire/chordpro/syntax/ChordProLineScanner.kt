@@ -38,10 +38,18 @@ internal object ChordProLineScanner {
         val directive: ChordProDirectives.Directive?,
         /** The lowercase environment open *after* this line, which only a directive line changes. */
         val environmentAfter: String?,
+        /** The lines [raw] was joined from by [read], itself alone for any other. */
+        val writtenLines: List<String> = listOf(raw),
     ) {
         /** Whether [environmentAfter] is one handed to another program. */
         val isDelegatedAfter get() = environmentAfter in ChordProEnvironments.delegateEnvironments
     }
+
+    /**
+     * Every line of [text] as the song reads it, one written over several lines ([ChordProContinuations]) being one line at
+     * the index of its first. What edits the text scans it, since it has to find each line where the file writes it.
+     */
+    fun read(text: String): Sequence<ScannedLine> = scan(ChordProLines.splitLines(text), fromIndex = 0, openEnvironment = null, joinsLines = true)
 
     /** Every line of [text], split by [ChordProLines.splitLines]. */
     fun scan(text: String) = scan(ChordProLines.splitLines(text))
@@ -53,10 +61,15 @@ internal object ChordProLineScanner {
      * The lines of [lines] from [fromIndex] on, the walk resumed with [openEnvironment] open before that line: the
      * [ScannedLine.environmentAfter] of the line above it, which is what an incremental reader kept from its last walk.
      */
-    fun scan(lines: List<String>, fromIndex: Int, openEnvironment: String?): Sequence<ScannedLine> = sequence {
+    fun scan(lines: List<String>, fromIndex: Int, openEnvironment: String?): Sequence<ScannedLine> = scan(lines, fromIndex, openEnvironment, joinsLines = false)
+
+    private fun scan(lines: List<String>, fromIndex: Int, openEnvironment: String?, joinsLines: Boolean): Sequence<ScannedLine> = sequence {
         var environment = openEnvironment
-        for (index in fromIndex until lines.size) {
-            val raw = lines[index]
+        var index = fromIndex
+        while (index < lines.size) {
+            val lineCount = if (joinsLines && ChordProContinuations.mayContinue(environment)) ChordProContinuations.lineCountAt(lines, index) else 1
+            val writtenLines = if (lineCount > 1) lines.subList(index, index + lineCount) else listOf(lines[index])
+            val raw = ChordProContinuations.joined(writtenLines)
             val trimmed = raw.trim()
             val isDelegated = environment in ChordProEnvironments.delegateEnvironments
             val isSourceComment = !isDelegated && trimmed.startsWith(SOURCE_COMMENT)
@@ -76,9 +89,11 @@ internal object ChordProLineScanner {
                     isSourceComment = isSourceComment,
                     directive = directive,
                     environmentAfter = environmentAfter,
+                    writtenLines = writtenLines,
                 )
             )
             environment = environmentAfter
+            index += lineCount
         }
     }
 

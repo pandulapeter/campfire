@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
@@ -86,7 +87,8 @@ public object ChordProPrettifier {
             val delegated = environments.lastOrNull() in ChordProEnvironments.delegateEnvironments
 
             // Braces and hashes inside delegated notation are that language's syntax, even metadata-shaped ones.
-            if (delegated && end != environments.last()) {
+            // So is the rest of a line written over several.
+            if ((delegated && end != environments.last()) || continuesLineAbove(lines, index, environments.lastOrNull())) {
                 output += rawLine
                 continue
             }
@@ -257,6 +259,9 @@ public object ChordProPrettifier {
             return indices[chosen]
         }
     }
+
+    private fun continuesLineAbove(lines: List<String>, index: Int, environment: String?) =
+        index > 0 && lines[index - 1].endsWith(ChordProContinuations.MARKER) && ChordProContinuations.mayContinue(environment)
 
     /**
      * The lines of each song of [lines], by the index of the song in the file, that [prettify] moves into its header: the

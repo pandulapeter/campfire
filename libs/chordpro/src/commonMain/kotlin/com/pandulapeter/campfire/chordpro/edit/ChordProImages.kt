@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
@@ -26,7 +27,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 public object ChordProImages {
 
     /** Every file an image directive in [text] names, never an empty one. */
-    public fun referencedSources(text: String): Set<String> = ChordProLines.splitLines(text)
+    public fun referencedSources(text: String): Set<String> = linesOf(text)
         .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.sourcesOn(line).map { it.value } }
 
     /**
@@ -36,7 +37,7 @@ public object ChordProImages {
      * with nothing to rewrite returns unchanged.
      */
     public fun withSourcesRewritten(text: String, rewrite: (String) -> String?): String {
-        val lines = ChordProLines.splitLines(text)
+        val lines = linesOf(text)
         var isChanged = false
         val rewritten = lines.map { line ->
             val sources = ChordProImageDirectives.sourcesOn(line)
@@ -64,4 +65,7 @@ public object ChordProImages {
     }
 
     private fun isLineBreak(character: Char) = character == '\n' || character == '\r'
+
+    private fun linesOf(text: String) =
+        ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProImageDirectives.isImageName(it.name) }
 }

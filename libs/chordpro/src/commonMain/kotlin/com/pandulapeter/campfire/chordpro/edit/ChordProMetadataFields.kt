@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -131,7 +132,7 @@ public object ChordProMetadataFields {
 
     private fun set(text: String, field: Field, value: String?): String {
         val newValue = value?.replace('\r', ' ')?.replace('\n', ' ')?.trim()?.takeIf { it.isNotEmpty() }
-        val lines = ChordProLines.splitLines(text)
+        val lines = ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text)) { ChordProHeaderLayout.metadataKind(it) == field.directiveName }
         val indices = lines.indices.filter { lines[it].kind() == field.directiveName }
         // Several lines of a credit are edited as the one value they are shown as, so the same value keeps them apart.
         if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(lines[it].value().orEmpty()) } }.value) {
