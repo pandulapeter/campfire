@@ -53,11 +53,14 @@ public class ChordProSummaryCache internal constructor(
             if (text === oldText || text == oldText) return oldSummary
             val change = ChordProTextChange.between(oldText, text)
             val line = safeLine
+            val lineEnd = (line?.last ?: 0) + text.length - oldText.length
+            // A line the edit leaves ending in a backslash is read with the one below it from now on.
             if (line != null && change.oldStart >= line.first && change.oldEnd <= line.last && change.newEnd >= line.first &&
-                isHarmlessEdit(oldText, text, change, line.first) && isLyricLine(text, line.first, line.last + text.length - oldText.length)
+                isHarmlessEdit(oldText, text, change, line.first) && isLyricLine(text, line.first, lineEnd) &&
+                text.getOrNull(lineEnd - 1) != ChordProContinuations.MARKER
             ) {
                 previousText = text
-                safeLine = line.first..(line.last + text.length - oldText.length)
+                safeLine = line.first..lineEnd
                 return oldSummary
             }
             return scanAndRemember(text, change.newEnd)

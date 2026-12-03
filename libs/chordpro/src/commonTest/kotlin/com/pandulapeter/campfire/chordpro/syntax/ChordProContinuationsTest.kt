@@ -70,4 +70,12 @@ class ChordProContinuationsTest {
             assertEquals(ChordProParser.summarize(it), cache.summaryOf(it))
         }
     }
+
+    @Test
+    fun `the summary follows an edit that leaves a line ending in a backslash`() {
+        val cache = ChordProSummaryCache()
+        listOf("Path C:\\x\n{key: G}\n", "Path C:\\xy\n{key: G}\n", "Path C:\\\n{key: G}\n").forEach {
+            assertEquals(ChordProParser.summarize(it), cache.summaryOf(it))
+        }
+    }
 }
