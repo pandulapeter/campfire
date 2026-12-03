@@ -33,6 +33,7 @@ internal class ScriptFolding(
  * One row per script, Hebrew first: its points and cantillation, and its five final letters. Arabic's harakat, the
  * superscript alef, and the small marks Quranic and religious texts carry follow, and its tatweel; its letters'
  * contextual forms are separate code points only in the presentation forms blocks, which text typed today does not use.
+ * Greek has its final sigma alone, its accents being `withoutAccent`'s.
  */
 private val SCRIPT_FOLDINGS = listOf(
     ScriptFolding(
@@ -47,11 +48,17 @@ private val SCRIPT_FOLDINGS = listOf(
         baseLetters = "",
         fillers = "\u0640",
     ),
+    ScriptFolding(
+        marks = emptyList(),
+        letterForms = "ς",
+        baseLetters = "σ",
+        fillers = "",
+    ),
 )
 
-/** Below the first script of [SCRIPT_FOLDINGS] nothing is folded, which is every character of a Latin or Cyrillic text. */
+/** Below the first script of [SCRIPT_FOLDINGS] nothing is folded, which is every character of a Latin text. */
 private val FIRST_FOLDED = SCRIPT_FOLDINGS.minOf { folding ->
-    minOf(folding.marks.minOf { it.first }, folding.letterForms.minOrNull() ?: Char.MAX_VALUE)
+    minOf(folding.marks.minOfOrNull { it.first } ?: Char.MAX_VALUE, folding.letterForms.minOrNull() ?: Char.MAX_VALUE)
 }
 
 /** A mark of one of [SCRIPT_FOLDINGS]' rows, which sorting and searching drop. */

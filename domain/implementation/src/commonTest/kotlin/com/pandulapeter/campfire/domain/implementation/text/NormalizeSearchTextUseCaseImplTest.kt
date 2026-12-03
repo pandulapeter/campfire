@@ -50,6 +50,13 @@ internal class NormalizeSearchTextUseCaseImplTest {
     }
 
     @Test
+    fun `a greek query finds a word whatever its accents and its final sigma`() {
+        assertEquals(normalizeSearchText("αγαπη"), normalizeSearchText("Αγάπη"))
+        assertEquals(normalizeSearchText("προυπολογισμος"), normalizeSearchText("ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ"))
+        assertTrue(normalizeSearchText("Οδοσήμανση").contains(normalizeSearchText("οδός")))
+    }
+
+    @Test
     fun `marks of other scripts are kept`() {
         assertEquals("नमस्ते", normalizeSearchText("नमस्ते"))
     }

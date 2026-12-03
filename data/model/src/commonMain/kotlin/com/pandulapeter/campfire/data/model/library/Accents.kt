@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.model.library
 
 /**
- * The lowercase Latin letter behind an accented one, or the character itself when there is none. Shared by the text
+ * The lowercase Latin or Greek letter behind an accented one, or the character itself when there is none. Shared by the text
  * normalization behind sorting and searching (`:domain:implementation`) and by [LibraryFiles.normalizedName], which
  * both need a song title to come out as the plain letters someone would have typed looking for it.
  *
@@ -19,6 +19,9 @@ package com.pandulapeter.campfire.data.model.library
  * which a keyboard without them spells with the bare letter all the same (`ł`, `đ`, the Turkish dotless `ı`). A
  * letter left out of it is not kept either: `normalizedName` turns it into a separator, which files a Polish or a
  * Vietnamese title under a name with holes in it, and under a different name from the same title written decomposed.
+ *
+ * The Greek rows are the monotonic letters written today. They reach sorting and searching alone: a file name keeps every
+ * letter that is not Latin as it is written.
  *
  * Only lowercase letters are listed, since both callers lowercase first. A string per letter rather than a map, so
  * that nothing boxes a Char, and everything below the first accented letter returns at once, which is almost every
@@ -55,6 +58,13 @@ fun Char.withoutAccent() = when {
     this in "ẋẍ" -> 'x'
     this in "ýÿŷȳẏẙỳỵỷỹ" -> 'y'
     this in "źżžƶẑẓẕ" -> 'z'
+    this == 'ά' -> 'α'
+    this == 'έ' -> 'ε'
+    this == 'ή' -> 'η'
+    this in "ίϊΐ" -> 'ι'
+    this == 'ό' -> 'ο'
+    this in "ύϋΰ" -> 'υ'
+    this == 'ώ' -> 'ω'
     else -> this
 }
 
