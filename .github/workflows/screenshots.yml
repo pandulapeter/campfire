@@ -52,10 +52,10 @@ on:
         type: string
         required: false
       part:
-        description: 'Which artifact to make: others (Google Play and Microsoft) needs no macOS runner; empty makes both'
+        description: 'Which artifact to make: others (Google Play and Microsoft) needs no macOS runner; all makes both'
         type: choice
-        options: ['', 'others']
-        default: ''
+        options: [all, others]
+        default: all
 
 permissions:
   contents: read
