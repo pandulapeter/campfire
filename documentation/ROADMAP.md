@@ -17,9 +17,10 @@ What's planned for Campfire, grouped by area.
   chord sites people use for the page model, which has seen four Greek songs, none with chords. The pages are
   collected, labelled, and trained on as `tools/page-model/CLAUDE.md` says, so that Greek songs import well by the time
   the language ships.
-- **Top priority: a release is one button**: publishing the GitHub release takes the latest version, regenerates every
-  screenshot, updates every listing, and submits every store, waiting and retrying by itself.
-  Plan: [one-button-release.md](plans/one-button-release.md)
+- **Google Play's foldable rules, before April 2027**: from then on Play takes an update only with three foldable
+  screenshots (an unfolded 1:1 and 4:3, and a folded 10:16), and only if the app passes its adaptive quality checks on
+  foldables. Play's API has no type for these screenshots yet (checked in December 2026), so they wait for one to be
+  uploaded by the release, and are uploaded by hand only if the deadline comes first.
 - **The full gate of the plain page model**: five held-out folds of the two-model ensemble that now crops pastes and
   documents, as the baseline for later retrains; about ten hours on the GPU, started from a copy-paste prompt.
   Plan: [page-model-full-gate.md](plans/page-model-full-gate.md)
