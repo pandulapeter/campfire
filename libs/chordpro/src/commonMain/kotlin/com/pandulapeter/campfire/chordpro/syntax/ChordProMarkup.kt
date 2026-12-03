@@ -133,7 +133,7 @@ public object ChordProMarkup {
                 if (style == Formatting.Style.COLOR) {
                     // A colour inside another takes its place until it ends, so the one around it is cut in two.
                     if (colors.isNotEmpty()) formatting.addRange(starts[styleIndex], result.length, style, colors.last())
-                    if (tag.isClosing) colors.removeLast() else colors.add(tag.color)
+                    if (tag.isClosing) colors.removeLastOrNull() else colors.add(tag.color)
                     starts[styleIndex] = result.length
                 } else if (tag.isClosing) {
                     // Nested tags of one style (`<b><strong>`) are one range, ending with the outermost.

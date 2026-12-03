@@ -37,6 +37,7 @@ fast_checks() {
     python3 .github/scripts/store_listings.py --check
     python3 .github/scripts/check_doc_names.py --staged
     python3 .github/scripts/check_regexes.py
+    python3 .github/scripts/check_list_removals.py
     python3 .github/scripts/check_test_names.py
     python3 .github/scripts/check_constructor_properties.py --staged
     # The IDE drops the shared iOS run configurations now and then, and a commit staging everything has carried that

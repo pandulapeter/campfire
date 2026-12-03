@@ -108,6 +108,9 @@ jobs:
       # expression and call, in seconds, as the pre-commit hook does.
       - name: Check the regular expressions' braces
         run: python3 .github/scripts/check_regexes.py
+      # A list's removeFirst() and removeLast() crash on Android 14 and older, which desktopTest cannot show.
+      - name: Check the list removals
+        run: python3 .github/scripts/check_list_removals.py
       # Android's DEX format refuses an apostrophe, a comma, or a plus in a test name the JVM accepts, and Kotlin/Native a
       # comma; every module's common tests run on both.
       - name: Check the device-tested test names
