@@ -28,7 +28,8 @@ public object ChordProPrettifier {
      * with a final newline. Repeated directives keep their relative order. Source comments and settings anchor
      * metadata groups; body directives (including key changes) stay where they were written. Lyrics and the inside
      * of environments retain their whitespace, including blank lines in tabs, grids and delegated notation, except for
-     * the blank lines that end a section, right before its `{end_of_…}`. An `{end_of_…}` that closes nothing ends the
+     * the blank lines that end a section, right before its `{end_of_…}` (but one that a line ending in a backslash goes on
+     * in, which is the end of that line). An `{end_of_…}` that closes nothing ends the
      * paragraph it stands in as the parser reads it: any other closes it, so a break after it is set apart, and a stray
      * `{end_of_tab}` or `{end_of_grid}` does not, so no blank line is put after it.
      *
