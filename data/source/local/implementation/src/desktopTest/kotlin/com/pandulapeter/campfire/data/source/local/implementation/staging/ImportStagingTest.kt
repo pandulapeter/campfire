@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
@@ -24,6 +25,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import java.nio.file.Files
 import kotlin.random.Random
 import kotlin.test.Test
@@ -329,6 +331,26 @@ class ImportStagingTest {
         assertFailsWith<IllegalStateException> { open.write(bytes(1), 0, 1) }
         assertFailsWith<IllegalStateException> { staging.openArchive(deleted, announcedSize = null) }
         assertEquals(listOf(keptFile.name), storage.stagedNames())
+    }
+
+    @Test
+    fun `requests stay live while many others are made`() = runTest {
+        val staging = ImportStaging(LimitedFileStorage(capacity = MIB), Logger.Standard)
+        val made = List(50_000) { staging.newRequest() }
+
+        val misses = withContext(Dispatchers.Default) {
+            val adding = launch { repeat(100_000) { staging.newRequest() } }
+            val reading = async {
+                var count = 0
+                var index = 0
+                while (adding.isActive) if (!staging.isLive(made[index++ % made.size])) count++
+                count
+            }
+            adding.join()
+            reading.await()
+        }
+
+        assertEquals(0, misses)
     }
 
     @Test

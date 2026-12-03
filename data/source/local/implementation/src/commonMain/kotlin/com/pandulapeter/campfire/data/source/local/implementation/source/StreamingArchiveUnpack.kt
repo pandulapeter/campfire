@@ -198,7 +198,7 @@ internal class StreamingArchiveUnpack(
         }
     }
 
-    private fun Exception.isNotTheArchives() =
+    private suspend fun Exception.isNotTheArchives() =
         this is StagingRefusedException || this is LibraryStorageException || isOutOfSpace() || !staging.isLive(request)
 
     /**

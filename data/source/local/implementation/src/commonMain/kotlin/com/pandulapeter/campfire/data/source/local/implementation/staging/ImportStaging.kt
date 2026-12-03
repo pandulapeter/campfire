@@ -56,7 +56,12 @@ internal class ImportStaging(
 
     /** Held while a request's files are named, renamed, recorded, or deleted, so that a deletion never misses one. */
     private val files = Mutex()
+
+    /** Held only to change or read [liveRequests], never across a storage call, since every write of a sink asks [isLive]. */
+    private val live = Mutex()
     private var lastNumber = 0L
+
+    /** Changed under both [files] and [live], so read under either. */
     private val liveRequests = mutableSetOf<Long>()
 
     /** The unpacked files each live request holds, by name, so that a second entry of the same content is not staged twice. */
@@ -71,7 +76,7 @@ internal class ImportStaging(
 
     /** A new request, whose files stay until [deleteRequest] or the next launch. */
     suspend fun newRequest(): StagingRequest = files.withLock {
-        StagingRequest(++lastNumber).also { liveRequests += it.id }
+        StagingRequest(++lastNumber).also { request -> live.withLock { liveRequests += request.id } }
     }
 
     /**
@@ -235,7 +240,7 @@ internal class ImportStaging(
      */
     suspend fun deleteRequest(request: StagingRequest) = withContext(NonCancellable) {
         files.withLock {
-            liveRequests -= request.id
+            live.withLock { liveRequests -= request.id }
             unpackedFiles -= request.id
             val prefix = prefixOf(request)
             movedFiles.keys.removeAll { it.startsWith(prefix) }
@@ -281,7 +286,7 @@ internal class ImportStaging(
     /** The unpacked files [request] holds now, which a later sink of the same content is handed instead of a new one. */
     suspend fun unpackedNamesOf(request: StagingRequest): Set<String> = files.withLock { unpackedFiles[request.id]?.keys?.toSet().orEmpty() }
 
-    internal fun isLive(request: StagingRequest) = request.id in liveRequests
+    internal suspend fun isLive(request: StagingRequest) = live.withLock { request.id in liveRequests }
 
     /** Puts a platform's own file at [name], for [StagingSink.take]. */
     internal suspend fun takeInto(name: String, file: Any, onProgress: (Long) -> Unit) =
