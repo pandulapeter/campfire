@@ -201,16 +201,14 @@ for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlis
   open_link "$LINK"
 done
 
-# Last, since the editor they open keeps its text over a restart and refuses every link after it.
+# Last, since the editor it opens keeps its text over a restart and refuses every link after it.
 stop
 BEFORE=$(opened_links)
 start "campfire://song/$SONG"
 [ "$(opened_links)" -gt "$BEFORE" ] || fail "The release build started by campfire://song/$SONG never opened it."
 check_log "a launch by campfire://song/$SONG"
 echo "Survived: a launch by campfire://song/$SONG."
-# New song before Paste a song, which opens the editor on whatever the clipboard holds and so refuses a link after it.
 open_link new
-open_link paste
 stop
 cat "$LOG"
 echo "$STARTED and followed every link."

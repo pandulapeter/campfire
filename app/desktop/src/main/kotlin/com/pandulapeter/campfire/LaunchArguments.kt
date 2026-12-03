@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire
 
 import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.presentation.ui.navigation.AppLinks
+import com.pandulapeter.campfire.presentation.ui.navigation.BrowserRoutes
 import java.io.File
 
 /**
@@ -37,13 +39,18 @@ internal fun openLaunchArguments(arguments: List<String>) {
 /**
  * Sends a shared link, in any of its forms, to [SharedLinks], and any other `campfire://` address, one of the app's own
  * links, to [OpenedAppLinks]. A shared link too broken to read is dropped rather than taken for an app link, which would
- * open the home screen for it.
+ * open the home screen for it. Paste a song is no link of the desktop's: any web page can open one, and none has a reason
+ * to have the clipboard read.
  */
 internal fun openLink(address: String) {
     if (ShareLinks.isLinkAddress(address)) {
         ShareLinks.parse(address)?.let(SharedLinks::open)
     } else if (address.startsWith(APP_LINK_PREFIX, ignoreCase = true)) {
-        OpenedAppLinks.open(address)
+        if (AppLinks.pathOf(address)?.let(BrowserRoutes.LinkAction::of) == BrowserRoutes.LinkAction.PASTE_SONG) {
+            println("App link ignored: Paste a song.")
+        } else {
+            OpenedAppLinks.open(address)
+        }
     } else {
         ShareLinks.parse(address)?.let(SharedLinks::open)
     }
