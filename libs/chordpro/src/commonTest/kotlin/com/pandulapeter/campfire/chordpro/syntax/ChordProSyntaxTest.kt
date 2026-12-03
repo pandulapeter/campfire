@@ -45,6 +45,15 @@ class ChordProSyntaxTest {
     }
 
     @Test
+    fun `the looks the app draws its own way are no lyrics whichever way they are spelled`() {
+        val looks = listOf("chorus", "label", "footer", "toc").flatMap { part -> listOf("font", "size", "colour").map { part + it } }
+        (looks + "sortartist").forEach { name ->
+            assertEquals(ChordProDirectives.Directive(name, "10"), ChordProDirectives.matchDirective("{$name 10}"))
+            assertEquals(ChordProDirectives.Directive(name, "10"), ChordProDirectives.matchDirective("{$name: 10}"))
+        }
+    }
+
+    @Test
     fun `a negated selector names the directive it is written on`() {
         assertEquals(ChordProDirectives.Directive("tag", "Folk"), ChordProDirectives.matchDirective("{tag-guitar!: Folk}"))
     }

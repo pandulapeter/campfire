@@ -39,7 +39,8 @@ public object ChordProDirectives {
         "image", "columns", "col", "highlight", "pagetype", "titles", "sorttitle", "arranger", "copyright", "grid", "g",
         "no_grid", "ng", "diagrams", "textfont", "tf", "textsize", "ts", "textcolour", "chordfont", "cf", "chordsize", "cs",
         "chordcolour", "tabfont", "tabsize", "tabcolour", "gridfont", "gridsize", "gridcolour", "titlefont", "titlesize",
-        "titlecolour",
+        "titlecolour", "chorusfont", "chorussize", "choruscolour", "labelfont", "labelsize", "labelcolour", "footerfont",
+        "footersize", "footercolour", "tocfont", "tocsize", "toccolour", "sortartist",
     )
 
     /**
