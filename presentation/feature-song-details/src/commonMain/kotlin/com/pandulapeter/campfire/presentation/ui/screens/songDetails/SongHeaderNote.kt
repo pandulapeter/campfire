@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_dot
@@ -67,6 +68,8 @@ internal fun SongHeaderNote(
                 text = currentText,
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalSecondAccentColor.current,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
