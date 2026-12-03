@@ -167,7 +167,7 @@ internal object SongHeader {
                 lines[artist].source.spans.maxOfOrNull { it.size }?.let { it < (lines[first].source.spans.maxOfOrNull { span -> span.size } ?: 1.0) } == true)) {
             trailing += "{artist: ${headerValue(credit ?: lines[artist].text.trim())}}"
             omitted += artist
-        } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart || isCenteredUnder(lines[artist], lines[first], lines))) {
+        } else if (kinds.getOrNull(artist) == LineKind.LYRIC && (lines[artist].isHeaderPart && !ChordSheetTitles.isPageHeading(title) || isCenteredUnder(lines[artist], lines[first], lines))) {
             // The part printed beside the title, or the line centred under a centred one, is the subtitle the ChordPro
             // app sets there.
             leading += "{subtitle: ${headerValue(lines[artist].text.trim())}}"

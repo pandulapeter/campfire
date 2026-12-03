@@ -49,4 +49,12 @@ class ChordSheetTitlesTest {
         val title = "אקורדים של הלב"
         assertEquals(title to null, ChordSheetTitles.split(title))
     }
+
+    @Test
+    fun `a heading naming the page’s kind is a page’s heading and a plain title is not`() {
+        assertEquals(true, ChordSheetTitles.isPageHeading("Riverlight Chords by The Invented Band"))
+        assertEquals(true, ChordSheetTitles.isPageHeading("\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd \u05dc\u05e9\u05d9\u05e8 \u05d2\u05e9\u05dd \u05e7\u05dc"))
+        assertEquals(false, ChordSheetTitles.isPageHeading("Riverlight"))
+        assertEquals(false, ChordSheetTitles.isPageHeading("The Invented Band - Riverlight"))
+    }
 }

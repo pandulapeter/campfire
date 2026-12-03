@@ -59,6 +59,12 @@ internal object ChordSheetTitles {
         }
     }
 
+    /**
+     * Whether [line] is a web page's heading naming the page's kind (`Riverlight Chords`, `אקורדים לשיר …`), which the
+     * ChordPro app never prints: the text printed beside it is the page's (an advertisement, a control), not a subtitle.
+     */
+    fun isPageHeading(line: String) = kindFirst(line) != null || pageKind.matchEntire(line.trim()) != null
+
     private fun comparable(text: String) = text.trim().lowercase().replace(spaces, " ")
 
     private val restatement = Regex("\\s*:\\s+|\\s+[-\u2013\u2014]\\s+")
