@@ -214,7 +214,7 @@ def main(package_name, apk, mapping, release_name, priority, notes_file, draft, 
         "versionCodes": [str(version_code)],
         # A draft is rolled out from the Play Console once whatever the release needs there has been done by hand.
         "status": "draft" if draft else "completed",
-        # What the in-app update gate in :presentation reads; see the Updates section of CLAUDE.md for the thresholds.
+        # What the in-app update gate in :presentation reads; see its ui/update/CLAUDE.md for the thresholds.
         "inAppUpdatePriority": int(priority),
         "releaseNotes": release_notes,
     }]})
