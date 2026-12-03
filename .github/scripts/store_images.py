@@ -46,6 +46,9 @@ SETS = {
     "app-store": {
         "iphone": "APP_IPHONE_67",
         "ipad": "APP_IPAD_PRO_3GEN_129",
+        "iphone-duo": "IPHONE_DUO",
+        "header": "PRODUCT_PAGE_HEADER",
+        "search-results": "SEARCH_RESULTS",
     },
     "mac-app-store": {
         "mac": "APP_DESKTOP",
@@ -62,11 +65,7 @@ MANUAL = {
         "chromebook": "Play's API has no image type for Chromebook screenshots",
         "icon": "set once, in the Play Console",
     },
-    "app-store": {
-        "iphone-duo": "App Store Connect has no display type for a foldable iPhone yet",
-        "header": "the product page's header is not in App Store Connect's API",
-        "search-results": "the search results image is not in App Store Connect's API",
-    },
+    "app-store": {},
     "mac-app-store": {},
     "microsoft-store": {},
 }
@@ -99,6 +98,9 @@ RULES = {
     "featureGraphic": Rules(minimum=1, maximum=1, sizes=frozenset({(1024, 500)}), max_bytes=15 * MEGABYTE),
     "APP_IPHONE_67": Rules(minimum=1, maximum=10, sizes=frozenset({(1320, 2868), (2868, 1320), (1290, 2796), (2796, 1290)})),
     "APP_IPAD_PRO_3GEN_129": Rules(minimum=1, maximum=10, sizes=frozenset({(2064, 2752), (2752, 2064), (2048, 2732), (2732, 2048)})),
+    "IPHONE_DUO": Rules(minimum=1, maximum=10, sizes=frozenset({(2853, 2007), (2007, 2853), (2034, 1398), (1398, 2034)})),
+    "PRODUCT_PAGE_HEADER": Rules(minimum=1, maximum=1, sizes=frozenset({(3840, 1646), (5244, 2950)})),
+    "SEARCH_RESULTS": Rules(minimum=1, maximum=1, sizes=frozenset({(3840, 2560), (5244, 2950)})),
     "APP_DESKTOP": Rules(minimum=1, maximum=10, sizes=frozenset({(1280, 800), (1440, 900), (2560, 1600), (2880, 1800)})),
     "Screenshot": Rules(minimum=1, maximum=10, short_side=(768, 2160), long_side=(1366, 3840), max_bytes=50 * MEGABYTE),
     "StoreLogo9x16": Rules(minimum=1, maximum=1, sizes=frozenset({(720, 1080), (1440, 2160)}), max_bytes=50 * MEGABYTE),

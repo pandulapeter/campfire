@@ -111,11 +111,10 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   Each store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run has no
   images for is left alone; a store whose `listings` are off keeps its images.
 - **By store**: Play replaces phone, 7" and 10" screenshots and the feature graphic in the release's edit. App Store
-  Connect replaces the 6.9" iPhone, 13" iPad, and Mac sets of each localization and submits only once every image is
-  `COMPLETE`. Partner Center replaces the desktop screenshots, the poster, and the box art in the submission it
+  Connect replaces the 6.9" iPhone, 13" iPad, and Mac sets of each localization, and the iPhone Duo's, the header, and the
+  search results image through its asset library (`app_store_assets.py`), and submits only once every image is processed. Partner Center replaces the desktop screenshots, the poster, and the box art in the submission it
   commits.
-- **Still by hand** (`store_images.py`'s `MANUAL`): Play's Chromebook screenshots and icon, the iPhone Duo set (no
-  display type yet), and Apple's product page header and search results image. Microsoft's poster and box art are
+- **Still by hand** (`store_images.py`'s `MANUAL`): Play's Chromebook screenshots and icon. Microsoft's poster and box art are
   rendered into every language's folder, since Partner Center keeps images per listing, and replaced with the
   screenshots.
 - **The website and the README**: `website-screenshots` rsyncs the artifact over the website's `assets/screenshots/`

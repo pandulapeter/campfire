@@ -286,7 +286,6 @@ End with the owner's checklist for the release that ships the language, which no
 - **The release**: leave `screenshots` on (a new language turns it on; Partner Center takes no listing without them)
   and check `whats-new <code>` is in the description (prepare-release writes it).
 - **After it, by hand** (`store_images.py`'s `MANUAL`, framed into the screenshots artifact's `store/`): Play's
-  Chromebook screenshots for the language, and Apple's product page header and search results image for it, uploaded in
-  their consoles; then look over each store's new listing (App Store Connect's privacy policy, support, and marketing
+  Chromebook screenshots for the language, uploaded in the Play Console; then look over each store's new listing (App Store Connect's privacy policy, support, and marketing
   URLs pointing at the language's pages; Play's and Partner Center's text, title, and images) and answer any store
   question the release left (a Partner Center certification note, App Review).

@@ -43,8 +43,8 @@ def framed(folder, languages=("en",)):
             write_png(folder / f"mac-app-store/{code}/mac-{number}.png", 2880, 1800)
             write_png(folder / f"microsoft-store/{code}/windows-{number}.png", 2880, 1800)
         write_png(folder / f"google-play/{code}/feature-graphic.png", 1024, 500)
-        write_png(folder / f"app-store/{code}/header.png", 4320, 1080)
-        write_png(folder / f"app-store/{code}/search-results.png", 1320, 2868)
+        write_png(folder / f"app-store/{code}/header.png", 3840, 1646)
+        write_png(folder / f"app-store/{code}/search-results.png", 3840, 2560)
         write_png(folder / f"microsoft-store/{code}/poster-art.png", 1440, 2160)
         write_png(folder / f"microsoft-store/{code}/box-art.png", 2160, 2160)
     write_png(folder / "google-play/icon.png", 512, 512, color_type=6)
@@ -65,7 +65,8 @@ class StoreImagesTest(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual({"phoneScreenshots": 16, "sevenInchScreenshots": 16, "tenInchScreenshots": 16, "featureGraphic": 2},
                          counts["google-play"])
-        self.assertEqual({"APP_IPHONE_67": 16, "APP_IPAD_PRO_3GEN_129": 16}, counts["app-store"])
+        self.assertEqual({"APP_IPHONE_67": 16, "APP_IPAD_PRO_3GEN_129": 16, "IPHONE_DUO": 16, "PRODUCT_PAGE_HEADER": 2,
+                          "SEARCH_RESULTS": 2}, counts["app-store"])
 
     def test_sets_are_in_the_listings_order_whatever_the_file_names_sort_as(self):
         framed(self.folder)
@@ -128,8 +129,7 @@ class StoreImagesTest(unittest.TestCase):
         framed(self.folder, ["en", "hu"])
         lines = [line for line in manual_summary(self.folder).splitlines() if line.startswith("- ")]
         self.assertIn("- `google-play/<language>/chromebook-<n>.png`: Play's API has no image type for Chromebook screenshots.", lines)
-        self.assertIn("- `app-store/<language>/header.png`: the product page's header is not in App Store Connect's API.", lines)
-        self.assertEqual(5, len(lines))
+        self.assertEqual(2, len(lines))
 
     def test_a_file_that_is_not_a_png_fails(self):
         framed(self.folder)

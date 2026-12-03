@@ -312,6 +312,7 @@ class MainTest(unittest.TestCase):
                 mock.patch.object(app_store_submission, "request"), \
                 mock.patch.object(app_store_submission, "write_listing"), \
                 mock.patch.object(app_store_submission, "replace_screenshots", replace), \
+                mock.patch.object(app_store_submission, "place_images"), \
                 mock.patch.object(app_store_submission, "submit", lambda *_: calls.append("submit")), \
                 mock.patch.object(store_listings, "app_languages", return_value=["en"]), \
                 mock.patch("builtins.print"):

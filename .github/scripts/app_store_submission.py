@@ -42,8 +42,8 @@ version, with a warning. With --no-listings only the notes are written, and a mi
 The screenshots are the framing's store folder (store_images.py), which the run that made them has already checked
 against App Store Connect's rules. Each display type a language has images of is emptied and refilled in every
 localization of that language, in the listing's order, so a shot taken out of the listing goes from the store too and a
-repeated run ends where the first did; a display type with no images, the iPhone Duo's among them, which the API has no
-type for, is left as it is. App Store Connect processes each image after its upload, and the version is submitted only
+repeated run ends where the first did; a display type with no images is left as it is. The
+iPhone Duo's, the product page's header, and the search results image go in through the asset library (app_store_assets.py). App Store Connect processes each image after its upload, and the version is submitted only
 once every one has been processed: one it refuses, or one still processing after SCREENSHOT_TIMEOUT_SECONDS, fails the
 run first, since a version submitted with half its screenshots would be reviewed and released that way.
 
@@ -68,8 +68,9 @@ from pathlib import Path
 
 import store_images
 import store_listings
+from app_store_assets import PLACEMENTS, place_images, upload_part
 from app_store_signing import request
-from store_http import REQUEST_ATTEMPTS, REQUEST_TIMEOUT_SECONDS, fail
+from store_http import REQUEST_TIMEOUT_SECONDS, fail
 
 # The states in which a version still takes a build, notes and a submission. READY_FOR_REVIEW is a version added to a
 # review submission that has not been submitted yet, which is what "Add for Review" in App Store Connect leaves behind.
@@ -367,29 +368,6 @@ def write_listing(app_id, platform, version, notes, has_earlier, write_listings)
     write_version_fields(version, listings)
 
 
-def upload_part(operation, data, name):
-    """One of the upload operations App Store Connect hands out for a reserved image: raw bytes to a signed URL."""
-    offset = operation["offset"]
-    headers = {header["name"]: header["value"] for header in operation.get("requestHeaders") or []}
-    call = urllib.request.Request(
-        operation["url"], data=data[offset:offset + operation["length"]], headers=headers, method=operation["method"],
-    )
-    for attempt in range(1, REQUEST_ATTEMPTS + 1):
-        try:
-            with urllib.request.urlopen(call, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-                response.read()
-                return
-        # A part is the same bytes to the same place however often it is sent, so any failure the service or the
-        # network may not repeat is tried again. The URL is signed, and never printed.
-        except (OSError, http.client.HTTPException) as error:
-            code = getattr(error, "code", None)
-            if attempt < REQUEST_ATTEMPTS and (code is None or code == 429 or code >= 500):
-                print(f"Uploading {name} failed ({code or error}), trying again in {10 * attempt} s.")
-                time.sleep(10 * attempt)
-                continue
-            fail(f"Uploading {name} failed: {code or error}.")
-
-
 def upload_screenshot(set_id, path):
     """Reserves, uploads, and commits one image into a screenshot set, returning its ID."""
     path = Path(path)
@@ -474,7 +452,7 @@ def replace_screenshots(version, platform, folder):
     matched, _, _ = store_listings.match_locales(list(by_locale), store_listings.app_languages())
     uploaded = []
     for locale, code in matched.items():
-        images = store_images.images(folder, store, code)
+        images = {kind: paths for kind, paths in store_images.images(folder, store, code).items() if kind not in PLACEMENTS}
         if not images:
             continue
         localization = by_locale[locale]
@@ -557,6 +535,8 @@ def main(bundle_identifier, platform, version, build_number, notes_file, prepare
     # Store Connect keeps its images too.
     if screenshots is not None and write_listings:
         replace_screenshots(store_version, platform, screenshots)
+        if platform == "IOS":
+            place_images(app["id"], store_version, screenshots)
     elif screenshots is not None:
         print("The listings are left as they are, so the screenshots are too.")
     if prepare_only:
