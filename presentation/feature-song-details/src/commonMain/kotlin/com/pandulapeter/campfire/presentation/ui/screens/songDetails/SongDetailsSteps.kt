@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -111,8 +112,9 @@ internal fun rememberSongDetailsSteps(
         writeSpeed = writeSpeed,
     )
     // Whether the song needs its step and play buttons at all: one that fits the screen goes without them, while one that
-    // scrolls keeps them, disabled at its ends, so that reaching an end moves nothing.
-    val isSongScrollable = (current.scrollState?.maxValue ?: 0) > 0
+    // scrolls keeps them, disabled at its ends, so that reaching an end moves nothing. A scroll no lyrics have been laid
+    // out in yet says it goes on forever. Derived, since the extent changes on every frame of a pinch.
+    val isSongScrollable by remember(current) { derivedStateOf { (current.scrollState?.maxValue ?: 0) in 1..<Int.MAX_VALUE } }
     val canStepBackInSong = if (isContinuous) autoScrolling.scroller?.canNudge(-1) == true else currentPageStepper?.canStepBack == true
     val canStepForwardInSong = if (isContinuous) autoScrolling.scroller?.canNudge(1) == true else currentPageStepper?.canStepForward == true
     val nextSongConfirmation = rememberNextSongConfirmation(
