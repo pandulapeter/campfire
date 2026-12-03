@@ -101,7 +101,7 @@ env:
 
 jobs:
   build:
-    name: Build and Upload
+    name: Build and Upload the iOS App
     # Named rather than "latest", so that the Xcode the project was last saved with is the one that opens it. App Store
     # Connect refuses builds made with an SDK older than iOS 27 from April 2027. While GitHub calls this image a
     # preview, its label may become macos-27 once it is generally available. tests.yml's compile-ios and
@@ -320,6 +320,7 @@ jobs:
         if: inputs.screenshots || inputs.screenshots_run != ''
         uses: ./.github/actions/screenshots
         with:
+          name: screenshots-apple
           run_id: ${{ inputs.screenshots_run }}
           path: ${{ runner.temp }}/screenshots
       # A hand dispatch given no notes takes the release's own, every language's, read from its description as
@@ -374,42 +375,43 @@ jobs:
           rm -f "$HOME/.appstoreconnect/private_keys/"*.p8 "$RUNNER_TEMP/apple-signing-key.pem" "$RUNNER_TEMP/"*.mobileprovision \
             local.properties
 
-  # GitHub cancels a job it finds no hosted runner for within a quarter of an hour, and macOS runners run short often
-  # enough to have cost the 2026-11-24 release its iOS build: a build that never started gets one more try, asked of
-  # the API as tests.yml's compile-ios-unacquired asks (its dependents are told "abandoned", which GitHub does not
-  # document; the API says whether it started).
+  # A build that never got a runner gets a second and a third try, find-unacquired.yml waiting before each.
   build-unacquired:
     name: Ask whether the build got a runner
     needs: build
-    if: ${{ !cancelled() && needs.build.result != 'success' }}
-    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.build.result != 'success' && needs.build.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
-    env:
-      TITLE: Build and Upload
-    outputs:
-      retry: ${{ steps.find.outputs.retry }}
-    steps:
-      - name: Check out the scripts
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout: .github/scripts
-      - name: Ask the API
-        id: find
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          JOBS="$RUNNER_TEMP/jobs.jsonl"
-          gh api --paginate --jq '.jobs[]' \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
-          python3 -I .github/scripts/unacquired_jobs.py --title "$TITLE" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Build and Upload the iOS App
+      wait_minutes: 20
 
   build-again:
-    name: Build and Upload, again
+    name: Build and Upload the iOS App, again
     needs: build-unacquired
     if: ${{ !cancelled() && needs.build-unacquired.outputs.retry == 'true' }}
+    runs-on: xcode-27
+    env: *build-env
+    steps: *build
+
+  build-again-unacquired:
+    name: Ask whether the build got a runner
+    needs: build-again
+    if: ${{ !cancelled() && needs.build-again.result != 'success' && needs.build-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Build and Upload the iOS App, again
+      wait_minutes: 60
+
+  build-third:
+    name: Build and Upload the iOS App, a third time
+    needs: build-again-unacquired
+    if: ${{ !cancelled() && needs.build-again-unacquired.outputs.retry == 'true' }}
     runs-on: xcode-27
     env: *build-env
     steps: *build

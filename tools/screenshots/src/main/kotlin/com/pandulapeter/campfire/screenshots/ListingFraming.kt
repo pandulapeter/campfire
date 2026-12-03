@@ -23,12 +23,12 @@ import java.io.File
 /**
  * Frames the listing's renders in [renders] (`<device folder>/<language>/<shot id>.png`) into [output]: every listing
  * image of every store, in every language whose texts are in [texts] (`documentation/store-listings/screenshot-texts`),
- * as `<store>/<language>/<device>-<n>.png`, numbered by the shot's place in the listing. Returns how many images were
- * missing their render or their text.
+ * as `<store>/<language>/<device>-<n>.png`, numbered by the shot's place in the listing, or only those of [stores].
+ * Returns how many images were missing their render or their text.
  */
-internal suspend fun frameListing(renders: File, texts: File, output: File): Int {
+internal suspend fun frameListing(renders: File, texts: File, output: File, stores: Set<String>?): Int {
     val byLanguage = readAllListingTexts(texts)
-    val devices = Device.entries.filter { it.isInListing }
+    val devices = Device.entries.filter { it.isInListing && (stores == null || it.listingCanvas?.store in stores) }
     var missing = 0
     devices.forEach { device ->
         val canvas = checkNotNull(device.listingCanvas)

@@ -6,6 +6,7 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
+import shutil
 import struct
 import tempfile
 import unittest
@@ -79,6 +80,12 @@ class StoreImagesTest(unittest.TestCase):
         errors, _ = check(self.folder, ["en", "hu"])
         self.assertIn("google-play: has no images in hu", errors)
         self.assertIn("microsoft-store: has no images in hu", errors)
+
+    def test_only_the_named_stores_are_checked(self):
+        framed(self.folder, ["en"])
+        shutil.rmtree(self.folder / "app-store")
+        self.assertEqual([], check(self.folder, ["en"], ["google-play", "microsoft-store"])[0])
+        self.assertEqual(["app-store: has no images in en"], check(self.folder, ["en"], ["app-store"])[0][:1])
 
     def test_an_image_no_set_and_no_manual_entry_names_fails(self):
         framed(self.folder)

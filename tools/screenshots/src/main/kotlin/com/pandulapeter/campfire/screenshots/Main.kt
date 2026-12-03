@@ -31,7 +31,8 @@ import kotlin.system.exitProcess
  * across that many processes of the tool ([renderInParallel]), by default half the processors and at most four, as each
  * takes about 1.6 GB. `--frame store` renders nothing: it frames the renders (from `--renders <folder>`, by default the
  * renders folder) into the store images in `~/Desktop/Campfire store images <version>` (or `--out <folder>`), the
- * listing ([frameListing]) and the stores' images laid out by hand ([frameCompositions]); `--frame readme` composes the
+ * listing ([frameListing]) and the stores' images laid out by hand ([frameCompositions]), of every store or only of
+ * `--stores <names>` (comma separated, each a store's folder); `--frame readme` composes the
  * README's banners into `documentation/screenshots` and the website's link preview into the renders folder, beside the
  * renders it is made of, for the website-screenshots skill to copy into the website. The paths the run needs are passed in by the build as system properties.
  */
@@ -48,11 +49,19 @@ fun main(args: Array<String>) {
         }
         // The store images replace the folder, so that a shot taken out of the listing leaves no image behind.
         if (isForStores) output.deleteRecursively()
+        val stores = options["--stores"]?.split(',')?.map(String::trim)?.toSet()
         val texts = File(requireProperty("campfire.screenshots.screenshotTexts"))
         val readme = File(requireProperty("campfire.screenshots.readme"))
         val missing = runBlocking(Dispatchers.Main) {
-            val listing = if (isForStores) frameListing(renders = renders, texts = texts, output = output) else 0
-            listing + frameCompositions(renders = renders, texts = texts, output = output, readme = readme, isForStores = isForStores)
+            val listing = if (isForStores) frameListing(renders = renders, texts = texts, output = output, stores = stores) else 0
+            listing + frameCompositions(
+                renders = renders,
+                texts = texts,
+                output = output,
+                readme = readme,
+                isForStores = isForStores,
+                stores = stores,
+            )
         }
         println("Framed into $output")
         exitProcess(if (missing == 0) 0 else 1)

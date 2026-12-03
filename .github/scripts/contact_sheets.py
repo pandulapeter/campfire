@@ -15,7 +15,7 @@ onto the website, to look at on its artifact without downloading 600 images.
 One sheet per store row - a store's device or image, every language a row of it, in the listing's order - named
 `<store>-<device>.jpg`, and one of the website's screenshots, a row per language folder (`website.jpg`). The store
 folder is the framing's (`<store>/<language>/<device>-<n>.png`), the website folder the website's own tree, whose
-`assets/screenshots` holds the English images and a folder per language. Needs Pillow.
+`assets/screenshots` holds the English images and a folder per language; without one there is no sheet of it. Needs Pillow.
 """
 
 import re
@@ -83,6 +83,8 @@ def main(stores, website, output):
         for name, rows in store_rows(store).items():
             sheet(rows, output / f"{store.name}-{name}.jpg")
     screenshots = website / "assets/screenshots"
+    if not screenshots.is_dir():
+        return
     rows = [("en", sorted(screenshots.glob("*.webp")))]
     rows += [(folder.name, sorted(folder.glob("*.webp"))) for folder in sorted(screenshots.iterdir()) if folder.is_dir()]
     sheet([row for row in rows if row[1]], output / "website.jpg")

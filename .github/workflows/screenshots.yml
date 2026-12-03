@@ -8,25 +8,26 @@
 
 # Renders every store image, the website's screenshots and link preview, and the README banners from the checked-out
 # code (tools/screenshots, from the library it commits), frames them, checks every store image against its store's
-# rules (.github/scripts/store_images.py), and uploads them as one artifact, `screenshots`, kept 90 days:
+# rules (.github/scripts/store_images.py), and uploads them as two artifacts, kept 90 days: `screenshots`, what Google Play
+# and the Microsoft Store show, which no macOS runner has a part in, and `screenshots-apple`, everything else:
 #
 #   store/            the store images as `--frame store` writes them: <store>/<language>/<device>-<n>.png
-#   website/          the website repository's own tree: assets/screenshots/**, assets/og-image.jpg
-#   readme/           documentation/screenshots/01-06.webp
+#   website/          the website repository's own tree: assets/screenshots/**, assets/og-image.jpg (Apple's only)
+#   readme/           documentation/screenshots/01-06.webp (Apple's only)
 #   contact-sheets/   a sheet per store row and one of the website, to look at what a run publishes
 #
 # Called by publish-all.yml when a release's description says <!-- screenshots: true --> (or the app gained a
-# language), from the release's tag; the store workflows and the website and README jobs publish the artifact.
-# Dispatched by hand to look at what a release would publish, or to make the images a store dispatched by hand takes
-# (its screenshots_run input); it publishes nothing either way. It needs no secret: rendering reaches nothing outside
-# (tools/screenshots' Fakes.kt), and nothing it builds ships.
+# language), from the release's tag, once for each artifact (`part`), so that a store never waits for images it does not
+# show; the store workflows and the website and README jobs publish them. Dispatched by hand to look at what a release would publish, or to make the images a store
+# dispatched by hand takes (its screenshots_run input), it makes both; it publishes nothing either way. It needs no secret:
+# rendering reaches nothing outside (tools/screenshots' Fakes.kt), and nothing it builds ships.
 #
 # The devices whose system chrome is set in Apple's own fonts (SF Pro, which only macOS has: the iPhones, the iPad, and
-# the Mac) are rendered on macOS runners, three jobs, no more, since an account runs five macOS jobs at once and the
-# tests' iOS job runs beside them during a release; the rest (Android, Windows, and the website's chromeless laptop) on
-# Linux runners, of which many run at once. Each job runs two processes of the tool, about 1.6 GB of heap apiece and
-# more besides: a hosted macOS runner has 7 GB, a Linux one 16 GB, and a third process ran a Linux one out of memory.
-# The framing runs on macOS too, as every image used to be made there.
+# the Mac) are rendered on macOS runners, three jobs, after a release's macOS tests are done, since an account runs five
+# macOS jobs at once; the rest (Android, Windows, and the website's chromeless laptop) on Linux runners, of which many run
+# at once. Each job runs two processes of the tool, about 1.6 GB of heap apiece and more besides: a hosted macOS runner
+# has 7 GB, a Linux one 16 GB, and a third process ran a Linux one out of memory. The framing draws only bundled fonts, so
+# it runs on Linux, where Hebrew, bundled in Regular alone, is lighter than on a Mac.
 
 name: 'Screenshots'
 
@@ -36,10 +37,14 @@ on:
       release_tag:
         type: string
         required: true
+      part:
+        description: "'others' makes the screenshots artifact, 'apple' the screenshots-apple one (from the others' renders too, so after it)"
+        type: string
+        required: true
     outputs:
       ready:
-        description: "'true' once the screenshots artifact is uploaded"
-        value: ${{ jobs.frame.outputs.ready || jobs.frame-again.outputs.ready }}
+        description: "'true' once the part's artifact is uploaded"
+        value: ${{ inputs.part == 'apple' && jobs.frame-apple.outputs.ready || jobs.frame.outputs.ready }}
   workflow_dispatch:
     inputs:
       ref:
@@ -56,43 +61,21 @@ defaults:
     shell: bash
 
 jobs:
-  # The matrix, written once for the render and for its second try. Each entry carries the title its job is named by,
-  # which is how the second try finds the legs that never ran.
-  plan:
-    name: Plan the render
-    runs-on: ubuntu-latest
-    outputs:
-      include: ${{ steps.plan.outputs.include }}
-    steps:
-      - name: Write the matrix
-        id: plan
-        run: |
-          include=$(jq --compact-output 'map(. + {title: "Render \(.name) (\(.shard)/\(.shards))"})' <<'JSON'
-          [
-            { "name": "Apple", "runner": "macos-latest", "chrome": true, "shard": 0, "shards": 3 },
-            { "name": "Apple", "runner": "macos-latest", "chrome": true, "shard": 1, "shards": 3 },
-            { "name": "Apple", "runner": "macos-latest", "chrome": true, "shard": 2, "shards": 3 },
-            { "name": "Others", "runner": "ubuntu-latest", "chrome": false, "shard": 0, "shards": 4 },
-            { "name": "Others", "runner": "ubuntu-latest", "chrome": false, "shard": 1, "shards": 4 },
-            { "name": "Others", "runner": "ubuntu-latest", "chrome": false, "shard": 2, "shards": 4 },
-            { "name": "Others", "runner": "ubuntu-latest", "chrome": false, "shard": 3, "shards": 4 }
-          ]
-          JSON
-          )
-          echo "include=$include" >> "$GITHUB_OUTPUT"
-
   render:
-    name: ${{ matrix.title }}
-    needs: plan
+    name: Render Others
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ${{ matrix.runner }}
-    # A render that hangs would otherwise hold every store job of the release for GitHub's six hours.
+    # A render that hangs would otherwise hold its stores' jobs for GitHub's six hours.
     timeout-minutes: 120
     strategy:
-      # One failed part fails the run anyway; the others would only spend runners on images nothing frames. A leg that
-      # gets no runner is cancelled rather than failed, which stops nothing: it runs again in render-again.
+      # One failed part fails the run anyway; the others would only spend runners on images nothing frames.
       fail-fast: true
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.include) }}
+        include:
+          - { runner: ubuntu-latest, chrome: false, shard: 0, shards: 4 }
+          - { runner: ubuntu-latest, chrome: false, shard: 1, shards: 4 }
+          - { runner: ubuntu-latest, chrome: false, shard: 2, shards: 4 }
+          - { runner: ubuntu-latest, chrome: false, shard: 3, shards: 4 }
     steps: &render
       - name: Check out repository
         uses: actions/checkout@v7
@@ -124,61 +107,21 @@ jobs:
         with:
           name: renders-${{ matrix.runner }}-${{ matrix.shard }}
           path: renders
+          # A third try renders the legs the second one finished again.
+          overwrite: true
           retention-days: 1
-
-  # GitHub cancels a job it finds no hosted runner for within a quarter of an hour, which macOS runners have made a
-  # regular loss: the legs that never started (and only those, and only when no leg failed otherwise) get one more try.
-  unacquired:
-    name: Find the legs that got no runner
-    needs: [plan, render]
-    if: ${{ !cancelled() && needs.render.result != 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    outputs:
-      include: ${{ steps.find.outputs.include }}
-    steps:
-      - name: Check out the scripts
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout: .github/scripts
-      - name: Find them
-        id: find
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PLAN: ${{ needs.plan.outputs.include }}
-        run: |
-          JOBS="$RUNNER_TEMP/jobs.jsonl"
-          gh api --paginate --jq '.jobs[]' \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
-          python3 -I .github/scripts/unacquired_jobs.py --plan "$PLAN" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
-
-  render-again:
-    # Not matrix.title: a skipped job's matrix is never expanded, and GitHub would show the expression itself. A leg that
-    # runs has its matrix values added to the name.
-    name: Render, again
-    needs: unacquired
-    if: ${{ !cancelled() && needs.unacquired.outputs.include != '[]' && needs.unacquired.outputs.include != '' }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
-    strategy:
-      fail-fast: true
-      matrix:
-        include: ${{ fromJSON(needs.unacquired.outputs.include) }}
-    steps: *render
 
   frame:
     name: Frame, check, and upload
-    needs: [render, render-again]
-    # Every leg rendered, the first time or the second; a leg the second try missed too fails render-again.
-    if: ${{ !cancelled() && (needs.render.result == 'success' || needs.render-again.result == 'success') }}
-    runs-on: macos-latest
+    needs: render
+    runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.ready.outputs.ready }}
     # Framing and checking take a quarter of an hour; the bound is for a runner that hangs, not for a slow one.
     timeout-minutes: 90
+    env:
+      STORES: google-play,microsoft-store
+      ARTIFACT: screenshots
     steps: &frame
       - name: Check out repository
         uses: actions/checkout@v7
@@ -206,14 +149,16 @@ jobs:
           merge-multiple: true
           path: renders
       - name: Frame the store images
-        run: bash .github/scripts/gradlew_retrying.sh :tools:screenshots:run --args="--frame store --renders $GITHUB_WORKSPACE/renders --out $GITHUB_WORKSPACE/screenshots/store"
+        run: bash .github/scripts/gradlew_retrying.sh :tools:screenshots:run --args="--frame store --stores $STORES --renders $GITHUB_WORKSPACE/renders --out $GITHUB_WORKSPACE/screenshots/store"
       # The banners go into documentation/screenshots of the checkout, the link preview beside the renders.
       - name: Compose the README banners and the link preview
+        if: env.ARTIFACT == 'screenshots-apple'
         run: |
           bash .github/scripts/gradlew_retrying.sh :tools:screenshots:run --args="--frame readme --renders $GITHUB_WORKSPACE/renders"
           mkdir -p screenshots/readme
           cp documentation/screenshots/*.webp screenshots/readme/
       - name: Scale the website's screenshots
+        if: env.ARTIFACT == 'screenshots-apple'
         run: |
           python3 -I .claude/skills/website-screenshots/scripts/website_screenshots.py renders/Website \
             --link-preview renders/link-preview.png --website screenshots/website
@@ -223,61 +168,102 @@ jobs:
           {
             echo "## Screenshots"
             echo
-            python3 .github/scripts/store_images.py --check screenshots/store
-            echo
-            echo "Website: $(find screenshots/website -type f | wc -l | tr -d ' ') files; README: $(ls screenshots/readme | wc -l | tr -d ' ') banners."
+            python3 .github/scripts/store_images.py --check screenshots/store --stores "$STORES" --artifact "$ARTIFACT"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Draw the contact sheets
         run: python3 .github/scripts/contact_sheets.py screenshots/store screenshots/website screenshots/contact-sheets
       - name: Upload the screenshots
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots
+          name: ${{ env.ARTIFACT }}
           path: screenshots
           # Long enough to upload the images no API takes by hand, after a release (store_images.py's MANUAL).
           retention-days: 90
-      # What publish-all.yml asks rather than the workflow's result, which a leg or a framing that got no runner fails
-      # for good even when its second try went through.
+      # What publish-all.yml asks rather than the workflow's result, which a leg that got no runner fails for good even
+      # when a later try went through.
       - name: Say the screenshots are ready
         id: ready
         run: echo "ready=true" >> "$GITHUB_OUTPUT"
 
-  # A framing that never got a runner gets one more try, asked of the API as tests.yml's compile-ios-unacquired asks
-  # (its dependents are told "abandoned", which GitHub does not document; the API says whether it started).
-  frame-unacquired:
-    name: Ask whether the framing got a runner
-    needs: frame
-    if: ${{ !cancelled() && needs.frame.result != 'success' }}
-    runs-on: ubuntu-latest
+  render-apple:
+    name: Render Apple (${{ matrix.shard }}/${{ matrix.shards }})
+    if: ${{ inputs.part != 'others' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      # A leg that gets no runner is cancelled rather than failed, which stops nothing: it runs again below.
+      fail-fast: true
+      matrix:
+        # Written out again in render-apple-unacquired.
+        include:
+          - { runner: macos-latest, chrome: true, shard: 0, shards: 3 }
+          - { runner: macos-latest, chrome: true, shard: 1, shards: 3 }
+          - { runner: macos-latest, chrome: true, shard: 2, shards: 3 }
+    steps: *render
+
+  # The legs that never got a runner (and only those, and only when no leg failed otherwise) get a second and a third try,
+  # find-unacquired.yml waiting before each. The third runs every leg of the second again, as only the first names its legs.
+  render-apple-unacquired:
+    name: Find the legs that got no runner
+    needs: render-apple
+    if: ${{ !cancelled() && needs.render-apple.result != 'success' && needs.render-apple.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
-    env:
-      TITLE: Frame, check, and upload
-    outputs:
-      retry: ${{ steps.find.outputs.retry }}
-    steps:
-      - name: Check out the scripts
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout: .github/scripts
-      - name: Ask the API
-        id: find
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          JOBS="$RUNNER_TEMP/jobs.jsonl"
-          gh api --paginate --jq '.jobs[]' \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
-          python3 -I .github/scripts/unacquired_jobs.py --title "$TITLE" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      plan: >-
+        [{"title":"Render Apple (0/3)","runner":"macos-latest","chrome":true,"shard":0,"shards":3},{"title":"Render Apple (1/3)","runner":"macos-latest","chrome":true,"shard":1,"shards":3},{"title":"Render Apple (2/3)","runner":"macos-latest","chrome":true,"shard":2,"shards":3}]
+      wait_minutes: 20
 
-  frame-again:
-    name: Frame, check, and upload, again
-    needs: frame-unacquired
-    if: ${{ !cancelled() && needs.frame-unacquired.outputs.retry == 'true' }}
-    runs-on: macos-latest
+  render-apple-again:
+    # GitHub adds the matrix values to the name of a leg that runs.
+    name: Render Apple, again
+    needs: render-apple-unacquired
+    if: ${{ !cancelled() && needs.render-apple-unacquired.outputs.retry == 'true' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy: &again
+      fail-fast: true
+      matrix:
+        include: ${{ fromJSON(needs.render-apple-unacquired.outputs.include) }}
+    steps: *render
+
+  render-apple-again-unacquired:
+    name: Ask whether the second try got a runner
+    needs: render-apple-again
+    if: ${{ !cancelled() && needs.render-apple-again.result != 'success' && needs.render-apple-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Render Apple, again
+      wait_minutes: 60
+
+  render-apple-third:
+    name: Render Apple, a third time
+    needs: [ render-apple-unacquired, render-apple-again-unacquired ]
+    if: ${{ !cancelled() && needs.render-apple-again-unacquired.outputs.retry == 'true' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy: *again
+    steps: *render
+
+  # Every leg rendered, whichever try it took. The README's banners and the website show Android and Windows too, whose
+  # renders are the other part's: a run dispatched by hand waits for them, and a release calls this part after that one.
+  frame-apple:
+    name: Frame, check, and upload Apple's
+    needs: [ frame, render-apple, render-apple-again, render-apple-third ]
+    if: >-
+      ${{ !cancelled() && inputs.part != 'others' && (needs.frame.result == 'success' || needs.frame.result == 'skipped')
+      && (needs.render-apple.result == 'success' || needs.render-apple-again.result == 'success'
+      || needs.render-apple-third.result == 'success') }}
+    runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.ready.outputs.ready }}
     timeout-minutes: 90
+    env:
+      STORES: app-store,mac-app-store
+      ARTIFACT: screenshots-apple
     steps: *frame

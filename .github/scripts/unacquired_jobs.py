@@ -19,7 +19,9 @@ The plan is the matrix's `include` list, each entry with the `title` its job is 
 attempt's as the API lists them (`gh api --paginate .../attempts/N/jobs --jq '.jobs[]'`, one object a line), where a
 job of a called workflow is named "<caller's job> / <title>". Prints `include=<the entries to run again>` for
 $GITHUB_OUTPUT, without their titles (GitHub adds the matrix values to the second try's name), `[]` when there are
-none. Given a job's `--title` instead of a plan, prints `retry=true` when that job never started, else `retry=false`.
+none, and `retry=true` or `retry=false`. Given a `--title` instead of a plan, prints only the latter, for the job of that
+name or for a second try's legs, which GitHub names by it and their values in parentheses: `true` when any of them never
+started and no other failed.
 
     unacquired_jobs.py --plan '<json>' --jobs jobs.jsonl
     unacquired_jobs.py --title 'Compile the iOS app' --jobs jobs.jsonl
@@ -57,6 +59,17 @@ def entries_to_retry(plan, jobs):
     return retry, None
 
 
+def jobs_titled(jobs, title):
+    """The job called title, or the legs of a matrix GitHub names `title (value, …)`."""
+    leaves = [(job.get("name", "").split(" / ")[-1], job) for job in jobs]
+    return [job for leaf, job in leaves if leaf == title or leaf.startswith(f"{title} (")]
+
+
+def is_worth_retrying(jobs):
+    """Whether any of the jobs never started, and every other one passed."""
+    return any(never_started(job) for job in jobs) and all(never_started(job) or job.get("conclusion") == "success" for job in jobs)
+
+
 def main(arguments):
     parser = argparse.ArgumentParser()
     what = parser.add_mutually_exclusive_group(required=True)
@@ -64,19 +77,22 @@ def main(arguments):
     what.add_argument("--title")
     parser.add_argument("--jobs", required=True)
     options = parser.parse_args(arguments)
-    plan = json.loads(options.plan) if options.plan else [{"title": options.title}]
     with open(options.jobs, encoding="utf-8") as file:
         jobs = [json.loads(line) for line in file if line.strip()]
-    retry, reason = entries_to_retry(plan, jobs)
-    if reason:
-        print(f"Nothing is run again: {reason}", file=sys.stderr)
-    for entry in retry:
-        print(f"::warning::{entry['title']} got no runner; it runs again.", file=sys.stderr)
+    # A release calls tests.yml and screenshots.yml twice, each time skipping the other call's jobs, which have the same names.
+    jobs = [job for job in jobs if job.get("conclusion") != "skipped"]
     if options.title:
-        print(f"retry={'true' if retry else 'false'}")
+        should_retry = is_worth_retrying(jobs_titled(jobs, options.title))
     else:
+        retry, reason = entries_to_retry(json.loads(options.plan), jobs)
+        if reason:
+            print(f"Nothing is run again: {reason}", file=sys.stderr)
+        for entry in retry:
+            print(f"::warning::{entry['title']} got no runner; it runs again.", file=sys.stderr)
         legs = [{key: value for key, value in entry.items() if key != "title"} for entry in retry]
         print(f"include={json.dumps(legs, separators=(',', ':'))}")
+        should_retry = bool(retry)
+    print(f"retry={'true' if should_retry else 'false'}")
     return 0
 
 

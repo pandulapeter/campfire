@@ -17,8 +17,10 @@
 # on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
 # headless Chrome.
 # Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
-# documentation/, and by publish-all.yml before it starts a single store build, so a failing test or a platform that
-# does not compile stops every store's release rather than one of them.
+# documentation/, and by publish-all.yml, which calls it twice, once for the jobs on macOS runners and once for all the
+# others (`part`): a caller hears of nothing before every job it called is done, and a release's other stores are not to
+# wait for macOS runners. A store's release waits for the tests of its own platform and those every platform shares
+# (`passed`), so a failure stops only the stores it concerns.
 # A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code that did
 # not change since (.github/actions/setup-jdk; a test's platform is among its inputs, gradle/build-logic), and only a
 # push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time,
@@ -43,10 +45,26 @@ on:
         description: 'Compile and test everything, reading and saving no build cache: what a release runs'
         type: boolean
         default: true
+      part:
+        description: "'apple' runs only the jobs on macOS runners, 'others' only the rest; empty runs all"
+        type: string
+        default: ''
+    # 'true' for each store whose own tests and the shared ones passed, as far as this part runs them.
     outputs:
-      passed:
-        description: "'true' when every test passed, a macOS job that got no runner counted by its second try"
-        value: ${{ jobs.passed.outputs.passed }}
+      shared:
+        value: ${{ jobs.passed.outputs.shared }}
+      android:
+        value: ${{ jobs.passed.outputs.android }}
+      web:
+        value: ${{ jobs.passed.outputs.web }}
+      linux:
+        value: ${{ jobs.passed.outputs.linux }}
+      windows:
+        value: ${{ jobs.passed.outputs.windows }}
+      ios:
+        value: ${{ jobs.passed.outputs.ios }}
+      macos:
+        value: ${{ jobs.passed.outputs.macos }}
   workflow_dispatch:
   # Code that no push changes is otherwise tested only from the build cache, over whatever runner image, Chrome, Xcode,
   # and simulator a day brings: every night everything is compiled and tested afresh, as for a release.
@@ -66,13 +84,14 @@ concurrency:
   # A new push to a pull request makes the run for the previous one moot, and a new push to main the run for the
   # previous push: the newer run tests everything the older one would have, so a failure names the pushes since the last
   # finished run rather than one commit, and the size check below judges only the newest push (the pre-commit hook
-  # judged every commit already). A release's run shares no group.
-  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.ref || github.run_id }}
+  # judged every commit already). A release's run shares no group, and its two parts none with each other.
+  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.ref || format('{0}-{1}', github.run_id, inputs.part) }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: Run the tests
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -185,6 +204,7 @@ jobs:
 
   compile:
     name: Compile every platform
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -242,6 +262,7 @@ jobs:
   # walked through its app links.
   android-release:
     name: Start the Android release build
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -288,6 +309,7 @@ jobs:
   # boots an emulator and takes many minutes.
   test-android:
     name: Run the unit tests on an Android emulator
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -349,6 +371,7 @@ jobs:
   # the legs that got no runner.
   compile-ios:
     name: ${{ matrix.title }}
+    if: ${{ inputs.part != 'others' }}
     # The runner and the Xcode publish-ios.yml builds the release with, so a retired label or an Xcode that is gone
     # fails here, on every push, rather than in a release.
     runs-on: xcode-27
@@ -400,63 +423,61 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ios-test-reports-${{ matrix.shard }}
+          # A third try runs the legs the second one passed again.
+          overwrite: true
           path: |
             **/build/reports/tests/iosSimulatorArm64Test/**
             **/build/test-results/iosSimulatorArm64Test/*.xml
           retention-days: 7
 
-  # GitHub cancels a job it finds no hosted runner for within a quarter of an hour, and macOS runners run short often
-  # enough that a release lost every store build to it, so a compile-ios that never started gets one more try. Whether
-  # it started is asked of the API (.github/scripts/unacquired_jobs.py: cancelled, with no runner and no step), on a
-  # cheap runner of its own, since its dependents are told only "abandoned", a result GitHub does not document and the
-  # first retries, waiting for "cancelled", never matched. A job that ran and failed, or was cancelled once it ran, is
-  # not tried again; a run cancelled by hand or by a newer push skips this (cancelled()).
+  # A macOS job that never got a runner gets a second and a third try (find-unacquired.yml, which also waits before each),
+  # any of which `passed` counts for the job. The third runs every leg of the second again, as only the first names its legs.
   compile-ios-unacquired:
-    name: Ask whether the iOS compile got a runner
+    name: Find the iOS test legs that got no runner
     needs: compile-ios
-    if: ${{ !cancelled() && needs.compile-ios.result != 'success' }}
-    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.compile-ios.result != 'success' && needs.compile-ios.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
-    # The legs of compile-ios's matrix, with the titles their jobs are named by; the other -unacquired jobs name one job.
-    env:
-      PLAN: >-
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      wait_minutes: 20
+      # The legs of compile-ios's matrix, with the titles their jobs are named by.
+      plan: >-
         ${{ (github.event_name == 'schedule' || inputs.fresh)
         && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
         || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]' }}
-    outputs:
-      include: ${{ steps.find.outputs.include }}
-    steps: &unacquired
-      - name: Check out the scripts
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout: .github/scripts
-      - name: Ask the API
-        id: find
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          JOBS="$RUNNER_TEMP/jobs.jsonl"
-          gh api --paginate --jq '.jobs[]' \
-            "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
-          if [ -n "${PLAN:-}" ]; then
-            python3 -I .github/scripts/unacquired_jobs.py --plan "$PLAN" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
-          else
-            python3 -I .github/scripts/unacquired_jobs.py --title "$TITLE" --jobs "$JOBS" >> "$GITHUB_OUTPUT"
-          fi
 
-  # The second try of the legs that got no runner, `passed` counting it for the first: the decider retries none unless
-  # every leg that did not pass never started, so this one passing means every leg has.
   compile-ios-again:
     # Not matrix.title: a skipped job's matrix is never expanded, and GitHub would show the expression itself. A leg that
     # runs has its matrix values added to the name.
     name: Compile the iOS app and run its tests, again
     needs: compile-ios-unacquired
-    if: >-
-      ${{ !cancelled() && needs.compile-ios-unacquired.outputs.include != '[]'
-      && needs.compile-ios-unacquired.outputs.include != '' }}
+    if: ${{ !cancelled() && needs.compile-ios-unacquired.outputs.retry == 'true' }}
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.compile-ios-unacquired.outputs.include) }}
+    env: *compile-ios-env
+    steps: *compile-ios
+
+  compile-ios-again-unacquired:
+    name: Ask whether the second try got a runner
+    needs: compile-ios-again
+    if: ${{ !cancelled() && needs.compile-ios-again.result != 'success' && needs.compile-ios-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Compile the iOS app and run its tests, again
+      wait_minutes: 60
+
+  compile-ios-third:
+    name: Compile the iOS app and run its tests, a third time
+    needs: [ compile-ios-unacquired, compile-ios-again-unacquired ]
+    if: ${{ !cancelled() && needs.compile-ios-again-unacquired.outputs.retry == 'true' }}
     runs-on: xcode-27
     strategy:
       fail-fast: false
@@ -479,6 +500,7 @@ jobs:
   # is also what tries the same files against a new runner image, Xcode, and simulator every night.
   ios-release-inputs:
     name: Ask whether the iOS release build was started as it is
+    if: ${{ inputs.part != 'others' }}
     runs-on: ubuntu-latest
     outputs:
       hash: ${{ steps.inputs.outputs.hash }}
@@ -504,7 +526,7 @@ jobs:
   ios-release:
     name: Start the iOS release build
     needs: ios-release-inputs
-    if: ${{ !cancelled() && needs.ios-release-inputs.outputs.unchanged != 'true' }}
+    if: ${{ !cancelled() && inputs.part != 'others' && needs.ios-release-inputs.outputs.unchanged != 'true' }}
     runs-on: xcode-27
     env: &ios-release-env
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -551,33 +573,50 @@ jobs:
           path: ios-release-started
           key: ios-release-started@${{ needs.ios-release-inputs.outputs.hash }}
 
-  # An ios-release that never got a runner gets one more try, asked as compile-ios-unacquired asks; `passed` counts the
-  # second. Not one that was left out.
   ios-release-unacquired:
-    name: Ask whether the iOS release build got a runner
+    name: Ask whether the first try got a runner
     needs: ios-release
     if: ${{ !cancelled() && needs.ios-release.result != 'success' && needs.ios-release.result != 'skipped' }}
-    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-    env:
-      TITLE: Start the iOS release build
-    outputs:
-      retry: ${{ steps.find.outputs.retry }}
-    steps: *unacquired
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Start the iOS release build
+      wait_minutes: 20
 
+  # ios-release-inputs for the hash the shared steps name their note by.
   ios-release-again:
     name: Start the iOS release build, again
-    # ios-release-inputs for the hash the shared steps name their note by.
     needs: [ ios-release-inputs, ios-release-unacquired ]
     if: ${{ !cancelled() && needs.ios-release-unacquired.outputs.retry == 'true' }}
     runs-on: xcode-27
     env: *ios-release-env
     steps: *ios-release
 
+  ios-release-again-unacquired:
+    name: Ask whether the second try got a runner
+    needs: ios-release-again
+    if: ${{ !cancelled() && needs.ios-release-again.result != 'success' && needs.ios-release-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Start the iOS release build, again
+      wait_minutes: 60
+
+  ios-release-third:
+    name: Start the iOS release build, a third time
+    needs: [ ios-release-inputs, ios-release-again-unacquired ]
+    if: ${{ !cancelled() && needs.ios-release-again-unacquired.outputs.retry == 'true' }}
+    runs-on: xcode-27
+    env: *ios-release-env
+    steps: *ios-release
+
   test-windows:
     name: Run the unit tests on Windows
+    if: ${{ inputs.part != 'apple' }}
     runs-on: windows-latest
     steps:
       # The tree as committed: Git for Windows would turn every line ending into CRLF, which no user's file goes through.
@@ -617,6 +656,7 @@ jobs:
   # gains tests is run with no change here; --continue reports every module's failures rather than the first.
   test-web:
     name: Run the unit tests in headless Chrome
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -644,6 +684,7 @@ jobs:
   # names (LibraryFiles.identityKey, NFC) meet both here. The UI tests too, over a Mac's file system and fonts.
   test-macos:
     name: Run the unit and UI tests on macOS
+    if: ${{ inputs.part != 'others' }}
     runs-on: macos-latest
     steps: &test-macos
       - name: Check out repository
@@ -668,21 +709,17 @@ jobs:
             tools/screenshots/build/test-results/test/*.xml
           retention-days: 7
 
-  # A test-macos that never got a runner gets one more try, asked as compile-ios-unacquired asks; `passed` counts the
-  # second.
   test-macos-unacquired:
-    name: Ask whether the macOS tests got a runner
+    name: Ask whether the first try got a runner
     needs: test-macos
-    if: ${{ !cancelled() && needs.test-macos.result != 'success' }}
-    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.test-macos.result != 'success' && needs.test-macos.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
-    env:
-      TITLE: Run the unit and UI tests on macOS
-    outputs:
-      retry: ${{ steps.find.outputs.retry }}
-    steps: *unacquired
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Run the unit and UI tests on macOS
+      wait_minutes: 20
 
   test-macos-again:
     name: Run the unit and UI tests on macOS, again
@@ -691,11 +728,33 @@ jobs:
     runs-on: macos-latest
     steps: *test-macos
 
+  test-macos-again-unacquired:
+    name: Ask whether the second try got a runner
+    needs: test-macos-again
+    if: ${{ !cancelled() && needs.test-macos-again.result != 'success' && needs.test-macos-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Run the unit and UI tests on macOS, again
+      wait_minutes: 60
+
+  test-macos-third:
+    name: Run the unit and UI tests on macOS, a third time
+    needs: test-macos-again-unacquired
+    if: ${{ !cancelled() && needs.test-macos-again-unacquired.outputs.retry == 'true' }}
+    runs-on: macos-latest
+    steps: *test-macos
+
   # The Mac App Store build, sandboxed, started as publish-macos.yml starts it before it uploads one: ProGuard and the
   # sandbox break things only a start shows, which a release would otherwise be the first to find, after other stores'
   # builds went out. Apple silicon, as the store build is.
   desktop-release-macos:
     name: Start the macOS desktop release build
+    # After test-macos, whatever came of it, so that a run asks for no more than the five macOS runners an account gets.
+    needs: test-macos
+    if: ${{ !cancelled() && inputs.part != 'others' }}
     runs-on: macos-latest
     steps: &desktop-release-macos
       - name: Check out repository
@@ -738,21 +797,17 @@ jobs:
             --log "$RUNNER_TEMP/campfire.log" \
             --started "The release build started in the sandbox"
 
-  # A desktop-release-macos that never got a runner gets one more try, asked as compile-ios-unacquired asks; `passed`
-  # counts the second.
   desktop-release-macos-unacquired:
-    name: Ask whether the macOS desktop release build got a runner
+    name: Ask whether the first try got a runner
     needs: desktop-release-macos
-    if: ${{ !cancelled() && needs.desktop-release-macos.result != 'success' }}
-    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.desktop-release-macos.result != 'success' && needs.desktop-release-macos.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
-    env:
-      TITLE: Start the macOS desktop release build
-    outputs:
-      retry: ${{ steps.find.outputs.retry }}
-    steps: *unacquired
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Start the macOS desktop release build
+      wait_minutes: 20
 
   desktop-release-macos-again:
     name: Start the macOS desktop release build, again
@@ -761,11 +816,31 @@ jobs:
     runs-on: macos-latest
     steps: *desktop-release-macos
 
+  desktop-release-macos-again-unacquired:
+    name: Ask whether the second try got a runner
+    needs: desktop-release-macos-again
+    if: ${{ !cancelled() && needs.desktop-release-macos-again.result != 'success' && needs.desktop-release-macos-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Start the macOS desktop release build, again
+      wait_minutes: 60
+
+  desktop-release-macos-third:
+    name: Start the macOS desktop release build, a third time
+    needs: desktop-release-macos-again-unacquired
+    if: ${{ !cancelled() && needs.desktop-release-macos-again-unacquired.outputs.retry == 'true' }}
+    runs-on: macos-latest
+    steps: *desktop-release-macos
+
   # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things
   # only a start shows, and the Windows image has a launcher, ANGLE's libraries, and a class data sharing archive of its
   # own.
   desktop-release-windows:
     name: Start the Windows desktop release build
+    if: ${{ inputs.part != 'apple' }}
     runs-on: windows-latest
     defaults:
       run:
@@ -819,6 +894,7 @@ jobs:
   # supported system has.
   desktop-release-linux-arm64:
     name: Start the Linux arm64 desktop release build
+    if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-22.04-arm
     steps:
       - name: Check out repository
@@ -858,49 +934,58 @@ jobs:
             --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
             -- xvfb-run --auto-servernum "$APP"
 
-  # What publish-all.yml asks rather than the workflow's result, which a macOS job that got no runner fails for good even
-  # when its second try passed. The -unacquired jobs only decide, so they are not among its needs.
+  # What publish-all.yml asks rather than the workflow's result, which a job of any platform fails, and a macOS job that got
+  # no runner for good even when a later try passed. It never fails itself: the failed job says why. Every macOS job with
+  # its later tries; the jobs of the part that is not run count as not passed.
   passed:
-    name: Every test passed
+    name: Name the stores whose tests passed
     needs:
       - test
       - compile
       - android-release
       - test-android
-      - compile-ios
-      - compile-ios-again
-      - ios-release-inputs
-      - ios-release
-      - ios-release-again
       - test-windows
       - test-web
-      - test-macos
-      - test-macos-again
-      - desktop-release-macos
-      - desktop-release-macos-again
       - desktop-release-windows
       - desktop-release-linux-arm64
+      - compile-ios
+      - compile-ios-again
+      - compile-ios-third
+      - ios-release
+      - ios-release-again
+      - ios-release-third
+      - test-macos
+      - test-macos-again
+      - test-macos-third
+      - desktop-release-macos
+      - desktop-release-macos-again
+      - desktop-release-macos-third
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:
-      passed: ${{ steps.passed.outputs.passed }}
+      shared: ${{ steps.passed.outputs.shared }}
+      android: ${{ steps.passed.outputs.android }}
+      web: ${{ steps.passed.outputs.web }}
+      linux: ${{ steps.passed.outputs.linux }}
+      windows: ${{ steps.passed.outputs.windows }}
+      ios: ${{ steps.passed.outputs.ios }}
+      macos: ${{ steps.passed.outputs.macos }}
     steps:
-      - name: Check every job's result
+      - name: Check out the scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - name: Check every store's tests
         id: passed
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: |
-          # An ios-release left out for files already built and started (ios-release-inputs) is no failure. Every macOS
-          # job with a second try: the second's success stands for both, else the first's result does.
-          failed=$(jq --raw-output '
-            (if .["ios-release-inputs"].outputs.unchanged == "true" and .["ios-release"].result == "skipped"
-              then del(.["ios-release"], .["ios-release-again"]) else . end)
-            | reduce ("compile-ios", "ios-release", "test-macos", "desktop-release-macos") as $job (.;
-              if .["\($job)-again"].result == "success" then del(.[$job], .["\($job)-again"])
-              else del(.["\($job)-again"]) end)
-            | to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$RESULTS")
-          if [ -n "$failed" ]; then
-            echo "::error::Not every test passed: $failed" >&2
-            exit 1
-          fi
-          echo "passed=true" >> "$GITHUB_OUTPUT"
+        run: >-
+          python3 -I .github/scripts/passed_tests.py
+          shared=test,compile
+          android=test,compile,android-release,test-android
+          web=test,compile,test-web
+          linux=test,compile,desktop-release-linux-arm64
+          windows=test,compile,test-windows,desktop-release-windows
+          ios=compile-ios,ios-release
+          macos=test-macos,desktop-release-macos
+          | tee -a "$GITHUB_OUTPUT"

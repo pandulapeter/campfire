@@ -27,24 +27,26 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **Publishing a GitHub release is the release**: `publish-all.yml` answers a published release (not a pre-release).
   Before any build it checks that the tag equals the commit's `campfire.versionName` and that `campfire.buildNumber` is
   higher than the last published release's (stores would refuse a reused one only after the other builds went out),
-  runs every test, then calls the six publishing workflows in parallel.
+  runs the tests, and calls the six publishing workflows.
+- **No store waits for another platform**: each waits for the shared tests and its own (`passed_tests.py`, in `tests.yml`'s
+  `passed`), and for its own images. A caller hears of nothing before every job it called is done, so `publish-all.yml`
+  calls `tests.yml` and `screenshots.yml` twice, `part: others` and `part: apple`: a shortage of macOS runners delays the
+  App Store, the Mac App Store, and the website's and README's images, nothing else.
 - Each workflow can be dispatched by hand. It builds the tag's code, but `.github/scripts` and `.github/actions` come
   from the commit the workflow runs from — dispatching from a branch with `release_tag` set is how a script fix reaches
   an existing tag.
 - **A release carries only what no official channel offers**: just the Linux `.deb` and AppImage. The Mac App Store build is the Mac
   build (Apple silicon only), the Microsoft Store build the Windows one; `packageReleaseMsi` and `packageDmg` still build
   but nothing publishes them.
-- **A macOS job GitHub finds no runner for gets one more try**: GitHub cancels it after a quarter of an hour, without
-  a step run ("not acquired"), and macOS runners run short often enough to have cost one release its screenshots and
-  another every store build. `tests.yml`'s `compile-ios-again`, `ios-release-again`, `test-macos-again`, and `desktop-release-macos-again`,
-  `screenshots.yml`'s `frame-again`, and `publish-ios.yml`'s and `publish-macos.yml`'s `build-again` rerun their job
-  when its `-unacquired` twin, a Linux job, finds through the API that it never started (`unacquired_jobs.py
-  --title`: cancelled, no runner, no step; `passed` counts the second try), and `screenshots.yml`'s `render-again`
-  reruns only the legs `unacquired_jobs.py` finds never started (none when any leg failed otherwise). Never by
-  `needs.<job>.result`: dependents are told `abandoned` for such a job, a value GitHub does not document (the API
-  says `cancelled`), which is why no retry waiting for `cancelled` ever fired. `!cancelled()` stays true for them,
-  and false in a run cancelled by hand or by a newer push, which therefore retries nothing. The cancelled job fails its workflow for good, so `publish-all.yml` reads the tests' and
-  the screenshots' output (`passed`, `ready`) besides their result; nothing waits on the iOS and macOS builds.
+- **A macOS job GitHub finds no runner for gets two more tries**: GitHub cancels it after a quarter of an hour or more,
+  without a step run ("not acquired"). `find-unacquired.yml`, called after each macOS job and after its second try
+  (`-again`, then `-third`), asks the API whether it never started (`unacquired_jobs.py`: cancelled, no runner, no step)
+  and waits (20, then 60 minutes) before the next, since a retry made at once is cancelled too. Never by
+  `needs.<job>.result`: dependents are told `abandoned` for such a job, a value GitHub does not document. `!cancelled()`
+  stays true for them, and false in a run cancelled by hand or by a newer push. The cancelled job fails its workflow for
+  good, so `publish-all.yml` reads the tests' and the screenshots' outputs, never their result.
+- **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled:
+  `desktop-release-macos` runs after `test-macos`, and a release renders Apple's images after its macOS tests.
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows, see
   `app/desktop`) via `.github/scripts/start_release_build.sh`, in an empty data directory, and walks it through the
   app links Android's check follows, each handed over by a second start as the system opens one. `tests.yml` starts
@@ -96,20 +98,16 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 
 - **`<!-- screenshots: true -->`** in the description: the one switch whose default is the weaker action (false),
   since the render costs an hour of macOS runners and replaces what every store shows. Read as strictly as the others.
-- **`screenshots.yml`** renders from the tag, beside the tests: the devices with Apple's chrome on three macOS runners
-  (SF Pro is only on macOS), the rest on Linux runners (`--apple-chrome`), each job two processes with a timeout and the
-  build's daemons stopped before it renders (a macOS runner has 7 GB); then one macOS job frames the store images,
-  composes the banners and the link preview, lays out the website's tree (`website_screenshots.py --website` into an
-  empty folder), checks every store image against its store's rules (`store_images.py --check`: count, sizes, alpha,
-  file size, every language, and every framed file named by `SETS` or `MANUAL`), draws contact sheets
-  (`contact_sheets.py`, Pillow), and uploads one artifact, `screenshots`, kept 90 days (`store/`, `website/`, `readme/`,
-  `contact-sheets/`), whose summary lists the images left to upload by hand and where they are in it. Dispatchable by
-  hand on any ref; it publishes nothing and needs no secret.
-- **The store jobs wait for it, never on it**: `android`, `ios`, `macos`, and `windows` need `screenshots` but run on
-  `!cancelled()` with `prepare` and `test` succeeded, given `screenshots: true` only if it succeeded (or said `ready`).
-  A failed render ships every build with the images the stores have, the run red. Each store script replaces a set by
-  emptying and refilling it (idempotent on a rerun); a set the run has no images for is left alone; a store whose
-  `listings` are off keeps its images.
+- **`screenshots.yml`** renders from the tag: the devices with Apple's chrome on three macOS runners (SF Pro is only on
+  macOS), the rest on Linux runners (`--apple-chrome`), each job two processes with a timeout and the build's daemons
+  stopped before it renders (a macOS runner has 7 GB). Each part is framed on Linux (`--frame store --stores`), its images
+  checked against their store's rules (`store_images.py --check`: count, sizes, alpha, file size, every language, and every
+  framed file named by `SETS` or `MANUAL`), drawn as contact sheets (`contact_sheets.py`), and uploaded as an artifact kept
+  90 days: `screenshots` (Google Play, Microsoft) and `screenshots-apple` (Apple's stores, `website/`, `readme/`). The
+  summary lists the images left to upload by hand. Dispatchable by hand on any ref; it publishes nothing, needs no secret.
+- **The store jobs wait for their images, never on them**: a failed render ships the build with the images its store has,
+  the run red. Each store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run has no
+  images for is left alone; a store whose `listings` are off keeps its images.
 - **By store**: Play replaces phone, 7" and 10" screenshots and the feature graphic in the release's edit. App Store
   Connect replaces the 6.9" iPhone, 13" iPad, and Mac sets of each localization and submits only once every image is
   `COMPLETE`. Partner Center replaces the desktop screenshots, the poster, and the box art in the submission it

@@ -67,7 +67,7 @@ class UnacquiredJobsTest(unittest.TestCase):
 
     def test_the_legs_are_printed_without_their_titles(self):
         jobs = [job("Render Apple (0/2)", "success"), unacquired("Render Apple (1/2)")]
-        self.assertEqual(printed(self, ["--plan", json.dumps(PLAN)], jobs), 'include=[{"runner":"macos-latest"}]')
+        self.assertEqual(printed(self, ["--plan", json.dumps(PLAN)], jobs), 'include=[{"runner":"macos-latest"}]\nretry=true')
 
 
 class OneJobTest(unittest.TestCase):
@@ -94,6 +94,17 @@ class OneJobTest(unittest.TestCase):
     def test_its_second_try_is_another_job(self):
         jobs = [job("Compile the iOS app", "failure"), unacquired("Compile the iOS app, again")]
         self.assertEqual(self.retry("Compile the iOS app", jobs), "retry=false")
+
+    def test_a_second_try_whose_legs_got_no_runner_runs_again(self):
+        jobs = [job("Screenshots / Render, again (macos-latest, true, 0, 3)", "success"),
+                unacquired("Screenshots / Render, again (macos-latest, true, 2, 3)")]
+        self.assertEqual(self.retry("Render, again", jobs), "retry=true")
+        self.assertEqual(self.retry("Render, again", [*jobs, job("Render, again (macos-latest, true, 1, 3)", "failure")]), "retry=false")
+
+    def test_a_job_another_call_of_the_workflow_skipped_is_not_counted(self):
+        title = "Run the unit and UI tests on macOS"
+        jobs = [unacquired(f"Apple tests / {title}"), job(f"Tests / {title}", "skipped", runner_name=None, steps=())]
+        self.assertEqual(self.retry(title, jobs), "retry=true")
 
     def test_a_job_that_succeeded_does_not_run_again(self):
         self.assertEqual(self.retry("Compile the iOS app", [job("Compile the iOS app", "success")]), "retry=false")

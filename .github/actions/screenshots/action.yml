@@ -6,7 +6,7 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# The images screenshots.yml rendered, for a publish workflow's store script: the `screenshots` artifact of this run
+# The images screenshots.yml rendered, for a publish workflow's store script: an artifact of its, `name`, of this run
 # (a release's), or of the run named by run_id (a store dispatched by hand, after its release's artifact expired or to
 # retry one store), into path. Another run's is refused unless it was made from the commit this job checked out, the
 # release's tag, since the images have to show the code the store gets; then dispatch screenshots.yml on the tag and
@@ -16,6 +16,10 @@ name: 'Download the screenshots'
 description: 'The screenshots artifact of this run or of another one made from the same commit.'
 
 inputs:
+  name:
+    description: 'screenshots (Google Play and the Microsoft Store) or screenshots-apple (the rest)'
+    required: false
+    default: 'screenshots'
   run_id:
     description: 'The run whose artifact to use; empty for this one'
     required: false
@@ -31,7 +35,7 @@ runs:
       if: inputs.run_id == ''
       uses: actions/download-artifact@v8
       with:
-        name: screenshots
+        name: ${{ inputs.name }}
         path: ${{ inputs.path }}
     - name: Check the other run's commit
       if: inputs.run_id != ''
@@ -50,7 +54,7 @@ runs:
       if: inputs.run_id != ''
       uses: actions/download-artifact@v8
       with:
-        name: screenshots
+        name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         run-id: ${{ inputs.run_id }}
         github-token: ${{ github.token }}

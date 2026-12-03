@@ -10,8 +10,9 @@
 # website, the iOS and the macOS builds to App Store Connect, the Windows build to the Microsoft Store, and the Linux
 # packages, which no store offers, onto the release itself — a release carries only what no official channel does. Each
 # of the six is a workflow of its own that this one calls, so any of them can also be dispatched by hand, and a job that
-# failed here can be run again from the run's page without repeating the ones that went through. None of them starts
-# before every test has passed.
+# failed here can be run again from the run's page without repeating the ones that went through. Each starts once the tests
+# every platform shares and its own have passed, and waits for no other platform's: macOS runners run short, and only the
+# App Store and the Mac App Store are to wait for them.
 #
 # The "what's new" text for the stores is read out of the release's description, from comments the rendered page hides:
 #
@@ -52,7 +53,7 @@
 # that fit.
 #
 # "screenshots: true" renders every store image, the website's screenshots and link preview, and the README banners from
-# the tag (screenshots.yml, beside the tests) and publishes them: each store's images are replaced (a store whose
+# the tag (screenshots.yml, Apple's after the macOS tests) and publishes them: each store's images are replaced (a store whose
 # listings are off keeps its own), the website gets a commit of them (website-screenshots), and so does main
 # (readme-screenshots). It is the one switch whose default is the weaker action, false: the render costs an hour of
 # macOS runners and replaces what every store shows. A language the app gained since the previous release turns it on
@@ -175,13 +176,23 @@ jobs:
           PREVIOUS_LANGUAGES: ${{ steps.previous.outputs.languages }}
         run: python3 .github/scripts/release_description.py
 
-  # A failing test, or a platform that does not compile, stops the release before anything is built, signed or
-  # submitted. Run beside prepare rather than after it, since neither needs the other.
+  # A store waits for the tests of its own platform and the shared ones (tests.yml's outputs), so a failure stops only the
+  # stores it concerns, before anything of theirs is built, signed, or submitted. Two calls, since a caller hears of nothing
+  # before the last job of a called workflow is done. Run beside prepare rather than after it, since neither needs the other.
   test:
     name: Tests
     uses: ./.github/workflows/tests.yml
+    with:
+      part: others
 
-  # Beside the tests, so that the stores wait only for whatever of the render outlasts them.
+  test-apple:
+    name: Apple tests
+    uses: ./.github/workflows/tests.yml
+    with:
+      part: apple
+
+  # Google Play's and the Microsoft Store's images, beside the tests, so that the two stores wait only for whatever of the
+  # render outlasts them.
   screenshots:
     name: Screenshots
     needs: prepare
@@ -189,15 +200,28 @@ jobs:
     uses: ./.github/workflows/screenshots.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
+      part: others
+
+  # The App Store's, the Mac App Store's, the website's, and the README's. After the macOS tests, which take every macOS
+  # runner the account gets at once: a job that waits for one too long is cancelled. Not where no Apple store is released.
+  screenshots-apple:
+    name: Apple screenshots
+    needs: [prepare, test, test-apple, screenshots]
+    if: >-
+      ${{ !cancelled() && needs.prepare.outputs.screenshots == 'true' && needs.screenshots.outputs.ready == 'true'
+      && needs.test.outputs.shared == 'true'
+      && (needs.test-apple.outputs.ios == 'true' || needs.test-apple.outputs.macos == 'true') }}
+    uses: ./.github/workflows/screenshots.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+      part: apple
 
   # The website's images, after the render succeeded, without waiting for the stores: the website describes the app as
   # released. It shares publish-web.yml's concurrency group, so that the two commits to the website never race.
   website-screenshots:
     name: Website screenshots
-    needs: [test, screenshots]
-    if: >-
-      ${{ !cancelled() && (needs.test.result == 'success' || needs.test.outputs.passed == 'true')
-      && (needs.screenshots.result == 'success' || needs.screenshots.outputs.ready == 'true') }}
+    needs: screenshots-apple
+    if: ${{ !cancelled() && needs.screenshots-apple.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     concurrency:
       group: campfire-website
@@ -206,7 +230,7 @@ jobs:
       - name: Download the screenshots
         uses: actions/download-artifact@v8
         with:
-          name: screenshots
+          name: screenshots-apple
           path: screenshots
       - name: Check out the website repository
         uses: actions/checkout@v7
@@ -273,10 +297,8 @@ jobs:
   # push is rebased and tried again; only documentation/ changes, which never conflicts and starts no test run.
   readme-screenshots:
     name: README screenshots
-    needs: [test, screenshots]
-    if: >-
-      ${{ !cancelled() && (needs.test.result == 'success' || needs.test.outputs.passed == 'true')
-      && (needs.screenshots.result == 'success' || needs.screenshots.outputs.ready == 'true') }}
+    needs: screenshots-apple
+    if: ${{ !cancelled() && needs.screenshots-apple.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out main
@@ -286,7 +308,7 @@ jobs:
       - name: Download the screenshots
         uses: actions/download-artifact@v8
         with:
-          name: screenshots
+          name: screenshots-apple
           path: ${{ runner.temp }}/screenshots
       - name: Commit and push the banners
         env:
@@ -312,9 +334,7 @@ jobs:
     needs: [prepare, test, screenshots]
     # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
     # it: without the images the store keeps the ones it has.
-    if: >-
-      ${{ !cancelled() && needs.prepare.result == 'success'
-      && (needs.test.result == 'success' || needs.test.outputs.passed == 'true') }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.android == 'true' }}
     uses: ./.github/workflows/publish-android.yml
     with:
       update_priority: ${{ needs.prepare.outputs.update_priority }}
@@ -323,15 +343,13 @@ jobs:
       submit: ${{ needs.prepare.outputs.play_store_submit == 'true' }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.play_store_listings == 'true' }}
-      screenshots: ${{ (needs.screenshots.result == 'success' || needs.screenshots.outputs.ready == 'true') }}
+      screenshots: ${{ needs.screenshots.outputs.ready == 'true' }}
     secrets: inherit
 
   web:
     name: Web
     needs: [prepare, test]
-    if: >-
-      ${{ !cancelled() && needs.prepare.result == 'success'
-      && (needs.test.result == 'success' || needs.test.outputs.passed == 'true') }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.web == 'true' }}
     uses: ./.github/workflows/publish-web.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
@@ -340,9 +358,7 @@ jobs:
   linux:
     name: Linux
     needs: [prepare, test]
-    if: >-
-      ${{ !cancelled() && needs.prepare.result == 'success'
-      && (needs.test.result == 'success' || needs.test.outputs.passed == 'true') }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.linux == 'true' }}
     uses: ./.github/workflows/publish-linux.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
@@ -353,9 +369,7 @@ jobs:
     needs: [prepare, test, screenshots]
     # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
     # it: without the images the store keeps the ones it has.
-    if: >-
-      ${{ !cancelled() && needs.prepare.result == 'success'
-      && (needs.test.result == 'success' || needs.test.outputs.passed == 'true') }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.windows == 'true' }}
     uses: ./.github/workflows/publish-windows.yml
     # The Microsoft Store is signed into with the job's OIDC token (see publish-windows.yml), and a called workflow
     # gets no permission its caller does not grant.
@@ -368,17 +382,15 @@ jobs:
       release_notes: ${{ needs.prepare.outputs.release_notes }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.microsoft_store_listings == 'true' }}
-      screenshots: ${{ (needs.screenshots.result == 'success' || needs.screenshots.outputs.ready == 'true') }}
+      screenshots: ${{ needs.screenshots.outputs.ready == 'true' }}
     secrets: inherit
 
   ios:
     name: iOS
-    needs: [prepare, test, screenshots]
+    needs: [prepare, test, test-apple, screenshots-apple]
     # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
     # it: without the images the store keeps the ones it has.
-    if: >-
-      ${{ !cancelled() && needs.prepare.result == 'success'
-      && (needs.test.result == 'success' || needs.test.outputs.passed == 'true') }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.ios == 'true' }}
     uses: ./.github/workflows/publish-ios.yml
     permissions:
       contents: read
@@ -389,17 +401,15 @@ jobs:
       submit: ${{ needs.prepare.outputs.app_store_submit == 'true' }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.app_store_listings == 'true' }}
-      screenshots: ${{ (needs.screenshots.result == 'success' || needs.screenshots.outputs.ready == 'true') }}
+      screenshots: ${{ needs.screenshots-apple.outputs.ready == 'true' }}
     secrets: inherit
 
   macos:
     name: macOS
-    needs: [prepare, test, screenshots]
+    needs: [prepare, test, test-apple, screenshots-apple]
     # Waits for the render, since each store takes the images in the submission it makes, but never fails because of
     # it: without the images the store keeps the ones it has.
-    if: >-
-      ${{ !cancelled() && needs.prepare.result == 'success'
-      && (needs.test.result == 'success' || needs.test.outputs.passed == 'true') }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.macos == 'true' }}
     uses: ./.github/workflows/publish-macos.yml
     permissions:
       contents: read
@@ -410,5 +420,5 @@ jobs:
       submit: ${{ needs.prepare.outputs.mac_app_store_submit == 'true' }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.mac_app_store_listings == 'true' }}
-      screenshots: ${{ (needs.screenshots.result == 'success' || needs.screenshots.outputs.ready == 'true') }}
+      screenshots: ${{ needs.screenshots-apple.outputs.ready == 'true' }}
     secrets: inherit

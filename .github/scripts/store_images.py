@@ -10,7 +10,7 @@
 The store images a release publishes, for screenshots.yml, which checks them, and the store scripts, which replace each
 store's images with them.
 
-    store_images.py --check <folder>
+    store_images.py --check <folder> [--stores <store,…>] [--artifact <name>]
 
 The folder is what the screenshot tool's `--frame store` writes (the `store/` folder of the run's `screenshots`
 artifact): `<store>/<language>/<device>-<n>.png` for the listing, numbered in its order, and the stores' other images
@@ -19,12 +19,13 @@ is SETS; the rest stay by hand (MANUAL, with the reason), and a file neither nam
 image added to the tool is never left out unnoticed. Each set is held to its store's rules (RULES): how many, the exact
 sizes or the sides' range, the long side against the short, no alpha channel, the file's size, PNG.
 
-With --check (screenshots.yml, before the artifact is uploaded): every store has every language of the app, every set
+With --check (screenshots.yml, before the artifact is uploaded): every store, or every one of --stores, has every language of the app, every set
 there, and every image within its rules. Prints a Markdown table of the counts and a list of what MANUAL leaves to be
 uploaded by hand, where it is in the artifact, for the job's summary, each failure as an error, and exits 1 on any
 failure. Standard library only, like the store scripts that read it.
 """
 
+import argparse
 import re
 import struct
 import sys
@@ -174,13 +175,14 @@ def image_errors(path, rules, label):
     return errors
 
 
-def check(folder, app_codes=None):
+def check(folder, app_codes=None, stores=tuple(SETS)):
     """([every failure], {store: {set: images in every language}}) of the framed images in folder."""
     folder = Path(folder)
     app_codes = app_languages() if app_codes is None else app_codes
     errors = []
     counts = {}
-    for store, sets in SETS.items():
+    for store in stores:
+        sets = SETS[store]
         counts[store] = {kind: 0 for kind in sets.values()}
         present = languages(folder, store)
         for code in app_codes:
@@ -213,12 +215,12 @@ def summary(counts):
     return "\n".join(lines)
 
 
-def manual_summary(folder):
+def manual_summary(folder, artifact="screenshots"):
     """The images the release cannot upload, where they are in the artifact, and why, for the job's summary."""
     folder = Path(folder)
     lines = ["### Uploaded by hand", "",
-             "In the run's `screenshots` artifact, under `store/` (download it from this page, or "
-             "`gh run download <run id> -n screenshots`), every language in a folder of its own:", ""]
+             f"In the run's `{artifact}` artifact, under `store/` (download it from this page, or "
+             f"`gh run download <run id> -n {artifact}`), every language in a folder of its own:", ""]
     for store, names in MANUAL.items():
         for name, reason in names.items():
             found = [path for path in (folder / store).rglob("*.png")
@@ -233,13 +235,15 @@ def manual_summary(folder):
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] != "--check":
-        print(__doc__.strip().split("\n\n")[1].strip(), file=sys.stderr)
-        return 2
-    errors, counts = check(sys.argv[2])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", required=True, metavar="FOLDER")
+    parser.add_argument("--stores", default=",".join(SETS))
+    parser.add_argument("--artifact", default="screenshots")
+    options = parser.parse_args()
+    errors, counts = check(options.check, stores=options.stores.split(","))
     print(summary(counts))
     print()
-    print(manual_summary(sys.argv[2]))
+    print(manual_summary(options.check, options.artifact))
     for error in errors:
         print(f"::error::{error}", file=sys.stderr)
     return 1 if errors else 0
