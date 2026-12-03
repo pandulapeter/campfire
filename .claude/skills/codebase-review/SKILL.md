@@ -19,7 +19,7 @@ quality.
   solid, re-raise a finding that was rejected or disproven, or re-ask a decision the user already took — the notes
   record all three.
 - Look at the plans folder (see the last section). If plans from an earlier sweep are still there, ask whether to
-  keep them, fold them in or clear them before writing new ones. Never delete untracked plans on your own.
+  keep them, fold them in or clear them before writing new ones. Never delete them on your own.
 - Note `git rev-parse --short HEAD` and the branch; every document names that commit, and it is the start of the range
   the review's own fixes land in. If the working tree has uncommitted work, say so: fixes stage only their own paths,
   and a finding in a file with pending changes is planned rather than fixed.
@@ -86,11 +86,13 @@ quality.
    Plans that change timing, threading, lifecycle or a public contract get the closest look. Each plan comes back
    **sound**, **amended** (the challenger rewrites the plan and adds `**Challenged:** amended — <what changed>` under
    its header) or **dropped** (moved to "Dropped after verification" with why). The README records that the
-   challenge ran and what it changed. Only then report to the user.
+   challenge ran and what it changed.
+8. **Commit the plans**, always and unasked: the whole plans folder in one commit of its own
+   (`Add the <nth> review plans.`), landed as `commit-messages` says. Only then report to the user.
 
 ## 2. The documents
 
-All in the plans folder, untracked until the user commits them, and only for complex findings.
+All in the plans folder, committed once challenged (section 1, step 8), and only for complex findings.
 
 **One plan per complex finding**, `NN-what-the-fix-does.md` (two-digit number, kebab-case title phrased as the fix):
 
@@ -129,7 +131,8 @@ verification commands, the merge order, and the finish.
 
 Then report to the user in a few lines: what was fixed during the review (the count, and the headline fixes), the
 number of plans per lane, what the challenge amended or dropped, and the open decisions — asked with
-`AskUserQuestion`, recommendation first. Record the answers in the README and in memory.
+`AskUserQuestion`, recommendation first. Record the answers in the README, committed and landed
+like the plans, and in memory.
 
 ## 3. Memory
 
@@ -139,9 +142,8 @@ again when the plans land: the commit range, and what was skipped and why. Point
 
 ## 4. Execution (only when the user says so)
 
-**Preconditions** — stop and tell the user if any fails: the tree is clean apart from the plans folder; the
-challenge (section 1, step 7) has run on every plan; every open decision has an answer; the unit tests pass. Commit
-the plans first if they are untracked (`Add the <nth> review plans.`), then note `START=$(git rev-parse HEAD)`.
+**Preconditions** — stop and tell the user if any fails: the tree is clean, the plans committed; the challenge
+(section 1, step 7) has run on every plan; every open decision has an answer; the unit tests pass. Then note `START=$(git rev-parse HEAD)`.
 
 **Lanes** — one worktree and one branch per lane, as `commit-messages` has for a session:
 `git worktree add .claude/worktrees/lane-<x> -b lane-<x> START`. Spawn one `general-purpose` subagent per lane in a
