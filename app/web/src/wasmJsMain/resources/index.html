@@ -720,9 +720,23 @@
                 alreadyOpen: 'Campfire is al open in een ander tabblad. Sluit dat tabblad eerst of ga daar verder.',
                 sentToOtherTab: 'Verstuurd naar Campfire in je andere tabblad.',
                 retry: 'Opnieuw proberen'
+            },
+            el: {
+                loadFailed: 'Δεν ήταν δυνατή η φόρτωση του Campfire. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.',
+                loadFailedFirstVisit: 'Δεν ήταν δυνατή η φόρτωση του Campfire. Χρειάζεται σύνδεση την πρώτη φορά που ανοίγει σε αυτόν τον browser, οπότε έλεγξέ την και δοκίμασε ξανά.',
+                unsupportedTitle: 'Αυτός ο browser είναι πολύ παλιός για το Campfire',
+                unsupported: 'Το Campfire χρειάζεται έναν από αυτούς τους browser, σε αυτή την έκδοση ή νεότερη:',
+                unsupportedHint: 'Μια ενημέρωση του browser λογικά θα το διορθώσει. Σε iPhone ή iPad κάθε browser χρησιμοποιεί εσωτερικά το Safari, οπότε πρέπει να ενημερωθεί το iOS, στην έκδοση 18.2 ή νεότερη.',
+                cannotDrawTitle: 'Το Campfire δεν μπορεί να εμφανίσει την οθόνη του εδώ',
+                cannotDraw: 'Τα γραφικά WebGL 2 είναι απενεργοποιημένα σε αυτόν τον browser ή δεν είναι διαθέσιμα σε αυτή τη συσκευή.',
+                cannotDrawHint: 'Ίσως βοηθήσει η ενεργοποίηση της επιτάχυνσης υλικού στις ρυθμίσεις του browser. Αν όχι, η εφαρμογή web δεν μπορεί να λειτουργήσει σε αυτή τη συσκευή.',
+                alsoAnApp: 'Το Campfire είναι και εφαρμογή για κινητά και υπολογιστές:',
+                alreadyOpen: 'Το Campfire είναι ήδη ανοιχτό σε άλλη καρτέλα. Κλείσε πρώτα εκείνη την καρτέλα ή συνέχισε εκεί.',
+                sentToOtherTab: 'Στάλθηκε στο Campfire, στην άλλη σου καρτέλα.',
+                retry: 'Δοκίμασε ξανά'
             }
         };
-        var language = (/^(hu|ro|de|es|fr|it|he|pt|pl|cs|sk|uk|nl)\b/i.exec(navigator.language || '') || [])[1];
+        var language = (/^(hu|ro|de|es|fr|it|he|pt|pl|cs|sk|uk|nl|el)\b/i.exec(navigator.language || '') || [])[1];
         var text = language ? TEXTS[language.toLowerCase()] : TEXTS.en;
         // A language written from the right says so in its block, and the page turns with it: the bar fills from the right.
         if (language) {

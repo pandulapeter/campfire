@@ -54,6 +54,7 @@
         <Resource Language="sk" />
         <Resource Language="uk" />
         <Resource Language="nl" />
+        <Resource Language="el" />
     </Resources>
 
     <Applications>

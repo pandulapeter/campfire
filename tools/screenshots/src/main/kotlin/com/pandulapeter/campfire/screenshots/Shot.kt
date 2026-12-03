@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.presentation.localization.StringsCs
 import com.pandulapeter.campfire.presentation.localization.StringsDe
 import com.pandulapeter.campfire.presentation.localization.StringsDefault
+import com.pandulapeter.campfire.presentation.localization.StringsEl
 import com.pandulapeter.campfire.presentation.localization.StringsEs
 import com.pandulapeter.campfire.presentation.localization.StringsFr
 import com.pandulapeter.campfire.presentation.localization.StringsHe
@@ -122,6 +123,7 @@ internal open class PrepareScope(
             AppLanguage.SLOVAK -> StringsSk.strings[key]
             AppLanguage.UKRAINIAN -> StringsUk.strings[key]
             AppLanguage.DUTCH -> StringsNl.strings[key]
+            AppLanguage.GREEK -> StringsEl.strings[key]
             AppLanguage.ENGLISH, AppLanguage.SYSTEM_DEFAULT -> StringsDefault.strings[key]
         } ?: StringsDefault.strings[key],
     ) { "There is no string resource called $key." }

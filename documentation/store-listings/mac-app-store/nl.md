@@ -29,7 +29,7 @@ Nieuw in 5.8.0: schonere import van webpagina's en pdf's, akkoorden boven de tek
 ```
 Campfire is een songboek voor de nummers die jij speelt: teksten en akkoorden om te lezen terwijl je handen op je instrument zijn, een metronoom die het tempo van elk nummer kent en een tuner voor de minuut voor je begint.
 
-Akkoorden staan precies boven hun lettergrepen, en een nummer vult zoveel kolommen als er passen, zodat je zo weinig mogelijk omslaat.
+Akkoorden staan boven hun lettergrepen, en een nummer vult zoveel kolommen als er passen, zodat je zo weinig mogelijk omslaat.
 
 Campfire heeft geen eigen nummers. Het is een thuis voor de jouwe.
 
@@ -85,7 +85,7 @@ Helemaal van jou
 • Lichte en donkere thema's, sepiaschuif en tien kleurenschema's
 • Het Dock-icoon volgt de kleur die je kiest
 • Zet elke functie uit die je nooit gebruikt
-• Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens en Nederlands, te wisselen in de app
+• Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands en Grieks, te wisselen in de app
 
 Je nummers zijn van jou
 Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt geen gegevens: geen analyses, geen tracking en geen advertenties. Online gaat het alleen op jouw verzoek, zonder Campfire-server ertussen. Je kunt altijd alles exporteren.

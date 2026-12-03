@@ -1,0 +1,24 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+/* The widget extension's Greek strings, keyed by their English text. Keep in step with en.lproj. */
+"Random picks" = "Τυχαίες επιλογές";
+"A few random songs from your library, or from the tags and languages you choose, new every hour or whenever you ask for new ones." = "Μερικά τυχαία τραγούδια από τη βιβλιοθήκη σου ή από τις ετικέτες και τις γλώσσες που επιλέγεις, νέα κάθε ώρα ή όποτε τα ζητήσεις.";
+"Setlist" = "Setlist";
+"Your next gig, or any setlist you choose, with its date, the days left, and its songs, ready to open." = "Η επόμενη εμφάνισή σου ή όποια setlist επιλέξεις, με την ημερομηνία, τις μέρες που απομένουν και τα τραγούδια της, έτοιμα να ανοίξουν.";
+"Next gig" = "Επόμενη εμφάνιση";
+"Choose which setlist the widget shows." = "Επίλεξε ποια setlist θα δείχνει το γραφικό στοιχείο.";
+"Draw new picks" = "Νέες επιλογές";
+"Open Campfire to fill this widget." = "Άνοιξε το Campfire για να γεμίσει αυτό το γραφικό στοιχείο.";
+"Tags" = "Ετικέτες";
+"Languages" = "Γλώσσες";
+"Tag" = "Ετικέτα";
+"Language" = "Γλώσσα";
+"Choose the tags and languages its picks come from. With none chosen in a group, that group leaves every song in." = "Επίλεξε από ποιες ετικέτες και γλώσσες προέρχονται οι επιλογές. Αν δεν επιλέξεις τίποτα σε μια ομάδα, αυτή η ομάδα δεν αποκλείει κανένα τραγούδι.";

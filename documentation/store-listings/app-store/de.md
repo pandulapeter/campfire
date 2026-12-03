@@ -41,7 +41,7 @@ Neu in 5.8.0: sauberere Importe aus Webseiten und PDFs, Akkorde über dem Text w
 ```
 Campfire ist ein Songbook für die Songs, die du spielst: Texte und Akkorde zum Lesen, während die Hände am Instrument sind, ein Metronom, das das Tempo jedes Songs kennt, und ein Stimmgerät für die Minute vor dem Einsatz.
 
-Akkorde stehen genau über ihren Silben, und ein Song füllt so viele Spalten, wie Platz ist, damit du möglichst selten umblätterst.
+Akkorde stehen genau über ihren Silben, und ein Song füllt so viele Spalten, wie Platz ist, damit du selten umblätterst.
 
 Campfire bringt keine eigenen Songs mit, es ist ein Zuhause für deine.
 
@@ -97,7 +97,7 @@ Ganz nach deinem Geschmack
 • Das App-Symbol folgt der Farbe, die du wählst
 • Schalte ab, was du nie nutzt
 • Widgets für den Home-Bildschirm und Schnellaktionen am App-Symbol
-• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch und Niederländisch, in der App umschaltbar
+• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch und Griechisch, in der App umschaltbar
 
 Deine Songs gehören dir
 Deine Bibliothek ist ein Ordner normaler ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur, wenn du es willst, ohne Campfire-Server dazwischen. Du kannst jederzeit alles exportieren.

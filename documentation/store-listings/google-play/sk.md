@@ -46,7 +46,7 @@ Campfire nemá vlastné piesne: je domovom pre tie tvoje.
 • Režim len na čítanie: náhodné ťuknutie nezmení pieseň počas vystúpenia
 
 Akordy a stupnice
-• Diagramy akordov pre gitaru, ukulele, mandolínu, banjo a klávesy, aj v iných ladeniach, v hmatoch, ktoré naozaj hráš
+• Diagramy akordov pre gitaru, ukulele, mandolínu, banjo a klávesy, aj v iných ladeniach, v hmatoch, ktoré hráš
 • Karta Akordy s bežnými akordmi každej tóniny a karta Stupnice, ktorá nakreslí a zahrá každú stupnicu na tvojom nástroji
 • Každá pieseň navrhne stupnice, ktoré k nej sedia, a jej tabulatúry sa prenesú na tvoj nástroj
 • Transponuj a nasaď kapodaster a Campfire ti povie, akú tóninu počuje kapela
@@ -86,7 +86,7 @@ Po tvojom
 • Svetlý a tmavý motív, posuvník sépie a desať farebných schém alebo farby tvojej tapety
 • Vypni každú funkciu, ktorú nepoužívaš
 • Widgety na ploche a skratky ikony aplikácie
-• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina a holandčina, prepínateľné v aplikácii
+• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina a gréčtina, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
 Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera žiadne údaje: žiadna analytika, sledovanie ani reklamy. Na internet sa pripojí len na tvoju žiadosť, bez servera Campfire. Všetko môžeš kedykoľvek exportovať.

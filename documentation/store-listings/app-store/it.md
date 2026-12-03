@@ -54,7 +54,7 @@ Lettura
 • Sola lettura protegge le canzoni da un tocco accidentale sul palco
 
 Accordi e scale
-• Diagrammi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che usi davvero
+• Diagrammi per chitarra, ukulele, mandolino, banjo o tastiera, anche in accordature alternative, nelle posizioni che usi
 • Una scheda Accordi con gli accordi comuni di ogni tonalità, e una scheda Scale che disegna e suona ogni scala sul tuo strumento
 • Ogni canzone suggerisce le sue scale e sposta le tablature sul tuo strumento
 • Trasponi e imposta il capotasto: Campfire indica la tonalità che sente la band
@@ -96,7 +96,7 @@ Rendila tua
 • L'icona dell'app segue il colore che scegli
 • Disattiva le funzionalità che non usi
 • Widget nella schermata Home e azioni rapide sull'icona dell'app
-• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino e olandese, a scelta nell'app
+• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino, olandese e greco, a scelta nell'app
 
 Le tue canzoni sono tue
 La tua libreria è una cartella di file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, senza account, e non raccoglie dati: niente statistiche, tracciamento o pubblicità. Va online solo su tua richiesta, senza server di Campfire in mezzo. Puoi esportare tutto quando vuoi.

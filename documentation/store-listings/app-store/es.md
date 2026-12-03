@@ -41,7 +41,7 @@ Novedad en 5.8.0: importaciones más limpias de webs y PDF, acordes escritos enc
 ```
 Campfire es un cancionero para las canciones que tocas: tus letras y acordes, listos para leer con las manos en el instrumento, con un metrónomo que conoce el tempo de cada canción y un afinador para antes de empezar.
 
-Cada acorde va sobre su sílaba, y la canción ocupa tantas columnas como quepan en pantalla, para pasar las menos páginas posibles.
+Cada acorde va sobre su sílaba, y la canción ocupa tantas columnas como quepan, para pasar las menos páginas posibles.
 
 Campfire no trae canciones: es un hogar para las tuyas.
 
@@ -97,7 +97,7 @@ A tu manera
 • El icono de la app sigue el color que elijas
 • Desactiva cualquier función que no uses
 • Widgets de la pantalla de inicio y acciones rápidas del icono de la app
-• En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo, eslovaco, ucraniano y neerlandés, a elegir en la app
+• En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo, eslovaco, ucraniano, neerlandés y griego, a elegir en la app
 
 Tus canciones son tuyas
 Tu biblioteca es una carpeta de archivos de texto ChordPro en tu dispositivo. Campfire funciona sin conexión, no necesita cuenta y no recopila datos: sin analíticas, sin rastreo y sin anuncios. Solo se conecta para lo que le pides, sin servidores de Campfire de por medio. Puedes exportarlo todo cuando quieras.

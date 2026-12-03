@@ -116,7 +116,7 @@ The library folder's layout and the rules for stored formats and file names are 
 ### Strings
 
 - In
-  `presentation/resources/src/commonMain/composeResources/values[-hu|-ro|-de|-es|-fr|-it|-he|-pt|-pl|-cs|-sk|-uk|-nl]/strings.xml`,
+  `presentation/resources/src/commonMain/composeResources/values[-hu|-ro|-de|-es|-fr|-it|-he|-pt|-pl|-cs|-sk|-uk|-nl|-el]/strings.xml`,
   read as the `code-style` skill says.
 - A counted sentence is a `<plurals>` with `one` and `other` (and any other category its language's rule names), not
   a second key. A `zero` item reads 0 in any language, for a 0 worded apart ("Aucune chanson"); French 0 already

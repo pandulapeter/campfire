@@ -1,0 +1,1621 @@
+<!--
+ This file is part of Campfire.
+ Copyright (c) Pandula Péter 2017-2026.
+ https://github.com/pandulapeter/campfire
+
+ This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ If a copy of the MPL was not distributed with this file, You can obtain one at
+ https://mozilla.org/MPL/2.0/.
+-->
+<resources>
+
+    <!-- Shared -->
+    <string name="back">Πίσω</string>
+    <string name="close">Κλείσιμο</string>
+    <string name="cancel">Ακύρωση</string>
+    <string name="done">Τέλος</string>
+    <string name="confirm">Επιβεβαίωση</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="create">Δημιουργία</string>
+    <string name="duplicate">Δημιουργία αντιγράφου</string>
+    <string name="share_or_export">Κοινοποίηση ή εξαγωγή</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="select_all">Επιλογή όλων</string>
+    <string name="deselect_all">Αποεπιλογή όλων</string>
+    <string name="retry">Νέα προσπάθεια</string>
+    <string name="add_demo_library">Προσθήκη βιβλιοθήκης επίδειξης</string>
+    <string name="confirm_exit_title">Κλείσιμο του Campfire;</string>
+    <string name="confirm_exit_message">Θέλεις σίγουρα να βγεις από την εφαρμογή;</string>
+    <string name="import_exit_title">Διακοπή της εισαγωγής;</string>
+    <string name="import_exit_message">Το Campfire διαβάζει ακόμα τα αρχεία της εισαγωγής. Αν το κλείσεις τώρα, η εισαγωγή θα διακοπεί και τίποτα από αυτήν δεν θα προστεθεί στη βιβλιοθήκη σου.</string>
+    <string name="import_exit_confirm">Διακοπή και κλείσιμο</string>
+    <string name="import_exit_keep">Συνέχιση εισαγωγής</string>
+
+    <!-- Import and export -->
+    <string name="import_progress_title">Εισαγωγή αρχείων</string>
+    <string name="import_progress_unpacking">Άνοιγμα των επιλεγμένων αρχείων</string>
+    <string name="import_progress_reading">Ανάγνωση και μετατροπή τραγουδιών</string>
+    <string name="import_progress_comparing">Έλεγχος για διπλότυπα και διενέξεις</string>
+    <string name="import_progress_importing">Προσθήκη αρχείων στη βιβλιοθήκη σου</string>
+    <string name="import_progress_finishing">Ενημέρωση της βιβλιοθήκης σου</string>
+    <string name="import_progress_count">Ολοκληρώθηκαν %1$d από %2$d</string>
+    <string name="import_progress_receiving">Αντιγραφή των επιλεγμένων αρχείων</string>
+    <string name="import_progress_bytes_receiving">Αντιγραφή: %1$s από %2$s</string>
+    <string name="import_progress_bytes_receiving_so_far">Αντιγράφηκαν %1$s ως τώρα</string>
+    <string name="import_progress_bytes_downloading">Λήψη: %1$s από %2$s</string>
+    <string name="import_progress_bytes_downloading_so_far">Λήφθηκαν %1$s ως τώρα</string>
+    <string name="import_progress_bytes_unpacking">Αποσυμπίεση: %1$s από %2$s</string>
+    <string name="import_progress_bytes_unpacking_so_far">Αποσυμπιέστηκαν %1$s ως τώρα</string>
+    <string name="import_progress_wait">Κράτησε το Campfire ανοιχτό μέχρι να ολοκληρωθεί η εισαγωγή.</string>
+    <string name="import_progress_wait_tab">Κράτησε αυτή την καρτέλα ανοιχτή μέχρι να ολοκληρωθεί η εισαγωγή· αν την κλείσεις, η εισαγωγή θα διακοπεί.</string>
+    <string name="import_status_title">Η εισαγωγή ολοκληρώθηκε</string>
+    <string name="import_status_stopped">Η εισαγωγή διακόπηκε</string>
+    <string name="import_status_partial">Η εισαγωγή διακόπηκε λόγω σφάλματος. Όσα αρχεία είχαν ήδη εισαχθεί βρίσκονται στη βιβλιοθήκη σου· στα υπόλοιπα δεν έφτασε η εισαγωγή.</string>
+    <string name="import_status_unknown_failure">Η εισαγωγή δεν μπόρεσε να ολοκληρωθεί. Έλεγξε τη βιβλιοθήκη σου πριν δοκιμάσεις ξανά.</string>
+    <plurals name="import_status_songs">
+        <item quantity="one">%1$d τραγούδι προστέθηκε</item>
+        <item quantity="other">%1$d τραγούδια προστέθηκαν</item>
+    </plurals>
+    <plurals name="import_status_setlists">
+        <item quantity="one">%1$d setlist προστέθηκε</item>
+        <item quantity="other">%1$d setlist προστέθηκαν</item>
+    </plurals>
+    <plurals name="import_status_duplicates">
+        <item quantity="one">%1$d αρχείο υπάρχει ήδη στη βιβλιοθήκη</item>
+        <item quantity="other">%1$d αρχεία υπάρχουν ήδη στη βιβλιοθήκη</item>
+    </plurals>
+    <plurals name="import_status_left_out">
+        <item quantity="one">%1$d αρχείο που επέλεξες να εξαιρεθεί</item>
+        <item quantity="other">%1$d αρχεία που επέλεξες να εξαιρεθούν</item>
+    </plurals>
+    <plurals name="import_status_skipped">
+        <item quantity="one">%1$d μη υποστηριζόμενο ή μη έγκυρο αρχείο</item>
+        <item quantity="other">%1$d μη υποστηριζόμενα ή μη έγκυρα αρχεία</item>
+    </plurals>
+    <plurals name="import_status_oversized">
+        <item quantity="one">%1$d αρχείο πάνω από το όριο μεγέθους της εισαγωγής</item>
+        <item quantity="other">%1$d αρχεία πάνω από το όριο μεγέθους της εισαγωγής</item>
+    </plurals>
+    <plurals name="import_status_unreadable">
+        <item quantity="one">%1$d έγγραφο χωρίς αναγνώσιμο κείμενο</item>
+        <item quantity="other">%1$d έγγραφα χωρίς αναγνώσιμο κείμενο</item>
+    </plurals>
+    <plurals name="import_status_files_left_out">
+        <item quantity="one">%1$d τραγούδι από το οποίο λείπουν εικόνες ή συνημμένα</item>
+        <item quantity="other">%1$d τραγούδια από τα οποία λείπουν εικόνες ή συνημμένα</item>
+    </plurals>
+    <plurals name="import_status_failed">
+        <item quantity="one">%1$d αρχείο που δεν ήταν δυνατό να εισαχθεί</item>
+        <item quantity="other">%1$d αρχεία που δεν ήταν δυνατό να εισαχθούν</item>
+    </plurals>
+    <plurals name="import_status_unprocessed">
+        <item quantity="one">%1$d αρχείο στο οποίο δεν έφτασε η εισαγωγή</item>
+        <item quantity="other">%1$d αρχεία στα οποία δεν έφτασε η εισαγωγή</item>
+    </plurals>
+    <string name="import_report_search">Αναζήτηση αρχείων</string>
+    <string name="import_files_empty">Δεν βρέθηκαν αρχεία</string>
+    <string name="import_report_clean">Δεν έμεινε τίποτα απέξω.</string>
+    <string name="import_report_left_out">Ορισμένα αρχεία δεν εισήχθησαν. Θα τα βρεις όλα παρακάτω, ανά αιτία.</string>
+    <string name="import_report_converted">Έγινε μετατροπή, ρίξε μια ματιά στον επεξεργαστή</string>
+    <string name="import_report_edit">Άνοιγμα στον επεξεργαστή</string>
+    <string name="import_details">Λεπτομέρειες</string>
+    <plurals name="import_replace_title">
+        <item quantity="one">Αντικατάσταση %1$d αρχείου;</item>
+        <item quantity="other">Αντικατάσταση %1$d αρχείων;</item>
+    </plurals>
+    <plurals name="import_replace_message">
+        <item quantity="one">Το αρχείο στη βιβλιοθήκη σου θα αντικατασταθεί. Η ενέργεια δεν αναιρείται.</item>
+        <item quantity="other">Τα αρχεία στη βιβλιοθήκη σου θα αντικατασταθούν. Η ενέργεια δεν αναιρείται.</item>
+    </plurals>
+    <string name="import_files">Εισαγωγή αρχείων</string>
+    <plurals name="import_result_songs">
+        <item quantity="one">%1$d τραγούδι προστέθηκε</item>
+        <item quantity="other">%1$d τραγούδια προστέθηκαν</item>
+    </plurals>
+    <plurals name="import_result_setlists">
+        <item quantity="one">%1$d setlist προστέθηκε</item>
+        <item quantity="other">%1$d setlist προστέθηκαν</item>
+    </plurals>
+    <plurals name="import_result_files_restored">
+        <item quantity="one">%1$d αρχείο που έλειπε προστέθηκε</item>
+        <item quantity="other">%1$d αρχεία που έλειπαν προστέθηκαν</item>
+    </plurals>
+    <plurals name="import_result_songs_already_there">
+        <item quantity="one">%1$d τραγούδι υπάρχει ήδη στη βιβλιοθήκη σου</item>
+        <item quantity="other">%1$d τραγούδια υπάρχουν ήδη στη βιβλιοθήκη σου</item>
+    </plurals>
+    <plurals name="import_result_setlists_already_there">
+        <item quantity="one">%1$d setlist υπάρχει ήδη στη βιβλιοθήκη σου</item>
+        <item quantity="other">%1$d setlist υπάρχουν ήδη στη βιβλιοθήκη σου</item>
+    </plurals>
+    <plurals name="import_result_skipped">
+        <item quantity="one">%1$d παραλείφθηκε</item>
+        <item quantity="other">%1$d παραλείφθηκαν</item>
+    </plurals>
+    <string name="import_result_nothing">Δεν προστέθηκε τίποτα</string>
+    <string name="import_converted">Έγινε μετατροπή: %1$d — ρίξε μια ματιά στον επεξεργαστή.</string>
+    <plurals name="import_unreadable_documents">
+        <item quantity="one">Ένα έγγραφο δεν έχει κείμενο που μπορεί να διαβάσει το Campfire (σάρωση, προστατευμένο PDF ή παλιά μορφή Word).</item>
+        <item quantity="other">%1$d έγγραφα δεν έχουν κείμενο που μπορεί να διαβάσει το Campfire (σαρώσεις, προστατευμένα PDF ή παλιά μορφή Word).</item>
+    </plurals>
+    <string name="import_failed">Η εισαγωγή απέτυχε</string>
+    <string name="import_interrupted">Η εισαγωγή διακόπηκε. Άνοιξε ξανά τα αρχεία για να τα εισαγάγεις.</string>
+    <string name="export_failed">Η αποθήκευση ή η κοινοποίηση απέτυχε</string>
+    <string name="export_pdf_saved">Το PDF αποθηκεύτηκε</string>
+    <string name="export_song_saved">Το τραγούδι αποθηκεύτηκε</string>
+    <string name="export_setlist_saved">Η setlist αποθηκεύτηκε</string>
+    <string name="export_songs_saved">Τα τραγούδια αποθηκεύτηκαν</string>
+    <string name="export_library_saved">Έγινε εξαγωγή της βιβλιοθήκης</string>
+    <string name="export_library_too_large">Η βιβλιοθήκη είναι πολύ μεγάλη για να εξαχθεί σε ένα μόνο αρχείο zip.</string>
+    <string name="export_log_saved">Το αρχείο καταγραφής αποθηκεύτηκε</string>
+    <string name="export_too_large_to_import">Αυτό το αρχείο zip περιέχει περισσότερα από όσα μπορεί να εισαγάγει το Campfire με μία φορά: 24 MB τραγουδιών και 16 GB εικόνων και συνημμένων, σε αρχείο zip έως 16 GB και 200.000 αρχείων. Είναι πλήρες αντίγραφο της βιβλιοθήκης σου· για να την επαναφέρεις, αποσυμπίεσέ το και κάνε εισαγωγή λίγων χιλιάδων τραγουδιών τη φορά, σε αρχεία zip μαζί με τις εικόνες και τα συνημμένα που αναφέρουν.</string>
+    <plurals name="export_skipped_files">
+        <item quantity="one">Ένα αρχείο δεν ήταν δυνατό να διαβαστεί και δεν περιλαμβάνεται στο αρχείο zip: %2$s</item>
+        <item quantity="other">%1$d αρχεία δεν ήταν δυνατό να διαβαστούν και δεν περιλαμβάνονται στο αρχείο zip. Ανάμεσά τους: %2$s</item>
+    </plurals>
+    <plurals name="import_review_skipped">
+        <item quantity="one">Ένα αρχείο δεν είναι ούτε τραγούδι ούτε setlist και δεν μπορεί να εισαχθεί.</item>
+        <item quantity="other">%1$d αρχεία δεν είναι ούτε τραγούδια ούτε setlist και δεν μπορούν να εισαχθούν.</item>
+    </plurals>
+    <plurals name="import_oversized">
+        <item quantity="one">Ένα αρχείο είναι πολύ μεγάλο και δεν μπορεί να εισαχθεί.</item>
+        <item quantity="other">%1$d αρχεία είναι πολύ μεγάλα και δεν μπορούν να εισαχθούν.</item>
+    </plurals>
+    <string name="import_conflicts_keep_both">Και τα δύο</string>
+    <string name="import_conflicts_keep_both_description">Εισαγωγή δίπλα στα αρχεία με το ίδιο όνομα, με αρίθμηση «_2»</string>
+    <string name="import_conflicts_replace">Αντικατάσταση</string>
+    <string name="import_conflicts_replace_description">Εγγραφή πάνω σε όσα έχει η βιβλιοθήκη σου. Τα αρχεία που αντικαθίστανται χάνονται.</string>
+    <string name="import_conflicts_mixed">Διάφορα</string>
+    <string name="import_loading_title">Ανάγνωση των αρχείων</string>
+    <string name="import_progress_downloading">Λήψη του αρχείου</string>
+    <string name="import_progress_reading_page">Ανάγνωση της σελίδας…</string>
+    <string name="import_progress_downloading_pictures">Λήψη των εικόνων από τους συνδέσμους των τραγουδιών</string>
+    <string name="import_failed_unreachable">Δεν ήταν δυνατή η σύνδεση με: %1$s. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
+    <string name="import_failed_not_found">Δεν υπάρχει τίποτα για λήψη σε αυτή τη διεύθυνση. Ο σύνδεσμος ίσως έχει λήξει ή έχει καταργηθεί.</string>
+    <string name="import_failed_too_large">Αυτό το αρχείο ξεπερνά τα 16 GB που μπορεί να εισαγάγει το Campfire με μία φορά.</string>
+    <string name="import_failed_unreadable">Δεν ήταν δυνατή η ανάγνωση των αρχείων. Δεν προστέθηκε τίποτα.</string>
+    <string name="import_failed_link_gone">Αυτός ο σύνδεσμος δεν λειτουργεί πια. Το άτομο που τον κοινοποίησε ίσως σταμάτησε την κοινοποίηση.</string>
+    <string name="import_failed_link_unreachable">Η λήψη απέτυχε: «%1$s». Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
+    <string name="import_failed_link_unreachable_untitled">Η λήψη του περιεχομένου του συνδέσμου απέτυχε. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
+    <string name="import_failed_no_space">Αυτή η εισαγωγή χρειάζεται %1$s ελεύθερου χώρου, περισσότερα από όσα έχει η συσκευή· ελευθέρωσε χώρο και δοκίμασε ξανά.</string>
+    <string name="import_failed_no_space_unknown">Η συσκευή δεν έχει αρκετό ελεύθερο χώρο για αυτή την εισαγωγή· ελευθέρωσε χώρο και δοκίμασε ξανά.</string>
+    <string name="import_failed_no_space_import_again">Αυτή η εισαγωγή χρειάζεται %1$s ελεύθερου χώρου, περισσότερα από όσα έχει η συσκευή· ελευθέρωσε χώρο και κάνε ξανά εισαγωγή των αρχείων.</string>
+    <string name="import_failed_no_space_unknown_import_again">Η συσκευή δεν έχει αρκετό ελεύθερο χώρο για αυτή την εισαγωγή· ελευθέρωσε χώρο και κάνε ξανά εισαγωγή των αρχείων.</string>
+    <string name="import_failed_wrapped_archive">Αυτό το αρχείο zip ξεπερνά τα 4 GB και δημιουργήθηκε με εργαλείο που καταστρέφει τόσο μεγάλα αρχεία zip· συμπίεσε ξανά τα αρχεία σε μικρότερα μέρη ή με άλλο εργαλείο.</string>
+    <string name="import_failed_interrupted">Η εισαγωγή διακόπηκε, επειδή το Campfire δεν μπορούσε να συνεχίσει στο παρασκήνιο. Δεν προστέθηκε τίποτα· δοκίμασε ξανά για να ξεκινήσει από την αρχή.</string>
+    <string name="import_notification_channel">Εισαγωγές</string>
+    <string name="import_retry">Νέα προσπάθεια</string>
+    <string name="import_review_title">Έλεγχος εισαγωγής</string>
+    <string name="import_review_title_empty">Τίποτα για εισαγωγή</string>
+    <plurals name="import_review_from_files">
+        <item quantity="one">Από %1$d αρχείο</item>
+        <item quantity="other">Από %1$d αρχεία</item>
+    </plurals>
+    <string name="import_review_from">Από: %1$s</string>
+    <string name="import_warning_songs_off">Τα τραγούδια είναι απενεργοποιημένα στις Ρυθμίσεις, οπότε τίποτα από όσα εισαγάγεις εδώ δεν θα εμφανίζεται μέχρι να τα ενεργοποιήσεις ξανά.</string>
+    <string name="import_warning_setlists_off">Οι setlist είναι απενεργοποιημένες στις Ρυθμίσεις, οπότε όσες εισαγάγεις εδώ δεν θα εμφανίζονται μέχρι να τις ενεργοποιήσεις ξανά.</string>
+    <string name="import_review_demo_library">Βιβλιοθήκη επίδειξης</string>
+    <plurals name="import_review_shared_updates">
+        <item quantity="one">Ένα αρχείο που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνεται στην κοινόχρηστη έκδοση. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
+        <item quantity="other">%1$d αρχεία που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνονται στην κοινόχρηστη έκδοση. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
+    </plurals>
+    <plurals name="import_review_confirm">
+        <item quantity="one">Εισαγωγή %1$d αρχείου</item>
+        <item quantity="other">Εισαγωγή %1$d αρχείων</item>
+    </plurals>
+    <string name="import_review_summary_counts">Τραγούδια για εισαγωγή: %1$d · Setlist: %2$d</string>
+    <string name="import_review_name_taken_counts">Ονόματα σε χρήση: Αντικατάσταση (%1$d) · Και τα δύο (%2$d)</string>
+    <plurals name="import_review_already_there">
+        <item quantity="one">Ένα υπάρχει ήδη στη βιβλιοθήκη σου και μένει ως έχει</item>
+        <item quantity="other">%1$d υπάρχουν ήδη στη βιβλιοθήκη σου και μένουν ως έχουν</item>
+    </plurals>
+    <string name="import_review_left_out_count">Εξαιρέθηκαν από εσένα: %1$d</string>
+    <string name="import_review_tags">Ετικέτες για τα τραγούδια της εισαγωγής</string>
+    <plurals name="import_review_tags_subtitle">
+        <item quantity="one">Προστίθενται στο ένα τραγούδι αυτής της εισαγωγής</item>
+        <item quantity="other">Προστίθενται στα %1$d τραγούδια αυτής της εισαγωγής</item>
+    </plurals>
+    <plurals name="import_review_conflicts">
+        <item quantity="one">%1$d όνομα σε χρήση</item>
+        <item quantity="other">%1$d ονόματα σε χρήση</item>
+    </plurals>
+    <plurals name="import_review_songs">
+        <item quantity="one">%1$d τραγούδι</item>
+        <item quantity="other">%1$d τραγούδια</item>
+    </plurals>
+    <plurals name="import_review_setlists">
+        <item quantity="one">%1$d setlist</item>
+        <item quantity="other">%1$d setlist</item>
+    </plurals>
+    <string name="import_review_will_be_numbered">Θα αριθμηθεί δίπλα σε αυτό που έχεις</string>
+    <string name="import_review_will_replace">Θα αντικαταστήσει αυτό που έχεις: %1$s</string>
+    <string name="import_review_show_library_song">Εμφάνιση αυτού που έχεις</string>
+    <plurals name="import_review_setlist_songs">
+        <item quantity="one">Ένα τραγούδι</item>
+        <item quantity="other">%1$d τραγούδια</item>
+    </plurals>
+    <string name="import_review_setlist_songs_in_import">%1$d από αυτά σε αυτή την εισαγωγή</string>
+    <plurals name="import_review_repeated">
+        <item quantity="one">Εμφανίζεται μία φορά στα αρχεία</item>
+        <item quantity="other">Εμφανίζεται %1$d φορές στα αρχεία</item>
+    </plurals>
+    <plurals name="import_review_images">
+        <item quantity="one">Με %1$d εικόνα</item>
+        <item quantity="other">Με %1$d εικόνες</item>
+    </plurals>
+    <plurals name="import_review_images_left_out">
+        <item quantity="one">%1$d εικόνα έμεινε απέξω</item>
+        <item quantity="other">%1$d εικόνες έμειναν απέξω</item>
+    </plurals>
+    <plurals name="import_review_attachments">
+        <item quantity="one">Με %1$d συνημμένο</item>
+        <item quantity="other">Με %1$d συνημμένα</item>
+    </plurals>
+    <plurals name="import_review_attachments_left_out">
+        <item quantity="one">%1$d συνημμένο έμεινε απέξω</item>
+        <item quantity="other">%1$d συνημμένα έμειναν απέξω</item>
+    </plurals>
+    <!-- The preview of songs an import has not written yet -->
+    <string name="import_preview_title">Προεπισκόπηση: δεν είναι ακόμα στη βιβλιοθήκη σου</string>
+    <string name="import_preview_name_taken">Ένα διαφορετικό τραγούδι με αυτό το όνομα υπάρχει ήδη στη βιβλιοθήκη σου.</string>
+    <string name="import_preview_shared_update">Έχεις ήδη εισαγάγει αυτό το κοινόχρηστο τραγούδι. Η «Αντικατάσταση» το ενημερώνει σε αυτή την έκδοση.</string>
+    <string name="import_preview_include">Εισαγωγή αυτού του τραγουδιού</string>
+    <string name="import_preview_choices">Επιλογές για αυτό το τραγούδι</string>
+    <string name="import_preview_name_taken_choice">Όνομα σε χρήση: %1$s</string>
+    <string name="import_preview_left_out">Εκτός εισαγωγής</string>
+    <string name="import_preview_already_there">Υπάρχει ήδη στη βιβλιοθήκη σου, τίποτα για εισαγωγή</string>
+    <string name="import_preview_import">Εισαγωγή</string>
+    <string name="import_preview_import_as_copy">Εισαγωγή ως αντίγραφο</string>
+    <string name="import_preview_importing">Εισαγωγή του τραγουδιού</string>
+    <string name="import_preview_imported">Προστέθηκε στη βιβλιοθήκη σου</string>
+    <string name="import_preview_open">Ανάγνωση τραγουδιού</string>
+
+    <!-- Errors -->
+    <string name="error_no_data">Δεν φορτώθηκε τίποτα</string>
+    <string name="error_no_data_hint">Δεν ήταν δυνατή η ανάγνωση της βιβλιοθήκης.</string>
+    <string name="error_operation_failed">Κάτι πήγε στραβά</string>
+    <string name="error_storage_full">Δεν υπάρχει αρκετός ελεύθερος χώρος στη συσκευή.</string>
+    <string name="error_link_not_opened">Δεν άνοιξε ο σύνδεσμος %1$s</string>
+
+    <!-- Songs screen -->
+    <string name="songs">Τραγούδια</string>
+    <string name="songs_search">Αναζήτηση τραγουδιών</string>
+    <string name="songs_clear">Καθαρισμός</string>
+    <string name="songs_sort">Ταξινόμηση τραγουδιών</string>
+    <string name="songs_filter">Φιλτράρισμα τραγουδιών</string>
+    <string name="songs_filter_active">Φιλτράρισμα τραγουδιών, υπάρχουν ενεργά φίλτρα</string>
+    <string name="songs_unsorted_label">0 - 9</string>
+    <string name="songs_unknown_artist">Άγνωστος καλλιτέχνης</string>
+    <string name="songs_random_picks">Τυχαίες επιλογές</string>
+    <string name="songs_random_picks_refresh">Νέες τυχαίες επιλογές</string>
+    <string name="random_picks_question_title">Να μείνουν οι τυχαίες επιλογές;</string>
+    <string name="random_picks_question_text">Πέντε τραγούδια από τη βιβλιοθήκη σου, που αλλάζουν κάθε ώρα ή όποτε ζητήσεις καινούρια. Μπορείς να τις ενεργοποιήσεις ή να τις απενεργοποιήσεις όποτε θέλεις, από τις Λειτουργίες στις Ρυθμίσεις.</string>
+    <string name="random_picks_question_keep">Να μείνουν</string>
+    <string name="random_picks_question_turn_off">Απενεργοποίηση</string>
+    <string name="songs_sorting_mode_by_artist">Καλλιτέχνης</string>
+    <string name="songs_sorting_mode_by_title">Τίτλος</string>
+    <string name="songs_empty_title">Η βιβλιοθήκη σου είναι άδεια</string>
+    <string name="songs_empty_hint">Δημιούργησε ένα τραγούδι, επικόλλησε ένα από το πρόχειρο, κάνε εισαγωγή τραγουδιών, εγγράφων PDF ή Word και αρχείων zip ή πρόσθεσε τη βιβλιοθήκη επίδειξης.</string>
+    <string name="songs_create_song">Δημιουργία τραγουδιού</string>
+    <string name="songs_paste_from_clipboard">Επικόλληση από το πρόχειρο</string>
+    <string name="add_songs_hint_title">Πρόσθεσε τα δικά σου τραγούδια</string>
+    <string name="add_songs_tip_paste_title">Πρόσθεσε ένα τραγούδι από οποιονδήποτε ιστότοπο</string>
+    <string name="add_songs_tip_paste_hint">Αντίγραψε ολόκληρη τη σελίδα ενός τραγουδιού και επικόλλησέ την εδώ. Το Campfire κρατά μόνο το τραγούδι, χωρίς διαφημίσεις και περιττά στοιχεία, και όλα γίνονται στη συσκευή σου.</string>
+    <string name="add_songs_tip_paste_hint_with_links">Αντίγραψε τον σύνδεσμο ή το περιεχόμενο ενός τραγουδιού και επικόλλησέ το εδώ ή κοινοποίησε τη σελίδα στο Campfire. Κρατά μόνο το τραγούδι, χωρίς διαφημίσεις και περιττά στοιχεία, και όλα γίνονται στη συσκευή σου.</string>
+    <string name="add_songs_tip_paste_hint_with_links_without_sharing">Αντίγραψε τον σύνδεσμο ή το περιεχόμενο ενός τραγουδιού και επικόλλησέ το εδώ. Το Campfire κρατά μόνο το τραγούδι, χωρίς διαφημίσεις και περιττά στοιχεία, και όλα γίνονται στη συσκευή σου.</string>
+    <string name="add_songs_tip_import_title">Φέρε τα τραγούδια σου από άλλη εφαρμογή</string>
+    <string name="add_songs_tip_import_hint">Κάνε εξαγωγή των τραγουδιών σου από άλλη εφαρμογή, ιδανικά ως αρχείο zip ή αντίγραφο ασφαλείας, και εισαγωγή τους εδώ. Υποστηρίζονται και αρχεία ChordPro, PDF, Word και κειμένου.</string>
+    <string name="songs_paste_converted">Έγινε μετατροπή από συγχορδίες γραμμένες πάνω από τους στίχους. Έλεγξε τον τίτλο και τον καλλιτέχνη και μετά κάνε αποθήκευση.</string>
+    <string name="songs_paste_chordpro">Το κείμενο είναι ήδη σε μορφή ChordPro και έμεινε όπως είναι. Έλεγξε τον τίτλο και τον καλλιτέχνη και μετά κάνε αποθήκευση.</string>
+    <string name="songs_paste_no_chords">Δεν βρέθηκαν συγχορδίες, οπότε το τραγούδι έχει μόνο στίχους. Έλεγξε τον τίτλο και τον καλλιτέχνη και μετά κάνε αποθήκευση.</string>
+    <string name="songs_paste_notation_without_chords">Δεν βρέθηκαν συγχορδίες, οπότε η σημειογραφία έμεινε όπως είναι γραμμένη. Έλεγξε τον τίτλο και τον καλλιτέχνη και μετά κάνε αποθήκευση.</string>
+    <string name="new_song_placeholder_title">Νέο τραγούδι</string>
+    <string name="new_song_placeholder_artist">Άγνωστος καλλιτέχνης</string>
+    <string name="paste_clipboard_empty">Δεν υπάρχει κείμενο στο πρόχειρο για επικόλληση.</string>
+    <string name="paste_only_links">Ένας σύνδεσμος δεν είναι τραγούδι και το Campfire δεν ανοίγει σελίδες. Αντίγραψε τις ίδιες τις συγχορδίες και τους στίχους.</string>
+    <string name="page_link_title">Αντιγραφή από τον browser</string>
+    <string name="page_link_intro">Το Campfire δεν μπορεί να διαβάσει μόνο του αυτή τη σελίδα, αλλά ο browser σου μπορεί. Φέρε το τραγούδι από εκεί:</string>
+    <string name="page_link_step_open">Άνοιξε τη σελίδα στον browser σου.</string>
+    <string name="page_link_open">Άνοιγμα σελίδας</string>
+    <string name="page_link_step_copy">Επίλεξε τα πάντα στη σελίδα και αντίγραψέ τα. Το Campfire αφήνει έξω τα μενού, τις διαφημίσεις και τα σχόλια.</string>
+    <string name="page_link_step_paste">Γύρνα εδώ και κάνε επικόλληση.</string>
+    <string name="page_link_paste">Επικόλληση σελίδας</string>
+    <string name="page_link_app_offer">Ή κατέβασε την εφαρμογή Campfire, που διαβάζει το τραγούδι μόνο από τον σύνδεσμό του.</string>
+    <string name="page_link_get_app">Λήψη εφαρμογής</string>
+    <string name="page_not_copied_yet">Στο πρόχειρο υπάρχει ακόμα ο σύνδεσμος. Αντίγραψε την ίδια τη σελίδα και μετά επικόλλησέ την.</string>
+    <string name="paste_too_large">Το κείμενο ξεπερνά τα 8 MB που δέχεται μία εισαγωγή.</string>
+    <string name="shared_link_not_imported">Το Campfire δεν ανοίγει ιστοσελίδες. Επίλεξε το κείμενο του φύλλου συγχορδιών και κοινοποίησε αυτό.</string>
+    <string name="page_not_read">Το Campfire δεν βρήκε τραγούδι σε αυτή τη σελίδα, αλλά μπορείς να το αντιγράψεις από τον browser σου.</string>
+    <string name="page_unreachable">Το Campfire δεν μπόρεσε να φτάσει σε αυτή τη σελίδα. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
+    <string name="shared_link_from_newer_version">Αυτός ο σύνδεσμος δημιουργήθηκε με νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να τον ανοίξεις.</string>
+    <string name="clipboard_not_campfire_link">Αυτός δεν είναι σύνδεσμος του Campfire.</string>
+    <string name="paste_refused_ios">Δεν επιτράπηκε στο Campfire να κάνει επικόλληση. Αυτό ορίζεται από την «Επικόλληση από άλλες εφαρμογές», στην ενότητα Campfire της εφαρμογής Ρυθμίσεις.</string>
+    <string name="paste_refused_web">Ο browser δεν επέτρεψε στο Campfire να διαβάσει το πρόχειρο. Πάτησε Ctrl+V (Cmd+V σε Mac) στη λίστα τραγουδιών.</string>
+    <string name="songs_new_song">Νέο τραγούδι</string>
+    <string name="app_shortcut_paste_song">Επικόλληση τραγουδιού</string>
+    <string name="app_shortcut_withdrawn">Απενεργοποιημένο στις ρυθμίσεις του Campfire</string>
+    <!-- Home screen widgets: the texts they show, which the app writes into their snapshot in its language -->
+    <string name="widget_empty_library">Πρόσθεσε τραγούδια στο Campfire</string>
+    <string name="widget_songs_off">Τα τραγούδια είναι απενεργοποιημένα στο Campfire</string>
+    <string name="widget_setlists_off">Οι setlist είναι απενεργοποιημένες στο Campfire</string>
+    <string name="widget_next_gig">Επόμενη εμφάνιση</string>
+    <string name="widget_next_gig_description">Η setlist με την πιο κοντινή ημερομηνία από σήμερα</string>
+    <string name="widget_no_upcoming_setlist">Καμία επερχόμενη setlist</string>
+    <string name="widget_setlist_missing">Αυτή η setlist δεν υπάρχει πια στη βιβλιοθήκη</string>
+    <string name="widget_choose_setlist">Επιλογή setlist</string>
+    <string name="widget_set_up">Ρύθμιση γραφικού στοιχείου</string>
+    <string name="widget_no_matching_songs">Κανένα τραγούδι δεν ταιριάζει με το φίλτρο αυτού του γραφικού στοιχείου</string>
+    <string name="widget_random_picks_filter_description">Οι επιλογές προέρχονται από τα τραγούδια που έχουν κάποια από τις επιλεγμένες ετικέτες και είναι σε κάποια από τις επιλεγμένες γλώσσες. Μια ομάδα χωρίς καμία επιλογή δεν αποκλείει κανένα τραγούδι.</string>
+    <string name="widget_random_picks_count">Πλήθος επιλογών</string>
+    <string name="optional_field_label">%1$s (προαιρετικά)</string>
+    <string name="songs_new_song_title">Τίτλος</string>
+    <string name="songs_new_song_artist">Καλλιτέχνης</string>
+    <string name="songs_artist_and_title">%1$s - %2$s</string>
+    <string name="songs_actions">Ενέργειες τραγουδιού</string>
+    <string name="songs_edit_song">Επεξεργασία αρχείου</string>
+    <string name="songs_choose_setlists">Επιλογή setlist</string>
+    <string name="songs_update_file_name">Ενημέρωση ονόματος αρχείου</string>
+    <string name="songs_duplicate_song">Δημιουργία αντιγράφου</string>
+    <string name="songs_update_file_name_partly">Το αρχείο μετονομάστηκε, αλλά μια setlist ή η αποθηκευμένη αλλαγή τόνου αναφέρει ακόμα το παλιό όνομα</string>
+    <string name="songs_delete_song_partly">Το τραγούδι διαγράφηκε, αλλά μια setlist ή η αποθηκευμένη αλλαγή τόνου το αναφέρει ακόμα</string>
+    <string name="songs_delete_song">Διαγραφή τραγουδιού</string>
+    <string name="songs_share_song">Κοινοποίηση τραγουδιού</string>
+    <string name="songs_delete_song_confirmation">Να διαγραφεί το τραγούδι «%1$s»; Το αρχείο αφαιρείται από τη βιβλιοθήκη και από κάθε setlist.</string>
+    <string name="songs_delete_song_confirmation_shared">Να διαγραφεί το τραγούδι «%1$s»; Το αρχείο αφαιρείται από τη βιβλιοθήκη και από κάθε setlist και ο κοινόχρηστος σύνδεσμός του παύει να λειτουργεί.</string>
+    <string name="songs_select_multiple">Επιλογή πολλών</string>
+    <string name="songs_selection_actions">Ενέργειες επιλογής</string>
+    <string name="songs_share_songs">Κοινοποίηση τραγουδιών</string>
+    <plurals name="songs_selection_done">
+        <item quantity="one">Τέλος, %1$d επιλεγμένο τραγούδι</item>
+        <item quantity="other">Τέλος, %1$d επιλεγμένα τραγούδια</item>
+    </plurals>
+    <plurals name="songs_selection_count">
+        <item quantity="one">%1$d τραγούδι</item>
+        <item quantity="other">%1$d τραγούδια</item>
+    </plurals>
+    <plurals name="songs_selection_updated">
+        <item quantity="one">Ενημερώθηκε %1$d τραγούδι</item>
+        <item quantity="other">Ενημερώθηκαν %1$d τραγούδια</item>
+    </plurals>
+    <plurals name="songs_selection_failed">
+        <item quantity="one">Δεν ενημερώθηκε %1$d τραγούδι</item>
+        <item quantity="other">Δεν ενημερώθηκαν %1$d τραγούδια</item>
+    </plurals>
+    <string name="songs_all_hidden">Όλα τα τραγούδια είναι κρυμμένα</string>
+    <string name="songs_all_hidden_hint">Τα φίλτρα κρύβουν ολόκληρη τη βιβλιοθήκη σου.</string>
+    <string name="songs_no_search_results">Δεν βρέθηκαν τραγούδια</string>
+    <string name="songs_no_search_results_hint">Τίποτα στη βιβλιοθήκη σου δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="songs_lyrics_only">Μόνο στίχοι</string>
+    <string name="songs_key">Τόνος: %1$s</string>
+    <!-- A song card's tempo and the time signature it is counted in, which the metronome mark in front of them stands for. -->
+    <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
+    <string name="songs_tags">Ετικέτες</string>
+    <string name="songs_filters_show_all">Εμφάνιση όλων (%1$d)</string>
+    <string name="songs_filters_show_less">Εμφάνιση λιγότερων</string>
+    <string name="songs_tags_search">Αναζήτηση ετικέτας</string>
+    <string name="songs_tags_no_search_results">Καμία ετικέτα δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="songs_tags_clear">Καθαρισμός επιλογής</string>
+    <string name="songs_tags_match_mode">Το τραγούδι πρέπει να έχει</string>
+    <string name="songs_tags_match_mode_any">Κάποια ετικέτα</string>
+    <string name="songs_tags_match_mode_all">Όλες τις ετικέτες</string>
+    <string name="songs_languages">Γλώσσες</string>
+    <string name="songs_languages_unknown">Άγνωστη</string>
+    <string name="songs_languages_search">Αναζήτηση γλώσσας</string>
+    <string name="songs_languages_no_search_results">Καμία γλώσσα δεν ταιριάζει με αυτή την αναζήτηση.</string>
+    <string name="songs_languages_clear">Καθαρισμός επιλογής</string>
+    <string name="songs_languages_match_mode">Το τραγούδι πρέπει να είναι σε</string>
+    <string name="songs_languages_match_mode_any">Κάποια γλώσσα</string>
+    <string name="songs_languages_match_mode_all">Όλες τις γλώσσες</string>
+    <string name="songs_labels_sorted_by_usage">Ταξινόμηση κατά χρήση</string>
+    <string name="songs_labels_sorted_alphabetically">Αλφαβητική ταξινόμηση</string>
+    <string name="songs_labels_sort_by_usage">Ταξινόμηση κατά χρήση</string>
+    <string name="songs_labels_sort_alphabetically">Αλφαβητική ταξινόμηση</string>
+    <string name="songs_filters_reset">Επαναφορά</string>
+
+    <!-- Setlists screen -->
+    <string name="setlists">Setlist</string>
+    <string name="setlists_no_data">Δεν υπάρχουν ακόμα setlist</string>
+    <string name="setlists_no_data_hint">Δημιούργησε μια setlist και διάλεξε τα τραγούδια της ή κάνε εισαγωγή setlist από αρχεία.</string>
+    <string name="setlists_create_setlist">Δημιουργία setlist</string>
+    <string name="setlists_new_setlist">Νέα setlist</string>
+    <string name="setlists_new_setlist_title">Τίτλος setlist</string>
+    <string name="setlists_remove_song">Αφαίρεση από τη setlist</string>
+    <string name="setlists_remove_song_confirmation">Να αφαιρεθεί το τραγούδι «%1$s» από αυτή τη setlist; Θα παραμείνει στη βιβλιοθήκη σου και στις άλλες setlist.</string>
+    <string name="setlists_reorder">Αλλαγή σειράς τραγουδιών</string>
+    <string name="setlists_done_reordering">Τέλος αλλαγής σειράς</string>
+    <string name="setlists_move_up">Μετακίνηση επάνω</string>
+    <string name="setlists_move_down">Μετακίνηση κάτω</string>
+    <string name="setlists_actions">Ενέργειες setlist</string>
+    <string name="setlists_edit_details">Επεξεργασία στοιχείων setlist</string>
+    <string name="setlists_choose_songs">Επιλογή τραγουδιών</string>
+    <string name="checklist_selected">Επιλεγμένα: %1$d</string>
+    <string name="setlists_description">Περιγραφή (προαιρετικά)</string>
+    <string name="setlists_date">Ημερομηνία</string>
+    <string name="setlists_date_value">%3$s/%2$s/%1$s</string>
+    <string name="setlists_pick_date">Επιλογή ημερομηνίας</string>
+    <string name="setlists_countdown">Αντίστροφη μέτρηση</string>
+    <string name="setlists_countdown_today">Σήμερα</string>
+    <string name="setlists_countdown_tomorrow">Αύριο</string>
+    <string name="setlists_countdown_yesterday">Χθες</string>
+    <plurals name="setlists_countdown_in_days">
+        <item quantity="one">Σε %1$d ημέρα</item>
+        <item quantity="other">Σε %1$d ημέρες</item>
+    </plurals>
+    <plurals name="setlists_countdown_days_ago">
+        <item quantity="one">Πριν από %1$d ημέρα</item>
+        <item quantity="other">Πριν από %1$d ημέρες</item>
+    </plurals>
+    <!-- A setlist's total duration, as a show's length is named: how long its songs take to play. -->
+    <string name="setlists_total_duration">Διάρκεια: %1$s</string>
+    <!-- A setlist's total duration where some of its songs declare none, so the total is only the least it takes. -->
+    <string name="setlists_total_duration_minimum">%1$s+</string>
+    <string name="setlists_duplicate_setlist">Δημιουργία αντιγράφου</string>
+    <string name="setlists_duplicate_title">%1$s (αντίγραφο)</string>
+    <string name="setlists_archive">Αρχειοθέτηση setlist</string>
+    <string name="setlists_unarchive">Αναίρεση αρχειοθέτησης</string>
+    <string name="setlists_archived">Αρχειοθετημένη</string>
+    <string name="setlists_share">Κοινοποίηση setlist</string>
+    <string name="setlists_missing_song">Το αρχείο δεν βρέθηκε</string>
+    <string name="setlists_delete_setlist">Διαγραφή setlist</string>
+    <string name="setlists_add_to_home_screen">Προσθήκη στην αρχική οθόνη</string>
+    <string name="setlists_delete_setlist_confirmation">Να διαγραφεί η setlist «%1$s»; Τα τραγούδια παραμένουν στη βιβλιοθήκη σου.</string>
+    <string name="setlists_delete_setlist_confirmation_shared">Να διαγραφεί η setlist «%1$s»; Τα τραγούδια παραμένουν στη βιβλιοθήκη σου. Ο κοινόχρηστος σύνδεσμός της παύει να λειτουργεί.</string>
+    <string name="setlists_search">Αναζήτηση setlist</string>
+    <string name="setlists_no_search_results">Δεν βρέθηκαν setlist</string>
+    <string name="setlists_no_search_results_hint">Καμία setlist δεν ταιριάζει με αυτή την αναζήτηση, ούτε από το όνομά της ούτε από τα τραγούδια της.</string>
+    <string name="setlists_sort">Ταξινόμηση setlist</string>
+    <string name="setlists_sorting_mode_by_date">Ημερομηνία</string>
+    <string name="setlists_sorting_mode_by_title">Τίτλος</string>
+    <string name="setlists_show_archived">Εμφάνιση αρχειοθετημένων setlist</string>
+    <string name="setlists_all_hidden">Όλες οι setlist είναι αρχειοθετημένες</string>
+    <string name="setlists_all_hidden_hint">Ενεργοποίησε την «Εμφάνιση αρχειοθετημένων setlist» για να τις δεις.</string>
+
+    <!-- Settings screen -->
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="settings_library">Βιβλιοθήκη</string>
+    <string name="settings_library_summary">Τραγούδια: %1$d · Setlist: %2$d</string>
+    <string name="settings_library_size">%1$s στη συσκευή</string>
+    <string name="settings_library_size_bytes">%1$s B</string>
+    <string name="settings_library_size_kilobytes">%1$s KB</string>
+    <string name="settings_library_size_megabytes">%1$s MB</string>
+    <string name="settings_library_size_gigabytes">%1$s GB</string>
+    <string name="settings_library_size_decimal_separator">,</string>
+    <string name="settings_library_size_songs">Τραγούδια %1$s</string>
+    <string name="settings_library_size_setlists">Setlist %1$s</string>
+    <string name="settings_library_size_pictures">Εικόνες %1$s</string>
+    <string name="settings_library_size_attachments">Συνημμένα %1$s</string>
+    <string name="settings_library_cover_art_cache">Προσωρινή μνήμη εξωφύλλων</string>
+    <string name="settings_library_cover_art_cache_clear">Εκκαθάριση εξωφύλλων</string>
+    <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
+    <string name="settings_library_cover_art_cache_clear_action">Εκκαθάριση</string>
+    <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
+    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια και όλες οι setlist σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
+    <string name="settings_library_delete_confirmation_shared">Όλοι οι κοινόχρηστοι σύνδεσμοι παύουν να λειτουργούν.</string>
+    <string name="settings_library_delete_confirmation_sync">Ο συγχρονισμός με το Dropbox ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Dropbox και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
+    <string name="settings_library_delete_prompt">Γράψε %1$s για επιβεβαίωση</string>
+    <string name="settings_library_storage">Αποθηκευτικός χώρος</string>
+    <string name="settings_library_storage_granted">Ο browser σου έχει συμφωνήσει να κρατήσει τη βιβλιοθήκη μέχρι να διαγράψεις τα δεδομένα αυτού του ιστότοπου.</string>
+    <string name="settings_library_storage_best_effort">Ο browser σου κρατά τη βιβλιοθήκη, αλλά δεν έχει υποσχεθεί ακόμα ότι θα τη διατηρήσει αν η συσκευή ξεμείνει από χώρο. Συνήθως το υπόσχεται αν προσθέσεις τη σελίδα στους σελιδοδείκτες ή τη χρησιμοποιείς τακτικά. Μέχρι τότε, μια εξαγωγή ή ο συγχρονισμός κρατά ένα αντίγραφο αλλού.</string>
+    <string name="settings_library_storage_offline_granted">Το Campfire ανοίγει σε αυτόν τον browser χωρίς σύνδεση. Ο browser σου έχει συμφωνήσει να κρατήσει την εφαρμογή και τη βιβλιοθήκη μέχρι να διαγράψεις τα δεδομένα αυτού του ιστότοπου.</string>
+    <string name="settings_library_storage_offline_best_effort">Το Campfire ανοίγει σε αυτόν τον browser χωρίς σύνδεση. Ο browser σου κρατά την εφαρμογή και τη βιβλιοθήκη, αλλά δεν έχει υποσχεθεί ακόμα ότι θα τις διατηρήσει αν η συσκευή ξεμείνει από χώρο. Συνήθως το υπόσχεται αν προσθέσεις τη σελίδα στους σελιδοδείκτες ή τη χρησιμοποιείς τακτικά. Μέχρι τότε, μια εξαγωγή ή ο συγχρονισμός κρατά ένα αντίγραφο της βιβλιοθήκης αλλού.</string>
+    <string name="settings_library_storage_online_only">Το Campfire δεν μπόρεσε να αποθηκευτεί σε αυτόν τον browser, οπότε χρειάζεται σύνδεση για να ανοίξει.</string>
+    <string name="settings_import">Εισαγωγή τραγουδιών, εγγράφων ή αρχείων zip…</string>
+    <string name="settings_export_all">Εξαγωγή βιβλιοθήκης ως zip</string>
+    <string name="settings_preferences">Προτιμήσεις</string>
+    <string name="settings_features">Λειτουργίες</string>
+    <string name="settings_group_performance">Στη σκηνή</string>
+    <string name="settings_read_only_mode">Μόνο για ανάγνωση</string>
+    <string name="settings_read_only_mode_description">Κλειδώνει την εφαρμογή όσο παίζεις: η επεξεργασία, η διαγραφή, η αλλαγή σειράς και η αλλαγή τόνου κρύβονται, ώστε να μην αλλάξει τίποτα κατά λάθος</string>
+    <string name="settings_read_only_mode_description_without_setlists">Κλειδώνει την εφαρμογή όσο παίζεις: η επεξεργασία, η διαγραφή και η αλλαγή τόνου κρύβονται, ώστε να μην αλλάξει τίποτα κατά λάθος</string>
+    <string name="settings_songs_description">Οι καρτέλες «Τραγούδια» και «Setlist». Απενεργοποίησέ τες για να χρησιμοποιείς το Campfire μόνο ως μετρονόμο, κουρδιστήρι και οδηγό συγχορδιών και κλιμάκων: τα τραγούδια σου απλώς κρύβονται, κανένα δεν διαγράφεται.</string>
+    <string name="settings_songs_description_without_setlists">Η καρτέλα «Τραγούδια». Απενεργοποίησέ την για να χρησιμοποιείς το Campfire μόνο ως μετρονόμο, κουρδιστήρι και οδηγό συγχορδιών και κλιμάκων: τα τραγούδια σου απλώς κρύβονται, κανένα δεν διαγράφεται.</string>
+    <string name="settings_everything_off">Όλα είναι απενεργοποιημένα, οπότε το Campfire είναι πλέον μια εφαρμογή για να αλλάζεις τις ρυθμίσεις του Campfire. Ενεργοποίησε ξανά κάτι για να γίνει πάλι χρήσιμο.</string>
+    <string name="settings_chords">Συγχορδίες</string>
+    <string name="settings_show_chords">Εμφάνιση συγχορδιών</string>
+    <string name="settings_chords_description">Μαζί με τον τόνο, την αλλαγή τόνου και το καπό. Όταν είναι ανενεργή, τα τραγούδια δείχνουν μόνο τους στίχους τους.</string>
+    <string name="settings_chord_diagrams">Διαγράμματα συγχορδιών</string>
+    <string name="settings_chord_diagrams_description">Δείχνει πώς παίζεται κάθε συγχορδία ενός τραγουδιού, μαζί με το τραγούδι και στο PDF του.</string>
+    <string name="settings_chord_degrees">Βαθμίδες συγχορδιών</string>
+    <string name="settings_chord_degrees_description">Αναφέρει τη βαθμίδα του τόνου του τραγουδιού στην οποία βρίσκεται κάθε διάγραμμα συγχορδίας, όπως V7 δίπλα στη G7.</string>
+    <string name="settings_chord_degrees_needs_diagrams">Για να το χρησιμοποιήσεις, ενεργοποίησε τα «Διαγράμματα συγχορδιών» στη σελίδα «Τραγούδι».</string>
+    <string name="settings_chord_names">Ονόματα συγχορδιών με καπό</string>
+    <string name="settings_chord_names_description">Οι συγχορδίες ενός τραγουδιού με καπό ονομάζονται από τα σχήματα που πιάνεις πάνω από το καπό ή από το πώς ακούγονται. Ο τόνος δείχνει πάντα πώς ακούγεται το τραγούδι, όπως και οι συγχορδίες για πλήκτρα.</string>
+    <string name="settings_chord_names_shapes">Σχήματα</string>
+    <string name="settings_chord_names_sounding">Όπως ακούγονται</string>
+    <string name="settings_capo_keeps_key">Το καπό διατηρεί τον τόνο</string>
+    <string name="settings_capo_keeps_key_description">Το καπό που ορίζεις σε ένα τραγούδι αλλάζει μόνο τα σχήματα που πιάνεις και το τραγούδι μένει στον τόνο του. Ένα καπό γραμμένο στο αρχείο του τραγουδιού εξακολουθεί να καθορίζει τον τόνο του.</string>
+    <string name="settings_metronome_description">Η καρτέλα «Μετρονόμος» και ο ήχος του στην οθόνη ενός τραγουδιού, μαζί με το τέμπο και την ένδειξη μέτρου κάθε τραγουδιού</string>
+    <string name="settings_tuner_description">Η καρτέλα «Κουρδιστήρι» και το μικρόφωνο με το οποίο ακούει</string>
+    <string name="settings_scales_description">Η καρτέλα «Κλίμακες»: κάθε κλίμακα και τρόπος που γνωρίζει η εφαρμογή, σχεδιασμένα για το όργανό σου</string>
+    <string name="settings_chord_library_description">Η καρτέλα «Συγχορδίες»: κάθε συγχορδία που γνωρίζει η εφαρμογή, σχεδιασμένη για το όργανό σου</string>
+    <string name="settings_scale_suggestions">Προτάσεις κλιμάκων</string>
+    <string name="settings_scale_suggestions_description">Δείχνει με ποιες κλίμακες μπορείς να παίξεις πάνω σε κάθε μέρος ενός τραγουδιού και, στις λεπτομέρειες μιας συγχορδίας, τις κλίμακες για αυτή τη συγχορδία.</string>
+    <string name="settings_group_dock">Μπάρα</string>
+    <string name="settings_dock_metronome_description">Δείχνει το τέμπο του τραγουδιού και παίζει τον μετρονόμο μέσα από το τραγούδι. Η καρτέλα «Μετρονόμος» δεν επηρεάζεται.</string>
+    <string name="settings_dock_tuner_description">Δείχνει το κουρδιστήρι δίπλα στο όργανο στην μπάρα. Όταν είναι ανενεργό, το κουρδιστήρι βρίσκεται στο μενού του τραγουδιού.</string>
+    <string name="settings_setlists_description">Η καρτέλα «Setlist» και η προσθήκη τραγουδιών σε setlist. Όταν είναι ανενεργές, απλώς κρύβονται: καμία setlist δεν διαγράφεται.</string>
+    <string name="settings_random_picks_description">Πέντε τυχαία τραγούδια στην αρχή μιας λίστας με περισσότερα από 20, καινούρια κάθε ώρα</string>
+    <string name="settings_song_details_lookup">Στοιχεία τραγουδιών online</string>
+    <string name="settings_song_details_lookup_description">Προτείνει αναζήτηση του καλλιτέχνη, του άλμπουμ, του έτους και των δημιουργών ενός τραγουδιού στο MusicBrainz και στο iTunes κατά την επεξεργασία των στοιχείων του</string>
+    <string name="settings_cover_art">Εξώφυλλα</string>
+    <string name="settings_cover_art_description">Δείχνει δίπλα σε κάθε τραγούδι το εξώφυλλο άλμπουμ που αναφέρει, κατεβάζοντάς το μία φορά και κρατώντας αντίγραφο σε αυτή τη συσκευή</string>
+    <string name="settings_picture_links">Εικόνες από συνδέσμους</string>
+    <string name="settings_picture_links_description">Κατεβάζει τις εικόνες που ένα εισαγόμενο τραγούδι αναφέρει με διεύθυνση ιστού, κρατώντας αντίγραφο στο τραγούδι</string>
+    <string name="settings_page_links">Σελίδες από συνδέσμους</string>
+    <string name="settings_page_links_description">Διαβάζει σε αυτή τη συσκευή τη σελίδα στην οποία οδηγεί ένας σύνδεσμος που κοινοποίησες ή επικόλλησες και παίρνει το τραγούδι από αυτή</string>
+    <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
+    <string name="settings_group_song_page">Ανάγνωση</string>
+    <string name="preferences_page_song">Τραγούδι</string>
+    <string name="settings_group_diagrams">Διαγράμματα</string>
+    <string name="settings_group_chord_names">Ονόματα</string>
+    <string name="settings_instrument">Όργανο</string>
+    <string name="settings_instrument_description">Το όργανο που κρατάς και το κούρδισμά του, που ακολουθούν τα διαγράμματα, οι ταμπλατούρες και το κουρδιστήρι</string>
+    <string name="read_only_mark">Μόνο για ανάγνωση: άνοιγμα προτιμήσεων</string>
+    <string name="settings_group_appearance">Εμφάνιση</string>
+    <string name="settings_group_screens">Οθόνες</string>
+    <string name="settings_group_extras">Πρόσθετα</string>
+    <string name="settings_group_online">Διαδίκτυο</string>
+    <string name="settings_group_sync">Συγχρονισμός</string>
+    <string name="settings_group_import_export">Εισαγωγή και εξαγωγή</string>
+    <string name="settings_group_on_this_device">Σε αυτή τη συσκευή</string>
+    <string name="settings_group_campfire">Campfire</string>
+    <string name="settings_group_help">Βοήθεια</string>
+    <string name="settings_group_legal">Νομικά</string>
+    <string name="settings_number_sections">Αρίθμηση μερών</string>
+    <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
+    <string name="settings_song_layout">Διάταξη</string>
+    <string name="settings_song_layout_description">Οι σελίδες δείχνουν όσο μεγαλύτερο μέρος του τραγουδιού χωρά στην οθόνη. Η συνεχής διάταξη είναι μία στήλη που μπορεί να κυλά μόνη της στον ρυθμό του τραγουδιού.</string>
+    <string name="settings_page_turn">Αλλαγή ανά</string>
+    <string name="settings_page_turn_description">Όταν στην οθόνη υπάρχουν πολλές στήλες, η επιλογή «Στήλη» προχωρά το τραγούδι κατά μία στήλη τη φορά, ώστε η επόμενη να φαίνεται πάντα.</string>
+    <string name="settings_notation">Γραφή συγχορδιών</string>
+    <string name="settings_notation_description">Πώς γράφονται οι συγχορδίες όσο διαβάζεις και επεξεργάζεσαι τραγούδια. Τα τραγούδια αποθηκεύονται πάντα με την τυπική γραφή, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
+    <string name="settings_notation_choose">Επιλογή γραφής</string>
+    <string name="settings_language_choose">Επιλογή γλώσσας</string>
+    <string name="settings_notation_standard">Τυπική</string>
+    <string name="settings_notation_standard_description">C D E F G A B</string>
+    <string name="settings_notation_german">Γερμανική</string>
+    <string name="settings_notation_german_description">H για το B και B για το B ύφεση, όπως στα φύλλα συγχορδιών της Κεντρικής Ευρώπης και της Σκανδιναβίας</string>
+    <string name="settings_notation_latin">Λατινική</string>
+    <string name="settings_notation_latin_description">Do Re Mi Fa Sol La Si, όπως στα φύλλα συγχορδιών της Νότιας Ευρώπης και της Λατινικής Αμερικής</string>
+    <string name="settings_notation_nashville">Αριθμοί Nashville</string>
+    <string name="settings_notation_nashville_description">1 4 5 6-, με βάση τον τόνο του τραγουδιού και, στα μινόρε τραγούδια, τη δική τους τονική. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
+    <string name="settings_notation_roman">Λατινικοί αριθμοί</string>
+    <string name="settings_notation_roman_description">I IV V vi, με βάση τον τόνο του τραγουδιού: κεφαλαία για τις ματζόρε συγχορδίες, πεζά για τις μινόρε. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
+    <string name="settings_accidentals">Αλλοιώσεις</string>
+    <string name="settings_accidentals_description">Αν μια συγχορδία σε μαύρο πλήκτρο γράφεται με ύφεση (%1$s) ή με δίεση (%2$s). Με την επιλογή «Όπως είναι», το Campfire διαλέγει ό,τι ταιριάζει στον τόνο του τραγουδιού.</string>
+    <string name="settings_accidentals_original">Όπως είναι</string>
+    <string name="settings_accidentals_flats">Υφέσεις (♭)</string>
+    <string name="settings_accidentals_sharps">Διέσεις (♯)</string>
+    <!-- The one instrument in the player's hands, which the chord diagrams, the tuner, and the capo rule read. -->
+    <string name="instrument_choose">Επιλογή οργάνου</string>
+    <string name="instrument_tuning_standard">Κανονικό</string>
+    <string name="instrument_tuning_choose">Επιλογή κουρδίσματος</string>
+    <string name="instrument_guitar">Κιθάρα</string>
+    <string name="instrument_guitar_strings">%1$dχορδη κιθάρα</string>
+    <string name="instrument_bass">Μπάσο</string>
+    <string name="instrument_bass_strings">%1$dχορδο μπάσο</string>
+    <string name="instrument_ukulele">Γιουκαλίλι</string>
+    <string name="instrument_banjo">Μπάντζο</string>
+    <string name="instrument_mandolin">Μαντολίνο</string>
+    <string name="instrument_violin">Βιολί</string>
+    <string name="instrument_keyboard">Πλήκτρα</string>
+    <string name="instrument_other">Άλλο</string>
+    <string name="instrument_strings_four">Τέσσερις χορδές</string>
+    <string name="instrument_strings_five">Πέντε χορδές</string>
+    <string name="instrument_strings_banjo">Πέντε χορδές, η μία κοντή</string>
+    <string name="instrument_strings_six">Έξι χορδές</string>
+    <string name="instrument_strings_seven">Επτά χορδές</string>
+    <string name="instrument_strings_eight">Οκτώ χορδές</string>
+    <string name="instrument_strings_pairs">Τέσσερα ζεύγη χορδών</string>
+    <string name="instrument_strings_six_pairs">Έξι ζεύγη χορδών</string>
+    <string name="instrument_no_chord_diagrams">%1$s · Χωρίς διαγράμματα συγχορδιών</string>
+    <string name="instrument_keyboard_description">Οι νότες κάθε συγχορδίας, με το καπό υπολογισμένο στην αλλαγή τόνου</string>
+    <string name="instrument_other_description">Χωρίς χορδές και διαγράμματα συγχορδιών</string>
+    <string name="settings_general">Γενικά</string>
+    <string name="settings_onboarding">Ρύθμιση από την αρχή</string>
+    <string name="settings_onboarding_description">Επίλεξε ξανά εμφάνιση, όργανο και λειτουργίες, βήμα βήμα</string>
+    <string name="settings_user_interface_theme">Θέμα</string>
+    <string name="settings_user_interface_theme_system_default">Σύστημα</string>
+    <string name="settings_user_interface_theme_dark">Σκούρο</string>
+    <string name="settings_user_interface_theme_light">Ανοιχτό</string>
+    <string name="settings_user_interface_theme_color">Χρώμα</string>
+    <string name="settings_background_warmth">Σέπια</string>
+    <string name="settings_background_warmth_description">Δίνει στο φόντο το ζεστό χρώμα του παλιού χαρτιού, που μπορεί να ξεκουράζει τα μάτια. Η αντίθεση μένει ίδια σε κάθε βαθμίδα.</string>
+    <string name="settings_app_icon_launcher">Χρώμα στο εικονίδιο εκκίνησης</string>
+    <string name="settings_app_icon_launcher_description">Το εικονίδιο στην αρχική οθόνη παίρνει το παραπάνω χρώμα. Η πρώτη αλλαγή ισχύει μόλις βγεις από το Campfire και, σε ορισμένες συσκευές, το εικονίδιο φεύγει από την αρχική οθόνη όταν αλλάζει.</string>
+    <string name="settings_app_icon_home_screen">Χρώμα στο εικονίδιο της εφαρμογής</string>
+    <string name="settings_app_icon_home_screen_description">Το εικονίδιο στην αρχική οθόνη παίρνει το παραπάνω χρώμα. Το iOS επιβεβαιώνει κάθε αλλαγή με ένα μήνυμα.</string>
+    <string name="settings_app_icon_window">Χρώμα στο εικονίδιο του παραθύρου</string>
+    <string name="settings_app_icon_window_description">Το εικονίδιο του παραθύρου παίρνει το παραπάνω χρώμα όσο το Campfire είναι ανοιχτό</string>
+    <string name="settings_app_icon_browser_tab">Χρώμα στο εικονίδιο της καρτέλας</string>
+    <string name="settings_app_icon_browser_tab_description">Το εικονίδιο της καρτέλας παίρνει το παραπάνω χρώμα</string>
+    <string name="settings_tooltips">Επεξηγήσεις κουμπιών</string>
+    <string name="settings_tooltips_description">Δείχνουν τι κάνει ένα κουμπί που έχει μόνο εικονίδιο, όταν μένεις λίγο πάνω του</string>
+    <string name="settings_user_interface_theme_color_campfire">Campfire</string>
+    <string name="settings_user_interface_theme_color_gray">Γκρι</string>
+    <string name="settings_user_interface_theme_color_system">Σύστημα</string>
+    <string name="settings_user_interface_theme_color_red">Κόκκινο</string>
+    <string name="settings_user_interface_theme_color_orange">Πορτοκαλί</string>
+    <string name="settings_user_interface_theme_color_yellow">Κίτρινο</string>
+    <string name="settings_user_interface_theme_color_green">Πράσινο</string>
+    <string name="settings_user_interface_theme_color_teal">Πετρόλ</string>
+    <string name="settings_user_interface_theme_color_blue">Μπλε</string>
+    <string name="settings_user_interface_theme_color_purple">Μοβ</string>
+    <string name="settings_user_interface_theme_color_pink">Ροζ</string>
+    <string name="settings_user_interface_language">Γλώσσα</string>
+    <string name="settings_user_interface_language_system_default">Σύστημα</string>
+    <string name="settings_user_interface_language_with_own_name">%1$s (%2$s)</string>
+    <string name="settings_user_interface_language_english">Αγγλικά</string>
+    <string name="settings_user_interface_language_hungarian">Ουγγρικά</string>
+    <string name="settings_user_interface_language_romanian">Ρουμανικά</string>
+    <string name="settings_user_interface_language_german">Γερμανικά</string>
+    <string name="settings_user_interface_language_spanish">Ισπανικά</string>
+    <string name="settings_user_interface_language_french">Γαλλικά</string>
+    <string name="settings_user_interface_language_italian">Ιταλικά</string>
+    <string name="settings_user_interface_language_hebrew">Εβραϊκά</string>
+    <string name="settings_user_interface_language_portuguese">Πορτογαλικά</string>
+    <string name="settings_user_interface_language_polish">Πολωνικά</string>
+    <string name="settings_user_interface_language_czech">Τσεχικά</string>
+    <string name="settings_user_interface_language_slovak">Σλοβακικά</string>
+    <string name="settings_user_interface_language_ukrainian">Ουκρανικά</string>
+    <string name="settings_user_interface_language_dutch">Ολλανδικά</string>
+    <string name="settings_user_interface_language_greek">Ελληνικά</string>
+    <string name="settings_website">Ιστότοπος</string>
+    <string name="settings_distributions_all">Όλες οι εκδόσεις του Campfire</string>
+    <string name="settings_distributions_all_description">Για τις άλλες σου συσκευές</string>
+    <string name="settings_distribution_play_store">Google Play</string>
+    <string name="settings_distribution_app_store">App Store</string>
+    <string name="settings_distribution_mac_app_store">Mac App Store</string>
+    <string name="settings_distribution_microsoft_store">Microsoft Store</string>
+    <string name="settings_rate">Αξιολόγηση του Campfire</string>
+    <string name="settings_rate_description">Άφησε μια κριτική στο %1$s</string>
+    <string name="settings_share_app">Κοινοποίηση του Campfire</string>
+    <string name="settings_share_app_description">Στείλε σε φίλους έναν σύνδεσμο για την εφαρμογή</string>
+    <string name="settings_about">Σχετικά</string>
+    <string name="settings_git_hub">Το Campfire στο GitHub</string>
+    <string name="settings_git_hub_description">Πηγαίος κώδικας και αναφορές προβλημάτων</string>
+    <string name="settings_log_email">Αποστολή αρχείου καταγραφής με email</string>
+    <string name="settings_log_share">Κοινοποίηση αρχείου καταγραφής</string>
+    <string name="settings_log_save">Αποθήκευση αρχείου καταγραφής</string>
+    <string name="settings_log_description">Βοηθά τον προγραμματιστή να βρει τι πήγε στραβά</string>
+    <string name="log_dialog_text">Το αρχείο καταγραφής δείχνει τι έκανε πρόσφατα το Campfire: τις οθόνες που άνοιξες, τα ονόματα των τραγουδιών σου και τυχόν σφάλματα. Δεν περιέχει τίποτα άλλο για εσένα και μπορεί να το διαβάσει μόνο όποιος το λάβει από εσένα.</string>
+    <string name="log_dialog_send_to">Στείλε το στη διεύθυνση %1$s.</string>
+    <string name="log_dialog_email">Email</string>
+    <string name="log_dialog_share">Κοινοποίηση</string>
+    <string name="log_dialog_copy_address">Αντιγραφή διεύθυνσης</string>
+    <string name="log_dialog_address_copied">Η διεύθυνση αντιγράφηκε</string>
+    <string name="crash_report_title">Το Campfire έκλεισε απροσδόκητα</string>
+    <string name="crash_report_text">Το Campfire σταμάτησε να λειτουργεί την τελευταία φορά που το χρησιμοποίησες. Αν στείλεις το αρχείο καταγραφής στον προγραμματιστή, θα βοηθήσεις να διορθωθεί το πρόβλημα.</string>
+    <string name="crash_report_not_now">Όχι τώρα</string>
+    <string name="settings_help">Βοήθεια και υποστήριξη</string>
+    <string name="settings_help_description">Συχνές ερωτήσεις και τρόποι αναφοράς προβλημάτων</string>
+    <string name="settings_privacy_policy">Πολιτική απορρήτου</string>
+    <string name="settings_privacy_policy_description">Τι κάνει η εφαρμογή με τα δεδομένα σου</string>
+    <string name="settings_open_source_licenses">Άδειες ανοιχτού κώδικα</string>
+    <string name="settings_open_source_licenses_description">Οι βιβλιοθήκες, οι γραμματοσειρές και τα σχήματα συγχορδιών που χρησιμοποιεί το Campfire, με τις άδειές τους</string>
+    <string name="open_source_licenses_intro">Το Campfire είναι ανοιχτού κώδικα και βασίζεται στη δουλειά πολλών άλλων. Επίλεξε μια καταχώριση για να διαβάσεις την άδειά της.</string>
+    <string name="open_source_licenses_show">Εμφάνιση της άδειας</string>
+    <string name="open_source_licenses_project">Σελίδα του έργου</string>
+    <string name="open_source_licenses_license">Άδεια</string>
+    <string name="settings_support">Κέρασέ με έναν καφέ</string>
+    <string name="settings_support_description">Στήριξε την ανάπτυξη της εφαρμογής</string>
+    <string name="settings_version">Έκδοση %1$s</string>
+    <string name="settings_created_by">Δημιουργήθηκε από τον Péter Pandula</string>
+
+    <!-- Metronome screen -->
+    <string name="metronome">Μετρονόμος</string>
+    <string name="metronome_start">Έναρξη</string>
+    <string name="metronome_stop">Διακοπή</string>
+    <string name="metronome_tempo_slider">Τέμπο σε χτύπους ανά λεπτό</string>
+    <string name="metronome_tap_description">Χτύπα το τέμπο</string>
+    <string name="metronome_group_rhythm">Ρυθμός</string>
+    <string name="metronome_group_playback">Αναπαραγωγή</string>
+    <string name="metronome_time_signature">Ένδειξη μέτρου</string>
+    <string name="metronome_accent_hint">Επίλεξε έναν χτύπο στο παραπάνω μέτρο για να τον τονίσεις ή να τον βάλεις σε σίγαση.</string>
+    <string name="metronome_beats_decrease">Λιγότεροι χτύποι</string>
+    <string name="metronome_beats_increase">Περισσότεροι χτύποι</string>
+    <string name="metronome_beat_unit_decrease">Μεγαλύτερη αξία</string>
+    <string name="metronome_beat_unit_increase">Μικρότερη αξία</string>
+    <!-- One beat of the bar as a screen reader names it; how it sounds (metronome_level_…) is read as its state. -->
+    <string name="metronome_beat">Χτύπος %1$d</string>
+    <!-- What tapping a beat does, read by a screen reader as "double-tap to change the accent". -->
+    <string name="metronome_beat_change">Αλλαγή τονισμού</string>
+    <string name="metronome_level_accent">τονισμένος</string>
+    <string name="metronome_level_normal">απλός</string>
+    <string name="metronome_level_muted">σε σίγαση</string>
+    <string name="metronome_subdivision">Υποδιαίρεση</string>
+    <string name="metronome_subdivision_description">Κλικ ανά χτύπο</string>
+    <string name="metronome_change_timing">Αλλαγή τέμπο</string>
+    <string name="metronome_change_timing_description">Πότε ξεκινά ένα νέο τέμπο: σε άλλο τραγούδι ή σε αλλαγή τέμπο μέσα στο ίδιο</string>
+    <string name="metronome_change_next_bar">Επόμενο μέτρο</string>
+    <string name="metronome_change_next_beat">Επόμενος χτύπος</string>
+    <string name="metronome_sound">Ήχος</string>
+    <string name="metronome_sound_click">Κλικ</string>
+    <string name="metronome_sound_woodblock">Ξύλινο μπλοκ</string>
+    <string name="metronome_sound_beep">Μπιπ</string>
+    <string name="metronome_sound_hi_hat">Hi-hat</string>
+    <string name="metronome_sound_cowbell">Κουδούνα</string>
+    <string name="metronome_volume">Ένταση</string>
+    <string name="metronome_animate">Κίνηση σε κάθε χτύπο</string>
+    <string name="metronome_vibrate">Δόνηση σε κάθε χτύπο</string>
+    <string name="metronome_audio_unavailable">Δεν υπάρχει έξοδος ήχου, οπότε ο ρυθμός μόνο εμφανίζεται.</string>
+    <string name="metronome_audio_waiting">Επίλεξε οτιδήποτε στη σελίδα ή πάτησε ένα πλήκτρο για να μπορέσει ο browser να παίξει τον ήχο.</string>
+    <string name="metronome_stopped_refused">Ο μετρονόμος δεν μπόρεσε να παίξει ήχο αυτή τη στιγμή, ίσως λόγω κλήσης.</string>
+    <string name="metronome_stopped_interrupted">Ο μετρονόμος σταμάτησε λόγω κλήσης ή άλλης εφαρμογής.</string>
+    <string name="metronome_stopped_disconnected">Ο μετρονόμος σταμάτησε επειδή αποσυνδέθηκε η συσκευή ήχου.</string>
+    <string name="metronome_stopped_failed">Ο μετρονόμος σταμάτησε λόγω σφάλματος στην έξοδο ήχου.</string>
+    <string name="metronome_stopped_silent">Ο μετρονόμος σταμάτησε όταν το Campfire έπαψε να φαίνεται στην οθόνη, αφού με μηδενική ένταση ή με όλους τους χτύπους σε σίγαση δεν ακουγόταν τίποτα.</string>
+    <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
+    <string name="metronome_notification_channel">Μετρονόμος</string>
+
+    <!-- Tuner screen, and the tuner sheet over a song -->
+    <string name="tuner">Κουρδιστήρι</string>
+    <string name="tuner_play_a_note">Παίξε μια νότα</string>
+    <string name="tuner_reference_tone">Τόνος αναφοράς</string>
+    <!-- The display as a screen reader reads it while a reference tone sounds, e.g. "Reference tone, A4". -->
+    <string name="tuner_reading_tone">Τόνος αναφοράς, %1$s</string>
+    <!-- What is heard and what it is tuned to, in Hz. -->
+    <string name="tuner_frequency">%1$s Hz</string>
+    <string name="tuner_target_frequency">Στόχος %1$s Hz</string>
+    <!-- The reading under the meter: how many cents off, with its sign ("−18", "+3", "0"), or that the note is in tune. -->
+    <plurals name="tuner_cents">
+        <item quantity="one">%1$s σεντ</item>
+        <item quantity="other">%1$s σεντ</item>
+    </plurals>
+    <string name="tuner_in_tune">Κουρδισμένο</string>
+    <string name="tuner_flat">Χαμηλά</string>
+    <string name="tuner_sharp">Ψηλά</string>
+    <!-- How a screen reader reads the meter: the note, then how far it is off, e.g. "E2, 12 cents flat". -->
+    <plurals name="tuner_reading_flat">
+        <item quantity="one">%1$s, %2$d σεντ χαμηλά</item>
+        <item quantity="other">%1$s, %2$d σεντ χαμηλά</item>
+    </plurals>
+    <plurals name="tuner_reading_sharp">
+        <item quantity="one">%1$s, %2$d σεντ ψηλά</item>
+        <item quantity="other">%1$s, %2$d σεντ ψηλά</item>
+    </plurals>
+    <string name="tuner_reading_in_tune">%1$s, κουρδισμένο</string>
+    <!-- What a screen reader announces once a reading has settled: the note, and roughly how far it is off. -->
+    <string name="tuner_reading_far_flat">%1$s, πολύ χαμηλά</string>
+    <string name="tuner_reading_coarse_flat">%1$s, χαμηλά</string>
+    <string name="tuner_reading_coarse_sharp">%1$s, ψηλά</string>
+    <string name="tuner_reading_far_sharp">%1$s, πολύ ψηλά</string>
+    <string name="tuner_tuning_standard">Κανονικό</string>
+    <string name="tuner_tuning_half_step_down">Μισό τόνο κάτω</string>
+    <string name="tuner_tuning_full_step_down">Έναν τόνο κάτω</string>
+    <string name="tuner_tuning_baritone">Βαρύτονο</string>
+    <string name="tuner_tuning_drop">Drop %1$s</string>
+    <string name="tuner_tuning_double_drop">Double drop %1$s</string>
+    <string name="tuner_tuning_open">Open %1$s</string>
+    <string name="tuner_tuning_high">Ψηλό %1$s</string>
+    <string name="tuner_tuning_low">Χαμηλό %1$s</string>
+    <string name="tuner_tuning_double">Διπλό %1$s</string>
+    <string name="tuner_tuning_key">Κούρδισμα σε %1$s</string>
+    <string name="tuner_tuning_modal">Τροπικό %1$s</string>
+    <string name="tuner_strings">Χορδές</string>
+    <string name="tuner_mode_chromatic">Χρωματικό</string>
+    <string name="tuner_strings_description">Επίλεξε μια χορδή για να ακούσεις τη νότα της και ξανά για να τη σταματήσεις.</string>
+    <!-- A string chip as a screen reader reads it, e.g. "String 6, E2". -->
+    <string name="tuner_string">Χορδή %1$d, %2$s</string>
+    <string name="tuner_string_pair">Ζεύγος χορδών %1$d, %2$s</string>
+    <!-- A sharp note as a screen reader says it, given its name without the sign: "C sharp", or for the syllables of the
+         Latin notation, "Do sharp". -->
+    <string name="tuner_note_sharp_letter">%1$s δίεση</string>
+    <string name="tuner_note_sharp_syllable">%1$s δίεση</string>
+    <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
+    <string name="tuner_reference_pitch">Συχνότητα αναφοράς (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch_value">%1$d Hz</string>
+    <string name="tuner_reference_pitch_decrease">Μείωση της συχνότητας αναφοράς</string>
+    <string name="tuner_reference_pitch_increase">Αύξηση της συχνότητας αναφοράς</string>
+    <string name="tuner_reference_pitch_reset">Επαναφορά της συχνότητας αναφοράς στα 440 Hz</string>
+    <string name="tuner_play_reference">Αναπαραγωγή του τόνου αναφοράς %1$s</string>
+    <string name="tuner_notice_not_asked">Το Campfire ακούει το όργανο από το μικρόφωνο. Ο ήχος αναλύεται σε αυτή τη συσκευή και δεν ηχογραφείται ούτε στέλνεται ποτέ πουθενά.</string>
+    <string name="tuner_notice_refused">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς ακόμα να ακούσεις τους παρακάτω τόνους.</string>
+    <string name="tuner_notice_refused_web">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς να το επιτρέψεις στις ρυθμίσεις ιστοτόπου του browser, δίπλα στη διεύθυνση. Μπορείς ακόμα να ακούσεις τους παρακάτω τόνους.</string>
+    <string name="tuner_notice_refused_no_strings">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire.</string>
+    <string name="tuner_notice_refused_web_no_strings">Το μικρόφωνο είναι απενεργοποιημένο για το Campfire. Μπορείς να το επιτρέψεις στις ρυθμίσεις ιστοτόπου του browser, δίπλα στη διεύθυνση.</string>
+    <string name="tuner_notice_no_microphone">Δεν βρέθηκε μικρόφωνο.</string>
+    <string name="tuner_notice_busy">Το μικρόφωνο χρησιμοποιείται από μια κλήση ή άλλη εφαρμογή.</string>
+    <string name="tuner_notice_not_supported">Αυτός ο browser δεν επιτρέπει σε σελίδες να χρησιμοποιούν το μικρόφωνο.</string>
+    <string name="tuner_notice_failed">Δεν ήταν δυνατό το άνοιγμα του μικροφώνου.</string>
+    <string name="tuner_notice_silent">Δεν ακούγεται τίποτα ακόμα. Αν παίζεις κάποια χορδή, έλεγξε ότι το μικρόφωνο δεν είναι σε σίγαση ή στην ελάχιστη ένταση και ότι το Campfire μπορεί να το χρησιμοποιήσει.</string>
+    <string name="tuner_notice_waiting">Επίλεξε οτιδήποτε στη σελίδα ή πάτησε ένα πλήκτρο για να μπορέσει ο browser να ακούσει.</string>
+    <string name="tuner_use_microphone">Χρήση μικροφώνου</string>
+    <string name="tuner_notice_silent_enhancements">Έλεγξε ότι το μικρόφωνο δεν είναι σε σίγαση και ότι το Campfire μπορεί να το χρησιμοποιήσει. Τα Windows μπορεί επίσης να αφαιρούν μια παρατεταμένη νότα ως θόρυβο: απενεργοποίησε τις «Βελτιώσεις ήχου» για αυτό το μικρόφωνο στις ρυθμίσεις ήχου.</string>
+    <string name="tuner_open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="tuner_open_sound_settings">Άνοιγμα ρυθμίσεων ήχου</string>
+    <string name="tuner_ask_again">Νέο αίτημα</string>
+    <string name="tuner_try_again">Νέα προσπάθεια</string>
+
+    <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
+         Metronome and the Tuner -->
+    <string name="chords">Συγχορδίες</string>
+    <string name="tools">Εργαλεία</string>
+    <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
+    <string name="library_key_down">Κατέβασμα τόνου κατά ένα ημιτόνιο</string>
+    <string name="library_key_up">Ανέβασμα τόνου κατά ένα ημιτόνιο</string>
+    <string name="chords_search">Βρες οποιαδήποτε συγχορδία</string>
+    <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
+    <string name="chords_common">Συνηθισμένες συγχορδίες %1$s</string>
+    <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->
+    <string name="chords_search_heading">Συγχορδίες για «%1$s» σε %2$s</string>
+    <string name="chords_instrument_other">Επίλεξε ένα όργανο για να δεις πώς παίζονται οι συγχορδίες του.</string>
+    <string name="chords_instrument_without_diagrams">%1$s: χωρίς διαγράμματα συγχορδιών. Επίλεξε άλλο όργανο για να δεις πώς παίζονται οι συγχορδίες του.</string>
+    <!-- A search no chord of the picked key matches, e.g. "No chord in this key matches “Emaj7”." -->
+    <string name="chords_search_no_chord">Καμία συγχορδία σε αυτόν τον τόνο δεν ταιριάζει με «%1$s».</string>
+
+    <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
+    <string name="scales">Κλίμακες</string>
+    <string name="scales_instrument_other">Εμφανίζονται σε πλήκτρα πιάνου. Επίλεξε ένα όργανο για να δεις τις κλίμακες στις χορδές του.</string>
+    <string name="scales_search">Βρες κλίμακα ή τρόπο</string>
+    <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
+    <string name="scales_search_heading">Κλίμακες για «%1$s» σε %2$s</string>
+    <string name="scales_search_no_scale">Καμία κλίμακα δεν ταιριάζει με «%1$s».</string>
+    <string name="scale_family_common">Συνηθισμένες</string>
+    <string name="scale_family_major_modes">Τρόποι της ματζόρε</string>
+    <string name="scale_family_harmonic_minor_modes">Τρόποι της αρμονικής μινόρε</string>
+    <string name="scale_family_melodic_minor_modes">Τρόποι της μελωδικής μινόρε</string>
+    <string name="scale_family_minor_and_harmonic">Άλλες αρμονικές</string>
+    <string name="scale_family_pentatonic">Πεντατονικές</string>
+    <string name="scale_family_blues_and_hexatonic">Μπλουζ και εξατονικές</string>
+    <string name="scale_family_symmetric">Συμμετρικές</string>
+    <string name="scale_family_bebop">Μπίμποπ</string>
+    <string name="scale_family_world">Από όλο τον κόσμο</string>
+    <!-- A scale in a key, its root first, e.g. "C Dorian" or "C major": the scale names are written as this puts them, and
+         capitalized in code where a name stands alone. -->
+    <string name="scales_sheet_title">%1$s %2$s</string>
+    <!-- What a screen reader says of a scale diagram: the scale, then its notes, e.g. "C major: C D E F G A B". -->
+    <string name="scales_diagram">%1$s: %2$s</string>
+    <string name="scales_labels_degrees">Βαθμίδες</string>
+    <string name="scales_labels_notes">Νότες</string>
+    <string name="scales_labels_show_notes">Εμφάνιση ονομάτων νοτών</string>
+    <string name="scales_labels_show_degrees">Εμφάνιση βαθμίδων</string>
+    <!-- The steps between a scale's notes, e.g. "W W H W W W H": a whole step, a half step, and three semitones. A language may
+         write them as numbers, as Hungarian does: "1 1 ½", and "1½" for three semitones. -->
+    <string name="scales_steps_whole">Τ</string>
+    <string name="scales_steps_half">Η</string>
+    <string name="scales_steps_augmented">3</string>
+    <string name="scales_play">Αναπαραγωγή της κλίμακας</string>
+    <!-- Which mode of which scale this one is, e.g. "Mode 2 of C major" for D Dorian. -->
+    <string name="scales_mode_of">%1$sος τρόπος στην κλίμακα %2$s</string>
+    <!-- The other names of a scale, e.g. "Also called Hijaz, Freygish". -->
+    <string name="scales_also_called">Λέγεται και: %1$s</string>
+    <string name="scales_relative_minor">Σχετική μινόρε: %1$s</string>
+    <string name="scales_chords">Συγχορδίες της κλίμακας</string>
+    <string name="scales_sevenths">Συγχορδίες εβδόμης</string>
+    <!-- The scales a chord sheet ends in, built on its root and holding its notes. -->
+    <string name="song_details_chord_scales">Κλίμακες για αυτή τη συγχορδία</string>
+    <!-- Over the scales of the parts of a song that have no heading of their own, where its other parts are named. -->
+    <string name="song_details_scales_other">Το υπόλοιπο τραγούδι</string>
+    <!-- Over the scales of the parts of a song without a heading, where several such groups are told apart by the first words they sing. -->
+    <string name="song_details_scales_from">Από το «%1$s»</string>
+    <!-- Over the scales of one named part of a song that also hold its parts without a heading, e.g. "Chorus and the parts without a heading". -->
+    <string name="song_details_scales_and_unnamed">%1$s και τα μέρη χωρίς τίτλο</string>
+    <!-- The same over a list of several named parts, e.g. "Verse, Chorus, and the parts without a heading". -->
+    <string name="song_details_scales_and_unnamed_several">%1$s και τα μέρη χωρίς τίτλο</string>
+    <!-- Over the scales for one chord the scales above it leave out, e.g. "Over E7". -->
+    <string name="song_details_scales_over">Πάνω σε %1$s</string>
+    <!-- The same for two chords one scale serves, e.g. "Over F♯7 and F♯". -->
+    <string name="song_details_scales_over_two">Πάνω σε %1$s και %2$s</string>
+    <!-- The same for more chords, the first of them joined by commas, e.g. "Over A7, D7, and G7". -->
+    <string name="song_details_scales_over_several">Πάνω σε %1$s και %2$s</string>
+    <!-- Under the heading of the parts of a song that fit none of the scales shown for it, where the row has no scale chips. -->
+    <string name="song_details_scales_unheld">Καμία από τις παραπάνω κλίμακες δεν περιέχει αυτές τις συγχορδίες</string>
+    <string name="scale_major">ματζόρε</string>
+    <string name="scale_dorian">δώριος</string>
+    <string name="scale_phrygian">φρύγιος</string>
+    <string name="scale_lydian">λύδιος</string>
+    <string name="scale_mixolydian">μιξολύδιος</string>
+    <string name="scale_natural_minor">φυσική μινόρε</string>
+    <string name="scale_locrian">λόκριος</string>
+    <string name="scale_harmonic_minor">αρμονική μινόρε</string>
+    <string name="scale_locrian_natural_6">λόκριος ♮6</string>
+    <string name="scale_ionian_sharp_5">ιώνιος ♯5</string>
+    <string name="scale_dorian_sharp_4">δώριος ♯4</string>
+    <string name="scale_phrygian_dominant">φρύγιος δεσπόζουσας</string>
+    <string name="scale_lydian_sharp_2">λύδιος ♯2</string>
+    <string name="scale_ultralocrian">ουλτραλόκριος</string>
+    <string name="scale_melodic_minor">μελωδική μινόρε</string>
+    <string name="scale_dorian_flat_2">δώριος ♭2</string>
+    <string name="scale_lydian_augmented">λύδιος αυξημένος</string>
+    <string name="scale_lydian_dominant">λύδιος δεσπόζουσας</string>
+    <string name="scale_mixolydian_flat_6">μιξολύδιος ♭6</string>
+    <string name="scale_locrian_natural_2">λόκριος ♮2</string>
+    <string name="scale_altered">αλλοιωμένη</string>
+    <string name="scale_harmonic_major">αρμονική ματζόρε</string>
+    <string name="scale_double_harmonic">διπλή αρμονική</string>
+    <string name="scale_hungarian_minor">ουγγρική μινόρε</string>
+    <string name="scale_hungarian_major">ουγγρική ματζόρε</string>
+    <string name="scale_neapolitan_major">ναπολιτάνικη ματζόρε</string>
+    <string name="scale_neapolitan_minor">ναπολιτάνικη μινόρε</string>
+    <string name="scale_major_pentatonic">ματζόρε πεντατονική</string>
+    <string name="scale_minor_pentatonic">μινόρε πεντατονική</string>
+    <string name="scale_minor_6_pentatonic">μινόρε 6 πεντατονική</string>
+    <string name="scale_dominant_pentatonic">πεντατονική δεσπόζουσας</string>
+    <string name="scale_egyptian">αιγυπτιακή</string>
+    <string name="scale_man_gong">Man Gong</string>
+    <string name="scale_ritusen">Ritusen</string>
+    <string name="scale_hirajoshi">Hirajoshi</string>
+    <string name="scale_in">In</string>
+    <string name="scale_insen">Insen</string>
+    <string name="scale_iwato">Iwato</string>
+    <string name="scale_kumoi">Kumoi</string>
+    <string name="scale_chinese">κινεζική</string>
+    <string name="scale_blues">μπλουζ</string>
+    <string name="scale_major_blues">ματζόρε μπλουζ</string>
+    <string name="scale_major_hexatonic">ματζόρε εξατονική</string>
+    <string name="scale_minor_hexatonic">μινόρε εξατονική</string>
+    <string name="scale_prometheus">Προμηθέας</string>
+    <string name="scale_tritone">τριτόνου</string>
+    <string name="scale_whole_tone">ολοτονική</string>
+    <string name="scale_augmented">αυξημένη</string>
+    <string name="scale_diminished">ελαττωμένη (τόνος–ημιτόνιο)</string>
+    <string name="scale_dominant_diminished">ελαττωμένη δεσπόζουσας (ημιτόνιο–τόνος)</string>
+    <string name="scale_chromatic">χρωματική</string>
+    <string name="scale_bebop_dominant">μπίμποπ δεσπόζουσας</string>
+    <string name="scale_bebop_major">μπίμποπ ματζόρε</string>
+    <string name="scale_bebop_dorian">μπίμποπ δώριος</string>
+    <string name="scale_bebop_melodic_minor">μπίμποπ μελωδική μινόρε</string>
+    <string name="scale_bebop_harmonic_minor">μπίμποπ αρμονική μινόρε</string>
+    <string name="scale_persian">περσική</string>
+    <string name="scale_enigmatic">αινιγματική</string>
+    <string name="scale_oriental">ανατολίτικη</string>
+    <string name="scale_major_locrian">λόκριος ματζόρε</string>
+    <string name="scale_lydian_minor">λύδιος μινόρε</string>
+    <string name="scale_leading_whole_tone">ολοτονική με προσαγωγέα</string>
+    <string name="scale_flamenco">φλαμένκο</string>
+    <string name="scale_spanish_eight_tone">ισπανική οκτάφθογγη</string>
+    <!-- The other names a scale is known by, comma-separated, shown as "Also called …" and found by the search. -->
+    <string name="scale_aliases_major">Ιώνιος</string>
+    <string name="scale_aliases_mixolydian">Κλίμακα δεσπόζουσας</string>
+    <string name="scale_aliases_natural_minor">Αιολικός</string>
+    <string name="scale_aliases_ionian_sharp_5">Αυξημένη ματζόρε</string>
+    <string name="scale_aliases_dorian_sharp_4">Ρουμανική μινόρε, Ουκρανικός δώριος</string>
+    <string name="scale_aliases_phrygian_dominant">Ισπανικός φρύγιος, Φρύγιος ματζόρε, Χιτζάζ, Freygish, Ahava Rabbah</string>
+    <string name="scale_aliases_ultralocrian">Υπερλόκριος ♭♭7</string>
+    <string name="scale_aliases_melodic_minor">Τζαζ μινόρε</string>
+    <string name="scale_aliases_dorian_flat_2">Φρύγιος ♮6</string>
+    <string name="scale_aliases_lydian_dominant">Ακουστική, Κλίμακα των αρμονικών, Λύδιος ♭7, Μιξολύδιος ♯4</string>
+    <string name="scale_aliases_mixolydian_flat_6">Αιολικός δεσπόζουσας, Ινδική</string>
+    <string name="scale_aliases_locrian_natural_2">Ημιελαττωμένη</string>
+    <string name="scale_aliases_altered">Υπερλόκριος, Ελαττωμένη ολοτονική</string>
+    <string name="scale_aliases_double_harmonic">Βυζαντινή, Χιτζασκιάρ, Αραβική, Τσιγγάνικη ματζόρε</string>
+    <string name="scale_aliases_hungarian_minor">Τσιγγάνικη μινόρε, Διπλή αρμονική μινόρε</string>
+    <string name="scale_aliases_egyptian">Πεντατονική sus</string>
+    <string name="scale_aliases_man_gong">Μπλουζ μινόρε πεντατονική</string>
+    <string name="scale_aliases_minor_6_pentatonic">Μινόρε πεντατονική με έκτη, Δώρια πεντατονική</string>
+    <string name="scale_aliases_dominant_pentatonic">Μιξολύδια πεντατονική, Πεντατονική εβδόμης δεσπόζουσας</string>
+    <string name="scale_aliases_ritusen">Yo, Μπλουζ ματζόρε πεντατονική</string>
+    <string name="scale_aliases_in">Sakura</string>
+    <string name="scale_aliases_blues">Μινόρε μπλουζ</string>
+    <string name="scale_aliases_prometheus">Μυστικιστική</string>
+    <string name="scale_aliases_tritone">Πετρούσκα</string>
+    <string name="scale_aliases_augmented">Εξατονική</string>
+    <string name="scale_aliases_diminished">Οκτατονική</string>
+
+    <!-- Song editor screen -->
+    <string name="song_editor_edit">Επεξεργασία</string>
+    <string name="song_editor_preview">Προεπισκόπηση</string>
+    <string name="song_editor_split">Διπλή προβολή</string>
+    <string name="song_editor_undo">Αναίρεση</string>
+    <string name="song_editor_redo">Επανάληψη</string>
+    <string name="song_editor_shortcuts">Συντομεύσεις</string>
+    <string name="song_editor_show_shortcuts">Εμφάνιση συντομεύσεων</string>
+    <string name="song_editor_hide_shortcuts">Απόκρυψη συντομεύσεων</string>
+    <string name="song_editor_page_cropped">Αφαιρέθηκαν τα περιττά της σελίδας</string>
+    <string name="song_editor_use_whole_page">Χρήση όλης της σελίδας</string>
+    <string name="song_editor_keep_cropped">Μόνο το τραγούδι</string>
+    <string name="song_editor_chord_lines_above">Συγχορδίες πάνω από τους στίχους</string>
+    <string name="song_editor_move_chords_into_lyrics">Μεταφορά στους στίχους</string>
+    <string name="song_editor_keep_chord_lines">Διατήρηση ως έχουν</string>
+    <string name="song_editor_insert_chord">Συγχορδία</string>
+    <string name="song_editor_insert_annotation">Σημείωση</string>
+    <string name="song_editor_format_bold">Έντονα</string>
+    <string name="song_editor_format_italic">Πλάγια</string>
+    <string name="song_editor_format_underline">Υπογράμμιση</string>
+    <string name="song_editor_section_intro">Εισαγωγή</string>
+    <string name="song_editor_section_verse">Κουπλέ</string>
+    <string name="song_editor_section_pre_chorus">Προρεφρέν</string>
+    <string name="song_editor_section_chorus">Ρεφρέν</string>
+    <string name="song_editor_section_bridge">Γέφυρα</string>
+    <string name="song_editor_section_solo">Σόλο</string>
+    <string name="song_editor_section_outro">Φινάλε</string>
+    <string name="song_editor_section_tab">Ταμπλατούρα</string>
+    <string name="song_editor_tab_any_instrument">Οποιοδήποτε όργανο</string>
+    <string name="song_editor_section_grid">Πλέγμα</string>
+    <string name="song_editor_section_strum_pattern">Μοτίβο χτυπήματος</string>
+    <string name="song_editor_insert_bar_line">Διαστολή</string>
+    <string name="song_editor_section_abc">Παρτιτούρα</string>
+    <string name="song_editor_insert_image">Εικόνα</string>
+    <string name="picture_source_photos">Φωτογραφίες</string>
+    <string name="picture_source_files">Αρχεία</string>
+    <string name="picture_source_link">Από σύνδεσμο</string>
+    <string name="picture_link_address">Διεύθυνση εικόνας</string>
+    <string name="picture_link_hint">Η διεύθυνση μιας εικόνας στον ιστό. Το Campfire την κατεβάζει μία φορά και κρατά ένα αντίγραφο στο τραγούδι, ώστε να εμφανίζεται και εκτός σύνδεσης.</string>
+    <string name="picture_link_invalid">Γράψε μια διεύθυνση που αρχίζει με https://</string>
+    <string name="song_editor_insert_chorus_recall">Επανάληψη ρεφρέν</string>
+    <string name="song_editor_insert_comment">Σχόλιο</string>
+    <string name="song_editor_insert_comment_italic">Πλάγιο σχόλιο</string>
+    <string name="song_editor_insert_comment_box">Σχόλιο σε πλαίσιο</string>
+    <string name="song_editor_insert_key_change">Νέος τόνος</string>
+    <string name="song_editor_insert_title">Τίτλος</string>
+    <string name="song_editor_insert_subtitle">Υπότιτλος</string>
+    <string name="song_editor_insert_artist">Καλλιτέχνης</string>
+    <string name="song_editor_insert_composer">Συνθέτης</string>
+    <string name="song_editor_insert_lyricist">Στιχουργός</string>
+    <string name="song_editor_insert_more_details">Περισσότερα στοιχεία</string>
+    <string name="song_editor_insert_album">Άλμπουμ</string>
+    <string name="song_editor_insert_cover_art">Εξώφυλλο</string>
+    <string name="song_editor_insert_year">Έτος</string>
+    <string name="song_editor_insert_key">Τόνος</string>
+    <string name="song_editor_insert_capo">Καπό</string>
+    <string name="song_editor_insert_tempo">Τέμπο</string>
+    <string name="song_editor_insert_time">Μέτρο</string>
+    <string name="song_editor_insert_duration">Διάρκεια</string>
+    <string name="song_editor_insert_tag">Ετικέτα</string>
+    <string name="song_editor_insert_language">Γλώσσα</string>
+    <string name="song_editor_insert_link">Σύνδεσμος</string>
+    <string name="song_editor_insert_attachment">Συνημμένο</string>
+    <string name="song_editor_insert_chord_shape">Σχήμα συγχορδίας</string>
+    <string name="song_editor_insert_chord_color">Χρώμα συγχορδιών</string>
+    <string name="song_editor_insert_text_color">Χρώμα κειμένου</string>
+    <string name="song_editor_chord_color_magenta">Ματζέντα</string>
+    <string name="song_editor_transpose_text_up">Ανέβασμα τόνου στο κείμενο</string>
+    <string name="song_editor_transpose_text_down">Κατέβασμα τόνου στο κείμενο</string>
+    <string name="song_editor_prettify">Τακτοποίηση ChordPro</string>
+    <string name="song_editor_revert">Αναίρεση όλων των αλλαγών</string>
+    <string name="song_editor_chordpro_reference">Οδηγός ChordPro</string>
+    <string name="song_editor_find">Εύρεση</string>
+    <string name="song_editor_find_and_replace">Εύρεση και αντικατάσταση</string>
+    <string name="song_editor_find_query">Κείμενο για εύρεση</string>
+    <string name="song_editor_find_replacement">Αντικατάσταση με</string>
+    <string name="song_editor_find_match_count">%1$d από %2$d</string>
+    <string name="song_editor_find_no_matches">Κανένα αποτέλεσμα</string>
+    <string name="song_editor_find_match_case">Διάκριση πεζών-κεφαλαίων</string>
+    <string name="song_editor_find_previous">Προηγούμενο αποτέλεσμα</string>
+    <string name="song_editor_find_next">Επόμενο αποτέλεσμα</string>
+    <string name="song_editor_replace">Αντικατάσταση</string>
+    <string name="song_editor_replace_all">Αντικατάσταση όλων</string>
+    <string name="song_editor_revert_confirmation">Θέλεις να επιστρέψεις στην τελευταία αποθηκευμένη έκδοση του τραγουδιού; Ό,τι έχεις γράψει από τότε θα χαθεί.</string>
+    <string name="song_editor_unsaved_changes">Μη αποθηκευμένες αλλαγές</string>
+    <string name="song_editor_unsaved_changes_confirmation">Θέλεις να αποθηκεύσεις όσα έγραψες πριν βγεις από τον επεξεργαστή;</string>
+    <string name="song_editor_discard">Απόρριψη</string>
+    <string name="song_editor_save_failed">Δεν ήταν δυνατή η αποθήκευση του τραγουδιού</string>
+    <string name="song_editor_draft_lost">Δεν ήταν δυνατή η ανάκτηση των μη αποθηκευμένων αλλαγών</string>
+    <string name="song_editor_draft_restored">Οι μη αποθηκευμένες αλλαγές ανακτήθηκαν</string>
+    <string name="song_editor_file_gone">Το αρχείο του τραγουδιού δεν υπάρχει πια στη βιβλιοθήκη. Αποθήκευσε για να επανέλθει.</string>
+    <string name="song_editor_untitled">Δώσε έναν τίτλο στο τραγούδι για να το αποθηκεύσεις</string>
+
+    <!-- Song details screen -->
+    <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>
+    <string name="song_details_next_song">Επόμενο τραγούδι</string>
+    <string name="song_details_previous_page">Προηγούμενη σελίδα</string>
+    <string name="song_details_next_page">Επόμενη σελίδα</string>
+    <string name="song_details_previous_section">Προηγούμενο μέρος</string>
+    <string name="song_details_next_section">Επόμενο μέρος</string>
+    <string name="song_details_step_progress_page">Σελίδα %1$d από %2$d</string>
+    <string name="song_details_step_progress_section">Μέρος %1$d από %2$d</string>
+    <string name="song_details_scroll_up">Κύλιση προς τα πάνω</string>
+    <string name="song_details_scroll_down">Κύλιση προς τα κάτω</string>
+    <string name="song_details_auto_scroll_play">Έναρξη κύλισης</string>
+    <string name="song_details_auto_scroll_pause">Διακοπή κύλισης</string>
+    <string name="song_details_auto_scroll_speed">Ταχύτητα κύλισης</string>
+    <string name="song_layout_title">Ποια διάταξη θέλεις για τα τραγούδια;</string>
+    <string name="song_layout_message">Επίλεξε πώς θα γεμίζει την οθόνη ένα τραγούδι όσο το παίζεις.</string>
+    <string name="song_preference_change_hint">Ισχύει για όλα τα τραγούδια. Μπορείς να το αλλάξεις όποτε θέλεις στις Προτιμήσεις, από τις Ρυθμίσεις ή από το μενού κάθε τραγουδιού.</string>
+    <string name="song_layout_pages">Σελίδες</string>
+    <string name="song_layout_pages_description">Όσο περισσότερο τραγούδι χωράει στην οθόνη, σε στήλες που γυρίζουν μία σελίδα τη φορά</string>
+    <string name="song_layout_continuous">Συνεχής</string>
+    <string name="song_layout_continuous_description">Μία στήλη που κυλάει μόνη της στον ρυθμό του τραγουδιού, με ταχύτητα που ορίζεις για κάθε τραγούδι</string>
+    <string name="page_turn_page">Σελίδα</string>
+    <string name="page_turn_column">Στήλη</string>
+    <string name="chord_names_title">Πώς διαβάζεις τις συγχορδίες με καπό;</string>
+    <string name="chord_names_example">Με το καπό στο τάστο %1$s, οι συγχορδίες αυτού του τραγουδιού μπορούν να ονομάζονται από τα σχήματα που παίζεις ή από το πώς ακούγονται. Αλλιώς, το τραγούδι μπορεί να μένει στον τόνο του και το καπό να αλλάζει μόνο τα σχήματα που πιάνεις.</string>
+    <string name="chord_names_shapes_description">Οι συγχορδίες που πιάνεις πάνω από το καπό, όπως γράφονται στα φύλλα συγχορδιών με καπό</string>
+    <string name="chord_names_sounding_description">Οι συγχορδίες που ακούγονται, για να παίζεις μαζί με άλλους χωρίς καπό</string>
+    <string name="chord_names_keep_key">Διατήρηση τόνου</string>
+    <string name="chord_names_keep_key_description">Το τραγούδι μένει στον τόνο του και το καπό αλλάζει μόνο τα σχήματα που πιάνεις, ενώ οι συγχορδίες ονομάζονται όπως ακούγονται</string>
+    <string name="song_details_song_position">%1$d / %2$d</string>
+    <string name="song_details_up_next">Επόμενο: %1$s</string>
+    <string name="song_details_step_again">Προχώρησε ξανά για να ανοίξει</string>
+    <string name="song_details_transposition">Αλλαγή τόνου</string>
+    <string name="song_details_transpose_up">Ανέβασμα τόνου</string>
+    <string name="song_details_transpose_down">Κατέβασμα τόνου</string>
+    <string name="song_details_transpose_reset">Επαναφορά τόνου</string>
+    <string name="song_details_tempo_decrease">Πιο αργά</string>
+    <string name="song_details_tempo_increase">Πιο γρήγορα</string>
+    <string name="song_details_tempo_reset">Επαναφορά τέμπο</string>
+    <string name="song_details_capo_decrease">Καπό πιο κάτω</string>
+    <string name="song_details_capo_increase">Καπό πιο πάνω</string>
+    <string name="song_details_capo_reset">Επαναφορά καπό</string>
+    <string name="song_details_playing_edit">Επεξεργασία προεπιλογών</string>
+    <string name="song_details_playing_description_setlist">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν μόνο για αυτή τη setlist, χωρίς να αλλάζουν το αρχείο. Άφησε ένα πεδίο κενό για να ισχύει η προεπιλογή.</string>
+    <string name="song_details_playing_description_library">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν όταν το ανοίγεις από τη βιβλιοθήκη, χωρίς να αλλάζουν το αρχείο ή κάποια setlist. Άφησε ένα πεδίο κενό για να ισχύει η προεπιλογή.</string>
+    <string name="song_details_playing_override_setlist">Προσαρμογή για αυτή τη setlist</string>
+    <string name="song_details_playing_override_library">Προσαρμογή στη βιβλιοθήκη</string>
+    <string name="song_details_playing_override_transposition">Αλλαγή τόνου %1$s</string>
+    <string name="song_details_playing_override_reset">Επαναφορά</string>
+    <plurals name="song_details_playing_key_transposed">
+        <item quantity="one">Ο τόνος στον οποίο είναι γραμμένες οι συγχορδίες. Το αρχείο τις μετακινεί κατά %1$s ημιτόνιο όταν εμφανίζεται το τραγούδι.</item>
+        <item quantity="other">Ο τόνος στον οποίο είναι γραμμένες οι συγχορδίες. Το αρχείο τις μετακινεί κατά %1$s ημιτόνια όταν εμφανίζεται το τραγούδι.</item>
+    </plurals>
+    <string name="song_details_playing_tempo">Τέμπο (BPM)</string>
+    <string name="song_details_playing_range">%1$d έως %2$d</string>
+    <string name="song_details_back_to_top">Επιστροφή στην αρχή</string>
+    <string name="song_details_text_size_increase">Μεγαλύτερο κείμενο</string>
+    <string name="song_details_text_size_decrease">Μικρότερο κείμενο</string>
+    <string name="song_details_text_size_reset">Επαναφορά μεγέθους κειμένου</string>
+    <string name="song_details_text_size">Μέγεθος κειμένου</string>
+    <string name="song_details_section_chorus">Ρεφρέν</string>
+    <string name="song_details_section_bridge">Γέφυρα</string>
+    <string name="song_details_section_tab">Ταμπλατούρα</string>
+    <string name="song_details_section_grid">Πλέγμα</string>
+    <string name="song_details_section_abc">Παρτιτούρα</string>
+    <string name="song_details_sheet_music_chords">Συγχορδίες: %1$s</string>
+    <string name="song_details_sheet_music_words">Στίχοι: %1$s</string>
+    <plurals name="song_details_grid_beats">
+        <item quantity="one">%1$s χτύπος</item>
+        <item quantity="other">%1$s χτύποι</item>
+    </plurals>
+    <string name="song_details_grid_held">κράτημα</string>
+    <string name="song_details_grid_repeat_bar">επανάληψη μέτρου</string>
+    <string name="song_details_grid_repeat_two_bars">επανάληψη δύο μέτρων</string>
+    <string name="song_details_grid_stroke_down">κάτω</string>
+    <string name="song_details_grid_stroke_up">πάνω</string>
+    <string name="song_details_grid_stroke_muted">σίγαση</string>
+    <string name="song_details_sheet_music_parts">Φωνές</string>
+    <string name="song_details_sheet_music_part_unnamed">Φωνή %1$s</string>
+    <string name="song_details_sheet_music_part_choose">Επιλογή φωνής για εμφάνιση</string>
+    <string name="song_details_section_lilypond">LilyPond</string>
+    <string name="song_details_section_svg">SVG</string>
+    <string name="song_details_tab_expand">Εμφάνιση ταμπλατούρας</string>
+    <string name="song_details_tab_collapse">Απόκρυψη ταμπλατούρας</string>
+    <string name="song_details_grid_expand">Εμφάνιση πλέγματος</string>
+    <string name="song_details_grid_collapse">Απόκρυψη πλέγματος</string>
+    <string name="song_details_section_expand">Εμφάνιση μέρους</string>
+    <string name="song_details_section_collapse">Απόκρυψη μέρους</string>
+    <string name="song_details_section_expand_starting">Εμφάνιση του μέρους που αρχίζει με «%1$s»</string>
+    <string name="song_details_section_collapse_starting">Απόκρυψη του μέρους που αρχίζει με «%1$s»</string>
+    <string name="song_details_tags_manage">Διαχείριση ετικετών</string>
+    <string name="song_details_tags_add">Προσθήκη ετικετών</string>
+    <string name="song_details_tags_search">Βρες ή δημιούργησε ετικέτα</string>
+    <string name="song_details_tag_create">Δημιουργία ετικέτας «%1$s»</string>
+    <string name="song_details_tag_color">Χρώμα ετικέτας «%1$s»</string>
+    <string name="song_details_tag_color_none">Χωρίς χρώμα</string>
+    <string name="song_details_tag_color_lime">Λάιμ</string>
+    <string name="song_details_tag_color_cyan">Κυανό</string>
+    <string name="song_details_tag_color_indigo">Λουλακί</string>
+    <string name="song_details_tag_color_brown">Καφέ</string>
+    <string name="song_details_tag_color_black">Μαύρο</string>
+    <string name="song_details_metadata_edit">Επεξεργασία στοιχείων</string>
+    <string name="song_details_song_info">Σχετικά με το τραγούδι</string>
+    <string name="song_details_info_tags">Ετικέτες</string>
+    <string name="song_details_info_languages">Γλώσσες</string>
+    <string name="song_details_info_links">Σύνδεσμοι</string>
+    <string name="song_details_info_attachments">Συνημμένα</string>
+    <string name="song_details_links_edit">Διαχείριση συνδέσμων</string>
+    <string name="song_details_links_add">Προσθήκη συνδέσμων</string>
+    <string name="song_details_attachments_edit">Διαχείριση συνημμένων</string>
+    <string name="song_details_attachments_add">Επισύναψη αρχείων</string>
+    <string name="song_details_link_name">Όνομα (προαιρετικό)</string>
+    <string name="song_details_link_duplicate">Αυτή η διεύθυνση υπάρχει ήδη στη λίστα</string>
+    <string name="song_details_languages_edit">Διαχείριση γλωσσών</string>
+    <string name="song_details_languages_add">Προσθήκη γλωσσών</string>
+    <string name="song_details_remove_cover_art_confirmation">Να αφαιρεθεί το εξώφυλλο από το τραγούδι «%1$s»;</string>
+    <string name="song_details_link_add">Προσθήκη συνδέσμου</string>
+    <string name="song_details_attachment_add">Προσθήκη αρχείου</string>
+    <string name="song_details_attachment_remove">Αφαίρεση: %1$s</string>
+    <string name="song_details_attachment_missing">Δεν υπάρχει σε αυτή τη συσκευή</string>
+    <string name="song_details_attachments_missing">Λείπει ένα συνημμένο</string>
+    <string name="song_details_attachments_hint">Ένα PDF με την παρτιτούρα, μια ηχογράφηση, ένα βίντεο ή οποιοδήποτε άλλο αρχείο έως 50 MB, που ακολουθεί το τραγούδι όπου κι αν πάει</string>
+    <string name="song_details_attachment_document">Έγγραφο</string>
+    <string name="song_details_attachment_audio">Ηχογράφηση</string>
+    <string name="song_details_attachment_video">Βίντεο</string>
+    <string name="song_details_attachment_picture">Εικόνα</string>
+    <string name="song_details_attachment_music_notation">Παρτιτούρα</string>
+    <string name="song_details_attachment_other">Αρχείο</string>
+    <string name="song_details_link_remove">Αφαίρεση συνδέσμου: %1$s</string>
+    <string name="song_details_link_move_up">Μετακίνηση συνδέσμου πάνω: %1$s</string>
+    <string name="song_details_link_move_down">Μετακίνηση συνδέσμου κάτω: %1$s</string>
+    <string name="song_details_link_address">Διεύθυνση ιστού</string>
+    <string name="song_details_link_address_hint">Ένα βίντεο, μια ηχογράφηση, μια ταμπλατούρα ή οποιαδήποτε άλλη σελίδα για το τραγούδι</string>
+    <string name="song_details_language_search">Αναζήτηση γλώσσας</string>
+    <string name="song_details_language_no_search_results">Καμία γλώσσα δεν ταιριάζει με την αναζήτηση. Με τον κωδικό της, δύο ή τριών γραμμάτων, θα τη βρεις ακόμη κι αν δεν υπάρχει όνομα για αυτήν.</string>
+    <string name="song_details_set_cover_art">Ορισμός εξωφύλλου</string>
+    <string name="song_details_change_cover_art">Αλλαγή εξωφύλλου</string>
+    <string name="cover_art_search">Αναζήτηση</string>
+    <string name="cover_art_search_hint">Γράψε το άλμπουμ, ή μόνο το τραγούδι, για να βρεις τους δίσκους στους οποίους κυκλοφόρησε</string>
+    <string name="cover_art_search_loading">Αναζήτηση στο MusicBrainz και στο iTunes…</string>
+    <string name="cover_art_search_busy">Το MusicBrainz είναι απασχολημένο, νέα προσπάθεια σε λίγο…</string>
+    <string name="cover_art_search_no_results">Δεν βρέθηκε δίσκος με εξώφυλλο. Δοκίμασε το όνομα του άλμπουμ ή λιγότερες λέξεις.</string>
+    <string name="cover_art_search_failed">Δεν ήταν δυνατή η ολοκλήρωση της αναζήτησης.</string>
+    <string name="cover_art_search_remove">Αφαίρεση εξωφύλλου</string>
+    <string name="cover_art_search_attribution">Δίσκοι από το MusicBrainz και το iTunes, εξώφυλλα από το Cover Art Archive και την Apple</string>
+    <string name="cover_art_address_mode">Διεύθυνση ιστού</string>
+    <string name="cover_art_address">Διεύθυνση εικόνας</string>
+    <string name="cover_art_address_hint">Επικόλλησε τη διεύθυνση μιας εικόνας στον ιστό</string>
+    <string name="cover_art_address_failed">Δεν ήταν δυνατή η φόρτωση εικόνας από αυτή τη διεύθυνση</string>
+    <string name="song_details_lookup">Εύρεση στοιχείων στο διαδίκτυο</string>
+    <string name="song_details_lookup_fill_in">Συμπλήρωση</string>
+    <string name="song_details_lookup_hint">Γράψε το τραγούδι, και τον καλλιτέχνη αν τον ξέρεις, για να βρεις τις ηχογραφήσεις που ταιριάζουν</string>
+    <string name="song_details_lookup_no_results">Δεν βρέθηκε ηχογράφηση αυτού του τραγουδιού. Δοκίμασε λιγότερες λέξεις ή παράλειψε το άλμπουμ.</string>
+    <string name="song_details_lookup_now">Τώρα: %1$s</string>
+    <string name="song_details_lookup_credits_loading">Αναζήτηση των δημιουργών στο MusicBrainz…</string>
+    <string name="song_details_lookup_credits_none">Το MusicBrainz δεν αναφέρει δημιουργούς για αυτή την ηχογράφηση</string>
+    <string name="song_details_lookup_credits_failed">Δεν ήταν δυνατή η αναζήτηση των δημιουργών</string>
+    <string name="song_details_lookup_nothing_new">Αυτή η ηχογράφηση δεν προσθέτει τίποτα σε όσα γράφει ήδη η φόρμα</string>
+    <string name="song_details_lookup_attribution">Δεδομένα από το MusicBrainz και το iTunes.</string>
+    <string name="song_details_capo">Καπό %1$d</string>
+    <string name="song_details_capo_short">Καπό %1$d</string>
+    <string name="song_details_tempo">%1$s BPM</string>
+    <string name="song_details_time">%1$s</string>
+    <string name="song_details_key_change">Τόνος: %1$s</string>
+    <string name="tab_notice_octave_up">Μεταφέρθηκε μία οκτάβα πάνω για να μείνει στο μπράτσο</string>
+    <string name="tab_notice_octave_down">Μεταφέρθηκε μία οκτάβα κάτω για να μείνει στο μπράτσο</string>
+    <string name="tab_notice_other_instrument">Ταμπλατούρα (%1$s), προσαρμοσμένη στο όργανό σου</string>
+    <string name="tab_notice_not_moved">Εμφανίζεται όπως είναι γραμμένη: δεν προσαρμόζεται στο κούρδισμά σου</string>
+    <string name="tab_notice_not_moved_instrument">Ταμπλατούρα (%1$s) όπως είναι γραμμένη: δεν προσαρμόζεται στο όργανό σου</string>
+    <string name="tab_notice_hidden">Κρυμμένη ταμπλατούρα</string>
+    <string name="tab_notice_hidden_instrument">Κρυμμένη ταμπλατούρα (%1$s)</string>
+    <string name="song_details_chords">Συγχορδίες</string>
+    <string name="song_details_dock_playing">Παίξιμο</string>
+    <string name="song_details_dock_tempo">Τέμπο</string>
+    <string name="song_details_overrides_kept_setlist">Οι αλλαγές μένουν σε αυτή τη setlist. Το αρχείο του τραγουδιού δεν αλλάζει.</string>
+    <string name="song_details_overrides_kept_app">Οι αλλαγές μένουν στην εφαρμογή. Το αρχείο του τραγουδιού δεν αλλάζει.</string>
+    <string name="song_details_tempo_kept_setlist">Το τέμπο μένει σε αυτή τη setlist και οι τονισμοί στην εφαρμογή. Το αρχείο του τραγουδιού δεν αλλάζει.</string>
+    <string name="song_details_dock_key">Τόνος</string>
+    <string name="song_details_dock_key_short">Τόνος %1$s</string>
+    <string name="song_details_dock_shapes_short">Σχήματα %1$s</string>
+    <string name="song_details_shapes_of">Σχήματα %1$s</string>
+    <string name="song_details_dock_transposition">Αλλαγή τόνου: %1$s</string>
+    <string name="song_details_dock_open_playing">Άνοιγμα ρυθμίσεων παιξίματος</string>
+    <string name="song_details_dock_open_tempo">Άνοιγμα ρυθμίσεων τέμπο</string>
+    <string name="song_details_chord_tuning">Κούρδισμα: %1$s</string>
+    <string name="song_details_chord_defined_standard_tuning">Ορίζεται σε αυτό το τραγούδι για κανονικό κούρδισμα</string>
+    <string name="song_details_chord_defined_standard_tuning_show">Εμφάνιση του σχήματος του τραγουδιού</string>
+    <string name="song_details_chord_defined_standard_tuning_hide">Εμφάνιση σχημάτων για το κούρδισμά σου</string>
+    <string name="song_details_chord_diagram">%1$s: %2$s</string>
+    <string name="song_details_chord_diagram_none">%1$s: χωρίς διάγραμμα</string>
+    <string name="song_details_chord_letters">%1$s, δηλαδή %2$s</string>
+    <string name="song_details_chord_degree">%1$s, βαθμίδα %2$s</string>
+    <string name="song_details_chord_shape_choose">Επιλογή σχήματος συγχορδίας - %1$s</string>
+    <string name="song_details_chord_shape_capo">Σχήμα %1$s, καπό %2$s</string>
+    <string name="song_details_chord_sounding_capo">Ακούγεται ως %1$s, καπό %2$s</string>
+    <string name="song_details_capo_shapes">%1$s (σχήματα %2$s)</string>
+    <string name="song_details_chord_defined">Ορίζεται σε αυτό το τραγούδι</string>
+    <plurals name="song_details_chord_defined_moved">
+        <item quantity="one">Ορίζεται σε αυτό το τραγούδι, μετακινημένο κατά %1$d τάστο</item>
+        <item quantity="other">Ορίζεται σε αυτό το τραγούδι, μετακινημένο κατά %1$d τάστα</item>
+    </plurals>
+    <string name="song_details_timing">Από εδώ: %1$s</string>
+    <string name="song_details_composer">Συνθέτης</string>
+    <string name="song_details_lyricist">Στιχουργός</string>
+    <string name="song_details_arranger">Ενορχήστρωση</string>
+    <string name="song_details_copyright">Πνευματικά δικαιώματα</string>
+    <string name="song_details_album">Άλμπουμ</string>
+    <string name="song_details_year">Έτος</string>
+    <string name="song_details_duration">Διάρκεια</string>
+    <string name="song_details_empty">Αυτό το αρχείο δεν έχει ακόμη περιεχόμενο.</string>
+    <string name="song_details_cut">Το τραγούδι είναι πολύ μεγάλο για να εμφανιστεί ολόκληρο εδώ, οπότε σταματά σε αυτό το σημείο. Το ίδιο το αρχείο είναι πλήρες και ο επεξεργαστής το δείχνει όλο.</string>
+    <string name="song_details_no_data">Δεν ήταν δυνατή η φόρτωση του τραγουδιού</string>
+    <string name="song_details_no_data_hint">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
+
+    <!-- Pictures in a song ({image}), and the placeholder of one the library lacks -->
+    <string name="song_image">Εικόνα</string>
+    <string name="song_image_titled">Εικόνα: %1$s</string>
+    <string name="song_image_view">Προβολή σε πλήρη οθόνη</string>
+    <string name="song_image_not_found">Η εικόνα δεν βρέθηκε: %1$s</string>
+    <string name="song_image_add">Προσθήκη εικόνας</string>
+    <string name="song_file_remove">Αφαίρεση</string>
+    <string name="song_file_remove_confirmation">Να αφαιρεθεί το αρχείο %1$s από το τραγούδι; Αν υπάρχει και σε άλλη συσκευή σου, θα διαγραφεί και εκεί.</string>
+    <string name="song_image_download">Λήψη</string>
+    <string name="picture_link_missing">Δεν υπάρχει εικόνα για λήψη σε αυτή τη διεύθυνση.</string>
+    <string name="picture_link_not_picture">Αυτή η διεύθυνση οδηγεί σε σελίδα, όχι σε εικόνα. Χρησιμοποίησε τη διεύθυνση της ίδιας της εικόνας.</string>
+    <string name="picture_link_unreachable">Η λήψη της εικόνας απέτυχε: ο ιστότοπος δεν απάντησε ή δεν την επιτρέπει. Αποθήκευσε την εικόνα και πρόσθεσέ την από τα αρχεία σου.</string>
+    <string name="song_image_refused_format">Αυτό το είδος εικόνας δεν εμφανίζεται σε όλες τις συσκευές. Διάλεξε ένα αρχείο PNG, JPEG, GIF ή WebP.</string>
+    <string name="song_image_refused_too_large">Αυτή η εικόνα ξεπερνά τα 8 MB, το μέγιστο για ένα τραγούδι.</string>
+    <string name="song_image_refused_too_many_pixels">Αυτή η εικόνα ξεπερνά τα 25 megapixel, το μέγιστο που μπορεί να εμφανίσει ένα τραγούδι.</string>
+    <string name="song_image_refused_not_image">Αυτό το αρχείο δεν είναι εικόνα.</string>
+    <string name="song_image_refused_too_large_to_read">Αυτή η εικόνα ξεπερνά τα 40 MB, το μέγιστο που μπορεί να διαβάσει το Campfire.</string>
+    <string name="song_attachment_refused_too_large">Αυτό το αρχείο ξεπερνά τα 50 MB, το μέγιστο για ένα τραγούδι. Πρόσθεσε έναν σύνδεσμο προς αυτό.</string>
+    <string name="song_attachment_refused_format">Αρχεία αυτού του τύπου δεν επισυνάπτονται. Ένα τραγούδι δέχεται έγγραφα, ηχογραφήσεις, βίντεο, εικόνες και αρχεία παρτιτούρας.</string>
+    <string name="song_attachment_not_opened">Καμία εφαρμογή σε αυτή τη συσκευή δεν ανοίγει τέτοια αρχεία.</string>
+    <string name="song_attachment_pick_lost">Το Campfire έκλεισε ενώ διάλεγες το αρχείο, οπότε δεν επισυνάφθηκε. Διάλεξέ το ξανά.</string>
+    <string name="song_image_shrunk">Αυτή η εικόνα ήταν πολύ μεγάλη για τραγούδι, οπότε προστέθηκε ένα μικρότερο αντίγραφο.</string>
+    <string name="song_image_converted">Αυτό το είδος εικόνας δεν εμφανίζεται σε όλες τις συσκευές, οπότε προστέθηκε ένα αντίγραφο που εμφανίζεται παντού.</string>
+
+    <!-- Settings screen: sync -->
+    <string name="settings_sync_unavailable">Αυτή η έκδοση του Campfire φτιάχτηκε χωρίς διαπιστευτήρια συγχρονισμού, οπότε δεν υπάρχει υπηρεσία για σύνδεση.</string>
+    <string name="settings_sync_description">Κράτησε την ίδια βιβλιοθήκη σε όλες τις συσκευές σου μέσω ενός δικού σου φακέλου στο cloud, μαζί με την αλλαγή τόνου, το καπό και το τέμπο κάθε τραγουδιού. Το Campfire δεν έχει διακομιστή: τα αρχεία πηγαίνουν απευθείας από τις συσκευές σου στον δικό σου αποθηκευτικό χώρο και αντίστροφα. Με έναν συνδεδεμένο φάκελο μπορείς επίσης να κοινοποιείς τραγούδια και setlist ως συνδέσμους που ανοίγουν σε όλους.</string>
+    <string name="settings_sync_connect_dropbox">Σύνδεση με το Dropbox</string>
+    <string name="settings_sync_connecting">Σύνδεση…</string>
+    <string name="settings_sync_connection_failed_network">Δεν ήταν δυνατή η επικοινωνία με την υπηρεσία. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
+    <string name="settings_sync_connection_failed_authorization">Το Dropbox απέρριψε τη σύνδεση.</string>
+    <string name="settings_sync_connection_failed_unknown">Η σύνδεση δεν ολοκληρώθηκε.</string>
+    <string name="settings_sync_connection_failed_storage">Το Campfire δεν μπόρεσε να διαβάσει ή να αποθηκεύσει τη σύνδεση σε αυτή τη συσκευή. Θα δοκιμάσει ξανά την επόμενη φορά που θα ανοίξει.</string>
+    <string name="settings_sync_connected_as">Συνδεδεμένος λογαριασμός: %1$s</string>
+    <string name="settings_sync_disconnect">Αποσύνδεση</string>
+    <string name="settings_sync_disconnect_confirmation">Αποσύνδεση του λογαριασμού «%1$s»; Το Campfire ξεχνά τον λογαριασμό και σταματά τον συγχρονισμό. Τίποτα δεν αφαιρείται από τη βιβλιοθήκη ή από τον φάκελο στο cloud.</string>
+    <string name="settings_sync_now">Συγχρονισμός τώρα</string>
+    <string name="settings_sync_never">Δεν έχει γίνει ακόμη συγχρονισμός</string>
+    <string name="settings_sync_last_synced_moments_ago">Τελευταίος επιτυχής συγχρονισμός: μόλις τώρα</string>
+    <plurals name="settings_sync_last_synced_minutes_ago">
+        <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από ένα λεπτό</item>
+        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d λεπτά</item>
+    </plurals>
+    <plurals name="settings_sync_last_synced_hours_ago">
+        <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από μία ώρα</item>
+        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ώρες</item>
+    </plurals>
+    <string name="settings_sync_last_synced_yesterday">Τελευταίος επιτυχής συγχρονισμός: χθες</string>
+    <plurals name="settings_sync_last_synced_days_ago">
+        <item quantity="one">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ημέρα</item>
+        <item quantity="other">Τελευταίος επιτυχής συγχρονισμός: πριν από %1$d ημέρες</item>
+    </plurals>
+    <!-- The order of the date and time parts of the line above: year, month, day, hour, minute, each already padded. -->
+    <string name="settings_sync_failed_network">Δεν ήταν δυνατή η επικοινωνία με την υπηρεσία. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
+    <string name="settings_sync_failed_authorization">Η σύνδεση απορρίφθηκε. Σύνδεσε ξανά τον λογαριασμό.</string>
+    <string name="settings_sync_failed_storage">Δεν ήταν δυνατή η ανάγνωση ή η εγγραφή της βιβλιοθήκης.</string>
+    <string name="settings_sync_failed_unknown">Ο συγχρονισμός δεν ολοκληρώθηκε.</string>
+    <string name="settings_sync_failed_remote_full">Ο φάκελος στο cloud είναι γεμάτος, οπότε δεν χωρά τίποτα άλλο. Ελευθέρωσε χώρο εκεί και συγχρόνισε ξανά.</string>
+    <string name="settings_sync_failed_local_full">Αυτή η συσκευή είναι γεμάτη, οπότε δεν χωρά τίποτα άλλο. Ελευθέρωσε χώρο σε αυτήν και συγχρόνισε ξανά.</string>
+    <plurals name="settings_sync_files_failed">
+        <item quantity="one">Ένα αρχείο δεν συγχρονίστηκε: %2$s</item>
+        <item quantity="other">%1$d αρχεία δεν συγχρονίστηκαν. Ανάμεσά τους: %2$s</item>
+    </plurals>
+    <string name="settings_sync_preferences_failed">Οι ρυθμίσεις των τραγουδιών (αλλαγή τόνου, καπό και τέμπο) δεν συγχρονίστηκαν. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
+    <plurals name="settings_sync_conflicts">
+        <item quantity="one">Κρατήθηκαν και οι δύο εκδοχές ενός αρχείου που άλλαξε σε δύο μέρη: %2$s</item>
+        <item quantity="other">Κρατήθηκαν και οι δύο εκδοχές %1$d αρχείων που άλλαξαν σε δύο μέρη. Ανάμεσά τους: %2$s</item>
+    </plurals>
+
+    <string name="settings_sync_cancel">Διακοπή συγχρονισμού</string>
+    <string name="settings_sync_progress">Συγχρονισμός: {completed} από {total}…</string>
+    <string name="settings_sync_preparing">Αναζήτηση αλλαγών…</string>
+    <string name="settings_sync_interrupted">Ο τελευταίος συγχρονισμός διακόπηκε πριν ολοκληρωθεί. Όσα είχαν ήδη μεταφερθεί κρατήθηκαν.</string>
+    <plurals name="settings_sync_deletions_pending">
+        <item quantity="one">Το αρχείο που είχες συγχρονίσει δεν υπάρχει πια στον φάκελο στο cloud. Να διαγραφεί και εδώ ή να κρατηθεί και να ανέβει ξανά;</item>
+        <item quantity="other">%1$d από τα %2$d συγχρονισμένα αρχεία σου δεν υπάρχουν πια στον φάκελο στο cloud. Να διαγραφούν και εδώ ή να κρατηθούν και να ανέβουν ξανά;</item>
+    </plurals>
+    <string name="settings_sync_delete_locally">Διαγραφή και εδώ</string>
+    <string name="settings_sync_keep_and_upload">Διατήρηση και ανέβασμα</string>
+    <plurals name="settings_sync_remote_deletions_pending">
+        <item quantity="one">Το αρχείο που είχες συγχρονίσει δεν υπάρχει πια σε αυτή τη συσκευή. Να διαγραφεί και από τον φάκελο στο cloud ή να κρατηθεί και να κατέβει ξανά;</item>
+        <item quantity="other">%1$d από τα %2$d συγχρονισμένα αρχεία σου δεν υπάρχουν πια σε αυτή τη συσκευή. Να διαγραφούν και από τον φάκελο στο cloud ή να κρατηθούν και να κατέβουν ξανά;</item>
+    </plurals>
+    <string name="settings_sync_delete_remotely">Διαγραφή και από το cloud</string>
+    <string name="settings_sync_keep_and_download">Διατήρηση και λήψη</string>
+    <string name="settings_sync_notification_channel">Συγχρονισμός</string>
+    <string name="settings_sync_notification_title">Συγχρονισμός της βιβλιοθήκης</string>
+    <string name="settings_sync_redirect_page_title">Πίσω στο Campfire</string>
+    <string name="settings_sync_redirect_page_message">Μπορείς να κλείσεις αυτή την καρτέλα και να γυρίσεις στην εφαρμογή.</string>
+
+    <!-- What's new, shown once per version after the first installed version -->
+    <string name="whats_new_title">Τι νέο υπάρχει στο Campfire %1$s</string>
+    <string name="whats_new_message">• **Πιο καθαρή εισαγωγή τραγουδιών** Σελίδες, PDF και επικολλημένα κείμενα χάνουν λιγότερες γραμμές του τραγουδιού, ενώ τα εβραϊκά φύλλα συγχορδιών εισάγονται με τη σωστή σειρά.\n• **Σλοβακικά, ουκρανικά και ολλανδικά** Η εφαρμογή είναι πλέον διαθέσιμη σε τρεις ακόμη γλώσσες, που θα βρεις στις Ρυθμίσεις.\n• **Μεταφορά συγχορδιών στους στίχους** Ο επεξεργαστής προτείνει να μεταφέρει στους στίχους τις συγχορδίες που είναι γραμμένες σε αγκύλες στην από πάνω γραμμή, καθεμία στη συλλαβή της.\n• **Περισσότερες δυνατότητες ChordPro** Τα μοτίβα χτυπήματος σχεδιάζονται ως βέλη, τα διαγράμματα συγχορδιών μπαίνουν και ανάμεσα στους στίχους και ένα τραγούδι μπορεί να έχει πολλούς καλλιτέχνες.</string>
+    <string name="spread_the_word_title">Δυο λόγια από τον Péter</string>
+    <string name="spread_the_word_message">Γεια! Είμαι ο άνθρωπος πίσω από το Campfire, που είναι και θα παραμείνει εντελώς δωρεάν, χωρίς διαφημίσεις και χωρίς λογαριασμό. Η εφαρμογή φτάνει σε νέους μουσικούς σχεδόν μόνο όταν την αναφέρει κάποιος που τη χρησιμοποιεί.\n\nΑν το Campfire σου έχει φανεί χρήσιμο, το να μιλήσεις για αυτό σε φίλους μουσικούς ή να αφήσεις μια αξιολόγηση θα το βοηθούσε περισσότερο από οτιδήποτε θα μπορούσα να κάνω εγώ. Σε ευχαριστώ που το χρησιμοποιείς!</string>
+    <string name="spread_the_word_message_without_rating">Γεια! Είμαι ο άνθρωπος πίσω από το Campfire, που είναι και θα παραμείνει εντελώς δωρεάν, χωρίς διαφημίσεις και χωρίς λογαριασμό. Η εφαρμογή φτάνει σε νέους μουσικούς σχεδόν μόνο όταν την αναφέρει κάποιος που τη χρησιμοποιεί.\n\nΑν το Campfire σου έχει φανεί χρήσιμο, το να μιλήσεις για αυτό σε φίλους μουσικούς θα το βοηθούσε περισσότερο από οτιδήποτε θα μπορούσα να κάνω εγώ. Σε ευχαριστώ που το χρησιμοποιείς!</string>
+    <string name="spread_the_word_rate">Αξιολόγηση στο %1$s</string>
+    <string name="spread_the_word_share_text">Το Campfire είναι μια δωρεάν εφαρμογή για στίχους και συγχορδίες, χωρίς διαφημίσεις και χωρίς λογαριασμό: %1$s</string>
+
+    <!-- Onboarding, shown once on the first run and again from Settings -->
+    <string name="onboarding_skip">Παράλειψη</string>
+    <string name="onboarding_next">Επόμενο</string>
+    <string name="onboarding_start_playing">Ώρα για μουσική</string>
+    <string name="onboarding_welcome_title">Καλώς ήρθες στο Campfire!</string>
+    <string name="onboarding_welcome_message">Λίγες σύντομες ερωτήσεις για να φέρεις την εφαρμογή στα μέτρα σου.\nΠρώτα, βεβαιώσου ότι τις διαβάζεις στη γλώσσα σου.</string>
+    <string name="onboarding_language">Γλώσσα: %1$s</string>
+    <string name="onboarding_settings_note">Κάθε επιλογή που κάνεις σε αυτά τα βήματα μπορεί να αλλάξει αργότερα στις Ρυθμίσεις.</string>
+    <string name="onboarding_look_title">Διάλεξε εμφάνιση</string>
+    <string name="onboarding_look_message">Ένα σκούρο θέμα δεν σε θαμπώνει σε μια σκοτεινή σκηνή και μια πιο ζεστή σελίδα ξεκουράζει τα μάτια όταν παίζεις πολλή ώρα.</string>
+    <string name="onboarding_features_title">Τι χρειάζεσαι;</string>
+    <string name="onboarding_features_message">Κράτησε μόνο όσα θα χρησιμοποιείς, ώστε η εφαρμογή να μένει απλή και να ταιριάζει στον τρόπο που παίζεις.</string>
+    <string name="onboarding_chord_diagram_description">Πώς παίζεται η συγχορδία %1$s</string>
+    <string name="onboarding_progress">Βήμα %1$d από %2$d</string>
+    <string name="onboarding_instrument_title">Τι παίζεις;</string>
+    <string name="onboarding_instrument_message">Τα διαγράμματα συγχορδιών και το κουρδιστήρι ακολουθούν την επιλογή σου.</string>
+    <string name="onboarding_instrument_strings">Το κουρδιστήρι θα ακούει τις χορδές %1$s</string>
+    <string name="onboarding_notation_title">Πώς γράφεις τις συγχορδίες;</string>
+    <string name="onboarding_notation_message">Διάλεξε πώς εμφανίζονται οι συγχορδίες. Τα τραγούδια αποθηκεύονται πάντα με τον καθιερωμένο τρόπο, ώστε να διαβάζονται το ίδιο σε κάθε εφαρμογή.</string>
+    <string name="onboarding_feature_chords_description">Συγχορδίες πάνω από τους στίχους, σε κάθε τόνο, με διαγράμματα για το όργανό σου. Μόνο τραγουδάς; Αποεπίλεξέ το για να βλέπεις μόνο στίχους.</string>
+    <string name="onboarding_feature_metronome_description">Κρατά τον ρυθμό στο τέμπο κάθε τραγουδιού, μέσα στα τραγούδια και σε δική του οθόνη</string>
+    <string name="onboarding_feature_tuner_description">Κουρδίζει το όργανό σου μέσω του μικροφώνου, μέσα στα τραγούδια και σε δική του οθόνη</string>
+    <string name="onboarding_feature_scales_description">Όλες οι κλίμακες και οι τρόποι σχεδιασμένα για το όργανό σου, μαζί με όσα ταιριάζουν σε κάθε τραγούδι</string>
+    <string name="onboarding_sync_title">Τα τραγούδια σου, παντού</string>
+    <string name="onboarding_sync_message">Σύνδεσε το Dropbox για να έχεις την ίδια βιβλιοθήκη σε όλες τις συσκευές σου. Δεν μεσολαβεί διακομιστής: τα αρχεία σου πηγαίνουν απευθείας στον δικό σου αποθηκευτικό χώρο.</string>
+    <string name="onboarding_clipboard_link_question">Σου έστειλαν κάποιο τραγούδι ή κάποια setlist;</string>
+    <string name="onboarding_clipboard_link_open">Άνοιγμα</string>
+    <string name="welcome_get_started">Ας ξεκινήσουμε</string>
+
+    <!-- In-app updates, which only the Play build ever has anything to show -->
+    <string name="app_update_available">Διαθέσιμη ενημέρωση</string>
+    <string name="app_update_available_hint">Μια νεότερη έκδοση του Campfire είναι έτοιμη για λήψη. Κατεβαίνει στο παρασκήνιο, οπότε μπορείς να συνεχίσεις κανονικά στο μεταξύ.</string>
+    <string name="app_update_update">Ενημέρωση</string>
+    <string name="app_update_continue_offline">Συνέχεια εκτός σύνδεσης</string>
+    <string name="app_update_later">Αργότερα</string>
+    <string name="app_update_downloaded">Η ενημέρωση κατέβηκε</string>
+    <string name="app_update_downloaded_hint">Το Campfire πρέπει να επανεκκινηθεί για να ολοκληρωθεί η εγκατάσταση.</string>
+    <string name="app_update_restart">Επανεκκίνηση</string>
+    <string name="app_update_required">Απαιτείται ενημέρωση</string>
+    <string name="app_update_required_hint">Αυτή η έκδοση του Campfire δεν μπορεί πλέον να χρησιμοποιηθεί. Η βιβλιοθήκη σου μένει ακριβώς όπως είναι. Η ενημέρωση χρειάζεται σύνδεση στο διαδίκτυο.</string>
+
+    <!-- Export -->
+    <string name="print_save">Αποθήκευση</string>
+    <string name="print_share">Κοινοποίηση</string>
+    <string name="print_format">Κοινοποίηση ως</string>
+    <string name="print_format_pdf">PDF</string>
+    <string name="print_format_chordpro">ChordPro</string>
+    <string name="print_format_zip">Zip</string>
+    <string name="print_format_pdf_description">Ιδανικό για εκτύπωση και για όσους δεν έχουν εφαρμογή τραγουδιών</string>
+    <string name="print_format_chordpro_description">Τυπική μορφή αρχείου που λειτουργεί με τις περισσότερες εφαρμογές τραγουδιών</string>
+    <string name="print_format_zip_description">Αρχεία ChordPro σε ένα αρχείο zip, για τις περισσότερες εφαρμογές τραγουδιών</string>
+    <string name="print_files_song_description">Στίχοι και συγχορδίες ως απλό κείμενο, με δυνατότητα επεξεργασίας και αλλαγής τόνου, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</string>
+    <string name="print_files_song_with_pictures_description">Στίχοι και συγχορδίες ως απλό κείμενο, με δυνατότητα επεξεργασίας και αλλαγής τόνου, σε ένα αρχείο zip μαζί με τις εικόνες του τραγουδιού, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</string>
+    <string name="print_as_played">Όπως παίζεται εδώ</string>
+    <string name="print_as_played_songs_description">Κάθε τραγούδι με τον τόνο, το καπό και το τέμπο με τα οποία παίζεται εδώ, όπως το τυπώνει το PDF</string>
+    <string name="print_as_written">Όπως είναι γραμμένο</string>
+    <string name="print_as_written_description">Κάθε αρχείο ακριβώς όπως βρίσκεται στη βιβλιοθήκη σου, όπως το κοινοποιεί ένας σύνδεσμος</string>
+    <plurals name="print_files_setlist_description">
+        <item quantity="one">%1$d τραγούδι της setlist ως αρχείο ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
+        <item quantity="other">%1$d τραγούδια της setlist ως αρχεία ChordPro για κάθε εφαρμογή τραγουδιών, μαζί με τη σειρά των τραγουδιών, που το Campfire διαβάζει ξανά ως setlist.</item>
+    </plurals>
+    <plurals name="print_files_songs_description">
+        <item quantity="one">%1$d τραγούδι ως αρχείο ChordPro, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</item>
+        <item quantity="other">%1$d τραγούδια ως αρχεία ChordPro, για κάθε εφαρμογή που διαβάζει ChordPro, όπως το Campfire.</item>
+    </plurals>
+    <plurals name="print_files_missing">
+        <item quantity="one">%1$d τραγούδι λείπει ή δεν διαβάζεται και παραλείπεται.</item>
+        <item quantity="other">%1$d τραγούδια λείπουν ή δεν διαβάζονται και παραλείπονται.</item>
+    </plurals>
+    <string name="print_section_page">Σελίδα</string>
+    <string name="print_a4">A4</string>
+    <string name="print_letter">Letter</string>
+    <string name="print_portrait">Κατακόρυφα</string>
+    <string name="print_landscape">Οριζόντια</string>
+    <string name="print_font_size">%1$d pt</string>
+    <string name="print_margins">Περιθώρια</string>
+    <string name="print_margin">%1$d mm</string>
+    <string name="print_margin_decrease">Μείωση περιθωρίων</string>
+    <string name="print_margin_increase">Αύξηση περιθωρίων</string>
+    <string name="print_columns">Στήλες</string>
+    <string name="print_columns_decrease">Λιγότερες στήλες</string>
+    <string name="print_columns_increase">Περισσότερες στήλες</string>
+    <string name="print_chords">Συγχορδίες και πλέγματα</string>
+    <string name="print_tabs">Ταμπλατούρες</string>
+    <string name="print_sheet_music">Παρτιτούρα</string>
+    <string name="print_comments">Σχόλια</string>
+    <string name="print_key">Τόνος, αλλαγή τόνου και καπό</string>
+    <string name="print_tempo">Τέμπο και ένδειξη μέτρου</string>
+    <string name="print_metadata">Καλλιτέχνης</string>
+    <string name="print_page_numbers">Αριθμοί σελίδων</string>
+    <string name="print_overview">Συμπερίληψη σειράς τραγουδιών</string>
+    <string name="print_overview_details">Ημερομηνία, περιγραφή και καλλιτέχνες</string>
+    <string name="print_running_order">Σειρά τραγουδιών</string>
+    <string name="print_song_sheets">Φύλλα τραγουδιών</string>
+    <string name="print_song_sheets_include">Συμπερίληψη φύλλων τραγουδιών</string>
+    <string name="print_song_sheet">Φύλλο τραγουδιού</string>
+    <string name="print_new_page">Κάθε τραγούδι σε νέα σελίδα</string>
+    <string name="print_missing">Το αρχείο του τραγουδιού λείπει ή δεν διαβάζεται</string>
+    <string name="print_load_failed">Δεν ήταν δυνατή η προετοιμασία του PDF.</string>
+    <string name="print_setlist_empty">Αυτή η setlist δεν έχει ακόμη τραγούδια.</string>
+    <string name="print_page">Σελίδα %1$d από %2$d</string>
+    <string name="print_previous">Προηγούμενη</string>
+    <string name="print_next">Επόμενη</string>
+    <string name="print_time">Μέτρο</string>
+    <string name="print_label_value">%1$s: %2$s</string>
+    <string name="print_capo_sounding">%1$s (συγχορδίες όπως ακούγονται)</string>
+
+    <!-- Export: link -->
+    <string name="print_format_link">Σύνδεσμος</string>
+    <string name="print_format_link_description">Προτείνεται για όσους χρησιμοποιούν ή θα χρησιμοποιήσουν το Campfire</string>
+    <string name="share_not_connected">Κοινοποίησε έναν σύνδεσμο που ανοίγει απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Οι σύνδεσμοι δημιουργούνται στο δικό σου Dropbox, οπότε σύνδεσέ το πρώτα. Έτσι συγχρονίζεται και όλη η βιβλιοθήκη σου σε όλες τις συσκευές σου.</string>
+    <string name="share_connect_again">Νέα σύνδεση</string>
+    <string name="share_create">Δημιουργία συνδέσμου</string>
+    <string name="share_try_again">Νέα προσπάθεια</string>
+    <string name="share_copy">Αντιγραφή συνδέσμου</string>
+    <string name="share_send">Αποστολή συνδέσμου</string>
+    <string name="share_not_shared_song">Όποιος έχει τον σύνδεσμο μπορεί να ανοίξει αυτό το τραγούδι απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Ο σύνδεσμος ακολουθεί τις αλλαγές σου: αν ανοίξει ξανά, φέρνει την τελευταία εκδοχή, ενώ τα αντίγραφα που έχουν ήδη εισαχθεί μένουν όπως είναι.</string>
+    <string name="share_not_shared_setlist">Όποιος έχει τον σύνδεσμο μπορεί να ανοίξει αυτή τη setlist και τα τραγούδια της απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Ο σύνδεσμος ακολουθεί τις αλλαγές σου: αν ανοίξει ξανά, φέρνει την τελευταία εκδοχή, ενώ τα αντίγραφα που έχουν ήδη εισαχθεί μένουν όπως είναι.</string>
+    <string name="share_shared_on">Κοινοποιήθηκε: %1$s</string>
+    <string name="share_too_large_to_update">Η τελευταία εκδοχή είναι πολύ μεγάλη για κοινοποίηση. Ο σύνδεσμος δίνει την τελευταία που χωρούσε.</string>
+    <plurals name="share_attachments_left_out">
+        <item quantity="one">%1$d συνημμένο δεν περιλαμβάνεται στον σύνδεσμο: είναι πολύ μεγάλο για κοινοποίηση</item>
+        <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
+    </plurals>
+    <string name="share_scope_missing">Σύνδεσε ξανά το Dropbox για να επιτρέψεις στο Campfire να δημιουργεί συνδέσμους.</string>
+    <string name="share_authorization">Το Dropbox δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να δημιουργήσεις συνδέσμους.</string>
+    <string name="share_too_large">Πολύ μεγάλο για κοινοποίηση ως σύνδεσμος (πάνω από %1$d MB).</string>
+    <string name="share_not_public">Ο λογαριασμός σου στο Dropbox δεν επιτρέπει δημόσιους συνδέσμους.</string>
+    <string name="share_network">Δεν ήταν δυνατή η επικοινωνία με το Dropbox. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>
+    <string name="share_remote_full">Το Dropbox σου είναι γεμάτο.</string>
+    <string name="share_newer_version">Οι σύνδεσμοι αυτού του λογαριασμού Dropbox άλλαξαν τελευταία φορά από νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να κοινοποιήσεις από εδώ.</string>
+    <string name="share_missing">Δεν υπάρχει πια στη βιβλιοθήκη σου.</string>
+    <string name="share_copy_missing">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Dropbox σου. Δημιούργησε νέο σύνδεσμο για να το κοινοποιήσεις ξανά.</string>
+    <string name="share_failed">Δεν ήταν δυνατή η δημιουργία του συνδέσμου. Δοκίμασε ξανά σε λίγο.</string>
+    <string name="share_qr_code">Κωδικός QR του συνδέσμου</string>
+    <string name="share_save_qr_code">Αποθήκευση κωδικού QR</string>
+    <string name="share_stop">Διακοπή κοινοποίησης</string>
+    <string name="share_stop_confirmation">Διακοπή κοινοποίησης για «%1$s»; Ο σύνδεσμος θα πάψει να λειτουργεί για όλους. Τα αντίγραφα που έχουν ήδη εισαχθεί μένουν σε όσους τα έχουν.</string>
+    <string name="share_link_copied">Ο σύνδεσμος αντιγράφηκε</string>
+    <string name="share_qr_code_saved">Ο κωδικός QR αποθηκεύτηκε</string>
+    <string name="share_stop_failed">Η κοινοποίηση δεν διακόπηκε. Ο σύνδεσμος λειτουργεί ακόμη.</string>
+    <string name="share_stop_failed_network">Η διακοπή της κοινοποίησης χρειάζεται σύνδεση με το Dropbox. Ο σύνδεσμος λειτουργεί ακόμη.</string>
+
+    <!-- Export: link, under the progress indicator while the link is made or stopped -->
+    <string name="share_creating">Δημιουργία συνδέσμου…</string>
+    <string name="share_stopping">Διακοπή κοινοποίησης…</string>
+
+    <!-- Settings: sharing -->
+    <string name="settings_group_shared_links">Κοινόχρηστοι σύνδεσμοι</string>
+    <string name="settings_sharing_nothing_shared">Δεν έχεις κοινοποιήσει κάτι ακόμη. Διάλεξε «Σύνδεσμος» όταν κοινοποιείς ένα τραγούδι ή μια setlist.</string>
+    <string name="settings_sharing_stale">Δεν ήταν δυνατή η ανάγνωση των συνδέσμων από το Dropbox. Αυτή η λίστα δείχνει ό,τι είδε τελευταία αυτή η συσκευή.</string>
+    <string name="settings_sharing_orphaned">Δεν υπάρχει πια στη βιβλιοθήκη σου</string>
+    <string name="settings_sharing_copy_missing">Ο σύνδεσμος δεν λειτουργεί πια</string>
+    <string name="settings_sharing_too_large">Πολύ μεγάλο για ενημέρωση</string>
+    <string name="settings_sharing_actions">Ενέργειες κοινοποίησης</string>
+    <string name="settings_sharing_show_qr_code">Εμφάνιση κωδικού QR</string>
+    <string name="settings_sharing_stop_all">Διακοπή όλων των κοινοποιήσεων</string>
+    <plurals name="settings_sharing_stop_all_confirmation">
+        <item quantity="one">Διακοπή κοινοποίησης για %1$d στοιχείο; Ο σύνδεσμός του θα πάψει να λειτουργεί για όλους, όπως και όσοι σύνδεσμοι έμειναν από αποτυχημένες κοινοποιήσεις. Τα αντίγραφα που έχουν ήδη εισαχθεί μένουν σε όσους τα έχουν.</item>
+        <item quantity="other">Διακοπή κοινοποίησης και για τα %1$d στοιχεία; Οι σύνδεσμοί τους θα πάψουν να λειτουργούν για όλους, όπως και όσοι σύνδεσμοι έμειναν από αποτυχημένες κοινοποιήσεις. Τα αντίγραφα που έχουν ήδη εισαχθεί μένουν σε όσους τα έχουν.</item>
+    </plurals>
+    <string name="share_stop_all_failed">Δεν διακόπηκαν όλες οι κοινοποιήσεις. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
+    <string name="share_stop_all_failed_network">Η διακοπή των κοινοποιήσεων χρειάζεται σύνδεση με το Dropbox. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
+    <string name="settings_sync_disconnect_shared_links">Οι κοινόχρηστοι σύνδεσμοι συνεχίζουν να λειτουργούν. Για να τους διαχειριστείς, σύνδεσε ξανά τον ίδιο λογαριασμό.</string>
+    <string name="settings_sync_disconnect_pending_stops">Κάποια τραγούδια ή κάποιες setlist που διαγράφηκαν σε αυτή τη συσκευή δεν έχουν συγχρονιστεί ακόμη. Αν κάτι από αυτά είναι κοινόχρηστο, ο σύνδεσμός του θα συνεχίσει να λειτουργεί, εκτός αν συγχρονίσεις πριν από την αποσύνδεση.</string>
+    <!-- Settings screen: sync, a reconnect that did not go through -->
+    <string name="settings_sync_reconnect_failed">Η νέα σύνδεση με το Dropbox απέτυχε. Η σύνδεση που είχες λειτουργεί ακόμη.</string>
+    <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
+    <string name="key_ctrl">Ctrl</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_space">Διάστημα</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_escape">Esc</string>
+    <string name="key_page_up">Page Up</string>
+    <string name="key_page_down">Page Down</string>
+    <string name="key_home">Home</string>
+    <string name="key_end">End</string>
+    <string name="key_scroll">Κύλιση</string>
+
+    <!-- Keyboard shortcuts sheet: every shortcut, grouped by where it is heard, and its Settings → About entry -->
+    <string name="keyboard_shortcuts">Συντομεύσεις πληκτρολογίου</string>
+    <string name="settings_keyboard_shortcuts_description">Όλα τα πλήκτρα στα οποία ανταποκρίνεται η εφαρμογή σε αυτή τη συσκευή</string>
+    <string name="shortcut_group_app">Παντού</string>
+    <string name="shortcut_group_main_screens">Κύριες οθόνες</string>
+    <string name="shortcut_group_lists">Τραγούδια και setlist</string>
+    <string name="shortcut_group_song">Ανάγνωση τραγουδιού</string>
+    <string name="shortcut_group_metronome">Μετρονόμος</string>
+    <string name="shortcut_group_editor">Επεξεργαστής τραγουδιών</string>
+    <string name="shortcut_group_print_preview">Προεπισκόπηση εκτύπωσης</string>
+    <string name="shortcut_shortcuts">Εμφάνιση συντομεύσεων πληκτρολογίου</string>
+    <string name="shortcut_back">Επιστροφή ή κλείσιμο όσων είναι ανοιχτά</string>
+    <string name="shortcut_find">Αναζήτηση</string>
+    <string name="shortcut_find_on">Αναζήτηση σε: %1$s</string>
+    <string name="shortcut_save">Αποθήκευση, Δημιουργία ή Τέλος</string>
+    <string name="shortcut_export_setlist">Κοινοποίηση ή εξαγωγή της setlist</string>
+    <string name="shortcut_screen">Μετάβαση σε: %1$s</string>
+    <string name="shortcut_new">Νέο τραγούδι ή νέα setlist</string>
+    <string name="shortcut_paste">Νέο τραγούδι από το αντιγραμμένο κείμενο</string>
+    <string name="shortcut_select_all">Επιλογή όλων των τραγουδιών της λίστας, κατά την επιλογή</string>
+    <string name="shortcut_edit">Επεξεργασία του τραγουδιού</string>
+    <string name="shortcut_zoom">Μεγαλύτερο ή μικρότερο κείμενο</string>
+    <string name="shortcut_zoom_reset">Κείμενο στο κανονικό μέγεθος</string>
+    <string name="shortcut_transpose">Αλλαγή τόνου κατά ένα ημιτόνιο πάνω ή κάτω</string>
+    <string name="shortcut_play">Έναρξη ή διακοπή της αυτόματης κύλισης</string>
+    <string name="shortcut_song_step_page">Προηγούμενη ή επόμενη σελίδα</string>
+    <string name="shortcut_song_step_column">Προηγούμενη ή επόμενη στήλη</string>
+    <string name="shortcut_song_step_nudge">Μικρή κύλιση πάνω ή κάτω</string>
+    <string name="shortcut_song_neighbours">Προηγούμενο ή επόμενο τραγούδι της setlist</string>
+    <string name="shortcut_metronome">Έναρξη ή διακοπή του μετρονόμου</string>
+    <string name="shortcut_tap_tempo">Ορισμός του τέμπο με χτυπήματα</string>
+    <string name="shortcut_tuner">Άνοιγμα του κουρδιστηριού</string>
+    <string name="shortcut_find_step">Επόμενο ή προηγούμενο αποτέλεσμα</string>
+    <string name="shortcut_find_step_from_query">Επόμενο ή προηγούμενο αποτέλεσμα, από το πεδίο αναζήτησης</string>
+    <string name="shortcut_preview_turn">Προηγούμενη ή επόμενη σελίδα</string>
+    <string name="shortcut_preview_ends">Πρώτη ή τελευταία σελίδα</string>
+    <string name="shortcut_preview_zoom">Μεγέθυνση της σελίδας</string>
+    <!-- A list in a sentence: two items, and the last of three or more. -->
+    <string name="list_of_two">%1$s και %2$s</string>
+    <string name="list_with_last">%1$s και %2$s</string>
+</resources>

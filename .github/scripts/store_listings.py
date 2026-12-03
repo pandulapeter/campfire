@@ -101,16 +101,16 @@ ALIASES = {"iw": "he"}
 LOCALES = {
     "google-play": {
         "de": "de-DE", "en": "en-US", "es": "es-ES", "fr": "fr-FR", "he": "iw-IL", "hu": "hu-HU", "it": "it-IT", "pl": "pl-PL", "cs": "cs-CZ", "pt": "pt-BR", "ro": "ro",
-        "sk": "sk", "uk": "uk", "nl": "nl-NL",
+        "sk": "sk", "uk": "uk", "nl": "nl-NL", "el": "el-GR",
     },
     "app-store": {
         "de": "de-DE", "en": "en-US", "es": "es-ES", "fr": "fr-FR", "he": "he", "hu": "hu", "it": "it", "pl": "pl", "cs": "cs", "pt": "pt-BR", "ro": "ro",
-        "sk": "sk", "uk": "uk", "nl": "nl-NL",
+        "sk": "sk", "uk": "uk", "nl": "nl-NL", "el": "el",
     },
     # Partner Center keys a listing by the language the package declares (app/desktop/AppxManifest.xml), which is bare.
     "microsoft-store": {
         "de": "de", "en": "en", "es": "es", "fr": "fr", "he": "he", "hu": "hu", "it": "it", "pl": "pl", "cs": "cs", "pt": "pt", "ro": "ro",
-        "sk": "sk", "uk": "uk", "nl": "nl",
+        "sk": "sk", "uk": "uk", "nl": "nl", "el": "el",
     },
 }
 LOCALES["mac-app-store"] = LOCALES["app-store"]

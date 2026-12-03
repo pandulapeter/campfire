@@ -96,7 +96,7 @@ Import, export, partage et synchro
 • L'icône de l'app suit la couleur que tu choisis
 • Désactive ce dont tu ne te sers jamais
 • Widgets d'écran d'accueil et actions rapides de l'icône
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien et néerlandais, au choix dans l'app
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais et grec, au choix dans l'app
 
 Tes chansons t'appartiennent
 Ta bibliothèque : un dossier de simples fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte aucune donnée : ni statistiques, ni pistage, ni pub. Il ne va en ligne qu'à ta demande, sans serveur Campfire intermédiaire. Tout s'exporte à tout moment.

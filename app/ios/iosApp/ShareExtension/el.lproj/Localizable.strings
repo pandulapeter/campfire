@@ -1,0 +1,28 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+/* The share extension's Greek strings. Keep in step with en.lproj. */
+"share_saving" = "Αποθήκευση στο Campfire…";
+"share_waiting_named" = "Σε αναμονή στο Campfire: «%@»";
+"share_waiting_unnamed" = "Αυτό που κοινοποίησες περιμένει στο Campfire";
+"share_open_app" = "Άνοιξε το Campfire για να το προσθέσεις.";
+"share_open_app_several" = "Άνοιξε το Campfire για να τα προσθέσεις.";
+"share_open_notification" = "Άνοιξε την ειδοποίηση ή το Campfire για να το προσθέσεις.";
+"share_open_notification_several" = "Άνοιξε την ειδοποίηση ή το Campfire για να τα προσθέσεις.";
+"share_unsupported" = "Το Campfire δεν μπορεί να το εισαγάγει.";
+"share_unsupported_detail" = "Εισάγει τραγούδια, απλό κείμενο, έγγραφα PDF και Word και αρχεία zip.";
+"share_too_large" = "Είναι πολύ μεγάλο για εισαγωγή.";
+"share_too_large_detail" = "Το Campfire εισάγει ένα αρχείο zip έως 16 GB και έως 40 MB άλλων αρχείων τη φορά: 16 MB για ένα έγγραφο και 8 MB για ένα αρχείο κειμένου ή τραγουδιού.";
+"share_inbox_full" = "Κάποιες κοινοποιήσεις περιμένουν ακόμα.";
+"share_inbox_full_detail" = "Άνοιξε το Campfire για να τις ολοκληρώσεις πρώτα.";
+"share_no_space" = "Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτή τη συσκευή.";
+"share_no_space_detail" = "Ελευθέρωσε λίγο χώρο και κοινοποίησέ το ξανά.";
+"share_failed" = "Δεν ήταν δυνατή η αποθήκευση για το Campfire.";
+"share_done" = "Τέλος";

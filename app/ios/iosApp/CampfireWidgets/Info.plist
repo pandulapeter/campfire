@@ -34,6 +34,7 @@
 		<string>sk</string>
 		<string>uk</string>
 		<string>nl</string>
+		<string>el</string>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>

@@ -95,7 +95,7 @@ Helemaal van jou
 • Lichte en donkere thema's, een sepiaschuif die de achtergrond warmer maakt, en tien kleurenschema's
 • Het icoon op de taakbalk volgt de kleur die je kiest
 • Zet de metronoom, tuner, toonladders, setlists, akkoorden of albumhoezen uit als je ze nooit gebruikt
-• Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens en Nederlands, te wisselen in de app
+• Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands en Grieks, te wisselen in de app
 
 Je nummers zijn van jou
 Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt geen gegevens: geen analyses, geen tracking en geen advertenties. Het gaat alleen online voor wat je zelf vraagt: om te synchroniseren en te delen via je eigen Dropbox, zonder server ertussen, om een gedeelde link te openen, om albumhoezen, gegevens van nummers en de afbeeldingen waar nummers naar linken op te halen, en om op je apparaat een webpagina te lezen waarvan je de link plakt. Je kunt alles op elk moment exporteren.
