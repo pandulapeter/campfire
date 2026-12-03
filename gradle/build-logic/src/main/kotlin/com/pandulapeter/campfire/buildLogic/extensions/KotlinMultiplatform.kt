@@ -41,6 +41,7 @@ internal fun Project.configureKotlinMultiplatform(
         testLogging.exceptionFormat = TestExceptionFormat.FULL
     }
     runDeviceTestsOneModuleAtATime()
+    linkFewWasmProgramsAtATime()
     val testBuildType = when (val value = property("campfire.iosTestBuildType")) {
         "debug" -> NativeBuildType.DEBUG
         "release" -> NativeBuildType.RELEASE

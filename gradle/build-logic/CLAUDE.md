@@ -60,7 +60,8 @@ such thing is an input:
 - Every module's `wasmJsBrowserTest` runs in headless Chrome with the Karma configuration in `gradle/karma.config.d`
   (mocha's and Karma's timeouts lifted, Compose resources served, the reporter's output a line per message, which
   Gradle reads a megabyte at most at a time); a module's own `karma.config.d` is not read. `campfire-compose-library`
-  declares the wasm executable Compose's browser tests need to load Skiko.
+  declares the wasm executable Compose's browser tests need to load Skiko. Two modules' tests are linked at a time
+  (`WasmLinks.kt`): each link holds the whole program, and one per worker ran the Kotlin daemon out of memory.
 - `iosSimulatorArm64Test` runs each module's tests from the test binary `campfire.iosTestBuildType` names: `debug`
   (Kotlin's default, a quick link) unless it says `release` (optimized, as the app ships, each module's link several
   times longer), which only `tests.yml`'s runs from scratch set (`.github/CLAUDE.md`). A debug binary runs about five
