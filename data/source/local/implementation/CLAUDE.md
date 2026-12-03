@@ -70,7 +70,7 @@ Skipped or unreadable files are logged to the injected `Logger`.
   not `FileInputStream`, which Windows opens without delete sharing (a scan would block sync's renames). Channel reads
   and sink writes go in 64 KiB slices (`JVM_IO_SLICE_SIZE`): Android moves each through a direct buffer of its size on
   the Java heap, cached per thread for good.
-  Move and delete retry three times on a Windows `AccessDeniedException` (anti-virus), and the app's own moves and
+  Move and delete retry three times where Windows says the file is held open (anti-virus), and the app's own moves and
   deletions of one name take turns, since Windows refuses a replace while another of the same name is under way.
 
 ## `staging/` (the import's staging folder, `IMPORTS`)
