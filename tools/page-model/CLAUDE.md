@@ -60,8 +60,8 @@ Two folders feed it, both named in `local.properties`:
    after a song's first line labelled clutter trains as `IGNORE`, since the crop keeps it anyway (`tab_lines`). Each
    fold trains `--models` models (2) from consecutive seeds and scores their averaged softmax, as the app does
    (`training.ensemble`). Writes `.runs/gate.txt` (with a row per language), `gate.tsv`, `lost.txt` (each song line a
-   crop lost), and `predictions.json`, which `--rescore` scores again without training. It takes the GPU about two
-   hours; run one at a time.
+   crop lost), and `predictions.json`, which `--rescore` scores again without training. A variant takes the GPU
+   about seven hours; run one at a time.
 7. **Export**, twice: `export.py <corpus> --synthetic <import corpus> --weights
    presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the
    same with `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe, its
@@ -78,9 +78,10 @@ Two folders feed it, both named in `local.properties`:
 ## How a model is judged
 
 - **The gate decides** (`libs/page-song/CLAUDE.md`): a retrain ships only when its held-out scores on pages and on
-  documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how many song pages the crop beats keeping everything on, mean line F1,
-  pages and lines of the song lost, pages with no song told as such, and title and artist hits. Its `unsure` crop is
-  the rule the app runs (`CropRule.kt`). Each run overwrites `.runs/`, so keep the last report aside to compare.
+  documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how
+  many song pages the crop beats keeping everything on, mean line F1, pages and lines of the song lost, pages with no
+  song told as such, and title and artist hits. Its `unsure` crop is the rule the app runs (`CropRule.kt`). The plain
+  model's baseline is gate-plain-ensemble in `.runs/`; give each run its own `--out`.
 - **One training proves little**: seeds of one recipe differ by up to 0.02 F1 and tens of lost song lines; compare
   two seeds or more (`--seed`).
 - `PageCorpusTest` (`:domain:implementation`) shows what the shipped models do, held out only for pages added after
