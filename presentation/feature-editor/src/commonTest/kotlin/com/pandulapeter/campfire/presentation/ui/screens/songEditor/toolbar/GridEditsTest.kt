@@ -23,7 +23,7 @@ class GridEditsTest {
         state.insertStrumPattern()
         listOf("d", "u", "|", "x").forEach(state::insertGridCell)
 
-        assertEquals("La la\n{start_of_grid}\n|S d u | x |\n{end_of_grid}", state.text.toString())
+        assertEquals("La la\n{start_of_grid}\n|S d u | x \n{end_of_grid}", state.text.toString())
     }
 
     @Test
@@ -33,7 +33,7 @@ class GridEditsTest {
 
         state.insertStrumPattern()
 
-        assertEquals("{start_of_grid}\n| C . |\n|S  |\n{end_of_grid}", state.text.toString())
+        assertEquals("{start_of_grid}\n| C . |\n|S \n{end_of_grid}", state.text.toString())
     }
 
     @Test
@@ -42,7 +42,7 @@ class GridEditsTest {
 
         state.insertStrumPattern()
 
-        assertEquals("{start_of_grid}\n|S  |\n{end_of_grid}", state.text.toString())
+        assertEquals("{start_of_grid}\n|S \n{end_of_grid}", state.text.toString())
     }
 
     @Test

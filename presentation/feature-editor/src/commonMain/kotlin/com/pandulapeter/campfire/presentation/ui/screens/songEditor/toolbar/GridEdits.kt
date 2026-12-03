@@ -17,13 +17,13 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProGridRows
 internal data class GridEdit(val start: Int, val end: Int, val text: String, val caret: Int)
 
 /**
- * An empty strum row for the caret at [offset], the caret then inside it: in a grid the row alone, anywhere else in a grid
+ * An empty strum row for the caret at [offset], its bar left open and the caret then in it: in a grid the row alone, anywhere else in a grid
  * of its own. It takes the place of an empty line, goes above a line the caret is at the start of, and below any other.
  */
 internal fun strumPatternEdit(text: String, offset: Int): GridEdit {
     val isInGrid = ChordProGridRows.kindAt(text, offset) != null
     val opening = if (isInGrid) STRUM_ROW_START else "{start_of_grid}\n$STRUM_ROW_START"
-    val closing = if (isInGrid) STRUM_ROW_END else "$STRUM_ROW_END\n{end_of_grid}"
+    val closing = if (isInGrid) "" else "\n{end_of_grid}"
     val isLineStart = offset == 0 || text[offset - 1] == '\n'
     val lineEnd = text.indexOf('\n', offset).takeIf { it >= 0 } ?: text.length
     return when {
@@ -58,4 +58,3 @@ private fun TextFieldState.write(gridEdit: GridEdit) = edit {
 }
 
 private const val STRUM_ROW_START = "|S "
-private const val STRUM_ROW_END = " |"
