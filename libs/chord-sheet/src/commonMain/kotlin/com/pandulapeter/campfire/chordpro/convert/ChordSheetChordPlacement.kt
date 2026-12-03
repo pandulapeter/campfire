@@ -309,9 +309,10 @@ internal object ChordSheetChordPlacement {
     /**
      * The text of a right-to-left row ([Rendered.bidi]) without the no-break spaces a layout pads a word with to make room
      * for the wide chord before the next chord set in it, `קט°°[C]נה`, with [insertions] moved onto what is left: a run
-     * of them between two letters, a chord set on the letter after it and another before it in the row that reaches
-     * past the letter before it, left into the run ([chordLefts], each insertion's left edge). A page that spaces its
-     * words with no-break spaces too (`אין°[A]לי`) has a run between two words that no chord reaches into, which stays.
+     * of them between two letters, a chord set on the letter after it and another before it in the row. A page that
+     * spaces its words with no-break spaces too (`אין°[A]לי`, no plain space between two words of the row) pads only
+     * where that chord reaches past the letter before the run, left into it ([chordLefts], each insertion's left edge): a
+     * run no chord reaches into is a space between two words, and stays.
      * [withoutChordPadding] finds the same padding by where it is drawn, which a row written in its reading order over
      * its glyphs does not keep.
      */
@@ -319,6 +320,9 @@ internal object ChordSheetChordPlacement {
         val text = lyrics.text
         val raw = lyrics.source.spans.joinToString("") { it.text }.takeIf { lyrics.bidi != null && clean(it).trimEnd() == text } ?: return text
         val size = lyrics.source.spans.firstOrNull { it.text.isNotBlank() }?.size ?: 1.0
+        // A row spacing its words with plain spaces sets its no-break spaces apart as padding; one spacing them with no-break
+        // spaces too tells padding only by a chord reaching into it.
+        val spacesWithPlainSpaces = (1 until raw.length - 1).any { raw[it] == ' ' && !raw[it - 1].isWhitespace() && !raw[it + 1].isWhitespace() }
         val dropped = mutableSetOf<Int>()
         var index = 0
         while (index < text.length) {
@@ -329,7 +333,7 @@ internal object ChordSheetChordPlacement {
             val before = insertions.keys.filter { it < first }.maxOrNull()
             // A chord ending flush with the letter before the run, as wide as the letters it hangs over, reaches no further.
             val isReachedInto = before != null && chordLefts.getValue(before) < lyrics.positions[first - 1] - size * REACH
-            if (isInWord && insertions.containsKey(index) && isReachedInto) dropped += first until index
+            if (isInWord && insertions.containsKey(index) && before != null && (spacesWithPlainSpaces || isReachedInto)) dropped += first until index
         }
         if (dropped.isEmpty()) return text
         val moved = insertions.entries.associate { (at, values) -> at - dropped.count { it < at } to values }
@@ -399,7 +403,7 @@ internal object ChordSheetChordPlacement {
 
     /**
      * How far past a right-to-left letter's left edge a chord must reach to reach into the no-break spaces after it, as a
-     * share of the lyric's type size: well short of a glyph, well past a rounding.
+     * share of the lyric's type size: a rounding, since a chord exactly as wide as its word ends on that edge.
      */
-    private const val REACH = 0.25
+    private const val REACH = 0.01
 }

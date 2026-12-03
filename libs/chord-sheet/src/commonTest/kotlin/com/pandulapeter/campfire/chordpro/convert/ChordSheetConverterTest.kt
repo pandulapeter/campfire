@@ -1322,6 +1322,20 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `no-break spaces padding a word of a right-to-left row spaced with plain spaces are left out however little the chord overhangs`() {
+        // "של עולם", its words a plain space apart, "עולם" padded inside for "C", which overhangs "עו" by a sliver.
+        val glyphs = listOf(
+            span("ש", 92.0, 100.0), span("ל", 86.0, 92.0), span(" ", 83.0, 86.0), span("ע", 77.0, 83.0),
+            span("ו", 71.0, 77.0), span(" ", 68.0, 71.0), span(" ", 65.0, 68.0), span("ל", 59.0, 65.0), span("ם", 53.0, 59.0),
+        )
+        val row = ChordSheet.Line(listOf(span(glyphs.joinToString("") { it.text }, 53.0, 100.0).copy(pieces = glyphs)))
+        val chords = ChordSheet.Line(listOf(span("G", 59.0, 65.0, bold = true), span("C", 70.95, 83.0, bold = true)))
+        val page = ChordSheet.Page(listOf(ChordSheet.Line(listOf(span("שיר", 70.0, 100.0, size = 19.0, bold = true))), chords, row))
+        val result = ChordSheetConverter.convert(ChordSheet(listOf(page))).single()
+        assertTrue("[C]עו[G]לם" in result, result)
+    }
+
+    @Test
     fun `a no-break space between two right-to-left words that no chord reaches into stays their space`() {
         // "\u05e9\u05dc\u05d5\u05dd \u05e2\u05d5\u05dc\u05dd" spaced with a no-break space, a chord on each word's first letter, the first no wider than it.
         val glyphs = listOf(

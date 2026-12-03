@@ -112,8 +112,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - A Hebrew heading naming the page's kind first, `אקורדים לשיר <title> של <artist>` ("chords for the song … of …",
   lyrics or tabs too), gives the title and the artist after the last "of" (`ChordSheetTitles.kindFirst`, `PageTitle`
   too); "for the song" is required.
-- A right-to-left row whose words are spaced with no-break spaces keeps them: only a run a chord before it reaches
-  into, past the letter before it by a quarter of an em, is padding (`withoutBidiPadding`). A right-to-left row is never
+- A right-to-left row whose words are spaced with no-break spaces too (no plain space between two words) keeps them:
+  there only a run a chord before it reaches into, past the letter before it by more than a rounding, is padding
+  (`withoutBidiPadding`); in a row spaced with plain spaces every such run inside a word is. A right-to-left row is never
   read as the wrapped rest of the one above (`LineFeatures`), which is measured from the left and by capitals.
 - A sheet that leaves its verses unlabelled (a lyric under a chord row sung outside any section) labels only the
   paragraph under each heading: there a heading's section ends at its first blank line; one labelling its first verse
