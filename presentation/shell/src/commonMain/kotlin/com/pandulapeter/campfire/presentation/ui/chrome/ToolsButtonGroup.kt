@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.controls.connectedButtonShapes
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.screenShortcutOf
@@ -108,11 +109,7 @@ internal fun ToolsButtonGroup(
                     },
                 checked = isSelected,
                 onCheckedChange = { onSelected(tool) },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    tools.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
+                shapes = connectedButtonShapes(index = index, count = tools.size, isSelected = isSelected),
                 contentPadding = BUTTON_CONTENT_PADDING,
             ) {
                 DestinationIcon(destination = tool, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard)

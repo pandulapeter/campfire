@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.settings_general
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.controls.connectedButtonShapes
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
@@ -103,19 +104,11 @@ internal fun PreferencesPageButtons(
                 page = page,
                 isSelected = isSelected,
                 isKeyboard = isKeyboard,
-                shapes = connectedShapes(index = index, lastIndex = shownPages.lastIndex),
+                shapes = connectedButtonShapes(index = index, count = shownPages.size, isSelected = isSelected),
                 onPageSelected = onPageSelected,
             )
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun connectedShapes(index: Int, lastIndex: Int) = when (index) {
-    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-    lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

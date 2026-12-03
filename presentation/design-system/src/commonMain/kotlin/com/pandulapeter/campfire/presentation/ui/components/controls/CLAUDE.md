@@ -17,6 +17,8 @@
 - **Every segmented button takes `segmentShape`**, never Material's `itemShape`: a border keeps its outline until its
   shape changes and hears of no new layout direction, so a language switch to or from right to left would round the end
   segments on the wrong side.
+- **Every connected button group takes `connectedButtonShapes`**, never Material's: a button's corners morph as it is
+  selected, never while it is pressed.
 - `ColorChoice`: discs wrap rather than scroll; the selection is a ring in its own color, since an icon in the middle
   would read as the color's identity.
 - **A stepper's pill never changes length while used**, so − and + stay under the finger: the value keeps the room of
