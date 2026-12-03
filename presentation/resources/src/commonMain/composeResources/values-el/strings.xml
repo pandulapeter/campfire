@@ -834,7 +834,7 @@
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Κατέβασμα τόνου κατά ένα ημιτόνιο</string>
     <string name="library_key_up">Ανέβασμα τόνου κατά ένα ημιτόνιο</string>
-    <string name="chords_search">Βρες οποιαδήποτε συγχορδία</string>
+    <string name="chords_search">Βρες μια συγχορδία</string>
     <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
     <string name="chords_common">Συνηθισμένες συγχορδίες %1$s</string>
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->
@@ -995,7 +995,7 @@
 
     <!-- Song editor screen -->
     <string name="song_editor_edit">Επεξεργασία</string>
-    <string name="song_editor_preview">Προεπισκόπηση</string>
+    <string name="song_editor_preview">Προβολή</string>
     <string name="song_editor_split">Διπλή προβολή</string>
     <string name="song_editor_undo">Αναίρεση</string>
     <string name="song_editor_redo">Επανάληψη</string>
