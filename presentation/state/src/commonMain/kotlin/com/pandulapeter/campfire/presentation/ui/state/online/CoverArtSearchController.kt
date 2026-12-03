@@ -62,16 +62,17 @@ class CoverArtSearchController(
     /**
      * What the cover search sheet is prefilled with for [song]: its artist, album and title as the file writes them,
      * read from the text the details screen holds, and from the library's entry where that is not at hand, which has
-     * no album and a title with the subtitle after it.
+     * no album and a title with the subtitle after it. Only the first of several artists is asked for: the catalogues look
+     * for the name as one phrase.
      */
     fun coverArtQueryOf(song: Song, target: SongEditTarget) = songTextOf(target)?.let { text ->
         val metadata = ChordProParser.parse(text).metadata
         CoverArtQuery(
-            artist = metadata.artist.orEmpty(),
+            artist = metadata.artists.firstOrNull().orEmpty(),
             album = metadata.album.orEmpty(),
             title = metadata.title ?: song.title,
         )
-    } ?: CoverArtQuery(artist = song.artist, album = "", title = song.title)
+    } ?: CoverArtQuery(artist = song.filedArtist, album = "", title = song.title)
 
     /** Searches for [query], cancelling the search still running: only the question asked last is still being asked. */
     fun searchCoverArt(query: CoverArtQuery) {

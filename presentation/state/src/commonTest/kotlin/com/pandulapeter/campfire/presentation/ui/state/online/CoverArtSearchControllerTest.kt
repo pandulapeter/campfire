@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.domain.api.catalogue.SearchCoverArtUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -38,27 +39,7 @@ class CoverArtSearchControllerTest {
     @Test
     fun `closing the sheet cancels the search it started`() = runTest {
         val dialogHost = DialogHost(backgroundScope)
-        CoverArtSearchController(
-            scope = backgroundScope,
-            searchCoverArt = object : SearchCoverArtUseCase {
-                override fun invoke(query: CoverArtQuery): Flow<CoverArtSearchResults> = flow {
-                    searches += "started ${query.title}"
-                    try {
-                        awaitCancellation()
-                    } finally {
-                        searches += "cancelled ${query.title}"
-                    }
-                }
-            },
-            getCoverArtCacheSize = object : GetCoverArtCacheSizeUseCase {
-                override fun invoke() = flowOf<Long?>(null)
-            },
-            clearCoverArtCache = object : ClearCoverArtCacheUseCase {
-                override suspend fun invoke() = Unit
-            },
-            songTextOf = { null },
-            dialogHost = dialogHost,
-        )
+        controller(backgroundScope, dialogHost)
         dialogHost.showDialog(DialogType.CoverArtSearch(song = song, target = SongEditTarget.File(song.fileName)))
         runCurrent()
         assertEquals(listOf("started Wonderwall"), searches)
@@ -66,4 +47,36 @@ class CoverArtSearchControllerTest {
         runCurrent()
         assertEquals(listOf("started Wonderwall", "cancelled Wonderwall"), searches)
     }
+
+    @Test
+    fun `a song with several artists is asked by the first one`() = runTest {
+        val duet = song.copy(artist = "Jeff Buckley, Leonard Cohen", filedArtist = "Jeff Buckley")
+        val target = SongEditTarget.File(duet.fileName)
+        val text = "{title: Hallelujah}\n{artist: Jeff Buckley}\n{artist: Leonard Cohen}"
+
+        assertEquals("Jeff Buckley", controller(backgroundScope, DialogHost(backgroundScope), text).coverArtQueryOf(duet, target).artist)
+        assertEquals("Jeff Buckley", controller(backgroundScope, DialogHost(backgroundScope)).coverArtQueryOf(duet, target).artist)
+    }
+
+    private fun controller(scope: CoroutineScope, dialogHost: DialogHost, songText: String? = null) = CoverArtSearchController(
+        scope = scope,
+        searchCoverArt = object : SearchCoverArtUseCase {
+            override fun invoke(query: CoverArtQuery): Flow<CoverArtSearchResults> = flow {
+                searches += "started ${query.title}"
+                try {
+                    awaitCancellation()
+                } finally {
+                    searches += "cancelled ${query.title}"
+                }
+            }
+        },
+        getCoverArtCacheSize = object : GetCoverArtCacheSizeUseCase {
+            override fun invoke() = flowOf<Long?>(null)
+        },
+        clearCoverArtCache = object : ClearCoverArtCacheUseCase {
+            override suspend fun invoke() = Unit
+        },
+        songTextOf = { songText },
+        dialogHost = dialogHost,
+    )
 }

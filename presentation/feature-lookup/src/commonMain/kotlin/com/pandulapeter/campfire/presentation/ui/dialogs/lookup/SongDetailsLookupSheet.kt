@@ -83,7 +83,7 @@ fun SongDetailsLookupSheet(
 ) {
     val searchState by songDetailsLookupController.songDetailsLookup.collectAsStateWithLifecycle()
     val creditsLookup by songDetailsLookupController.songCredits.collectAsStateWithLifecycle()
-    val initialQuery = remember(dialog.song.fileName) { songDetailsQueryOf(dialog.draft) }
+    val initialQuery = remember(dialog.song.fileName) { songDetailsQueryOf(song = dialog.song, draft = dialog.draft) }
     var title by rememberSaveable { mutableStateOf(initialQuery.title) }
     var artist by rememberSaveable { mutableStateOf(initialQuery.artist) }
     var album by rememberSaveable { mutableStateOf(initialQuery.album) }

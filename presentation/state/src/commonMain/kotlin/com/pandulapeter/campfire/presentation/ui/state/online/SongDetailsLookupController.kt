@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.online
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.data.model.catalogue.SongDetailsCandidate
 import com.pandulapeter.campfire.data.model.catalogue.SongDetailsQuery
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.catalogue.LoadSongCreditsUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.SearchSongDetailsUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -90,7 +91,7 @@ class SongDetailsLookupController(
         if (after.none { it is DialogType.SongDetailsLookup }) clear()
         after.filter { dialog -> before.none { it.slotKey == dialog.slotKey } }
             .filterIsInstance<DialogType.SongDetailsLookup>()
-            .forEach { searchSongDetails(songDetailsQueryOf(it.draft)) }
+            .forEach { searchSongDetails(songDetailsQueryOf(song = it.song, draft = it.draft)) }
     }
 
     fun clear() {
@@ -105,9 +106,12 @@ class SongDetailsLookupController(
     }
 }
 
-/** What the lookup is first asked from a form holding [draft]: the title, artist and album typed into it. */
-fun songDetailsQueryOf(draft: Map<ChordProMetadataFields.Field, String>) = SongDetailsQuery(
+/**
+ * What the lookup is first asked from a form holding [draft]: the title, artist, and album typed into it, or the first of
+ * [song]'s several artists where the form still names them all, since the catalogues look for the name as one phrase.
+ */
+fun songDetailsQueryOf(song: Song, draft: Map<ChordProMetadataFields.Field, String>) = SongDetailsQuery(
     title = draft[ChordProMetadataFields.Field.TITLE].orEmpty().trim(),
-    artist = draft[ChordProMetadataFields.Field.ARTIST].orEmpty().trim(),
+    artist = draft[ChordProMetadataFields.Field.ARTIST].orEmpty().trim().let { if (it == song.artist) song.filedArtist else it },
     album = draft[ChordProMetadataFields.Field.ALBUM].orEmpty().trim(),
 )

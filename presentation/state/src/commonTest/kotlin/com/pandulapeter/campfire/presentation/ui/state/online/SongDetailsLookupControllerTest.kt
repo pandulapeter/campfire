@@ -31,6 +31,11 @@ import kotlin.test.assertEquals
 
 class SongDetailsLookupControllerTest {
 
+    private val song = Song(
+        fileName = "a.cho", title = "Wonderwall", artist = "Oasis", key = null, transpose = 0, tags = emptyList(),
+        languages = emptyList(), coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0,
+    )
+
     @Test
     fun `the lookup is first asked the title - artist and album typed into the form - trimmed`() {
         val draft = mapOf(
@@ -40,14 +45,22 @@ class SongDetailsLookupControllerTest {
             ChordProMetadataFields.Field.YEAR to "1995",
         )
 
-        assertEquals(SongDetailsQuery(title = "Wonderwall", artist = "Oasis", album = "Morning Glory"), songDetailsQueryOf(draft))
+        assertEquals(SongDetailsQuery(title = "Wonderwall", artist = "Oasis", album = "Morning Glory"), songDetailsQueryOf(song, draft))
     }
 
     @Test
     fun `a field the form leaves out is asked as empty`() {
         val draft = mapOf(ChordProMetadataFields.Field.TITLE to "Wonderwall")
 
-        assertEquals(SongDetailsQuery(title = "Wonderwall", artist = "", album = ""), songDetailsQueryOf(draft))
+        assertEquals(SongDetailsQuery(title = "Wonderwall", artist = "", album = ""), songDetailsQueryOf(song, draft))
+    }
+
+    @Test
+    fun `a song with several artists is first asked by the first one`() {
+        val duet = song.copy(artist = "Jeff Buckley, Leonard Cohen", filedArtist = "Jeff Buckley")
+
+        assertEquals("Jeff Buckley", songDetailsQueryOf(duet, mapOf(ChordProMetadataFields.Field.ARTIST to duet.artist)).artist)
+        assertEquals("Earth, Wind & Fire", songDetailsQueryOf(duet, mapOf(ChordProMetadataFields.Field.ARTIST to "Earth, Wind & Fire")).artist)
     }
 
     @Test
@@ -70,10 +83,6 @@ class SongDetailsLookupControllerTest {
                 override fun invoke(candidate: SongDetailsCandidate) = emptyFlow<SongCreditsState>()
             },
             dialogHost = dialogHost,
-        )
-        val song = Song(
-            fileName = "a.cho", title = "Wonderwall", artist = "Oasis", key = null, transpose = 0, tags = emptyList(),
-            languages = emptyList(), coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0,
         )
         val draft = mapOf(ChordProMetadataFields.Field.TITLE to "Wonderwall")
         dialogHost.showDialog(
