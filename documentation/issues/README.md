@@ -67,12 +67,11 @@ without the fix. 03's path key resolved `..` within the `src` alone, failing its
 
 ## Decisions
 
-- **Open, awaiting the user: may the desktop take any attachment-type file a song names from below the folder the song
-  was opened from?** A song opened from `~/Downloads` naming `{meta: attachment invoice.pdf}` or `bank/statement.pdf`
-  gets that file staged and, on Import, stored in the library (then synced to the user's own Dropbox, and published
-  only if the user shares that song). **Recommended default: keep it as built**: the review lists the attachments
-  before Import, nothing leaves the device unless the user shares the song, and narrowing it would break `images/…` and
-  unzipped exports. Alternative: only when the user picked the folder, not a single song.
+- **Decided by the owner (2026-12-03): the desktop keeps taking the attachment-type files a song names from below the
+  folder the song was opened from, as built.** A song opened from `~/Downloads` naming `{meta: attachment invoice.pdf}`
+  gets that file staged and, on Import, stored in the library: the review lists the attachments before Import, nothing
+  leaves the device unless the user shares the song, and narrowing it would break `images/…` and unzipped exports. Not
+  to be raised again.
 
 ## Checked and found solid
 
