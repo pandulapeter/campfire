@@ -672,6 +672,8 @@ class SyncRepositoryImplTest {
 
         val outcome = assertIs<SyncOutcome.Success>(world.repository.awaitOutcome().lastOutcome)
         assertTrue(outcome.summary.havePreferencesFailed)
+        // What this device already holds: against the older base, the next run would take it for a change made here.
+        assertEquals(world.folderDocument, assertNotNull(world.stateLocalSource.document).syncedPreferences)
     }
 
     private class PreferencesWorld(

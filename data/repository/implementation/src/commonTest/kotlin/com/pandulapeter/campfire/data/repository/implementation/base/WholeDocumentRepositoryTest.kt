@@ -181,6 +181,54 @@ class WholeDocumentRepositoryTest {
         assertEquals(DataState.Failure(A), repository.states.last())
     }
 
+    @Test
+    fun `a write that failed is made up for with the latest data`() = runTest {
+        val repository = TestDocumentRepository(backgroundScope, batches = listOf(emptyList()))
+        val persisted = mutableListOf<List<String>>()
+        repository.write(A) { persisted += it }
+        repository.write(B) { throw IllegalStateException("The storage could not be written.") }
+
+        assertFalse(repository.ensureStored { throw IllegalStateException("The storage could not be written.") })
+        assertEquals(DataState.Failure(B), repository.states.last())
+        assertTrue(repository.ensureStored { persisted += it })
+        assertTrue(repository.ensureStored { persisted += it })
+
+        assertEquals(listOf(A, B), persisted)
+        assertEquals(DataState.Idle(B), repository.states.last())
+    }
+
+    @Test
+    fun `a write cancelled while it waits for the storage is made up for`() = runTest {
+        val repository = TestDocumentRepository(backgroundScope, batches = listOf(emptyList()))
+        val persisted = mutableListOf<List<String>>()
+        val gate = CompletableDeferred<Unit>()
+        launch { repository.write(A) { persisted += it; gate.await() } }
+        runCurrent()
+        val cancelled = launch { repository.write(B) { persisted += it } }
+        runCurrent()
+        cancelled.cancel()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(A), persisted)
+
+        assertTrue(repository.ensureStored { persisted += it })
+
+        assertEquals(listOf(A, B), persisted)
+    }
+
+    @Test
+    fun `data that was only read owes the storage nothing`() = runTest {
+        val repository = TestDocumentRepository(backgroundScope, batches = listOf(A))
+        val persisted = mutableListOf<List<String>>()
+
+        assertTrue(repository.ensureStored { persisted += it })
+        repository.load()
+        repository.change({ it }) { persisted += it }
+        assertTrue(repository.ensureStored { persisted += it })
+
+        assertTrue(persisted.isEmpty())
+    }
+
     /** A document that reads as the last of its [batches] and is written through whatever each test hands it. */
     private class TestDocumentRepository(
         scope: CoroutineScope,
@@ -202,6 +250,8 @@ class WholeDocumentRepositoryTest {
 
         suspend fun change(transform: (List<String>) -> List<String>, persist: suspend (List<String>) -> Unit) =
             transformAndWriteData(transform, persist)
+
+        suspend fun ensureStored(persist: suspend (List<String>) -> Unit) = ensurePersisted(persist)
 
         override suspend fun loadDataFromLocalSource() = batches.last()
     }

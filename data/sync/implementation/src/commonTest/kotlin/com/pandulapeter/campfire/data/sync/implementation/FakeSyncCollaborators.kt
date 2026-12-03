@@ -291,6 +291,8 @@ internal class FakeUserPreferencesRepository(
         state.value = DataState.Idle(transform(current))
     }
 
+    override suspend fun ensureStored() = true
+
     override suspend fun hasStoredUserPreferences() = true
 }
 

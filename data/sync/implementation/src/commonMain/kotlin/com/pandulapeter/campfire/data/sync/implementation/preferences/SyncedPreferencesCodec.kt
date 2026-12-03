@@ -65,4 +65,6 @@ internal class SyncedPreferencesCodec(
         userPreferencesRepository.updateUserPreferences { preferences ->
             values.applyTo(preferences, since = since).also { updated -> onWritten(SyncedPreferences.of(preferences), SyncedPreferences.of(updated)) }
         }
+
+    override suspend fun ensureStored() = userPreferencesRepository.ensureStored()
 }

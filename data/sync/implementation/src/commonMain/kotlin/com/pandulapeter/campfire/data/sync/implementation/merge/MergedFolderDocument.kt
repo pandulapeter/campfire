@@ -40,9 +40,10 @@ import kotlinx.serialization.json.JsonObject
  * could not move excepted, since it is still in the library somewhere, and so is an entry the folder's document has
  * gained since the last synced one, since its document may have reached the folder after the run listed it.
  *
- * The device's values are changed before the document is uploaded. The other way round, an upload followed by a write
- * that failed would leave this device's old values looking like changes made here since, and the next run would undo
- * the other devices' with them; this way round, a failed upload only leaves the next run a change to carry.
+ * The device's values are changed, and known to be stored, before the document is uploaded. The other way round, an
+ * upload followed by a write that failed would leave this device's old values looking like changes made here since, and
+ * the next run would undo the other devices' with them; this way round, a failed upload only leaves the next run a change
+ * to carry.
  *
  * One instance for the whole app: [localChanges] only recognizes the values that same instance's [synchronize] wrote,
  * and both the run and the scheduler of the next one reach it.
@@ -115,16 +116,20 @@ internal class MergedFolderDocument<T>(
 
     /**
      * Settles the document and answers the one to remember as the last synced, with the folder's revision of it, or null
-     * where it could not be settled - the device's values unreadable, or another device writing the document under every
-     * attempt - which leaves the previous one in place for the next run.
+     * where it could not be settled: the device's values unreadable or impossible to store, or another device writing the
+     * document under every attempt. The one to remember is then the last [onLocalSettled] was told, and the previous one
+     * where it was told none.
+     *
+     * Values this run applied that cannot be stored are taken back. Left in memory over the previous base, they would read
+     * to the next run as changes made here, and win over a newer change of the device they came from.
      *
      * @param base The document the last run left behind, or null where no run has synced it with this account yet.
      * @param unchanged The folder's document as the last settle left it, when the run's listing shows it unchanged since,
      *   used in place of the first download; a retry after a conflict always downloads.
      * @param keptFileNames The files this run could not move, whose entries are kept although they are not in the
      *   library on this device.
-     * @param onLocalSettled Told the base a run stopped from here on has to remember, once the device's values hold what
-     *   the folder's document says: that document, not the merged one, since a value only this device changed is not in
+     * @param onLocalSettled Told the base a run that gets no further has to remember, once the device has stored what the
+     *   folder's document says: that document, not the merged one, since a value only this device changed is not in
      *   the folder until the upload lands, and against a merged base the next run would read the folder's older value as
      *   a change made elsewhere and revert the user's edit everywhere.
      */
@@ -199,13 +204,12 @@ internal class MergedFolderDocument<T>(
             val mergedValues = codec.respelled(codec.valuesOf(merged), { localNames[it.folded()] ?: it }, isPreferred = { false })
             if (mergedValues != snapshot) {
                 logger.log("Sync: ${codec.fileName} changed in the folder is applied here")
-                codec.apply(mergedValues, since = snapshot) { before, after ->
-                    // Marked only when the write is the run's alone. One that changes nothing synced emits nothing,
-                    // and its marker would swallow the next emission, which can be a change of the user's the
-                    // collector has not seen yet; one that kept a value changed here during the merge is what
-                    // carries that change, which a conflating state may deliver in place of the user's own emission.
-                    writtenBySync = after.takeIf { it != before && it == mergedValues }
-                }
+                applyHere(mergedValues, since = snapshot)
+            }
+            if (!codec.ensureStored()) {
+                logger.log("${codec.fileName} is not synced: this device's values could not be stored.")
+                if (mergedValues != snapshot) applyHere(snapshot, since = mergedValues)
+                return null
             }
             onLocalSettled(effectiveRemote)
             if (merged == remoteDocument) return SettledFolderDocument(document = merged, revision = remote.revision)
@@ -229,6 +233,14 @@ internal class MergedFolderDocument<T>(
         }
         logger.log("Another device kept writing ${codec.fileName}; the next run settles it.")
         return null
+    }
+
+    private suspend fun applyHere(values: T, since: T) = codec.apply(values, since = since) { before, after ->
+        // Marked only when the write is the run's alone. One that changes nothing synced emits nothing,
+        // and its marker would swallow the next emission, which can be a change of the user's the
+        // collector has not seen yet; one that kept a value changed here during the merge is what
+        // carries that change, which a conflating state may deliver in place of the user's own emission.
+        writtenBySync = after.takeIf { it != before && it == values }
     }
 
     /** See `foldRemoteNamesOntoLocal`: an entry is the same document's under any spelling of its file. */

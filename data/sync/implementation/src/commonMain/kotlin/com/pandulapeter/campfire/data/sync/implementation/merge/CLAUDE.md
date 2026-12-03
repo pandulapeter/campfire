@@ -25,5 +25,7 @@ holds is the app's `MergedFolderDocumentCodec`; this package knows its entries o
 - An entry whose document is no longer in the library is dropped, except a file the run failed on or one the folder
   gained since the last sync. Entries match documents ignoring case and Unicode form.
 - A value changed here during the merge is kept. A `SyncRunEndingException` ends the run with its reason, keeping the
-  folder's document as the base once it was applied here; any other failure puts the codec's `id` in
-  `SyncSummary.failedSteps` and leaves the base unchanged.
+  folder's document as the base once it was applied and stored here; any other failure puts the codec's `id` in
+  `SyncSummary.failedSteps` and keeps the base the same way.
+- Nothing is uploaded and no base moves until this device has stored its values (`ensureStored`); those a run applied
+  and could not store are taken back, or the next run would upload them as changes made here.

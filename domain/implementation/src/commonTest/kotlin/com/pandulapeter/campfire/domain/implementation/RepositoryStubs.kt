@@ -130,6 +130,7 @@ internal open class UserPreferencesRepositoryStub : UserPreferencesRepository {
     override val userPreferences: Flow<DataState<UserPreferences>> get() = unexpected()
     override suspend fun loadUserPreferencesIfNeeded(): UserPreferences? = unexpected()
     override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences): Unit = unexpected()
+    override suspend fun ensureStored(): Boolean = unexpected()
     override suspend fun hasStoredUserPreferences(): Boolean = unexpected()
 }
 

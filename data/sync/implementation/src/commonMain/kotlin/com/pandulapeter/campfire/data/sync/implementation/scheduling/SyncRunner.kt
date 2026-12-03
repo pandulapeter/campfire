@@ -176,7 +176,10 @@ internal class SyncRunner(
                         // The index loaded at the start, not the engine's: only it pairs the base with the revision
                         // the folder had for it, which the engine's rebuilt index leaves null.
                         val unchanged = folderDocument.unchangedIn(document, connected.account.indexKey(), result.documentRevisions)
+                        // Kept for a document that could not be settled after all: the values stored here hold it already.
+                        var storedBase = result.index.syncedPreferences
                         val settled = synchronizeFolderDocument(provider, result, unchanged) { base ->
+                            storedBase = base
                             latestIndex = { result.index.copy(syncedPreferences = base) }
                         }
                         // Before the index is saved and the watch point set, so that a run a step ends hands the feed no point.
@@ -189,7 +192,7 @@ internal class SyncRunner(
                         val syncedAt = environment.clock.now().toEpochMilliseconds()
                         val completed = result.index.copy(
                             lastSyncedAt = syncedAt,
-                            syncedPreferences = settled?.document ?: result.index.syncedPreferences,
+                            syncedPreferences = settled?.document ?: storedBase,
                             syncedPreferencesRevision = settled?.revision,
                         )
                         latestIndex = { completed }

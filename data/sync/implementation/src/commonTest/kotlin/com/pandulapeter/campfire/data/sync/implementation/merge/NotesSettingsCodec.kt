@@ -115,6 +115,9 @@ internal class NotesSettingsCodec(
         theme = values.theme,
     )
 
+    /** Whether the device's storage takes what [apply] writes, which is kept in [state] either way. */
+    var isStorable = true
+
     override val values = state
 
     override suspend fun load() = state.value != null
@@ -134,6 +137,8 @@ internal class NotesSettingsCodec(
         onWritten(before, after)
         state.value = after
     }
+
+    override suspend fun ensureStored() = isStorable
 
     private val JsonObject.notes get() = get(NOTES) as? JsonObject
 

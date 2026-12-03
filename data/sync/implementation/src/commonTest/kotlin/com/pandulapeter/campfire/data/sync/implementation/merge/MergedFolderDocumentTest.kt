@@ -26,6 +26,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.fail
 
 /** The merge of one folder document, driven through a notes app's settings ([NotesSettingsCodec]) rather than Campfire's. */
 class MergedFolderDocumentTest {
@@ -89,6 +90,30 @@ class MergedFolderDocumentTest {
 
         assertNull(document("a", "b").synchronize(base = json("""{"version":1,"notes":{}}""")))
         assertEquals(setOf("a.note", "b.note"), codec.state.value?.pinned)
+    }
+
+    @Test
+    fun `values this device cannot store are taken back and neither uploaded nor settled`() = runTest {
+        val base = json("""{"version":1,"notes":{"a.note":{"color":"red"}}}""")
+        val before = NotesSettings(pinned = setOf("a.note"), colors = mapOf("a.note" to "red"))
+        folder("""{"version":1,"notes":{"a.note":{"color":"blue"}}}""")
+        codec.state.value = before
+        codec.isStorable = false
+        provider.onUploadDocument = { fail("Uploaded") }
+        var settledBases = 0
+
+        assertNull(document("a").synchronize(base = base, onLocalSettled = { settledBases++ }))
+        assertEquals(0, settledBases)
+        assertEquals(before, codec.state.value)
+
+        provider.onUploadDocument = {}
+        provider.writeDocumentElsewhere(NotesSettingsCodec.FILE_NAME, encoded("""{"version":1,"notes":{"a.note":{"color":"green"}}}"""))
+        codec.isStorable = true
+        assertNotNull(document("a").synchronize(base = base))
+
+        val expected = NotesSettings(pinned = setOf("a.note"), colors = mapOf("a.note" to "green"))
+        assertEquals(expected, codec.state.value)
+        assertEquals(expected, codec.valuesOf(folderDocument()))
     }
 
     @Test
@@ -216,12 +241,16 @@ class MergedFolderDocumentTest {
         logger = Logger.Standard,
     )
 
-    private suspend fun MergedFolderDocument<*>.synchronize(base: JsonObject?, keptFileNames: List<String> = emptyList()) = synchronize(
+    private suspend fun MergedFolderDocument<*>.synchronize(
+        base: JsonObject?,
+        keptFileNames: List<String> = emptyList(),
+        onLocalSettled: (JsonObject?) -> Unit = {},
+    ) = synchronize(
         provider = provider,
         base = base,
         unchanged = null,
         keptFileNames = keptFileNames,
-        onLocalSettled = {},
+        onLocalSettled = onLocalSettled,
     )
 
     private fun folder(document: String) {

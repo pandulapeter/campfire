@@ -82,4 +82,7 @@ internal interface MergedFolderDocumentCodec<T> {
      * inside it, before the [values] flow emits them, which is how [MergedFolderDocument.localChanges] knows the write for its own.
      */
     suspend fun apply(values: T, since: T, onWritten: (before: T, after: T) -> Unit)
+
+    /** Whether the device's values are stored rather than only in memory, trying once more where their last write failed. */
+    suspend fun ensureStored(): Boolean
 }

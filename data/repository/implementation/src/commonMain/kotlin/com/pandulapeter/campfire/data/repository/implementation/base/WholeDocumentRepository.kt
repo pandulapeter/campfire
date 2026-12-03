@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.DataState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 /**
  * A [BaseLocalDataRepository] whose data is one document, persisted as a whole: the preferences. The list repositories
@@ -28,6 +29,14 @@ internal abstract class WholeDocumentRepository<T> : BaseLocalDataRepository<T>(
 
     /** What the last write that succeeded put into the storage. Only touched while [writeMutex] is held. */
     private var lastPersistedData: T? = null
+
+    /**
+     * Whether any change was published: until one is, the data on show is what was read and owes the storage nothing,
+     * although [lastPersistedData] does not hold it. Set before the change is on show, so that no one can find it there
+     * and not owed.
+     */
+    @Volatile
+    private var hasPublishedChange = false
 
     /**
      * Publishes [data], then persists it as a whole.
@@ -46,6 +55,7 @@ internal abstract class WholeDocumentRepository<T> : BaseLocalDataRepository<T>(
      * publish did not, and saying it again would put this call's data back over a change made since.
      */
     protected suspend fun writeData(data: T, persist: suspend (T) -> Unit) {
+        hasPublishedChange = true
         updateState { DataState.Idle(data) }
         persistLatest(data, persist)
     }
@@ -68,28 +78,49 @@ internal abstract class WholeDocumentRepository<T> : BaseLocalDataRepository<T>(
             val data = current.data ?: return@updateState current
             val transformed = transform(data)
             changed = transformed.takeIf { it != data }
-            if (changed == null) current else DataState.Idle(transformed)
+            if (changed == null) {
+                current
+            } else {
+                hasPublishedChange = true
+                DataState.Idle(transformed)
+            }
         }
         persistLatest(changed ?: return, persist)
+    }
+
+    /**
+     * Writes the data on show if the storage does not have it yet, after a write that failed or was cancelled, and answers
+     * whether the storage holds it now. Waits for a write that is under way. A write that succeeds takes the earlier one's
+     * [DataState.Failure] off the screen.
+     */
+    protected suspend fun ensurePersisted(persist: suspend (T) -> Unit): Boolean = writeMutex.withLock {
+        val latestData = currentState.data
+        if (!hasPublishedChange || latestData == null || latestData == lastPersistedData) return@withLock true
+        tryPersisting(latestData, persist).also { isPersisted ->
+            if (isPersisted) updateState { if (it is DataState.Failure && it.data == latestData) DataState.Idle(latestData) else it }
+        }
     }
 
     private suspend fun persistLatest(data: T, persist: suspend (T) -> Unit) {
         writeMutex.withLock {
             val latestData = currentState.data ?: data
-            if (latestData != lastPersistedData) {
-                try {
-                    persist(latestData)
-                    lastPersistedData = latestData
-                } catch (exception: CancellationException) {
-                    throw exception
-                } catch (exception: Exception) {
-                    logger.log("${exception.message}")
-                    // The change is kept in memory even though it could not be written: undoing it under the user would
-                    // be more surprising than a preference that is lost when the app is restarted. Only if it is still
-                    // the change on show, though - a newer one has a write of its own coming, and its own answer.
-                    updateState { if (it.data == latestData) DataState.Failure(latestData) else it }
-                }
-            }
+            if (latestData != lastPersistedData) tryPersisting(latestData, persist)
         }
+    }
+
+    /** Answers whether [latestData] was written. Must be called with [writeMutex] held. */
+    private suspend fun tryPersisting(latestData: T, persist: suspend (T) -> Unit): Boolean = try {
+        persist(latestData)
+        lastPersistedData = latestData
+        true
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        logger.log("${exception.message}")
+        // The change is kept in memory even though it could not be written: undoing it under the user would
+        // be more surprising than a preference that is lost when the app is restarted. Only if it is still
+        // the change on show, though - a newer one has a write of its own coming, and its own answer.
+        updateState { if (it.data == latestData) DataState.Failure(latestData) else it }
+        false
     }
 }
