@@ -110,6 +110,7 @@ class ChordSheetSiteDetailsTest {
         // A long song's composer credited under it, as Cifra Club credits every song, is read there too.
         val verses = List(12) { "G      C\nHello world\n" }.joinToString("\n")
         assertTrue(convert("$verses\n\nComposición: Another").contains("{composer: Another}"))
+        assertTrue(convert("$verses\n\nComposer: Another\nLyricist: Someone").contains("{lyricist: Someone}"))
         assertTrue(convert("$verses\n\nComposer: Another\nG      C\nHello again").contains("Composer: Another"))
     }
 

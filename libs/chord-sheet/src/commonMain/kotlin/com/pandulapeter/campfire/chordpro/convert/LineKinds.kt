@@ -40,7 +40,13 @@ internal object LineKinds {
         val hasStructure: Boolean,
         val hasUnambiguousChords: Boolean,
         val isItalicComment: List<Boolean>,
-    )
+    ) {
+        /** The first blank line with nothing but blank lines and credits after it, or the end of the song without one. */
+        val footerStart: Int by lazy {
+            val lastSung = lines.indices.lastOrNull { !lines[it].text.isBlank() && !isCredit(this, it) } ?: -1
+            (lastSung + 1..lines.lastIndex).firstOrNull { lines[it].text.isBlank() } ?: lines.size
+        }
+    }
 
     /**
      * The kinds around a line in the second pass: the [previous] line's first-pass kind, the [next] line's resolved one,
@@ -168,12 +174,10 @@ internal object LineKinds {
      * song) after a blank line, with only blank lines and such credits after it: a song's last words are never a label,
      * a colon, and a name.
      */
-    private fun isFooterCredit(context: Context, index: Int): Boolean {
-        fun isCredit(at: Int) = context.lines[at].text.contains(':') &&
-            context.features[at].metadata?.takeIf { it.second.isNotBlank() }?.first in footerCredits
-        return isCredit(index) && context.lines.getOrNull(index - 1)?.text?.isBlank() == true &&
-            (index + 1..context.lines.lastIndex).all { context.lines[it].text.isBlank() || isCredit(it) }
-    }
+    private fun isFooterCredit(context: Context, index: Int) = isCredit(context, index) && index > context.footerStart
+
+    private fun isCredit(context: Context, index: Int) = context.lines[index].text.contains(':') &&
+        context.features[index].metadata?.takeIf { it.second.isNotBlank() }?.first in footerCredits
 
     private val footerCredits = setOf("composer", "lyricist")
 
