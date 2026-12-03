@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
-import kotlin.math.abs
 
 /**
  * Where each character of a row that holds right-to-left text is drawn. Campfire's export writes such a row as one text
@@ -26,45 +25,51 @@ internal class ChordSheetBidiAnchors private constructor(
     private val classes: IntArray,
 ) {
     /**
-     * The character a chord whose left edge is at [chordStart] and whose right edge is at [chordEnd] hangs from, [length]
-     * (the row's end) for a chord right after its last one, which in a right-to-left row ends where the row's [length]
-     * characters start on the left, and `length + 1` for one further left, over the spaces and padding the export draws
-     * past the end, which is sung after the line and a space; null where no character is within [tolerance]. A chord's
-     * right edge is allowed a point more ([ROUNDING]) for a PDF of 5.2 or older. In text laid out in characters
-     * ([isCharacterColumns]) chords and lyrics share one advance, so a chord stands over what it hangs from to within a
-     * fraction of a character ([COLUMN_SLACK] of an em): a chord over the spaces between two words is between them, not
-     * on the end of the word right of it.
-     * A space is taken only where no letter is: a chord hanging leftwards from a word's first letter often ends right
-     * where a space after the word starts.
+     * The lookup of the row's first [length] characters, to within [tolerance] of a chord's edge. In text laid out in
+     * characters ([isCharacterColumns]) chords and lyrics share one advance, so a chord stands over what it hangs from to
+     * within a fraction of a character ([COLUMN_SLACK] of an em): a chord over the spaces between two words is between
+     * them, not on the end of the word right of it.
      */
-    fun indexOf(chordStart: Double, chordEnd: Double, length: Int, tolerance: Double, isCharacterColumns: Boolean): Int? {
-        val slack = if (isCharacterColumns) tolerance * COLUMN_SLACK else tolerance
-        val rounding = if (isCharacterColumns) 0.0 else ROUNDING
-        var best: Int? = null
-        var bestDistance = Double.MAX_VALUE
-        var bestSpace: Int? = null
-        var bestSpaceDistance = Double.MAX_VALUE
-        fun consider(index: Int, distance: Double) {
-            if (index < classes.size && classes[index] == NEUTRAL) {
-                if (distance < bestSpaceDistance) {
-                    bestSpace = index
-                    bestSpaceDistance = distance
-                }
-            } else if (distance < bestDistance) {
-                best = index
-                bestDistance = distance
+    fun lookup(length: Int, tolerance: Double, isCharacterColumns: Boolean) = Lookup(
+        length = length,
+        slack = if (isCharacterColumns) tolerance * COLUMN_SLACK else tolerance,
+        rounding = if (isCharacterColumns) 0.0 else ROUNDING,
+    )
+
+    /**
+     * The characters of a row by where their edges are drawn, sorted once for all of its chords: a hostile row has a chord
+     * at every letter, and looking each one's character up letter by letter would take hours.
+     */
+    inner class Lookup internal constructor(private val length: Int, private val slack: Double, private val rounding: Double) {
+        private val drawn = (0 until minOf(length, classes.size)).filterNot { left[it].isNaN() }
+        private val rowStart = drawn.minOfOrNull { left[it] }
+        private val letterRights = edges(right, RIGHT_TO_LEFT)
+        private val letterLefts = edges(left, LEFT_TO_RIGHT)
+        private val spaceRights = edges(right, NEUTRAL)
+        private val spaceLefts = edges(left, NEUTRAL)
+
+        private fun edges(places: DoubleArray, kind: Int) = ChordSheetEdges(places, drawn.filter { classes[it] == kind })
+
+        /**
+         * The character a chord whose left edge is at [chordStart] and whose right edge is at [chordEnd] hangs from, the
+         * row's length (its end) for a chord right after its last one, which in a right-to-left row ends where its
+         * characters start on the left, and one more for one further left, over the spaces and padding the export draws
+         * past the end, which is sung after the line and a space; null where no character is within the tolerance. A
+         * chord's right edge is allowed a point more ([ROUNDING]) for a PDF of 5.2 or older.
+         * A space is taken only where no letter is: a chord hanging leftwards from a word's first letter often ends right
+         * where a space after the word starts.
+         */
+        fun indexOf(chordStart: Double, chordEnd: Double): Int? {
+            val nearest = nearest(letterRights, letterLefts, chordStart, chordEnd) ?: nearest(spaceRights, spaceLefts, chordStart, chordEnd)
+            if (nearest == null && rowStart != null && chordEnd <= rowStart + slack + rounding) {
+                return if (rowStart - chordEnd <= slack + rounding) length else length + 1
             }
+            return nearest
         }
-        for (index in 0 until minOf(length, classes.size)) {
-            if (left[index].isNaN() || classes[index] == MARK) continue
-            if (classes[index] != LEFT_TO_RIGHT) abs(right[index] - chordEnd).takeIf { it <= slack + rounding }?.let { consider(index, it) }
-            if (classes[index] != RIGHT_TO_LEFT) abs(chordStart - left[index]).takeIf { it <= slack }?.let { consider(index, it) }
-        }
-        val rowStart = (0 until minOf(length, classes.size)).filterNot { left[it].isNaN() }.minOfOrNull { left[it] }
-        if (rowStart != null && best == null && bestSpace == null && chordEnd <= rowStart + slack + rounding) {
-            return if (rowStart - chordEnd <= slack + rounding) length else length + 1
-        }
-        return best ?: bestSpace
+
+        private fun nearest(rights: ChordSheetEdges, lefts: ChordSheetEdges, chordStart: Double, chordEnd: Double) =
+            listOfNotNull(rights.nearest(chordEnd, slack + rounding), lefts.nearest(chordStart, slack))
+                .minWithOrNull(compareBy({ it.distance }, { it.index }))?.index
     }
 
     /** The characters of a row, a span at a time, in the order the converter renders them. */

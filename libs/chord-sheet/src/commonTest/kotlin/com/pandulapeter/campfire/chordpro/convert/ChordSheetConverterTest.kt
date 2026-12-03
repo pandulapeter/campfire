@@ -1308,6 +1308,43 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a right-to-left row with a chord and a no-break space at every letter takes time in proportion to them`() {
+        assertTakesTimeInProportion(
+            wholeSize = 40_000,
+            inputOf = { size ->
+                val right = size * 20.0
+                val glyphs = (0 until size).flatMap {
+                    listOf(span("ש", right - it * 20.0 - 8.0, right - it * 20.0), span("\u00a0", right - it * 20.0 - 20.0, right - it * 20.0 - 8.0))
+                }
+                rightToLeftRow(ChordSheet.Line(listOf(span(glyphs.joinToString("") { it.text }, 0.0, right).copy(pieces = glyphs))), size)
+            },
+        ) { sheet ->
+            ChordSheetConverter.convert(sheet)
+        }
+    }
+
+    @Test
+    fun `a right-to-left row of letters all drawn at one place takes time in proportion to its chords`() {
+        assertTakesTimeInProportion(
+            wholeSize = 40_000,
+            inputOf = { size ->
+                val right = size * 20.0
+                val glyphs = (0 until size).map { span("ש", right - 8.0, right) }
+                rightToLeftRow(ChordSheet.Line(listOf(span(glyphs.joinToString("") { it.text }, right - 8.0, right).copy(pieces = glyphs))), size)
+            },
+        ) { sheet ->
+            ChordSheetConverter.convert(sheet)
+        }
+    }
+
+    /** A titled sheet of [row] under [size] chords, twenty points apart up to the row's right end. */
+    private fun rightToLeftRow(row: ChordSheet.Line, size: Int): ChordSheet {
+        val right = size * 20.0
+        val chords = ChordSheet.Line((size - 1 downTo 0).map { span("A", right - it * 20.0 - 8.0, right - it * 20.0, bold = true) })
+        return ChordSheet(listOf(ChordSheet.Page(listOf(ChordSheet.Line(listOf(span("שיר", right - 30.0, right, size = 19.0, bold = true))), chords, row))))
+    }
+
+    @Test
     fun `no-break spaces padding a right-to-left word for the wide chord before the next one in it are left out`() {
         // "שלום" with room made inside it for "Cmaj7", hanging from its first letter, before "G" on its third.
         val glyphs = listOf(

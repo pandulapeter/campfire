@@ -143,11 +143,13 @@ internal object ChordSheetChordPlacement {
         for (index in spans.indices) prefixMaxEnd[index] = maxOf(spans[index].end, prefixMaxEnd.getOrNull(index - 1) ?: Double.NEGATIVE_INFINITY)
         var previous = 0
         val row = chordRow(chords)
-        val notes = row?.notes.orEmpty()
+        val notes = row?.notes.orEmpty().toSet()
         val lyricsEnd = lyrics.source.spans.lastOrNull { it.text.isNotBlank() }?.end
         // A chord is hung from its syllable by eye, or by the columns of a plain text, so the edge it hangs from is looked
         // for within an em of the lyric's type.
         val bidiTolerance = lyrics.source.spans.firstOrNull { it.pieces.isNotEmpty() }?.size ?: 1.0
+        val bidiLookup = lyrics.bidi?.lookup(lyrics.text.length, bidiTolerance, isCharacterColumns(lyrics))
+        val chordEnds by lazy(LazyThreadSafetyMode.NONE) { ChordRowEnds(chords) }
         // A layout that measures a chord's offset apart from drawing the lyric's glyphs rounds the two differently, so a
         // chord meant for a glyph may start a hair before it, which is still the glyph and never the end of the one before.
         // Only a glyph drawn where its own span starts is placed that exactly; one spaced evenly through a longer span is
@@ -168,13 +170,7 @@ internal object ChordSheetChordPlacement {
             positions.getOrNull(after)?.takeIf { it - x <= rounding && isDrawnStart(drawnStarts, it) }?.let { at = after }
             // A row holding right-to-left text runs both ways, so its chords are set where they stand rather than in the
             // order they are read off the chord row, which is left to right.
-            val bidi = lyrics.bidi?.indexOf(
-                chordStart = x,
-                chordEnd = chordEnd(chords, word),
-                length = lyrics.text.length,
-                tolerance = bidiTolerance,
-                isCharacterColumns = isCharacterColumns(lyrics),
-            )
+            val bidi = bidiLookup?.indexOf(chordStart = x, chordEnd = chordEnds.of(word))
             if (bidi != null) {
                 at = bidi.coerceAtMost(lyrics.text.length)
                 if (bidi == lyrics.text.length) isAttachedAtEnd = true
@@ -208,7 +204,8 @@ internal object ChordSheetChordPlacement {
             previous = at
             val chord = if (word in notes) note(word.text) else "[${rowChordName(word.text)}]"
             chordLefts[at] = minOf(chordLefts[at] ?: x, x)
-            val atSameIndex = insertions.getOrPut(at) { mutableListOf() }
+            // A deque, since every chord past a right-to-left row's end goes in first at that one index.
+            val atSameIndex = insertions.getOrPut(at) { ArrayDeque() }
             // A row read from the right reads the chord further right first: of two chords on one right-to-left letter, or
             // after the lyric's end, the one met later from the left goes in first.
             val isReadFromTheRight = lyrics.text.getOrNull(at)?.let { it.isLetterOrDigit() && !isStrongRtl(it.code) } != true
@@ -254,8 +251,9 @@ internal object ChordSheetChordPlacement {
     private fun withoutChordPadding(chords: Rendered, lyrics: Rendered): Rendered {
         if (lyrics.bidi != null || '\u00a0' !in lyrics.source.spans.joinToString("") { it.text }) return lyrics
         val isPadding = lyrics.text.indices.map { it in noBreakSpaces(lyrics) }
+        val chordEnds = ChordRowEnds(chords)
         val placed = chordRow(chords)?.tokens.orEmpty().filter { rowChord(it.text) }
-            .mapNotNull { word -> chords.positions.getOrNull(word.index)?.let { it to chordEnd(chords, word) } }
+            .mapNotNull { word -> chords.positions.getOrNull(word.index)?.let { it to chordEnds.of(word) } }
         val dropped = mutableSetOf<Int>()
         var index = 0
         while (index < isPadding.size) {
@@ -364,15 +362,6 @@ internal object ChordSheetChordPlacement {
         return padding.isNotEmpty() && x <= padding.last().end + 0.01
     }
 
-    /** Where the last character of [word] on the chord row [chords] ends. */
-    private fun chordEnd(chords: Rendered, word: Token): Double {
-        val last = (word.index + word.text.length - 1).coerceAtMost(chords.positions.lastIndex)
-        val position = chords.positions.getOrNull(last) ?: return 0.0
-        val span = chords.source.spans.lastOrNull { position >= it.start - 0.01 && position < it.end + 0.01 }
-        // The span's width is shared by the characters render keeps of it.
-        return position + (span?.let { (it.end - it.start) / clean(it.text).length.coerceAtLeast(1) } ?: 0.0)
-    }
-
     /** Whether [position] is where a span of [starts] (sorted) begins, which only a glyph drawn on its own is exactly. */
     private fun isDrawnStart(starts: List<Double>, position: Double) =
         starts.getOrNull(firstIndex(starts.size) { starts[it] >= position - 0.001 })?.let { it <= position + 0.001 } == true
@@ -382,7 +371,7 @@ internal object ChordSheetChordPlacement {
         text[index - 1].isHighSurrogate() && text[index].isLowSurrogate()
 
     /** The first true element of a monotone predicate, or the size when none matches. */
-    private inline fun firstIndex(size: Int, matches: (Int) -> Boolean): Int {
+    internal inline fun firstIndex(size: Int, matches: (Int) -> Boolean): Int {
         var low = 0
         var high = size
         while (low < high) {
