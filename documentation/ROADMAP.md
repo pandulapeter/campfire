@@ -13,6 +13,9 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **The full gate of the plain page model**: five held-out folds of the two-model ensemble that now crops pastes and
+  documents, as the baseline for later retrains; about ten hours on the GPU, started from a copy-paste prompt.
+  Plan: [page-model-full-gate.md](plans/page-model-full-gate.md)
 - **Releasing Slovak, Ukrainian, and Dutch**: the owner's steps around the release that ships them (titles to
   reserve, the website to push, images to upload by hand).
   Plan: [release-new-languages.md](plans/release-new-languages.md)
