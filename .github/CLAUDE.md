@@ -152,8 +152,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   unqualified, so a new module's are run with no workflow change), the web storage's contract over OPFS among them;
   the Karma configuration they share is `gradle/karma.config.d` (`gradle/build-logic/CLAUDE.md`).
 - `tests.yml`'s `compile-ios` runs every module's tests on the iOS simulator (`iosSimulatorArm64Test`, unqualified),
-  split over three runners (`campfire.iosTestShard`; a test link never comes from the build cache), each leg retried
-  alone when it gets no runner:
+  split over two runners (`campfire.iosTestShard`; a test link never comes from the build cache; three in a run from
+  scratch), each leg retried alone when it gets no runner: GitHub runs five macOS jobs of an account at once, so
+  `tests.yml` asks for no more than five on a push or a pull request, where a sixth waited some twenty minutes;
   from debug test binaries on a push or a pull request, from optimized ones, as the app ships, only in the runs from
   scratch (`CAMPFIRE_BUILD_CACHE` `off`: a release's and the Monday one), which set `campfire.iosTestBuildType=release`,
   since linking every module's optimized test binary keeps the three-core runner busy for well over an hour
@@ -165,6 +166,14 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   `simctl openurl` waits on an "Open in" confirmation nothing answers). A runner's simulator is slow to start and end,
   so each step waits (bounded) for what it expects, every link for the app's "App link opened" line, and a failure
   prints the simulator's own log of the app.
+- **`ios-release` is left out where it could only repeat itself**: Kotlin/Native's release link is not cacheable and
+  takes the runner some three quarters of an hour (ten minutes on an M4 Pro), more than twice any other job of a push.
+  `ios-release-inputs` (Linux) hashes every file that may reach the iOS app or the check
+  (`ios_release_inputs.py`: everything but what it names as never read, so a new folder counts until named there),
+  and a push to `main` whose build started leaves a cache entry of a few bytes, `ios-release-started@<hash>`. A push or a pull
+  request that finds it skips the job, and `passed` counts that as passed; a run from scratch never looks. Content
+  decides, never what a push changed: a run cancelled by a newer push left no entry. `prune-caches.yml` leaves the
+  entries alone; GitHub drops one nothing read for a week, after which the job runs once more.
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
   (https://campfire-songbook.com/app/), a folder that holds only the distribution.
 
@@ -193,7 +202,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   on (`gradle/build-logic/CLAUDE.md`). A release's tests (`publish-all.yml` calls with `fresh`, true by default) and the
   Monday run are `off`: no build cache restored or saved, and `org.gradle.caching=false` in Gradle's own properties, so
   everything compiles and every test runs. What runs the app (the release builds' start checks, the Android device
-  tests) is a workflow step or an uncacheable task, run every time. The publish workflows name no build cache.
+  tests) is a workflow step or an uncacheable task, run every time (`ios-release` but for files it already started,
+  above). The publish workflows name no build cache.
 
 ### `publish-linux.yml`
 

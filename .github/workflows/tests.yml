@@ -21,7 +21,9 @@
 # does not compile stops every store's release rather than one of them.
 # A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code that did
 # not change since (.github/actions/setup-jdk; a test's platform is among its inputs, gradle/build-logic), and only a
-# push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time.
+# push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time,
+# but the iOS release build, whose link alone takes a runner the better part of an hour: it is left out where the very
+# files it is made of were built and started by an earlier push to main (ios-release-inputs).
 # A release's run and a weekly one read no build cache and save none: everything is compiled and tested afresh, the iOS
 # tests from optimized binaries, as the app ships, rather than the debug ones a push or a pull request links quickly.
 
@@ -335,9 +337,13 @@ jobs:
             **/build/outputs/androidTest-results/connected/**/*.xml
           retention-days: 7
 
-  # Split over three runners (campfire.iosTestShard, gradle/build-logic): a module's test link cannot come from the build
-  # cache, and one after another on one three-core runner they took the better part of an hour. The plan is written
-  # out again, as JSON, in compile-ios-unacquired, which retries the legs that got no runner.
+  # Split over runners (campfire.iosTestShard, gradle/build-logic): a module's test link cannot come from the build
+  # cache, and one after another on one three-core runner they took the better part of an hour. Over two on a push or
+  # a pull request: GitHub runs five macOS jobs of an account at once, and with ios-release, test-macos, and
+  # desktop-release-macos a third leg made six, one of which waited some twenty minutes for a runner (ios-release, the
+  # longest and the last to ask, first of all). Over three in a run from scratch, whose optimized links take each leg
+  # well over an hour and which nobody waits on. The plan is written out again in compile-ios-unacquired, which retries
+  # the legs that got no runner.
   compile-ios:
     name: ${{ matrix.title }}
     # The runner and the Xcode publish-ios.yml builds the release with, so a retired label or an Xcode that is gone
@@ -346,10 +352,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { shard: 1, title: "Compile the iOS app and run its tests (1/3)" }
-          - { shard: 2, title: "Compile the iOS app and run its tests (2/3)" }
-          - { shard: 3, title: "Compile the iOS app and run its tests (3/3)" }
+        include: >-
+          ${{ fromJSON((github.event_name == 'schedule' || inputs.fresh)
+          && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
+          || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]') }}
     env: &compile-ios-env
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps: &compile-ios
@@ -360,7 +366,7 @@ jobs:
         with:
           build-cache: compile-ios-${{ matrix.shard }}
           kotlin-native: 'true'
-          # One leg saves what every leg reads, so that three do not race to save one key.
+          # One leg saves what every leg reads, so that they do not race to save one key.
           save-shared: ${{ matrix.shard == 1 }}
       # The desktop's web view helper is compiled for the machine Gradle runs on, so each operating system's is compiled
       # on a runner of its own: here macOS's, on Linux in the compile job, and Windows' in test-windows. A runner without
@@ -381,8 +387,8 @@ jobs:
       - name: Run the tests on the iOS simulator
         env:
           IOS_TEST_BUILD_TYPE: ${{ env.CAMPFIRE_BUILD_CACHE == 'off' && 'release' || 'debug' }}
-          SHARD: ${{ matrix.shard }}
-        run: bash .github/scripts/with_memory_samples.sh bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE" "-Pcampfire.iosTestShard=$SHARD/3"
+          SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
+        run: bash .github/scripts/with_memory_samples.sh bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE" "-Pcampfire.iosTestShard=$SHARD"
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
       # Kept after a success too: each suite's time in them is what tells a shard that runs long from the others.
@@ -413,9 +419,9 @@ jobs:
     # The legs of compile-ios's matrix, with the titles their jobs are named by; the other -unacquired jobs name one job.
     env:
       PLAN: >-
-        [{"shard":1,"title":"Compile the iOS app and run its tests (1/3)"},
-        {"shard":2,"title":"Compile the iOS app and run its tests (2/3)"},
-        {"shard":3,"title":"Compile the iOS app and run its tests (3/3)"}]
+        ${{ (github.event_name == 'schedule' || inputs.fresh)
+        && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
+        || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]' }}
     outputs:
       include: ${{ steps.find.outputs.include }}
     steps: &unacquired
@@ -458,8 +464,42 @@ jobs:
   # build is the first to make: the app is built as publish-ios.yml archives it (the Release configuration, the Gradle
   # phase linking the release framework), for the simulator, signed only to run there, and started, walked through its
   # app links. A job of its own, beside compile-ios's tests, since both take many minutes.
+  # Kotlin/Native's release link is not cacheable and keeps the three-core runner busy for some three quarters of an
+  # hour, more than twice what any other job of a push takes, so the job is left out where it could only repeat itself:
+  # ios-release-inputs hashes every file that may reach the iOS app or this check (.github/scripts/
+  # ios_release_inputs.py: all but what is known not to), and a push to main that built and started it leaves an
+  # cache entry of a few bytes named by that hash. Found again (the notes, a test, another platform's code changed, and nothing
+  # else), the job is skipped, on a pull request too. Content decides, not what a push changed: a run a newer push
+  # cancelled left no entry, so the newer one runs the job. A run from scratch asks nothing and always runs it, which
+  # is also what tries the same files against a new runner image, Xcode, and simulator every Monday.
+  ios-release-inputs:
+    name: Ask whether the iOS release build was started as it is
+    runs-on: ubuntu-latest
+    outputs:
+      hash: ${{ steps.inputs.outputs.hash }}
+      unchanged: ${{ steps.started.outputs.cache-hit == 'true' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Hash what the iOS release build is made of
+        id: inputs
+        run: python3 -I .github/scripts/ios_release_inputs.py >> "$GITHUB_OUTPUT"
+      # The path is repeated where ios-release saves the entry, and must stay the same: an entry's version is made of
+      # it.
+      - name: Look for a build of the same files that started
+        id: started
+        if: ${{ env.CAMPFIRE_BUILD_CACHE != 'off' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: ios-release-started
+          key: ios-release-started@${{ steps.inputs.outputs.hash }}
+          lookup-only: true
+
+  # Runs where ios-release-inputs failed, too: only its saying so leaves the job out.
   ios-release:
     name: Start the iOS release build
+    needs: ios-release-inputs
+    if: ${{ !cancelled() && needs.ios-release-inputs.outputs.unchanged != 'true' }}
     runs-on: xcode-27
     env: &ios-release-env
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -494,13 +534,24 @@ jobs:
           name: ios-start-screenshots
           path: ${{ runner.temp }}/ios-start-screenshots
           retention-days: 7
+      # What ios-release-inputs looks for. Only a push to main leaves one, as only main's entries are found by every
+      # branch; an entry already there (a run started again) is not saved twice.
+      - name: Note that these files' build started
+        if: ${{ env.CAMPFIRE_BUILD_CACHE == 'write' && needs.ios-release-inputs.outputs.hash != '' }}
+        run: echo "$GITHUB_SHA" > ios-release-started
+      - name: Save the note
+        if: ${{ env.CAMPFIRE_BUILD_CACHE == 'write' && needs.ios-release-inputs.outputs.hash != '' }}
+        uses: actions/cache/save@v6
+        with:
+          path: ios-release-started
+          key: ios-release-started@${{ needs.ios-release-inputs.outputs.hash }}
 
   # An ios-release that never got a runner gets one more try, asked as compile-ios-unacquired asks; `passed` counts the
-  # second.
+  # second. Not one that was left out.
   ios-release-unacquired:
     name: Ask whether the iOS release build got a runner
     needs: ios-release
-    if: ${{ !cancelled() && needs.ios-release.result != 'success' }}
+    if: ${{ !cancelled() && needs.ios-release.result != 'success' && needs.ios-release.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -513,7 +564,8 @@ jobs:
 
   ios-release-again:
     name: Start the iOS release build, again
-    needs: ios-release-unacquired
+    # ios-release-inputs for the hash the shared steps name their note by.
+    needs: [ ios-release-inputs, ios-release-unacquired ]
     if: ${{ !cancelled() && needs.ios-release-unacquired.outputs.retry == 'true' }}
     runs-on: xcode-27
     env: *ios-release-env
@@ -812,6 +864,7 @@ jobs:
       - test-android
       - compile-ios
       - compile-ios-again
+      - ios-release-inputs
       - ios-release
       - ios-release-again
       - test-windows
@@ -832,9 +885,12 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
-          # Every macOS job with a second try: the second's success stands for both, else the first's result does.
+          # An ios-release left out for files already built and started (ios-release-inputs) is no failure. Every macOS
+          # job with a second try: the second's success stands for both, else the first's result does.
           failed=$(jq --raw-output '
-            reduce ("compile-ios", "ios-release", "test-macos", "desktop-release-macos") as $job (.;
+            (if .["ios-release-inputs"].outputs.unchanged == "true" and .["ios-release"].result == "skipped"
+              then del(.["ios-release"], .["ios-release-again"]) else . end)
+            | reduce ("compile-ios", "ios-release", "test-macos", "desktop-release-macos") as $job (.;
               if .["\($job)-again"].result == "success" then del(.[$job], .["\($job)-again"])
               else del(.["\($job)-again"]) end)
             | to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$RESULTS")
