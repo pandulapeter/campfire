@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProHeader
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
@@ -104,6 +105,18 @@ internal fun TextFieldState.insertChordShape(chordShapes: EditorChordShapes, ins
 }
 
 /**
+ * What the brackets around [caret] hold, without an annotation's star, or null where it stands in none. Brackets inside
+ * brackets are no chord, so a Chord or Annotation button pressed there selects what is written to be typed over instead.
+ */
+private fun bracketContentAt(text: String, caret: Int): TextRange? {
+    val lineStart = text.lastIndexOf('\n', caret - 1) + 1
+    val line = text.substring(lineStart, text.indexOf('\n', caret).takeIf { it >= 0 } ?: text.length)
+    val bracket = ChordProDirectives.brackets(line).firstOrNull { caret - lineStart in it.range.first + 1..it.range.last } ?: return null
+    val contentStart = lineStart + bracket.range.first + if (bracket.content.startsWith('*')) 2 else 1
+    return TextRange(contentStart, lineStart + bracket.range.last)
+}
+
+/**
  * Puts the two halves of [insertion] around the selection, or around the caret when there is none.
  *
  * A directive only counts as one when nothing shares its line, so the halves grow a line break of their own where
@@ -113,6 +126,12 @@ internal fun TextFieldState.insertChordShape(chordShapes: EditorChordShapes, ins
  * insertion that [EditorInsertion.wrapsEachLine] writes its halves around each selected line instead.
  */
 private fun TextFieldState.insertAtSelection(insertion: EditorInsertion) = edit {
+    if (!insertion.isOwnLine && selection.collapsed) {
+        bracketContentAt(originalText.toString(), selection.start)?.let { content ->
+            selection = content
+            return@edit
+        }
+    }
     val start = minOf(selection.start, selection.end)
     val end = maxOf(selection.start, selection.end)
     val text = originalText.substring(start, end)

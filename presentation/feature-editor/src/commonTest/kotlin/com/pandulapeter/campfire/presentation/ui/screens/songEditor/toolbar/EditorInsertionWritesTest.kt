@@ -27,6 +27,16 @@ class EditorInsertionWritesTest {
     }
 
     @Test
+    fun `a chord inserted inside a chord selects the one there`() {
+        val state = TextFieldState("Hello [Am]world", TextRange(8))
+
+        state.insert(EditorInsertion(label = "Chord", prefix = "[", suffix = "]", isOwnLine = false))
+
+        assertEquals("Hello [Am]world", state.text.toString())
+        assertEquals(TextRange(7, 9), state.selection)
+    }
+
+    @Test
     fun `a directive at a caret in the middle of a line gets a line of its own`() {
         val state = TextFieldState("Hello world", TextRange(5))
 
