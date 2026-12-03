@@ -106,6 +106,8 @@ internal class PrintRows(
         is ChordProBlock.Timing -> listOf(timingRows(first, width))
         ChordProBlock.Break -> listOf(emptyList())
         is ChordProBlock.Image -> listOf(imageRows(first, width))
+        // Set by the layout, which holds the song's diagrams; in a recalled chorus they are not repeated.
+        is ChordProBlock.ChordDiagram -> listOf(emptyList())
     }
 
     /**
@@ -157,7 +159,7 @@ internal class PrintRows(
                     if (keyChangeRows(block, lineWidth).isNotEmpty()) parts += SectionPart.KeyChange(block)
                 }
                 ChordProBlock.Break -> segments += mutableListOf<SectionPart>()
-                is ChordProBlock.Timing, is ChordProBlock.ChorusRecall, is ChordProBlock.Image -> Unit
+                is ChordProBlock.Timing, is ChordProBlock.ChorusRecall, is ChordProBlock.Image, is ChordProBlock.ChordDiagram -> Unit
             }
         }
         val printed = segments.map { parts -> parts.map { partRows(it, sectionLabel, lineWidth) } }

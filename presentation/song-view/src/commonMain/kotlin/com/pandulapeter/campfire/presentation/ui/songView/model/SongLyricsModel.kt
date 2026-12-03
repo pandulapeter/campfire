@@ -150,9 +150,6 @@ fun prepareSongLyrics(
     isCapoShown: Boolean = true,
     imageSizes: Map<String, SongImageSize> = emptyMap(),
 ): SongLyricsModel {
-    val sectionBlocks = mutableListOf<IntRange>()
-    val (fitted, isCut) = LayoutBudget.fit(song.toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, sectionBlocks))
-    val sections = fitted.withoutEmptyTimings()
     val collected = if (shouldShowChords && chordTuning != null) {
         songChordsOf(standardSong, notation, chordTuning, searchesShapes = searchesShapes, capo = shapeCapo, inferredKey = inferredKey)
     } else {
@@ -166,6 +163,9 @@ fun prepareSongLyrics(
     val keys = if (collected.isNotEmpty()) chordKeysOf(standardSong, analysis, isSongbook) else null
     val grouped = collected.groupedByKey(keys, notation, nameCapo)
     val chords = (if (degreesShown) grouped.withDegrees(keys, notation) else grouped).namedAsShapes(namedSong, notation, nameCapo, namedInferredKey)
+    val sectionBlocks = mutableListOf<IntRange>()
+    val (fitted, isCut) = LayoutBudget.fit(song.toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, placedChordsOf(standardSong, chords), sectionBlocks))
+    val sections = fitted.withoutEmptyTimings()
     return SongLyricsModel(
         song = song,
         sections = sections,

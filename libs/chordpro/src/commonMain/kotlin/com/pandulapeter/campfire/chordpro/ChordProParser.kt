@@ -235,6 +235,8 @@ public object ChordProParser {
             if (!section.isDelegated) directive.value?.let { ChordProDefinitions.definitionOf(it, selector) }?.let { definition ->
                 metadata.addDefinition(definition, isDefine = name.substringBefore('-') == ChordProDefinitions.DEFINE)
             }
+            // Never the start of the body: a `{chord}` is as often written among the directives a song opens with.
+            if (!section.isDelegated) ChordProDefinitions.shownChordOf(directive)?.let { section.addBlock(ChordProBlock.ChordDiagram(it)) }
             return
         }
         if (ChordProDirectives.hasSelectorSuffix(name)) return

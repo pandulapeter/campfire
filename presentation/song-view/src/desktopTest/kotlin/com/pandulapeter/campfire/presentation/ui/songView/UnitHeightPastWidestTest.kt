@@ -110,7 +110,7 @@ internal class UnitHeightPastWidestTest {
                                     chordDiagrams = null,
                                     scaleSuggestions = null,
                                     tuningVisibility = MutableTransitionState(false),
-                                    chordLayouts = null,
+                                    chordLayouts = emptyMap(),
                                     headerStyle = chordStyle,
                                     lyricsStyle = style,
                                     sentenceStyle = style,

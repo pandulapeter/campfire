@@ -88,14 +88,19 @@ sealed interface RenderSection {
     ) : RenderSection
 
     /**
-     * The diagrams of the song's chords, inserted after the metadata the way it is: one [ChordCell] per chord the song
+     * The diagrams of the song's chords, or with [places] only of those a `{chord}` asks for where it stands, which are
+     * named by their index in [SongLyricsModel.chords] until [withPlacedDiagrams] gives them their cells. The first are inserted after the metadata the way it is: one [ChordCell] per chord the song
      * plays, in the order they are first played, see [withChordsSection]. It is cut between its rows of diagrams like any
      * section, its rows drawn as slots the way a run of tablature is drawn as systems (see [SongChordsSection]).
      */
     @Immutable
     data class Chords(
         val cells: List<ChordCell>,
+        val places: List<Int> = emptyList(),
     ) : RenderSection {
+
+        /** Whether the section is the song's Chords section, headed as one. */
+        val isWholeSong get() = places.isEmpty()
 
         /** One slot per row the diagrams can wrap into ([chordSlotCount]), the first headed by the pill. */
         val itemCount = chordSlotCount(cells.size)

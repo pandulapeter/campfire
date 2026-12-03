@@ -294,9 +294,7 @@ internal fun SongDetailsPage(
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
         // scrolling: that is what decides how many columns they are flowed into.
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val currentFontScale = fontScale()
             // The grid is decided against the height the page has with the dock at rest, since every pixel it moves
             // would otherwise search it again, on all three composed pages; the rows are still padded to the live
@@ -381,6 +379,7 @@ internal fun SongDetailsPage(
                     isSingleColumn = isContinuous,
                     turnsByColumn = turnsByColumn,
                     viewportWidth = if (turnsByColumn) maxWidth - startPadding - endPadding else Dp.Unspecified,
+                    chordDiagrams = frame.chordDiagrams,
                     showsPlayingSections = false,
                 )
             }

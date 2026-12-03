@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleAnalysis
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongScaleGroup
 import com.pandulapeter.campfire.presentation.ui.songView.model.chordKeysOf
+import com.pandulapeter.campfire.presentation.ui.songView.model.placedChordsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.songScaleAnalysisOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.songScaleGroupsOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongAsPlayed
@@ -113,7 +114,8 @@ data class PrintScaleRow(
 /**
  * One chord diagram of a [PrintSong]: the chord as the page names it, its letters where the page counts it
  * ([SongChord.letterName]), else its step of the key ([SongChord.degree]), its shape, and the key its group is headed
- * with where the song's chords are in more than one key ([SongChord.keyName]).
+ * with where the song's chords are in more than one key ([SongChord.keyName]). It is drawn again wherever a `{chord}`
+ * asks for it, [places] counting those of the song.
  */
 data class PrintChord(
     val name: String,
@@ -121,6 +123,7 @@ data class PrintChord(
     val degree: String? = null,
     val geometry: ChordDiagramGeometry,
     val keyName: String? = null,
+    val places: List<Int> = emptyList(),
 )
 
 /**
@@ -146,20 +149,24 @@ fun printChordsOf(
     namedSong: ChordProSong = song,
     nameCapo: Int = 0,
     namedInferredKey: String? = inferredKey,
-): List<PrintChord> = songChordsOf(song, notation, tuning, capo = capo, inferredKey = inferredKey).let { chords ->
-    val keys = if (chords.isNotEmpty()) chordKeysOf(song, analysis, song.isSongbook) else null
-    chords.groupedByKey(keys, notation, nameCapo)
+): List<PrintChord> {
+    val collected = songChordsOf(song, notation, tuning, capo = capo, inferredKey = inferredKey)
+    val keys = if (collected.isNotEmpty()) chordKeysOf(song, analysis, song.isSongbook) else null
+    val chords = collected.groupedByKey(keys, notation, nameCapo)
         .let { grouped -> if (showsDegrees) grouped.withDegrees(keys, notation) else grouped }
         .namedAsShapes(namedSong, notation, nameCapo, namedInferredKey)
-}.map { chord ->
-    PrintChord(
-        name = chord.name,
-        letterName = chord.letterName,
-        degree = chord.degree,
-        geometry = selectShape(chord, tuning, storedShapes).shape?.let { chordDiagramGeometryOf(it, tuning, chord.chord.root, chord.capo) }
-            ?: emptyChordDiagramGeometryOf(tuning.instrument),
-        keyName = chord.keyName,
-    )
+    val placed = placedChordsOf(song, chords)
+    return chords.mapIndexed { index, chord ->
+        PrintChord(
+            name = chord.name,
+            letterName = chord.letterName,
+            degree = chord.degree,
+            geometry = selectShape(chord, tuning, storedShapes).shape?.let { chordDiagramGeometryOf(it, tuning, chord.chord.root, chord.capo) }
+                ?: emptyChordDiagramGeometryOf(tuning.instrument),
+            keyName = chord.keyName,
+            places = placed.indices.filter { placed[it] == index },
+        )
+    }
 }
 
 /**

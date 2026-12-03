@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.chordCellsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.definitionCellsOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.withChordsSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.withMetadataSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.withPlacedDiagrams
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
@@ -40,9 +41,10 @@ internal fun rememberShownSections(
     isSongInfoEditable: Boolean,
 ): List<RenderSection> {
     val cells = rememberChordCells(model, chordDiagrams.takeIf { showsPlayingSections })
-    if (!showsPlayingSections) return model.sections
+    val songSections = rememberSongSections(model, chordDiagrams)
+    if (!showsPlayingSections) return songSections
     val sections = remember(
-        model.sections,
+        songSections,
         model.song.metadata,
         model.shouldShowChords,
         model.isCapoShown,
@@ -50,7 +52,7 @@ internal fun rememberShownSections(
         isSongInfoEditable,
     ) {
         withMetadataSection(
-            sections = model.sections,
+            sections = songSections,
             metadata = model.song.metadata,
             shouldShowChords = model.shouldShowChords,
             isCapoShown = model.isCapoShown,
@@ -69,6 +71,17 @@ internal fun rememberShownSections(
     return remember(withChords, model.scaleGroups, scaleSuggestions != null) {
         if (scaleSuggestions == null) withChords else withScalesSection(withChords, model.scaleGroups)
     }
+}
+
+/**
+ * [model]'s own sections, the diagrams its `{chord}`s ask for drawn as [chordDiagrams] says: in the song's chords' shapes,
+ * which in the editor's preview are the app's own and the song's.
+ */
+@Composable
+private fun rememberSongSections(model: SongLyricsModel, chordDiagrams: ChordDiagrams?): List<RenderSection> {
+    if (model.sections.none { it is RenderSection.Chords }) return model.sections
+    val cells = rememberChordCells(model, chordDiagrams?.copy(showsDefinitionsOnly = false))
+    return remember(model.sections, cells) { withPlacedDiagrams(model.sections, cells) }
 }
 
 /**

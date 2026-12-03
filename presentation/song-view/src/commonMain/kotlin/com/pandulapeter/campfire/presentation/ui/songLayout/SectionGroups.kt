@@ -14,7 +14,8 @@ import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 
 /**
  * Groups the blocks so that a section comes with the comments it opens with, every continuation of it that follows
- * and the comments, breaks and transpositions that cut it there, and the comments it ends with, in their order. Every
+ * and the comments, breaks and transpositions that cut it there, and the comments it ends with, in their order.
+ * Consecutive chord diagrams are one group too. Every
  * other block is a group of its own, and so is a comment written between two sections, or a break or a transposition
  * that no continuation follows.
  */
@@ -26,6 +27,8 @@ internal fun List<ChordProBlock>.joinCutSections(joinsTimings: Boolean = true): 
         var end = start
         while (end < lastIndex && this[end].isCommentPlaced(CommentPlacement.START_OF_SECTION)) end++
         if (this[end] !is ChordProBlock.Section) end = start
+        // Diagrams asked for one after another are set side by side.
+        if (this[end] is ChordProBlock.ChordDiagram) while (getOrNull(end + 1) is ChordProBlock.ChordDiagram) end++
         if (this[end] is ChordProBlock.Section) {
             while (true) {
                 var next = end + 1

@@ -110,6 +110,7 @@ internal object ChordProChordRewriter {
             label = block.label?.let { rewriteLyricsLineChords(it, rewrite.rename) },
             blocks = block.blocks.map { rewriteBlock(it, rewrite) },
         )
+        is ChordProBlock.ChordDiagram -> block.copy(name = rewrite.rename(block.name))
         is ChordProBlock.Comment -> block.copy(text = rewriteLyricsLineChords(block.text, rewrite.rename))
         // Handed the rewrite of the stretch it starts, so the key it names is the one that stretch is in.
         is ChordProBlock.Transpose -> block.copy(key = block.key?.let { renameKey(it, rewrite.renameInKey) })
@@ -286,7 +287,7 @@ internal object ChordProChordRewriter {
                     if (ChordProEnvironments.startOfEnvironment(directive.name) != null || ChordProEnvironments.endOfEnvironment(directive.name) != null) {
                         lines.rewriteTab(tabLineIndices, rewriteTab)
                     }
-                    if (directive.name in ChordProHeaderLayout.blockNames || directive.name == TRANSPOSE) {
+                    if (directive.name in ChordProHeaderLayout.blockNames || directive.name == TRANSPOSE || ChordProDefinitions.shownChordOf(directive) != null) {
                         // The parser cuts the section in two here, and each half of the tab is a run of its own in the model;
                         // moving them as one fingerboard would let the viewer and the editor disagree about the octave.
                         lines.rewriteTab(tabLineIndices, rewriteTab)

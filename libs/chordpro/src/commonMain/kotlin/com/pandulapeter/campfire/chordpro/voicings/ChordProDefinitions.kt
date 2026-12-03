@@ -79,6 +79,11 @@ public object ChordProDefinitions {
         return if ('-' in name) name.substringAfter('-') else ""
     }
 
+    /** The chord [directive] asks for the diagram of where it stands: a `{chord}`'s, unless a selector names an instrument. */
+    internal fun shownChordOf(directive: ChordProDirectives.Directive): String? = directive.value.takeIf { directive.name == CHORD }?.let { value ->
+        DefinitionWords.rangesIn(value).firstOrNull()?.let { DefinitionWords.chordName(value.substring(it)) }?.takeIf { it.isNotEmpty() }
+    }
+
     /** The shape a definition with this [value] and [selector] gives its chord, or null where it gives none Campfire draws. */
     internal fun definitionOf(value: String, selector: String): ChordDefinition? =
         (read(value, selector.takeIf { it.isNotEmpty() }) as? Reading.Shape)?.let { ChordDefinition(it.name, it.instrument, it.voicing) }
@@ -216,24 +221,14 @@ public object ChordProDefinitions {
         val value = rawLine.substring(valueStart, valueEnd)
         val reading = read(value, selector.takeIf { it.isNotEmpty() })
         if (reading == Reading.Invalid) return rawLine
-        val words = mutableListOf<IntRange>()
-        var index = 0
-        while (index < value.length) {
-            if (value[index].isWhitespace()) {
-                index++
-                continue
-            }
-            val start = index
-            while (index < value.length && !value[index].isWhitespace()) index++
-            words += start until index
-        }
+        val words = DefinitionWords.rangesIn(value)
         val replacements = mutableMapOf<Int, String>()
         val removals = mutableSetOf<Int>()
-        replacements[0] = rename(value.substring(words[0]))
+        replacements[0] = DefinitionWords.renamed(value.substring(words[0]), rename)
         val keywordIndices = words.indices.filter { value.substring(words[it]).lowercase() in keywords }
         // The other chord a `copy` names is renamed with the one it defines.
         keywordIndices.filter { value.substring(words[it]).lowercase() == COPY }.forEach { keyword ->
-            words.getOrNull(keyword + 1)?.let { replacements[keyword + 1] = rename(value.substring(it)) }
+            words.getOrNull(keyword + 1)?.let { replacements[keyword + 1] = DefinitionWords.renamed(value.substring(it), rename) }
         }
         val shape = reading as? Reading.Shape
         val voicing = shape?.voicing as? ChordVoicing.Fretted
@@ -361,8 +356,8 @@ public object ChordProDefinitions {
      * ukulele, is [Reading.Invalid]: the file says what it is for, and that is not what it wrote.
      */
     internal fun read(value: String, selector: String? = null): Reading {
-        val words = value.trim().split(' ', '\t').filter { it.isNotEmpty() }
-        val name = words.firstOrNull() ?: return Reading.Invalid
+        val words = DefinitionWords.rangesIn(value).map(value::substring)
+        val name = words.firstOrNull()?.let(DefinitionWords::chordName)?.takeIf { it.isNotEmpty() } ?: return Reading.Invalid
         var baseFret = 1
         var frets: List<Int?>? = null
         var fingers: List<Int>? = null
@@ -456,7 +451,8 @@ public object ChordProDefinitions {
     private fun keywordOf(word: String) = word.lowercase().let { if (it in baseFretKeywords) BASE_FRET else it }
 
     internal const val DEFINE = "define"
-    internal val DEFINITION_DIRECTIVES = setOf(DEFINE, "chord")
+    private const val CHORD = "chord"
+    internal val DEFINITION_DIRECTIVES = setOf(DEFINE, CHORD)
     private const val BASE_FRET = "base-fret"
     private val baseFretKeywords = setOf(BASE_FRET, "base_fret")
     private const val FRETS = "frets"

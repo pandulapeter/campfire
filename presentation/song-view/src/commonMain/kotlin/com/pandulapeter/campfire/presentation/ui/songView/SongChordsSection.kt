@@ -78,7 +78,7 @@ import kotlin.math.roundToInt
 
 /**
  * One chunk of the song's chords as diagrams: the slots [items] names (counted as [RenderSection.Chords.itemCount]),
- * the first headed by a pill. The cells are drawn in rows that wrap rather than
+ * the first headed by a pill unless they stand where a `{chord}` asks for them. The cells are drawn in rows that wrap rather than
  * scroll sideways, since a song may be read with a pedal, one slot per row the section may be cut between, as a run of
  * tablature is drawn as systems. A tap on a cell opens that chord's sheet (see [ChordDiagrams.onChordClicked]); a tap
  * between them, or on any of them in read only mode, turns the page like a tap anywhere on the song.
@@ -100,8 +100,8 @@ internal fun SongChordsSection(
     headerStyle: TextStyle,
     fontScale: Float,
 ) = Column(modifier = modifier) {
-    val isFirstChunk = items.first == 0
-    if (isFirstChunk) {
+    val isHeaded = section.isWholeSong && items.first == 0
+    if (isHeaded) {
         SectionHeaderPill(
             header = stringResource(Res.string.song_details_chords),
             toggle = null,
@@ -112,7 +112,7 @@ internal fun SongChordsSection(
     ChordRowsBlock(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = if (isFirstChunk) HEADER_GAP else 0.dp),
+            .padding(top = if (isHeaded) HEADER_GAP else 0.dp),
         layouts = layouts,
         firstSlot = items.first,
         lastSlot = items.last,

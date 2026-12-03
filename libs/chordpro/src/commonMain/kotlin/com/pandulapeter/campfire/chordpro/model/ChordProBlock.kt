@@ -92,6 +92,12 @@ public sealed interface ChordProBlock {
     public data object Break : ChordProBlock
 
     /**
+     * `{chord}`: the diagram of the chord [name], drawn where the directive stands. Like an [Image] it cuts the section it
+     * is written in. A shape it gives the chord as well is one of [ChordProMetadata.definitions].
+     */
+    public data class ChordDiagram(val name: String) : ChordProBlock
+
+    /**
      * `{image}`: a picture drawn where the directive stands, between lines like a [Break] (it cuts the section it is
      * written in, and outside one it is a block of its own, so a song can be a header and a picture alone).
      *

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
@@ -75,6 +76,23 @@ internal fun chordCellsOf(chords: List<SongChord>, tuning: ChordTuning, storedSh
  */
 internal fun chordCellsOf(chords: List<SongChord>, collectedFor: ChordTuning?, tuning: ChordTuning, storedShapes: Map<String, String>) =
     if (collectedFor != tuning) null else chordCellsOf(chords, tuning, storedShapes)
+
+/**
+ * For each `{chord}` of [song], which is in the standard notation, the index of its chord in [chords], collected from the
+ * same song, or -1 where it is not among them.
+ */
+internal fun placedChordsOf(song: ChordProSong, chords: List<SongChord>): List<Int> = song.blocks.filterIsInstance<ChordProBlock.ChordDiagram>().map { diagram ->
+    chords.indexOfFirst { it.spelling == diagram.name }.takeIf { it >= 0 }
+        ?: ChordProChords.parse(diagram.name)?.let { chord -> chords.indexOfFirst { it.chord == chord } }
+        ?: -1
+}
+
+/** [sections] with the diagrams a `{chord}` asks for given their cells out of [cells], those of the song's chords. */
+internal fun withPlacedDiagrams(sections: List<RenderSection>, cells: List<ChordCell>): List<RenderSection> = sections.mapNotNull { section ->
+    if (section !is RenderSection.Chords || section.isWholeSong) return@mapNotNull section
+    // A diagram standing in the song is under no heading of a key's chords.
+    section.copy(cells = section.places.mapNotNull { cells.getOrNull(it)?.copy(keyName = null) }).takeIf { it.cells.isNotEmpty() }
+}
 
 /**
  * The cells of every definition [song] holds, in file order and each on its own instrument in standard tuning, see

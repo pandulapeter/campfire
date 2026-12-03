@@ -171,6 +171,8 @@ public object ChordProChords {
                 }
                 is ChordProBlock.ChorusRecall -> !includeRecalls || (visitBrackets(block.label) && visitBlocks(block.blocks))
                 is ChordProBlock.Comment -> visitBrackets(block.text)
+                // Not written over a line of the song either, so it is listed and never decides how the song is spelled.
+                is ChordProBlock.ChordDiagram -> !includeBracketedText || visit(block.name, offset)
                 is ChordProBlock.Transpose -> {
                     offset = block.semitones
                     true

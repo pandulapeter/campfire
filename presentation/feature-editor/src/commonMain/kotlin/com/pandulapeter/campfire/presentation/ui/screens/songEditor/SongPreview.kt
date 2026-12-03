@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
@@ -113,8 +114,16 @@ internal fun SongPreview(
         imageSizes = imageSizesOf(text, imageSizes),
     )
     fun prepare(inputs: SongLyricsInputs) = songRenderer.renderSong(inputs.text, inputs.transposition, inputs.spelling, writtenIn = notation, tabs = inputs.tabs).let { song ->
+        // The chords are collected, in the standard notation, only for a song that asks for a diagram among its lines.
+        val hasDiagrams = song.blocks.any { it is ChordProBlock.ChordDiagram }
         prepareSongLyrics(
             song = song,
+            standardSong = if (hasDiagrams) {
+                songRenderer.transposedSong(inputs.text, inputs.transposition, inputs.spelling, writtenIn = notation, tabs = inputs.tabs, readsKeyOfChords = false)
+            } else {
+                song
+            },
+            chordTuning = ChordTuning.GUITAR.takeIf { hasDiagrams },
             shouldShowChords = inputs.shouldShowChords,
             labels = inputs.labels,
             notation = inputs.spelling.notation.toChordNotation(),

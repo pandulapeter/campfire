@@ -134,6 +134,17 @@ class ChordProDefinitionsTranspositionTest {
     }
 
     @Test
+    fun `a bracketed name is the chord it names and keeps its brackets`() {
+        val text = "{define: [E] base-fret 1 frets 0 2 2 1 0 0}\n{define: [ C ] copy [G]}\n[E]la"
+        assertEquals("{define: [F#] base-fret 1 frets 2 4 4 3 2 2}\n{define: [ D ] copy [A]}\n[F#]la", ChordProTransposer.transposeText(text, 2))
+        val definition = ChordProTransposer.transpose(ChordProParser.parse(text), 2).metadata.definitions.single()
+        assertEquals("F#", definition.name)
+        assertEquals(listOf<Int?>(2, 4, 4, 3, 2, 2), (definition.voicing as ChordVoicing.Fretted).frets)
+        assertEquals(text, ChordProTransposer.transposeText(ChordProTransposer.transposeText(text, 2), -2))
+        assertEquals("0 2 2 1 0 0", ChordProDefinitions.rangeOf(text, "E", ChordInstrument.GUITAR)?.let(text::substring))
+    }
+
+    @Test
     fun `the text keeps a fingering up to five fingers and one the move cannot carry back goes with its keyword`() {
         assertEquals(
             "{define: D frets 2 5 4 2 3 5 fingers 1 4 3 1 2 5}",

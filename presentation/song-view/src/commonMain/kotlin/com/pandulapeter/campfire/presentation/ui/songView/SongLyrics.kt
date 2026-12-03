@@ -259,11 +259,11 @@ fun SongLyrics(
     val sectionKeys = remember(sections) { sectionKeysOf(sections) }
     val unitKeys = remember(units, sectionKeys) { unitKeysOf(units, sectionKeys) }
     val cardKeys = remember(units, sectionKeys) { cardKeysOf(units, sectionKeys) }
-    val chordsSection = sections.firstNotNullOfOrNull { it as? RenderSection.Chords }
+    val chordSections = sections.filterIsInstance<RenderSection.Chords>()
     // The template rather than a sentence per key, which the layouts fill in only for the keys the cells are in.
     val keyHeading = textResource(Res.string.song_details_key_change)
-    val chordLayouts = remember(chordsSection?.cells, chordStyle, keyHeading, textMeasurements, density, fontScale) {
-        chordsSection?.let { ChordCellLayouts(it.cells, chordStyle, keyHeading, textMeasurements.textMeasurer, density, fontScale) }
+    val chordLayouts = remember(chordSections, chordStyle, keyHeading, textMeasurements, density, fontScale) {
+        chordSections.associateWith { ChordCellLayouts(it.cells, chordStyle, keyHeading, textMeasurements.textMeasurer, density, fontScale) }
     }
     // Only where a fold can be toggled, which the editor's preview cannot.
     val centeringHold = if (onFoldToggled == null) null else rememberColumnCenteringHold(foldedSections)

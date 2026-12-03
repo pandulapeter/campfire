@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
+import com.pandulapeter.campfire.chordpro.voicings.DefinitionWords
 import com.pandulapeter.campfire.chordpro.chords.ChordProNashville
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
@@ -387,12 +388,10 @@ public object ChordProHighlighter {
     private fun ChordProDirectives.Directive.valueTokens(value: String, valueStart: Int): List<Token> {
         val chords = when {
             ChordProDirectives.hasChordsInValue(name) -> chordsOfShownText(value).map { it.copy(start = valueStart + it.start, end = valueStart + it.end) }
-            // The chord a definition names is the first word of its value, written without brackets.
-            ChordProDefinitions.selectorOf(name) != null -> {
-                val start = value.indexOfFirst { !it.isWhitespace() }
-                val end = if (start < 0) -1 else (start until value.length).firstOrNull { value[it].isWhitespace() } ?: value.length
-                if (start >= 0 && value.substring(start, end).isMovedChordName()) listOf(Token(TokenType.CHORD, valueStart + start, valueStart + end)) else emptyList()
-            }
+            // The chord a definition names is the first word of its value, in brackets or not.
+            ChordProDefinitions.selectorOf(name) != null -> DefinitionWords.rangesIn(value).take(1)
+                .filter { DefinitionWords.chordName(value.substring(it)).isMovedChordName() }
+                .map { Token(TokenType.CHORD, valueStart + it.first, valueStart + it.last + 1) }
             else -> emptyList()
         }
         val tokens = mutableListOf<Token>()

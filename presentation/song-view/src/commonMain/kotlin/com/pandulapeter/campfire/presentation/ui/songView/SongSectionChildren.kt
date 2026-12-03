@@ -62,7 +62,7 @@ internal fun SongSectionChildren(
     chordDiagrams: ChordDiagrams?,
     scaleSuggestions: ScaleSuggestions?,
     tuningVisibility: MutableTransitionState<Boolean>,
-    chordLayouts: ChordCellLayouts?,
+    chordLayouts: Map<RenderSection.Chords, ChordCellLayouts>,
     headerStyle: TextStyle,
     lyricsStyle: TextStyle,
     sentenceStyle: TextStyle,

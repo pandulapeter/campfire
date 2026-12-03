@@ -167,6 +167,7 @@ object ChordProSerializer {
 
         ChordProBlock.Break -> "{column_break}"
         is ChordProBlock.Image -> serializeImage(block)
+        is ChordProBlock.ChordDiagram -> "{chord: [${block.name}]}"
     }
 
     /**

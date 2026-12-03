@@ -286,6 +286,7 @@ internal class GeneratedSongPropertyTest {
             "{start_of_verse}", "{end_of_chorus}", "{chorus: Again}", "{comment_box: [G]boxed}", "{column_break}",
             "{chordcolour: #ff0000}", "{chordcolour}", "{textcolour: blue}", "{end_of_textblock}", "{end_of_ly}", "{soc}", "{eoc}", "{sot: Riff [G]}", "{eot}", "[am]la [e7]lo [Bbm]li",
             "[*x2] [|] [G] . . . | [C]", "{key:}", "{tempo:}", "{x_custom: value}", "{new_page}",
+            "{chord: Am}", "{chord: [G7] base-fret 1 frets 3 2 0 0 0 1}", "{define: [Bm] frets x 2 4 4 3 2}",
         )
         val PICTURES = listOf("0a1b2c.png", "photo.jpg", "\"two words.webp\"", "art/cover.gif")
         val ATTACHMENTS = listOf("3d4e5f.pdf", "take.mp3", "score.musicxml")

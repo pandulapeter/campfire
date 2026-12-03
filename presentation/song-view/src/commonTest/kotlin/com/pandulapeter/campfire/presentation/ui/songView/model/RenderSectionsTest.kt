@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView.model
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
@@ -108,6 +109,19 @@ class RenderSectionsTest {
     @Test
     fun `a song that is only a picture - lyrics only too - keeps it`() {
         assertEquals(listOf("image chart.png null"), shape("{title: Chart}\n{image: chart.png}", shouldShowChords = false))
+    }
+
+    @Test
+    fun `the diagrams a chord directive asks for stand where it does - side by side - in the shapes of the song`() {
+        val song = ChordProParser.parse("{sov}\n[G]One [Am]two\n{chord: [Am]}\n{chord: C}\n[G]Three\n{eov}\n{chord: what}")
+        val tuning = ChordTuning.standard(ChordInstrument.GUITAR)
+        val model = prepareSongLyrics(song = song, shouldShowChords = true, labels = labels, chordTuning = tuning)
+        assertEquals(3, model.sections.size)
+        val cells = chordCellsOf(model.chords, tuning, emptyMap())
+        val diagrams = withPlacedDiagrams(model.sections, cells)[1] as RenderSection.Chords
+        assertEquals(listOf("Am", "C"), diagrams.cells.map { it.name })
+        assertTrue(prepareSongLyrics(song = song, shouldShowChords = false, labels = labels, chordTuning = tuning).sections.none { it is RenderSection.Chords })
+        assertTrue(prepareSongLyrics(song = song, shouldShowChords = true, labels = labels).sections.none { it is RenderSection.Chords })
     }
 
     @Test

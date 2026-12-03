@@ -36,7 +36,7 @@ data class ScaleSuggestions(
  */
 internal fun withScalesSection(sections: List<RenderSection>, groups: List<SongScaleGroup>): List<RenderSection> {
     if (groups.isEmpty()) return sections
-    val after = sections.indexOfFirst { it is RenderSection.Chords }.takeIf { it >= 0 }
+    val after = sections.indexOfFirst { it is RenderSection.Chords && it.isWholeSong }.takeIf { it >= 0 }
         ?: sections.indexOfFirst { it is RenderSection.Metadata }.takeIf { it >= 0 }
         ?: -1
     return sections.subList(0, after + 1) + RenderSection.Scales(groups = groups) + sections.subList(after + 1, sections.size)

@@ -1038,6 +1038,17 @@ internal class PrintLayoutTest {
         assertEquals(listOf("I", "IV", "V", "vi", "I", "IV", "V", "vi"), chords.map { it.degree })
     }
 
+    @Test fun `a diagram a chord directive asks for is printed where it stands`() = runTest {
+        val song = ChordProParser.parse("{sov}\n[G]One\n{chord: Am}\nTwo\n{eov}")
+        val chords = printChordsOf(song, ChordNotation.STANDARD, ChordTuning.standard(ChordInstrument.GUITAR), emptyMap())
+        val source = source(PrintSong("song.cho", "A song", null, song = song, chords = chords))
+        val page = layout(source, PrintSettings(showChordDiagrams = true)).pages.single()
+        fun y(text: String) = page.texts.last { it.text.contains(text) }.y
+        assertEquals(3, page.diagrams.size)
+        assertTrue(y("One") < page.diagrams.last().y && page.diagrams.last().y < y("Two"))
+        assertTrue(layout(source, PrintSettings(showChordDiagrams = false)).pages.single().diagrams.isEmpty())
+    }
+
     @Test fun `a missing song prints no diagrams`() = runTest {
         val entry = PrintSong("gone.cho", "Gone", null, song = null, chords = listOf(guitarChord("D")))
         assertTrue(layout(source(entry), PrintSettings(showChordDiagrams = true)).pages.single().diagrams.isEmpty())

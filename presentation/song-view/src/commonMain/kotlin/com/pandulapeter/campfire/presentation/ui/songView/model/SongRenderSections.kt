@@ -55,6 +55,9 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
  * A picture ([ChordProBlock.Image]) is a unit of its own where it stands, cutting the section it is written in (the
  * rest of it is headed by its fold toggle alone, as a recall's cut is), and is drawn at the size [imageSizes] read it as.
  *
+ * The diagrams `{chord}` asks for ([ChordProBlock.ChordDiagram]) cut their section the same way. [placedChords] is the
+ * chord of the model each of them is ([placedChordsOf]), none shown where it has none.
+ *
  * [sectionBlocks], where given, is handed one range per section returned: the indices of the song's blocks the section
  * was made from (with whatever was joined to them), which is how a section is told which group of scales it is in.
  */
@@ -63,6 +66,7 @@ internal fun ChordProSong.toRenderSections(
     defaultLabels: DefaultSectionLabels,
     showsTiming: Boolean,
     imageSizes: Map<String, SongImageSize> = emptyMap(),
+    placedChords: List<Int> = emptyList(),
     sectionBlocks: MutableList<IntRange>? = null,
 ): List<RenderSection> {
     val sections = mutableListOf<RenderSection>()
@@ -71,6 +75,7 @@ internal fun ChordProSong.toRenderSections(
     var lastFoldKey: String? = null
     var timingContinuations = 0
     var isAfterTiming = false
+    var diagramCount = 0
     // Counted for every section the file has, whether or not this mode shows it, so that lyrics-only mode dropping a
     // tab does not rename the sections after it.
     val foldNameCounts = mutableMapOf<String, Int>()
@@ -119,6 +124,11 @@ internal fun ChordProSong.toRenderSections(
 
             // Kept in lyrics-only mode too: a picture may be all the song holds.
             is ChordProBlock.Image -> sections += RenderSection.Image(block, imageSizes[block.src])
+
+            is ChordProBlock.ChordDiagram -> placedChords.drop(diagramCount).take(pieces.size).filter { it >= 0 }.let { places ->
+                diagramCount += pieces.size
+                if (places.isNotEmpty()) sections += RenderSection.Chords(cells = emptyList(), places = places)
+            }
 
             is ChordProBlock.Timing -> if (showsTiming) sections += block.toRenderSection()
 
