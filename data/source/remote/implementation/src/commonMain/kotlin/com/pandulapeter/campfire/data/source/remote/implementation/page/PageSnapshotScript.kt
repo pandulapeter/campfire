@@ -65,7 +65,8 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
     try { document.querySelectorAll(':modal').forEach((element) => { if (modals.indexOf(element) < 0) modals.push(element); }); } catch (unsupported) {}
     if (modals.length && document.body) {
         let modalText = 0;
-        for (const element of modals) modalText += (element.innerText || '').trim().length;
+        // `innerText` of a closed modal, which is not rendered, is all its text.
+        for (const element of modals) if (element.getClientRects().length) modalText += (element.innerText || '').trim().length;
         if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
     }
     const sentinels = [];
