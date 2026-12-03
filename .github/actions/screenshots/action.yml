@@ -9,8 +9,8 @@
 # The images screenshots.yml rendered, for a publish workflow's store script: an artifact of its, `name`, of this run
 # (a release's), or of the run named by run_id (a store dispatched by hand, after its release's artifact expired or to
 # retry one store), into path. Another run's is refused unless it was made from the commit this job checked out, the
-# release's tag, since the images have to show the code the store gets; then dispatch screenshots.yml on the tag and
-# pass that run.
+# release's tag, since the images have to show the code the store gets; then dispatch screenshots.yml with the tag as its
+# ref and pass that run.
 
 name: 'Download the screenshots'
 description: 'The screenshots artifact of this run or of another one made from the same commit.'
@@ -37,19 +37,6 @@ runs:
       with:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
-    - name: Check the other run's commit
-      if: inputs.run_id != ''
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        RUN_ID: ${{ inputs.run_id }}
-      run: |
-        RUN_SHA=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
-        HEAD_SHA=$(git rev-parse HEAD)
-        if [ "$RUN_SHA" != "$HEAD_SHA" ]; then
-          echo "::error::Run $RUN_ID rendered $RUN_SHA, and this job builds $HEAD_SHA: dispatch screenshots.yml on the release's tag and pass that run." >&2
-          exit 1
-        fi
     - name: Download the other run's screenshots
       if: inputs.run_id != ''
       uses: actions/download-artifact@v8
@@ -58,3 +45,16 @@ runs:
         path: ${{ inputs.path }}
         run-id: ${{ inputs.run_id }}
         github-token: ${{ github.token }}
+    - name: Check the other run's commit
+      if: inputs.run_id != ''
+      shell: bash
+      env:
+        RUN_ID: ${{ inputs.run_id }}
+        SCREENSHOTS: ${{ inputs.path }}
+      run: |
+        RENDERED=$(tr -d '\r\n' < "$SCREENSHOTS/commit")
+        HEAD_SHA=$(git rev-parse HEAD)
+        if [ "$RENDERED" != "$HEAD_SHA" ]; then
+          echo "::error::Run $RUN_ID rendered $RENDERED, and this job builds $HEAD_SHA: dispatch screenshots.yml with the release's tag as its ref and pass that run." >&2
+          exit 1
+        fi

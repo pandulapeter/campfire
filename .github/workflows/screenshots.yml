@@ -51,6 +51,11 @@ on:
         description: 'Tag or branch to render (leave empty for this branch)'
         type: string
         required: false
+      part:
+        description: 'Which artifact to make: others (Google Play and Microsoft) needs no macOS runner; empty makes both'
+        type: choice
+        options: ['', 'others']
+        default: ''
 
 permissions:
   contents: read
@@ -127,13 +132,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.release_tag || inputs.ref || github.ref }}
-      # As in every publish workflow: the tag decides what is rendered, the scripts come from the workflow's commit.
+      # As in every publish workflow: the tag decides what is rendered, the scripts come from the workflow's commit, and
+      # so does the framing, which an older tag may not know how to ask for one part of.
       - name: Take the scripts and the actions from the workflow's commit
         env:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           git fetch --depth 1 origin "$WORKFLOW_SHA"
-          git checkout FETCH_HEAD -- .github/scripts .github/actions
+          git checkout FETCH_HEAD -- .github/scripts .github/actions tools/screenshots/src/main
       - name: Set up JDK 21 and Gradle
         uses: ./.github/actions/setup-jdk
       - name: Set up Python
@@ -172,6 +178,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Draw the contact sheets
         run: python3 .github/scripts/contact_sheets.py screenshots/store screenshots/website screenshots/contact-sheets
+      # What .github/actions/screenshots holds another run's images against: the run's own commit is only the workflow's.
+      - name: Note the commit they show
+        run: git rev-parse HEAD > screenshots/commit
       - name: Upload the screenshots
         uses: actions/upload-artifact@v7
         with:
