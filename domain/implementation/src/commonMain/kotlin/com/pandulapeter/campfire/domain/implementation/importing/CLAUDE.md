@@ -78,7 +78,8 @@
 
 - A plan is held against the library as prepared. Only two things are re-checked at write time: setlists are
   re-planned on the names songs actually got (`ImportPlanner.replanSetlists`), and an identical song whose library file
-  sync deleted meanwhile is written after all. A replacement is not re-checked: the user confirmed it by name.
+  sync deleted meanwhile is written after all, unless it is listed only to get its files back (`isRestoringFiles`): that
+  one stays deleted, its files unstored and unreported. A replacement is not re-checked: the user confirmed it by name.
 - Everything is written inside one `ImageRepository.withImagesKept`, each song's pictures just before it and the songs
   adopted before the block ends, so no prune falls between a picture and its song. Inside it, before anything is
   written, every staged file the plan names must still be there whole (`ImportStagingRepository.isIntact`), else
