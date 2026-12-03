@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.AccessDeniedException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import kotlin.test.AfterTest
@@ -204,6 +205,19 @@ class JvmFileStorageTest {
 
         assertEquals("done", result)
         assertEquals(3, calls)
+    }
+
+    @Test
+    fun `retries a sharing violation and no other failure on Windows`() = runBlocking {
+        val storage = JvmFileStorage(root, isWindows = true)
+        var calls = 0
+
+        storage.retryingWhileDenied { if (++calls < 3) throw FileSystemException("a.cho", null, "The file is being used by another process.") }
+        assertEquals(3, calls)
+
+        calls = 0
+        assertFailsWith<NoSuchFileException> { storage.retryingWhileDenied { calls++; throw NoSuchFileException("a.cho") } }
+        assertEquals(1, calls)
     }
 
     @Test

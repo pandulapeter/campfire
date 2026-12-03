@@ -28,6 +28,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.AccessDeniedException
 import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
@@ -253,13 +254,20 @@ internal class JvmFileStorage(
             repeat(DENIED_RETRIES) { attempt ->
                 try {
                     return operation()
-                } catch (_: AccessDeniedException) {
+                } catch (exception: FileSystemException) {
+                    if (!exception.isHeldOpen()) throw exception
                     delay(DENIED_RETRY_DELAY_MILLIS shl attempt)
                 }
             }
         }
         return operation()
     }
+
+    /**
+     * Whether this is one of the two ways the JDK reports a file somebody else holds open: Windows' "access denied", and
+     * its sharing violation, which has no exception of its own and arrives as a plain [FileSystemException].
+     */
+    private fun FileSystemException.isHeldOpen() = this is AccessDeniedException || javaClass == FileSystemException::class.java
 
     /**
      * Not [File.readBytes], which opens a `FileInputStream`: on Windows the JDK opens one without
