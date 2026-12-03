@@ -36,6 +36,8 @@ import org.jetbrains.compose.resources.DrawableResource
  *   file picked is kept, and what is written into a grid); null for every button that writes.
  * @param wrapsEachLine True for a directive whose value is one line of text (a comment), which puts each selected line
  *   into a directive of its own, since ChordPro reads a directive from one line only.
+ * @param isSongSection True for a part of the song (a verse, a chorus), which never goes inside another: with nothing
+ *   selected it is written after the section the caret is in.
  */
 internal data class EditorInsertion(
     val label: String,
@@ -52,6 +54,7 @@ internal data class EditorInsertion(
     val imagePick: EditorImagePick? = null,
     val action: (() -> Unit)? = null,
     val wrapsEachLine: Boolean = false,
+    val isSongSection: Boolean = false,
 ) {
 
     companion object {
@@ -143,6 +146,9 @@ internal data class EditorInsertion(
             suffix = "\n{end_of_$name}",
             isOwnLine = true,
         )
+
+        /** A [section] that is a part of the song rather than a way of writing lines down. */
+        fun songSection(label: String, name: String) = section(label = label, name = name).copy(isSongSection = true)
 
         /**
          * A colour [directive] (`chordcolour`, `textcolour`) naming [color] (a ChordPro colour name) before what is

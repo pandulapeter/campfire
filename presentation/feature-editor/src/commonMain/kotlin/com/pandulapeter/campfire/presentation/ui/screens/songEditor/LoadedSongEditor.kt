@@ -317,7 +317,7 @@ internal fun LoadedSongEditor(
                         tabStaff = rememberTabStaff(userPreferences, notation),
                         sheetMusicHeader = rememberSheetMusicHeader(summary.metadata.key, summary.metadata.time),
                         imagePick = imagePick,
-                        onValueToType = typingRequest::request,
+                        typingRequest = typingRequest,
                     )
                 }
             },

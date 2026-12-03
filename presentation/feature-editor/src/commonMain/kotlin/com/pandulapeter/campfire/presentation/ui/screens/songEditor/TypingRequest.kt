@@ -37,6 +37,11 @@ internal class TypingRequest(
     fun request() {
         fieldFocusRequester.requestFocus()
         keyboardController?.show()
+        reveal()
+    }
+
+    /** Scrolls the selection into view and leaves the keyboard as it is. */
+    fun reveal() {
         revealRequests.tryEmit(Unit)
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProHeader
+import com.pandulapeter.campfire.chordpro.edit.ChordProSectionEnds
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -32,11 +33,19 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toggleFormat
 internal fun TextFieldState.insert(insertion: EditorInsertion) {
     val metadataName = insertion.metadataName
     val formatting = insertion.formatting
+    val sectionEnd = if (insertion.isSongSection && selection.collapsed) ChordProSectionEnds.endAfter(text.toString(), selection.start) else null
     when {
+        sectionEnd != null -> insertAfterSection(insertion, sectionEnd)
         formatting != null -> toggleFormatting(formatting)
         metadataName == null -> insertAtSelection(insertion)
         else -> insertIntoHeader(insertion, metadataName)
     }
+}
+
+private fun TextFieldState.insertAfterSection(insertion: EditorInsertion, sectionEnd: Int) = edit {
+    val opening = "\n\n${insertion.emptyPrefix}"
+    insert(sectionEnd, opening + insertion.emptySuffix)
+    selection = TextRange(sectionEnd + opening.length)
 }
 
 /**

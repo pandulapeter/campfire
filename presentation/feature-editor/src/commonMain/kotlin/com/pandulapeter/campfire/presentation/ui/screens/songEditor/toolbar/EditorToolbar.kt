@@ -96,6 +96,7 @@ import com.pandulapeter.campfire.presentation.ui.chords.chordShapeInstruments
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordInstrument
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabel
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
+import com.pandulapeter.campfire.presentation.ui.screens.songEditor.TypingRequest
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.keyShortcut
 import com.pandulapeter.campfire.presentation.ui.tabs.sheetMusicInstruments
 import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
@@ -129,9 +130,10 @@ import org.jetbrains.compose.resources.painterResource
  *   (`sheetMusicHeader`).
  * @param imagePick What the Image button does. Null where the song may not take a picture (read only mode), which leaves
  *   the button out.
- * @param onValueToType Called after a write that left a value to type ([leavesValueToType]), so that the keyboard comes
+ * @param typingRequest Made after a write that left a value to type ([leavesValueToType]), so that the keyboard comes
  *   up for it even where the user had put it away. Never for the formatting buttons: markup is toggled around what is
  *   there, and with nothing selected its empty pair waits for words as much as a section does.
+ *   A section written only scrolls into view, since it may be further down than what the field shows.
  */
 @Composable
 internal fun EditorToolbar(
@@ -142,7 +144,7 @@ internal fun EditorToolbar(
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
-    onValueToType: () -> Unit,
+    typingRequest: TypingRequest,
 ) {
     val gridRow by rememberGridRowAtCaret(textFieldState)
     val contentScrollState = rememberScrollState()
@@ -156,7 +158,9 @@ internal fun EditorToolbar(
         val instrument = insertion.chordShapeInstrument
         if (instrument == null) textFieldState.insert(insertion) else textFieldState.insertChordShape(chordShapes, instrument)
         if (insertion.formatting == null && leavesValueToType(textBefore, selectionBefore, textFieldState.text.toString(), textFieldState.selection)) {
-            onValueToType()
+            typingRequest.request()
+        } else if (insertion.isSongSection) {
+            typingRequest.reveal()
         }
     }
     Column(
@@ -274,14 +278,14 @@ private fun contentInsertions(): List<List<EditorInsertion>> = listOf(
         EditorInsertion.formatting(stringResource(Res.string.song_editor_format_underline), Formatting.Style.UNDERLINE, Res.drawable.ic_format_underlined),
     ),
     listOf(
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_intro), name = "intro"),
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_verse), name = "verse"),
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_pre_chorus), name = "pre-chorus"),
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_chorus), name = "chorus"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_intro), name = "intro"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_verse), name = "verse"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_pre_chorus), name = "pre-chorus"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_chorus), name = "chorus"),
         EditorInsertion.directive(stringResource(Res.string.song_editor_insert_chorus_recall), name = "chorus", hasValue = false),
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_bridge), name = "bridge"),
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_solo), name = "solo"),
-        EditorInsertion.section(stringResource(Res.string.song_editor_section_outro), name = "outro"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_bridge), name = "bridge"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_solo), name = "solo"),
+        EditorInsertion.songSection(stringResource(Res.string.song_editor_section_outro), name = "outro"),
     ),
 )
 

@@ -37,6 +37,25 @@ class EditorInsertionWritesTest {
     }
 
     @Test
+    fun `a section inserted inside another goes after it`() {
+        val state = TextFieldState("{sov}\nLa la\n{eov}\n\nOh", TextRange(8))
+
+        state.insert(EditorInsertion.songSection(label = "Chorus", name = "chorus"))
+
+        assertEquals("{sov}\nLa la\n{eov}\n\n{start_of_chorus}\n\n{end_of_chorus}\n\nOh", state.text.toString())
+        assertEquals(TextRange("{sov}\nLa la\n{eov}\n\n{start_of_chorus}\n".length), state.selection)
+    }
+
+    @Test
+    fun `a section around selected lines of another still splits it`() {
+        val state = TextFieldState("{sov}\nLa\nOh\n{eov}", TextRange(9, 11))
+
+        state.insert(EditorInsertion.songSection(label = "Chorus", name = "chorus"))
+
+        assertEquals("{sov}\nLa\n{start_of_chorus}\nOh\n{end_of_chorus}\n{eov}", state.text.toString())
+    }
+
+    @Test
     fun `a directive at a caret in the middle of a line gets a line of its own`() {
         val state = TextFieldState("Hello world", TextRange(5))
 
