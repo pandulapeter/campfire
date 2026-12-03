@@ -17,15 +17,21 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProGridRows
 internal data class GridEdit(val start: Int, val end: Int, val text: String, val caret: Int)
 
 /**
- * An empty strum row for the caret at [offset], its bar left open and the caret then in it: in a grid the row alone, anywhere else in a grid
- * of its own. It takes the place of an empty line, goes above a line the caret is at the start of, and below any other.
+ * An empty strum row for the caret at [offset], its bar left open and the caret then in it: in a grid the row alone,
+ * anywhere else in a grid of its own. It takes the place of an empty line, goes above a line the caret is at the start of,
+ * and below any other.
  */
 internal fun strumPatternEdit(text: String, offset: Int): GridEdit {
-    val isInGrid = ChordProGridRows.kindAt(text, offset) != null
-    val opening = if (isInGrid) STRUM_ROW_START else "{start_of_grid}\n$STRUM_ROW_START"
-    val closing = if (isInGrid) "" else "\n{end_of_grid}"
     val isLineStart = offset == 0 || text[offset - 1] == '\n'
     val lineEnd = text.indexOf('\n', offset).takeIf { it >= 0 } ?: text.length
+    // Asked of the line the row is about to be, since the one the caret is on may itself open or close the grid.
+    val isInGrid = if (isLineStart) {
+        ChordProGridRows.kindAt(text.replaceRange(offset, offset, "\n"), offset) != null
+    } else {
+        ChordProGridRows.kindAt(text.replaceRange(lineEnd, lineEnd, "\n"), lineEnd + 1) != null
+    }
+    val opening = if (isInGrid) STRUM_ROW_START else "{start_of_grid}\n$STRUM_ROW_START"
+    val closing = if (isInGrid) "" else "\n{end_of_grid}"
     return when {
         isLineStart && lineEnd == offset -> GridEdit(offset, offset, opening + closing, offset + opening.length)
         isLineStart -> GridEdit(offset, offset, "$opening$closing\n", offset + opening.length)

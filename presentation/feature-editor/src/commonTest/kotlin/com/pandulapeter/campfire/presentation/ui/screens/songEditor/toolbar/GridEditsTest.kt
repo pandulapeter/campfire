@@ -46,6 +46,19 @@ class GridEditsTest {
     }
 
     @Test
+    fun `a strum pattern added from a line that opens or closes a grid is a row of it`() {
+        val text = "{start_of_grid}\n| C . |\n{end_of_grid}"
+        val opened = TextFieldState(text, TextRange(text.indexOf('\n')))
+        val closed = TextFieldState(text, TextRange(text.indexOf("{end")))
+
+        opened.insertStrumPattern()
+        closed.insertStrumPattern()
+
+        assertEquals("{start_of_grid}\n|S \n| C . |\n{end_of_grid}", opened.text.toString())
+        assertEquals("{start_of_grid}\n| C . |\n|S \n{end_of_grid}", closed.text.toString())
+    }
+
+    @Test
     fun `a stroke after a tilde shares the beat before it`() {
         val state = TextFieldState("|S d~ |", TextRange(5))
 
