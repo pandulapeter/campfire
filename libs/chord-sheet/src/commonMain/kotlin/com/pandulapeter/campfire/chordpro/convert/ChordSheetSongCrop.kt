@@ -24,8 +24,8 @@ internal object ChordSheetSongCrop {
     /**
      * The lines of [song] whose sheet lines the model keeps, by [scores] of every line of the document (null keeps every
      * line): the song and its details, the lines it reads as the title and the artist and, above the song, those it gives a
-     * small chance of being either (so the converter still reads the song's header from them), and a blank line between
-     * two kept ones. A chord row the model drops is kept too, since it reads a lone closing chord as a page number: inside
+     * small chance of being either (so the converter still reads the song's header from them), and a blank line or a
+     * playing detail between two kept ones. A chord row the model drops is kept too, since it reads a lone closing chord as a page number: inside
      * the song, and after its last kept line only while nothing but blank lines and other such chord rows came between,
      * so an outro's chords stay but a chord diagram block printed under the song ("Chords used", each name over its
      * marks) goes. A row of numerals in a song written in them ([ChordSheetRomanChords.numeralRows]) is such a chord row,
@@ -59,10 +59,20 @@ internal object ChordSheetSongCrop {
                 origin > span.last -> (isClosing && isChordRow(index)).also { isKept ->
                     if (!isKept && line.text.isNotBlank()) isClosing = false
                 }
-                else -> (line.text.isBlank() || index in numeralRows) && origin in span || origin >= body && isChordRow(index)
+                else -> (line.text.isBlank() || index in numeralRows || isPlayingDetail(line.text)) && origin in span || origin >= body && isChordRow(index)
             }
         }
     }
+
+    /**
+     * Whether [text] says how the song is played, its capo, key, tempo, or time signature, which the converter reads into
+     * the header from anywhere in the song's lines: the model, reading a page's furniture around it, may drop one.
+     */
+    private fun isPlayingDetail(text: String) = ChordSheetMetadata.metadata(text)?.let { (name, value) ->
+        value.isNotBlank() && name in playingDetails
+    } == true
+
+    private val playingDetails = setOf("capo", "key", "tempo", "time", ChordSheetMetadata.CAPO_SOUNDING, ChordSheetMetadata.CAPO_SHAPES)
 
     /**
      * A line labelled the title or the artist wherever it is, since one inside the song is most often a lyric naming the

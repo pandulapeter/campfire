@@ -46,6 +46,21 @@ class ChordSheetSongCropTest {
     }
 
     @Test
+    fun `a capo the model reads as clutter among the page’s lines over the song is kept`() {
+        val lines = listOf(
+            "Amazing Grace" to title,
+            "Add to my songs" to junk,
+            "Capo: 2" to junk,
+            "G           C        G" to song,
+            "Amazing grace, how sweet the sound" to song,
+            "G                D" to song,
+            "That saved a wretch like me" to song,
+        )
+
+        assertEquals(converted(lines.filterIndexed { index, _ -> index != 1 }), converted(lines, cropped = true))
+    }
+
+    @Test
     fun `a chord row in the song’s body is kept even where the model reads it as clutter`() {
         val lines = listOf(
             "Amazing Grace" to title,
