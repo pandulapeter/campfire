@@ -337,7 +337,7 @@ A test guarding against quadratic work compares times within its own run (its in
 ./gradlew desktopTest                      # every module's commonTest, on the desktop target
 ./gradlew -p gradle :build-logic:test      # packaging helpers
 ./gradlew :tools:screenshots:test          # UI tests (tools/screenshots/CLAUDE.md)
-./gradlew iosSimulatorArm64Test --continue  # every module's commonTest and iosTest on the iOS simulator, optimized binaries
+./gradlew iosSimulatorArm64Test --continue  # every module's commonTest and iosTest on the iOS simulator, from debug binaries
 ./gradlew wasmJsBrowserTest --continue      # every module's commonTest again in headless Chrome, the storage contract over OPFS among them
 ./gradlew connectedAndroidDeviceTest --continue  # every module's commonTest on a running emulator or device (ANDROID_SERIAL picks one), Android 11 or later
 ./gradlew :data:source:local:implementation:largeArchiveImportTest  # archives past the heap imported in 128 MiB (-Pcampfire.largeArchiveTest=5g by hand)
