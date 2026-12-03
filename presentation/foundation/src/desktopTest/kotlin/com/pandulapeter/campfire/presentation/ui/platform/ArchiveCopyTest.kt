@@ -279,6 +279,28 @@ class ArchiveCopyTest {
         inFolder.forEach { file -> file.receiving?.let { withTimeout(TIMEOUT) { it.await() } } }
     }
 
+    @Test
+    fun `the desktop intake says which folder each file lay in`() = runBlocking<Unit> {
+        val parent = Files.createTempDirectory("campfire-intake").toFile().apply { deleteOnExit() }
+        val folders = listOf("A", "B").map { name ->
+            parent.resolve(name).apply {
+                mkdirs()
+                resolve("cover.png").writeBytes(bytes(600))
+                resolve("$name.cho").writeText("{title: $name}\n{image: src=cover.png}\n")
+            }
+        }
+
+        val files = folders.map { it.absolutePath }.readAsImportedFiles(receiver = receiver)
+        files.forEach { file -> file.receiving?.let { withTimeout(TIMEOUT) { it.await() } } }
+
+        val (folderOfA, folderOfB) = folders.map { it.toPath().toRealPath().toString().replace('\\', '/') }
+        assertEquals(
+            setOf("A.cho" to folderOfA, "cover.png" to folderOfA, "B.cho" to folderOfB, "cover.png" to folderOfB),
+            files.map { it.name to it.folder }.toSet(),
+        )
+        assertEquals(4, files.size)
+    }
+
     /** A receiver whose jobs run on the test's scheduler, saying how many archives are [opened] and how many have [ended]. */
     private fun TestScope.countingReceiver(opened: AtomicInteger, ended: AtomicInteger, onOpened: () -> Unit = {}) = ArchiveReceiver(
         scope = ApplicationScope(CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),

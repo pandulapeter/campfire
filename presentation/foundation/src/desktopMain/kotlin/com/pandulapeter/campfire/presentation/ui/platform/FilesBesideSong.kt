@@ -16,10 +16,11 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * [read] with the files its songs name, found where they lie on the disk: one a folder's walk left unread is received after
+ * [arrived] with the files its songs name, found where they lie on the disk: one a folder's walk left unread is received after
  * all, and one that was not chosen is added after the rest. Each is copied into the staging folder, never held in memory.
  */
-internal fun withFilesBesideSongs(read: List<Pair<File, ImportedFile>>, receiver: ArchiveReceiver): List<ImportedFile> {
+internal fun withFilesBesideSongs(arrived: List<Pair<File, ImportedFile>>, receiver: ArchiveReceiver): List<ImportedFile> {
+    val read = arrived.map { (file, imported) -> file to imported.copy(folder = file.folderPath()) }
     val beside = read.flatMapTo(linkedSetOf()) { (file, imported) -> imported.songFileSources.mapNotNull { file.fileBeside(it) } }
     if (beside.isEmpty()) return read.map { it.second }
     println("Import: ${beside.size} files named by the songs found beside them.")
@@ -54,7 +55,10 @@ internal fun File.fileBeside(source: String): File? {
 /** This file with every link in its path followed, or null where there is none. */
 private fun File.realFile(): File? = runCatching { toPath().toRealPath().toFile() }.getOrNull()
 
+/** The folder this file really lies in, as [ImportedFile.folder] says it, or null where it cannot be found. */
+private fun File.folderPath(): String? = realFile()?.parentFile?.path?.replace('\\', '/')
+
 /** Opened only once its turn comes, see [ArchiveReceiver.receiveCompanion]. */
 private fun ArchiveReceiver.companionOf(file: File) = receiveCompanion(name = file.name, announcedSize = file.length()) { copy ->
     Files.newInputStream(file.toPath()).use { it.copyInto(copy, expectedSize = file.length()) }
-}
+}.copy(folder = file.folderPath())

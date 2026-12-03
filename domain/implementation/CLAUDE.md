@@ -19,9 +19,10 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   (`ImportChoices`); unticking leaves an entry out. A batch that is one song is previewed instead, on the song details
   screen, and written only by its Import.
 - **A song finds its files** (`LooseSongFiles`): pictures and attachments imported outside an archive go with the batch's
-  song naming them (by name, or by content under any name), then with the library song missing them (by content alone),
-  which an import holding nothing else to tick puts back with no review. The desktop also looks beside each song on the
-  disk, never outside its folder (`FilesBesideSong`).
+  song naming them (where the platform says which folder each file lay in, first where the desktop looks beside it, and
+  never by name alone one another song finds there; then by name, or by content under any name), then with the library
+  song missing them (by content alone), which an import holding nothing else to tick puts back with no review. The
+  desktop also looks beside each song on the disk, never outside its folder (`FilesBesideSong`).
 - `ImportChoices.tags` go into every song written (new, numbered, or replacing) in the text it is written with, so a
   file is written once; identical songs, which are never written, are left untagged.
 - **Replacing is the only overwrite in the app**: a choice on that screen plus a confirmation, and only

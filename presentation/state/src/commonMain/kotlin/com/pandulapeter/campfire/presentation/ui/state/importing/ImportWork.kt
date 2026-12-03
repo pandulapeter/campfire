@@ -424,7 +424,7 @@ class ImportWork(
     }
 
     private suspend fun receivedFile(file: ImportedFile, receive: suspend () -> StagedFile): ImportedFile = try {
-        ImportedFile(name = file.name, bytes = ByteArray(0), staged = receive(), isCompanion = file.isCompanion)
+        ImportedFile(name = file.name, bytes = ByteArray(0), staged = receive(), isCompanion = file.isCompanion, folder = file.folder)
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: StagingRefusedException.TooLarge) {

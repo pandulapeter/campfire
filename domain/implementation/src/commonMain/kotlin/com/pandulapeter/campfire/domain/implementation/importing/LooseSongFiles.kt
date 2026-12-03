@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
+import com.pandulapeter.campfire.data.model.importing.songFilePathKey
 import com.pandulapeter.campfire.data.model.importing.songFileReferenceKey
 import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
@@ -30,8 +31,10 @@ import com.pandulapeter.campfire.data.repository.api.SongRepository
  * missing from it, which a file imported after its song finds that way.
  *
  * A song of the batch finds a file by its name, or, for one named by its content as Campfire's exports name theirs, by the
- * content, whatever a download or a file manager has renamed it to. Two files answering to one name are no answer. A
- * library song finds one by its content alone: a name such as `cover.png` may be anybody's.
+ * content, whatever a download or a file manager has renamed it to. Where the platform says which folder each file lay in,
+ * a song first finds the file where the desktop looks beside it (its path, then its bare name, each also in an `images`
+ * folder); a file another song finds that way is never its by name alone, and two files answering to one name are no
+ * answer. A library song finds one by its content alone: a name such as `cover.png` may be anybody's.
  */
 internal class LooseSongFiles private constructor(
     /** The songs of the batch that found any of their files, with those, by their place in the batch. */
@@ -56,11 +59,21 @@ internal class LooseSongFiles private constructor(
             val held = imageRepository.loadLibraryImageNames().toHashSet()
             val taken = mutableSetOf<Int>()
             val songs = mutableMapOf<Int, ImportedFile>()
-            files.forEachIndexed { index, file ->
-                if (!LibraryFiles.isSongFileName(file.name) || file.bytes.isEmpty() || file.isArchive) return@forEachIndexed
+            val songSources = files.withIndex().mapNotNull { (index, file) ->
+                if (!LibraryFiles.isSongFileName(file.name) || file.bytes.isEmpty() || file.isArchive) return@mapNotNull null
                 val text = file.bytes.decodeLibraryText()
+                Triple(index, ChordProImages.referencedSources(text), ChordProAttachments.referencedSources(text))
+            }
+            val claimed = mutableMapOf<Int, MutableSet<Int>>()
+            songSources.forEach { (index, imageSources, attachmentSources) ->
+                (imageSources + attachmentSources).forEach { source ->
+                    batch.atPath(files[index].folder, source)?.let { claimed.getOrPut(it.index, ::mutableSetOf) += index }
+                }
+            }
+            songSources.forEach { (index, imageSources, attachmentSources) ->
+                val file = files[index]
                 suspend fun found(sources: Set<String>, isAttachment: Boolean) = sources.mapNotNull { source ->
-                    batch.find(source, isContentSearched = source !in held)?.let { found ->
+                    batch.find(source, song = index, folder = file.folder, claimed = claimed, isContentSearched = source !in held)?.let { found ->
                         taken += found.index
                         val content = batch.contentOf(found)
                         ImportedImage(
@@ -71,8 +84,8 @@ internal class LooseSongFiles private constructor(
                         )
                     }
                 }
-                val images = found(ChordProImages.referencedSources(text), isAttachment = false) +
-                    found(ChordProAttachments.referencedSources(text), isAttachment = true)
+                val images = found(imageSources, isAttachment = false) +
+                    found(attachmentSources, isAttachment = true)
                 if (images.isNotEmpty()) songs[index] = file.copy(images = images)
             }
             val restoring = restoring(candidates.filter { it.index !in taken }, held, batch, songRepository, songContentRepository)
@@ -134,15 +147,40 @@ private class LooseFileNames(
 ) {
 
     private val byName = candidates.groupBy { LibraryFiles.identityKey(it.value.name) }
+    private val byPath = candidates.groupBy { candidate -> candidate.value.folder?.let { songFilePathKey(it, candidate.value.name) } }
     private val contentNames = mutableMapOf<Int, Set<String>>()
     private val stagedContents = mutableMapOf<Int, IncomingContent?>()
 
     /**
-     * The file a song names as [source], by its content too where [isContentSearched]: hashing every file is only worth it
-     * for one the library lacks.
+     * The file [source] means for a song in [folder], looked for where `FilesBesideSong.fileBeside` looks, in its order:
+     * the path, then its bare name, each beside the song and then in its `images` folder. Null for an address.
      */
-    suspend fun find(source: String, isContentSearched: Boolean): IndexedValue<ImportedFile>? {
-        val named = songFileReferenceKey(source)?.let(byName::get).orEmpty()
+    fun atPath(folder: String?, source: String): IndexedValue<ImportedFile>? {
+        if (folder == null || "://" in source) return null
+        val path = source.replace('\\', '/')
+        return listOf(path, path.substringAfterLast('/')).distinct()
+            .flatMap { listOf(it, LibraryFiles.ARCHIVE_FILES_FOLDER + it) }
+            .firstNotNullOfOrNull { candidate ->
+                val named = songFilePathKey(folder, candidate)?.let(byPath::get).orEmpty()
+                named.singleOrNull() ?: named.singleOrNull { it.value.name == candidate.substringAfterLast('/') }
+            }
+    }
+
+    /**
+     * The file the song at [song] in the batch, which lay in [folder], names as [source], by its content too where
+     * [isContentSearched]: hashing every file is only worth it for one the library lacks. [claimed] holds the songs that
+     * find a file by its path, by the place of that file.
+     */
+    suspend fun find(
+        source: String,
+        song: Int,
+        folder: String?,
+        claimed: Map<Int, Set<Int>>,
+        isContentSearched: Boolean,
+    ): IndexedValue<ImportedFile>? {
+        atPath(folder, source)?.let { return it }
+        // A file another song of the batch finds in its own folder is that song's, whatever it is called.
+        val named = songFileReferenceKey(source)?.let(byName::get).orEmpty().filter { claimed[it.index]?.contains(song) ?: true }
         (named.singleOrNull() ?: named.singleOrNull { it.value.name == source })?.let { return it }
         if (!isContentSearched || !LibraryFiles.isLibraryFileName(source)) return null
         return candidates.firstOrNull { source in contentNamesOf(it) }

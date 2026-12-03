@@ -244,6 +244,9 @@ private fun droppedFile(item: JsAny): JsAny = js("item.file")
 
 private fun isDroppedInFolder(item: JsAny): Boolean = js("item.isInFolder")
 
+/** The folder of a dropped folder's file within the drop (`/Songs/A`), or null for a file dropped on its own. */
+private fun droppedFolderOf(item: JsAny): String? = js("item.path ? item.path.substring(0, item.path.lastIndexOf('/')) : null")
+
 /**
  * Resolves with null instead of rejecting for a file the browser cannot read: a dropped directory where the
  * browser hands one over as a `File`, or a file that was moved or deleted after it was chosen. A `Uint8Array`, which
@@ -301,7 +304,8 @@ private suspend fun JsArray<JsAny>.toImportedFiles(isDrop: Boolean = false, rece
     val read = (0 until length).mapNotNull { index ->
         get(index)?.let { item ->
             val file = if (isDrop) droppedFile(item) else item
-            file.toImportedFile(budget, isInFolder = isDrop && isDroppedInFolder(item), receiver = receiver)?.let { file to it }
+            file.toImportedFile(budget, isInFolder = isDrop && isDroppedInFolder(item), receiver = receiver)
+                ?.let { file to if (isDrop) it.copy(folder = droppedFolderOf(item)) else it }
         }
     }
     if (!isDrop || receiver == null) return read.map { it.second }
@@ -313,6 +317,7 @@ private suspend fun JsArray<JsAny>.toImportedFiles(isDrop: Boolean = false, rece
         val size = if (isWanted) fileSize(file).toLong() else 0L
         if (size in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE) {
             receiver.receiveCompanion(name = imported.name, announcedSize = size) { archive -> archive.take(file = PickedFile(file), size = size) {} }
+                .copy(folder = imported.folder)
         } else {
             imported
         }
@@ -380,7 +385,7 @@ private suspend fun JsAny.isWorthReading() = try {
 /**
  * A dropped folder is read to the bottom, as the desktop's is (`filesBelow`): each folder's files in name order,
  * within [maxDepth] levels and [maxEntries] entries so that a home directory dropped by accident is not walked for
- * good. Every file is handed over as `{ file, isInFolder }`, and what is read of one from a folder is decided in
+ * good. Every file is handed over as `{ file, isInFolder, path }`, and what is read of one from a folder is decided in
  * [toImportedFile], as an archive's entries are decided by the reader. Names starting with a dot are left out of a
  * folder, folders included, and unreported, as they are out of an archive - nobody chose those, and the `._`
  * companions macOS writes next to every file on a foreign volume carry a song's extension.
@@ -426,7 +431,7 @@ private fun listenForDrops(maxDepth: Int, maxEntries: Int): Unit = js(
                         if (child.isDirectory) {
                             if (depth < maxDepth) groups.push(filesIn(child, depth + 1, entries));
                         } else if (child.isFile) {
-                            groups.push(fileOf(child).then(function (file) { return [{ file: file, isInFolder: true }]; }));
+                            groups.push(fileOf(child).then(function (file) { return [{ file: file, isInFolder: true, path: child.fullPath }]; }));
                         }
                     });
                 return Promise.all(groups).then(function (found) { return [].concat.apply([], found); });

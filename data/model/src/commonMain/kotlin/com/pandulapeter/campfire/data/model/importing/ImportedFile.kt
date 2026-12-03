@@ -43,6 +43,10 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * [LoadedPage.Read.marks]), null for a paste or a drop.
  *
  * [isCompanion] marks a file staged (or being received) only for a song that names it, which is never unpacked.
+ *
+ * [folder] is the folder the file lay in, `/`-separated, where the platform says (the desktop: its real parent folder;
+ * the web: a dropped folder's path within the drop), null elsewhere: a song finds the files of its own folder first (see
+ * [songFilePathKey]). Held only while the batch is prepared: never logged, never stored.
  */
 data class ImportedFile(
     val name: String,
@@ -56,6 +60,7 @@ data class ImportedFile(
     val isPageText: Boolean = false,
     val pageMarks: List<PageLineMarks?>? = null,
     val isCompanion: Boolean = false,
+    val folder: String? = null,
 ) {
 
     /**
@@ -86,12 +91,14 @@ data class ImportedFile(
         other is ImportedFile && name == other.name && isTooLarge == other.isTooLarge &&
             isPlainTextByContent == other.isPlainTextByContent && bytes.contentEquals(other.bytes) && images == other.images &&
             staged == other.staged && receiving == other.receiving && setlistSongTitles == other.setlistSongTitles &&
-            isPageText == other.isPageText && pageMarks == other.pageMarks && isCompanion == other.isCompanion
+            isPageText == other.isPageText && pageMarks == other.pageMarks && isCompanion == other.isCompanion &&
+            folder == other.folder
         )
 
     override fun hashCode() =
         31 * (31 * (31 * (31 * (31 * name.hashCode() + isTooLarge.hashCode()) + isPlainTextByContent.hashCode()) + bytes.contentHashCode()) + images.hashCode()) +
-            31 * (31 * staged.hashCode() + receiving.hashCode()) + 31 * setlistSongTitles.hashCode() + 31 * isPageText.hashCode() + pageMarks.hashCode()
+            31 * (31 * staged.hashCode() + receiving.hashCode()) + 31 * setlistSongTitles.hashCode() + 31 * isPageText.hashCode() + 31 * pageMarks.hashCode() +
+            folder.hashCode()
 
     companion object {
 

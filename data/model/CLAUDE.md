@@ -32,7 +32,8 @@ oversized one is reported, not loaded (a text name over its limit is read only t
 whose `ImportIntake.decide` stages an archive (by name, or a zip by its bytes under any name but a picture's or a
 document's) within `MAX_STAGED_ARCHIVE_SIZE`, costing the selection nothing, and reads everything else as `read` does:
 the copy is an `ImportedFile.receiving` (`ReceivingArchive`) until the preparation awaits it. A recording or another binary a song could attach is staged too
-(`StageCompanion`, `ImportedFile.isCompanion`), never unpacked. `ImportedFile.isArchive` is the one rule
+(`StageCompanion`, `ImportedFile.isCompanion`), never unpacked. `ImportedFile.folder` is where a loose file lay (the
+desktop, the web's dropped folder), so a song finds its own folder's file first (`songFilePathKey`). `ImportedFile.isArchive` is the one rule
 for what the preparation unpacks. `ImportLimits`' KDoc holds the reasoning: memory bounds what is held, disk and time
 what is staged. `ImportPlan` is computed before anything is written; in `ImportChoices`, changing the for-all choice
 leaves per-row ones alone. No original file is stored with a song.
