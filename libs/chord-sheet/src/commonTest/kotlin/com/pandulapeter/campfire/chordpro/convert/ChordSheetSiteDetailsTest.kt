@@ -107,6 +107,8 @@ class ChordSheetSiteDetailsTest {
         // A strumming pattern's beat (`Tempo 4: Batida`) is no tempo.
         assertTrue(convert("Tempo 96\n\nG      C\nHello world").startsWith("{tempo: 96}"))
         assertTrue(convert("Tempo 120 (swing)\n\nG      C\nHello world").contains("{tempo: 120"))
+        assertTrue(convert("Tempo 120bpm\n\nG      C\nHello world").contains("{tempo: 120"))
+        assertFalse(convert("Tempo 4/4\n\nG      C\nHello world").contains("{tempo"))
         assertFalse(convert("Tempo 4: Batida normal para baixo\n\nG      C\nHello world").contains("{tempo"))
         // A long song's composer credited under it, as Cifra Club credits every song, is read there too.
         val verses = List(12) { "G      C\nHello world\n" }.joinToString("\n")
