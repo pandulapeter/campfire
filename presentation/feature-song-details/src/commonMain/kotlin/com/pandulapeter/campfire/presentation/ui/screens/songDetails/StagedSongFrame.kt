@@ -45,6 +45,10 @@ internal class SongFrame(
  */
 internal data class SongLook(
     val shouldShowChords: Boolean,
+    /**
+     * Whether diagrams are drawn: a tuning to draw them in, which the diagrams switched off, or an instrument without
+     * shapes, take away even where the dock keeps an instrument card.
+     */
     val hasChordDiagrams: Boolean,
     val hasScaleSuggestions: Boolean,
     val showsDegrees: Boolean,
@@ -52,6 +56,24 @@ internal data class SongLook(
     val shouldNumberSections: Boolean,
     val shouldShowTempo: Boolean,
     val isFoldable: Boolean,
+)
+
+/** The look of [frame], written with [shouldShowChords], [showsDegrees], [chordSpelling], and [shouldNumberSections]. */
+internal fun songLookOf(
+    frame: SongFrame,
+    shouldShowChords: Boolean,
+    showsDegrees: Boolean,
+    chordSpelling: UserPreferences.ChordSpelling,
+    shouldNumberSections: Boolean,
+) = SongLook(
+    shouldShowChords = shouldShowChords,
+    hasChordDiagrams = frame.chordDiagrams?.tuning != null,
+    hasScaleSuggestions = frame.scaleSuggestions != null,
+    showsDegrees = showsDegrees,
+    chordSpelling = chordSpelling,
+    shouldNumberSections = shouldNumberSections,
+    shouldShowTempo = frame.shouldShowTempo,
+    isFoldable = frame.onFoldToggled != null,
 )
 
 /** What a change from the [shown] look to the [target] one takes off the page. */
@@ -81,16 +103,7 @@ internal fun rememberStagedSongFrame(
     isModelBuilt: Boolean,
     change: SongChange,
 ): SongFrame {
-    val look = SongLook(
-        shouldShowChords = shouldShowChords,
-        hasChordDiagrams = frame.chordDiagrams != null,
-        hasScaleSuggestions = frame.scaleSuggestions != null,
-        showsDegrees = showsDegrees,
-        chordSpelling = chordSpelling,
-        shouldNumberSections = shouldNumberSections,
-        shouldShowTempo = frame.shouldShowTempo,
-        isFoldable = frame.onFoldToggled != null,
-    )
+    val look = songLookOf(frame, shouldShowChords, showsDegrees, chordSpelling, shouldNumberSections)
     val stage = remember { SongStage(look, frame) }
     val isHolding = look != stage.shownLook
     if (!isHolding) stage.frame = frame

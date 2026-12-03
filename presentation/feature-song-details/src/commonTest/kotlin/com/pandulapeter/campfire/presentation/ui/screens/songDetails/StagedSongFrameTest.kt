@@ -9,10 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordInstrument
+import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Notation
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
+import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class StagedSongFrameTest {
@@ -28,6 +35,21 @@ class StagedSongFrameTest {
         isFoldable = true,
     )
 
+    private val labels = DefaultSectionLabels(
+        verse = "Verse",
+        chorus = "Chorus",
+        bridge = "Bridge",
+        tab = "Tab",
+        grid = "Grid",
+        intro = "Intro",
+        preChorus = "Pre-chorus",
+        solo = "Solo",
+        outro = "Outro",
+        abc = "ABC notation",
+        lilyPond = "LilyPond",
+        svg = "SVG",
+    )
+
     @Test
     fun `switching the chords off takes everything they bring`() {
         val parts = leavingPartsOf(everything, everything.copy(shouldShowChords = false, hasChordDiagrams = false, hasScaleSuggestions = false))
@@ -40,6 +62,35 @@ class StagedSongFrameTest {
         val parts = leavingPartsOf(everything, everything.copy(hasChordDiagrams = false))
         assertFalse(parts.chords)
         assertTrue(parts.chordsSection && parts.instrumentPill)
+    }
+
+    private fun lookWith(chordDiagrams: ChordDiagrams?) = songLookOf(
+        frame = SongFrame(
+            model = prepareSongLyrics(ChordProParser.parse("[Am]One"), shouldShowChords = true, labels = labels),
+            playingControls = null,
+            chordDiagrams = chordDiagrams,
+            scaleSuggestions = null,
+            shouldShowTempo = true,
+            foldedSections = emptySet(),
+            onFoldToggled = null,
+        ),
+        shouldShowChords = true,
+        showsDegrees = false,
+        chordSpelling = everything.chordSpelling,
+        shouldNumberSections = false,
+    )
+
+    @Test
+    fun `switching the diagrams off with the tuner in the dock’s card takes the placed diagrams away`() {
+        val before = lookWith(ChordDiagrams(tuning = ChordTuning.standard(ChordInstrument.GUITAR)))
+        val after = lookWith(ChordDiagrams(tuning = null))
+        assertNotEquals(before, after)
+        assertTrue(leavingPartsOf(before, after).chordsSection)
+    }
+
+    @Test
+    fun `an instrument card without diagrams is no diagrams`() {
+        assertFalse(lookWith(ChordDiagrams(tuning = null)).hasChordDiagrams)
     }
 
     @Test
