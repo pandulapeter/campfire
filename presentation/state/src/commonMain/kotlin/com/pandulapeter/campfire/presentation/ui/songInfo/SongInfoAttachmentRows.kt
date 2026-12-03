@@ -52,15 +52,15 @@ internal fun SongInfoAttachmentRows(
     fontScale: Float,
 ) = Column(modifier = Modifier.fillMaxWidth().withoutTouchTargetSlack(fontScale)) {
     attachments.forEach { attachment ->
-        val size = info.fileSizes[attachment.source]
-        if (size == null) {
+        val size = info.fileSizes?.get(attachment.source)
+        if (size == null && info.fileSizes != null) {
             MissingAttachmentRow(attachment = attachment, info = info, fontScale = fontScale)
         } else {
             SongInfoAttachmentRow(
                 attachment = attachment,
-                detail = formattedSize(size),
+                detail = size?.let { formattedSize(it) }.orEmpty(),
                 fontScale = fontScale,
-                onClick = info.onOpen?.let { onOpen -> { onOpen(attachment) } },
+                onClick = info.onOpen?.takeIf { size != null }?.let { onOpen -> { onOpen(attachment) } },
             )
         }
     }

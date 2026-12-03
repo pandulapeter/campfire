@@ -49,7 +49,7 @@ internal fun rememberSongInfoAttachments(
             attachment.name?.takeIf { it.isNotBlank() } ?: kindLabels.getValue(AttachmentKind.of(attachment.source))
         }
         SongInfoAttachments(
-            fileSizes = fileSizes.orEmpty(),
+            fileSizes = fileSizes,
             onOpen = { attachment -> songAttachmentEditing.open(attachment = attachment, name = nameOf(attachment), opener = opener) },
             onAddMissing = { attachment: ChordProAttachment ->
                 songAttachmentEditing.addMissing(target = target, missing = attachment, pickAttachment = filePicker::pickAttachment)

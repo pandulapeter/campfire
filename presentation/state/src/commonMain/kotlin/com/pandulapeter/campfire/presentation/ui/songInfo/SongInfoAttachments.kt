@@ -31,13 +31,14 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * What [SongInfoBody] shows of a song's attachments besides the file: [fileSizes] (`LibraryFileSizes.fileSizes`), which
- * tells one on this device, with its size, from one that is not; and [onOpen], which opens one that is, null where the
+ * tells one on this device, with its size, from one that is not, null until the files are first listed, when no row says
+ * either and none can be pressed; and [onOpen], which opens one that is, null where the
  * rows only show (the editor preview's card, whose tile edits them).
  * [onAddMissing] and [onRemoveMissing] add the file of one that is not, or take it out of the song: null in read only mode.
  */
 @Immutable
 internal class SongInfoAttachments(
-    val fileSizes: Map<String, Long>,
+    val fileSizes: Map<String, Long>?,
     val onOpen: ((ChordProAttachment) -> Unit)?,
     val onAddMissing: ((ChordProAttachment) -> Unit)? = null,
     val onRemoveMissing: ((ChordProAttachment) -> Unit)? = null,
