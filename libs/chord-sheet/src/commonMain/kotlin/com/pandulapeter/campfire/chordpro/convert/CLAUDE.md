@@ -86,7 +86,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   and a recall.
 - What the ChordPro app prints is read back too: margin section labels (`ChordSheetMarginLabels`, only where every
   other line of their column starts right of them, so a lyric against the left edge keeps its first word) and
-  header lines printed in left, centre, and right parts (`ChordSheetHeaderParts`).
+  header lines printed in left, centre, and right parts (`ChordSheetHeaderParts`; a right-to-left line's parts by where
+  its glyphs are drawn).
 - A page whose chords lose their places on copy, leaving each on a row of its own and its spoken name in the lyric
   (`(C sharp minor)These`), is set back into chord rows over the lyric by `ChordSheetSpelledChords`, only where every
   spoken name's root is the next chord's. A page whose names are a line each, the lyric cut into pieces between them
@@ -107,6 +108,11 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   the song after a blank line (`Composición:`) is read there; any other detail past the header stays. A line before the song
   that is just its title and artist (`Artist - Title`, the header's or a caller's `knownTitle`, a page's header; one
   with no artist, `Artist: Title`, by its two names) goes too.
+- A Hebrew heading naming the page's kind first, `אקורדים לשיר <title> של <artist>` ("chords for the song … of …",
+  lyrics or tabs too), gives the title and the artist after the last "of" (`ChordSheetTitles.kindFirst`, `PageTitle`
+  too); "for the song" is required.
+- A right-to-left row whose words are spaced with no-break spaces keeps them: only a run a chord before it reaches
+  into is padding (`withoutBidiPadding`).
 - **Documented limits**: `Artist - Title` is read artist first, since both orders are common on the web; a title
   ending in a page word with no credit after it (`Three Chords`) loses that word.
 
