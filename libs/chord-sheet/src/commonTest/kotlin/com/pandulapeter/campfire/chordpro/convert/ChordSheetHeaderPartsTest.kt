@@ -37,6 +37,16 @@ class ChordSheetHeaderPartsTest {
     }
 
     @Test
+    fun `a right-to-left header line of letters all drawn far apart takes time in proportion to them`() {
+        assertTakesTimeInProportion(
+            wholeSize = 200_000,
+            inputOf = { size -> ChordSheet.Line(listOf(rightToLeft("\u05e9".repeat(size), right = size * 100.0, gaps = (1 until size).associateWith { 50.0 }))) },
+        ) { line ->
+            ChordSheetHeaderParts.split(listOf(line))
+        }
+    }
+
+    @Test
     fun `a right-to-left header line with only word spaces stays one line`() {
         val text = "שיר יפה"
         assertEquals(listOf(text to false), texts(ChordSheet.Line(listOf(rightToLeft(text, right = 400.0)))))

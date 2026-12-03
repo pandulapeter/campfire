@@ -57,7 +57,8 @@ internal object ChordSheetHeaderParts {
         val ink = span.pieces.filter { it.text.isNotBlank() }.sortedBy { it.start }
         val cuts = ink.zipWithNext().filter { (left, right) -> right.start - left.end >= span.size * GAP }.map { (_, right) -> right.start }
         if (cuts.isEmpty()) return listOf(span)
-        val partOf = span.pieces.map { piece -> cuts.count { piece.start >= it } }
+        // The cuts are in the order they are drawn in, so a piece's part is found among them without counting every one.
+        val partOf = span.pieces.map { piece -> cuts.binarySearch { if (it <= piece.start) -1 else 1 }.let { -(it + 1) } }
         val parts = mutableListOf<MutableList<ChordSheet.Span>>()
         var current = -1
         span.pieces.forEachIndexed { index, piece ->
