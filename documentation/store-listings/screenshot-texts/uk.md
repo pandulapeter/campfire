@@ -101,11 +101,11 @@ Translated from `en.md`, whose note says how the texts are used.
 ```
 
 ```
-Підсвічування синтаксису
+Кольоровий синтаксис
 ```
 
 ```
-Упорядкування одним кроком
+Порядок одним кроком
 ```
 
 ## 06-scales headline (50 characters max)

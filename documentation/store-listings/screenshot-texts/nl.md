@@ -101,7 +101,7 @@ Plak van elke website
 ```
 
 ```
-Syntaxiskleuring
+Gekleurde syntaxis
 ```
 
 ```
