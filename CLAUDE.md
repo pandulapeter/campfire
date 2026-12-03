@@ -351,7 +351,7 @@ checks, runs the unit tests again on Windows, (with the UI tests) on macOS, whos
 Unicode forms, on Kotlin/Wasm in headless Chrome, on the iOS simulator, and on an Android emulator, and compiles every platform (iOS on
 macOS), starts the release builds as they ship (Android's on an emulator, iOS's on a simulator, the desktop's
 ProGuarded image on Linux amd64 and arm64, macOS in its sandbox, and Windows, the web's in headless Chrome), on every
-PR, on every push to `main` that changes more than `documentation/`, every Monday, and before `publish-all.yml` builds
+PR, on every push to `main` that changes more than `documentation/`, every night, and before `publish-all.yml` builds
 anything; a push or PR takes what did not change from Gradle's build cache and skips the iOS release start where no
 file the iOS app is made of changed since one passed, the last two nothing (`.github/CLAUDE.md`).
 

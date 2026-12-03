@@ -15,7 +15,7 @@
 # - Gradle's build cache (~/.gradle/caches/build-cache-1), one entry per job and runner, which is what spares a job
 #   compiling and testing what did not change. Keyed by the run that saved it, and restored as the newest entry of the
 #   job's, so a changed build file still starts from everything that did not change with it. Restored only where the
-#   job names one and $CAMPFIRE_BUILD_CACHE (tests.yml's) is not 'off': a release's tests and the weekly run start
+#   job names one and $CAMPFIRE_BUILD_CACHE (tests.yml's) is not 'off': a release's tests and the nightly run start
 #   from nothing.
 # - The dependencies and the Gradle distribution, one entry per runner type shared by its jobs, keyed by the build
 #   files, falling back to the newest earlier one.

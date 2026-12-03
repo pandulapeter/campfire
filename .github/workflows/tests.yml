@@ -24,7 +24,7 @@
 # push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time,
 # but the iOS release build, whose link alone takes a runner the better part of an hour: it is left out where the very
 # files it is made of were built and started by an earlier push to main (ios-release-inputs).
-# A release's run and a weekly one read no build cache and save none: everything is compiled and tested afresh, the iOS
+# A release's run and a nightly one read no build cache and save none: everything is compiled and tested afresh, the iOS
 # tests from optimized binaries, as the app ships, rather than the debug ones a push or a pull request links quickly.
 
 name: 'Run all tests'
@@ -49,15 +49,15 @@ on:
         value: ${{ jobs.passed.outputs.passed }}
   workflow_dispatch:
   # Code that no push changes is otherwise tested only from the build cache, over whatever runner image, Chrome, Xcode,
-  # and simulator a week brings: every Monday everything is compiled and tested afresh, as for a release.
+  # and simulator a day brings: every night everything is compiled and tested afresh, as for a release.
   schedule:
-    - cron: '0 3 * * 1'
+    - cron: '0 3 * * *'
 
 permissions:
   contents: read
 
 env:
-  # For .github/actions/setup-jdk: 'off' (a release's run and the weekly one) restores and saves no build cache and
+  # For .github/actions/setup-jdk: 'off' (a release's run and the nightly one) restores and saves no build cache and
   # turns it off, 'write' (a push, which runs only on main) restores and saves it, 'read' (a pull request, a dispatch)
   # only restores it.
   CAMPFIRE_BUILD_CACHE: ${{ (github.event_name == 'schedule' || inputs.fresh) && 'off' || github.event_name == 'push' && 'write' || 'read' }}
@@ -377,7 +377,7 @@ jobs:
       # Every module's common tests on Kotlin/Native, whose strings, regular expressions, and standard library differ
       # from the JVM's in ways desktopTest cannot show, and the iOS ones beside them (the file storage contract over the
       # Foundation calls the app makes), on the simulator Kotlin boots by default. A push or a pull request runs them from
-      # debug test binaries, whose links are quick; a run from scratch (a release's, the weekly one), which nobody waits
+      # debug test binaries, whose links are quick; a run from scratch (a release's, the nightly one), which nobody waits
       # on, from optimized ones, as the app ships (campfire.iosTestBuildType, gradle/build-logic): linking every module's
       # optimized test binary takes the three-core runner well over an hour. The tests that guard against quadratic work
       # compare times within one run, so they hold on either. The unqualified task runs in every module that has tests,
@@ -471,7 +471,7 @@ jobs:
   # cache entry of a few bytes named by that hash. Found again (the notes, a test, another platform's code changed, and nothing
   # else), the job is skipped, on a pull request too. Content decides, not what a push changed: a run a newer push
   # cancelled left no entry, so the newer one runs the job. A run from scratch asks nothing and always runs it, which
-  # is also what tries the same files against a new runner image, Xcode, and simulator every Monday.
+  # is also what tries the same files against a new runner image, Xcode, and simulator every night.
   ios-release-inputs:
     name: Ask whether the iOS release build was started as it is
     runs-on: ubuntu-latest
