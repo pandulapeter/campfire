@@ -13,10 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
-- **Greek pages in the page model**: the app and the website are in Greek, and 47 Greek pages are collected and labelled
-  in `CampfirePageCorpus-staging-el`, beside the page corpus. Once no training reads the corpus, its `merge.sh` copies
-  them in and the model is retrained on them as `tools/page-model/CLAUDE.md` says, so that Greek songs import well by the
-  time the language ships.
 - **The full gate of the plain page model**: five held-out folds of the two-model ensemble that now crops pastes and
   documents, as the baseline for later retrains; about ten hours on the GPU, started from a copy-paste prompt.
   Plan: [page-model-full-gate.md](plans/page-model-full-gate.md)
