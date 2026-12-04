@@ -26,3 +26,5 @@ the `add-language` skill, and the string checks see one set; every other `:prese
   (`localization/PluralRules.kt` holds CLDR's; every `AppLocale` needs a row, a test says so).
 - Isolation marks (`TextIsolation.kt`) draw as nothing but are characters, so a text that is written, printed, or typed
   into a field takes the `plain…` variant, and the PDF's text layer drops them.
+- A right-to-left language's own strings isolate a number with a Latin unit (`&#x2066;%1$s BPM&#x2069;`), which its line would
+  otherwise lay out apart; a test says so for Hebrew.
