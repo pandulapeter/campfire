@@ -338,14 +338,14 @@
     <string name="app_shortcut_paste_song">Coller une chanson</string>
     <string name="app_shortcut_withdrawn">Désactivé dans les réglages de Campfire</string>
     <!-- Home screen widgets: the texts they show, which the app writes into their snapshot in its language -->
-    <string name="widget_empty_library">Ajoutez des chansons dans Campfire</string>
+    <string name="widget_empty_library">Ajoute des chansons dans Campfire</string>
     <string name="widget_songs_off">Les chansons sont désactivées dans Campfire</string>
     <string name="widget_setlists_off">Les setlists sont désactivées dans Campfire</string>
     <string name="widget_next_gig">Prochain concert</string>
     <string name="widget_next_gig_description">La setlist à la date la plus proche à partir d\'aujourd\'hui</string>
     <string name="widget_no_upcoming_setlist">Aucune setlist à venir</string>
     <string name="widget_setlist_missing">Cette setlist n\'est plus dans la bibliothèque</string>
-    <string name="widget_choose_setlist">Choisissez une setlist</string>
+    <string name="widget_choose_setlist">Choisis une setlist</string>
     <string name="widget_set_up">Configurer le widget</string>
     <string name="widget_no_matching_songs">Aucune chanson ne correspond au filtre de ce widget</string>
     <string name="widget_random_picks_filter_description">La sélection vient des chansons ayant l\'une des étiquettes sélectionnées, dans l\'une des langues sélectionnées. Un groupe où rien n\'est sélectionné garde toutes les chansons.</string>
@@ -1122,7 +1122,7 @@
     <string name="chord_names_keep_key_description">Le morceau reste dans sa tonalité et le capo ne change que les doigtés, avec les accords nommés d\'après leur son</string>
     <string name="song_details_song_position">%1$d / %2$d</string>
     <string name="song_details_up_next">Suivante : %1$s</string>
-    <string name="song_details_step_again">Avancez encore pour l\'ouvrir</string>
+    <string name="song_details_step_again">Avance encore pour l\'ouvrir</string>
     <string name="song_details_transposition">Transposition</string>
     <string name="song_details_transpose_up">Transposer vers le haut</string>
     <string name="song_details_transpose_down">Transposer vers le bas</string>
@@ -1317,12 +1317,12 @@
     <string name="picture_link_missing">Il n\'y a aucune image à télécharger à cette adresse.</string>
     <string name="picture_link_not_picture">Cette adresse mène à une page, pas à une image. Utilise l\'adresse de l\'image elle-même.</string>
     <string name="picture_link_unreachable">Impossible de télécharger l\'image : le site n\'a pas répondu ou ne le permet pas. Enregistre l\'image, puis ajoute-la depuis tes fichiers.</string>
-    <string name="song_image_refused_format">Ce type d\'image ne s\'affiche pas sur tous les appareils. Choisissez plutôt un fichier PNG, JPEG, GIF ou WebP.</string>
+    <string name="song_image_refused_format">Ce type d\'image ne s\'affiche pas sur tous les appareils. Choisis plutôt un fichier PNG, JPEG, GIF ou WebP.</string>
     <string name="song_image_refused_too_large">Cette image dépasse 8 Mo, le maximum qu\'une chanson peut contenir.</string>
     <string name="song_image_refused_too_many_pixels">Cette image dépasse 25 mégapixels, plus qu\'une chanson ne peut afficher.</string>
     <string name="song_image_refused_not_image">Ce fichier n\'est pas une image.</string>
     <string name="song_image_refused_too_large_to_read">Cette image dépasse 40 Mo, plus que Campfire ne peut lire.</string>
-    <string name="song_attachment_refused_too_large">Ce fichier dépasse 50 Mo, le maximum qu\'une chanson peut emporter. Ajoutez plutôt un lien vers lui.</string>
+    <string name="song_attachment_refused_too_large">Ce fichier dépasse 50 Mo, le maximum qu\'une chanson peut emporter. Ajoute plutôt un lien vers lui.</string>
     <string name="song_attachment_refused_format">Les fichiers de ce type ne peuvent pas être joints. Une chanson accepte les documents, les enregistrements, les vidéos, les images et les fichiers de notation musicale.</string>
     <string name="song_attachment_not_opened">Rien sur cet appareil n\'ouvre ce type de fichier.</string>
     <string name="song_attachment_pick_lost">Campfire s\'est fermé pendant que tu choisissais le fichier, il n\'a donc pas été joint. Choisis-le à nouveau.</string>

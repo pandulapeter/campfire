@@ -367,14 +367,14 @@
     <string name="app_shortcut_paste_song">Vložit píseň</string>
     <string name="app_shortcut_withdrawn">Vypnuto v nastavení Campfire</string>
     <!-- Home screen widgets: the texts they show, which the app writes into their snapshot in its language -->
-    <string name="widget_empty_library">Přidejte písně v Campfire</string>
+    <string name="widget_empty_library">Přidej písně v Campfire</string>
     <string name="widget_songs_off">Písně jsou v Campfire vypnuté</string>
     <string name="widget_setlists_off">Setlisty jsou v Campfire vypnuté</string>
     <string name="widget_next_gig">Příští koncert</string>
     <string name="widget_next_gig_description">Setlist s nejbližším datem od dneška</string>
     <string name="widget_no_upcoming_setlist">Žádný nadcházející setlist</string>
     <string name="widget_setlist_missing">Tento setlist už v knihovně není</string>
-    <string name="widget_choose_setlist">Vyberte setlist</string>
+    <string name="widget_choose_setlist">Vyber setlist</string>
     <string name="widget_set_up">Nastavení widgetu</string>
     <string name="widget_no_matching_songs">Filtru tohoto widgetu neodpovídá žádná píseň</string>
     <string name="widget_random_picks_filter_description">Výběr pochází z písní s kterýmkoli ze zvolených štítků, v kterémkoli ze zvolených jazyků. Skupina bez výběru ponechá všechny písně.</string>
