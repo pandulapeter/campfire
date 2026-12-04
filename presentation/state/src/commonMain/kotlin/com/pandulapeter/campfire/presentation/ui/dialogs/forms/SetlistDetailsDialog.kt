@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.ui.focus.FocusRequester
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberSingleConfirmation
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
@@ -125,6 +126,7 @@ fun SetlistDetailsDialog(
     var hasTitleBeenFocused by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = isTitleFocused)
+    val descriptionFocusRequester = remember { FocusRequester() }
     val confirmOnce = rememberSingleConfirmation()
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
@@ -152,7 +154,7 @@ fun SetlistDetailsDialog(
                         }
                     },
                     label = { Text(stringResource(Res.string.setlists_new_setlist_title)) },
-                    trailingIcon = rememberClearTextButton(isVisible = setlistTitle.text.isNotEmpty(), onClear = { setlistTitle = TextFieldValue() }),
+                    trailingIcon = rememberClearTextButton(isVisible = setlistTitle.text.isNotEmpty(), focusRequester = focusRequester, onClear = { setlistTitle = TextFieldValue() }),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 )
@@ -160,11 +162,11 @@ fun SetlistDetailsDialog(
                 // Several lines rather than one, and no Done action on the keyboard: this is a sentence somebody
                 // writes about a setlist, and the return key belongs to it rather than to the dialog.
                 OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(descriptionFocusRequester),
                     value = description,
                     onValueChange = { description = it.take(MAX_DESCRIPTION_LENGTH) },
                     label = { Text(stringResource(Res.string.setlists_description)) },
-                    trailingIcon = rememberClearTextButton(isVisible = description.isNotEmpty(), onClear = { description = "" }),
+                    trailingIcon = rememberClearTextButton(isVisible = description.isNotEmpty(), focusRequester = descriptionFocusRequester, onClear = { description = "" }),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     minLines = DESCRIPTION_LINES,
                     maxLines = DESCRIPTION_LINES,

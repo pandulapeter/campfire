@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -174,6 +176,7 @@ private fun SongAttachmentFields(
     color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
     val unnamed = attachmentLabel(attachment.copy(name = null))
     Row(
         modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -186,13 +189,13 @@ private fun SongAttachmentFields(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).focusRequester(focusRequester),
             value = attachment.name.orEmpty(),
             onValueChange = { name -> onChange(attachment.copy(name = ChordProDirectiveValues.typed(name))) },
             label = { Text(stringResource(Res.string.song_details_link_name)) },
             placeholder = { Text(unnamed) },
             supportingText = { Text(if (size == null) stringResource(Res.string.song_details_attachment_missing) else formattedSize(size)) },
-            trailingIcon = rememberClearTextButton(isVisible = !attachment.name.isNullOrEmpty(), onClear = { onChange(attachment.copy(name = null)) }),
+            trailingIcon = rememberClearTextButton(isVisible = !attachment.name.isNullOrEmpty(), focusRequester = focusRequester, onClear = { onChange(attachment.copy(name = null)) }),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { keyboardController?.hide() }),

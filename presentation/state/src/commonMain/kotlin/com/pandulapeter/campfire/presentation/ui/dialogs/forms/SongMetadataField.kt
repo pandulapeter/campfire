@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,12 +46,13 @@ internal fun SongMetadataField(
     maxLength: Int = Int.MAX_VALUE,
     onDone: (() -> Unit)? = null,
 ) {
+    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     // The value based text field, whose VisualTransformation Compose 1.13 deprecates for TextFieldState's
     // OutputTransformation, which this has not moved to yet.
     @Suppress("DEPRECATION")
     OutlinedTextField(
-        modifier = modifier,
+        modifier = modifier.focusRequester(focusRequester),
         value = value,
         onValueChange = { newValue ->
             onValueChange(
@@ -67,7 +71,7 @@ internal fun SongMetadataField(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), onClear = { onValueChange("") }),
+        trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,
         visualTransformation = if (field == Field.DURATION) DurationDigitsTransformation else VisualTransformation.None,
         // Next walks the form; the final Done confirms creation or puts the editing form's keyboard away.

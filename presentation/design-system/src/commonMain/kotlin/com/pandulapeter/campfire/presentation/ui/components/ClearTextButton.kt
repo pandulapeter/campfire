@@ -18,6 +18,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -36,10 +37,14 @@ import org.jetbrains.compose.resources.painterResource
  * and a field that always had one would give up that width to an empty corner, which leaves the year next to the
  * album no room for four digits. The slot comes with the first character and goes with the last, so the text it
  * makes room for is never long enough to be moved by it.
+ *
+ * @param focusRequester The field's own, in a form of several: the emptied field takes the focus, or what is typed next
+ *   would go on into the one that had it.
  */
 @Composable
 fun rememberClearTextButton(
     isVisible: Boolean,
+    focusRequester: FocusRequester? = null,
     onClear: () -> Unit,
 ): (@Composable () -> Unit)? {
     // Starting from where the field is rather than from empty, so that a field opened on text has its button from the
@@ -62,7 +67,10 @@ fun rememberClearTextButton(
                     .focusProperties { canFocus = false },
                 icon = painterResource(Res.drawable.ic_clear),
                 label = stringResource(Res.string.songs_clear),
-                onClick = onClear,
+                onClick = {
+                    onClear()
+                    focusRequester?.requestFocus()
+                },
             )
         }
     }

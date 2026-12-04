@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -116,14 +119,17 @@ private fun CatalogueQueryField(
     label: String,
     onValueChange: (String) -> Unit,
     onSearch: () -> Unit,
-) = OutlinedTextField(
-    modifier = modifier,
-    value = value,
-    onValueChange = { onValueChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
-    label = { Text(label) },
-    trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), onClear = { onValueChange("") }),
-    singleLine = true,
-    // A name is searched for as it is spelled, so autocorrect is off for the reason it is off in the list screens' search.
-    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-)
+) {
+    val focusRequester = remember { FocusRequester() }
+    OutlinedTextField(
+        modifier = modifier.focusRequester(focusRequester),
+        value = value,
+        onValueChange = { onValueChange(it.replace("\n", "").take(MAX_SEARCH_QUERY_LENGTH)) },
+        label = { Text(label) },
+        trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
+        singleLine = true,
+        // A name is searched for as it is spelled, so autocorrect is off for the reason it is off in the list screens' search.
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+    )
+}

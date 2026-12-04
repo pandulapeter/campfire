@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -208,6 +211,8 @@ private fun SongLinkFields(
     color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val nameFocusRequester = remember { FocusRequester() }
+    val addressFocusRequester = remember { FocusRequester() }
     Row(
         modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -217,21 +222,21 @@ private fun SongLinkFields(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
                 value = link.name.orEmpty(),
                 onValueChange = { name -> onChange(link.copy(name = ChordProDirectiveValues.typed(name))) },
                 label = { Text(stringResource(Res.string.song_details_link_name)) },
                 placeholder = { Text(linkLabel(link.url)) },
-                trailingIcon = rememberClearTextButton(isVisible = !link.name.isNullOrEmpty(), onClear = { onChange(link.copy(name = null)) }),
+                trailingIcon = rememberClearTextButton(isVisible = !link.name.isNullOrEmpty(), focusRequester = nameFocusRequester, onClear = { onChange(link.copy(name = null)) }),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             )
             AddressTextField(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(addressFocusRequester),
                 value = link.url,
                 onValueChange = { url -> onChange(link.copy(url = url.filterNot { it == '\n' || it == '\r' })) },
                 label = { Text(stringResource(Res.string.song_details_link_address)) },
-                trailingIcon = rememberClearTextButton(isVisible = link.url.isNotEmpty(), onClear = { onChange(link.copy(url = "")) }),
+                trailingIcon = rememberClearTextButton(isVisible = link.url.isNotEmpty(), focusRequester = addressFocusRequester, onClear = { onChange(link.copy(url = "")) }),
                 isError = isDuplicate || (link.url.isNotBlank() && ChordProLinks.usableUrl(link.url) == null) ||
                     (link.url.isBlank() && !link.name.isNullOrBlank()),
                 supportingText = if (isDuplicate) ({ Text(stringResource(Res.string.song_details_link_duplicate)) }) else null,

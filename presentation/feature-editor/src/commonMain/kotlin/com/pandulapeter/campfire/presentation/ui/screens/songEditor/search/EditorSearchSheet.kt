@@ -138,7 +138,7 @@ internal fun EditorSearchSheet(
                 state = search.query,
                 label = { Text(stringResource(Res.string.song_editor_find_query)) },
                 leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_search), contentDescription = null) },
-                trailingIcon = rememberClearTextButton(isVisible = search.query.text.isNotEmpty(), onClear = { search.query.clearText() }),
+                trailingIcon = rememberClearTextButton(isVisible = search.query.text.isNotEmpty(), focusRequester = queryFocusRequester, onClear = { search.query.clearText() }),
                 // Inside the field rather than under it, where a line kept for it even while empty would push the replacement
                 // further from the query than the fields of any other form are from each other.
                 suffix = {
@@ -166,7 +166,7 @@ internal fun EditorSearchSheet(
                     state = search.replacement,
                     label = { Text(stringResource(Res.string.song_editor_find_replacement)) },
                     leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_find_replace), contentDescription = null) },
-                    trailingIcon = rememberClearTextButton(isVisible = search.replacement.text.isNotEmpty(), onClear = { search.replacement.clearText() }),
+                    trailingIcon = rememberClearTextButton(isVisible = search.replacement.text.isNotEmpty(), focusRequester = replacementFocusRequester, onClear = { search.replacement.clearText() }),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                     onKeyboardAction = KeyboardActionHandler { keyboardController?.hide() },

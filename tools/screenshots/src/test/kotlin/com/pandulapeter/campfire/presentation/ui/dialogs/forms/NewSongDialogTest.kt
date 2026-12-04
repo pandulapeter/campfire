@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.create
+import com.pandulapeter.campfire.presentation.resources.songs_clear
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -48,6 +50,16 @@ internal class NewSongDialogTest {
         onNodeWithText(string(Res.string.create)).performClick()
         waitForLibrary { songFileNames().size > before.size }
         assertEquals(before + "another_song_from_a_test.cho", songFileNames())
+    }
+
+    @Test
+    fun `a field emptied with its clear button is the one typed in next`() = runAppTest {
+        openNewSong()
+        onAllNodes(hasSetTextAction())[1].performTextInput("Artist")
+        onAllNodes(hasSetTextAction())[0].performTextInput(TITLE)
+        waitForIdle()
+        onAllNodesWithContentDescription(string(Res.string.songs_clear))[1].performClick()
+        onAllNodes(hasSetTextAction())[1].assertIsFocused()
     }
 
     @Test
