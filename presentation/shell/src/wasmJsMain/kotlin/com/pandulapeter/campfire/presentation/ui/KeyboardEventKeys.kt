@@ -30,7 +30,7 @@ internal fun KeyboardEvent.isShortcut(shortcut: KeyShortcut): Boolean {
 
 private fun KeyboardEvent.letterKey(): Key? {
     val letter = code.removePrefix("Key").takeIf { code.startsWith("Key") && it.length == 1 } ?: key.takeIf { it.length == 1 } ?: return null
-    return letterKeys[letter.uppercase().single()]
+    return letterKeys[letter.single().uppercaseChar()]
 }
 
 /** Whether [event] is typed into a field: the hidden input of a focused Compose field, or anything else editable. */
