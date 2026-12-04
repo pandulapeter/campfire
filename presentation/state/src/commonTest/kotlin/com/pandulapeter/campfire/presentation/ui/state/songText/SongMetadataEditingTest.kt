@@ -89,6 +89,13 @@ class SongMetadataEditingTest {
     }
 
     @Test
+    fun `a capo changed alone takes a key naming what sounded above the old one to the chords’ own`() = runTest {
+        val text = "{title: A}\n{key: A}\n{capo: 2}\n[G]One [C]two [D]three [G]four"
+        editing().setSongPlaying(draftTarget, values = mapOf(Field.KEY to "A", Field.CAPO to "4"), offeredValues = mapOf(Field.KEY to "A", Field.CAPO to "2"))
+        assertEquals("{title: A}\n{key: G}\n{capo: 4}\n[G]One [C]two [D]three [G]four", editedText(text))
+    }
+
+    @Test
     fun `a key typed in the German notation is written in the standard one`() = runTest {
         notation = UserPreferences.Notation.GERMAN
         editing().setSongPlaying(draftTarget, values = mapOf(Field.KEY to "B"), offeredValues = mapOf(Field.KEY to ""))

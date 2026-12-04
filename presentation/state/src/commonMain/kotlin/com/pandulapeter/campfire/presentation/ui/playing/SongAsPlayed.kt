@@ -11,8 +11,11 @@ package com.pandulapeter.campfire.presentation.ui.playing
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
+import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
@@ -40,15 +43,24 @@ data class SongAsPlayed(
     /**
      * [text] rewritten, every other byte of it kept: its notation, its comments, its layout. Chords that do not move keep
      * their spelling too, which the reader's accidentals would otherwise respell. The song's later changes of tempo are
-     * scaled with [tempo] as the page plays them ([withTempo]).
+     * scaled with [tempo] as the page plays them ([withTempo]). A `{key}` naming what sounds above the file's own capo is
+     * true with that capo alone, so another capo is written under the key of the chords, which every reader finds.
      */
     fun applyTo(text: String): String = ChordProMetadataFields.set(
-        text = (if (semitones == 0) text else ChordProTransposer.transposeText(text, semitones, preferFlats)).withTempoChangesScaled(),
+        text = (if (capo == null) text else text.withKeyOfChords()).transposed().withTempoChangesScaled(),
         values = buildMap {
             capo?.let { put(ChordProMetadataFields.Field.CAPO, it.takeIf { fret -> fret != 0 }?.toString()) }
             tempo?.let { put(ChordProMetadataFields.Field.TEMPO, it.toString()) }
         },
     )
+
+    private fun String.withKeyOfChords() = SongKeys.capoChartKeyOf(ChordProParser.parse(this))?.let { key ->
+        ChordProMetadataFields.set(text = inStandardNotation(), values = mapOf(ChordProMetadataFields.Field.KEY to key))
+    } ?: this
+
+    private fun String.transposed() = if (semitones == 0) this else ChordProTransposer.transposeText(this, semitones, preferFlats)
+
+    private fun String.inStandardNotation() = ChordProNotation.convertText(this, ChordNotation.STANDARD, ChordNotation.STANDARD)
 
     /**
      * Each change of tempo in the body at its ratio to the song's own tempo, read as [withTempo] reads it. This runs

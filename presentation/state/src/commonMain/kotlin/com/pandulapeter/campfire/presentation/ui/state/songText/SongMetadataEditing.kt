@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
+import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -245,6 +246,9 @@ class SongMetadataEditing(
      * Writes the fields of the "Song defaults" sheet that were changed there, and only those, as [setSongMetadata]
      * does. The key is typed in the reader's notation and written in the standard one, converted on its own rather
      * than with the file around it, which is already in the standard notation; a blank value takes a directive off.
+     *
+     * A `{key}` naming what sounds above the capo is true with that capo alone, so a capo changed on its own takes it to
+     * the key of the chords, which is what the song is in.
      */
     fun setSongPlaying(
         target: SongEditTarget,
@@ -254,8 +258,22 @@ class SongMetadataEditing(
         val changed = values
             .filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
             .mapValues { (field, value) -> if (field == ChordProMetadataFields.Field.KEY) fileKeyOf(value) else value }
-        if (changed.isNotEmpty()) editSong(target) { text -> ChordProMetadataFields.set(text = text, values = changed) }
+        if (changed.isEmpty()) return
+        val isCapoChangedAlone = ChordProMetadataFields.Field.CAPO in changed && ChordProMetadataFields.Field.KEY !in changed
+        editSong(target) { text ->
+            val keyOfChords = if (isCapoChangedAlone) SongKeys.capoChartKeyOf(ChordProParser.parse(fileTextOf(target, text))) else null
+            val key = keyOfChords?.let { mapOf(ChordProMetadataFields.Field.KEY to textKeyOf(target, it)) }.orEmpty()
+            ChordProMetadataFields.set(text = text, values = changed + key)
+        }
     }
+
+    /** The notation the text edited for [target] is in: the reader's in the editor's field, the standard one in a file. */
+    private fun notationOf(target: SongEditTarget) = if (target is SongEditTarget.EditorDraft) editorNotation() else UserPreferences.Notation.STANDARD
+
+    private fun fileTextOf(target: SongEditTarget, text: String) = songRenderer.fileTextOf(text, notationOf(target))
+
+    /** [key], in the standard notation, as the text edited for [target] names it. */
+    private fun textKeyOf(target: SongEditTarget, key: String) = songRenderer.editorKeyOf(key, notationOf(target)) ?: key
 
     /** Reopens the song edit sheet [saved] names over [song], through the opener its menu uses, see `SavedDialogRestorer`. */
     fun showSavedSongEdit(saved: SavedDialog.SongEdit, song: Song) = when (saved.kind) {

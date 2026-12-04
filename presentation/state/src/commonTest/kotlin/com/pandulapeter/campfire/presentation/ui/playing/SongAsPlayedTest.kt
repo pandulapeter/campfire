@@ -69,6 +69,18 @@ class SongAsPlayedTest {
     }
 
     @Test
+    fun `a key naming what sounds above the file’s capo is written as the chords’ own under another capo`() {
+        // G shapes at the second fret, keyed by the A they sound in.
+        val soundingChart = "{title: Song}\n{key: A}\n{capo: 2}\n[G]One [C]two [D]three [G]four\n"
+        fun written(playback: SongPlayback) = assertNotNull(songAsPlayedOf(playback, guitar)).applyTo(soundingChart)
+        assertEquals("{title: Song}\n{key: G}\n[G]One [C]two [D]three [G]four\n", written(playback(capo = 0)))
+        assertEquals("{title: Song}\n{key: G}\n{capo: 4}\n[G]One [C]two [D]three [G]four\n", written(playback(capo = 4)))
+        assertEquals("{title: Song}\n{key: A}\n[A]One [D]two [E]three [A]four\n", written(playback(capo = 0, capoKeepsKey = true)))
+        // The file's own capo played, its key stays the one that sounds.
+        assertEquals("{title: Song}\n{key: B}\n{capo: 2}\n[A]One [D]two [E]three [A]four\n", written(playback(transposition = 2)))
+    }
+
+    @Test
     fun `a keyboard player who keeps the key and changes nothing shown rewrites nothing`() {
         assertNull(songAsPlayedOf(playback(capo = 2, capoKeepsKey = true), keyboard))
         assertNull(songAsPlayedOf(playback(capo = 4, capoKeepsKey = true), keyboard))
