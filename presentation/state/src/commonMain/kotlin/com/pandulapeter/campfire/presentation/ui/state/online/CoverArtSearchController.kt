@@ -68,11 +68,11 @@ class CoverArtSearchController(
     fun coverArtQueryOf(song: Song, target: SongEditTarget) = songTextOf(target)?.let { text ->
         val metadata = ChordProParser.parse(text).metadata
         CoverArtQuery(
-            artist = metadata.artists.firstOrNull().orEmpty(),
+            artist = metadata.artists.firstOrNull().orEmpty().withoutPlaceholderArtist(),
             album = metadata.album.orEmpty(),
             title = metadata.title ?: song.title,
         )
-    } ?: CoverArtQuery(artist = song.filedArtist, album = "", title = song.title)
+    } ?: CoverArtQuery(artist = song.filedArtist.withoutPlaceholderArtist(), album = "", title = song.title)
 
     /** Searches for [query], cancelling the search still running: only the question asked last is still being asked. */
     fun searchCoverArt(query: CoverArtQuery) {

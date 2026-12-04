@@ -112,6 +112,6 @@ class SongDetailsLookupController(
  */
 fun songDetailsQueryOf(song: Song, draft: Map<ChordProMetadataFields.Field, String>) = SongDetailsQuery(
     title = draft[ChordProMetadataFields.Field.TITLE].orEmpty().trim(),
-    artist = draft[ChordProMetadataFields.Field.ARTIST].orEmpty().trim().let { if (it == song.artist) song.filedArtist else it },
+    artist = draft[ChordProMetadataFields.Field.ARTIST].orEmpty().trim().let { if (it == song.artist) song.filedArtist else it }.withoutPlaceholderArtist(),
     album = draft[ChordProMetadataFields.Field.ALBUM].orEmpty().trim(),
 )

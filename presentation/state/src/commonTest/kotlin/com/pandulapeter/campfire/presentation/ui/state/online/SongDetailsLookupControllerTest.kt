@@ -20,6 +20,9 @@ import com.pandulapeter.campfire.domain.api.catalogue.SearchSongDetailsUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
+import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.new_song_placeholder_artist
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -53,6 +56,13 @@ class SongDetailsLookupControllerTest {
         val draft = mapOf(ChordProMetadataFields.Field.TITLE to "Wonderwall")
 
         assertEquals(SongDetailsQuery(title = "Wonderwall", artist = "", album = ""), songDetailsQueryOf(song, draft))
+    }
+
+    @Test
+    fun `an artist nobody named is not asked for`() {
+        val draft = mapOf(ChordProMetadataFields.Field.TITLE to "Help!", ChordProMetadataFields.Field.ARTIST to LocalizedStrings.get(Res.string.new_song_placeholder_artist))
+
+        assertEquals(SongDetailsQuery(title = "Help!", artist = "", album = ""), songDetailsQueryOf(song, draft))
     }
 
     @Test
