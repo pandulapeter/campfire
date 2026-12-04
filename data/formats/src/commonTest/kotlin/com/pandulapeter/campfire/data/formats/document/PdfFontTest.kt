@@ -39,16 +39,17 @@ class PdfFontTest {
 
     @Test
     fun `overlapping CID width ranges are rejected quickly`() {
-        val file = PdfFile(PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET"))
+        val document = PdfTestWriter.song("BT /F1 10 Tf 50 700 Td (text) Tj ET")
         fun font(widths: String) = PdfSyntax(
             "<< /Subtype /Type0 /DescendantFonts [<< /Subtype /CIDFontType2 /W [$widths] >>] >>".encodeToByteArray(),
         ).next() as PdfDictionary
         val overlapping = font("0 65535 500 ".repeat(33_000))
-        assertFailsWith<IllegalArgumentException> { PdfFont(file, overlapping) }
+        assertFailsWith<IllegalArgumentException> { PdfFont(PdfFile(document), overlapping) }
         // Compared with as many ranges of one code each, which a real font reads in full: writing every overlapping
-        // range before refusing them is two billion writes.
+        // range before refusing them is two billion writes, and the two that fit the limit four times the single ones. A
+        // file of its own for each read, since a file refuses every font once its budget for them is spent.
         val single = font((0 until 33_000).joinToString(" ") { "$it $it 500" })
-        assertTakesTimeLikeItsTwin(overlapping, single, times = 4) { dictionary -> runCatching { PdfFont(file, dictionary) } }
+        assertTakesTimeLikeItsTwin(overlapping, single, times = 32) { dictionary -> runCatching { PdfFont(PdfFile(document), dictionary) } }
     }
 
     @Test
