@@ -105,10 +105,13 @@ internal object ImportPlanner {
      * at the song that replaced it. So every song is held against the library first, and only then against the songs
      * before it, with the library files the batch carries known. A song that wants the name of one of those is one more
      * song of the batch wanting a name an earlier one has, which goes in numbered.
+     *
+     * @param setlistSongs See [SongCopies.of].
      */
     suspend fun planSongs(
         incoming: List<IncomingSong>,
         libraryFileNames: Collection<String>,
+        setlistSongs: Map<Int, List<Set<String>>> = emptyMap(),
         readLibraryText: suspend (fileName: String) -> String?,
     ): List<ImportPlan.SongEntry> {
         val libraryFamilies = libraryFileNames.groupedByFamily(LibraryFiles.SONG_EXTENSIONS)
@@ -149,12 +152,23 @@ internal object ImportPlanner {
             suspend fun isSameAs(fileName: String) = arrivedAsComparables.getOrPut(fileName) {
                 (if (fileName in libraryTexts) libraryTexts[fileName] else readLibraryText(fileName))?.let(::formattedComparable)
             } == comparable
-            // The sibling it arrived as is tried before the family's first file holding its text, which matters where the
-            // library holds that text twice: a setlist of the batch naming the sibling then still points where the library's does.
+            // The file it arrived as is tried before the family's first file holding its text, which matters where the
+            // library holds that text twice: a setlist of the batch naming that file then still points where the library's does.
             val libraryFileName = numberedSiblings[index]?.takeIf { comparable != null && isSameAs(it) }
-                ?: comparable?.let(family::libraryFileNameOf)
+                ?: comparable?.let { family.libraryFileNamesOf(it).firstOrNull() }
                 ?: arrivedAs?.takeIf { isSameAs(it) }
             LibraryMatch(family = family, comparable = comparable, libraryFileName = libraryFileName)
+        }.toMutableList()
+        // How many copies of its group before it the library lacks too, for a song that is one of SongCopies.
+        val copyRanks = mutableMapOf<Int, Int>()
+        SongCopies.of(songs, setlistSongs, ::formattedComparable).forEach { copies ->
+            val first = libraryMatches[copies.first()]
+            SongCopies.libraryFileNames(
+                arrivedAs = copies.map { songs[it].sourceFileName.orEmpty() },
+                matches = copies.map { libraryMatches[it].libraryFileName },
+                held = first.comparable?.let(first.family::libraryFileNamesOf).orEmpty(),
+            ).forEachIndexed { index, fileName -> libraryMatches[copies[index]] = libraryMatches[copies[index]].copy(libraryFileName = fileName) }
+            copies.filter { libraryMatches[it].libraryFileName == null }.forEachIndexed { rank, index -> copyRanks[index] = rank }
         }
         val keptLibraryFileNames = libraryMatches.mapNotNullTo(hashSetOf()) { it.libraryFileName }
         val askedLibraryFileNames = hashSetOf<String>()
@@ -165,7 +179,7 @@ internal object ImportPlanner {
             }
             // Folded only once there is an earlier song of the family to hold it against.
             val comparable = libraryComparable ?: if (family.hasPlannedSongs) formattedComparable(song.text) else null
-            val repeatedEntryIndex = comparable?.let(family::plannedEntryIndexOf)
+            val repeatedEntryIndex = comparable?.let { family.plannedEntryIndicesOf(it).getOrNull(copyRanks[index] ?: 0) }
             if (repeatedEntryIndex != null) {
                 return@mapIndexed song.toEntry(status = ImportPlan.Status.IDENTICAL, repeatedEntryIndex = repeatedEntryIndex)
             }
@@ -245,8 +259,9 @@ internal object ImportPlanner {
     fun plannedSongFileNames(songs: List<ImportPlan.SongEntry>): SongFileNames {
         val fileNames = arrayOfNulls<String>(songs.size)
         val songFileNames = mutableMapOf<Int?, MutableMap<String, String>>()
+        val copies = SongCopies.FileNames()
         songs.forEachIndexed { index, entry ->
-            val fileName = entry.repeatedEntryIndex?.let(fileNames::getOrNull) ?: entry.fileName
+            val fileName = entry.repeatedEntryIndex?.let(fileNames::getOrNull) ?: copies.nameOf(entry)
             fileNames[index] = fileName
             entry.sourceFileName?.let { songFileNames.getOrPut(entry.origin) { mutableMapOf() }[it] = fileName }
         }
@@ -361,7 +376,7 @@ internal object ImportPlanner {
         members: List<String>,
         libraryTexts: Map<String, String?>,
     ): SongFamily {
-        val libraryFileNames = mutableMapOf<String, String>()
+        val libraryFileNames = mutableMapOf<String, MutableList<String>>()
         // The spelling the library lists the desired name under. Every name recorded here is what the setlists of the
         // batch are pointed at and what the import opens, so it has to be one the song list holds - and a file system
         // that does not tell case apart (macOS and Windows), or the two Unicode forms (APFS), answers a read of the
@@ -377,7 +392,7 @@ internal object ImportPlanner {
             // with nothing listed under any spelling of it, it is a file written since the scan, under its own name.
             val listedName = if (fileName == desired) listedDesired ?: desired else fileName
             if (fileName == desired) takenFileName = listedName
-            libraryFileNames.getOrPut(formattedComparable(text)) { listedName }
+            libraryFileNames.getOrPut(formattedComparable(text)) { mutableListOf() } += listedName
         }
         return SongFamily(takenFileName = takenFileName, libraryFileNames = libraryFileNames)
     }
@@ -402,11 +417,11 @@ internal object ImportPlanner {
          * question, and what replacing it writes over. Null while the name is free.
          */
         val takenFileName: String?,
-        /** The library file each comparable text of the family is found in. */
-        private val libraryFileNames: Map<String, String>,
+        /** The library files each comparable text of the family is found in, in the order of [familyCandidates]. */
+        private val libraryFileNames: Map<String, List<String>>,
     ) {
         private val plannedSongs = mutableListOf<IndexedValue<String>>()
-        private val plannedEntryIndices = mutableMapOf<String, Int>()
+        private val plannedEntryIndices = mutableMapOf<String, MutableList<Int>>()
         private var foldedSongCount = 0
 
         /** Whether the library holds any text in this family, which is what makes folding an incoming song worth it. */
@@ -415,15 +430,15 @@ internal object ImportPlanner {
         /** Whether an earlier song of the batch has been planned under this name, which is what a repeat is held against. */
         val hasPlannedSongs get() = plannedSongs.isNotEmpty()
 
-        fun libraryFileNameOf(comparable: String) = libraryFileNames[comparable]
+        fun libraryFileNamesOf(comparable: String) = libraryFileNames[comparable].orEmpty()
 
         /** The texts planned so far are only folded once a second song asks about them, which most never see. */
-        fun plannedEntryIndexOf(comparable: String): Int? {
+        fun plannedEntryIndicesOf(comparable: String): List<Int> {
             while (foldedSongCount < plannedSongs.size) {
                 val song = plannedSongs[foldedSongCount++]
-                plannedEntryIndices.getOrPut(formattedComparable(song.value)) { song.index }
+                plannedEntryIndices.getOrPut(formattedComparable(song.value)) { mutableListOf() } += song.index
             }
-            return plannedEntryIndices[comparable]
+            return plannedEntryIndices[comparable].orEmpty()
         }
 
         fun plan(index: Int, text: String) {

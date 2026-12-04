@@ -540,7 +540,7 @@ internal class ImportPlannerTest {
         val incoming = listOf(ImportPlanner.IncomingSong(fileName = "wonderwall.cho", text = A, sourceFileName = "Wonderwall.cho"))
 
         listOf(library.folding(), library.exact()).forEach { read ->
-            val plan = ImportPlanner.planSongs(incoming, library.keys, read)
+            val plan = ImportPlanner.planSongs(incoming, library.keys, readLibraryText = read)
 
             assertEquals(listOf(ImportPlan.Status.IDENTICAL), plan.map { it.status })
             assertEquals(listOf("Wonderwall.cho"), plan.map { it.fileName })
@@ -553,7 +553,7 @@ internal class ImportPlannerTest {
         val library = mapOf("Wonderwall.cho" to A)
         val incoming = listOf(ImportPlanner.IncomingSong(fileName = "wonderwall.cho", text = B, sourceFileName = null))
 
-        val plan = ImportPlanner.planSongs(incoming, library.keys, library.folding())
+        val plan = ImportPlanner.planSongs(incoming, library.keys, readLibraryText = library.folding())
 
         assertEquals(listOf(ImportPlan.Status.CONFLICTING), plan.map { it.status })
         assertEquals("wonderwall.cho", plan.single().fileName)
@@ -566,7 +566,7 @@ internal class ImportPlannerTest {
         val library = mapOf("Wonderwall.cho" to A)
         val incoming = listOf(ImportPlanner.IncomingSong(fileName = "wonderwall.cho", text = B, sourceFileName = null))
 
-        val plan = ImportPlanner.planSongs(incoming, library.keys, library.exact())
+        val plan = ImportPlanner.planSongs(incoming, library.keys, readLibraryText = library.exact())
 
         assertEquals(listOf(ImportPlan.Status.NEW), plan.map { it.status })
         assertNull(plan.single().replacesFileName)
@@ -579,7 +579,7 @@ internal class ImportPlannerTest {
         val incoming = listOf(ImportPlanner.IncomingSong(fileName = "\u0439\u043e\u0433\u0430.cho", text = A, sourceFileName = null))
 
         listOf(library.folding(), library.exact()).forEach { read ->
-            val plan = ImportPlanner.planSongs(incoming, library.keys, read)
+            val plan = ImportPlanner.planSongs(incoming, library.keys, readLibraryText = read)
 
             assertEquals(listOf(ImportPlan.Status.IDENTICAL), plan.map { it.status })
             assertEquals(listOf(library.keys.single()), plan.map { it.fileName })

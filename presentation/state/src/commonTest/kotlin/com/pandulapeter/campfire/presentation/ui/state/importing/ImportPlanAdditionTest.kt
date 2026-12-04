@@ -68,6 +68,18 @@ class ImportPlanAdditionTest {
     }
 
     @Test
+    fun `an encore an added setlist names stays a song of its own beside the one under review`() {
+        val plan = plan(songs = listOf(song("a.cho")))
+        val added = plan(
+            songs = listOf(song("a.cho"), song("a.cho", sourceFileName = "a_2.cho")),
+            setlists = listOf(setlist("set.setlist.json", "a.cho", "a_2.cho")),
+        )
+        val merged = plan.withAdded(added)
+        assertEquals(listOf(null, 0, null), merged.songs.map { it.repeatedEntryIndex })
+        assertSame(merged, merged.withAdded(added))
+    }
+
+    @Test
     fun `a name the review already asks about is asked about once - the added song going in numbered`() {
         val plan = plan(songs = listOf(song("a.cho", text = "{title: A}\none", status = ImportPlan.Status.CONFLICTING)))
         val merged = plan.withAdded(plan(songs = listOf(song("a.cho", text = "{title: A}\ntwo", status = ImportPlan.Status.CONFLICTING))))

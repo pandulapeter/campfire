@@ -33,21 +33,34 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * @return This plan itself where [added] brings nothing it does not list.
  */
 internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
-    val firstIndexByText = mutableMapOf<String, Int>()
-    songs.forEachIndexed { index, entry -> firstIndexByText.getOrPut(ChordProSplitter.comparable(entry.text)) { index } }
+    // Several where a setlist keeps copies of one song apart, which the copies of the added batch are then matched with in turn.
+    val indicesByText = mutableMapOf<String, MutableList<Int>>()
+    songs.forEachIndexed { index, entry ->
+        if (entry.repeatedEntryIndex == null) indicesByText.getOrPut(ChordProSplitter.comparable(entry.text)) { mutableListOf() } += index
+    }
+    val addedCountByText = mutableMapOf<String, Int>()
+    val matches = arrayOfNulls<Int>(added.songs.size)
     val addedSetlists = added.setlists.filter { entry -> setlists.none { it.setlist == entry.setlist && it.isDated == entry.isDated } }
     val namedByAddedSetlists = addedSetlists.flatMapTo(hashSetOf()) { entry -> entry.setlist.entries.map { it.songFileName } }
     val originOffset = sourceNames.size
     val addedIndices = arrayOfNulls<Int>(added.songs.size)
     val addedSongs = mutableListOf<ImportPlan.SongEntry>()
     added.songs.forEachIndexed { index, entry ->
-        val comparable = ChordProSplitter.comparable(entry.text)
-        val match = firstIndexByText[comparable]
+        val repeated = entry.repeatedEntryIndex
+        val match = if (repeated != null) {
+            matches[repeated]
+        } else {
+            val comparable = ChordProSplitter.comparable(entry.text)
+            val rank = addedCountByText[comparable] ?: 0
+            addedCountByText[comparable] = rank + 1
+            indicesByText[comparable]?.getOrNull(rank)
+        }
+        matches[index] = match
         val shifted = entry.copy(origin = entry.origin?.plus(originOffset))
         val kept = when {
             // A repeat within the added batch keeps pointing at its own first copy, which is kept in its new place.
-            match == null || match >= songs.size -> shifted.copy(repeatedEntryIndex = entry.repeatedEntryIndex?.let(addedIndices::get))
-            match < songs.size && entry.sourceFileName in namedByAddedSetlists -> shifted.copy(
+            match == null -> shifted.copy(repeatedEntryIndex = repeated?.let(addedIndices::get))
+            entry.sourceFileName in namedByAddedSetlists -> shifted.copy(
                 fileName = songs[match].fileName,
                 status = ImportPlan.Status.IDENTICAL,
                 repeatedEntryIndex = match,
@@ -56,9 +69,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
 
             else -> null
         } ?: return@forEachIndexed
-        val newIndex = songs.size + addedSongs.size
-        addedIndices[index] = newIndex
-        if (match == null) firstIndexByText[comparable] = newIndex
+        addedIndices[index] = songs.size + addedSongs.size
         addedSongs += kept
     }
     val newSkipped = added.skippedFileNames.filterNot { it in skippedFileNames }

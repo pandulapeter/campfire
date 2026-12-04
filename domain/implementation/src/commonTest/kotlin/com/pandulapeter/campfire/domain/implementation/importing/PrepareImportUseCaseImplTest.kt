@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.importing
 
+import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -259,6 +260,20 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a song an archive’s setlist plays twice from two files arrives as two`() = runTest {
+        val staging = FakeStaging()
+        val encore = song("Encore.cho")
+        val files = listOf(encore, ImportedFile("Encore_2.cho", encore.bytes), ImportedFile("gig.setlist.json", "{}".encodeToByteArray()))
+        val plan = prepare(
+            archive = FakeArchiveRepository(staging = staging) { _, _ -> files },
+            parseSetlist = { ParsedSetlist(testSetlist(fileName = "gig.setlist.json", entries = listOf("Encore.cho", "Encore_2.cho")), isDated = true) },
+        )(listOf(staging.received(ImportedFile("gig.zip", byteArrayOf(1)))))
+
+        assertEquals(listOf(null, null), plan.songs.map { it.repeatedEntryIndex })
+        assertEquals(listOf(ImportPlan.Status.NEW, ImportPlan.Status.NEW), plan.songs.map { it.status })
+    }
+
+    @Test
     fun `a setlist is still read as one`() = runTest {
         val plan = prepare(parseSetlist = { ParsedSetlist(testSetlist(fileName = "gig.setlist.json"), isDated = true) })(
             listOf(ImportedFile("gig.setlist.json", "{}".encodeToByteArray())),
@@ -361,7 +376,7 @@ class PrepareImportUseCaseImplTest {
         archiveRepository = archive,
         songRepository = object : SongRepositoryStub() {
             override suspend fun loadSongsIfNeeded() = emptyList<Song>()
-            override fun importFileName(fallbackTitle: String, text: String) = "$fallbackTitle.cho"
+            override fun importFileName(fallbackTitle: String, text: String) = "${ChordProParser.parseMetadata(text).title ?: fallbackTitle}.cho"
         },
         songContentRepository = object : SongContentRepositoryStub() {
             override suspend fun loadSongContent(fileName: String, useCache: Boolean): SongContent? = null

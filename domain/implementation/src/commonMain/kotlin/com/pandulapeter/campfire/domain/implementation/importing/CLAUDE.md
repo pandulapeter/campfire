@@ -26,6 +26,9 @@
   sibling of its header's name that the library lists (`x_2.cho`) is held against that file, so a backup restored with
   Replace goes back onto the files it came from; a hand-named loose `x_2.cho` then asks too. Recorded names are the
   library's own spellings (case / Unicode form), so no setlist points at a name the song list lacks.
+- **Songs of one archive with the same text are one song, unless a setlist of that archive names several of them**
+  (`SongCopies`): a setlist names a file once, so a song played twice in a set is a copy of its file. Such copies are
+  matched with as many library files, or written numbered, and a second import finds them all there.
 - Songs compare by text, setlists by fields, never by stored document. An undated setlist file is compared without
   date or countdown (parsing gives it today; a replacement keeps the library's), so re-importing the demo setlist finds
   it unchanged. Setlist entries compare as they will be written, resolved first among songs of the same picked file

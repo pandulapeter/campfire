@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
+import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.DocumentRepository
@@ -181,10 +182,13 @@ internal class PrepareImportUseCaseImpl(
             (intake != ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)).also { isPicture -> if (!isPicture) triage.skippedFileNames += file.name }
         }
         val linkedImages = pictureLinks.planned(files = songFiles.map { it.file }, remainingImageSize = ImportLimits.MAX_IMPORT_IMAGES_SIZE, onProgress = onProgress)
-        val songs = planSongs(songFiles, documentFiles, triage, linkedImages, onProgress) + looseFiles.restoring
+        val parsedSetlists = parseSetlists(setlistFiles, triage)
+        val setlistSongs = parsedSetlists.filter { it.origin != null }
+            .groupBy({ it.origin!! }) { incoming -> incoming.parsed.setlist.entries.mapTo(hashSetOf()) { it.songFileName } }
+        val songs = planSongs(songFiles, documentFiles, setlistSongs, triage, linkedImages, onProgress) + looseFiles.restoring
         return ImportPlan(
             songs = songs,
-            setlists = planSetlists(setlistFiles, triage, songs),
+            setlists = planSetlists(parsedSetlists, songs),
             skippedFileNames = triage.skippedFileNames,
             oversizedFileNames = triage.oversizedFileNames,
             unreadableDocumentFileNames = triage.unreadableDocumentFileNames,
@@ -201,6 +205,7 @@ internal class PrepareImportUseCaseImpl(
     private suspend fun planSongs(
         files: List<IncomingFile>,
         documents: List<IncomingFile>,
+        setlistSongs: Map<Int, List<Set<String>>>,
         triage: ImportTriage,
         linkedImages: Map<String, ImportPlan.SongImage>,
         onProgress: (ImportProgress) -> Unit,
@@ -294,10 +299,21 @@ internal class PrepareImportUseCaseImpl(
             // The names come from the scan the app already made, so finding numbered siblings needs no directory
             // listing — on the web a listing opens every file — and only those siblings are read.
             libraryFileNames = songRepository.loadSongsIfNeeded().orEmpty().map { it.fileName },
+            setlistSongs = setlistSongs,
             // Past the cache: what matters is the file as it is now, and an import walks files the library has no
             // other reason to hold on to.
             readLibraryText = { fileName -> songContentRepository.loadSongContent(fileName, useCache = false)?.text },
         )
+    }
+
+    /** A setlist file of the batch as it was read, before the songs it names are known. */
+    private class SetlistFile(val file: ImportedFile, val origin: Int?, val parsed: ParsedSetlist)
+
+    private suspend fun parseSetlists(files: List<IncomingFile>, triage: ImportTriage) = files.mapNotNull { (file, origin) ->
+        yield()
+        val parsed = setlistRepository.parseSetlist(file.bytes.decodeLibraryText())
+        if (parsed == null) triage.skippedFileNames += file.name
+        parsed?.let { SetlistFile(file = file, origin = origin, parsed = it) }
     }
 
     /**
@@ -305,31 +321,25 @@ internal class PrepareImportUseCaseImpl(
      * its songs found by title first ([SetlistSongTitles]).
      */
     private suspend fun planSetlists(
-        files: List<IncomingFile>,
-        triage: ImportTriage,
+        setlists: List<SetlistFile>,
         songs: List<ImportPlan.SongEntry>,
     ): List<ImportPlan.SetlistEntry> {
         val songFileNames = ImportPlanner.plannedSongFileNames(songs)
         // Read only for a setlist that has songs to find by title, which no setlist of Campfire's own has.
         var librarySongs: List<Song>? = null
-        val incoming = files.mapNotNull { (file, origin) ->
+        val incoming = setlists.map { incoming ->
             yield()
-            val parsed = setlistRepository.parseSetlist(file.bytes.decodeLibraryText())
-            if (parsed == null) {
-                triage.skippedFileNames += file.name
-                return@mapNotNull null
-            }
-            val titles = file.setlistSongTitles
+            val titles = incoming.file.setlistSongTitles
             if (titles.isNotEmpty() && librarySongs == null) librarySongs = songRepository.loadSongsIfNeeded().orEmpty()
             val setlist = SetlistSongTitles.resolved(
-                setlist = parsed.setlist,
+                setlist = incoming.parsed.setlist,
                 titles = titles,
-                origin = origin,
-                batchFileNames = songFileNames.forOrigin(origin),
+                origin = incoming.origin,
+                batchFileNames = songFileNames.forOrigin(incoming.origin),
                 songs = songs,
                 librarySongs = librarySongs.orEmpty(),
             )
-            ImportPlanner.IncomingSetlist(setlist = setlist, sourceFileName = file.name, origin = origin, isDated = parsed.isDated)
+            ImportPlanner.IncomingSetlist(setlist = setlist, sourceFileName = incoming.file.name, origin = incoming.origin, isDated = incoming.parsed.isDated)
         }
         return ImportPlanner.planSetlists(
             incoming = incoming,
