@@ -447,6 +447,16 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `a metronome volume stored between two steps reads as the nearest one and is never muted by it`() {
+        fun read(volume: Float) = MetronomeSettingsDocument(volume = volume).toModel().volume
+        assertEquals(0.4f, read(0.37f))
+        assertEquals(0.7f, read(0.7f))
+        assertEquals(1f, read(0.98f))
+        assertEquals(0.1f, read(0.02f))
+        assertEquals(0f, read(0f))
+    }
+
+    @Test
     fun `a tempo of the wrong shape costs only itself`() {
         val preferences = UserPreferencesDocumentFormat.decode("""{"tempos":{"a.cho":96,"b.cho":"fast"},"uiMode":"dark"}""").document.toModel()
         assertEquals(mapOf("a.cho" to 96), preferences.tempos)

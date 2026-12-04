@@ -14,8 +14,8 @@ package com.pandulapeter.campfire.data.model.preferences
  * signature, which a song's click never touches. The choices are stored as the metronome's own ids rather than as its
  * types, so that the model depends on nothing; an id this version does not know reads as the default.
  *
- * @param volume From 0 to 1, on top of the system's own volume; at 0 the click runs on with nothing sounding, for the
- *   visual beat alone.
+ * @param volume From 0 to 1 in [VOLUME_STEPS] equal steps, on top of the system's own volume; at 0 the click runs on with
+ *   nothing sounding, for the visual beat alone.
  * @param beatLevels The accents the user drew for a time signature, keyed by the signature as written ("7/8"), so
  *   that a song in 7/8 is clicked 2+2+3 once that was set for 7/8 anywhere. A list whose length is not the
  *   signature's number of beats is ignored. A song's own accents, tapped on its panel, win over these
@@ -41,5 +41,8 @@ data class MetronomeSettings(
     companion object {
         /** The tempos the metronome plays, and so the only ones a stored override may hold. */
         val TEMPO_RANGE = 30..300
+
+        /** How many steps the volume has above silence. */
+        const val VOLUME_STEPS = 10
     }
 }

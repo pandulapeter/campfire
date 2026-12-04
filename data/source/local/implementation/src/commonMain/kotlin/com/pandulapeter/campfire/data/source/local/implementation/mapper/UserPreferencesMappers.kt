@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSet
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
+import kotlin.math.roundToInt
 
 internal fun UserPreferencesDocument.toModel() = UserPreferences(
     isPerformanceModeEnabled = isPerformanceModeEnabled,
@@ -224,7 +225,7 @@ internal fun PrintSettings.toDocument() = normalized().let { settings ->
 
 internal fun MetronomeSettingsDocument.toModel() = MetronomeSettings(
     soundId = sound,
-    volume = volume.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 1f,
+    volume = volume.takeIf { it.isFinite() }?.toVolumeStep() ?: 1f,
     subdivisionId = subdivision,
     isVisualBeatEnabled = isVisualBeatEnabled,
     isHapticBeatEnabled = isHapticBeatEnabled,
@@ -233,6 +234,15 @@ internal fun MetronomeSettingsDocument.toModel() = MetronomeSettings(
     timeSignature = timeSignature,
     isChangeOnNextBar = isChangeOnNextBar,
 )
+
+/**
+ * The nearest step of a volume stored by a version whose slider had none. Only silence itself reads as silence: a volume
+ * under half a step is the first step, since rounding it to zero would mute a click that was heard.
+ */
+private fun Float.toVolumeStep(): Float {
+    val step = (coerceIn(0f, 1f) * MetronomeSettings.VOLUME_STEPS).roundToInt()
+    return (if (this > 0f) step.coerceAtLeast(1) else step) / MetronomeSettings.VOLUME_STEPS.toFloat()
+}
 
 internal fun MetronomeSettings.toDocument() = MetronomeSettingsDocument(
     sound = soundId,
