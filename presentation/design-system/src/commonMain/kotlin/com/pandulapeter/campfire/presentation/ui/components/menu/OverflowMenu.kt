@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.PopupProperties
 import androidx.navigationevent.NavigationEventInfo
@@ -83,7 +84,12 @@ fun OverflowMenu(
         button(state::open)
         DropdownMenu(
             modifier = Modifier.layout { measurable, constraints ->
-                val limit = popupRoom.menuHeightPx(this, anchor)
+                val limit = cutMenuHeightPx(
+                    limit = popupRoom.menuHeightPx(this, anchor),
+                    contentHeight = measurable.maxIntrinsicHeight(constraints.maxWidth),
+                    padding = MENU_VERTICAL_PADDING.roundToPx(),
+                    entryHeight = MENU_ENTRY_HEIGHT.roundToPx(),
+                )
                 val placeable = measurable.measure(
                     constraints.copy(
                         minHeight = minOf(constraints.minHeight, limit),
@@ -110,6 +116,22 @@ fun OverflowMenu(
         )
     }
 }
+
+/**
+ * The height a menu of [contentHeight] takes where it may be [limit] tall: one that has to scroll ends in the middle of an
+ * entry, since a menu has no scroll bar and one cut between two entries looks like the whole of it.
+ */
+internal fun cutMenuHeightPx(limit: Int, contentHeight: Int, padding: Int, entryHeight: Int): Int {
+    if (contentHeight <= limit) return limit
+    val entries = (limit - 2 * padding - entryHeight / 2) / entryHeight
+    return if (entries < 1) limit else 2 * padding + entries * entryHeight + entryHeight / 2
+}
+
+/** Material's own padding above and below a dropdown's entries (its `DropdownMenuVerticalPadding`, internal). */
+private val MENU_VERTICAL_PADDING = 8.dp
+
+/** The height of a [CampfireMenuItem] on one line. */
+private val MENU_ENTRY_HEIGHT = 48.dp
 
 /**
  * Whether an [OverflowMenu] is open. A song row on the songs screen and in a setlist holds its own, because a long press on the row
