@@ -181,6 +181,7 @@ internal fun LoadedSongEditor(
     }
     val fontScale = userPreferences?.fontScale ?: UserPreferences.DEFAULT_FONT_SCALE
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
+    val onTransposed = rememberTextTransposition(textFieldState, songRenderer, chordSpelling.accidentals, notation)
     val windowContainerSize = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val keyboard = rememberEditorKeyboard()
@@ -298,9 +299,7 @@ internal fun LoadedSongEditor(
                         // is a tune, which the transposition moves by a transpose line of its own.
                         isTranspositionEnabled = summary.hasChords || summary.hasSheetMusic ||
                             summary.metadata.key?.let(ChordProTransposer::isMovableKey) == true,
-                        onTransposed = { semitones ->
-                            textFieldState.replaceWithTransposition(songRenderer.transposeText(textFieldState.text.toString(), semitones, chordSpelling.accidentals, notation))
-                        },
+                        onTransposed = onTransposed,
                         panes = panes,
                         hasRoomForSplitPanes = hasRoomForSplitPanes,
                         onPanesSelected = { selectedPanes = it },
