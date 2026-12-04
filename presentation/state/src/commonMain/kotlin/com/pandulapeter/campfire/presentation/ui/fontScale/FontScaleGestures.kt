@@ -21,6 +21,7 @@ import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import com.pandulapeter.campfire.presentation.ui.platform.verticalWheelNotches
 import kotlin.math.pow
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -71,7 +72,9 @@ fun Modifier.fontScaleGestures(
                 }
             }
         }
-        launch {
+        // Both listen from the start rather than from the next dispatch: Compose only runs this block once the first event is
+        // on its way, so the first touch of a song would otherwise be over its down, and a pinch that begins with it lost.
+        launch(start = CoroutineStart.UNDISPATCHED) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 var pointerCount = 0
@@ -102,7 +105,7 @@ fun Modifier.fontScaleGestures(
                 } while (event.changes.any { it.pressed })
             }
         }
-        launch {
+        launch(start = CoroutineStart.UNDISPATCHED) {
             val wheelFontScale = FontScaleAccumulator()
             awaitPointerEventScope {
                 while (true) {
