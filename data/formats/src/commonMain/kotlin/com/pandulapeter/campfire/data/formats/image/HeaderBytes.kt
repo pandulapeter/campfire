@@ -10,12 +10,12 @@
 package com.pandulapeter.campfire.data.formats.image
 
 /**
- * The first [ImageInfo.MAX_HEADER_BYTES] of a file, read without bounds exceptions: every read past [size] (or before
+ * The first [limit] bytes of a file, read without bounds exceptions: every read past [size] (or before
  * the start) is -1, so a header reader only has to check for a negative value to refuse a truncated or lying file.
  */
-internal class HeaderBytes(private val bytes: ByteArray) {
+internal class HeaderBytes(private val bytes: ByteArray, limit: Int = ImageInfo.MAX_HEADER_BYTES) {
 
-    val size = minOf(bytes.size, ImageInfo.MAX_HEADER_BYTES)
+    val size = minOf(bytes.size, limit)
 
     fun u8(offset: Int): Int = if (offset in 0 until size) bytes[offset].toInt() and 0xFF else -1
 
@@ -31,6 +31,12 @@ internal class HeaderBytes(private val bytes: ByteArray) {
 
     /** Whether the bytes at [offset] are [ascii]'s characters. */
     fun startsWith(ascii: String, offset: Int = 0): Boolean = ascii.indices.all { u8(offset + it) == ascii[it].code }
+
+    /** Where [ascii] first stands whole between [from] and [until], or -1. */
+    fun indexOf(ascii: String, from: Int, until: Int): Int {
+        for (offset in from..minOf(until, size) - ascii.length) if (startsWith(ascii, offset)) return offset
+        return -1
+    }
 
     private fun combine(high: Int, low: Int, shift: Int = 8): Int = if (high < 0 || low < 0) -1 else (high shl shift) or low
 

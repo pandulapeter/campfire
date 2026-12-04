@@ -28,7 +28,8 @@ The `expect` declarations and the interfaces the platform shells provide.
 ## Re-encoding a picture (`reencodePicture`)
 
 What `ui/pictures`' `PictureFitter` shrinks or converts with: decoded once, bounded by the target size (the 25 MP cap
-exists because Skia decodes whole), upright, sRGB where easy, no metadata (a photo's location is dropped), each attempt
+exists because Skia decodes whole), upright, sRGB where easy, no metadata (nor a photo's location, which `ui/pictures` cuts from
+the ones kept as they are), each attempt
 encoded from the decoded pixels; null, never a throw, on any failure. Android: `ImageDecoder` with `setTargetSize` from
 the header callback, software allocator; its header size and target share one space, and a bitmap that comes out turned
 has the attempts' sides swapped. iOS: ImageIO's thumbnail (`ThumbnailMaxPixelSize`, `WithTransform`), drawn per attempt

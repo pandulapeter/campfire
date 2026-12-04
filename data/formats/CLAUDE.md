@@ -147,6 +147,9 @@ swaps the sides. A side over 32,768 is refused, so a lying header cannot reserve
 megapixels (`MAX_PIXELS`, `isOverPixelLimit` telling it apart): Skia (desktop, iOS, web) decodes a whole picture before
 scaling it, and a megabyte of flat PNG can claim a gigabyte decoded. Every size the app draws by comes from here.
 
+`ImageLocation` cuts a photo's GPS data by overwriting it in place, never moving a byte: the orientation shares its
+directory, and the offsets of the maker's own notes cannot be rewritten.
+
 ## Tests
 
 End-to-end document goldens live in `:data:source:local:implementation`. An extraction change is judged by the same

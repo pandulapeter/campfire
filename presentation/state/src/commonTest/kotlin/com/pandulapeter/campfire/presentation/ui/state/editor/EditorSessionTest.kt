@@ -592,6 +592,26 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a picture picked or opened alone loses the place it was taken at and one from a link or a pasted text stays as it is`() = runTest {
+        files["a.cho"] = "{title: A}"
+        linkedPictures["https://example.com/photo.jpg"] = PictureDownload.Picture(PHOTO_WITH_PLACE)
+        val fixture = fixture()
+        fixture.openEditor("a.cho")
+        val insertions = mutableListOf<EditorImageInsertion>()
+        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
+        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile(name = "photo.jpg", bytes = PHOTO_WITH_PLACE)) }
+        fixture.session.images.downloadImage("a.cho", "https://example.com/photo.jpg")
+        runCurrent()
+        // Both are too large for this test's library, and named by their last byte, which is the place's closing quote.
+        assertEquals(listOf(listOf("draft-${' '.code}.png"), listOf("draft-${'"'.code}.png")), insertions.map { it.names })
+        val picture = ImportPlan.SongImage(source = "photo.jpg", name = "photo.jpg", content = IncomingContent.Bytes(PHOTO_WITH_PLACE), problem = null)
+        assertEquals("{image: src=draft-${' '.code}.png}", fixture.session.images.pictureSongText(listOf(picture)))
+        draftImages.clear()
+        fixture.session.images.keepBrought(listOf(picture))
+        assertEquals(setOf("draft-${'"'.code}.png"), draftImages)
+    }
+
+    @Test
     fun `the address of a picture that does not arrive is kept for a retry and forgotten once one arrives`() = runTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
@@ -828,5 +848,10 @@ class EditorSessionTest {
 
         /** Too large, with a JPEG's signature, and shrunk to its last byte. */
         val LARGE_PHOTO = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 5)
+
+        /** A JPEG of nothing but the metadata saying where it was taken, shrunk as [LARGE_PHOTO] is. */
+        val PHOTO_WITH_PLACE = "http://ns.adobe.com/xap/1.0/\u0000<a exif:GPSLatitude=\"47N\"".encodeToByteArray().let { metadata ->
+            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE1.toByte(), 0, (metadata.size + 2).toByte()) + metadata
+        }
     }
 }

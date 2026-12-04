@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.PictureFit
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureFitter
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureLinkDownloader
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
+import com.pandulapeter.campfire.presentation.ui.pictures.withoutLocation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -107,10 +108,12 @@ class EditorImages(
      * of [fileName], in the order picked; one refused is said why. Runs in [scope], so the picker may outlive the screen
      * that opened it.
      */
-    fun pickImages(fileName: String, pickImages: suspend () -> List<ImportedFile>) {
+    fun pickImages(fileName: String, pickImages: suspend () -> List<ImportedFile>) = insertImages(fileName) { pickImages().map { it.withoutLocation() } }
+
+    private fun insertImages(fileName: String, bringImages: suspend () -> List<ImportedFile>) {
         scope.launch {
             val pickedFor = generation
-            val files = pickImages()
+            val files = bringImages()
             if (files.isEmpty()) return@launch
             val names = keep(files) { generation == pickedFor }
             if (names.isNotEmpty()) _insertions.send(EditorImageInsertion(fileName = fileName, names = names))
@@ -143,7 +146,7 @@ class EditorImages(
      * The Image menu's From a link: the picture at [url], downloaded and then kept and inserted into the editor of
      * [fileName] as a picked one is; one that does not arrive is said why, and its address kept in [failedLinkAddress].
      */
-    fun downloadImage(fileName: String, url: String) = pickImages(fileName) {
+    fun downloadImage(fileName: String, url: String) = insertImages(fileName) {
         listOfNotNull(linkDownloader.picture(url)).also { failedLinkAddress = if (it.isEmpty()) url else null }
     }
 
@@ -241,7 +244,7 @@ class EditorImages(
      * where every one was refused (said in a snackbar), one left unread for its size among them.
      */
     suspend fun pictureSongText(pictures: List<ImportPlan.SongImage>): String? =
-        keep(pictures.map { (it.content as? IncomingContent.Bytes)?.bytes?.let { bytes -> ImportedFile(name = it.source, bytes = bytes) } ?: ImportedFile.unread(it.source, isTooLarge = true) })
+        keep(pictures.map { (it.content as? IncomingContent.Bytes)?.bytes?.let { bytes -> ImportedFile(name = it.source, bytes = bytes).withoutLocation() } ?: ImportedFile.unread(it.source, isTooLarge = true) })
             .takeIf { it.isNotEmpty() }
             ?.joinToString("\n", transform = ChordProImages::directive)
 

@@ -59,6 +59,23 @@ class SongTextStoreImageTest {
     }
 
     @Test
+    fun `a picture picked for a missing one loses the place it was taken at and a downloaded one stays as it is`() = runTest {
+        val metadata = "http://ns.adobe.com/xap/1.0/\u0000<a exif:GPSLatitude=\"47N\"/>".encodeToByteArray()
+        val photo = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE1.toByte(), 0, (metadata.size + 2).toByte()) + metadata
+        val shrunk = mutableListOf<String>()
+        val files = FakeSongFiles(mapOf(FILE to LINKED_TEXT)).apply {
+            downloads[LINK] = PictureDownload.Picture(photo)
+            reencode = { bytes -> null.also { shrunk += bytes.decodeToString() } }
+        }
+        val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
+        store.addMissingImage(FILE, missingName = LINK) { listOf(ImportedFile("photo.jpg", photo)) }
+        store.addOrphanedMissingImage(MissingImagePick(fileName = FILE, missingName = LINK), listOf(ImportedFile("photo.jpg", photo)))
+        store.downloadMissingImage(FILE, missingName = LINK)
+        runCurrent()
+        assertEquals(listOf(false, false, true), shrunk.map { "47N" in it })
+    }
+
+    @Test
     fun `a missing picture’s link that brings no picture is said why and nothing is written`() = runTest {
         val outcomes = listOf(
             PictureDownload.Unreachable to Message.PictureLinkUnreachable,

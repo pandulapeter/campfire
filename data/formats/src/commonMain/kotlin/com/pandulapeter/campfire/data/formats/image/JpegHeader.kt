@@ -43,7 +43,7 @@ internal object JpegHeader {
     private fun isFrameHeader(marker: Int) = marker in 0xC0..0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC
 
     /** `TEM`, the restart markers, and a repeated `SOI`, which carry no length. */
-    private fun isStandalone(marker: Int) = marker == 0x01 || marker in 0xD0..0xD8
+    fun isStandalone(marker: Int) = marker == 0x01 || marker in 0xD0..0xD8
 
     private fun frameSize(header: HeaderBytes, offset: Int, length: Int, isTurned: Boolean): ImageInfo? {
         // Length, precision, height, width: a height of 0 is defined later by a DNL marker, past where this reads.

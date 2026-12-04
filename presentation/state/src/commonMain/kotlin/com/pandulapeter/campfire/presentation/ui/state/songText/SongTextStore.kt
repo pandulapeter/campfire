@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.MissingImagePick
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureFit
+import com.pandulapeter.campfire.presentation.ui.pictures.withoutLocation
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -257,7 +258,7 @@ class SongTextStore(
             } finally {
                 imageAdding.pendingPick.keep(null)
             }
-            storeMissingImage(fileName = fileName, missingName = missingName, file = files.firstOrNull() ?: return@launch)
+            storeMissingImage(fileName = fileName, missingName = missingName, file = files.firstOrNull()?.withoutLocation() ?: return@launch)
         }
     }
 
@@ -266,7 +267,7 @@ class SongTextStore(
      * same fitting and snackbars, and only while the song still names that missing picture.
      */
     fun addOrphanedMissingImage(pick: MissingImagePick, files: List<ImportedFile>) {
-        val file = files.firstOrNull() ?: return
+        val file = files.firstOrNull()?.withoutLocation() ?: return
         scope.launch { storeMissingImage(fileName = pick.fileName, missingName = pick.missingName, file = file) }
     }
 

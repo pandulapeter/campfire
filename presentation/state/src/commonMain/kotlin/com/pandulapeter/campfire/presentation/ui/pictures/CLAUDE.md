@@ -51,7 +51,7 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   from every tidying until no sheet is open and no Save of one is underway (`SongAttachmentEditing`), since an editor
   closing elsewhere empties the shelf.
 - **A picture the user adds** (the editor's Image button, one opened, shared, or dropped alone, Add image) goes through
-  `PictureFitter` first, never one an archive or sync brings: kept as it is where the library takes it (never
+  `PictureFitter` first, never one an archive or sync brings: kept where the library takes it (never
   re-encoded); refused as too large (bytes or pixels, the read going up to 40 MB) or as HEIC or AVIF (never SVG, never no
   picture), it is re-encoded on the device (`reencodePicture`, `ui/platform`) and the copy taken by the ordinary intake,
   named by its own content. PNG first for a PNG, GIF, or WebP, else JPEG at 0.85, then smaller JPEGs, a bounded list
@@ -61,3 +61,7 @@ The pictures a song names (`{image: src=…}`), for the song view and the PDF.
   large WebP takes seconds on an older phone), never blocking the editor; the picker's own read before it is not counted,
   since the picker's screen is up for an unknown part of that time. The editor's Save and the Attachments sheet's are
   tracked by it too, since moving a 50 MB file into the library takes a while.
+- **The place a photo was taken at** is cut from a picture the user adds (picked, opened, shared, or dropped alone, or for
+  a missing one) before it is named by its content (`ImportedFile.withoutLocation`), since exports and shared links hand
+  the file on. Never from one that comes by an import, sync, or its address, whose name must be the same on every device,
+  nor from an attachment.
