@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
+import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
 
 /**
  * What Ctrl / Cmd + S presses in a [CampfireBottomSheet]: the [BottomSheetConfirmButton] in its header that writes
@@ -49,12 +50,11 @@ internal fun rememberSheetFocusTarget(): Modifier {
         withFrameNanos { }
         if (!sheetFocusState.hasFocus) sheetFocus.requestFocus()
     }
-    return remember {
-        Modifier
-            .onFocusChanged { sheetFocusState.hasFocus = it.hasFocus }
-            .focusRequester(sheetFocus)
-            .focusTarget()
-    }
+    return Modifier
+        .onFocusChanged { sheetFocusState.hasFocus = it.hasFocus }
+        .focusRequester(sheetFocus)
+        .skippedByBackKey()
+        .focusTarget()
 }
 
 /** The [SheetSaveShortcut] of the [CampfireBottomSheet] around it, null outside one. */

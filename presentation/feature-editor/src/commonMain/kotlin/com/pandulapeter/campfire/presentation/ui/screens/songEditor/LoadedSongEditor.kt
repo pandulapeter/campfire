@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.rememberEditorChordShapes
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.rememberTabStaff
@@ -234,7 +235,7 @@ internal fun LoadedSongEditor(
         modifier = Modifier
             .fillMaxSize()
             .focusRequester(focusRequester)
-            .focusable()
+            .skippedByBackKey().focusable()
             .editorShortcuts(
                 textFieldState = textFieldState,
                 isFieldShown = panes != EditorPanes.PREVIEW,
