@@ -25,7 +25,7 @@ Naming: `Get*` (observe or read), `Load*` (trigger a read), `Save*` / `Create*` 
   status never wait for a library scan.
 - `EditSetlistUseCase` takes the setlist's file name, not a setlist, so the entries written back are the library's,
   not a dialog's stale copy.
-- `IsFirstRunUseCase` (has Campfire ever written its preferences) must be read once at start, before anything is saved.
+- `IsFirstRunUseCase` is asked once at start: the first run's own preferences write ends it.
 - The sharing use cases ask the connected account's folder (`GetSharedLinksUseCase` only observes this device's copy of
   its list); none waits for a sync run, and none throws but cancellation.
 - The editor draft use cases keep a copy against process death, never a write of the song.

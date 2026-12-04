@@ -683,7 +683,7 @@ class CampfireViewModel(
         editorSession.startRecovery()
         savedDialogRestorer.start()
         modeEndings.start(viewModelScope, preferencesController.isPerformanceModeEnabled)
-        randomPicksDraw.start(viewModelScope, preferencesController.userPreferences, { isFirstLaunch.await() }, preferencesController::changeUserPreferences)
+        randomPicksDraw.start(viewModelScope, preferencesController.userPreferences, preferencesController::changeUserPreferences)
         viewModelScope.launch {
             // From the first read on, so that a start with the songs switched off opens on the first tool rather than
             // on a songs screen that is not there.

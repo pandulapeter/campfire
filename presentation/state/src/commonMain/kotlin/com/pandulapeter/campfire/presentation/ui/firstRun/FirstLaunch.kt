@@ -15,8 +15,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 
 /**
- * Whether this is the first launch of this installation, asked once and shared. It stops being true the moment the
- * preferences are written, which is the last thing the demo library planting does, so a second caller asking the
+ * Whether this is the first launch of this installation, asked once and shared. It stops being true with the
+ * preferences write that is the last thing the demo library planting does, so a second caller asking the
  * question again would be answered by whichever coroutine got there first. Two of them need it: the demo library, and
  * the sync connection a reinstalled app must not inherit (`ForgetSyncConnectionUseCase`).
  *

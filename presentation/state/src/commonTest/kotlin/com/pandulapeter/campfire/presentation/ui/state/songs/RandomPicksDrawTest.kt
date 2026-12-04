@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.state.songs
 import com.pandulapeter.campfire.data.model.preferences.RandomPicksSeed
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +19,6 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -187,20 +185,6 @@ class RandomPicksDrawTest {
     }
 
     @Test
-    fun `nothing is stored before the first launch is told from a return`() {
-        preferences.value = testPreferences()
-        val answered = CompletableDeferred<Unit>()
-        RandomPicksDraw(clock = clock, random = Random(seed = 7), restored = null, persist = {}).start(
-            CoroutineScope(Dispatchers.Unconfined),
-            preferences,
-            awaitFirstLaunchAnswered = { answered.await() },
-        ) { change -> preferences.value = preferences.value?.change() }
-        assertNull(preferences.value?.randomPicksSeed)
-        answered.complete(Unit)
-        assertNotNull(preferences.value?.randomPicksSeed)
-    }
-
-    @Test
     fun `a refresh is persisted`() {
         draw.reshuffle()
         assertEquals(draw.seed.value, persisted.last().seed)
@@ -214,7 +198,7 @@ class RandomPicksDrawTest {
     private fun launch(random: Random) = RandomPicksDraw(clock = clock, random = random, restored = null, persist = { persisted += it }).started()
 
     private fun RandomPicksDraw.started() = apply {
-        start(CoroutineScope(Dispatchers.Unconfined), preferences, awaitFirstLaunchAnswered = {}) { change -> preferences.value = preferences.value?.change() }
+        start(CoroutineScope(Dispatchers.Unconfined), preferences) { change -> preferences.value = preferences.value?.change() }
     }
 
     private class FakeClock : Clock {

@@ -16,8 +16,6 @@
   saving a copy read earlier: two quick changes would undo each other. `renameSetlist` is the same for the header fields
   (may move the file). `saveSetlist` is for a setlist the caller owns whole (just created or copied).
 - `SongContentRepository` is a recent-texts lookup, deliberately not a `DataState` flow.
-- `UserPreferencesRepository.hasStoredUserPreferences` (a never-used installation, `IsFirstRunUseCase`) is deliberately
-  uncached: the first save would make a cached `false` wrong.
 - `CoverArtRepository.getCoverArt` answers bytes or nothing, never a failure. The catalogue searches emit progress as
   each catalogue answers, a failing one recorded in `failed`, not thrown; `loadSongCredits` never throws. Nothing from
   the details lookup or `ImportDownloadRepository` is kept, but a staged download's archive, whose request the import

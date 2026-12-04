@@ -46,7 +46,7 @@ cap; iOS without the attachments there) and `preferences.json` — never the syn
 links mirror and journal, the editor draft and its pictures, the microphone answer (Android), the iOS share inbox, the
 widgets' snapshot and covers, `covers/`, `exports/`, or `imports/` (`app/android/src/main/res/xml`; on iOS a
 device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`), and the share inbox's own exclusion). A
-launch with no preferences document forgets any credentials it finds, since the iOS Keychain outlives an uninstall.
+first run forgets any credentials it finds, since the iOS Keychain outlives an uninstall.
 
 ## Stored formats
 

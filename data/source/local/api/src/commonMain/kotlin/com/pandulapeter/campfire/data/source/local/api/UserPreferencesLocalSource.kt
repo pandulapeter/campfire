@@ -18,18 +18,14 @@ interface UserPreferencesLocalSource {
      * the document itself, so that a new install and a document written by an older version can never disagree about
      * them. A document that is there and does not decode gives up the fields that are wrong and keeps the rest.
      *
+     * The preferences are the first thing Campfire writes about itself, so a missing document is what an installation
+     * that has never been used looks like. Its defaults alone owe the onboarding
+     * ([UserPreferences.isOnboardingPending]), and whatever is saved carries that along until the first run settles it.
+     *
      * Throws [LibraryStorageException] for a document that is there and could not be read: that is not an answer, and
      * defaults handed out in its place would be written over the document by the next save.
      */
     suspend fun loadUserPreferences(): UserPreferences
 
     suspend fun saveUserPreferences(userPreferences: UserPreferences)
-
-    /**
-     * Whether a preferences document has ever been written. It is the one question [loadUserPreferences] cannot
-     * answer, since for every other caller a missing document simply means the defaults - and it is asked about the
-     * document rather than about what is in it: the preferences are the first thing Campfire writes about itself, so
-     * their absence is what an installation that has never been used looks like from the inside.
-     */
-    suspend fun hasStoredUserPreferences(): Boolean
 }

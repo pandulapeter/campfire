@@ -44,10 +44,19 @@ class UserPreferencesLocalSourceTest {
 
     @Test
     fun `a missing document is the defaults and keeps no copy`() = runBlocking {
-        assertEquals(UserPreferencesDocument().toModel(), localSource.loadUserPreferences())
+        assertEquals(UserPreferencesDocument(isOnboardingPending = true).toModel(), localSource.loadUserPreferences())
         assertFalse(fileStorage.exists(StorageDirectory.PREFERENCES, FILE_NAME))
         assertFalse(fileStorage.exists(StorageDirectory.PREFERENCES, UNREADABLE_FILE_NAME))
-        assertFalse(localSource.hasStoredUserPreferences())
+    }
+
+    @Test
+    fun `a preference saved before the first run is settled leaves the onboarding owed`() = runBlocking {
+        localSource.saveUserPreferences(localSource.loadUserPreferences().copy(fontScale = 1.5f))
+
+        val preferences = localSource.loadUserPreferences()
+
+        assertEquals(1.5f, preferences.fontScale)
+        assertTrue(preferences.isOnboardingPending)
     }
 
     @Test
@@ -60,7 +69,7 @@ class UserPreferencesLocalSourceTest {
         assertEquals(mapOf("a.cho" to 2), preferences.transpositions)
         assertContentEquals(text.encodeToByteArray(), fileStorage.readBytes(StorageDirectory.PREFERENCES, UNREADABLE_FILE_NAME))
         assertEquals(text, fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME))
-        assertTrue(localSource.hasStoredUserPreferences())
+        assertFalse(preferences.isOnboardingPending)
     }
 
     @Test

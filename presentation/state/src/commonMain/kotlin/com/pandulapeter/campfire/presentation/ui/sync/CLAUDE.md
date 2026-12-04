@@ -21,5 +21,5 @@
 - A run on every ON_START but the first (the launch's run is the restore's); the folder watched while STARTED.
 - The window's progress bar (`ui/progress`) is the only sign of a run outside Settings, for every run with files to
   transfer, automatic ones included.
-- On a launch with no preferences document the stored credentials are forgotten inside `startRestoring`'s coroutine,
+- On a first run the stored credentials are forgotten inside `startRestoring`'s coroutine,
   before `restore` reads them.

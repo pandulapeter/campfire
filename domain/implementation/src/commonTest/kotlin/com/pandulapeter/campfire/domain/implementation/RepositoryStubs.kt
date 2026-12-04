@@ -131,7 +131,6 @@ internal open class UserPreferencesRepositoryStub : UserPreferencesRepository {
     override suspend fun loadUserPreferencesIfNeeded(): UserPreferences? = unexpected()
     override suspend fun updateUserPreferences(transform: (UserPreferences) -> UserPreferences): Unit = unexpected()
     override suspend fun ensureStored(): Boolean = unexpected()
-    override suspend fun hasStoredUserPreferences(): Boolean = unexpected()
 }
 
 /** A [SyncRepository] whose every member fails the same way, see [SongRepositoryStub]. */

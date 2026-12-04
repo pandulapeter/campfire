@@ -41,7 +41,7 @@ internal class UserPreferencesLocalSourceImpl(
      * transposition or a folded section saved, and is written again on every tap of a transpose button.
      */
     override suspend fun loadUserPreferences(): UserPreferences {
-        val text = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME) ?: return UserPreferencesDocument().toModel()
+        val text = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME) ?: return UserPreferencesDocument(isOnboardingPending = true).toModel()
         val decoded = withContext(Dispatchers.Default) { UserPreferencesDocumentFormat.decode(text) }
         if (!decoded.isIntact && text.isNotBlank()) keepUnreadableDocument()
         return withContext(Dispatchers.Default) { decoded.document.toModel() }
@@ -52,8 +52,6 @@ internal class UserPreferencesLocalSourceImpl(
         name = FILE_NAME,
         text = withContext(Dispatchers.Default) { UserPreferencesDocumentFormat.encode(userPreferences.toDocument()) },
     )
-
-    override suspend fun hasStoredUserPreferences() = fileStorage.exists(StorageDirectory.PREFERENCES, FILE_NAME)
 
     /**
      * The bytes rather than the text that was read, so the copy is the file and not a decoding of it. Failing to keep

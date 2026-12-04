@@ -33,7 +33,4 @@ interface UserPreferencesRepository {
      * change stays on show either way, and one that is not stored is gone with the next restart.
      */
     suspend fun ensureStored(): Boolean
-
-    /** Whether anything has ever been saved, see `UserPreferencesLocalSource.hasStoredUserPreferences`. */
-    suspend fun hasStoredUserPreferences(): Boolean
 }

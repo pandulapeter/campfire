@@ -18,13 +18,14 @@
 - Each file is named exactly as the library would name it, so `isPresentIn` answers from the library's own file names,
   not from anything remembered: Settings offers to add them back while any is missing (adding only what is missing), and
   the empty library state offers it as its last button.
-- **Planted once**, only when `IsFirstRunUseCase` (no preferences document) and an empty *whole* library
+- **Planted once**, only when `IsFirstRunUseCase` and an empty *whole* library
   (`ScreenData.isWholeLibrary`, not an unreadable folder) agree; it announces nothing. Preferences are written
   afterwards whether or not anything was planted, so a library emptied later is not taken for fresh, unless the
   preferences read failed, which saves nothing. The launch screen is released before that save. That write is an
   `updateUserPreferences`, not a save of the view model's copy, which could lag by a dispatch and write it back out.
-  Nothing may write the preferences before the question is answered (`RandomPicksDraw.start` waits for it): on the web
-  the write came first, and every first visit was taken for a return.
+  A first run is told from what the preferences say (the onboarding owed, no version introduced), never from whether
+  they are stored: on the web a preference saved in the first frames is there before anything asks, and a visit ended
+  before the planting is still a first run at the next start.
 - Imported directly, not through the import queue; the queue takes no batch until the decision is over
   (`demoLibraryDecision`), so a file opened with the app on first start lands in a library already holding the demo.
 - `isDemoLibraryPending` starts true (not set when planting begins) and keeps the launch screen up over the whole

@@ -58,20 +58,14 @@ class RandomPicksDraw(
      * Stores every later draw in the preferences and, unless a restored process brought its own, takes the one the
      * last run stored once they are read: the launch opens the songs screen, so a stored draw an hour old is replaced.
      * Called once the preferences' holder exists, which is built after the navigator that calls [catchUp].
-     *
-     * Nothing is stored before [awaitFirstLaunchAnswered] returns: a first launch is one with no preferences document
-     * yet, which the first draw stored would write, and a storage that answers slower than it writes (the web's) would
-     * then take every first visit for a return, planting no demo library and opening no onboarding.
      */
     fun start(
         scope: CoroutineScope,
         userPreferences: StateFlow<UserPreferences?>,
-        awaitFirstLaunchAnswered: suspend () -> Unit,
         changeUserPreferences: (UserPreferences.() -> UserPreferences) -> Unit,
     ) {
+        store = { drawn -> changeUserPreferences { copy(randomPicksSeed = drawn) } }
         scope.launch {
-            awaitFirstLaunchAnswered()
-            store = { drawn -> changeUserPreferences { copy(randomPicksSeed = drawn) } }
             if (_seed.value != null) return@launch
             val stored = userPreferences.filterNotNull().first().randomPicksSeed
             // A refresh pressed before the preferences arrived is a draw of its own already.

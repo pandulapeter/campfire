@@ -18,5 +18,6 @@ internal class IsFirstRunUseCaseImpl(
     private val userPreferencesRepository: UserPreferencesRepository,
 ) : IsFirstRunUseCase {
 
-    override suspend operator fun invoke() = !userPreferencesRepository.hasStoredUserPreferences()
+    override suspend operator fun invoke() =
+        userPreferencesRepository.loadUserPreferencesIfNeeded()?.run { isOnboardingPending && seenWhatsNewVersions.isEmpty() } == true
 }

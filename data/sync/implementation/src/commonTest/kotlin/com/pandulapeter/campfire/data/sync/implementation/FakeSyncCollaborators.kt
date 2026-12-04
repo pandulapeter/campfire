@@ -292,8 +292,6 @@ internal class FakeUserPreferencesRepository(
     }
 
     override suspend fun ensureStored() = true
-
-    override suspend fun hasStoredUserPreferences() = true
 }
 
 internal fun defaultUserPreferences(
