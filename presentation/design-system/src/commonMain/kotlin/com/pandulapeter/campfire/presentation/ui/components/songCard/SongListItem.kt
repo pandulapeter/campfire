@@ -11,31 +11,23 @@ package com.pandulapeter.campfire.presentation.ui.components.songCard
 
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActions
-import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.labels.SongLabels
 import com.pandulapeter.campfire.presentation.ui.components.appBar.searchTravelSpec
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
-import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnChange
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedVisibilityOnChange
-import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.localization.textResource
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -47,7 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -74,7 +65,6 @@ import com.pandulapeter.campfire.presentation.resources.songs_lyrics_only
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOrDefault
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
-import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import kotlin.time.Duration
 
 /**
@@ -163,7 +153,10 @@ fun SongListItem(
 
         else -> null
     }
-    val tempoNote = tempo?.let { tempoNoteOf(song = song, tempo = it) }
+    val timeSignature = song.timeSignatureOrDefault.takeUnless { it == TimeSignature.COMMON_TIME }
+    val tempoNote = tempo?.let { tempoNoteOf(tempo = it, timeSignature = timeSignature) }
+    // Only a narrow window's cards run out of room for the time signature, and a card there composes both.
+    val shortTempoNote = tempo?.takeIf { timeSignature != null && isNarrowSongCardWindow }?.let { tempoNoteOf(tempo = it, timeSignature = null) }
     val hasArtist = song.artist.isNotBlank()
     val isArtistDrawn = hasArtist && (isArtistShown || (note == null && tempoNote == null && displayedDuration == null))
     // Remembered, so that a row composed again with the same song hands the same lists on and the labels under it skip.
@@ -196,24 +189,12 @@ fun SongListItem(
                 null
             } else {
                 {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SongCardNote(note = note, hasGapBefore = false)
-                        SongCardNote(note = tempoNote, hasGapBefore = note != null)
-                        if (displayedDuration != null) {
-                            // Follows the notes, which fade and close up where they stand rather than leaving the line
-                            // in one frame, so the duration slides once instead of jumping and then sliding.
-                            AnimatedVisibilityOnChange(
-                                visible = note != null || tempoNote != null,
-                                enter = fadeIn() + expandHorizontally(),
-                                exit = fadeOut() + shrinkHorizontally(),
-                            ) {
-                                SongCardGap()
-                            }
-                            IconLabel(text = displayedDuration, mark = IconLabelMark.DURATION)
-                        }
-                    }
+                    SongCardDetails(
+                        note = note,
+                        tempo = tempoNote,
+                        shortTempo = shortTempoNote,
+                        duration = displayedDuration,
+                    )
                 }
             },
             isThreeLine = isArtistDrawn && (note != null || tempoNote != null || displayedDuration != null),
@@ -282,18 +263,15 @@ private fun SongCardArtist(
  * letters off the artist.
  */
 @Composable
-private fun tempoNoteOf(song: Song, tempo: Int): SongListItemNote {
-    val timeSignature = song.timeSignatureOrDefault.takeUnless { it == TimeSignature.COMMON_TIME }
-    return SongListItemNote(
-        text = if (timeSignature == null) {
-            stringResource(Res.string.song_details_tempo, tempo.toString())
-        } else {
-            stringResource(Res.string.songs_tempo_and_time, tempo.toString(), timeSignature.toString())
-        },
-        isEmphasized = false,
-        mark = IconLabelMark.TEMPO,
-    )
-}
+private fun tempoNoteOf(tempo: Int, timeSignature: TimeSignature?) = SongListItemNote(
+    text = if (timeSignature == null) {
+        stringResource(Res.string.song_details_tempo, tempo.toString())
+    } else {
+        stringResource(Res.string.songs_tempo_and_time, tempo.toString(), timeSignature.toString())
+    },
+    isEmphasized = false,
+    mark = IconLabelMark.TEMPO,
+)
 
 /**
  * A card of the selection mode as a checkbox to a screen reader, or nothing for [toggleableState] null. Remembered by
@@ -327,84 +305,3 @@ fun draggedListItemContainerColor(isBeingDragged: Boolean): Color {
     )
     return lerp(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.surfaceContainerHigh, dragProgress)
 }
-
-/**
- * One of the things a song row says about how the song is played, on the line under the artist: the key it sounds in where it is
- * listed, drawn in the accent color the song details header keeps for what is played, or that the file has no chords
- * at all - never both, since the viewer names no key for a song there is nothing to play and a row that named one
- * would be contradicting the screen it opens - and the tempo it is played at.
- *
- * @param isEmphasized Whether the note is drawn in the accent color, which is what a key is.
- * @param description What the note is read out as, since a key is two letters that say nothing on their own.
- * @param mark What the note is drawn with in front of it ([IconLabel]), in the note's color; null for the text alone.
- */
-private data class SongListItemNote(
-    val text: String,
-    val isEmphasized: Boolean,
-    val description: String = text,
-    val mark: IconLabelMark? = null,
-)
-
-/**
- * A [SongListItemNote] on the song card's details line, with the gap that separates it from whatever stands in front of
- * it.
- *
- * The note changes under the reader: a transposition or a capo renames the key, a stepper in a setlist moves the
- * tempo, and the chords switched off take the key away altogether. So it is crossfaded where it stands and the line closes
- * up around it, rather than the row being redrawn around the change. The color is resolved inside rather than carried
- * by the state, since the scheme is interpolated on every frame of a theme change and each of those frames would
- * start another crossfade.
- *
- * @param hasGapBefore Whether another value stands in front of it, which the first one on the line has nothing to be
- *   set apart from.
- */
-@Composable
-private fun SongCardNote(
-    note: SongListItemNote?,
-    hasGapBefore: Boolean,
-) = AnimatedContentOnChange(
-    targetState = note,
-    transitionSpec = { fadeIn() togetherWith fadeOut() },
-) { currentNote ->
-    if (currentNote != null) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The tempo's gap comes and goes with the key in front of it, so it closes up the way the duration's does.
-            AnimatedVisibilityOnChange(
-                visible = hasGapBefore,
-                enter = fadeIn() + expandHorizontally(),
-                exit = fadeOut() + shrinkHorizontally(),
-            ) {
-                SongCardGap()
-            }
-            val noteModifier = Modifier.readAs(currentNote.description)
-            val noteColor = if (currentNote.isEmphasized) LocalSecondAccentColor.current else MaterialTheme.colorScheme.onSurfaceVariant
-            if (currentNote.mark == null) {
-                Text(
-                    modifier = noteModifier,
-                    text = currentNote.text,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = noteColor,
-                )
-            } else {
-                IconLabel(
-                    modifier = noteModifier,
-                    text = currentNote.text,
-                    mark = currentNote.mark,
-                    color = noteColor,
-                )
-            }
-        }
-    }
-}
-
-/**
- * What sets two values on a song card's details line apart: only a gap, since each starts with its own mark (or is the
- * key, in its own color). A narrow window narrows it, since there every dp of the line is one more letter.
- */
-@Composable
-private fun SongCardGap() = Spacer(modifier = Modifier.width(if (isNarrowSongCardWindow) NARROW_SONG_CARD_GAP_WIDTH else SONG_CARD_GAP_WIDTH))
-
-private val SONG_CARD_GAP_WIDTH = 8.dp
-private val NARROW_SONG_CARD_GAP_WIDTH = 6.dp

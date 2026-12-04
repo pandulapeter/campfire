@@ -71,10 +71,10 @@ private fun AppTestScope.card(title: String): SemanticsNode {
     return onNode(SemanticsMatcher("is the card of $title") { it.id == id }, useUnmergedTree = true).fetchSemanticsNode()
 }
 
-/** Every text drawn inside this node, with its bounds. */
+/** Every text drawn inside this node, with its bounds: not what a group of them is read out as, which lies over its own texts. */
 private fun SemanticsNode.textsWithin(): List<Pair<String, Rect>> = children.flatMap { child ->
     val text = child.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
-    listOfNotNull(text?.takeIf { it.isNotBlank() }?.let { it to child.boundsInRoot }) + child.textsWithin()
+    child.textsWithin().ifEmpty { listOfNotNull(text?.takeIf { it.isNotBlank() }?.let { it to child.boundsInRoot }) }
 }
 
 /** Whether [other] is inside this, allowing the half a dp a layout rounds by. */

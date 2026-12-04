@@ -29,6 +29,8 @@
   time signature unless 4/4. Both come from scanned metadata, never by parsing the file. "Lyrics only" replaces the key
   for a chordless song, but with Chords off the place is empty. Changes crossfade. Values are set apart by a gap only,
   since each starts with its own mark.
+- **A value of the details line is whole or left out**, never cut: short of room, the tempo drops its time signature, then
+  itself, then the duration goes (`SongCardDetails`). The line never wraps, which would make the card taller.
 - **Under an artist header the artist is left off** (Songs sorted by artist, search closed): it fades and closes up,
   unless nothing else is under the title, and is still read out.
 - Card text (or the cover) starts 8dp in, as far as a three-line card's cover stands from its top and bottom; headers
