@@ -19,7 +19,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
-import com.pandulapeter.campfire.presentation.ui.platform.verticalWheelNotches
+import com.pandulapeter.campfire.presentation.ui.platform.wheelNotches
 import kotlin.math.pow
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
@@ -113,7 +113,7 @@ fun Modifier.fontScaleGestures(
                     if (event.type == PointerEventType.Scroll && (event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed)) {
                         // Towards the user (a positive delta) zooms out and away zooms in, like in a browser. Counted in notches,
                         // since the web hands over the browser's own pixels.
-                        val notches = event.verticalWheelNotches()
+                        val notches = event.wheelNotches().y
                         changeFontScale(wheelFontScale.next(pendingFontScale ?: fontScale()) { it - notches * SCROLL_SENSITIVITY })
                         event.changes.forEach { it.consume() }
                     }

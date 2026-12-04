@@ -16,8 +16,8 @@ import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
  * The shortcuts listed under one [scope]: by the shortcuts sheet, and by the system's own lists (Android's Meta + /,
  * iOS's Command-hold overlay).
  *
- * @param isCommandScrollListed Whether the group ends in Ctrl / Cmd + the scroll wheel, which zooms a song's text and,
- *   on the desktop, the print preview's page: no key, so not in the table, and listed only by the sheet.
+ * @param isCommandScrollListed Whether the group ends in Ctrl / Cmd + the scroll wheel, which zooms a song's text and
+ *   the print preview's page: no key, so not in the table, and listed only by the sheet.
  */
 @Immutable
 data class ShortcutGroup(
@@ -53,14 +53,12 @@ data class ShortcutFeatures(
 /**
  * Every shortcut that works on [build] with [features], grouped by [KeyShortcut.scopes] in their order and within a
  * group in the table's, the halves of a pair in one row ([rowLead]); one heard in several places is in each group. Ctrl / Cmd + Y is Windows' and Linux's redo, so on an
- * Apple keyboard ([isApple]) it is not listed, though it works there too. [isPreviewWheelZoomed] says whether the print
- * preview's page zooms with Ctrl / Cmd + the scroll wheel here, which only the desktop answers itself.
+ * Apple keyboard ([isApple]) it is not listed, though it works there too.
  */
 fun shortcutGroups(
     build: AppBuild,
     features: ShortcutFeatures,
     isApple: Boolean,
-    isPreviewWheelZoomed: Boolean,
 ): List<ShortcutGroup> {
     val listed = KeyShortcut.entries.filter { shortcut ->
         shortcut.platforms.includes(build) &&
@@ -72,11 +70,7 @@ fun shortcutGroups(
         val rows = listed.filter { scope in it.scopes && !(features.isReadOnly && it.isHiddenInReadOnly(scope)) }
             .groupBy { it.rowLead }
             .map { (_, shortcuts) -> ShortcutRow(shortcuts) }
-        val isCommandScrollListed = when (scope) {
-            ShortcutScope.SONG -> true
-            ShortcutScope.PRINT_PREVIEW -> isPreviewWheelZoomed
-            else -> false
-        } && rows.isNotEmpty()
+        val isCommandScrollListed = (scope == ShortcutScope.SONG || scope == ShortcutScope.PRINT_PREVIEW) && rows.isNotEmpty()
         if (rows.isEmpty()) null else ShortcutGroup(scope = scope, rows = rows, isCommandScrollListed = isCommandScrollListed)
     }
 }

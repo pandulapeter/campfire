@@ -20,8 +20,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,10 +44,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.isCtrlPressed
-import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -66,9 +61,9 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.components.horizontalArrowStep
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
-import com.pandulapeter.campfire.presentation.ui.platform.isCtrlWheelZoomOwnedByApp
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.platform.verticalWheelNotches
+import com.pandulapeter.campfire.presentation.ui.components.trackPointer
+import com.pandulapeter.campfire.presentation.ui.components.zoomAndPan
 import com.pandulapeter.campfire.presentation.ui.print.PrintRenderer
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -79,7 +74,7 @@ import kotlinx.coroutines.launch
 /**
  * The pages side by side in a pager, turned by a swipe, by the buttons floating under them or, once the pane has the
  * focus, by the arrow, Page Up / Page Down, Home and End keys, and zoomed by a pinch, a double tap, a pinch on a touchpad
- * or, on the desktop, Ctrl / Cmd and the scroll wheel. It is the whole sheet of paper that grows, edges and all, past
+ * or Ctrl / Cmd and the scroll wheel, which moves a zoomed page without them ([zoomAndPan]). It is the whole sheet of paper that grows, edges and all, past
  * the pane that cuts it off and under the buttons floating over it, the way a document viewer zooms, rather than its
  * content growing inside a page that keeps its size, which read as the text being enlarged for the file. At a zoom of 1
  * the page fits what the floating controls leave of the pane ([fit]), centered in it. A zoomed page is drawn again at its new size rather than
@@ -172,18 +167,11 @@ internal fun PrintPages(
     // Around the pinch's centroid, which is in the pane's coordinates, so the part of the page between the fingers stays
     // between them, as a touchpad's pinch keeps the part under the pointer.
     val edgeScroll = rememberPageEdgeScroll()
-    val transformableState = rememberTransformableState { centroid, zoomChange, panChange, _ ->
-        zoomBy(zoomChange, centroid)
-        val view = pageView()
-        if (view.zoom > 1f) {
-            val area = fitArea()
-            val zoomedSize = fittedPageSize(area.size, aspectRatio) * view.zoom
-            val pan = clampPan(view.panOf(zoomedSize), area, zoomedSize, viewportSize)
-            onPageViewChanged(pageViewOf(view.zoom, pan + panChange, area, zoomedSize, viewportSize))
-            if (areOptionsBelow) {
-                edgeScroll.handOver(panChange - (clampPan(pan + panChange, area, zoomedSize, viewportSize) - pan))
-            }
-        }
+    // Answers how far the page really moved, which its edges limit.
+    fun panBy(change: Offset): Offset {
+        val (view, moved) = pageView().movedBy(change, fitArea(), aspectRatio, viewportSize)
+        onPageViewChanged(view)
+        return moved
     }
     // Around the pointer, where it is over the page, as the scroll wheel zooms; a pinch on a touchpad says nowhere.
     LaunchedEffect(magnifications) {
@@ -247,14 +235,21 @@ internal fun PrintPages(
                                 Modifier
                                     .onSizeChanged { viewportSize = it.toSize() }
                                     .trackPointer { pointerPosition = it }
-                                    .transformable(transformableState, canPan = { pageView().zoom > 1f })
+                                    .zoomAndPan(
+                                        canPan = { pageView().zoom > 1f },
+                                        onTransform = { centroid, zoomChange, panChange ->
+                                            zoomBy(zoomChange, centroid)
+                                            if (pageView().zoom > 1f) {
+                                                val moved = panBy(panChange)
+                                                if (areOptionsBelow) edgeScroll.handOver(panChange - moved)
+                                            }
+                                        },
+                                        onScroll = { panBy(it).getDistance() > MIN_PAN },
+                                    )
                                     .doubleTapZoom(
                                         onDoubleTap = { animateZoomTo(if (pageView().zoom > 1f) 1f else DOUBLE_TAP_ZOOM, it) },
                                         onQuickZoom = ::zoomBy,
                                     )
-                                    .wheelZoom { notches, position ->
-                                        zoomBy(WHEEL_ZOOM_BASE.pow(-notches), position)
-                                    }
                             } else {
                                 Modifier
                             },
@@ -269,16 +264,6 @@ internal fun PrintPages(
             }
         }
         LayoutIndicator(isVisible = !isCurrent)
-    }
-}
-
-/** Reports where the pointer is over the element while it hovers or presses, and null once it has left. */
-private fun Modifier.trackPointer(onPosition: (Offset?) -> Unit) = pointerInput(Unit) {
-    awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent()
-            onPosition(if (event.type == PointerEventType.Exit) null else event.changes.first().position)
-        }
     }
 }
 
@@ -328,24 +313,6 @@ private fun Modifier.doubleTapZoom(
     }
 }
 
-/** Ctrl or Cmd and the scroll wheel, where the app rather than the browser answers it ([isCtrlWheelZoomOwnedByApp]). */
-private fun Modifier.wheelZoom(onZoom: (notches: Float, position: Offset) -> Unit) = if (!isCtrlWheelZoomOwnedByApp) {
-    this
-} else {
-    pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                val isZoomChord = event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed
-                if (event.type == PointerEventType.Scroll && isZoomChord) {
-                    onZoom(event.verticalWheelNotches(), event.changes.first().position)
-                    event.changes.forEach { it.consume() }
-                }
-            }
-        }
-    }
-}
-
 /** Shown over a page that stands in for the next one, once the layout of that has taken a moment (it fades in on its own). */
 @Composable
 private fun LayoutIndicator(isVisible: Boolean) = AnimatedVisibility(isVisible, enter = EnterTransition.None, exit = fadeOut()) {
@@ -354,13 +321,13 @@ private fun LayoutIndicator(isVisible: Boolean) = AnimatedVisibility(isVisible, 
 
 private const val MAX_ZOOM = 4f
 
+/** The pixels a page has to move by for a scroll to have moved it: one at its edge is off by the rounding of its [PageView]. */
+private const val MIN_PAN = 0.01f
+
 private const val DOUBLE_TAP_ZOOM = 2.5f
 
 /** How far the finger of a double tap held and dragged travels to double the zoom, or to halve it going the other way. */
 private val QUICK_ZOOM_DOUBLING_DISTANCE = 120.dp
-
-/** The zoom of one notch of the scroll wheel, towards the user zooming out. */
-private const val WHEEL_ZOOM_BASE = 1.15f
 
 /** The view of every page but the one being looked at, which is always drawn whole. */
 private fun restingPageView() = PageView()

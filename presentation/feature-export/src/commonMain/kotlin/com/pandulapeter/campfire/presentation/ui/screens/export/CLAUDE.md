@@ -128,4 +128,5 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   the page opens the next one whole.
 - Stacked on a phone, a one-finger drag of a zoomed page that its top or bottom edge stops goes on scrolling the options
   list, and its release flings it; a pinch never scrolls the list.
-- Ctrl / Cmd plus wheel zooms only in the desktop app, since in a browser that is the page's zoom.
+- The page and an opened picture share their gestures (`zoomAndPan`): a pinch or Ctrl / Cmd plus wheel zooms, a plain
+  scroll moves what is zoomed, and one that meets the page's edge scrolls the options.

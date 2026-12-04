@@ -86,13 +86,18 @@ class FontScaleController(
      * touchscreen pinch zooms it. Only a platform that tells a touchpad pinch apart from a scroll calls it - the macOS
      * desktop app, which reports the gesture itself, and the browsers, which report a Ctrl + scroll the user is not
      * holding Ctrl for, or in Safari a gesture the web app turns into one - and it is asked from the window rather than
-     * from the screen, since none of these ever reach Compose as a pinch. Neither screen answers one with anything
-     * drawn over it, and it answers whether one did, so that anywhere else the gesture is left to whoever else wants
+     * from the screen, since none of these ever reach Compose as a pinch. A picture opened over the app is zoomed by it first, and neither screen answers one
+     * with anything drawn over it; it answers whether one did, so that anywhere else the gesture is left to whoever else wants
      * it.
      */
     fun magnifyByTouchpad(factor: Float): Boolean {
         val isUsable = factor > 0f && factor.isFinite()
+        val onPictureMagnified = dialogHost.overlayState.onPictureMagnified
         return when {
+            onPictureMagnified != null -> {
+                if (isUsable) onPictureMagnified(factor)
+                true
+            }
             isSongTextZoomable -> {
                 if (isUsable) setFontScale(touchpadFontScale.next(fontScale) { it * factor.pow(PINCH_SENSITIVITY) })
                 true

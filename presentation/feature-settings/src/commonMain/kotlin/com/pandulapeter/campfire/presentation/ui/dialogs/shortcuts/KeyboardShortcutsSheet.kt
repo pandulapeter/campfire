@@ -58,7 +58,6 @@ import com.pandulapeter.campfire.presentation.ui.navigation.screenOf
 import com.pandulapeter.campfire.presentation.ui.navigation.screensSearchedByKey
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
-import com.pandulapeter.campfire.presentation.ui.platform.isCtrlWheelZoomOwnedByApp
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
@@ -79,7 +78,7 @@ fun KeyboardShortcutsSheet(
     val destinations by preferencesController.topLevelDestinations.collectAsStateWithLifecycle()
     val features = shortcutFeatures(preferencesController)
     val groups = remember(features) {
-        shortcutGroups(build = appBuild, features = features, isApple = isAppleKeyboard, isPreviewWheelZoomed = isCtrlWheelZoomOwnedByApp)
+        shortcutGroups(build = appBuild, features = features, isApple = isAppleKeyboard)
     }
     val names = keyNames()
     val listState = rememberLazyListState()

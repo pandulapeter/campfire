@@ -58,6 +58,12 @@ class OverlayState {
         openMenuCount--
     }
 
+    /**
+     * Zooms the picture open over the app by a touchpad's pinch, which the shells hear instead of it, as how much farther
+     * apart the fingers are than at the last report; null while none is open.
+     */
+    var onPictureMagnified: ((Float) -> Unit)? = null
+
     private var textInputSessionCount = 0
 
     val isTextBeingTyped: Boolean get() = textInputSessionCount > 0

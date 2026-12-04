@@ -92,6 +92,16 @@ class PrintPreviewGeometryTest {
         assertEquals(Rect(Offset(75f, 20f), Size(250f, 500f)), pageBounds(viewport, area, ASPECT_RATIO, PageView()))
     }
 
+    @Test
+    fun `a zoomed page moves as far as its edge and says how far it did`() {
+        // 500 x 1000 in a pane of 400 x 600, its top at -230 while centered, so that its bottom is 170 past the pane's.
+        val (moved, first) = PageView(zoom = 2f).movedBy(Offset(0f, -100f), area, ASPECT_RATIO, viewport)
+        assertOffset(Offset(0f, -100f), first)
+        val (atEdge, second) = moved.movedBy(Offset(0f, -100f), area, ASPECT_RATIO, viewport)
+        assertOffset(Offset(0f, -70f), second)
+        assertOffset(Offset.Zero, atEdge.movedBy(Offset(0f, -100f), area, ASPECT_RATIO, viewport).second)
+    }
+
     private fun assertOffset(expected: Offset, actual: Offset) {
         assertEquals(expected.x, actual.x, TOLERANCE)
         assertEquals(expected.y, actual.y, TOLERANCE)

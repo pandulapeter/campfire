@@ -32,7 +32,7 @@ data class SystemShortcutGroup(val title: String, val shortcuts: List<SystemShor
  * scroll wheel, which is no key.
  */
 internal fun systemShortcutGroups(build: AppBuild, features: ShortcutFeatures, isApple: Boolean): List<Pair<ShortcutScope, List<KeyShortcut>>> =
-    shortcutGroups(build = build, features = features, isApple = isApple, isPreviewWheelZoomed = false).mapNotNull { group ->
+    shortcutGroups(build = build, features = features, isApple = isApple).mapNotNull { group ->
         val shortcuts = group.rows.filter { it.lead !in KeyShortcut.screens }.flatMap { it.shortcuts }
         if (shortcuts.isEmpty()) null else group.scope to shortcuts
     }

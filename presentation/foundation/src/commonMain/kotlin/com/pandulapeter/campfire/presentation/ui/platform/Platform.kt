@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.unit.Dp
 
 /**
  * True on platforms driven by a pointer rather than touch, where holding a song row opens nothing: the long press
@@ -27,12 +29,6 @@ expect val isDesktopPlatform: Boolean
  * used with rather than what is on screen before it.
  */
 expect val isLaunchScreenWholeStartup: Boolean
-
-/**
- * Whether Ctrl or Cmd with the scroll wheel is the app's to answer: true only in the desktop application. In a browser
- * that chord is the page's own zoom, which the app leaves alone, and the phones zoom with a pinch.
- */
-expect val isCtrlWheelZoomOwnedByApp: Boolean
 
 /**
  * Whether a startup screen of the platform's own stays over the app until `onAppReady` - the Android activity's
@@ -85,11 +81,14 @@ expect val platformStore: Distribution?
 val canAskForDonations get() = platformStore?.isApple != true
 
 /**
- * How far a scroll wheel event turned the wheel vertically, in notches (positive towards the user), which is the unit a
+ * How far a scroll wheel event turned the wheel, in notches (positive towards the user and to the right), which is the unit a
  * pointer event reports it in everywhere but the web: a browser hands over the DOM event's own delta, which is in
  * pixels there - about a hundred for a notch - or in lines.
  */
-expect fun PointerEvent.verticalWheelNotches(): Float
+expect fun PointerEvent.wheelNotches(): Offset
+
+/** How far one of [wheelNotches] scrolls, which is as far as it scrolls a list: macOS counts a notch as many small ones. */
+expect val wheelNotchDistance: Dp
 
 /**
  * The app stores Campfire is published on.

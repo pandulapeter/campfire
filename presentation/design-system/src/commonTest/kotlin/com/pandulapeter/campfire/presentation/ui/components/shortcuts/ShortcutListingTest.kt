@@ -26,8 +26,8 @@ class ShortcutListingTest {
         songStep = SongStep.NUDGE,
     )
 
-    private fun listed(build: AppBuild, features: ShortcutFeatures = everything, isApple: Boolean = false, isPreviewWheelZoomed: Boolean = false) =
-        shortcutGroups(build = build, features = features, isApple = isApple, isPreviewWheelZoomed = isPreviewWheelZoomed)
+    private fun listed(build: AppBuild, features: ShortcutFeatures = everything, isApple: Boolean = false) =
+        shortcutGroups(build = build, features = features, isApple = isApple)
 
     @Test
     fun `the desktop lists every shortcut once in each of its groups - in the scopes’ order - each row led by a described one`() {
@@ -81,10 +81,10 @@ class ShortcutListingTest {
     }
 
     @Test
-    fun `the scroll wheel is listed on a song everywhere and in the print preview only where the app zooms it`() {
+    fun `the scroll wheel is listed on a song and in the print preview everywhere`() {
         assertTrue(listed(AppBuild.ANDROID).single { it.scope == ShortcutScope.SONG }.isCommandScrollListed)
-        assertFalse(listed(AppBuild.WEB).single { it.scope == ShortcutScope.PRINT_PREVIEW }.isCommandScrollListed)
-        assertTrue(listed(AppBuild.MACOS, isPreviewWheelZoomed = true).single { it.scope == ShortcutScope.PRINT_PREVIEW }.isCommandScrollListed)
+        assertTrue(listed(AppBuild.WEB).single { it.scope == ShortcutScope.PRINT_PREVIEW }.isCommandScrollListed)
+        assertTrue(listed(AppBuild.MACOS).single { it.scope == ShortcutScope.PRINT_PREVIEW }.isCommandScrollListed)
     }
 
     @Test

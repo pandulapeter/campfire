@@ -9,15 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.unit.dp
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.Platform
 
 actual val isDesktopPlatform = false
 
 actual val isLaunchScreenWholeStartup = false
-
-actual val isCtrlWheelZoomOwnedByApp = false
 
 actual val isStartupScreenHeldUntilAppReady = false
 
@@ -33,7 +33,9 @@ actual val appIconSurface: AppIconSurface? = AppIconSurface.HOME_SCREEN
 
 actual val platformStore: Distribution? = Distribution.APP_STORE
 
-actual fun PointerEvent.verticalWheelNotches() = changes.fold(0f) { total, change -> total + change.scrollDelta.y }
+actual fun PointerEvent.wheelNotches() = changes.fold(Offset.Zero) { total, change -> total + change.scrollDelta }
+
+actual val wheelNotchDistance = 64.dp
 
 actual val appBuild = AppBuild.IOS
 

@@ -83,6 +83,13 @@ internal fun pageViewOf(zoom: Float, pan: Offset, area: Rect, pageSize: Size, vi
     )
 }
 
+/** This view of a page of [aspectRatio] moved by [change], and how far it really moved, which the page's edges limit. */
+internal fun PageView.movedBy(change: Offset, area: Rect, aspectRatio: Float, viewport: Size): Pair<PageView, Offset> {
+    val pageSize = fittedPageSize(area.size, aspectRatio) * zoom
+    val pan = clampPan(panOf(pageSize), area, pageSize, viewport)
+    return pageViewOf(zoom, pan + change, area, pageSize, viewport) to clampPan(pan + change, area, pageSize, viewport) - pan
+}
+
 /** Where in [viewport] a page of [aspectRatio] lies, zoomed and moved by [view] from the middle of [area]. */
 internal fun pageBounds(viewport: Size, area: Rect, aspectRatio: Float, view: PageView): Rect {
     val pageSize = fittedPageSize(area.size, aspectRatio) * view.zoom

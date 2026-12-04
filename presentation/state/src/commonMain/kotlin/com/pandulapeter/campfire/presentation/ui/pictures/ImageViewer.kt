@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.pictures
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,8 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
@@ -44,14 +43,15 @@ import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
+import com.pandulapeter.campfire.presentation.ui.components.trackPointer
+import com.pandulapeter.campfire.presentation.ui.components.zoomAndPan
 import org.jetbrains.compose.resources.painterResource
-import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * A picture of a song over the whole window, for the small print a column cannot show: pinched or scrolled to zoom, dragged
- * to move, a double tap or click to zoom in and back out, closed by back (Escape) or the close button. Decoded at up to
+ * A picture of a song over the whole window, for the small print a column cannot show: pinched or scrolled with Ctrl / Cmd to
+ * zoom, dragged or scrolled to move, a double tap or click to zoom in and back out, closed by back (Escape) or the close button. Decoded at up to
  * [DECODE_SCALE] times the window, which is what zooming in shows sharp, never at the picture's full size.
  */
 @Composable
@@ -73,6 +73,7 @@ fun ImageViewer(
         onDispose { overlayState.onMenuClosed() }
     }
     var zoom by remember { mutableStateOf(ImageZoom()) }
+    var pointerPosition by remember { mutableStateOf<Offset?>(null) }
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -86,25 +87,27 @@ fun ImageViewer(
             width = min(size.width.toFloat(), fitted.width * DECODE_SCALE).roundToInt().coerceAtLeast(1),
             height = min(size.height.toFloat(), fitted.height * DECODE_SCALE).roundToInt().coerceAtLeast(1),
         )
+        // A pinch on a touchpad that only the window hears, around the pointer, as a scroll zooms.
+        DisposableEffect(overlayState, viewport, fitted) {
+            overlayState.onPictureMagnified = { factor ->
+                zoom = zoom.zoomedBy(factor, Offset.Zero, pointerPosition ?: viewport.center, viewport, fitted)
+            }
+            onDispose { overlayState.onPictureMagnified = null }
+        }
         SongPicture(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(viewport, fitted) {
-                    detectTransformGestures { centroid, pan, gestureZoom, _ -> zoom = zoom.zoomedBy(gestureZoom, pan, centroid, viewport, fitted) }
-                }
+                .trackPointer { pointerPosition = it }
+                .zoomAndPan(
+                    canPan = { zoom.scale > 1f },
+                    onTransform = { centroid, gestureZoom, pan -> zoom = zoom.zoomedBy(gestureZoom, pan, centroid, viewport, fitted) },
+                    onScroll = { pan ->
+                        zoom = zoom.zoomedBy(1f, pan, viewport.center, viewport, fitted)
+                        true
+                    },
+                )
                 .pointerInput(viewport, fitted) {
                     detectTapGestures(onDoubleTap = { point -> zoom = zoom.toggled(point, viewport, fitted) })
-                }
-                .pointerInput(viewport, fitted) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.type != PointerEventType.Scroll) continue
-                            val change = event.changes.first()
-                            zoom = zoom.zoomedBy(exp(-change.scrollDelta.y * WHEEL_ZOOM), Offset.Zero, change.position, viewport, fitted)
-                            change.consume()
-                        }
-                    }
                 }
                 .graphicsLayer {
                     scaleX = zoom.scale
@@ -131,6 +134,3 @@ fun ImageViewer(
 
 /** How many times the window's size the picture is decoded at, which is as far as zooming in stays sharp. */
 private const val DECODE_SCALE = 2f
-
-/** How much one step of a mouse wheel zooms, as the exponent's factor of the scroll's delta. */
-private const val WHEEL_ZOOM = 0.2f

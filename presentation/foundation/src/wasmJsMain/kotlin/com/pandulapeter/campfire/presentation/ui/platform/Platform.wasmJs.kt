@@ -12,7 +12,9 @@
 package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.ui.dom.domEventOrNull
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.unit.dp
 import kotlin.js.ExperimentalWasmJsInterop
 import org.w3c.dom.events.WheelEvent
 
@@ -22,8 +24,6 @@ actual val isDesktopPlatform = !hasTouchScreen()
 
 // The page's own loading screen is over the app until the launch screen has gone, whatever the input.
 actual val isLaunchScreenWholeStartup = false
-
-actual val isCtrlWheelZoomOwnedByApp = false
 
 actual val isStartupScreenHeldUntilAppReady = true
 
@@ -40,14 +40,16 @@ actual val appIconSurface: AppIconSurface? = AppIconSurface.BROWSER_TAB
 
 actual val platformStore: Distribution? = null
 
-actual fun PointerEvent.verticalWheelNotches(): Float {
-    val deltaY = changes.fold(0f) { total, change -> total + change.scrollDelta.y }
+actual fun PointerEvent.wheelNotches(): Offset {
+    val delta = changes.fold(Offset.Zero) { total, change -> total + change.scrollDelta }
     return when ((domEventOrNull as? WheelEvent)?.deltaMode) {
-        WheelEvent.DOM_DELTA_LINE -> deltaY / LINES_PER_WHEEL_NOTCH
-        WheelEvent.DOM_DELTA_PAGE -> deltaY
-        else -> deltaY / PIXELS_PER_WHEEL_NOTCH
+        WheelEvent.DOM_DELTA_LINE -> delta / LINES_PER_WHEEL_NOTCH
+        WheelEvent.DOM_DELTA_PAGE -> delta
+        else -> delta / PIXELS_PER_WHEEL_NOTCH
     }
 }
+
+actual val wheelNotchDistance = PIXELS_PER_WHEEL_NOTCH.dp
 
 /**
  * True if the browser reports any touchscreen. `maxTouchPoints` covers every current browser, `ontouchstart` is the

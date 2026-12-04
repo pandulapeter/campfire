@@ -34,15 +34,15 @@ import kotlin.math.exp
  * with Ctrl set although nobody holds it and a distance that is the logarithm of the pinch ([PIXELS_PER_PINCH_E]) -
  * which, taken for notches of a wheel, would move the text a few percent for a whole pinch. So a Ctrl + scroll arriving
  * while the Ctrl key is not down is taken for the pinch it is: it goes to [CampfireViewModel.magnifyByTouchpad] and is
- * stopped before the canvas hears of it - which is also how the page on preview of the PDF export screen is zoomed by a
- * pinch, while a real Ctrl + scroll there is left to the browser. Whether the key is down is only known from its own
- * key events, so one held since before the page had the focus reads as not held, and scrolling with it does what a
- * pinch does.
+ * stopped before the canvas hears of it - which is also how the PDF export screen's page and an opened picture are zoomed
+ * by a pinch, while a real Ctrl + scroll over them reaches the canvas, which keeps it from the browser by taking it.
+ * Whether the key is down is only known from its own key events, so one held since before the page had the focus reads
+ * as not held, and scrolling with it does what a pinch does.
  *
- * A pinch neither of those screens answers does nothing. The browser would magnify the canvas as a picture, blurred and
- * with the app's bars out of view, and Compose would take it for a scroll of the list under the pointer. Only the picture
- * viewer, which counts as an open menu, still has to hear of it, since it zooms by the scroll. A page that is magnified
- * already (pinched while the app was loading) is left to the browser, or nothing could bring it back to its size.
+ * A pinch none of those answers does nothing. The browser would magnify the canvas as a picture, blurred and
+ * with the app's bars out of view, and Compose would take it for a scroll of the list under the pointer. A page that
+ * is magnified already (pinched while the app was loading) is left to the browser, or nothing could bring it back to its
+ * size.
  *
  * Window listeners in the capture phase, for the reasons [SearchShortcutEffect] gives. The wheel listener has to be
  * declared not passive, since a wheel listener on the window is passive unless it says otherwise and a passive one
@@ -81,7 +81,7 @@ internal fun BrowserZoomEffect(viewModel: CampfireViewModel) = DisposableEffect(
             if (isPinch) {
                 val isAnswered = viewModel.magnifyByTouchpad(exp(-wheelEvent.deltaY / PIXELS_PER_PINCH_E).toFloat())
                 if (isAnswered || !isPageMagnified()) event.preventDefault()
-                if (isAnswered || !viewModel.dialogHost.overlayState.isAnyMenuOpen) event.stopPropagation()
+                event.stopPropagation()
             }
         }
     }
