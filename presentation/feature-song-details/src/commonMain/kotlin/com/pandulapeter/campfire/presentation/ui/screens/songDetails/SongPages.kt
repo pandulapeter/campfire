@@ -135,10 +135,10 @@ internal fun SongPages(
             .fillMaxSize()
             .fontScaleGestures(fontScale = { fontScaleController.fontScale }, onFontScaleChanged = fontScaleController::setFontScale),
         state = pagerState,
-        key = { pageKey(songs[it]) },
+        key = { songs.pageKeyAt(it, pageKey) },
         beyondViewportPageCount = 1,
     ) { page ->
-        val song = songs[page]
+        val song = songs.getOrNull(page) ?: return@HorizontalPager
         val scrollState = rememberScrollState()
         val flingBehavior = rememberRowSnapFlingBehavior(scrollState)
         val stepper = remember(scrollState, flingBehavior) { SongStepper(scrollState, flingBehavior) }
@@ -465,3 +465,6 @@ private fun ownPaceOf(song: Song, bpm: Int) = SongAutoScroller.OwnPace(
     bpm = bpm,
     beatsPerBar = (song.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME).beats,
 )
+
+/** The pager's state learns of a longer list before the pages are composed with it, and asks for the keys in between. */
+private fun List<Song>.pageKeyAt(page: Int, pageKey: (Song) -> Any): Any = getOrNull(page)?.let(pageKey) ?: page
