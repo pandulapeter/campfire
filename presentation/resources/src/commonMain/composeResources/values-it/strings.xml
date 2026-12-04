@@ -1492,9 +1492,9 @@
     <string name="print_overview">Includi la sequenza dei brani</string>
     <string name="print_overview_details">Data, descrizione e artisti</string>
     <string name="print_running_order">Sequenza dei brani</string>
-    <string name="print_song_sheets">Spartiti delle canzoni</string>
-    <string name="print_song_sheets_include">Includi gli spartiti</string>
-    <string name="print_song_sheet">Spartito</string>
+    <string name="print_song_sheets">Fogli delle canzoni</string>
+    <string name="print_song_sheets_include">Includi i fogli delle canzoni</string>
+    <string name="print_song_sheet">Foglio della canzone</string>
     <string name="print_new_page">Ogni canzone su una nuova pagina</string>
     <string name="print_missing">File della canzone mancante o illeggibile</string>
     <string name="print_load_failed">Impossibile preparare il PDF.</string>
