@@ -36,6 +36,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
@@ -191,7 +192,7 @@ internal fun ChordProTextField(
             )
         }
     }
-    CompositionLocalProvider(LocalLayoutDirection provides if (isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    ProvideFieldEnvironment(isRightToLeft = isRightToLeft) {
         BasicTextField(
             modifier = modifier
                 // The keyboard reaches the field only through the content padding this screen was handed, see CampfireApp,
@@ -336,3 +337,14 @@ private suspend fun revealOffset(
 
 private const val UNCOVERED_HEIGHT_SETTLING_MILLIS = 150L
 private val REVEAL_MARGIN = 48.dp
+
+/** Lays the field out in the song's own direction, with a menu that stays closed once the typing closed it. */
+@Composable
+private fun ProvideFieldEnvironment(
+    isRightToLeft: Boolean,
+    content: @Composable () -> Unit,
+) = CompositionLocalProvider(
+    LocalLayoutDirection provides if (isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
+    LocalTextToolbar provides rememberSteadyTextToolbar(),
+    content = content,
+)
