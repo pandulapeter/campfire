@@ -18,6 +18,9 @@ The web shell (page-side quirks: `app/web/CLAUDE.md`).
   (Chrome, Edge, Samsung Internet) and its `geometrychange`, animated, as the `ime` inset; the window keeps its size.
   Firefox falls back on `interactive-widget=resizes-content` (the canvas shrinks), a window resize to the app, which can
   change the rails' tools grouping. Safari ignores both and pans.
+- The interface is drawn at `interfaceScale` by scaling the density, which Compose's accessibility mirror divides each
+  node's pixels by, so `startScalingAccessibilityMirror` scales the mirror back in Compose's shadow root; otherwise every
+  box a screen reader or a switch lands on is too large and displaced towards the bottom right.
 - The media session is cleared from the engine's own playback state, not only from the composition, since a hidden tab's
   composition stops collecting.
 - Drops: a folder is read to the bottom like the desktop's, unknown names peeked at (`fileHead`) and read only as an

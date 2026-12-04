@@ -60,6 +60,7 @@ fun CampfireWebApp(
 ) {
     // Asked as the app starts rather than as the tuner opens, so that the tab's first frame already knows the answer.
     LaunchedEffect(Unit) { refreshMicrophoneStatus() }
+    LaunchedEffect(Unit) { startScalingAccessibilityMirror() }
     DisposableEffect(Unit) {
         startNamingLettersByLayout()
         startForwardingEscapeKey()
