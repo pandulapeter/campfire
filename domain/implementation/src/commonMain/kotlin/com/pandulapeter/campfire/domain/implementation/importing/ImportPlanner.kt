@@ -155,8 +155,8 @@ internal object ImportPlanner {
             // The file it arrived as is tried before the family's first file holding its text, which matters where the
             // library holds that text twice: a setlist of the batch naming that file then still points where the library's does.
             val libraryFileName = numberedSiblings[index]?.takeIf { comparable != null && isSameAs(it) }
-                ?: comparable?.let { family.libraryFileNamesOf(it).firstOrNull() }
                 ?: arrivedAs?.takeIf { isSameAs(it) }
+                ?: comparable?.let { family.libraryFileNamesOf(it).firstOrNull() }
             LibraryMatch(family = family, comparable = comparable, libraryFileName = libraryFileName)
         }.toMutableList()
         // How many copies of its group before it the library lacks too, for a song that is one of SongCopies.

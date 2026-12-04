@@ -50,6 +50,20 @@ class SongCopiesTest {
     }
 
     @Test
+    fun `a song under an outdated name and its copy come back as the library has them`() = runTest {
+        listOf(listOf("old.cho"), listOf("x.cho"), listOf("old.cho", "x.cho"), listOf("x.cho", "old.cho")).forEach { setlist ->
+            val library = Library(songs = mapOf("old.cho" to X, "x.cho" to X), setlists = listOf(setlist))
+            assertAddsNothing(library, library)
+            val imported = library.importedInto(Library())
+            assertEquals(setlist.size, imported.setlists.single().size)
+            assertAddsNothing(library, imported)
+            val restored = library.importedInto(Library(songs = mapOf("old.cho" to X)))
+            assertEquals(setlist.size, restored.setlists.single().size)
+            assertAddsNothing(library, restored)
+        }
+    }
+
+    @Test
     fun `copies no setlist names together are one song`() = runTest {
         val apart = archive.copy(setlists = listOf(listOf("x.cho"), listOf("x_2.cho")))
         assertEquals(setOf("x.cho"), apart.importedInto(Library()).songs.keys)
