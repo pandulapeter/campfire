@@ -370,6 +370,34 @@ class ImageRepositoryImplTest {
     }
 
     @Test
+    fun `a picture the song had before the editor opened is saved again by an Undo after a Save and gone with the editor otherwise`() = runTest {
+        val repository = repository()
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        repository.holdEditorImages(setOf(NAME))
+        publish(song("a.cho", NAME))
+        runCurrent()
+
+        // The line removed and saved: the library lets go of the picture, the editor does not.
+        repository.holdEditorImages(emptySet())
+        repository.withImagesKept { publish(song("a.cho")) }
+        runCurrent()
+        assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+        assertContentEquals(PHOTO, repository.loadImage(NAME))
+
+        // Undo brings the line back, and the next Save the picture.
+        repository.holdEditorImages(setOf(NAME))
+        repository.withImagesKept { writer -> writer.moveDraftImages(setOf(NAME)).also { publish(song("a.cho", NAME)) } }
+        runCurrent()
+        assertContentEquals(PHOTO, local.shelves.getValue(ImageShelf.LIBRARY)[NAME])
+
+        repository.holdEditorImages(emptySet())
+        repository.withImagesKept { publish(song("a.cho")) }
+        runCurrent()
+        repository.clearDraftImages()
+        assertTrue(local.shelves.values.all { it.isEmpty() })
+    }
+
+    @Test
     fun `a draft file the library holds under its name with other bytes of the same size takes the next name`() = runTest {
         val repository = repository()
         val name = assertAccepted(repository.addDraftAttachment(DOCUMENT, "pdf"))

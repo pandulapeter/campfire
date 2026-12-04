@@ -71,6 +71,12 @@ internal class ImageRepositoryImpl(
     private var editorImages = emptySet<String>()
     private var hasEditorReported = false
 
+    /**
+     * Everything the editor's text has named since the editor opened, which its Undo may name again after a Save let the
+     * library prune it. Guarded by [keeping].
+     */
+    private val editorSessionImages = mutableSetOf<String>()
+
     /** What an open Attachments sheet picked and has not saved, kept from the draft shelf's tidying. Guarded by [keeping]. */
     private var pickedAttachments = emptySet<String>()
 
@@ -197,6 +203,7 @@ internal class ImageRepositoryImpl(
         scope.launch {
             val hasReleased = keeping.withLock {
                 hasEditorReported = true
+                editorSessionImages += names
                 (editorImages - names).isNotEmpty().also { hasReleased ->
                     editorImages = names
                     if (hasReleased) mayHaveStrays = true
@@ -213,6 +220,7 @@ internal class ImageRepositoryImpl(
     override suspend fun clearDraftImages() = withContext(NonCancellable) {
         keeping.withLock {
             draftImagesWrittenHere.clear()
+            editorSessionImages.clear()
             tidyDraftShelf(keep = pickedAttachments)
         }
     }
@@ -394,7 +402,14 @@ internal class ImageRepositoryImpl(
                     environment.logger.log("Kept ${unnamed.size} files no song names: ${unread.size} song files could not be read.")
                     return@withLock
                 }
-                unnamed.forEach { imageLocalSource.deleteImage(ImageShelf.LIBRARY, it) }
+                unnamed.forEach { name ->
+                    // The library holds only what a saved song names, so what an Undo may bring back waits on the draft shelf,
+                    // which the next Save takes it from and which is emptied once the editor is gone.
+                    if (name in editorSessionImages && imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
+                        imageLocalSource.copyImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT, toName = name)
+                    }
+                    imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
+                }
                 environment.logger.log("Deleted ${unnamed.size} files no song names.")
                 _changes.update { it + 1 }
             }
