@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -72,6 +74,17 @@ internal class ImportReviewTest {
         onNodeWithText(pluralString(Res.plurals.import_review_already_there, 1)).assertExists()
         onNodeWithText(string(Res.string.import_review_name_taken_counts, 0, 1)).assertExists()
         onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).assertExists()
+    }
+
+    @Test
+    fun `every tick box of the review says what it ticks`() = runAppTest(pickedFiles = listOf(archive)) {
+        startImport()
+        val boxes = onAllNodes(isToggleable()).fetchSemanticsNodes()
+        assertTrue(boxes.isNotEmpty())
+        boxes.forEach { box ->
+            val isNamed = SemanticsProperties.ContentDescription in box.config || SemanticsProperties.Text in box.config
+            assertTrue(isNamed, "A tick box at ${box.boundsInRoot} has no name.")
+        }
     }
 
     @Test
