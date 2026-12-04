@@ -90,6 +90,7 @@ fun CampfireViewController(
     readPlacedWidgetKinds: ((List<String>?) -> Unit) -> Unit,
 ): UIViewController {
     startProcess()
+    turnOffSmartPunctuation()
     if (processContinuedImportTasks == null) processContinuedImportTasks = continuedImportTasks
     importKeeper
     // The picker needs something to present itself from, which is the controller being created here.
