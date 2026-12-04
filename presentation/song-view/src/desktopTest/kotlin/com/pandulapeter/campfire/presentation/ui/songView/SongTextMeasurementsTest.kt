@@ -84,8 +84,14 @@ internal class SongTextMeasurementsTest {
     /** A key of its own font resolver, compared by identity, so that no other test's measurements are handed back. */
     private val resolver = createFontFamilyResolver()
 
-    private fun keyOf(fontSize: Float = 14f, density: Float = 1f, layoutDirection: LayoutDirection = LayoutDirection.Ltr) = SongTextMeasurementsKey(
+    private fun keyOf(
+        fontSize: Float = 14f,
+        density: Float = 1f,
+        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        fallbackFontGeneration: Int = 0,
+    ) = SongTextMeasurementsKey(
         fontFamilyResolver = resolver,
+        fallbackFontGeneration = fallbackFontGeneration,
         localeList = LocaleList("en"),
         density = Density(density),
         layoutDirection = layoutDirection,
@@ -102,6 +108,11 @@ internal class SongTextMeasurementsTest {
         assertNotSame(measurements, SongTextMeasurementsHolder.of(keyOf(fontSize = 20f)))
         assertNotSame(measurements, SongTextMeasurementsHolder.of(keyOf(density = 2f)))
         assertNotSame(measurements, SongTextMeasurementsHolder.of(keyOf(layoutDirection = LayoutDirection.Rtl)))
+    }
+
+    @Test
+    fun `a font to fall back to that arrives later has everything measured again`() {
+        assertNotSame(SongTextMeasurementsHolder.of(keyOf()), SongTextMeasurementsHolder.of(keyOf(fallbackFontGeneration = 1)))
     }
 
     @Test

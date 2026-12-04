@@ -163,13 +163,15 @@ data class NotationRequest(
 
 /**
  * What a tune's words are laid out with: the page's density, fonts, locales, and the lyrics' unscaled style. Always from the
- * left, as music is, whatever the song's or the app's direction.
+ * left, as music is, whatever the song's or the app's direction. [fallbackFontGeneration] is what a font to fall back to
+ * that arrives later changes (see `LocalFallbackFontGeneration`), so that words painted without it are painted again.
  */
 data class NotationPainting(
     val density: Density,
     val fontResolver: FontFamily.Resolver,
     val localeList: LocaleList,
     val textStyle: TextStyle,
+    val fallbackFontGeneration: Int = 0,
 ) {
     /** A painter of its own, for one job on any thread: a painter keeps caches that are not thread safe. */
     fun newPainter() = NotationPainter(

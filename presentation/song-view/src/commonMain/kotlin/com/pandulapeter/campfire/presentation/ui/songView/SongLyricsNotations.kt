@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import com.pandulapeter.campfire.presentation.ui.notation.notationPageWidth
 import com.pandulapeter.campfire.presentation.ui.notation.rememberSongNotations
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
+import com.pandulapeter.campfire.presentation.ui.theme.LocalFallbackFontGeneration
 
 /**
  * The staff notation of the song's ABC tunes, which replaces their text once it has been rendered: for a page as wide as
@@ -49,8 +50,9 @@ internal fun rememberSongLyricsNotations(
     val notationTextStyle = remember(localTextStyle, typography) { localTextStyle.merge(typography.bodyLarge).copy(color = Color.Unspecified) }
     val fontResolver = LocalFontFamilyResolver.current
     val localeList = LocalLocaleList.current
-    val notationPainting = remember(density, fontResolver, localeList, notationTextStyle) {
-        NotationPainting(density, fontResolver, localeList, notationTextStyle)
+    val fallbackFontGeneration = LocalFallbackFontGeneration.current
+    val notationPainting = remember(density, fontResolver, localeList, notationTextStyle, fallbackFontGeneration) {
+        NotationPainting(density, fontResolver, localeList, notationTextStyle, fallbackFontGeneration)
     }
     // A unit is the lyrics' text size over the renderer's, so the staff and its words grow with the lyrics: by the reader's
     // text size and by the system's font size alike (which Android scales nonlinearly, hence the text size converted).

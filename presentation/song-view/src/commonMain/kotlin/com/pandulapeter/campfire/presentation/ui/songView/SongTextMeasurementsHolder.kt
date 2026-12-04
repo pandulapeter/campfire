@@ -21,14 +21,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.pandulapeter.campfire.presentation.ui.theme.LocalFallbackFontGeneration
 
 /**
  * Everything a width [SongTextMeasurements] measures depends on: what a `TextMeasurer` is built with (the font resolver,
  * compared by identity, one per window and on Android per activity; the locales, since a language switch changes line
- * breaking and shaping; the density and the layout direction) and the three styles, which carry the text size.
+ * breaking and shaping; the density and the layout direction), the three styles, which carry the text size, and the fonts
+ * the resolver can fall back to, which the web adds to while a song is open.
  */
 internal data class SongTextMeasurementsKey(
     val fontFamilyResolver: FontFamily.Resolver,
+    val fallbackFontGeneration: Int,
     val localeList: LocaleList,
     val density: Density,
     val layoutDirection: LayoutDirection,
@@ -79,6 +82,7 @@ internal object SongTextMeasurementsHolder {
 internal fun rememberSongTextMeasurements(lyricsStyle: TextStyle, chordStyle: TextStyle, annotationStyle: TextStyle): SongTextMeasurements {
     val key = SongTextMeasurementsKey(
         fontFamilyResolver = LocalFontFamilyResolver.current,
+        fallbackFontGeneration = LocalFallbackFontGeneration.current,
         localeList = LocalLocaleList.current,
         density = LocalDensity.current,
         layoutDirection = LocalLayoutDirection.current,
