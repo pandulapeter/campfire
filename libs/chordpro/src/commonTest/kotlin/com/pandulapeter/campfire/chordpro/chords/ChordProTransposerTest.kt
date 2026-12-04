@@ -25,6 +25,22 @@ import kotlin.test.assertTrue
 class ChordProTransposerTest {
 
     @Test
+    fun `a bass note of its own chord is spelled as the degree it is`() {
+        fun moved(text: String, semitones: Int, preferFlats: Boolean? = null) = ChordProTransposer.transposeText(text, semitones, preferFlats).substringAfter("\n")
+        assertEquals("[C]a [D/F#]b [G]c [E/G#]d [Am]e", moved("{key: G}\n[G]a [A/C#]b [D]c [B/D#]d [Em]e", 5))
+        assertEquals("[Dm]a [(A7/c#)]b [Bbm/Db]c", moved("{key: Em}\n[Em]a [(B7/d#)]b [Cm/Eb]c", -2))
+        assertEquals("[G]a [A/C#]b [D]c", moved(ChordProTransposer.transposeText("{key: G}\n[G]a [A/C#]b [D]c", 5), -5))
+        // No double sharp and none of E#, B#, Cb, and Fb, nor a bass the chord does not hold.
+        assertEquals("[C#m]a [C#/F]b [G#/C]c", moved("{key: Am}\n[Am]a [A/C#]b [E/G#]c", 4))
+        assertEquals("[F]a [C/Gb]b", moved("{key: E}\n[E]a [B/F]b", 1))
+        // A spelling the reader chose is the song's throughout.
+        assertEquals("[C]a [D/Gb]b", moved("{key: G}\n[G]a [A/C#]b", 5, preferFlats = true))
+        // German in, German out, its B being B flat.
+        assertEquals("[A/C#]a [G/H]b [Gb/B]c", moved("{key: D}\n[H/D#]a [A/C#]b [G#/C]c", -2))
+        assertEquals(listOf("D/F#"), ChordProChords.namesIn(ChordProTransposer.transpose(ChordProParser.parse("{key: G}\n[A/C#]la"), 5)))
+    }
+
+    @Test
     fun `a song starting on a major seventh is no minor song`() {
         assertEquals("[Fma7]la [Bb^7]la [Eh7]la", ChordProTransposer.transposeText("[Cma7]la [F^7]la [Bh7]la", 5))
         assertEquals("[Abma7]la [Db]la", ChordProTransposer.transposeText("[Gma7]la [C]la", 1))

@@ -41,10 +41,21 @@ public object ChordProTransposer {
      * they hold chords — `[Intro]`, `[Break]`, `[Chorus 2x]` — and every one of those that starts with a note letter
      * would otherwise be moved, with the `b` after an `E` eaten as a flat sign. [ChordProNotation.toGerman] has
      * asked the same question of the same names since it was written.
+     *
+     * @param isBassSpelledByChord Whether a bass that is one of the chord's own notes is spelled as that, whatever
+     *   [preferFlats] says of the song: the third of D is F# in C major too. False where the reader chose the spelling.
      */
-    internal fun transposeChord(name: String, semitones: Int, preferFlats: Boolean): String {
+    internal fun transposeChord(name: String, semitones: Int, preferFlats: Boolean, isBassSpelledByChord: Boolean = false): String {
         if (!ChordProChordNames.isChordName(name)) return name
-        return ChordProChordNames.rewriteNotes(name) { note -> transposeNote(note, semitones, preferFlats) }
+        val moved = ChordProChordNames.rewriteNotes(name) { note -> transposeNote(note, semitones, preferFlats) }
+        return if (isBassSpelledByChord) withBassSpelledByChord(moved) else moved
+    }
+
+    private fun withBassSpelledByChord(name: String): String {
+        val bassStart = name.lastIndexOf('/') + 1
+        val bass = (if (bassStart > 0) ChordProChords.bassSpelledByChord(name) else null) ?: return name
+        val cased = if (name[bassStart].isLowerCase()) bass.lowercase() else bass
+        return name.substring(0, bassStart) + cased + name.substring(bassStart).trimStart { it != ')' }
     }
 
     /**
@@ -77,7 +88,7 @@ public object ChordProTransposer {
     private fun rewriteBy(song: ChordProSong, shift: Int, preferFlats: Boolean?, tabPlayer: TabPlayer?, capo: Int): ChordRewrite {
         val isMoved = shift != 0 || preferFlats != null
         val flats = if (isMoved) preferFlats ?: prefersFlats(song, shift) else false
-        val rename = if (isMoved) { name: String -> transposeChord(name, shift, flats) } else { name: String -> name }
+        val rename = if (isMoved) { name: String -> transposeChord(name, shift, flats, isBassSpelledByChord = preferFlats == null) } else { name: String -> name }
         val fretShift = shift - capo
         return ChordRewrite(
             rewriteTabLines = if (isMoved || fretShift != 0) { lines -> ChordProTabTransposer.transpose(lines, fretShift, rename) } else { lines -> lines },
@@ -101,7 +112,7 @@ public object ChordProTransposer {
         val isGermanNotated = ChordProNotation.isGermanNotated(written)
         val song = if (isGermanNotated) ChordProNotation.fromGerman(written) else written
         val flats = preferFlats ?: prefersFlats(song, semitones)
-        val transposeName = { name: String -> transposeChord(name, semitones, flats) }
+        val transposeName = { name: String -> transposeChord(name, semitones, flats, isBassSpelledByChord = preferFlats == null) }
         if (!isGermanNotated) return rewriteText(text, semitones, capo, keepingLowercaseMinors(transposeName))
         val staysGermanNotated = anyWrittenChordName(song) { name ->
             ChordProNotation.isGermanName(ChordProNotation.toGerman(transposeName(name)))

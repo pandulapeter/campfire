@@ -81,24 +81,37 @@ public object ChordProChords {
         // The standard notation always, since in German the standard `B` this is handed would be read as B flat.
         if (!ChordProChordNames.read(ChordProNotation.read(name, isGerman = false), reader)) return null
         val chord = reader.chord()
-        val rootName = reader.rootName?.let(::standardSpelling)
-        val rootLetter = rootName?.let { LETTERS.indexOf(it.first()) } ?: -1
-        if (rootName == null || rootLetter < 0) return noteNames(chord, notation)
+        val rootName = reader.rootName?.let(::standardSpelling)?.takeIf { it.first() in LETTERS } ?: return noteNames(chord, notation)
         val fallback = if (rootName.getOrNull(1) == 'b') flatNames else sharpNames
         val pitchClasses = chord.intervals.map { (chord.root + it) % 12 }
         val bass = chord.bass?.takeIf { it !in pitchClasses }?.let { reader.bassName?.let(::standardSpelling) ?: fallback[it] }
-        val notes = chord.intervals.map { interval ->
-            val letter = LETTERS[(rootLetter + letterStep(interval, chord.intervals)) % LETTERS.length]
-            val pitchClass = (chord.root + interval) % 12
-            val spelled = when ((pitchClass - noteIndices.getValue(letter)).mod(12)) {
-                0 -> letter.toString()
-                1 -> "$letter#"
-                11 -> "${letter}b"
-                else -> null
-            }
-            spelled?.takeIf { it !in whiteKeyEnharmonics } ?: fallback[pitchClass]
-        }
+        val notes = chord.intervals.map { interval -> spelledByDegree(chord, rootName, interval) ?: fallback[(chord.root + interval) % 12] }
         return (listOfNotNull(bass) + notes).map { ChordProNotation.shownName(it, notation) }
+    }
+
+    /**
+     * The bass of the slash chord [name], in the standard notation, spelled as the degree of the chord it is
+     * ([spelledNoteNames]). Null where it is no note of the chord, or none a player reads.
+     */
+    internal fun bassSpelledByChord(name: String): String? {
+        val reader = Reader()
+        if (!ChordProChordNames.read(name, reader)) return null
+        val chord = reader.chord()
+        val interval = ((chord.bass ?: return null) - chord.root).mod(12)
+        val rootName = reader.rootName?.let(::standardSpelling)?.takeIf { it.first() in LETTERS } ?: return null
+        return if (interval in chord.intervals) spelledByDegree(chord, rootName, interval) else null
+    }
+
+    /** The note [interval] above the root of [chord] by its degree, or null where that is a double sharp or flat, `Cb`, `Fb`, `E#`, or `B#`. */
+    private fun spelledByDegree(chord: Chord, rootName: String, interval: Int): String? {
+        val letter = LETTERS[(LETTERS.indexOf(rootName.first()) + letterStep(interval, chord.intervals)) % LETTERS.length]
+        val spelled = when ((chord.root + interval - noteIndices.getValue(letter)).mod(12)) {
+            0 -> letter.toString()
+            1 -> "$letter#"
+            11 -> "${letter}b"
+            else -> null
+        }
+        return spelled?.takeIf { it !in whiteKeyEnharmonics }
     }
 
     /**

@@ -105,7 +105,7 @@ public object ChordProNotation {
         val tonic = ChordProNashville.tonicOf(key) ?: return null
         val isOnMinorScale = isOnKeyScale && ChordProTransposer.isMinorKey(key) == true
         val chord = ChordProNashville.chordOfNumeral(numeral, tonic, isOnMinorScale, isCaseQuality) ?: return null
-        return ChordProTransposer.transposeChord(chord, semitones = 0, preferFlats = ChordProTransposer.prefersFlats(key) ?: false)
+        return ChordProTransposer.transposeChord(chord, semitones = 0, preferFlats = ChordProTransposer.prefersFlats(key) ?: false, isBassSpelledByChord = true)
     }
 
     /**
