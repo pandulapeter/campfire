@@ -1207,7 +1207,7 @@
     <string name="song_details_attachment_remove">Rimuovi %1$s</string>
     <string name="song_details_attachment_missing">Non è su questo dispositivo</string>
     <string name="song_details_attachments_missing">Manca un allegato</string>
-    <string name="song_details_attachments_hint">Un PDF dello spartito, una registrazione, un video o qualsiasi altro file fino a 50 MB, che segue la canzone ovunque vada</string>
+    <string name="song_details_attachments_hint">Un PDF dello spartito, una registrazione, un video o un altro documento fino a 50 MB, che segue la canzone ovunque vada</string>
     <string name="song_details_attachment_document">Documento</string>
     <string name="song_details_attachment_audio">Registrazione</string>
     <string name="song_details_attachment_video">Video</string>

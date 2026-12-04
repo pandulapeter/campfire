@@ -1251,7 +1251,7 @@
     <string name="song_details_attachment_remove">הסרת %1$s</string>
     <string name="song_details_attachment_missing">לא נמצא במכשיר הזה</string>
     <string name="song_details_attachments_missing">חסר קובץ מצורף</string>
-    <string name="song_details_attachments_hint">קובץ PDF של התווים, הקלטה, סרטון או כל קובץ אחר עד 50 MB, שנשאר עם השיר לאן שהוא הולך</string>
+    <string name="song_details_attachments_hint">קובץ PDF של התווים, הקלטה, סרטון או מסמך אחר עד 50 MB, שנשאר עם השיר לאן שהוא הולך</string>
     <string name="song_details_attachment_document">מסמך</string>
     <string name="song_details_attachment_audio">הקלטה</string>
     <string name="song_details_attachment_video">סרטון</string>

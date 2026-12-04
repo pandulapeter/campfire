@@ -1207,7 +1207,7 @@
     <string name="song_details_attachment_remove">%1$s entfernen</string>
     <string name="song_details_attachment_missing">Nicht auf diesem Gerät</string>
     <string name="song_details_attachments_missing">Ein Anhang fehlt</string>
-    <string name="song_details_attachments_hint">Ein PDF der Noten, eine Aufnahme, ein Video oder eine andere Datei bis 50 MB, die den Song überallhin begleitet</string>
+    <string name="song_details_attachments_hint">Ein PDF der Noten, eine Aufnahme, ein Video oder ein anderes Dokument bis 50 MB, das den Song überallhin begleitet</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Aufnahme</string>
     <string name="song_details_attachment_video">Video</string>

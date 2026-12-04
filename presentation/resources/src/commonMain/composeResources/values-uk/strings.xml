@@ -1254,7 +1254,7 @@
     <string name="song_details_attachment_remove">Прибрати %1$s</string>
     <string name="song_details_attachment_missing">Немає на цьому пристрої</string>
     <string name="song_details_attachments_missing">Бракує вкладення</string>
-    <string name="song_details_attachments_hint">PDF з нотами, запис, відео або будь-який інший файл до 50 МБ, що зберігається разом із піснею, куди б вона не потрапила</string>
+    <string name="song_details_attachments_hint">PDF з нотами, запис, відео або інший документ до 50 МБ, що зберігається разом із піснею, куди б вона не потрапила</string>
     <string name="song_details_attachment_document">Документ</string>
     <string name="song_details_attachment_audio">Запис</string>
     <string name="song_details_attachment_video">Відео</string>

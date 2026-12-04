@@ -1206,7 +1206,7 @@
     <string name="song_details_attachment_remove">%1$s eltávolítása</string>
     <string name="song_details_attachment_missing">Nincs ezen az eszközön</string>
     <string name="song_details_attachments_missing">Hiányzik egy csatolmány</string>
-    <string name="song_details_attachments_hint">A kotta PDF-je, egy felvétel, egy videó vagy bármilyen más, legfeljebb 50 MB-os fájl, amely mindenhová a dallal tart</string>
+    <string name="song_details_attachments_hint">A kotta PDF-je, egy felvétel, egy videó vagy más, legfeljebb 50 MB-os dokumentum, amely mindenhová a dallal tart</string>
     <string name="song_details_attachment_document">Dokumentum</string>
     <string name="song_details_attachment_audio">Felvétel</string>
     <string name="song_details_attachment_video">Videó</string>

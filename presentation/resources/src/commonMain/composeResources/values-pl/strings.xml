@@ -1244,7 +1244,7 @@
     <string name="song_details_attachment_remove">Usuń %1$s</string>
     <string name="song_details_attachment_missing">Nie ma go na tym urządzeniu</string>
     <string name="song_details_attachments_missing">Brakuje załącznika</string>
-    <string name="song_details_attachments_hint">PDF z nutami, nagranie, film lub dowolny inny plik do 50 MB, który towarzyszy piosence, dokądkolwiek trafi</string>
+    <string name="song_details_attachments_hint">PDF z nutami, nagranie, film lub inny dokument do 50 MB, który towarzyszy piosence, dokądkolwiek trafi</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nagranie</string>
     <string name="song_details_attachment_video">Film</string>

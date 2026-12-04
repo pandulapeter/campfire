@@ -1251,7 +1251,7 @@
     <string name="song_details_attachment_remove">Odstrániť %1$s</string>
     <string name="song_details_attachment_missing">Nie je v tomto zariadení</string>
     <string name="song_details_attachments_missing">Chýba príloha</string>
-    <string name="song_details_attachments_hint">PDF s notami, nahrávka, video alebo akýkoľvek iný súbor do 50 MB, ktorý pieseň sprevádza, kamkoľvek sa dostane</string>
+    <string name="song_details_attachments_hint">PDF s notami, nahrávka, video alebo iný dokument do 50 MB, ktorý pieseň sprevádza, kamkoľvek sa dostane</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nahrávka</string>
     <string name="song_details_attachment_video">Video</string>

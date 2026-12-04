@@ -1212,7 +1212,7 @@
     <string name="song_details_attachment_remove">Supprimer %1$s</string>
     <string name="song_details_attachment_missing">Absent de cet appareil</string>
     <string name="song_details_attachments_missing">Une pièce jointe est manquante</string>
-    <string name="song_details_attachments_hint">Un PDF de la partition, un enregistrement, une vidéo ou tout autre fichier jusqu\'à 50 Mo, qui suit la chanson partout</string>
+    <string name="song_details_attachments_hint">Un PDF de la partition, un enregistrement, une vidéo ou un autre document jusqu\'à 50 Mo, qui suit la chanson partout</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Enregistrement</string>
     <string name="song_details_attachment_video">Vidéo</string>

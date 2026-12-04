@@ -1249,7 +1249,7 @@
     <string name="song_details_attachment_remove">Odebrat %1$s</string>
     <string name="song_details_attachment_missing">Není v tomto zařízení</string>
     <string name="song_details_attachments_missing">Chybí příloha</string>
-    <string name="song_details_attachments_hint">PDF s notami, nahrávka, video nebo jakýkoli jiný soubor do 50 MB, který píseň provází, kamkoli se dostane</string>
+    <string name="song_details_attachments_hint">PDF s notami, nahrávka, video nebo jiný dokument do 50 MB, který píseň provází, kamkoli se dostane</string>
     <string name="song_details_attachment_document">Dokument</string>
     <string name="song_details_attachment_audio">Nahrávka</string>
     <string name="song_details_attachment_video">Video</string>

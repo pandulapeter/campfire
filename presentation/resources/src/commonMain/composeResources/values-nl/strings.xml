@@ -1207,7 +1207,7 @@
     <string name="song_details_attachment_remove">%1$s verwijderen</string>
     <string name="song_details_attachment_missing">Niet op dit apparaat</string>
     <string name="song_details_attachments_missing">Er ontbreekt een bijlage</string>
-    <string name="song_details_attachments_hint">Een PDF van de bladmuziek, een opname, een video of elk ander bestand tot 50 MB, dat overal met het nummer meegaat</string>
+    <string name="song_details_attachments_hint">Een PDF van de bladmuziek, een opname, een video of een ander document tot 50 MB, dat overal met het nummer meegaat</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Opname</string>
     <string name="song_details_attachment_video">Video</string>

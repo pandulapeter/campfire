@@ -1207,7 +1207,7 @@
     <string name="song_details_attachment_remove">Αφαίρεση: %1$s</string>
     <string name="song_details_attachment_missing">Δεν υπάρχει σε αυτή τη συσκευή</string>
     <string name="song_details_attachments_missing">Λείπει ένα συνημμένο</string>
-    <string name="song_details_attachments_hint">Ένα PDF με την παρτιτούρα, μια ηχογράφηση, ένα βίντεο ή οποιοδήποτε άλλο αρχείο έως 50 MB, που ακολουθεί το τραγούδι όπου κι αν πάει</string>
+    <string name="song_details_attachments_hint">Ένα PDF με την παρτιτούρα, μια ηχογράφηση, ένα βίντεο ή άλλο έγγραφο έως 50 MB, που ακολουθεί το τραγούδι όπου κι αν πάει</string>
     <string name="song_details_attachment_document">Έγγραφο</string>
     <string name="song_details_attachment_audio">Ηχογράφηση</string>
     <string name="song_details_attachment_video">Βίντεο</string>

@@ -1254,7 +1254,7 @@
     <string name="song_details_attachment_remove">Elimină %1$s</string>
     <string name="song_details_attachment_missing">Nu este pe acest dispozitiv</string>
     <string name="song_details_attachments_missing">Lipsește un atașament</string>
-    <string name="song_details_attachments_hint">Un PDF cu partitura, o înregistrare, un videoclip sau orice alt fișier de până la 50 MB, păstrat împreună cu cântecul oriunde ar ajunge</string>
+    <string name="song_details_attachments_hint">Un PDF cu partitura, o înregistrare, un videoclip sau alt document de până la 50 MB, păstrat împreună cu cântecul oriunde ar ajunge</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Înregistrare</string>
     <string name="song_details_attachment_video">Videoclip</string>

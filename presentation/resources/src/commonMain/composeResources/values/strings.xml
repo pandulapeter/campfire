@@ -1207,7 +1207,7 @@
     <string name="song_details_attachment_remove">Remove %1$s</string>
     <string name="song_details_attachment_missing">Not on this device</string>
     <string name="song_details_attachments_missing">An attachment is missing</string>
-    <string name="song_details_attachments_hint">A PDF of the sheet music, a recording, a video, or any other file up to 50 MB, kept with the song wherever it goes</string>
+    <string name="song_details_attachments_hint">A PDF of the sheet music, a recording, a video, or another document up to 50 MB, kept with the song wherever it goes</string>
     <string name="song_details_attachment_document">Document</string>
     <string name="song_details_attachment_audio">Recording</string>
     <string name="song_details_attachment_video">Video</string>

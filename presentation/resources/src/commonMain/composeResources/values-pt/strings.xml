@@ -1209,7 +1209,7 @@
     <string name="song_details_attachment_remove">Remover %1$s</string>
     <string name="song_details_attachment_missing">Não está neste dispositivo</string>
     <string name="song_details_attachments_missing">Falta um anexo</string>
-    <string name="song_details_attachments_hint">Um PDF da partitura, uma gravação, um vídeo ou qualquer outro ficheiro até 50 MB, que acompanha a música para onde for</string>
+    <string name="song_details_attachments_hint">Um PDF da partitura, uma gravação, um vídeo ou outro documento de até 50 MB, que acompanha a música para onde for</string>
     <string name="song_details_attachment_document">Documento</string>
     <string name="song_details_attachment_audio">Gravação</string>
     <string name="song_details_attachment_video">Vídeo</string>
