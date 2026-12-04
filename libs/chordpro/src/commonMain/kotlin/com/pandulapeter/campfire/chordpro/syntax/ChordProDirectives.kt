@@ -92,7 +92,7 @@ public object ChordProDirectives {
         while (index < closeIndex && trimmedLine[index].isDirectiveNameCharacter) index++
         if (index == nameStartIndex) return null
         val nameEndIndex = index
-        val writtenName = trimmedLine.substring(nameStartIndex, nameEndIndex).lowercase()
+        val writtenName = withBritishColour(trimmedLine.substring(nameStartIndex, nameEndIndex).lowercase())
         // A negated selector holds wherever nothing matches the selector, which in Campfire is everywhere, so the
         // directive is read as the one it is written on. A `!` anywhere else is not part of a directive name.
         val name = if ('!' in writtenName) negatedSelectorBase(writtenName) ?: return null else writtenName
@@ -116,6 +116,12 @@ public object ChordProDirectives {
         if (environment == ChordProVocabulary.TAB || environment in ChordProEnvironments.delegateEnvironments) return name
         val base = name.dropLast(1).substringBeforeLast('-', missingDelimiterValue = "")
         return base.takeIf { it.isNotEmpty() && isKnownName(it) }
+    }
+
+    /** `chordcolour` for `chordcolor`, as ChordPro reads both spellings of every colour directive; any other name as it is. */
+    private fun withBritishColour(name: String): String {
+        if ("color" !in name) return name
+        return name.replace("color", "colour").takeIf { it in knownNames || hasSelectorSuffix(it) } ?: name
     }
 
     /** Whether [name] is a directive ChordPro defines, a custom `x_` one or one of those with a selector suffix. */

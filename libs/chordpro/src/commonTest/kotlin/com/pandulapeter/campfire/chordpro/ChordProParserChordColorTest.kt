@@ -35,6 +35,14 @@ class ChordProParserChordColorTest {
     }
 
     @Test
+    fun `the American spelling of a colour directive is read too`() {
+        assertEquals(chordColors("{chordcolour: red}\n[C]one"), chordColors("{chordcolor: red}\n[C]one"))
+        assertEquals(chordColors("{chordcolour: red}\n[C]one"), chordColors("{ChordColor red}\n[C]one"))
+        assertEquals(listOf(listOf(null)), chordColors("{chordcolor-guitar: red}\n{x_chordcolor: red}\n[C]one"))
+        assertEquals(ChordProParser.parse("{textcolour: red}\none"), ChordProParser.parse("{textcolor: red}\none"))
+    }
+
+    @Test
     fun `a chordcolour does not cut the section it stands in`() {
         val sections = ChordProParser.parse("{start_of_verse}\n[C]one\n{chordcolour: red}\n[D]two\n{end_of_verse}").blocks
 
