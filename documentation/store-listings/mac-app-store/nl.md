@@ -88,7 +88,7 @@ Helemaal van jou
 • Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands en Grieks, te wisselen in de app
 
 Je nummers zijn van jou
-Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt geen gegevens: geen analyses, geen tracking en geen advertenties. Online gaat het alleen op jouw verzoek, zonder Campfire-server ertussen. Je kunt altijd alles exporteren.
+Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt geen gegevens: geen analyses, geen tracking en geen advertenties. Online gaat het alleen op jouw verzoek en voor afbeeldingen van je nummers. Je kunt altijd alles exporteren.
 
 Campfire is open source onder de Mozilla Public License 2.0.
 ```
