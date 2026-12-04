@@ -236,7 +236,7 @@ public object ChordProChords {
         private var root = 0
         private var bass: Int? = null
         private var third: Int? = MAJOR_THIRD
-        private var suspension: Int? = null
+        private var suspensions = emptySet<Int>()
         private var fifth: Int? = PERFECT_FIFTH
         private var seventh: Int? = null
         private var isMajorSeventh = false
@@ -278,18 +278,18 @@ public object ChordProChords {
                     seventh = MINOR_SEVENTH
                 }
                 "aug", "+" -> fifth = AUGMENTED_FIFTH
-                "sus" -> suspension = PERFECT_FOURTH
+                "sus" -> suspensions = setOf(PERFECT_FOURTH)
             }
         }
 
         override fun number(number: String) {
             when (quality) {
-                "sus" -> if (number == "2") suspension = MAJOR_SECOND else if (number != "4") extend(number)
+                "sus" -> suspend(number)
                 "add" -> add(number)
                 "ø", "h" -> if (number != "7") extend(number)
                 else -> when (number) {
                     "2" -> added += MAJOR_SECOND
-                    "4" -> suspension = PERFECT_FOURTH
+                    "4" -> suspensions = setOf(PERFECT_FOURTH)
                     "5" -> when (quality) {
                         null -> third = null
                         // `-` is the flat sign wherever a `5` follows it (`C7-5`), so `C-5` is the major triad with a flat
@@ -330,7 +330,11 @@ public object ChordProChords {
                     if (degree == "7") seventh = DIMINISHED_SEVENTH
                 }
                 "aug" -> fifth = AUGMENTED_FIFTH
-                "sus" -> suspension = if (degree == "2") MAJOR_SECOND else PERFECT_FOURTH
+                "sus" -> {
+                    val earlier = suspensions
+                    suspend(degree)
+                    suspensions += earlier
+                }
                 "add" -> add(degree)
                 "#", "♯", "+" -> when (degree) {
                     "", "5" -> fifth = AUGMENTED_FIFTH
@@ -349,7 +353,7 @@ public object ChordProChords {
                 "1", "8" -> hasRoot = false
                 "3" -> {
                     third = null
-                    suspension = null
+                    suspensions = emptySet()
                 }
                 "5" -> fifth = null
                 else -> degreeInterval(degree)?.let { added -= it }
@@ -364,12 +368,26 @@ public object ChordProChords {
         fun chord(): Chord {
             val intervals = buildSet {
                 if (hasRoot) add(0)
-                (suspension ?: third)?.let(::add)
+                if (suspensions.isEmpty()) third?.let(::add) else addAll(suspensions)
                 fifth?.let(::add)
                 seventh?.let(::add)
                 addAll(added)
             }
             return Chord(root = root, intervals = intervals.sorted(), bass = bass?.takeIf { it != root })
+        }
+
+        /** What a `sus` written with [number] puts in the place of the third: a fourth, unless it says a second, or both. */
+        private fun suspend(number: String) {
+            suspensions = when (number) {
+                "2" -> setOf(MAJOR_SECOND)
+                "24", "42" -> setOf(MAJOR_SECOND, PERFECT_FOURTH)
+                else -> setOf(PERFECT_FOURTH)
+            }
+            when (number) {
+                "", "2", "4", "24", "42" -> Unit
+                "47" -> extend("7")
+                else -> extend(number)
+            }
         }
 
         /** A number that stacks up to itself: `9` and `11` bring the seventh and the ninth under them, `13` the seventh. */
