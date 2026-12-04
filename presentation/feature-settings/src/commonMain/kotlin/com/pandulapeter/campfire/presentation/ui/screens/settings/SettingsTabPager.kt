@@ -22,7 +22,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -62,18 +64,20 @@ internal fun SettingsTabPager(
     page: @Composable (SettingsTab) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = tabs.indexOf(navigator.settingsTab).coerceAtLeast(0)) { tabs.size }
+    // What the effects read: they outlive a change of the tabs, which a feature switched on or off in here makes.
+    val latestTabs by rememberUpdatedState(tabs)
     val coroutineScope = rememberCoroutineScope()
     // Every time the pages come to rest rather than once as the screen is left, because the web build's address names
     // the tab that is open. The settled page, so that a swipe is one change of address rather than two.
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { navigator.settingsTab = tabs[it] }
+        snapshotFlow { pagerState.settledPage }.collect { page -> latestTabs.getOrNull(page)?.let { navigator.settingsTab = it } }
     }
     // The other direction: the wide layout's pane and the web build's address set the tab from outside, and the pager
     // has to follow it, which it only does for a value it did not settle on itself. Latest, so that a swipe interrupting
     // the animation ends that animation rather than the collector (see the settings screen's scroll to top requests).
     LaunchedEffect(pagerState) {
         snapshotFlow { navigator.settingsTab }.collectLatest {
-            val page = tabs.indexOf(it)
+            val page = latestTabs.indexOf(it)
             if (page >= 0 && page != pagerState.targetPage) pagerState.animateScrollToPage(page)
         }
     }
@@ -84,7 +88,7 @@ internal fun SettingsTabPager(
     // has just made the tab, or back to the tab the gesture started on when it was cancelled.
     LaunchedEffect(pagerState) {
         snapshotFlow { backProgress() != null }.collectLatest { isGestureInProgress ->
-            val tabPage = tabs.indexOf(navigator.settingsTab).coerceAtLeast(0)
+            val tabPage = latestTabs.indexOf(navigator.settingsTab).coerceAtLeast(0)
             if (isGestureInProgress) {
                 pagerState.scroll {
                     snapshotFlow { backProgress() }.filterNotNull().collect { progress ->
