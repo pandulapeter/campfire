@@ -91,6 +91,7 @@ class SongMetadataEditingTest {
         assertEquals("{title: Yesterday}\n{artist: Simon & Garfunkel}\n{meta: sortartist Simon}\n[C]la", edited(Field.TITLE, "Yesterday"))
         assertEquals("{title: The Boxer}\n{sorttitle: Boxer, The}\n{artist: Adele}\n[C]la", edited(Field.ARTIST, "Adele"))
         assertEquals(text.replace("The Boxer", "The BOXER"), edited(Field.TITLE, "The BOXER"))
+        assertEquals(text.replace("title: The Boxer", "title: The Boxer (live)"), edited(Field.TITLE, "The Boxer (live)"))
     }
 
     @Test
