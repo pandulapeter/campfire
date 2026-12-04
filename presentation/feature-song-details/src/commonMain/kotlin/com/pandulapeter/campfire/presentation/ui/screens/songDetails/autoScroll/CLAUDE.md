@@ -46,8 +46,8 @@ the next share a height, so any motion takes away what is still to be read.
 - **The clock is the scroll position**: each frame moves the song by the speed where it is, skipping frames anything else
   moves it in. A drag, fling, tap, or pedal only moves the reader; playing goes on. A relayout while playing holds the
   song until the reader is back in place, then plays on.
-- Step keys, tap halves, and step actions nudge two chorded lines (smoothly, playing or not); a press mid-nudge nudges
-  on from where it is headed. Past either end they go on to the setlist's neighbour as a step does.
+- Step keys, tap halves, and step actions nudge four chorded lines, at most a page (smoothly, playing or not); a press
+  mid-nudge nudges on from where it is headed. Past either end they go on to the setlist's neighbour as a step does.
 - It stops only when asked, at the song's end, on another page, with the layout back to pages, under anything drawn over
   the screen, or on `ON_STOP` (another app, a minimised window, a hidden tab); it never starts by itself, nor again once
   what covered it has gone. **A chord's or a scale's sheet only pauses it** (`AutoScrollCover`, tested: over song

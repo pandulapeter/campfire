@@ -70,11 +70,13 @@ internal class SongAutoScroller(
 
     /**
      * Moves the song [NUDGE_LINES] lines in [direction], the way a pedal does: whatever is playing goes on from there. A
-     * line is a chorded one, a line of chords over a line of lyrics, which is what the reading window's overlap is. A
-     * press while a nudge moves counts from where it is headed.
+     * line is a chorded one, a line of chords over a line of lyrics, which is what the reading window's overlap is. Never
+     * more than a page, which at a large text size on a small screen is fewer lines than that, so that a pedal passes over
+     * none. A press while a nudge moves counts from where it is headed.
      */
     suspend fun nudge(direction: Int) {
-        val distance = flingBehavior.readingWindow.overlap.coerceAtLeast(MIN_NUDGE_PX) * NUDGE_LINES
+        val window = flingBehavior.readingWindow
+        val distance = (window.overlap.coerceAtLeast(MIN_NUDGE_PX) * NUDGE_LINES).coerceAtMost(window.pageHeight(scrollState.viewportSize))
         val target = (nudgeOrigin + distance * direction).coerceIn(0, scrollState.maxValue)
         // Set before the animation below cancels the one still moving, so that its finally leaves this target alone.
         nudgeTarget = target
@@ -128,7 +130,7 @@ internal class SongAutoScroller(
 
 /** The reading line is this fraction of what can be read at once down from its top: the line being played, with what comes next under it. */
 private const val READING_LINE_FRACTION = 3
-private const val NUDGE_LINES = 2
+private const val NUDGE_LINES = 4
 private const val MIN_NUDGE_PX = 32
 private const val NUDGE_DURATION = 250
 private const val NANOS_PER_SECOND = 1_000_000_000f
