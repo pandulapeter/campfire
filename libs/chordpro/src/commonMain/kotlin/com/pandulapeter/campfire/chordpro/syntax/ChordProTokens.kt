@@ -136,7 +136,7 @@ public object ChordProTokens {
         val firstWord = line.substring(prefix.bodyStart).takeWhile { !it.isWhitespace() }
         val isNameApart = line[prefix.bodyStart - 2].isWhitespace()
         return firstWord.any { it == STAFF_DASH || it.isFret } && body.none { it in 'A'..'G' } &&
-            (!isNameApart || STAFF_DASH in firstWord && firstWord.any { it.isFret }) &&
+            (!isNameApart || firstWord.any { it.isFret }) &&
             body.count { it == STAFF_DASH || it == '|' || it.isFret } * 2 >= body.length
     }
 

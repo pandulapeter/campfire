@@ -26,6 +26,11 @@ class ChordProTabTransposerTest {
     }
 
     @Test
+    fun `a tab of bare frets is moved on every string whether or not its names are padded`() {
+        assertEquals(listOf("D |2|", "F#|4|", "A |2|"), ChordProTabTransposer.transpose(listOf("D |0|", "F#|2|", "A |0|"), 2) { it })
+    }
+
+    @Test
     fun `a row of chords and bars in a tab is no staff`() {
         listOf("G |-| x2", "A | D |", "A |1 D |2", "E|A|E|-|", "G - D", "A", "Verse 1", "D|", "a|b - the end").forEach { assertFalse(ChordProTokens.isStaffLine(it), it) }
         assertEquals(listOf("A |-| x2"), ChordProTabTransposer.transpose(listOf("G |-| x2"), 2) { ChordProTransposer.transposeChord(it, 2, preferFlats = false) })
