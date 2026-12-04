@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.InternalTestApi
@@ -383,7 +384,12 @@ internal class AppTestScope(
     )
 
     /** Waits for the app to write [condition] true of the library, which it does off the main thread. */
-    fun waitForLibrary(condition: () -> Boolean) = waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS, condition = condition)
+    fun waitForLibrary(condition: () -> Boolean) = try {
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS, condition = condition)
+    } catch (exception: ComposeTimeoutException) {
+        val files = library.walk().filter { it.isFile }.map { it.relativeTo(library).invariantSeparatorsPath }.sorted().toList()
+        throw AssertionError("The library never held what was waited for, only $files.", exception)
+    }
 }
 
 /** The text of the test resource at [path]. */
