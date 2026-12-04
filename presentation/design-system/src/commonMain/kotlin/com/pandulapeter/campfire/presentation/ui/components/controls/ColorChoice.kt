@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -60,7 +61,10 @@ fun <T> ColorChoice(
     selected: T?,
     onSelected: (T) -> Unit,
 ) = FlowRow(
-    modifier = modifier.fillMaxWidth().padding(horizontal = if (shouldApplyPadding) COLOR_CHOICE_PADDING else 0.dp),
+    modifier = modifier
+        .fillMaxWidth()
+        .padding(horizontal = if (shouldApplyPadding) COLOR_CHOICE_PADDING else 0.dp)
+        .forgivingRounding(swatchCount = options.size),
     horizontalArrangement = Arrangement.spacedBy(SWATCH_GAP),
     verticalArrangement = Arrangement.spacedBy(SWATCH_GAP),
 ) {
@@ -74,6 +78,16 @@ fun <T> ColorChoice(
             onClick = { onSelected(option.value) },
         )
     }
+}
+
+/**
+ * Lets the swatches reach past the width by what rounding each of them to whole pixels can add: at a density that rounds
+ * them up, a row given the exact width of its swatches ([colorChoiceWidth]) would otherwise wrap its last one.
+ */
+private fun Modifier.forgivingRounding(swatchCount: Int) = layout { measurable, constraints ->
+    val width = constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = width + swatchCount))
+    layout(width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
 /**
