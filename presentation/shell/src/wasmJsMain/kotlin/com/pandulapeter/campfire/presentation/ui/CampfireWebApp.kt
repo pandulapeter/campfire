@@ -45,7 +45,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * left with unsaved text in the editor. Escape reaches Compose from a focused text field too ([startForwardingEscapeKey]),
  * Ctrl / Cmd + S is kept from the browser's own "Save page as" ([startSuppressingBrowserSave]), and Ctrl / Cmd + F opens
  * the search of a list screen in place of the browser's find bar ([SearchShortcutEffect]). The browser's zoom shortcuts change the text size of the song details screen
- * instead of zooming the page ([SongTextZoomEffect]). Every screen has an address of its own, and the browser's
+ * instead of zooming the page ([BrowserZoomEffect]). Every screen has an address of its own, and the browser's
  * history follows the app's back stack ([BrowserHistoryEffect]). The browser's own toolbar is painted in the palette
  * the user chose ([BrowserThemeColorEffect]), and the favicon is the icon of that palette ([FaviconEffect]). The
  * on-screen keyboard is laid over the page and reported as an inset where the browser can say where it is
@@ -101,7 +101,7 @@ fun CampfireWebApp(
     LaunchedEffect(viewModel) {
         viewModel.metronomeController.metronomePlayback.collect { if (it !is MetronomePlayback.Playing) WebMetronomeNotifier.onMetronomeNotificationChanged(null) }
     }
-    SongTextZoomEffect(viewModel)
+    BrowserZoomEffect(viewModel)
     BrowserThemeColorEffect(viewModel)
     FaviconEffect(viewModel)
     val importWork = koinInject<ImportWork>()

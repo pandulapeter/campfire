@@ -36,14 +36,19 @@ import kotlin.math.exp
  * down is taken for the pinch it is: it goes to [CampfireViewModel.magnifyByTouchpad] and is stopped before the canvas
  * hears of it - which is also how the page on preview of the PDF export screen is zoomed by a pinch, while a real
  * Ctrl + scroll there is left to the browser. Whether the key is down is only known from its own key events, so one held
- * since before the page had the focus reads as not held, and scrolling with it resizes as fast as a pinch does.
+ * since before the page had the focus reads as not held, and scrolling with it does what a pinch does.
+ *
+ * A pinch neither of those screens answers does nothing. The browser would magnify the canvas as a picture, blurred and
+ * with the app's bars out of view, and Compose would take it for a scroll of the list under the pointer. Only the picture
+ * viewer, which counts as an open menu, still has to hear of it, since it zooms by the scroll. A page that is magnified
+ * already (pinched while the app was loading) is left to the browser, or nothing could bring it back to its size.
  *
  * Window listeners in the capture phase, for the reasons [SearchShortcutEffect] gives. The wheel listener has to be
  * declared not passive, since a wheel listener on the window is passive unless it says otherwise and a passive one
  * cannot prevent anything.
  */
 @Composable
-internal fun SongTextZoomEffect(viewModel: CampfireViewModel) = DisposableEffect(viewModel) {
+internal fun BrowserZoomEffect(viewModel: CampfireViewModel) = DisposableEffect(viewModel) {
     var isControlKeyDown = false
     val keyDownListener: (Event) -> Unit = listener@{ event ->
         val keyEvent = event.unsafeCast<KeyboardEvent>()
@@ -71,9 +76,10 @@ internal fun SongTextZoomEffect(viewModel: CampfireViewModel) = DisposableEffect
         if (wheelEvent.ctrlKey) {
             if (viewModel.fontScaleController.isSongTextZoomable) event.preventDefault()
             val isPinch = !isControlKeyDown && wheelEvent.deltaMode == WheelEvent.DOM_DELTA_PIXEL
-            if (isPinch && viewModel.magnifyByTouchpad(exp(-wheelEvent.deltaY / PIXELS_PER_PINCH_E).toFloat())) {
-                event.preventDefault()
-                event.stopPropagation()
+            if (isPinch) {
+                val isAnswered = viewModel.magnifyByTouchpad(exp(-wheelEvent.deltaY / PIXELS_PER_PINCH_E).toFloat())
+                if (isAnswered || !isPageMagnified()) event.preventDefault()
+                if (isAnswered || !viewModel.dialogHost.overlayState.isAnyMenuOpen) event.stopPropagation()
             }
         }
     }
@@ -88,6 +94,9 @@ internal fun SongTextZoomEffect(viewModel: CampfireViewModel) = DisposableEffect
         window.removeEventListener(EVENT_WHEEL, wheelListener, true)
     }
 }
+
+/** Whether the page is magnified by a pinch, which the browser's page zoom (Ctrl and plus) does not count as. */
+private fun isPageMagnified(): Boolean = js("!!window.visualViewport && window.visualViewport.scale > 1.01")
 
 private const val KEY_CONTROL = "Control"
 private const val PIXELS_PER_PINCH_E = 100.0 // A pinch that moves the fingers e times farther apart scrolls by -100 px.
