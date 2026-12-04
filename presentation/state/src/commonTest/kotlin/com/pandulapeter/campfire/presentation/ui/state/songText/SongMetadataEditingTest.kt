@@ -81,6 +81,19 @@ class SongMetadataEditingTest {
     }
 
     @Test
+    fun `a renamed song is no longer sorted by its old title or artist`() = runTest {
+        val text = "{title: The Boxer}\n{sorttitle: Boxer, The}\n{artist: Simon & Garfunkel}\n{meta: sortartist Simon}\n[C]la"
+        val editing = editing()
+        fun edited(field: Field, value: String) = edits.clear().let {
+            editing.setSongMetadata(draftTarget, values = mapOf(field to value), offeredValues = mapOf(field to ""))
+            editedText(text)
+        }
+        assertEquals("{title: Yesterday}\n{artist: Simon & Garfunkel}\n{meta: sortartist Simon}\n[C]la", edited(Field.TITLE, "Yesterday"))
+        assertEquals("{title: The Boxer}\n{sorttitle: Boxer, The}\n{artist: Adele}\n[C]la", edited(Field.ARTIST, "Adele"))
+        assertEquals(text.replace("The Boxer", "The BOXER"), edited(Field.TITLE, "The BOXER"))
+    }
+
+    @Test
     fun `details that differ from what was offered only by surrounding spaces write nothing`() = runTest {
         val editing = editing()
         editing.setSongMetadata(draftTarget, values = mapOf(Field.ALBUM to " Old "), offeredValues = mapOf(Field.ALBUM to "Old"))

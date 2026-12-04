@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.normalizedTags
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.domain.api.songs.SetChordProTagUseCase
+import com.pandulapeter.campfire.domain.api.songs.withSongDetails
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
@@ -131,7 +132,7 @@ class SongMetadataEditing(
         offeredValues: Map<ChordProMetadataFields.Field, String>,
     ) {
         val changed = values.filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
-        if (changed.isNotEmpty()) editSong(target) { text -> ChordProMetadataFields.set(text = text, values = changed) }
+        if (changed.isNotEmpty()) editSong(target) { text -> withSongDetails(text = text, changes = changed) }
     }
 
     /** Opens the link editor on the source text, since links are not part of the song list's lighter metadata. */

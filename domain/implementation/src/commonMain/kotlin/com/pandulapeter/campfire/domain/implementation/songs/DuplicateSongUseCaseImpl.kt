@@ -10,13 +10,13 @@
 package com.pandulapeter.campfire.domain.implementation.songs
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
-import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
+import com.pandulapeter.campfire.domain.api.songs.withSongDetails
 import org.koin.core.annotation.Factory
 
 @Factory
@@ -34,7 +34,7 @@ internal class DuplicateSongUseCaseImpl(
      */
     override suspend operator fun invoke(fileName: String, changes: Map<Field, String>): Song? {
         val original = songContentRepository.loadSongContent(fileName) ?: return null
-        val text = ChordProMetadataFields.set(text = original.text, values = changes)
+        val text = withSongDetails(text = original.text, changes = changes)
         val metadata = ChordProParser.parseMetadata(text)
         return songRepository.createSong(
             title = metadata.displayTitle(fallback = fileName.substringBeforeLast('.')),

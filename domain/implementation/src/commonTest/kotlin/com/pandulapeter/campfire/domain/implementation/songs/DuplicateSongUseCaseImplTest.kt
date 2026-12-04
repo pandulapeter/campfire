@@ -61,6 +61,16 @@ class DuplicateSongUseCaseImplTest {
     }
 
     @Test
+    fun `a renamed copy is not sorted by the original’s title`() = runTest {
+        val repository = RecordingSongRepository()
+        DuplicateSongUseCaseImpl(repository, FixedSongContentRepository("{title: The Boxer}\n{sorttitle: Boxer, The}\n"))(
+            fileName = "boxer.cho",
+            changes = mapOf(Field.TITLE to "Yesterday"),
+        )
+        assertEquals("{title: Yesterday}\n", repository.text)
+    }
+
+    @Test
     fun `nothing is written when the original cannot be read`() = runTest {
         val repository = RecordingSongRepository()
         assertNull(DuplicateSongUseCaseImpl(repository, FixedSongContentRepository(null))(fileName = "gone.cho", changes = emptyMap()))
