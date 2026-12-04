@@ -87,6 +87,9 @@ class ImportController(
     private val _isImporting = work.isImporting
     val isImporting: StateFlow<Boolean> = _isImporting.asStateFlow()
 
+    /** What the last view model left in [work], noted before this one's first run can start a planting to be taken for it. */
+    private var leftBehind = work.preparation
+
     /** True while [deleteLibrary] is deleting, which the import queue waits for, see [deleteLibrary]. */
     private val isDeletingLibrary = MutableStateFlow(false)
 
@@ -727,14 +730,9 @@ class ImportController(
         }
     }
 
-    /**
-     * Takes the batches of [ImportWork.queue] one at a time, once [demoLibraryDecision] has completed, see
-     * `FirstRunController.demoLibraryDecision`. A preparation the last view model left in [work], running or finished
-     * with nobody to show it to, is taken first: its import screen is put up again where it had one, and what it came to
-     * opens its review or preview here. Ahead of the decision, since a first run's own planting may be that preparation.
-     */
+    /** Takes the queued batches one at a time once [demoLibraryDecision] is made, [leftBehind] ahead of it. */
     fun startQueue(demoLibraryDecision: Deferred<Unit>) = scope.launch {
-        work.preparation?.let { pending ->
+        leftBehind?.also { leftBehind = null }?.let { pending ->
             takeBatch(pending.request) { batches ->
                 if (pending.isReviewed && !work.isPreparationCancelled) {
                     activeRequest = pending.request

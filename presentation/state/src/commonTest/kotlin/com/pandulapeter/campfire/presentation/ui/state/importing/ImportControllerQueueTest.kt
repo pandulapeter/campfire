@@ -141,9 +141,9 @@ class ImportControllerQueueTest {
 
     /**
      * The view model's part of the import, on [viewScope] (cancelled to clear it), over the one [ImportWork] of the app,
-     * built on the first start and kept by the next.
+     * built on the first start and kept by the next. [beforeQueue] runs once the controller is there and before its queue is.
      */
-    private fun TestScope.startController(viewScope: CoroutineScope = backgroundScope) {
+    private fun TestScope.startController(viewScope: CoroutineScope = backgroundScope, beforeQueue: () -> Unit = {}) {
         if (!::work.isInitialized) work = ImportWork(
             scope = ApplicationScope(CoroutineScope(backgroundScope.coroutineContext + SupervisorJob(backgroundScope.coroutineContext[Job]))),
             useCases = ImportUseCases(
@@ -277,6 +277,7 @@ class ImportControllerQueueTest {
                 override suspend fun invoke() = Unit
             },
         )
+        beforeQueue()
         controller.startQueue(CompletableDeferred(Unit))
     }
 
@@ -316,6 +317,33 @@ class ImportControllerQueueTest {
     }
 
     private fun enqueue() = controller.enqueueImport(ImportSource.Files(listOf(ImportedFile(name = "new.cho", bytes = "{title: New}".encodeToByteArray()))))
+
+    @Test
+    fun `the first run’s demo library started before the queue is written once`() = runTest {
+        prepareGate = CompletableDeferred()
+        startController(
+            beforeQueue = {
+                backgroundScope.launch {
+                    controller.import(
+                        ImportRequest(
+                            source = ImportSource.Files(listOf(ImportedFile(name = "new.cho", bytes = "{title: New}".encodeToByteArray()))),
+                            shouldAnnounceResult = false,
+                            shouldOpenSong = false,
+                            shouldReview = false,
+                            isDemoLibrary = true,
+                        ),
+                    )
+                }
+                runCurrent()
+            },
+        )
+        runCurrent()
+        prepareGate?.complete(Unit)
+        runCurrent()
+
+        assertEquals(1, importCount)
+        assertFalse(controller.isImporting.value)
+    }
 
     @Test
     fun `a batch queued while a reopened result is on screen waits until the screen is left`() = runTest {
