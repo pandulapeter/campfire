@@ -38,6 +38,8 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
 - **Shared links**: sharing a song or setlist publishes a copy (with the pictures and, within a budget of their own,
   the attachments its songs name) as a public link in the Dropbox connected for Sync, kept current by sync runs; opening
   one downloads that zip from `dl.dropboxusercontent.com`, needing no account and keeping nothing beyond the import.
+- **Missing characters** (web only, requested by Compose itself): a character the bundled fonts lack (an emoji, Chinese,
+  Japanese, Korean, Thai) is drawn in a Noto font downloaded from Google Fonts, a part of the font at a time.
 - Not Campfire's requests: the web build asks its own deployment which build is current; Android asks Play for updates
   and, on a first launch, the install referrer over IPC (Play Store app); the Android/iOS system backup copies the library
   and the preferences, never credentials (`data/CLAUDE.md`).
