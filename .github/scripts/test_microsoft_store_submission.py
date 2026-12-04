@@ -62,13 +62,18 @@ def write_screenshots(folder, *languages):
 
 class RunTest(unittest.TestCase):
 
-    def run_main(self, draft, *, listings=True, screenshots=None):
+    def run_main(self, draft, *, listings=True, screenshots=None, published="1.0.0.0", event="workflow_dispatch"):
         calls = []
 
         def request(method, url, body=None):
             calls.append((method, url, copy.deepcopy(body)))
             if url.startswith("/applications?"):
-                return {"value": [{"id": "app", "packageIdentityName": "Campfire", "pendingApplicationSubmission": {"id": "s1"}}]}
+                app = {"id": "app", "packageIdentityName": "Campfire", "lastPublishedApplicationSubmission": {"id": "s0"}}
+                return {"value": [{**app, "pendingApplicationSubmission": {"id": "s1"}} if draft else app]}
+            if url == "/applications/app/submissions/s0":
+                return {"id": "s0", "status": "Published", "applicationPackages": [{"version": published}]}
+            if url == "/applications/app/submissions":
+                return submission("en-us", "de-de")
             if url == "/applications/app/submissions/s1":
                 return copy.deepcopy(draft) if method == "GET" else None
             if url.endswith("/status"):
@@ -89,7 +94,7 @@ class RunTest(unittest.TestCase):
                     mock.patch.object(microsoft_store_submission, "upload") as upload, \
                     mock.patch.object(store_listings, "app_languages", return_value=LANGUAGES), \
                     mock.patch.object(store_listings, "read", return_value=copy.deepcopy(LISTINGS)), \
-                    mock.patch.dict(os.environ, {"RELEASE_NOTES_BY_LANGUAGE": '{"de": "- Neu"}'}), \
+                    mock.patch.dict(os.environ, {"RELEASE_NOTES_BY_LANGUAGE": '{"de": "- Neu"}', "GITHUB_EVENT_NAME": event}), \
                     mock.patch("builtins.print"):
                 try:
                     microsoft_store_submission.main("Campfire", "2.0.0.0", package, notes, listings,
@@ -173,6 +178,23 @@ class RunTest(unittest.TestCase):
                          [image["fileName"] for image in base["images"]])
         self.assertEqual({"PendingUpload"}, {image["fileStatus"] for image in base["images"]})
         self.assertIn("de-windows-1.png", self.uploaded_images)
+
+    def test_a_release_run_again_leaves_its_published_version_alone(self):
+        for pending in [None, submission("en-us", "de-de")]:
+            with self.subTest(pending=pending is not None):
+                _, uploaded, calls = self.run_main(pending, published="2.0.0.0", event="release")
+                self.assertFalse(uploaded)
+                self.assertEqual({"GET"}, {method for method, _, _ in calls})
+
+    def test_a_hand_dispatch_submits_a_published_version_again(self):
+        _, uploaded, calls = self.run_main(None, published="2.0.0.0", event="workflow_dispatch")
+        self.assertTrue(uploaded)
+        self.assertIn(("POST", "/applications/app/submissions", None), calls)
+
+    def test_a_release_submits_the_version_after_the_published_one(self):
+        _, uploaded, calls = self.run_main(None, published="1.0.0.0", event="release")
+        self.assertTrue(uploaded)
+        self.assertIn(("POST", "/applications/app/submissions", None), calls)
 
 
 class UploadTest(unittest.TestCase):

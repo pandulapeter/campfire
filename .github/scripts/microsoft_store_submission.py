@@ -55,6 +55,8 @@ deleted so that the run can make its own.
 A submission that is already past its commit with this very package version is left as it is, so a run that is repeated
 does not fail on its own success. One past its commit with anything else - the previous release still in certification
 - stops the run instead of being deleted, since the product can only have one submission in progress at a time.
+A release that is run again leaves a version the Store has already published as it is, whatever is pending; a hand
+dispatch submits it once more, since one with screenshots_run may be meant to publish new images for it.
 
 Nothing here signs anything or makes a credential that is later revoked, so nothing a run does can undo a build that is
 still in certification: the package is unsigned and Partner Center signs it with a certificate of its own, and the sign-in
@@ -174,6 +176,14 @@ def pending_submission(app):
 def package_versions(submission):
     return {package.get("version") for package in submission.get("applicationPackages", [])
             if package.get("fileStatus") != "PendingDelete" and package.get("version")}
+
+
+def is_published(app, version):
+    """Whether a release run again finds its version on the Store already; a hand dispatch may be meant to submit it once more."""
+    published = app.get("lastPublishedApplicationSubmission")
+    if os.environ.get("GITHUB_EVENT_NAME") != "release" or not published:
+        return False
+    return version in package_versions(request("GET", f"/applications/{app['id']}/submissions/{published['id']}"))
 
 
 def replace_package(submission, package_name):
@@ -385,6 +395,10 @@ def main(identity_name, version, package, notes_file, write_listing_text, screen
         fail(f"There is no package at {package}.")
     app = find_app(identity_name)
     name = app.get("primaryName", identity_name)
+    # Before the pending submission, which may be a draft or a later version that this one has nothing to do with.
+    if is_published(app, version):
+        print(f"Version {version} of {name} is already published; nothing to do.")
+        return
     submission = pending_submission(app)
     if submission is None:
         submission = request("POST", f"/applications/{app['id']}/submissions")

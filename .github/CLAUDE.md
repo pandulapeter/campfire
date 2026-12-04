@@ -227,7 +227,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   applies nothing in an API-made draft (text, package, or images) until the API commits it, and Microsoft warns that
   one changed in Partner Center may never be committed by the API again. An uncommitted draft the script made is taken
   up by the next run.
-- A committed submission with this version is left alone (reruns succeed); one with another version stops the run.
+- A committed submission with this version is left alone (reruns succeed); one with another version stops the run. A
+  release run again also leaves its published version alone; a hand dispatch submits it once more (new images, say).
 - Auth: Microsoft Entra application with the Manager role and **no secret** — a federated credential trusts GitHub's
   OIDC token for `repo:pandulapeter/campfire:environment:microsoft-store`, hence the `microsoft-store` environment and
   `publish-all.yml`'s `id-token: write`. Nothing expires.
