@@ -1504,7 +1504,7 @@
     <string name="print_page">Página %1$d de %2$d</string>
     <string name="print_previous">Anterior</string>
     <string name="print_next">Próxima</string>
-    <string name="print_time">Duração</string>
+    <string name="print_time">Compasso</string>
     <string name="print_label_value">%1$s: %2$s</string>
     <string name="print_capo_sounding">%1$s (acordes como soam)</string>
 

@@ -1557,7 +1557,7 @@
     <string name="print_page">Strana %1$d z %2$d</string>
     <string name="print_previous">Predchádzajúca</string>
     <string name="print_next">Ďalšia</string>
-    <string name="print_time">Čas</string>
+    <string name="print_time">Takt</string>
     <string name="print_label_value">%1$s: %2$s</string>
     <string name="print_capo_sounding">%1$s (akordy tak, ako znejú)</string>
 
