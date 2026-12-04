@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_conflicts
 import com.pandulapeter.campfire.presentation.resources.import_review_name_taken_counts
 import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts
+import com.pandulapeter.campfire.presentation.resources.import_review_tags
 import com.pandulapeter.campfire.presentation.resources.import_review_title
 import com.pandulapeter.campfire.presentation.resources.import_replace_title
 import com.pandulapeter.campfire.presentation.resources.import_review_songs
@@ -201,6 +202,20 @@ internal class ImportReviewTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun `the tags sheet names the songs its tags go onto in full, in every language`() = APP_LANGUAGES.forEach { language ->
+        runAppTest(pickedFiles = listOf(newSongsArchive), appearance = TestAppearance(language = language)) {
+            startImport()
+            val row = string(Res.string.import_review_tags)
+            onNode(hasScrollToIndexAction()).performScrollToNode(hasText(row))
+            onNode(hasText(row) and hasClickAction()).performClick()
+            waitForIdle()
+            val subtitle = pluralString(Res.plurals.import_review_songs, 2)
+            val node = onNode(hasText(subtitle) and hasAnyAncestor(isDialog()), useUnmergedTree = true).fetchSemanticsNode()
+            assertTrue(node.textLayout.isWhole, "${language.id}: \"$subtitle\" is cut short.")
         }
     }
 

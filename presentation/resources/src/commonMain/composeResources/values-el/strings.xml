@@ -17,7 +17,7 @@
     <string name="confirm">Επιβεβαίωση</string>
     <string name="delete">Διαγραφή</string>
     <string name="create">Δημιουργία</string>
-    <string name="duplicate">Δημιουργία αντιγράφου</string>
+    <string name="duplicate">Αντιγραφή</string>
     <string name="share_or_export">Κοινοποίηση ή εξαγωγή</string>
     <string name="save">Αποθήκευση</string>
     <string name="select_all">Επιλογή όλων</string>
@@ -211,10 +211,6 @@
     </plurals>
     <string name="import_review_left_out_count">Εξαιρέθηκαν από εσένα: %1$d</string>
     <string name="import_review_tags">Ετικέτες για τα τραγούδια της εισαγωγής</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Προστίθενται στο ένα τραγούδι αυτής της εισαγωγής</item>
-        <item quantity="other">Προστίθενται στα %1$d τραγούδια αυτής της εισαγωγής</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d όνομα σε χρήση</item>
         <item quantity="other">%1$d ονόματα σε χρήση</item>
@@ -847,7 +843,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Κλίμακες</string>
     <string name="scales_instrument_other">Εμφανίζονται σε πλήκτρα πιάνου. Επίλεξε ένα όργανο για να δεις τις κλίμακες στις χορδές του.</string>
-    <string name="scales_search">Βρες κλίμακα ή τρόπο</string>
+    <string name="scales_search">Βρες κλίμακα</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Κλίμακες για «%1$s» σε %2$s</string>
     <string name="scales_search_no_scale">Καμία κλίμακα δεν ταιριάζει με «%1$s».</string>

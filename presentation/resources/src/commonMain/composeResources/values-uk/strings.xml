@@ -237,11 +237,6 @@
     </plurals>
     <string name="import_review_left_out_count">Пропущено вручну: %1$d</string>
     <string name="import_review_tags">Теги для імпортованих пісень</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Додаються до %1$d пісні, яку запише цей імпорт</item>
-        <item quantity="few">Додаються до %1$d пісень, які запише цей імпорт</item>
-        <item quantity="other">Додаються до %1$d пісень, які запише цей імпорт</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d назва вже зайнята</item>
         <item quantity="few">%1$d назви вже зайняті</item>
@@ -892,7 +887,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Гами</string>
     <string name="scales_instrument_other">Показано на клавіатурі. Вибери інструмент, щоб побачити гами на його струнах.</string>
-    <string name="scales_search">Знайти гаму або лад</string>
+    <string name="scales_search">Знайти гаму</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Гами за запитом «%1$s» від %2$s</string>
     <string name="scales_search_no_scale">Немає гами, що відповідає «%1$s».</string>

@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
-import com.pandulapeter.campfire.presentation.resources.import_review_tags_subtitle
+import com.pandulapeter.campfire.presentation.resources.import_review_songs
 import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -52,7 +52,7 @@ fun ImportTagsSheet(
         songRenderer = songRenderer,
         tagsPerSong = listOf(tags),
         sheetKey = IMPORT_TAGS_SHEET_KEY,
-        subtitle = pluralTextResource(Res.plurals.import_review_tags_subtitle, songCount, songCount.toString()),
+        subtitle = pluralTextResource(Res.plurals.import_review_songs, songCount, songCount.toString()),
         confirmLabel = stringResource(Res.string.done),
         onDismiss = onDismiss,
         onSave = { draft, spellings -> importReportState.setImportTags(draft.onKeys.mapNotNull(spellings::get)) },

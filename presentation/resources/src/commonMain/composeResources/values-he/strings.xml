@@ -236,11 +236,6 @@
     </plurals>
     <string name="import_review_left_out_count">הושמטו לפי בחירתך: %1$d</string>
     <string name="import_review_tags">תגיות לשירים המיובאים</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">יתווספו לשיר היחיד שהייבוא הזה כותב</item>
-        <item quantity="two">יתווספו לשני השירים שהייבוא הזה כותב</item>
-        <item quantity="other">יתווספו ל־%1$d השירים שהייבוא הזה כותב</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">שם אחד כבר תפוס</item>
         <item quantity="two">שני שמות כבר תפוסים</item>
@@ -890,7 +885,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">סולמות</string>
     <string name="scales_instrument_other">מוצג על מקלדת. בחרו כלי כדי לראות את הסולמות על המיתרים שלו.</string>
-    <string name="scales_search">חיפוש סולם או מודוס</string>
+    <string name="scales_search">חיפוש סולם</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">סולמות שתואמים ל“%1$s” בטונליות %2$s</string>
     <string name="scales_search_no_scale">אין סולם שתואם ל“%1$s”.</string>

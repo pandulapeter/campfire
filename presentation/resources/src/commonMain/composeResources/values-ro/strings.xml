@@ -237,11 +237,6 @@
     </plurals>
     <string name="import_review_left_out_count">Omise de tine: %1$d</string>
     <string name="import_review_tags">Etichete pentru cântecele importate</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Adăugate singurului cântec scris de acest import</item>
-        <item quantity="few">Adăugate celor %1$d cântece scrise de acest import</item>
-        <item quantity="other">Adăugate celor %1$d de cântece scrise de acest import</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d nume deja ocupat</item>
         <item quantity="few">%1$d nume deja ocupate</item>
@@ -892,7 +887,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Game</string>
     <string name="scales_instrument_other">Afișate pe o claviatură. Alege un instrument ca să vezi gamele pe corzile lui.</string>
-    <string name="scales_search">Caută o gamă sau un mod</string>
+    <string name="scales_search">Caută o gamă</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Game pentru „%1$s” în %2$s</string>
     <string name="scales_search_no_scale">Nicio gamă nu se potrivește cu „%1$s”.</string>

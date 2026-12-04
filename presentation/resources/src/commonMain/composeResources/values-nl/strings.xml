@@ -211,10 +211,6 @@
     </plurals>
     <string name="import_review_left_out_count">Door jou weggelaten: %1$d</string>
     <string name="import_review_tags">Tags voor de geïmporteerde nummers</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Toegevoegd aan het ene nummer dat deze import schrijft</item>
-        <item quantity="other">Toegevoegd aan de %1$d nummers die deze import schrijft</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d naam al in gebruik</item>
         <item quantity="other">%1$d namen al in gebruik</item>
@@ -847,7 +843,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Toonladders</string>
     <string name="scales_instrument_other">Weergegeven op een klavier. Kies een instrument om de toonladders op de snaren te zien.</string>
-    <string name="scales_search">Zoek een toonladder of modus</string>
+    <string name="scales_search">Zoek toonladder</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Toonladders die overeenkomen met ‘%1$s’ in %2$s</string>
     <string name="scales_search_no_scale">Geen toonladder komt overeen met ‘%1$s’.</string>

@@ -211,10 +211,6 @@
     </plurals>
     <string name="import_review_left_out_count">Von dir ausgelassen: %1$d</string>
     <string name="import_review_tags">Tags für die importierten Songs</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Werden dem einen Song hinzugefügt, den dieser Import schreibt</item>
-        <item quantity="other">Werden den %1$d Songs hinzugefügt, die dieser Import schreibt</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d Name schon vergeben</item>
         <item quantity="other">%1$d Namen schon vergeben</item>
@@ -847,7 +843,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Tonleitern</string>
     <string name="scales_instrument_other">Auf einer Klaviatur dargestellt. Wähle ein Instrument, um die Tonleitern auf seinen Saiten zu sehen.</string>
-    <string name="scales_search">Tonleiter oder Modus suchen</string>
+    <string name="scales_search">Tonleiter suchen</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Tonleitern zu „%1$s“ in %2$s</string>
     <string name="scales_search_no_scale">Keine Tonleiter passt zu „%1$s“.</string>

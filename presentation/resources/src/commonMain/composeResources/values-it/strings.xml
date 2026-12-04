@@ -211,10 +211,6 @@
     </plurals>
     <string name="import_review_left_out_count">Esclusi da te: %1$d</string>
     <string name="import_review_tags">Tag per le canzoni importate</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Aggiunti all\'unica canzone scritta da questa importazione</item>
-        <item quantity="other">Aggiunti alle %1$d canzoni scritte da questa importazione</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d nome già usato</item>
         <item quantity="other">%1$d nomi già usati</item>
@@ -847,7 +843,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Scale</string>
     <string name="scales_instrument_other">Mostrate su una tastiera. Scegli uno strumento per vedere le scale sulle sue corde.</string>
-    <string name="scales_search">Cerca una scala o un modo</string>
+    <string name="scales_search">Cerca una scala</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Scale corrispondenti a «%1$s» in %2$s</string>
     <string name="scales_search_no_scale">Nessuna scala corrisponde a «%1$s».</string>

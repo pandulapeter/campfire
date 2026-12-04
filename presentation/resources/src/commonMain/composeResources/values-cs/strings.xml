@@ -235,10 +235,6 @@
     </plurals>
     <string name="import_review_left_out_count">Vynecháno tebou: %1$d</string>
     <string name="import_review_tags">Štítky pro importované písně</string>
-    <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Přidají se k jediné písni, kterou tento import zapíše</item>
-        <item quantity="other">Přidají se ke všem %1$d písním, které tento import zapíše</item>
-    </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d název už je obsazený</item>
         <item quantity="few">%1$d názvy už jsou obsazené</item>
@@ -887,7 +883,7 @@
     <!-- Scales screen and the scale sheet. The scale names follow the usual theory terms of each language. -->
     <string name="scales">Stupnice</string>
     <string name="scales_instrument_other">Zobrazeno na klaviatuře. Vyber nástroj a uvidíš stupnice na jeho strunách.</string>
-    <string name="scales_search">Najít stupnici nebo mód</string>
+    <string name="scales_search">Najít stupnici</string>
     <!-- Over the scales a search found, e.g. "Scales matching “dorian” in C". -->
     <string name="scales_search_heading">Stupnice odpovídající „%1$s“ v %2$s</string>
     <string name="scales_search_no_scale">Hledání „%1$s“ neodpovídá žádná stupnice.</string>
