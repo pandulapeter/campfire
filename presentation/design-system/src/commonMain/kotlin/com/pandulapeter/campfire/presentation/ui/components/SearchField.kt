@@ -170,12 +170,16 @@ private fun SearchFieldContent(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (query.isEmpty()) {
+                        val fontSize = MaterialTheme.typography.bodyLarge.fontSize
+                        // A hint is read whole or not at all, and the field is as narrow as a third of a phone beside the
+                        // key stepper, so it shrinks before it is cut, as the navigation labels do.
                         Text(
                             text = placeholder,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            autoSize = ShrinkToFit(minFontSize = fontSize * MIN_PLACEHOLDER_SCALE, maxFontSize = fontSize),
                         )
                     }
                     innerTextField()
@@ -221,5 +225,8 @@ private fun ClearButton(
 
 private val FIELD_HEIGHT = 40.dp
 private val SEARCH_ICON_SIZE = 20.dp
+
+/** How far a hint that does not fit shrinks before it is cut. */
+private const val MIN_PLACEHOLDER_SCALE = 0.75f
 private val CLEAR_BUTTON_SIZE = 32.dp
 private val CLEAR_ICON_SIZE = 18.dp

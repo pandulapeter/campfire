@@ -830,7 +830,7 @@
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Bajar la tonalidad un semitono</string>
     <string name="library_key_up">Subir la tonalidad un semitono</string>
-    <string name="chords_search">Buscar cualquier acorde</string>
+    <string name="chords_search">Buscar acorde</string>
     <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
     <string name="chords_common">Acordes habituales en %1$s</string>
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->

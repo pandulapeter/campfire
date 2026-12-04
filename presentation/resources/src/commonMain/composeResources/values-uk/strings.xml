@@ -874,7 +874,7 @@
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Тональність на пів тону нижче</string>
     <string name="library_key_up">Тональність на пів тону вище</string>
-    <string name="chords_search">Знайти будь-який акорд</string>
+    <string name="chords_search">Знайти акорд</string>
     <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
     <string name="chords_common">Поширені акорди: %1$s</string>
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->

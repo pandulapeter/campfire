@@ -834,7 +834,7 @@
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Baisser la tonalité d\'un demi-ton</string>
     <string name="library_key_up">Monter la tonalité d\'un demi-ton</string>
-    <string name="chords_search">Trouver un accord</string>
+    <string name="chords_search">Rechercher</string>
     <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
     <string name="chords_common">Accords courants en %1$s</string>
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->

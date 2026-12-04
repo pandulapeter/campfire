@@ -830,7 +830,7 @@
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Toonsoort een halve toon omlaag</string>
     <string name="library_key_up">Toonsoort een halve toon omhoog</string>
-    <string name="chords_search">Elk akkoord zoeken</string>
+    <string name="chords_search">Zoek akkoord</string>
     <!-- Over the chords the picked key lists, e.g. "Common C chords": not every chord there is, which a search finds. -->
     <string name="chords_common">Veelgebruikte %1$s-akkoorden</string>
     <!-- Over the chords of the picked key a search found, e.g. "Chords matching “m7” in C". -->
