@@ -85,12 +85,14 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   picture was written or let go since), but only under `withImagesKept`'s lock, from `loadSongsIfNeeded` (never the
   state that asked), and never while a song file of the folder is missing from the list (unreadable or too large: it may
   name the picture). The editor's held names (or, until it reports, its saved draft's) are kept too. What
-  the editor's text has named since it opened is copied to the draft shelf before it is pruned, for an Undo after Save.
+  the editor's text has named since it opened is copied to the draft shelf before it is pruned, and kept there until the
+  process ends, for an Undo after Save or a line cut from one song and pasted into another.
 - An import, a Save, and the placeholder's Add store pictures and write their songs inside one `withImagesKept`, so a
   prune never runs between the two. A picture sync wrote before its song may still be pruned: sync brings it back.
 - The draft shelf is tidied on launch, once the app has said what a restored Attachments sheet picked (keeping what the saved draft and the editor name, and what this process wrote;
   nothing at all where the draft is there and cannot be read, which `EditorDraftLocalSource` throws for) and emptied by
-  `clearDraftImages`, both sparing what an open Attachments sheet picked (`holdPickedAttachments`); nothing else deletes
+  `clearDraftImages`, both sparing what an open Attachments sheet picked (`holdPickedAttachments`) and what this process
+  pruned onto the shelf; nothing else deletes
   from it.
 - Sync decides its deletions of pictures inside `withImagesKept` and keeps `heldNames` (the editor's) too.
 - **Attachments are kept exactly as pictures are**: the same shelves, pruning, and holds, every "named" set being

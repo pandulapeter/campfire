@@ -91,6 +91,14 @@ internal class ImageRepositoryImpl(
     private val draftImagesWrittenHere = mutableSetOf<String>()
 
     /**
+     * What a prune moved from the library to the draft shelf for an editor, kept there for the rest of the process rather
+     * than only while that editor is open: a line cut from one song is pasted into another in the next editor, whose Save
+     * takes the file from the shelf. The next launch's tidying deletes it, and a picture nothing named in an editor (a
+     * deleted song's) is never shelved. Guarded by [keeping].
+     */
+    private val prunedToDraft = mutableSetOf<String>()
+
+    /**
      * The names the songs held at the last prune, null before the first. A prune with the same set is skipped unless a
      * picture may have been left unnamed since: one written to the library, or one the editor let go of.
      */
@@ -234,7 +242,7 @@ internal class ImageRepositoryImpl(
         keeping.withLock {
             draftImagesWrittenHere.clear()
             editorSessionImages.clear()
-            tidyDraftShelf(keep = pickedAttachments)
+            tidyDraftShelf(keep = pickedAttachments + prunedToDraft)
         }
     }
 
@@ -392,7 +400,7 @@ internal class ImageRepositoryImpl(
     private suspend fun tidyDraftShelf(keep: Set<String>) {
         environment.logger.recovering(describe = { "Could not tidy the draft's pictures: ${it::class.simpleName}" }, fallback = {}) {
             imageLocalSource.listImageNames(ImageShelf.DRAFT)
-                .filter { it !in keep && it !in draftImagesWrittenHere }
+                .filter { it !in keep && it !in draftImagesWrittenHere && it !in prunedToDraft }
                 .forEach { imageLocalSource.deleteImage(ImageShelf.DRAFT, it) }
         }
     }
@@ -416,10 +424,13 @@ internal class ImageRepositoryImpl(
                     return@withLock
                 }
                 unnamed.forEach { name ->
-                    // The library holds only what a saved song names, so what an Undo may bring back waits on the draft shelf,
-                    // which the next Save takes it from and which is emptied once the editor is gone.
-                    if (name in editorSessionImages && imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
-                        imageLocalSource.copyImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT, toName = name)
+                    // The library holds only what a saved song names, so what an Undo or a paste into another song may bring
+                    // back waits on the draft shelf, which the next Save takes it from, until the process ends.
+                    if (name in editorSessionImages) {
+                        if (imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
+                            imageLocalSource.copyImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT, toName = name)
+                        }
+                        prunedToDraft += name
                     }
                     imageLocalSource.deleteImage(ImageShelf.LIBRARY, name)
                 }

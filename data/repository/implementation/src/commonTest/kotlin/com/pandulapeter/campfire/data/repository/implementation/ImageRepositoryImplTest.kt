@@ -383,7 +383,7 @@ class ImageRepositoryImplTest {
     }
 
     @Test
-    fun `a picture the song had before the editor opened is saved again by an Undo after a Save and gone with the editor otherwise`() = runTest {
+    fun `a picture the song had before the editor opened is saved again by an Undo after a Save and gone at the next launch otherwise`() = runTest {
         val repository = repository()
         local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
         repository.holdEditorImages(setOf(NAME))
@@ -407,6 +407,48 @@ class ImageRepositoryImplTest {
         repository.withImagesKept { publish(song("a.cho")) }
         runCurrent()
         repository.clearDraftImages()
+        assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+
+        repository(draft = null).holdPickedAttachments(emptySet())
+        runCurrent()
+        assertTrue(local.shelves.values.all { it.isEmpty() })
+    }
+
+    @Test
+    fun `a picture cut from one song and saved is kept for another song it is pasted into`() = runTest {
+        val repository = repository()
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        repository.holdEditorImages(setOf(NAME))
+        publish(song("a.cho", NAME), song("b.cho"))
+        runCurrent()
+
+        // The line cut and saved, then the editor closed: the library prunes the picture nothing names any more.
+        repository.holdEditorImages(emptySet())
+        repository.withImagesKept { publish(song("a.cho"), song("b.cho")) }
+        runCurrent()
+        repository.clearDraftImages()
+        runCurrent()
+        assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+
+        // Another song's editor has the line pasted, and its Save puts the picture back into the library.
+        repository.holdEditorImages(setOf(NAME))
+        val renamed = repository.withImagesKept { writer -> writer.moveDraftImages(setOf(NAME)).also { publish(song("a.cho"), song("b.cho", NAME)) } }
+        runCurrent()
+
+        assertEquals(emptyMap(), renamed)
+        assertContentEquals(PHOTO, local.shelves.getValue(ImageShelf.LIBRARY)[NAME])
+    }
+
+    @Test
+    fun `a picture of a deleted song no editor named is not kept on the draft shelf`() = runTest {
+        val repository = repository()
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        publish(song("a.cho", NAME))
+        runCurrent()
+
+        repository.withImagesKept { publish() }
+        runCurrent()
+
         assertTrue(local.shelves.values.all { it.isEmpty() })
     }
 

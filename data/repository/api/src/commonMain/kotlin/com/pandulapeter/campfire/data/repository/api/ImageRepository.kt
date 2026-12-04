@@ -132,7 +132,8 @@ interface ImageRepository {
 
     /**
      * Deletes the draft's pictures, once its text is saved (what it named moved into the library) or discarded, all but
-     * the ones an Attachments sheet holds ([holdPickedAttachments]).
+     * the ones an Attachments sheet holds ([holdPickedAttachments]) and the library files an editor named that a Save
+     * pruned, kept until the process ends for a line cut from one song and pasted into another.
      */
     suspend fun clearDraftImages()
 
