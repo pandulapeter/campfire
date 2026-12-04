@@ -564,7 +564,7 @@
     <string name="settings_scale_suggestions_description">Pokazuje skale, na których można grać każdą część utworu, a na karcie akordu skale dla tego akordu.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Pokazuje tempo utworu i odtwarza jego klik przy utworze. Karta Metronom pozostaje bez zmian.</string>
-    <string name="settings_dock_tuner_description">Pokazuje stroik obok instrumentu w docku. Po wyłączeniu stroik jest w menu utworu.</string>
+    <string name="settings_dock_tuner_description">Pokazuje tuner obok instrumentu w docku. Po wyłączeniu tuner jest w menu utworu.</string>
     <string name="settings_setlists_description">Karta Setlisty i dodawanie piosenek do setlist. Po wyłączeniu są tylko ukryte: żadna setlista nie zostanie usunięta.</string>
     <string name="settings_random_picks_description">Pięć losowych piosenek na początku listy liczącej ponad 20, nowe co godzinę</string>
     <string name="settings_song_details_lookup">Szczegóły piosenki z sieci</string>
@@ -1364,7 +1364,7 @@
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Ta wersja Campfire została zbudowana bez danych dostępowych do synchronizacji, więc nie ma się z czym połączyć.</string>
-    <string name="settings_sync_description">Utrzymuj tę samą bibliotekę na każdym urządzeniu dzięki własnemu folderowi w chmurze, razem z transpozycją, kapodasterem i tempem każdej piosenki. Campfire nie ma serwera: pliki trafiają prosto między twoimi urządzeniami a twoim własnym magazynem. Połączony folder pozwala też udostępniać piosenki i setlisty jako linki, które każdy może otworzyć.</string>
+    <string name="settings_sync_description">Utrzymuj tę samą bibliotekę na każdym urządzeniu dzięki własnemu folderowi w chmurze, razem z transpozycją, kapodastrem i tempem każdej piosenki. Campfire nie ma serwera: pliki trafiają prosto między twoimi urządzeniami a twoim własnym magazynem. Połączony folder pozwala też udostępniać piosenki i setlisty jako linki, które każdy może otworzyć.</string>
     <string name="settings_sync_connect_dropbox">Połącz z Dropbox</string>
     <string name="settings_sync_connecting">Łączenie…</string>
     <string name="settings_sync_connection_failed_network">Nie można połączyć się z usługą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
@@ -1403,7 +1403,7 @@
         <item quantity="one">Nie udało się zsynchronizować jednego pliku: %2$s</item>
         <item quantity="other">Nie udało się zsynchronizować %1$d plików. Wśród nich: %2$s</item>
     </plurals>
-    <string name="settings_sync_preferences_failed">Nie udało się zsynchronizować ustawień piosenek (transpozycji, kapodastera i tempa). Campfire spróbuje ponownie następnym razem.</string>
+    <string name="settings_sync_preferences_failed">Nie udało się zsynchronizować ustawień piosenek (transpozycji, kapodastra i tempa). Campfire spróbuje ponownie następnym razem.</string>
     <plurals name="settings_sync_conflicts">
         <item quantity="one">Zachowano obie wersje pliku zmienionego w dwóch miejscach: %2$s</item>
         <item quantity="other">Zachowano obie wersje %1$d plików zmienionych w dwóch miejscach. Wśród nich: %2$s</item>
@@ -1495,7 +1495,7 @@
     <string name="print_files_song_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
     <string name="print_files_song_with_pictures_description">Tekst i akordy jako zwykły tekst, który można dalej edytować i transponować, spakowane razem z obrazami utworu, dla każdej aplikacji obsługującej ChordPro, także Campfire.</string>
     <string name="print_as_played">Tak, jak grane tutaj</string>
-    <string name="print_as_played_songs_description">Każda piosenka z transpozycją, kapodasterem i tempem, z jakimi jest tu grana, tak jak drukuje ją PDF</string>
+    <string name="print_as_played_songs_description">Każda piosenka z transpozycją, kapodastrem i tempem, z jakimi jest tu grana, tak jak drukuje ją PDF</string>
     <string name="print_as_written">Tak, jak zapisane</string>
     <string name="print_as_written_description">Każdy plik dokładnie taki, jak w twojej bibliotece, tak jak udostępnia go link</string>
     <plurals name="print_files_setlist_description">
@@ -1655,7 +1655,7 @@
     <string name="shortcut_song_neighbours">Poprzednia lub następna piosenka z setlisty</string>
     <string name="shortcut_metronome">Włącz lub wyłącz klik</string>
     <string name="shortcut_tap_tempo">Wystukaj tempo</string>
-    <string name="shortcut_tuner">Otwórz stroik</string>
+    <string name="shortcut_tuner">Otwórz tuner</string>
     <string name="shortcut_find_step">Następne lub poprzednie trafienie</string>
     <string name="shortcut_find_step_from_query">Następne lub poprzednie trafienie, z pola wyszukiwania</string>
     <string name="shortcut_preview_turn">Poprzednia lub następna strona</string>
