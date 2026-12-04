@@ -10,10 +10,26 @@
 package com.pandulapeter.campfire.chordpro.tabs
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class ChordProTabTransposerTest {
+
+    @Test
+    fun `a tab of one short chord is moved on every string`() {
+        fun moved(vararg lines: String) = ChordProTabTransposer.transpose(lines.toList(), 2) { ChordProTransposer.transposeChord(it, 2, preferFlats = false) }
+        assertEquals(listOf("C#", "e|-2-|", "B|-3-|", "G|-2-|", "D|-4-|", "A|-5-|", "E|-x-|"), moved("B", "e|-0-|", "B|-1-|", "G|-0-|", "D|-2-|", "A|-3-|", "E|-x-|"))
+        assertEquals(listOf("Eb|-2-|", "B |-3-|"), moved("Eb|-0-|", "B |-1-|"))
+        assertEquals(listOf("e|12-|", "B|-10|"), moved("e|10|", "B|-8|"))
+    }
+
+    @Test
+    fun `a row of chords and bars in a tab is no staff`() {
+        listOf("G |-| x2", "A | D |", "A |1 D |2", "E|A|E|-|", "G - D", "A", "Verse 1", "D|", "a|b - the end").forEach { assertFalse(ChordProTokens.isStaffLine(it), it) }
+        assertEquals(listOf("A |-| x2"), ChordProTabTransposer.transpose(listOf("G |-| x2"), 2) { ChordProTransposer.transposeChord(it, 2, preferFlats = false) })
+    }
 
     @Test
     fun `a repeat count written before its x is not a fret`() {

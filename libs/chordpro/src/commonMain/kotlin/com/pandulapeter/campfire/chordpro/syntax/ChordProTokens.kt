@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.chordpro.tabs.ChordProStaffNames
 
 /** The words of a line, the cells of a grid line and the staff of a tab, see [words]. */
 public object ChordProTokens {
@@ -102,7 +103,8 @@ public object ChordProTokens {
      * of a technique (`h`, `p`, `x`, …) and the string name in front of the line are the minority that is allowed. It
      * is what tells the staff of a `{start_of_tab}` environment from the chord names above it and the notes around
      * it, for the transposer (which moves frets on the one and chord names on the other) and for the viewer (which
-     * cuts a staff at its columns and never a line of prose).
+     * cuts a staff at its columns and never a line of prose). A line too short for that, of a tab of a single chord, is
+     * one where it opens with its string's name and a bar (`e|-0-|`). Only a line of a tab environment is asked about.
      */
     public fun isStaffLine(line: String): Boolean {
         var dashCount = 0
@@ -120,6 +122,23 @@ public object ChordProTokens {
                 else -> otherCharacterCount++
             }
         }
-        return dashCount >= MINIMUM_STAFF_DASH_COUNT && staffCharacterCount >= otherCharacterCount
+        return if (dashCount >= MINIMUM_STAFF_DASH_COUNT) staffCharacterCount >= otherCharacterCount else isShortStaffLine(line)
     }
+
+    /**
+     * A row of chords may also open with a letter and hold a bar, but never with its chord glued to one (`G |-| x2`), and
+     * never with a fret among dashes after it; nor is a chord's letter any part of a staff.
+     */
+    private fun isShortStaffLine(line: String): Boolean {
+        val prefix = ChordProStaffNames.staffPrefix(line)
+        if (prefix.note == null || line[prefix.bodyStart - 1] != '|') return false
+        val body = line.substring(prefix.bodyStart).filterNot(Char::isWhitespace)
+        val firstWord = line.substring(prefix.bodyStart).takeWhile { !it.isWhitespace() }
+        val isNameApart = line[prefix.bodyStart - 2].isWhitespace()
+        return firstWord.any { it == STAFF_DASH || it.isFret } && body.none { it in 'A'..'G' } &&
+            (!isNameApart || STAFF_DASH in firstWord && firstWord.any { it.isFret }) &&
+            body.count { it == STAFF_DASH || it == '|' || it.isFret } * 2 >= body.length
+    }
+
+    private val Char.isFret get() = this in '0'..'9' || this == 'x' || this == 'X'
 }
