@@ -545,7 +545,7 @@
     <string name="settings_picture_links_description">Baixa as imagens que uma música importada indica por um endereço da web, guardando uma cópia na música</string>
     <string name="settings_page_links">Páginas de links</string>
     <string name="settings_page_links_description">Lê neste dispositivo a página para a qual um link compartilhado ou colado aponta e tira a música dela</string>
-    <string name="settings_attachments_description">Anexa ficheiros às músicas, como um PDF da partitura ou uma gravação, e abre-os a partir da música</string>
+    <string name="settings_attachments_description">Anexa arquivos às músicas, como um PDF da partitura ou uma gravação, e os abre a partir da música</string>
     <string name="settings_group_song_page">Leitura</string>
     <string name="preferences_page_song">Música</string>
     <string name="settings_group_diagrams">Diagramas</string>
@@ -1198,14 +1198,14 @@
     <string name="song_details_links_edit">Gerenciar links</string>
     <string name="song_details_links_add">Adicionar links</string>
     <string name="song_details_attachments_edit">Gerenciar anexos</string>
-    <string name="song_details_attachments_add">Anexar ficheiros</string>
+    <string name="song_details_attachments_add">Anexar arquivos</string>
     <string name="song_details_link_name">Nome (opcional)</string>
     <string name="song_details_link_duplicate">Este endereço já está na lista</string>
     <string name="song_details_languages_edit">Gerenciar idiomas</string>
     <string name="song_details_languages_add">Adicionar idiomas</string>
     <string name="song_details_remove_cover_art_confirmation">Remover a capa de %1$s?</string>
     <string name="song_details_link_add">Adicionar link</string>
-    <string name="song_details_attachment_add">Adicionar ficheiro</string>
+    <string name="song_details_attachment_add">Adicionar arquivo</string>
     <string name="song_details_attachment_remove">Remover %1$s</string>
     <string name="song_details_attachment_missing">Não está neste dispositivo</string>
     <string name="song_details_attachments_missing">Falta um anexo</string>
@@ -1270,8 +1270,8 @@
     <string name="song_details_dock_shapes_short">Formatos de %1$s</string>
     <string name="song_details_shapes_of">Formatos de %1$s</string>
     <string name="song_details_dock_transposition">Transposição: %1$s</string>
-    <string name="song_details_dock_open_playing">Abrir as definições de execução</string>
-    <string name="song_details_dock_open_tempo">Abrir as definições de andamento</string>
+    <string name="song_details_dock_open_playing">Abrir as configurações de execução</string>
+    <string name="song_details_dock_open_tempo">Abrir as configurações de andamento</string>
     <string name="song_details_chord_tuning">Afinação: %1$s</string>
     <string name="song_details_chord_defined_standard_tuning">Definido nesta música para afinação padrão</string>
     <string name="song_details_chord_defined_standard_tuning_show">Mostrar o formato da música</string>
@@ -1305,7 +1305,7 @@
     <!-- Pictures in a song ({image}), and the placeholder of one the library lacks -->
     <string name="song_image">Imagem</string>
     <string name="song_image_titled">Imagem: %1$s</string>
-    <string name="song_image_view">Mostrar em ecrã inteiro</string>
+    <string name="song_image_view">Mostrar em tela cheia</string>
     <string name="song_image_not_found">Imagem não encontrada: %1$s</string>
     <string name="song_image_add">Adicionar imagem</string>
     <string name="song_file_remove">Remover</string>
@@ -1314,17 +1314,17 @@
     <string name="picture_link_missing">Não há nenhuma imagem para baixar nesse endereço.</string>
     <string name="picture_link_not_picture">Esse endereço leva a uma página, não a uma imagem. Use o endereço da própria imagem.</string>
     <string name="picture_link_unreachable">Não foi possível baixar a imagem: o site não respondeu ou não permite isso. Salve a imagem e depois adicione-a a partir dos seus arquivos.</string>
-    <string name="song_image_refused_format">Este tipo de imagem não pode ser mostrado em todos os dispositivos. Escolhe antes um ficheiro PNG, JPEG, GIF ou WebP.</string>
+    <string name="song_image_refused_format">Este tipo de imagem não pode ser mostrado em todos os dispositivos. Escolha um arquivo PNG, JPEG, GIF ou WebP.</string>
     <string name="song_image_refused_too_large">Esta imagem tem mais de 8 MB, o máximo que uma música pode conter.</string>
     <string name="song_image_refused_too_many_pixels">Esta imagem tem mais de 25 megapixels, mais do que uma música pode mostrar.</string>
-    <string name="song_image_refused_not_image">Este ficheiro não é uma imagem.</string>
+    <string name="song_image_refused_not_image">Este arquivo não é uma imagem.</string>
     <string name="song_image_refused_too_large_to_read">Esta imagem tem mais de 40 MB, mais do que o Campfire consegue ler.</string>
-    <string name="song_attachment_refused_too_large">Este ficheiro tem mais de 50 MB, o máximo que uma música pode levar. Adiciona antes uma ligação para ele.</string>
-    <string name="song_attachment_refused_format">Não é possível anexar ficheiros deste tipo. Uma música aceita documentos, gravações, vídeos, imagens e ficheiros de notação musical.</string>
-    <string name="song_attachment_not_opened">Nada neste dispositivo abre este tipo de ficheiro.</string>
+    <string name="song_attachment_refused_too_large">Este arquivo tem mais de 50 MB, o máximo que uma música pode levar. Adicione um link para ele.</string>
+    <string name="song_attachment_refused_format">Não é possível anexar arquivos deste tipo. Uma música aceita documentos, gravações, vídeos, imagens e arquivos de notação musical.</string>
+    <string name="song_attachment_not_opened">Nada neste dispositivo abre este tipo de arquivo.</string>
     <string name="song_attachment_pick_lost">O Campfire foi fechado enquanto você escolhia o arquivo, então ele não foi anexado. Escolha-o novamente.</string>
-    <string name="song_image_shrunk">Esta imagem era demasiado grande para uma música, por isso foi adicionada uma cópia mais pequena.</string>
-    <string name="song_image_converted">Este tipo de imagem não pode ser mostrado em todos os dispositivos, por isso foi adicionada uma cópia que pode ser mostrada em qualquer lado.</string>
+    <string name="song_image_shrunk">Esta imagem era grande demais para uma música, então foi adicionada uma cópia menor.</string>
+    <string name="song_image_converted">Este tipo de imagem não pode ser mostrado em todos os dispositivos, então foi adicionada uma cópia que pode ser mostrada em qualquer lugar.</string>
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Esta versão do Campfire foi gerada sem credenciais de sincronização, então não há nada a que conectar.</string>
