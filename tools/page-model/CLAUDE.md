@@ -81,7 +81,7 @@ Two folders feed it, both named in `local.properties`:
   documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how
   many song pages the crop beats keeping everything on, mean line F1, pages and lines of the song lost, pages with no
   song told as such, and title and artist hits. Its `unsure` crop is the rule the app runs (`CropRule.kt`). The plain
-  model's baseline is gate-plain-ensemble in `.runs/`; give each run its own `--out`.
+  model's baseline is gate-plain-greek in `.runs/`; give each run its own `--out`.
 - **One training proves little**: seeds of one recipe differ by up to 0.02 F1 and tens of lost song lines; compare
   two seeds or more (`--seed`).
 - `PageCorpusTest` (`:domain:implementation`) shows what the shipped models do, held out only for pages added after
