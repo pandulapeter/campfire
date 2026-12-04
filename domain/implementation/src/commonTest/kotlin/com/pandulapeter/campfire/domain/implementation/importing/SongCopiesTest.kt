@@ -64,6 +64,15 @@ class SongCopiesTest {
     }
 
     @Test
+    fun `a copy played in another setlist than an encore is found again too`() = runTest {
+        val sets = Library(
+            songs = mapOf("x.cho" to X, "x_2.cho" to X, "x_3.cho" to X),
+            setlists = listOf(listOf("x.cho", "x_3.cho"), listOf("x_2.cho")),
+        )
+        assertAddsNothing(sets, sets.importedInto(Library()))
+    }
+
+    @Test
     fun `copies no setlist names together are one song`() = runTest {
         val apart = archive.copy(setlists = listOf(listOf("x.cho"), listOf("x_2.cho")))
         assertEquals(setOf("x.cho"), apart.importedInto(Library()).songs.keys)

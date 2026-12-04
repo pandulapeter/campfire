@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 internal object SongCopies {
 
     /**
-     * The places in [songs] of each such group: the copies a setlist of their archive names together. Files picked loose
-     * have no archive to say that they were different files somewhere.
+     * The places in [songs] of each such group: the copies the setlists of their archive name, once one of them names several
+     * together. Files picked loose have no archive to say that they were different files somewhere.
      *
      * @param setlistSongs The names each setlist of an archive names its songs by, by the archive ([ImportPlan.SongEntry.origin]).
      */
@@ -38,7 +38,7 @@ internal object SongCopies {
             (if (sameName.size > 1) sameName.groupBy { comparable(songs[it].text) }.values else emptyList()).map { copies ->
                 val names = copies.mapTo(hashSetOf()) { songs[it].sourceFileName }
                 val together = setlists.map { setlist -> names.filterTo(hashSetOf()) { it in setlist } }.filter { it.size > 1 }
-                copies.filter { index -> together.any { songs[index].sourceFileName in it } }
+                if (together.isEmpty()) emptyList() else copies.filter { index -> setlists.any { songs[index].sourceFileName in it } }
             }
         }
         .filter { it.size > 1 }
