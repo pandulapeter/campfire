@@ -22,18 +22,6 @@ val scriptFaces = listOf(
     ScriptFace(
         script = "Hebrew",
         ranges = listOf(0x0590..0x05FF, 0xFB1D..0xFB4F),
-        languages = setOf("he", "yi"),
         font = Res.font.noto_sans_hebrew_regular,
     ),
 )
-
-/**
- * The rows of [scriptFaces] needed to draw a library and an interface: those of the scripts [languages] are written in
- * (the interface's, and those the songs declare), and those of any script one of [texts] holds a character of.
- */
-fun scriptFacesNeededBy(languages: Collection<String>, texts: Sequence<String>): Set<ScriptFace> {
-    val needed = scriptFaces.filterTo(mutableSetOf()) { face -> languages.any { it in face.languages } }
-    val rest = scriptFaces - needed
-    if (rest.isNotEmpty()) texts.forEach { text -> rest.filterTo(needed) { it.isNeededFor(text) } }
-    return needed
-}

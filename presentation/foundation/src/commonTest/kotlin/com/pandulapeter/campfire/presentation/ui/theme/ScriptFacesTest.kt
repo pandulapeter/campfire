@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.theme
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ScriptFacesTest {
@@ -19,27 +18,11 @@ class ScriptFacesTest {
     private val hebrew = scriptFaces.single { it.script == "Hebrew" }
 
     @Test
-    fun `a Hebrew word needs the Hebrew face and pointed or not and Latin and Cyrillic and emoji need none`() {
-        assertTrue(hebrew.isNeededFor("Hallelujah הללויה"))
-        assertTrue(hebrew.isNeededFor("שָׁלוֹם"))
-        assertTrue(hebrew.isNeededFor("שׁ"))
-        assertFalse(hebrew.isNeededFor("Kalinka Калинка 🎸"))
-        assertFalse(hebrew.isNeededFor(""))
-    }
-
-    @Test
     fun `the runs of a script are its words alone and keep an emoji’s surrogate pair out whole`() {
         assertEquals(listOf(11..16), hebrew.runsIn("Hallelujah הללויה"))
         assertEquals(listOf(0..2, 4..6, 10..11), hebrew.runsIn("הבה נגי 🎸שׁ!"))
         assertEquals(emptyList(), hebrew.runsIn("Kalinka 🎸"))
         assertEquals(emptyList(), hebrew.runsIn(""))
-    }
-
-    @Test
-    fun `a library needs the faces of the scripts its texts use and of the languages it is written in`() {
-        assertEquals(setOf(hebrew), scriptFacesNeededBy(languages = listOf("en"), texts = sequenceOf("Hava Nagila", "הבה נגילה")))
-        assertEquals(setOf(hebrew), scriptFacesNeededBy(languages = listOf("en", "yi"), texts = emptySequence()))
-        assertEquals(emptySet(), scriptFacesNeededBy(languages = listOf("en", "hu"), texts = sequenceOf("Wonderwall", "Ébredj")))
     }
 
     @Test

@@ -234,8 +234,8 @@
          this page's folder are touched, so a request to the sync service is not. On the development server there is no
          manifest and nothing is changed.
 
-         The fonts the interface (see InterfaceTypography.wasmJs.kt) and the tabs (see MonospaceFontFamily.wasmJs.kt) are
-         set in are preloaded from here as well, since the address a preload answers has to be the versioned one: they
+         The fonts the interface (see InterfaceTypography.wasmJs.kt), the tabs (see MonospaceFontFamily.wasmJs.kt), and the
+         scripts those lack (see ProvideScriptFaces.wasmJs.kt) are set in are preloaded from here as well, since the address a preload answers has to be the versioned one: they
          are fetched alongside the binaries rather than after them, so they are in by the time the app asks for them.
          "fetch" and "crossorigin" are what make the Compose resource reader's own fetch() the request this answers;
          as="font" would be downloaded twice. The loading screen's text is set in the same Inter files, given to the page
@@ -271,7 +271,8 @@
                 'inter_medium',
                 'inter_bold',
                 'jetbrains_mono_regular',
-                'jetbrains_mono_bold'
+                'jetbrains_mono_bold',
+                'noto_sans_hebrew_regular'
             ].forEach(function (font) {
                 var link = document.createElement('link');
                 link.rel = 'preload';

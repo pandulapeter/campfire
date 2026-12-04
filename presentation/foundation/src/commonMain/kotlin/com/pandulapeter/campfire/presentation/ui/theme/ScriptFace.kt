@@ -26,22 +26,13 @@ import org.jetbrains.compose.resources.FontResource
  * @param script What the row is for, as the Unicode script is named, so that a log or a test names it.
  * @param ranges The code points the face holds, the only ones `tools/fonts/script_faces.py` keeps when it subsets the
  *   upstream file, so a range is added here and the script run again.
- * @param languages The languages written in the script, by the lowercase codes `LanguageCodes` folds to: an interface
- *   in one of them, or a song declaring one, needs the face before any of its text has been read.
  * @param font The subset file, under `composeResources/font`.
  */
 class ScriptFace(
     val script: String,
     val ranges: List<IntRange>,
-    val languages: Set<String>,
     val font: FontResource,
 ) {
-
-    /** Whether [text] holds a character of the script, which is what makes the face needed on the web. */
-    fun isNeededFor(text: String): Boolean {
-        forEachCodePoint(text) { _, _, codePoint -> if (ranges.any { codePoint in it }) return true }
-        return false
-    }
 
     /** The runs of [text]'s characters of the script, as ranges of its indices, a surrogate pair always whole. */
     fun runsIn(text: String): List<IntRange> {

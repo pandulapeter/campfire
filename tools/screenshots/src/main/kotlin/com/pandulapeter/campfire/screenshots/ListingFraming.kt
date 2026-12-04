@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.theme.ProvideScriptFaces
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.skia.Image
 import java.io.File
 
@@ -67,7 +66,7 @@ private suspend fun frame(canvas: ListingCanvas, shot: Shot, text: ListingText, 
         density = Density(1f),
         coroutineContext = Dispatchers.Main,
     ) {
-        ProvideScriptFaces(neededScriptFaces = emptyFlow()) {
+        ProvideScriptFaces {
             ListingImage(
                 headline = if (canvas.isLandscape) text.headline.replace('\n', ' ') else text.headline,
                 frame = canvas.frame,

@@ -158,8 +158,7 @@ fun CampfireApp(
             uiMode = rootPreferences.uiMode,
             themeColor = rootPreferences.themeColor,
             backgroundWarmth = rootPreferences.backgroundWarmth,
-            neededScriptFaces = rememberNeededScriptFaces(viewModel),
-        ) { isThemeSettled, launchScreenColors ->
+        ) { areFontsIn, isThemeSettled, launchScreenColors ->
             val backgroundColor = MaterialTheme.colorScheme.background
             SideEffect { onBackgroundColorChanged(backgroundColor) }
             val overlayState = viewModel.dialogHost.overlayState
@@ -184,8 +183,8 @@ fun CampfireApp(
                     // an accent color the user did not choose, with labels in a language they did not choose either.
                     // Waiting costs the one frame it takes to read a small file, and even that frame is not empty: the
                     // window is already painted in the theme's background, which is the one color the palettes agree on
-                    // within a light or a dark scheme.
-                    if (arePreferencesLoaded) {
+                    // within a light or a dark scheme. The fonts are waited for too, see CampfireTheme's content.
+                    if (arePreferencesLoaded && areFontsIn) {
                         // The launch screen is left out of the interface scale: it hands over from the startup screens of the
                         // platforms, which draw the mark at its unscaled size.
                         ProvideInterfaceScale {

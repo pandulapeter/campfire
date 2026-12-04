@@ -13,12 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.FontFamily
-import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.Font
 
 @Composable
 internal actual fun ProvideScriptFaces(
-    neededScriptFaces: Flow<Set<ScriptFace>>,
     content: @Composable (areScriptFacesIn: Boolean) -> Unit,
 ) {
     val fontFamilyResolver = LocalFontFamilyResolver.current

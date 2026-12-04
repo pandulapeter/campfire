@@ -10,10 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.theme
 
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.flow.Flow
 
 @Composable
 internal actual fun ProvideScriptFaces(
-    neededScriptFaces: Flow<Set<ScriptFace>>,
     content: @Composable (areScriptFacesIn: Boolean) -> Unit,
 ) = content(true)

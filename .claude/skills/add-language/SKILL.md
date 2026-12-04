@@ -63,8 +63,7 @@ Each item is checked by `wiring` in step 7.
 
 1. `data/model/.../preferences/AppLanguage.kt`: add `<ENUM>("<code>", Direction.LEFT_TO_RIGHT),` after the last
    language, before `SYSTEM_DEFAULT`: `RIGHT_TO_LEFT` for a language written from the right, which is all the
-   interface needs to be laid out from the right. If the preflight's font `NOTE` says so, add the code to its row's
-   `languages` in `ScriptFaces.kt`.
+   interface needs to be laid out from the right.
 2. Nothing in `presentation/.../ui/components/preferences/LanguageChoice.kt`: it lists every `AppLanguage`, sorted by
    code.
 3. `.../preferences/AppLanguageNames.kt`: import `…presentation.resources.settings_user_interface_language_<suffix>` and

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.theme
 
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.flow.Flow
 
 /**
  * Registers the faces of [scriptFaces] as fallbacks of the text engine [content] lays its text out with, so that a
@@ -22,14 +21,9 @@ import kotlinx.coroutines.flow.Flow
  * faces are drawn elsewhere. Android's text engine is not Skia: its fallback is the system's, whose Hebrew is this same
  * Noto Sans Hebrew, and it has no way to add a face to that chain below API 29.
  *
- * @param neededScriptFaces The rows the interface's language and the library's text need, read only on the web, which
- *   fetches a face when it is first needed rather than on every launch; every other platform registers every row from
- *   its own files before the first frame.
- * @param content Told whether every face needed so far is in, which holds the launch screen as the interface's own
- *   typography does: text laid out before its face arrives is laid out again, once, when it does.
+ * @param content Told whether the faces are in: always, except on the web, which has to fetch them first.
  */
 @Composable
 internal expect fun ProvideScriptFaces(
-    neededScriptFaces: Flow<Set<ScriptFace>>,
     content: @Composable (areScriptFacesIn: Boolean) -> Unit,
 )

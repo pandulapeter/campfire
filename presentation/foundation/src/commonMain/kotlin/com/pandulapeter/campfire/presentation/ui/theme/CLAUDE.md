@@ -65,12 +65,12 @@ own counterpart (its AutoMirrored icons), so the tag, checklist, and playlist re
 **Bundled on every platform**: Inter for the interface, JetBrains Mono (no-ligatures) for tabs and the editor, so a song
 looks and breaks the same on a phone, a computer, and paper. Subset to Latin, Greek, and Cyrillic; Inter's ♭ ♮ ♯,
 JetBrains Mono's ♮, and both's ⌘ are drawn in by `tools/fonts/symbols.py`, rerun on any new subset. Others fall back to
-the script faces below and system fonts (Skia's Roboto on the web, lacking most symbols, and fetched after the text is
-measured), so a string uses no visible character the bundled files lack; a new one is drawn in there.
+the script faces below and system fonts (on the web Skia's Roboto, then fonts Compose downloads from Google), so a string
+uses no visible character the bundled files lack; a new one is drawn in there.
 
 - The type scale is read before the first frame except on the web, whose actual returns null until all three weights are
-  fetched; the theme isn't settled until then (no second layout of every line), and after five seconds falls back to
-  Material's, since a failed fetch is never reported.
+  fetched, and after five seconds falls back to Material's, since a failed fetch is never reported. **The app lays out no
+  text until then** (`areFontsIn`): no line is laid out twice, and no ♭ is asked of Google.
 - `LocalMonospaceFontFamily` is provided by the theme so the web fetches it at launch.
 - `app/web`'s `index.html` preloads them **by their path in the distribution**: renaming one means renaming it there.
 
@@ -85,10 +85,10 @@ measured), so a string uses no visible character the bundled files lack; a new o
   first registered face having it whatever the weight, so only Regular is bundled and no two rows may share a character
   (tested). Android does nothing: its system fallback's Hebrew is Noto Sans Hebrew. JetBrains Mono falls back the same
   way, so the editor's Hebrew is proportional.
-- **The web fetches a face only when needed** (`NeededScriptFaces.kt`: the interface's language, the library's names,
-  tags, declared languages, and opened songs' text), keeps it for the session, and registers it with a new resolver,
-  which lays every text out again once. A face needed at launch holds the launch screen, five seconds at most. Not
-  preloaded by `index.html`; the offline copy still keeps it.
+- **The web fetches every face at launch** (preloaded by `index.html`), since a song or a typed word may need one at any
+  moment and Compose asks Google for whatever no registered font has. **One resolver, the window's, draws the whole app**:
+  Compose registers what it downloads there alone, and text of another would ask for it without end. Widths and layouts
+  kept by a component are keyed on `LocalFallbackFontGeneration`, which a download moves.
 
 ## The app icon
 

@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.theme.ProvideScriptFaces
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.Surface
@@ -90,7 +89,7 @@ private suspend fun draw(
         density = Density(composition.scale),
         coroutineContext = Dispatchers.Main,
     ) {
-        ProvideScriptFaces(neededScriptFaces = emptyFlow()) {
+        ProvideScriptFaces {
             CompositionImage(composition = composition, screens = screens, lightSlots = lightSlots, texts = texts, isRightToLeft = isRightToLeft)
         }
     }

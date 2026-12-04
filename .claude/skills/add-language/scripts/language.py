@@ -62,21 +62,20 @@ def is_right_to_left(code):
 
 
 def script_faces():
-    """Every row of the script-face table as (script, code point ranges, languages, font file), read as
+    """Every row of the script-face table as (script, code point ranges, font file), read as
     tools/fonts/script_faces.py reads it."""
     for row in re.findall(r"ScriptFace\((.*?)\n    \)", SCRIPT_FACES.read_text(), re.DOTALL):
         script = re.search(r'script = "([^"]+)"', row).group(1)
         ranges = [(int(a, 16), int(b, 16)) for a, b in re.findall(r"0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+)", row)]
-        languages = set(re.findall(r'"([a-z]+)"', re.search(r"languages = setOf\((.*?)\)", row, re.DOTALL).group(1)))
         font = RESOURCES / "font" / (re.search(r"Res\.font\.(\w+)", row).group(1) + ".ttf")
-        yield script, ranges, languages, font
+        yield script, ranges, font
 
 
 def face_covering(character):
     """The row of the script-face table that draws [character], or None."""
     point = ord(character)
     for face in script_faces():
-        if any(start <= point <= end for start, end in face[1]) and point in font_map(face[3]):
+        if any(start <= point <= end for start, end in face[1]) and point in font_map(face[2]):
             return face
     return None
 
@@ -195,10 +194,9 @@ def preflight(code, sample):
                      "0 reads apart (\"No songs\")." + (" " + PLURAL_NOTES[code] if code in PLURAL_NOTES else ""))
     if code in CASING_NOTES:
         notes.append("Casing: " + CASING_NOTES[code])
-    for script, _, languages, font in faces_for(sample):
+    for script, _, font in faces_for(sample):
         notes.append(f"Fonts: the {script} row of ScriptFaces.kt ({font.name}, Regular only; Android, Apple, and Windows "
-                     "draw their own face) draws the script." +
-                     ("" if code in languages else f" Add \"{code}\" to its languages, so the web loads it before any text."))
+                     "draw their own face) draws the script.")
     missing = missing_glyphs(sample)
     if missing:
         blockers.append("No bundled face can draw: " +
@@ -329,10 +327,6 @@ def check_strings(code):
     missing = missing_glyphs(everything)
     if missing:
         errors.append("Characters no bundled face has: " + "; ".join(f"{f}: {' '.join(c)}" for f, c in missing.items()))
-    for script, _, languages, _ in faces_for(everything):
-        if code not in languages:
-            errors.append(f"ScriptFaces.kt: the {script} row draws the strings but does not list \"{code}\" among its "
-                          "languages, so the web would draw the interface before loading it.")
     if ENGLISH.read_text().count("\n") != target.read_text().count("\n") - len(added):
         errors.append("Line count differs from English: the file must mirror it line for line, plural items aside.")
     report(errors, warnings)
