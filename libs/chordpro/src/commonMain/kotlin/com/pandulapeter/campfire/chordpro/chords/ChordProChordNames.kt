@@ -63,7 +63,11 @@ public object ChordProChordNames {
                         return true
                     }
                 }
-                else -> index = alterationEnd(name, index, reader)
+                else -> index = if (isNumberAt(name, omissionWordEnd(name, index), omissionDegrees)) {
+                    omissionEnd(name, index, reader)
+                } else {
+                    alterationEnd(name, index, reader)
+                }
             }
             if (index < 0) return false
         }
@@ -109,8 +113,11 @@ public object ChordProChordNames {
         val root = name.firstOrNull()?.takeIf { it in 'a'..'h' } ?: return null
         val noteLength = if (name.getOrNull(1)?.let { it in "#b♯♭" } == true) 2 else 1
         if (name.startsWith("m", noteLength)) return null
-        val expanded = root.uppercaseChar() + name.substring(1, noteLength) + "m" + name.substring(noteLength)
-        if (!isChordName(expanded)) return null
+        val note = root.uppercaseChar() + name.substring(1, noteLength)
+        val rest = name.substring(noteLength)
+        // Asked of the quality spelled out, since the `m` would make one with the letters after it: `fa7` is no `Fma7`.
+        if (!isChordName(note + "min" + rest)) return null
+        val expanded = note + "m" + rest
         return if (isParenthesized(word)) "($expanded)" else expanded
     }
 
@@ -208,9 +215,33 @@ public object ChordProChordNames {
      * `toInt` makes of those differs between the JVM and the other platforms.
      */
     private val Char.isAsciiDigit get() = this in '0'..'9'
-    private fun qualityAt(name: String, index: Int) = qualities.firstOrNull { name.startsWith(it, index) }
+
+    /**
+     * The quality at [index], the spellings that are one only before a number first. Each of those stands in words and
+     * labels too, so a bare `ma` is none (`[Gma]`), and an `h` only before the numbers a half diminished chord has
+     * (`[Ah]`, `[Ch1]`). A lone `o` for diminished and a bare `alt` are not read at all: every name has to stay one
+     * through a transposition and the German notation, where they would meet the Latin `Do7` and the German word `Halt`.
+     */
+    private fun qualityAt(name: String, index: Int) = when {
+        isNumberAt(name, index, diminishedNumbers) -> "0"
+        name.getOrNull(index) == 'h' && isNumberAt(name, index + 1, halfDiminishedNumbers) -> "h"
+        else -> numberedMajorAt(name, index) ?: qualities.firstOrNull { name.startsWith(it, index) }
+    }
+    private fun numberedMajorAt(name: String, index: Int) =
+        numberedMajors.firstOrNull { name.startsWith(it, index) && name.getOrNull(index + it.length)?.isAsciiDigit == true }
+
+    /** Whether the whole number at [index] is one of [numbers]. */
+    private fun isNumberAt(name: String, index: Int, numbers: Set<String>) = index >= 0 && name.substring(index, digitsEnd(name, index)) in numbers
+    private fun omissionWordEnd(name: String, index: Int) = omissions.firstOrNull { name.startsWith(it, index) }?.let { index + it.length } ?: -1
+    private fun omissionEnd(name: String, index: Int, reader: ChordNameReader?): Int {
+        val number = omissionWordEnd(name, index)
+        val end = digitsEnd(name, number).takeIf { it > number } ?: return -1
+        reader?.omitted(name.substring(number, end))
+        return end
+    }
     private fun alterationEnd(name: String, index: Int, reader: ChordNameReader?): Int {
-        val word = alterations.firstOrNull { name.startsWith(it, index) }
+        val word = numberedMajorAt(name, index)
+            ?: alterations.firstOrNull { name.startsWith(it, index) }
             ?: name[index].toString().takeIf { it == "+" || it == "-" }
             ?: return -1
         val end = digitsEnd(name, index + word.length)
@@ -227,15 +258,10 @@ public object ChordProChordNames {
             index = if (number > index) {
                 reader?.added(name.substring(index, number))
                 number
+            } else if (omissionWordEnd(name, index) >= 0) {
+                omissionEnd(name, index, reader)
             } else {
-                val omission = omissions.firstOrNull { name.startsWith(it, index) }
-                if (omission != null) {
-                    val end = digitsEnd(name, index + omission.length).takeIf { it > index + omission.length } ?: return -1
-                    reader?.omitted(name.substring(index + omission.length, end))
-                    end
-                } else {
-                    alterationEnd(name, index, reader)
-                }
+                alterationEnd(name, index, reader)
             }
             if (index < 0) return -1
             requiresItem = false
@@ -243,9 +269,15 @@ public object ChordProChordNames {
         return if (index > start && !requiresItem && name.getOrNull(index) == ')') index + 1 else -1
     }
 
-    private val qualities = listOf("maj", "Maj", "min", "mi", "dim", "aug", "sus", "add", "m", "M", "+", "-", "°", "ø", "Δ", "∆")
-    private val alterations = listOf("maj", "Maj", "min", "mi", "dim", "aug", "sus", "add", "M", "#", "b", "♯", "♭")
+    private val qualities = listOf("maj", "Maj", "MAJ", "min", "mi", "dim", "aug", "sus", "add", "m", "M", "+", "-", "°", "ø", "Δ", "∆")
+    private val alterations = listOf("maj", "Maj", "MAJ", "min", "mi", "dim", "aug", "sus", "add", "M", "#", "b", "♯", "♭")
+    private val numberedMajors = listOf("ma", "MA", "^")
+    private val diminishedNumbers = setOf("0", "07")
+    private val halfDiminishedNumbers = setOf("7", "9")
     private val omissions = listOf("no", "omit")
+
+    /** What a chord leaves out without parentheses (`G5no3`), where any other number is a word's (`[Eno2]`). */
+    private val omissionDegrees = setOf("3", "5")
 
     /** Every spelling of a Latin note that is read, the longest first, and the standard letter of each. */
     private val latinNotes = listOf(
@@ -275,7 +307,7 @@ internal interface ChordNameReader {
     /** The root as written, its accidental included: `C`, `F#`, `Bb`, `H`. */
     fun root(note: String)
 
-    /** The word right after the root: `m`, `maj`, `dim`, `sus`, `add`, `+`, `°`, `ø`, `Δ` and the rest. */
+    /** The word right after the root: `m`, `maj`, `dim`, `sus`, `add`, `+`, `°`, `0`, `ø`, `h`, `Δ`, `^` and the rest. */
     fun quality(quality: String)
 
     /** The number after the quality: `7` in `Cm7`, `69` in `C69`, `2` in `Csus2`. */

@@ -33,6 +33,7 @@ class ChordProLatinNotationTest {
         "", "m", "mi", "min", "maj", "Maj", "M", "dim", "aug", "sus", "add", "+", "-", "°", "ø", "Δ",
         "7", "m7", "maj7", "M7", "dim7", "m7b5", "sus2", "sus4", "add9", "6", "69", "9", "11", "13", "5", "7alt",
         "7#9", "7b9", "mmaj7", "mMaj7", "7(9)", "6/9", "m(add9)", "7sus4", "9no3", "aug7", "+7",
+        "ma7", "MA7", "MAJ", "MAJ7", "^7", "m9^7", "mma7", "h7", "h9", "0", "07", "no3", "7no5", "m7omit5", "711", "911",
     )
 
     private fun generatedNames() = roots.flatMap { root ->

@@ -25,6 +25,12 @@ import kotlin.test.assertTrue
 class ChordProTransposerTest {
 
     @Test
+    fun `a song starting on a major seventh is no minor song`() {
+        assertEquals("[Fma7]la [Bb^7]la [Eh7]la", ChordProTransposer.transposeText("[Cma7]la [F^7]la [Bh7]la", 5))
+        assertEquals("[Abma7]la [Db]la", ChordProTransposer.transposeText("[Gma7]la [C]la", 1))
+    }
+
+    @Test
     fun `a tab or grid label inside a section is transposed like the text`() {
         val text = "{start_of_verse: V}\n[G]la\n{start_of_tab: Riff [G]}\ne|--3--|\n{end_of_tab}\n" +
             "{start_of_grid: Bar [C]}\n| C . |\n{end_of_grid}\n{end_of_verse}"

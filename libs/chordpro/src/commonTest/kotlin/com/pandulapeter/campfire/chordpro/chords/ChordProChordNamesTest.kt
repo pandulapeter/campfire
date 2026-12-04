@@ -25,6 +25,25 @@ class ChordProChordNamesTest {
     }
 
     @Test
+    fun `the spellings of jazz charts and of the ChordPro reference are chord names`() {
+        listOf("ma7", "MA7", "MAJ7", "ma9", "^7", "^9#11", "m9^7", "mma7", "m(MA7)", "h7", "h9", "0", "07", "no3", "7no5", "omit5", "711", "maj911").forEach { suffix ->
+            listOf("C", "F#", "Bb", "H").forEach { root -> assertTrue(ChordProChordNames.isChordName(root + suffix), root + suffix) }
+            assertTrue(ChordProChordNames.isChordName("D$suffix/F#"), suffix)
+        }
+    }
+
+    @Test
+    fun `words and labels that start like a chord stay words`() {
+        listOf(
+            "Ah", "Eh", "Doh", "Bah", "Hah", "Ach", "Bach", "Dach", "Fach", "Each", "Halt", "Galt", "Alt", "Ano", "Eno", "Dano", "Amen", "Ema", "Ama", "Gama", "Dama",
+            "Fama", "Hma", "AMA", "EMA", "GAMA", "Ch", "Ch.", "Ch1", "Ch2", "Eno2", "Ano2000", "Bo7", "Go7", "Dno", "Fomit", "C^", "Chor", "Coda",
+        ).forEach { word ->
+            assertFalse(ChordProChordNames.isChordName(word), word)
+            assertNull(ChordProChordNames.lowercaseMinorExpanded(word.lowercase()), word)
+        }
+    }
+
+    @Test
     fun `prose and incomplete names are not chords`() {
         listOf("Bridge", "Halt", "Calt", "C(", "C()", "C/", "C/E/G", "E-----", "A-ha", "(x2)").forEach {
             assertFalse(ChordProChordNames.isChordName(it), it)

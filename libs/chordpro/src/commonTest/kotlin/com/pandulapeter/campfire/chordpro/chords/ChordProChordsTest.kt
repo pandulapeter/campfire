@@ -108,6 +108,21 @@ class ChordProChordsTest {
             "C7(9)" to "C D E G A#",
             "C(no3)" to "C G",
             "C7(omit5)" to "C E A#",
+            "C7no5" to "C E A#",
+            "Cno3" to "C G",
+            "Cma7" to "C E G B",
+            "CMA7" to "C E G B",
+            "CMAJ7" to "C E G B",
+            "C^7" to "C E G B",
+            "Cmma7" to "C D# G B",
+            "Cm9^7" to "C D D# G B",
+            "Ch7" to "C D# F# A#",
+            "Ch9" to "C D D# F# A#",
+            "C0" to "C D# F#",
+            "C07" to "C D# F# A",
+            "C711" to "C E F G A#",
+            "Cmaj711" to "C E F G B",
+            "C911" to "C D F G A#",
         ).forEach { (name, notes) ->
             val chord = assertNotNull(ChordProChords.parse(name), name)
             assertEquals(notes, ChordProChords.noteNames(chord).joinToString(" "), name)

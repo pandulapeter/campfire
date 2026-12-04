@@ -54,6 +54,13 @@ class ChordProNashvilleTest {
     }
 
     @Test
+    fun `a half diminished and a diminished chord are signed however the file spells them`() {
+        assertEquals(listOf("7ø7", "7°", "7°7", "4ma7"), listOf("Bh7", "B0", "B07", "Fma7").map { nashville(it) })
+        assertEquals(listOf("viiø7", "vii°", "vii°7", "IVma7"), listOf("Bh7", "B0", "B07", "Fma7").map { roman(it) })
+        assertFalse(ChordProNashville.isDegree("5h7"))
+    }
+
+    @Test
     fun `a minor chord is written with a dash and every other quality is kept`() {
         assertEquals("6-", nashville("Am"))
         assertEquals("6-7", nashville("Am7"))

@@ -88,6 +88,8 @@ internal object ChordProNashville {
         val chord = if (slash >= 0 && arabicStepEnd(name, slash + 1) == name.length) name.substring(0, slash) else name
         val stepEnd = arabicStepEnd(chord, 0).takeIf { it > 0 } ?: romanStepEnd(chord) ?: return false
         val rest = chord.substring(stepEnd)
+        // A step's half-diminished is written `ø`, and `5h7` is a hammer-on.
+        if (rest.startsWith('h')) return false
         return ChordProChordNames.isChordName("C" + rest) || ChordProChordNames.isChordName("C" + withoutExtensionParentheses(rest))
     }
 
@@ -188,8 +190,13 @@ internal object ChordProNashville {
         return if (rest.startsWith('(') && close > 1 && rest[1] in '0'..'9') rest.substring(1, close) + rest.substring(close + 1) else rest
     }
 
-    private fun nashvilleSuffix(quality: String?, suffix: String) =
-        if (quality != null && quality in minorQualities) MINOR_SIGN + suffix.removePrefix(quality) else suffix
+    private fun nashvilleSuffix(quality: String?, suffix: String) = when (quality) {
+        null -> suffix
+        in minorQualities -> MINOR_SIGN + suffix.removePrefix(quality)
+        "0" -> DIMINISHED + suffix.removePrefix(quality)
+        "h" -> HALF_DIMINISHED + suffix.removePrefix(quality)
+        else -> suffix
+    }
 
     private fun numeral(step: String, quality: String?, suffix: String): String {
         val rest = if (quality == null) suffix else suffix.removePrefix(quality)
@@ -198,8 +205,8 @@ internal object ChordProNashville {
                 rest.startsWith(HALF_DIMINISHED_SUFFIX) -> step.lowercase() + HALF_DIMINISHED + "7" + rest.removePrefix(HALF_DIMINISHED_SUFFIX)
                 else -> step.lowercase() + rest
             }
-            "dim", "°" -> step.lowercase() + DIMINISHED + rest
-            "ø" -> step.lowercase() + HALF_DIMINISHED + rest
+            "dim", "°", "0" -> step.lowercase() + DIMINISHED + rest
+            "ø", "h" -> step.lowercase() + HALF_DIMINISHED + rest
             "aug", "+" -> step + AUGMENTED + rest
             else -> step + suffix
         }

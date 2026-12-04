@@ -177,7 +177,7 @@ public object ChordProTransposer {
         val accidental = accidentals[root.getOrNull(1)]
         val suffix = root.substring(if (accidental == null) 1 else 2).trimStart()
         val word = keyWordOf(suffix)
-        val isMinor = if (word in keyWords) word in minorKeyWords else suffix.startsWith("m") && !suffix.startsWith("maj", ignoreCase = true)
+        val isMinor = if (word in keyWords) word in minorKeyWords else suffix.startsWith("m") && !majorSuffix.matchesAt(suffix, 0)
         return Key((noteIndex + (accidental ?: 0)).mod(NOTE_COUNT), isMinor)
     }
 
@@ -194,6 +194,7 @@ public object ChordProTransposer {
         return (if (preferFlats) flatNames else sharpNames)[transposedNoteIndex] + part.substring(suffixStartIndex)
     }
 
+    private val majorSuffix = Regex("maj|ma[0-9]")
     private val minorKeyWords = setOf("minor", "min", "moll", "menor", "mineur", "minore")
     private val sharpNames = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
     private val flatNames = listOf("C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")

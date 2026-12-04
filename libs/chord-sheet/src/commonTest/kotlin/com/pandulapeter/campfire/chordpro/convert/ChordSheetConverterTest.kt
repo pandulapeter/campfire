@@ -60,6 +60,12 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a row of jazz spellings is a row of chords`() {
+        assertEquals("[Cma7]Hello [Am7]big [Dh7]wide [G7]world\n", convert("Cma7  Am7 Dh7  G7\nHello big wide world"))
+        assertEquals("Ch1 A\nHello world\n", convert("Ch1 A\nHello world"))
+    }
+
+    @Test
     fun `one chord is ambiguous until another line makes the context clear`() {
         assertEquals("A\nlong time ago\n", convert("A\nlong time ago"))
         assertEquals("A long time ago\nAm I\n", convert("A long time ago\nAm I"))

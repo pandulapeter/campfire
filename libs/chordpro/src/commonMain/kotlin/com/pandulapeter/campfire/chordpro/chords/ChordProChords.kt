@@ -31,7 +31,9 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
  * - `11` leaves out the major third it would clash with (`C11` is `C9sus4`, the way it is fingered), a minor one
  *   stays (`Cm11`), and `13` is the seventh with the thirteenth, leaving out the ninth and the eleventh, which no
  *   chart's `13` shape holds.
- * - `dim` and `°` are the triad and `dim7` and `°7` the diminished seventh; `ø` is the half diminished seventh.
+ * - `dim`, `°`, and `0` are the triad and `dim7`, `°7`, and `07` the diminished seventh; `ø` and `h7` are the half
+ *   diminished seventh.
+ * - `911` is `11`, and `711` is the seventh with the eleventh added, its third kept.
  * - `2` alone adds the second (`C2` is `Cadd2`), `4` alone is `sus4`, `5` alone is the power chord.
  * - A `5` after a quality names the fifth the quality has (`C+5` is `Caug`, `Cdim5` is `Cdim`), and `C-5` is the flat
  *   five `C7-5` writes.
@@ -247,17 +249,17 @@ public object ChordProChords {
             this.quality = quality
             when (quality) {
                 "m", "min", "mi", "-" -> third = MINOR_THIRD
-                "maj", "Maj", "M" -> isMajorSeventh = true
+                "maj", "Maj", "MAJ", "ma", "MA", "M", "^" -> isMajorSeventh = true
                 "Δ", "∆" -> {
                     isMajorSeventh = true
                     seventh = MAJOR_SEVENTH
                 }
-                "dim", "°" -> {
+                "dim", "°", "0" -> {
                     third = MINOR_THIRD
                     fifth = DIMINISHED_FIFTH
                     isDiminished = true
                 }
-                "ø" -> {
+                "ø", "h" -> {
                     third = MINOR_THIRD
                     fifth = DIMINISHED_FIFTH
                     seventh = MINOR_SEVENTH
@@ -271,7 +273,7 @@ public object ChordProChords {
             when (quality) {
                 "sus" -> if (number == "2") suspension = MAJOR_SECOND else if (number != "4") extend(number)
                 "add" -> add(number)
-                "ø" -> if (number != "7") extend(number)
+                "ø", "h" -> if (number != "7") extend(number)
                 else -> when (number) {
                     "2" -> added += MAJOR_SECOND
                     "4" -> suspension = PERFECT_FOURTH
@@ -305,7 +307,7 @@ public object ChordProChords {
 
         override fun alteration(word: String, degree: String) {
             when (word) {
-                "maj", "Maj", "M" -> {
+                "maj", "Maj", "MAJ", "ma", "MA", "M", "^" -> {
                     isMajorSeventh = true
                     if (degree.isEmpty()) seventh = MAJOR_SEVENTH else extend(degree)
                 }
@@ -367,7 +369,11 @@ public object ChordProChords {
                     seventh = seventhOfQuality()
                     added += MAJOR_SECOND
                 }
-                "11" -> {
+                "711" -> {
+                    seventh = seventhOfQuality()
+                    added += PERFECT_FOURTH
+                }
+                "11", "911" -> {
                     seventh = seventhOfQuality()
                     added += setOf(MAJOR_SECOND, PERFECT_FOURTH)
                     if (third == MAJOR_THIRD) third = null
