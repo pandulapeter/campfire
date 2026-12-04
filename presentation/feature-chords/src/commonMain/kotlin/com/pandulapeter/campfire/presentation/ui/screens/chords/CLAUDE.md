@@ -39,7 +39,8 @@ of its own, whatever a song shows.
 ## Cells and the sheet
 
 - A cell is **drawn with the shape the songs draw it with** (the player's choice in that tuning, then the app's first),
-  crossfading on change. Its description is set on its surface and its content's semantics cleared, never the other way
+  crossfading on change. A name too long for the cell at a large text size shrinks, to half at most, before it is cut
+  (tested). Its description is set on its surface and its content's semantics cleared, never the other way
   round, or the click action and the button role go with them.
 - Shapes are looked up off the main thread, except where the tables answer every chord on screen or the session's kept
   results are shown, so the tab's first frame is already the page. After a tuning or instrument change, a key that needs
