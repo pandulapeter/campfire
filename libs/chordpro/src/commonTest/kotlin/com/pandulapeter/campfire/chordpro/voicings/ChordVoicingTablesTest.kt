@@ -60,12 +60,15 @@ class ChordVoicingTablesTest {
     }
 
     @Test
-    fun `the index finger never stands on a higher fret than the middle one`() {
+    fun `neither the index nor the middle finger stands on a higher fret than a finger after it`() {
         tablesByTuning.forEach { (tuning, lines) ->
             lines.forEach { line ->
                 val voicing = (ChordProDefinitions.read(line, tuning.instrument.id) as ChordProDefinitions.Reading.Shape).voicing as ChordVoicing.Fretted
                 val fretsByFinger = (voicing.fingers ?: return@forEach).zip(voicing.frets.map { it ?: 0 }).groupBy({ it.first }, { it.second })
-                assertTrue((fretsByFinger[1]?.max() ?: 0) <= (fretsByFinger[2]?.min() ?: Int.MAX_VALUE), line)
+                // The ring finger may stand over the little one, which is how the open A9 is held.
+                (1..2).forEach { finger ->
+                    (finger + 1..4).forEach { next -> assertTrue((fretsByFinger[finger]?.max() ?: 0) <= (fretsByFinger[next]?.min() ?: Int.MAX_VALUE), line) }
+                }
             }
         }
     }
