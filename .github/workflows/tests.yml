@@ -68,8 +68,9 @@ on:
   workflow_dispatch:
   # Code that no push changes is otherwise tested only from the build cache, over whatever runner image, Chrome, Xcode,
   # and simulator a day brings: every night everything is compiled and tested afresh, as for a release.
+  # Off the full hour, where GitHub delays and drops the most scheduled runs.
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '23 3 * * *'
 
 permissions:
   contents: read
