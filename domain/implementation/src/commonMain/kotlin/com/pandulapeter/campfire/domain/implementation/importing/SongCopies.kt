@@ -46,21 +46,41 @@ internal object SongCopies {
     /**
      * The library file each copy of a group is, null for one the library lacks. A backup coming back finds the very files
      * it was made of. Anywhere else the copies were written in their order under whatever numbers were free, so they are
-     * found in that order again, which is what makes a second import of an archive find its setlists unchanged.
+     * found in that order again, which is what makes a second import of an archive find its setlists unchanged. The copies
+     * the library lacks are written under the free numbers, which can come before those of the files it holds, so they
+     * take the places those numbers will have among them.
      *
      * @param arrivedAs The name each copy arrived under.
      * @param matches The library file each copy would be on its own.
      * @param held The library's files of the copies' name that hold their text, in the order of their numbers.
+     * @param desired The name the copies' header gives them.
+     * @param taken The library's files of that name, whatever they hold.
      */
-    fun libraryFileNames(arrivedAs: List<String>, matches: List<String?>, held: List<String>): List<String?> {
+    fun libraryFileNames(
+        arrivedAs: List<String>,
+        matches: List<String?>,
+        held: List<String>,
+        desired: String,
+        taken: Collection<String>,
+    ): List<String?> {
         val own = arrivedAs.map { name -> held.firstOrNull { it == name } ?: held.firstOrNull { LibraryFiles.isSameLibraryName(it, name) } }
         // One matched by a name of an older rule is outside the numbered files, and takes none of them.
         val numbered = matches.indices.filter { matches[it] == null || matches[it] in held }
         val areAllOwn = numbered.all { own[it] != null }
+        val places = if (areAllOwn || held.size >= numbered.size) held else (held + freeNames(desired, taken).take(numbered.size - held.size))
+            .sortedWith(compareBy({ !LibraryFiles.isSameLibraryName(it, desired) }, { it.length }, { it }))
         return matches.mapIndexed { index, match ->
             val rank = numbered.indexOf(index)
-            if (rank < 0) match else if (areAllOwn) own[index] else held.getOrNull(rank)
+            if (rank < 0) match else if (areAllOwn) own[index] else places.getOrNull(rank)?.takeIf { it in held }
         }
+    }
+
+    /** The names the storage gives new files wanting [desired], in its order: the name itself, then its free numbers. */
+    private fun freeNames(desired: String, taken: Collection<String>): Sequence<String> {
+        val extension = desired.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
+        val base = desired.removeSuffix(extension)
+        return (sequenceOf(desired) + generateSequence(2) { it + 1 }.map { base + LibraryFiles.NAME_SEPARATOR + it + extension })
+            .filter { name -> taken.none { LibraryFiles.isSameLibraryName(it, name) } }
     }
 
     /**

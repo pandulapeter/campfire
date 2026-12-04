@@ -50,6 +50,18 @@ class SongCopiesTest {
     }
 
     @Test
+    fun `copies the library holds under a number above a free one are found again`() = runTest {
+        val three = Library(songs = mapOf("x.cho" to X, "x_2.cho" to X, "x_3.cho" to X), setlists = listOf(listOf("x.cho", "x_2.cho", "x_3.cho")))
+        listOf(Library(songs = mapOf("x.cho" to OTHER, "x_3.cho" to X)), Library(songs = mapOf("x_3.cho" to X))).forEach { library ->
+            listOf(archive, three).forEach { sets ->
+                val imported = sets.importedInto(library)
+                assertEquals(sets.setlists.single().size, imported.setlists.single().distinct().size)
+                assertAddsNothing(sets, imported)
+            }
+        }
+    }
+
+    @Test
     fun `a song under an outdated name and its copy come back as the library has them`() = runTest {
         listOf(listOf("old.cho"), listOf("x.cho"), listOf("old.cho", "x.cho"), listOf("x.cho", "old.cho")).forEach { setlist ->
             val library = Library(songs = mapOf("old.cho" to X, "x.cho" to X), setlists = listOf(setlist))

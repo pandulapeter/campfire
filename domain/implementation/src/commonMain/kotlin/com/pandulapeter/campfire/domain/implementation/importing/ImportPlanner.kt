@@ -167,6 +167,8 @@ internal object ImportPlanner {
                 arrivedAs = copies.map { songs[it].sourceFileName.orEmpty() },
                 matches = copies.map { libraryMatches[it].libraryFileName },
                 held = first.comparable?.let(first.family::libraryFileNamesOf).orEmpty(),
+                desired = songs[copies.first()].fileName,
+                taken = familyMembers.getValue(songs[copies.first()].fileName),
             ).forEachIndexed { index, fileName -> libraryMatches[copies[index]] = libraryMatches[copies[index]].copy(libraryFileName = fileName) }
             copies.filter { libraryMatches[it].libraryFileName == null }.forEachIndexed { rank, index -> copyRanks[index] = rank }
         }
