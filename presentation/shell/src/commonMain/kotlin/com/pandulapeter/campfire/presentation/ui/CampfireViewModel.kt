@@ -656,6 +656,8 @@ class CampfireViewModel(
     )
 
     init {
+        navigator.addOnBackStackChanged { _, stack -> firstRunController.onBackStackChanged(stack) }
+        navigator.addOnBackStackChanged(spreadTheWordController::onBackStackChanged)
         viewModelScope.launch { firstRunController.plantDemoLibraryOnFirstRun() }
         viewModelScope.launch { firstRunController.showWhatsNewOnVersionChange() }
         viewModelScope.launch { firstRunController.offerCrashReport() }
@@ -673,8 +675,6 @@ class CampfireViewModel(
             navigator.showSyncConsentAnswer(syncConsentOrigins.take(), savedDialogRestorer::reopenExport)
         }
         importController.startQueue(firstRunController.demoLibraryDecision)
-        navigator.addOnBackStackChanged { _, stack -> firstRunController.onBackStackChanged(stack) }
-        navigator.addOnBackStackChanged(spreadTheWordController::onBackStackChanged)
         dialogHost.startClosingWithSong(
             allSongs = libraryState.allSongs,
             isLoading = libraryState.isLoading,

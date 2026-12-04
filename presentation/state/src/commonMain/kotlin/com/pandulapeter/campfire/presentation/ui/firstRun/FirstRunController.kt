@@ -295,6 +295,9 @@ class FirstRunController(
      * Clears [UserPreferences.isOnboardingPending] once the onboarding has left the back stack - finished, skipped, or
      * gone back out of from its first page, every one of them a way the user chose out of it. A process that ends with
      * it on screen never gets here, so the next start opens it again.
+     *
+     * Registered before [plantDemoLibraryOnFirstRun] is launched, which opens the onboarding at once where the preferences
+     * are read already: one opened unheard is never known to be left.
      */
     fun onBackStackChanged(stack: List<CampfireDestination>) {
         val isOnboardingOpen = stack.any { it is CampfireDestination.Onboarding }
