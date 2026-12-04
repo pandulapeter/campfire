@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.sheet
 
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,6 +73,8 @@ internal fun SheetHeader(
             style = nameStyle(title, MaterialTheme.typography.titleMedium),
             maxLines = titleMaxLines,
             overflow = TextOverflow.Ellipsis,
+            // Many languages name a sheet at greater length than a phone has room for between its buttons.
+            autoSize = if (titleMaxLines == 1) ShrinkToFit(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize) else null,
         )
         if (subtitle.isNotBlank()) {
             Text(
