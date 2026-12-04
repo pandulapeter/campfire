@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.pictures.AttachmentIntake
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.platform.FileOpener
+import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.CancellationException
@@ -32,6 +33,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -57,6 +59,7 @@ class SongAttachmentEditing(
     private val saveSongAttachments: SaveSongAttachmentsUseCase,
     private val exportAttachment: ExportAttachmentUseCase,
     private val holdPickedAttachments: HoldPickedAttachmentsUseCase,
+    private val savedStateStore: SavedStateStore,
     librarySizes: StateFlow<LibraryFileSizes?>,
     openDialogs: StateFlow<List<DialogType>>,
 ) {
@@ -64,18 +67,24 @@ class SongAttachmentEditing(
     /**
      * What Add file kept on the draft shelf while an Attachments sheet was open, held from the shelf's tidying
      * ([holdPickedAttachments]) until no sheet is open and no Save of one is underway: an editor closing elsewhere empties
-     * the shelf, and a Save after it would name a file that is not there. Touched on [scope]'s thread only, like
-     * [isSheetOpen] and [savesUnderway]; [holding] keeps the reports in the order they were made.
+     * the shelf, and a Save after it would name a file that is not there. Kept in [savedStateStore] too, since a sheet
+     * reopened after a process death has its rows again, so a new process holds them from its start until that sheet
+     * closes. Touched on [scope]'s thread only, like [isSheetOpen] and [savesUnderway]; [holding] keeps the reports in the
+     * order they were made.
      */
-    private var heldPicks = emptySet<String>()
-    private var reportedPicks = emptySet<String>()
+    private var heldPicks = savedStateStore.restore<Set<String>>(SAVED_PICKS_KEY).orEmpty()
+
+    /** Null before the first report, which the launch's tidying of the shelf waits for. */
+    private var reportedPicks: Set<String>? = null
     private var isSheetOpen = false
     private var savesUnderway = 0
     private val holding = Mutex()
 
     init {
         scope.launch {
-            openDialogs.map { dialogs -> dialogs.any { it is DialogType.SongAttachments } }.distinctUntilChanged().collect { isOpen ->
+            holdPicks()
+            // Not from the start, when a sheet to reopen is still waiting for the library.
+            openDialogs.map { dialogs -> dialogs.any { it is DialogType.SongAttachments } }.distinctUntilChanged().dropWhile { !it }.collect { isOpen ->
                 isSheetOpen = isOpen
                 reportHeldPicks()
             }
@@ -188,7 +197,12 @@ class SongAttachmentEditing(
 
     private suspend fun reportHeldPicks() {
         if (!isSheetOpen && savesUnderway == 0) heldPicks = emptySet()
+        holdPicks()
+    }
+
+    private suspend fun holdPicks() {
         val names = heldPicks
+        savedStateStore.persist(SAVED_PICKS_KEY, names)
         holding.withLock {
             if (names != reportedPicks) {
                 holdPickedAttachments(names)
@@ -217,6 +231,10 @@ class SongAttachmentEditing(
                 messageSink.sendMessage(Message.OperationFailed)
             }
         }
+    }
+
+    private companion object {
+        const val SAVED_PICKS_KEY = "attachmentPicks"
     }
 }
 

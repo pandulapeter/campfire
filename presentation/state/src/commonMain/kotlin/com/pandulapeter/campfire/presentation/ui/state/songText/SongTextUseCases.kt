@@ -54,7 +54,7 @@ class SongTextUseCases(
 
     /**
      * The files attached to songs, kept and written for the sheets through [songTextStore] and [songMetadataEditing], the
-     * picks of an Attachments sheet held while [openDialogs] has one open.
+     * picks of an Attachments sheet held while [openDialogs] has one open, across a process death by [savedStateStore].
      */
     fun attachments(
         scope: CoroutineScope,
@@ -62,6 +62,7 @@ class SongTextUseCases(
         pictureWork: PictureWork,
         songTextStore: SongTextStore,
         songMetadataEditing: SongMetadataEditing,
+        savedStateStore: SavedStateStore,
         openDialogs: StateFlow<List<DialogType>>,
     ) = SongAttachmentEditing(
         scope = scope,
@@ -73,6 +74,7 @@ class SongTextUseCases(
         saveSongAttachments = attachmentUseCases.saveSongAttachments,
         exportAttachment = attachmentUseCases.exportAttachment,
         holdPickedAttachments = attachmentUseCases.holdPickedAttachments,
+        savedStateStore = savedStateStore,
         librarySizes = getLibraryFileSizes(),
         openDialogs = openDialogs,
     )

@@ -88,7 +88,7 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   the editor's text has named since it opened is copied to the draft shelf before it is pruned, for an Undo after Save.
 - An import, a Save, and the placeholder's Add store pictures and write their songs inside one `withImagesKept`, so a
   prune never runs between the two. A picture sync wrote before its song may still be pruned: sync brings it back.
-- The draft shelf is tidied on launch (keeping what the saved draft and the editor name, and what this process wrote;
+- The draft shelf is tidied on launch, once the app has said what a restored Attachments sheet picked (keeping what the saved draft and the editor name, and what this process wrote;
   nothing at all where the draft is there and cannot be read, which `EditorDraftLocalSource` throws for) and emptied by
   `clearDraftImages`, both sparing what an open Attachments sheet picked (`holdPickedAttachments`); nothing else deletes
   from it.

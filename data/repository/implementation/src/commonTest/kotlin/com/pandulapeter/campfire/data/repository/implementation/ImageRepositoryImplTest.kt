@@ -292,7 +292,7 @@ class ImageRepositoryImplTest {
         local.shelves.getValue(ImageShelf.DRAFT)[other] = OTHER
         local.shelves.getValue(ImageShelf.LIBRARY)[other] = OTHER
         val draftText = "{title: Draft}\n{image: src=$NAME}\n{image: src=$other}"
-        repository(draft = SongContent(fileName = "draft.cho", text = draftText))
+        repository(draft = SongContent(fileName = "draft.cho", text = draftText)).holdPickedAttachments(emptySet())
         runCurrent()
 
         assertEquals(setOf(NAME, other), local.shelves.getValue(ImageShelf.DRAFT).keys)
@@ -302,7 +302,7 @@ class ImageRepositoryImplTest {
     @Test
     fun `on launch the draft’s pictures are all kept while the draft cannot be read`() = runTest {
         local.shelves.getValue(ImageShelf.DRAFT)[NAME] = PHOTO
-        repository(draftReadFails = true)
+        repository(draftReadFails = true).holdPickedAttachments(emptySet())
         runCurrent()
 
         assertTrue(NAME in local.shelves.getValue(ImageShelf.DRAFT))
@@ -317,10 +317,23 @@ class ImageRepositoryImplTest {
     @Test
     fun `on launch the draft’s pictures no draft names are deleted`() = runTest {
         local.shelves.getValue(ImageShelf.DRAFT)[NAME] = PHOTO
-        repository(draft = null)
+        repository(draft = null).holdPickedAttachments(emptySet())
         runCurrent()
 
         assertTrue(local.shelves.getValue(ImageShelf.DRAFT).isEmpty())
+    }
+
+    @Test
+    fun `on launch the draft keeps what a restored Attachments sheet picked however late it says so`() = runTest {
+        val other = Sha256.hashToHex(OTHER).take(16) + ".png"
+        local.shelves.getValue(ImageShelf.DRAFT)[NAME] = PHOTO
+        local.shelves.getValue(ImageShelf.DRAFT)[other] = OTHER
+        val repository = repository(draft = null)
+        runCurrent()
+        repository.holdPickedAttachments(setOf(NAME))
+        runCurrent()
+
+        assertEquals(setOf(NAME), local.shelves.getValue(ImageShelf.DRAFT).keys)
     }
 
     @Test

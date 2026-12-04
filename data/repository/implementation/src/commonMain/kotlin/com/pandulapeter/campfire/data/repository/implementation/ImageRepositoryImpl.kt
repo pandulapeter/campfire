@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -80,6 +81,12 @@ internal class ImageRepositoryImpl(
     /** What an open Attachments sheet picked and has not saved, kept from the draft shelf's tidying. Guarded by [keeping]. */
     private var pickedAttachments = emptySet<String>()
 
+    /**
+     * What the launch's tidying of the draft shelf waits for: a process restored with an Attachments sheet open holds what
+     * that sheet had picked, which nothing else names. One started in the background, with no app to report, tidies nothing.
+     */
+    private val havePicksBeenReported = MutableStateFlow(false)
+
     /** Draft pictures written by this process, which the launch's tidying of the draft shelf must not take. */
     private val draftImagesWrittenHere = mutableSetOf<String>()
 
@@ -101,7 +108,12 @@ internal class ImageRepositoryImpl(
             keeping.withLock {
                 // An editor that has already said what it holds knows better than the draft it was restored from.
                 if (!hasEditorReported) editorImages = draftNames.orEmpty()
-                if (draftNames != null) tidyDraftShelf(keep = draftNames + editorImages + pickedAttachments)
+            }
+            if (draftNames != null) {
+                launch {
+                    havePicksBeenReported.first { it }
+                    keeping.withLock { tidyDraftShelf(keep = draftNames + editorImages + editorSessionImages + pickedAttachments) }
+                }
             }
             launch { songRepository.songs.filterIsInstance<DataState.Idle<*>>().collect { pruneRequests.send(Unit) } }
             launch {
@@ -215,6 +227,7 @@ internal class ImageRepositoryImpl(
 
     override suspend fun holdPickedAttachments(names: Set<String>) = withContext(NonCancellable) {
         keeping.withLock { pickedAttachments = names }
+        havePicksBeenReported.value = true
     }
 
     override suspend fun clearDraftImages() = withContext(NonCancellable) {

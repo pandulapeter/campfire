@@ -371,7 +371,7 @@ class CampfireViewModel(
         setChordProTag = setChordProTag,
     )
 
-    internal val songAttachmentEditing = songTextUseCases.attachments(viewModelScope, messageSink, pictureWork, songTextStore, songMetadataEditing, dialogHost.openDialogs)
+    internal val songAttachmentEditing = songTextUseCases.attachments(viewModelScope, messageSink, pictureWork, songTextStore, songMetadataEditing, savedStateStore, dialogHost.openDialogs)
 
     internal val selectionEditing: SelectionEditing = SelectionEditing(
         scope = viewModelScope,

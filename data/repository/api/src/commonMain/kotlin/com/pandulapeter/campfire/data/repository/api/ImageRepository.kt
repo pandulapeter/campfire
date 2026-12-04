@@ -125,7 +125,8 @@ interface ImageRepository {
     /**
      * The draft files an open Attachments sheet picked and has not saved yet, held from every tidying of the draft shelf
      * ([clearDraftImages] included, which an editor closing elsewhere calls) until the sheet reports another set; an empty
-     * set once no sheet is open. Each call replaces the last, and it returns once the hold is in place.
+     * set once no sheet is open. Each call replaces the last, and it returns once the hold is in place. The app's first call,
+     * made as it starts, is what the launch's tidying waits for.
      */
     suspend fun holdPickedAttachments(names: Set<String>)
 

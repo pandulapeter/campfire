@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songText
 
+import androidx.lifecycle.SavedStateHandle
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.edit.ChordProAttachments
 import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
@@ -33,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.AttachmentIntake
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.platform.FileOpener
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
+import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorTextEdit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
@@ -63,6 +65,30 @@ class SongAttachmentEditingTest {
         runCurrent()
         assertEquals(setOf(PICKED), holds.last())
 
+        openDialogs.value = emptyList()
+        runCurrent()
+        assertEquals(emptySet(), holds.last())
+    }
+
+    @Test
+    fun `a process restored with the sheet open holds its picks from the start until the sheet closes`() = runTest {
+        val savedState = SavedStateHandle()
+        val editing = editing(savedState = savedState)
+        openSheet()
+        runCurrent()
+        editing.pick(SongEditTarget.File(FILE)) { ImportedFile(name = "Sheet.pdf", bytes = ByteArray(1)) }
+        runCurrent()
+
+        val restoredState = SavedStateHandle(savedState.keys().associateWith { savedState.get<String>(it) })
+        openDialogs.value = emptyList()
+        runCurrent()
+        holds.clear()
+        editing(savedState = restoredState)
+        runCurrent()
+        assertEquals(listOf(setOf(PICKED)), holds)
+        openSheet()
+        runCurrent()
+        assertEquals(setOf(PICKED), holds.last())
         openDialogs.value = emptyList()
         runCurrent()
         assertEquals(emptySet(), holds.last())
@@ -169,6 +195,7 @@ class SongAttachmentEditingTest {
     private fun TestScope.editing(
         store: SongTextStore? = null,
         messageSink: MessageSink = MessageSink(backgroundScope),
+        savedState: SavedStateHandle = SavedStateHandle(),
     ): SongAttachmentEditing {
         val songTextStore = store ?: files.songTextStore(backgroundScope, messageSink)
         val metadataEditing = SongMetadataEditing(
@@ -206,6 +233,7 @@ class SongAttachmentEditingTest {
                     holds += names
                 }
             },
+            savedStateStore = SavedStateStore(savedState, backgroundScope),
             librarySizes = MutableStateFlow<LibraryFileSizes?>(null),
             openDialogs = openDialogs,
         )
