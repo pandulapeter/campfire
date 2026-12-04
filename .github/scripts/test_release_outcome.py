@@ -57,6 +57,11 @@ class ShouldRerunTest(unittest.TestCase):
         self.assertFalse(self.should_rerun(closing="success"))
         self.assertFalse(self.should_rerun(conclusion="cancelled"))
 
+    def test_a_release_still_running_is_waited_for_within_the_day(self):
+        run = {"status": "in_progress", "conclusion": None, "created_at": "2026-12-03T10:00:00Z", "run_attempt": 2}
+        self.assertEqual("wait", release_outcome.next_step(run, [], NOW))
+        self.assertEqual("finished", release_outcome.next_step({**run, "created_at": "2026-12-02T10:00:00Z"}, [], NOW))
+
 
 if __name__ == "__main__":
     unittest.main()

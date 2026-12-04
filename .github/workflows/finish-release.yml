@@ -7,15 +7,25 @@
 # https://mozilla.org/MPL/2.0/.
 
 # Finishes a release that stopped short: presses "Re-run failed jobs" on it, which runs what failed and the stores that
-# waited for it, and nothing that is done. Every hour rather than when the run ends, so that a shortage of GitHub's macOS
-# runners has passed (.github/scripts/release_outcome.py decides). A release cancelled by hand is left alone.
+# waited for it, and nothing that is done (.github/scripts/release_outcome.py decides). Started by the end of the release's
+# run, it waits an hour first, so that a shortage of GitHub's macOS runners has passed, and starts itself again until the
+# release is finished or a day old. The schedule only picks up a chain that broke: GitHub delays and drops scheduled runs
+# for hours. A release cancelled by hand is left alone.
 
 name: 'Finish the release'
 
 on:
+  workflow_run:
+    workflows: [ 'Publish all' ]
+    types: [ completed ]
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      wait:
+        description: 'Wait an hour before running anything again'
+        type: boolean
+        default: false
 
 permissions:
   actions: write
@@ -29,6 +39,7 @@ jobs:
   finish:
     name: Run what is missing again
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Check out the scripts
         uses: actions/checkout@v7
@@ -37,18 +48,31 @@ jobs:
       - name: Look at the latest release
         env:
           GH_TOKEN: ${{ github.token }}
+          WAIT: ${{ github.event_name != 'workflow_dispatch' || inputs.wait }}
         run: |
           cd "$RUNNER_TEMP"
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&per_page=1" --jq '.workflow_runs[0] // empty' > run.json
-          if [ ! -s run.json ] || [ "$(jq -r .status run.json)" != completed ]; then
-            echo "No release to finish."
+          look() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&per_page=1" --jq '.workflow_runs[0] // empty' > run.json
+            if [ ! -s run.json ]; then
+              NEXT=finished
+              return
+            fi
+            ID=$(jq -r .id run.json)
+            gh api --paginate --jq '.jobs[]' "repos/$GITHUB_REPOSITORY/actions/runs/$ID/attempts/$(jq -r .run_attempt run.json)/jobs?per_page=100" > jobs.jsonl
+            NEXT=$(python3 "$GITHUB_WORKSPACE/.github/scripts/release_outcome.py" next --run run.json --jobs jobs.jsonl)
+          }
+          look
+          if [ "$NEXT" != finished ] && [ "$WAIT" = true ]; then
+            echo "Run $ID: $NEXT. Looking again in an hour."
+            sleep 3600
+            look
+          fi
+          if [ "$NEXT" = finished ]; then
+            echo "Nothing to finish."
             exit 0
           fi
-          ID=$(jq -r .id run.json)
-          gh api --paginate --jq '.jobs[]' "repos/$GITHUB_REPOSITORY/actions/runs/$ID/attempts/$(jq -r .run_attempt run.json)/jobs?per_page=100" > jobs.jsonl
-          if [ "$(python3 "$GITHUB_WORKSPACE/.github/scripts/release_outcome.py" rerun --run run.json --jobs jobs.jsonl)" = true ]; then
+          if [ "$NEXT" = rerun ]; then
             gh run rerun "$ID" --failed --repo "$GITHUB_REPOSITORY"
             echo "Running what is missing of run $ID again."
-          else
-            echo "Nothing to finish in run $ID."
           fi
+          gh workflow run finish-release.yml --ref "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" -f wait=true

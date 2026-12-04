@@ -10,14 +10,15 @@
 Whether a release reached every store, and whether a run that did not should be run again.
 
     release_outcome.py summary                                  in publish-all.yml's closing job
-    release_outcome.py rerun --run run.json --jobs jobs.jsonl   in finish-release.yml
+    release_outcome.py next --run run.json --jobs jobs.jsonl    in finish-release.yml
 
 `summary` reads the closing job's needs (NEEDS, as toJSON prints it), writes a table and what is uploaded by hand to
 $GITHUB_STEP_SUMMARY, and fails where a store did not get the release. It is the run's one verdict: a job that got no
 runner and went through on a later try still leaves the run red.
 
-`rerun` prints `true` where that closing job failed and another try is worth it: for a day where a job got no runner,
-and once after any other failure, which may have been the network's.
+`next` prints what to do about the run: `rerun` where that closing job failed and another try is worth it (for a day
+where a job got no runner, and once after any other failure, which may have been the network's), `wait` while it is still
+running within that day, and `finished` otherwise.
 """
 
 import argparse
@@ -56,22 +57,32 @@ def summary(needs, run_url):
     return "\n".join(lines) + "\n", missing
 
 
+def is_worth_finishing(run, now):
+    return now - datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) <= GIVE_UP_AFTER
+
+
 def should_rerun(run, jobs, now):
     closing = [job for job in jobs if job["name"] == CLOSING_JOB]
     if run["conclusion"] != "failure" or not closing or closing[-1]["conclusion"] != "failure":
         return False
-    if now - datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) > GIVE_UP_AFTER:
+    if not is_worth_finishing(run, now):
         return False
     return run["run_attempt"] == 1 or any(never_started(job) for job in jobs)
+
+
+def next_step(run, jobs, now):
+    if run["status"] != "completed":
+        return "wait" if is_worth_finishing(run, now) else "finished"
+    return "rerun" if should_rerun(run, jobs, now) else "finished"
 
 
 def main(arguments):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("summary")
-    rerun = commands.add_parser("rerun")
-    rerun.add_argument("--run", required=True)
-    rerun.add_argument("--jobs", required=True)
+    following = commands.add_parser("next")
+    following.add_argument("--run", required=True)
+    following.add_argument("--jobs", required=True)
     options = parser.parse_args(arguments)
     if options.command == "summary":
         text, missing = summary(json.loads(os.environ["NEEDS"]), os.environ["RUN_URL"])
@@ -84,7 +95,7 @@ def main(arguments):
         run = json.load(file)
     with open(options.jobs, encoding="utf-8") as file:
         jobs = [json.loads(line) for line in file if line.strip()]
-    print("true" if should_rerun(run, jobs, datetime.now(timezone.utc)) else "false")
+    print(next_step(run, jobs, datetime.now(timezone.utc)))
     return 0
 
 
