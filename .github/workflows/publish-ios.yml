@@ -9,8 +9,9 @@
 # Builds the iOS app, signs it for the App Store and uploads it to App Store Connect, where it lands in TestFlight. It
 # then waits for the build to be processed and submits it for review with the release's notes as its "What's New", to be
 # released as soon as Apple approves it. A green run means submitted, not accepted — review answers by email. Where
-# another version is still waiting for Apple, the build stays in TestFlight unsubmitted and the run ends with a warning
-# instead. With "submit" off - the box of a hand dispatch, or a release whose description says
+# another version is still waiting for Apple, the build stays in TestFlight unsubmitted and the run is red: a release is
+# tried again for a day (finish-release.yml), and after that "Re-run failed jobs" on it (for 30 days) or a hand dispatch
+# with "upload" off submits it. With "submit" off - the box of a hand dispatch, or a release whose description says
 # <!-- app-store submit: false --> - it stops short of the submission and leaves the version prepared in App Store
 # Connect, to be finished and submitted from there.
 # With "screenshots" (publish-all.yml, when the release asked for them) or a hand dispatch's "screenshots_run" (the run

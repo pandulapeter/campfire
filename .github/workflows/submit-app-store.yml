@@ -85,6 +85,14 @@ jobs:
           ASC_KEY_PATH="$RUNNER_TEMP/asc-key.p8"
           (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH")
           echo "ASC_KEY_PATH=$ASC_KEY_PATH" >> "$GITHUB_ENV"
+      # finish-release.yml knows this step by its name (release_outcome.py) and tries a release that failed here again for
+      # a day.
+      - name: Wait for the store to take another version
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PLATFORM: ${{ inputs.platform }}
+        run: python3 .github/scripts/store_takes_version.py "$PLATFORM" com.pandulapeter.campfire "${{ steps.version.outputs.name }}"
       # The release's images (publish-all.yml, after screenshots.yml rendered them), or a run's named by hand.
       - name: Download the screenshots
         if: inputs.screenshots || inputs.screenshots_run != ''

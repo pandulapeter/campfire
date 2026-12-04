@@ -48,6 +48,9 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **A release finishes itself**: `finish-release.yml` re-runs the latest one's failed jobs about hourly, for a day, until `publish-all.yml`'s
   closing job passes, so every store job must be safe to run again. It starts itself again (`workflow_dispatch`, an event a
   workflow's own token may cause), since scheduled runs come hours late or never.
+  A store still busy with another version fails the step "Wait for the store to take another version"
+  (`store_takes_version.py`), which is tried again all day; after that, "Re-run failed jobs" on the release (for 30 days)
+  or a hand dispatch submits it.
 - **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled:
   `desktop-release-macos` runs after `test-macos`, and a release renders Apple's images after its macOS tests.
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows, see
@@ -227,8 +230,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   applies nothing in an API-made draft (text, package, or images) until the API commits it, and Microsoft warns that
   one changed in Partner Center may never be committed by the API again. An uncommitted draft the script made is taken
   up by the next run.
-- A committed submission with this version is left alone (reruns succeed); one with another version stops the run. A
-  release run again also leaves its published version alone; a hand dispatch submits it once more (new images, say).
+- A committed submission with this version is left alone (reruns succeed); one with another version stops the run before
+  the build ("A release finishes itself"). A release run again also leaves its published version alone; a hand dispatch
+  submits it once more (new images, say).
 - Auth: Microsoft Entra application with the Manager role and **no secret** — a federated credential trusts GitHub's
   OIDC token for `repo:pandulapeter/campfire:environment:microsoft-store`, hence the `microsoft-store` environment and
   `publish-all.yml`'s `id-token: write`. Nothing expires.
@@ -254,8 +258,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   editable app info (a version in review) the name and subtitle wait, with a warning.
 - An existing **draft** is used as is: only build, "What's New", listing text, and (with the rendered images)
   screenshots replaced, release option kept, submitted in its existing review submission.
-- Already in review with this build: left alone. Another version still waiting for Apple: the build stays in
-  TestFlight and the run ends green with a warning. Green means submitted, not approved.
+- Already in review with this build: left alone; with another build of this version: a warning. Another version still
+  waiting for Apple: the build stays in TestFlight and the run is red ("A release finishes itself"). Green means
+  submitted, not approved.
 
 ### Apple signing
 

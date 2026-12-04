@@ -48,11 +48,12 @@ once every one has been processed: one it refuses, or one still processing after
 run first, since a version submitted with half its screenshots would be reviewed and released that way.
 
 A version that is already waiting for review or further along with this very build is left as it is, so a run that is
-repeated does not fail on its own success. Where another build is waiting for Apple - under review, or approved
-and not on the store yet - this one is not submitted at all, since a platform takes one version at a time: it stays in
-TestFlight, the run says so with a warning rather than failing, and it is submitted by hand once the other one has been
-decided, or replaced by the next release's build. That is decided before waiting for processing, which a build that is
-not going to be submitted has no reason to wait for.
+repeated does not fail on its own success; where this version is waiting with another build, this build stays in TestFlight and
+the run says so with a warning. Another version waiting for Apple - under review, or approved and not on the store yet -
+fails the run, since a platform takes one version at a time. The workflow asks before it gets here (store_takes_version.py),
+in a step a release is tried again at for a day; after that, "Re-run failed jobs" on the release (for 30 days) or a hand
+dispatch submits it. Both are decided before waiting for processing, which a build that is not going to be submitted has
+no reason to wait for.
 
 Uses the App Store Connect API the way app_store_signing.py does, and the same environment.
 """
@@ -505,15 +506,19 @@ def main(bundle_identifier, platform, version, build_number, notes_file, prepare
     app = find_app(bundle_identifier)
     awaiting = awaiting_versions(app["id"], platform)
     if awaiting:
-        attributes = awaiting[0]["attributes"]
-        awaiting_build = attached_build_number(awaiting[0])
-        if attributes["versionString"] == version and awaiting_build == build_number:
+        same = next((item for item in awaiting if item["attributes"]["versionString"] == version), None)
+        if same is None:
+            attributes = awaiting[0]["attributes"]
+            fail(f"The {platform} version {attributes['versionString']} is {attributes['appStoreState']}, and a platform takes "
+                 f"one version at a time, so {version} ({build_number}) is not submitted: run this again once that one is on "
+                 "the store.")
+        attributes = same["attributes"]
+        awaiting_build = attached_build_number(same)
+        if awaiting_build == build_number:
             print(f"The {platform} version {version} is already {attributes['appStoreState']} with build {build_number}; nothing to do.")
         else:
-            print(f"::warning::The {platform} version {attributes['versionString']} is {attributes['appStoreState']} with "
-                  f"build {awaiting_build}, and a platform takes one version at a time, so build {version} ({build_number}) "
-                  "stays in TestFlight without being submitted. Submit it by hand once that one has been decided, or let "
-                  "the next release replace it.")
+            print(f"::warning::The {platform} version {version} is already {attributes['appStoreState']} with build "
+                  f"{awaiting_build}, so build {build_number} stays in TestFlight without being submitted.")
         return
     build = wait_for_build(app["id"], platform, version, build_number)
     store_version, has_earlier = version_for_release(app["id"], platform, version)

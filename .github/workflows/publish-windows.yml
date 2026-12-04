@@ -132,6 +132,16 @@ jobs:
             echo "Set them from a terminal that can prompt for hidden input: gh secret set <name> --repo $GITHUB_REPOSITORY" >&2
             exit 1
           fi
+      # Before the build, which would be made for nothing every hour. finish-release.yml knows this step by its name
+      # (release_outcome.py) and tries a release that failed here again for a day.
+      - name: Wait for the store to take another version
+        env:
+          MICROSOFT_STORE_TENANT_ID: ${{ secrets.MICROSOFT_STORE_TENANT_ID }}
+          MICROSOFT_STORE_CLIENT_ID: ${{ secrets.MICROSOFT_STORE_CLIENT_ID }}
+        run: |
+          VERSION_NAME=$(sed -n 's/^campfire\.versionName=//p' gradle.properties | tr -d '\r')
+          IDENTITY=$(sed -n 's/^campfire\.windows\.identityName=//p' gradle.properties | tr -d '\r')
+          python .github/scripts/store_takes_version.py WINDOWS "$IDENTITY" "$VERSION_NAME.0"
       - name: Set up JDK 21 and Gradle
         uses: ./.github/actions/setup-jdk
       # makeappx and makepri come from the Windows SDK the runner image carries. The daemon is stopped afterwards because

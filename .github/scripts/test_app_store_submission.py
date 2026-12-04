@@ -334,6 +334,26 @@ class MainTest(unittest.TestCase):
     def test_listings_left_as_they_are_keep_their_screenshots(self):
         self.assertEqual(["submit"], self.run_main("store", write_listings=False))
 
+    def run_with_awaiting(self, version_string, build):
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as notes:
+            notes.write("- New")
+        self.addCleanup(Path(notes.name).unlink)
+        awaiting = [{"id": "version", "attributes": {"versionString": version_string, "appStoreState": "IN_REVIEW"}}]
+        with mock.patch.object(app_store_submission, "find_app", return_value={"id": "app"}), \
+                mock.patch.object(app_store_submission, "awaiting_versions", return_value=awaiting), \
+                mock.patch.object(app_store_submission, "attached_build_number", return_value=build), \
+                mock.patch.object(store_listings, "app_languages", return_value=["en"]), \
+                mock.patch("builtins.print"):
+            app_store_submission.main("id", "IOS", "1.0.0", "7", notes.name, False, True)
+
+    def test_another_version_waiting_for_apple_fails_the_run(self):
+        with self.assertRaises(SystemExit):
+            self.run_with_awaiting("0.9.0", "6")
+
+    def test_this_version_waiting_for_apple_is_left_alone_whatever_its_build(self):
+        self.run_with_awaiting("1.0.0", "7")
+        self.run_with_awaiting("1.0.0", "8")
+
     def test_the_usage_line_reads_the_folder(self):
         parse = app_store_submission.parse_arguments
         self.assertEqual(["b", "IOS", "1", "2", "n", True, False, "store"],

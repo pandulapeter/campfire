@@ -8,6 +8,7 @@
 
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 
 import release_outcome
 
@@ -39,10 +40,14 @@ class SummaryTest(unittest.TestCase):
 
 class ShouldRerunTest(unittest.TestCase):
 
-    def should_rerun(self, *, closing="failure", attempt=2, created="2026-12-03T10:00:00Z", conclusion="failure", unacquired=True):
+    def should_rerun(self, *, closing="failure", attempt=2, created="2026-12-03T10:00:00Z", conclusion="failure", unacquired=True,
+                     failed_step=None):
         jobs = [{"name": "Release finished", "conclusion": closing, "runner_name": "r", "steps": [{}]}]
         if unacquired:
             jobs.append({"name": "iOS / Build", "conclusion": "cancelled", "runner_name": "", "steps": []})
+        if failed_step:
+            steps = [{"name": "Set up job", "conclusion": "success"}, {"name": failed_step, "conclusion": "failure"}]
+            jobs.append({"name": "Windows / Build and Submit", "conclusion": "failure", "runner_name": "r", "steps": steps})
         return release_outcome.should_rerun({"conclusion": conclusion, "created_at": created, "run_attempt": attempt}, jobs, NOW)
 
     def test_a_release_short_of_runners_is_run_again_for_a_day(self):
@@ -52,6 +57,17 @@ class ShouldRerunTest(unittest.TestCase):
     def test_any_other_failure_is_run_again_once(self):
         self.assertTrue(self.should_rerun(unacquired=False, attempt=1))
         self.assertFalse(self.should_rerun(unacquired=False))
+
+    def test_a_release_waiting_for_a_store_is_run_again_for_a_day(self):
+        waiting = {"unacquired": False, "attempt": 3, "failed_step": release_outcome.WAITING_STEP}
+        self.assertTrue(self.should_rerun(**waiting))
+        self.assertFalse(self.should_rerun(**waiting, created="2026-12-02T10:00:00Z"))
+        self.assertFalse(self.should_rerun(**{**waiting, "failed_step": "Submit for review"}))
+
+    def test_the_waiting_step_is_named_as_the_workflows_name_it(self):
+        for workflow in ["submit-app-store.yml", "publish-windows.yml"]:
+            text = (Path(__file__).parents[1] / "workflows" / workflow).read_text(encoding="utf-8")
+            self.assertIn(f"- name: {release_outcome.WAITING_STEP}\n", text)
 
     def test_a_finished_or_cancelled_release_is_left_alone(self):
         self.assertFalse(self.should_rerun(closing="success"))

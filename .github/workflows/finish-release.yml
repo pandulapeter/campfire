@@ -9,8 +9,9 @@
 # Finishes a release that stopped short: presses "Re-run failed jobs" on it, which runs what failed and the stores that
 # waited for it, and nothing that is done (.github/scripts/release_outcome.py decides). Started by the end of the release's
 # run, it waits an hour first, so that a shortage of GitHub's macOS runners has passed, and starts itself again until the
-# release is finished or a day old. The schedule only picks up a chain that broke: GitHub delays and drops scheduled runs
-# for hours. A release cancelled by hand is left alone.
+# release is finished or a day old: a store still busy with another version is tried again for as long, and after that
+# "Re-run failed jobs" on the release (for 30 days) or a hand dispatch submits it. The schedule only picks up a chain that
+# broke: GitHub delays and drops scheduled runs for hours. A release cancelled by hand is left alone.
 
 name: 'Finish the release'
 

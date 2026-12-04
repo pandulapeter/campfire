@@ -17,8 +17,8 @@ $GITHUB_STEP_SUMMARY, and fails where a store did not get the release. It is the
 runner and went through on a later try still leaves the run red.
 
 `next` prints what to do about the run: `rerun` where that closing job failed and another try is worth it (for a day
-where a job got no runner, and once after any other failure, which may have been the network's), `wait` while it is still
-running within that day, and `finished` otherwise.
+where a job got no runner or a store is still busy with another version, and once after any other failure, which may have
+been the network's), `wait` while it is still running within that day, and `finished` otherwise.
 """
 
 import argparse
@@ -30,6 +30,8 @@ from datetime import datetime, timedelta, timezone
 from unacquired_jobs import never_started
 
 CLOSING_JOB = "Release finished"
+# The step of submit-app-store.yml and publish-windows.yml that fails while the store is busy with another version.
+WAITING_STEP = "Wait for the store to take another version"
 GIVE_UP_AFTER = timedelta(hours=24)
 STORES = {"android": "Google Play", "windows": "Microsoft Store", "ios": "App Store", "macos": "Mac App Store",
           "web": "Web", "linux": "Linux"}
@@ -61,13 +63,17 @@ def is_worth_finishing(run, now):
     return now - datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) <= GIVE_UP_AFTER
 
 
+def waits_for_store(job):
+    return any(step.get("name") == WAITING_STEP and step.get("conclusion") == "failure" for step in job.get("steps") or [])
+
+
 def should_rerun(run, jobs, now):
     closing = [job for job in jobs if job["name"] == CLOSING_JOB]
     if run["conclusion"] != "failure" or not closing or closing[-1]["conclusion"] != "failure":
         return False
     if not is_worth_finishing(run, now):
         return False
-    return run["run_attempt"] == 1 or any(never_started(job) for job in jobs)
+    return run["run_attempt"] == 1 or any(never_started(job) or waits_for_store(job) for job in jobs)
 
 
 def next_step(run, jobs, now):
