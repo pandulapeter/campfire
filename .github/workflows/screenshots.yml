@@ -114,7 +114,8 @@ jobs:
           path: renders
           # A third try renders the legs the second one finished again.
           overwrite: true
-          retention-days: 1
+          # A release is run again for a day, and by hand after that: framing takes the renders of the first try.
+          retention-days: 7
 
   frame:
     name: Frame, check, and upload
