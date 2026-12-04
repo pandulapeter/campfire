@@ -84,11 +84,11 @@ class FontScaleController(
      * with the text size, [factor] being how much farther apart the fingers are than at the last report, damped by the
      * same [PINCH_SENSITIVITY], and on the export screen with the zoom of the page on preview, by [factor] itself as a
      * touchscreen pinch zooms it. Only a platform that tells a touchpad pinch apart from a scroll calls it - the macOS
-     * desktop app, which reports the gesture itself, and Chrome, Edge and Firefox, which report a Ctrl + scroll the user
-     * is not holding Ctrl for; Safari reports a gesture of its own that nothing listens for, so there a pinch zooms the
-     * page - and it is asked from the window rather than from the screen, since none of these ever reach Compose as a
-     * pinch. Neither screen answers one with anything drawn over it, and it answers whether one did, so that anywhere
-     * else the gesture is left to whoever else wants it.
+     * desktop app, which reports the gesture itself, and the browsers, which report a Ctrl + scroll the user is not
+     * holding Ctrl for, or in Safari a gesture the web app turns into one - and it is asked from the window rather than
+     * from the screen, since none of these ever reach Compose as a pinch. Neither screen answers one with anything
+     * drawn over it, and it answers whether one did, so that anywhere else the gesture is left to whoever else wants
+     * it.
      */
     fun magnifyByTouchpad(factor: Float): Boolean {
         val isUsable = factor > 0f && factor.isFinite()

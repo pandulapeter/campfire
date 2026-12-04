@@ -63,8 +63,8 @@ and most dialogs open with a field focused.
 - **Touchpad pinch**: every browser but Safari sends it as Ctrl + wheel with a synthetic Ctrl and a delta of −100 ×
   ln(scale). One arriving without a seen Ctrl keydown is taken as a pinch and passed to `magnifyByTouchpad` as
   `exp(−deltaY / 100)` (on the PDF export preview too, where a real Ctrl + wheel stays the browser's). Anywhere
-  else it does nothing, while Ctrl + wheel and the zoom keys still zoom the page. Safari's `gesturechange` is not
-  handled.
+  else it does nothing, while Ctrl + wheel and the zoom keys still zoom the page. Safari's gesture
+  events are sent on as that Ctrl + wheel (`SafariPinchForwarding.kt`), never on a touchscreen.
 
 ### `beforeunload`
 

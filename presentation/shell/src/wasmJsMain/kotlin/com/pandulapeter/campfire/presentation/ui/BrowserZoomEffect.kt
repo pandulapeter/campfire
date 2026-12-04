@@ -30,13 +30,14 @@ import kotlin.math.exp
  * anybody reading one asked for. Everywhere else the browser zooms the page as it always does, which is how the rest of
  * the app is made larger on the web.
  *
- * Every browser the app runs in reports a pinch on a touchpad as a Ctrl + scroll too, with Ctrl set although nobody
- * holds it and a distance that is the logarithm of the pinch ([PIXELS_PER_PINCH_E]) - which, taken for notches of a
- * wheel, would move the text a few percent for a whole pinch. So a Ctrl + scroll arriving while the Ctrl key is not
- * down is taken for the pinch it is: it goes to [CampfireViewModel.magnifyByTouchpad] and is stopped before the canvas
- * hears of it - which is also how the page on preview of the PDF export screen is zoomed by a pinch, while a real
- * Ctrl + scroll there is left to the browser. Whether the key is down is only known from its own key events, so one held
- * since before the page had the focus reads as not held, and scrolling with it does what a pinch does.
+ * Every browser but Safari (see [startForwardingSafariPinches]) reports a pinch on a touchpad as a Ctrl + scroll too,
+ * with Ctrl set although nobody holds it and a distance that is the logarithm of the pinch ([PIXELS_PER_PINCH_E]) -
+ * which, taken for notches of a wheel, would move the text a few percent for a whole pinch. So a Ctrl + scroll arriving
+ * while the Ctrl key is not down is taken for the pinch it is: it goes to [CampfireViewModel.magnifyByTouchpad] and is
+ * stopped before the canvas hears of it - which is also how the page on preview of the PDF export screen is zoomed by a
+ * pinch, while a real Ctrl + scroll there is left to the browser. Whether the key is down is only known from its own
+ * key events, so one held since before the page had the focus reads as not held, and scrolling with it does what a
+ * pinch does.
  *
  * A pinch neither of those screens answers does nothing. The browser would magnify the canvas as a picture, blurred and
  * with the app's bars out of view, and Compose would take it for a scroll of the list under the pointer. Only the picture
@@ -49,6 +50,7 @@ import kotlin.math.exp
  */
 @Composable
 internal fun BrowserZoomEffect(viewModel: CampfireViewModel) = DisposableEffect(viewModel) {
+    startForwardingSafariPinches()
     var isControlKeyDown = false
     val keyDownListener: (Event) -> Unit = listener@{ event ->
         val keyEvent = event.unsafeCast<KeyboardEvent>()
@@ -88,6 +90,7 @@ internal fun BrowserZoomEffect(viewModel: CampfireViewModel) = DisposableEffect(
     window.addEventListener(EVENT_BLUR, blurListener)
     window.addEventListener(EVENT_WHEEL, wheelListener, AddEventListenerOptions(passive = false, capture = true))
     onDispose {
+        stopForwardingSafariPinches()
         window.removeEventListener(EVENT_KEY_DOWN, keyDownListener, true)
         window.removeEventListener(EVENT_KEY_UP, keyUpListener, true)
         window.removeEventListener(EVENT_BLUR, blurListener)
