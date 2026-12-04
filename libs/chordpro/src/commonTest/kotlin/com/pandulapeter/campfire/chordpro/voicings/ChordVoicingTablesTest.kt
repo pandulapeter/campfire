@@ -60,6 +60,17 @@ class ChordVoicingTablesTest {
     }
 
     @Test
+    fun `the index finger never stands on a higher fret than the middle one`() {
+        tablesByTuning.forEach { (tuning, lines) ->
+            lines.forEach { line ->
+                val voicing = (ChordProDefinitions.read(line, tuning.instrument.id) as ChordProDefinitions.Reading.Shape).voicing as ChordVoicing.Fretted
+                val fretsByFinger = (voicing.fingers ?: return@forEach).zip(voicing.frets.map { it ?: 0 }).groupBy({ it.first }, { it.second })
+                assertTrue((fretsByFinger[1]?.max() ?: 0) <= (fretsByFinger[2]?.min() ?: Int.MAX_VALUE), line)
+            }
+        }
+    }
+
+    @Test
     fun `a finger laid across several strings has no string between them sounding lower`() {
         tablesByTuning.forEach { (tuning, lines) ->
             lines.forEach { line ->
