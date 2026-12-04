@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandHorizontally
@@ -109,7 +110,7 @@ internal fun SetlistSummary(
                 maxLines = if (isCompactHeight && !isExpanded) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
                 text = description,
-                style = MaterialTheme.typography.bodyMedium,
+                style = nameStyle(description, MaterialTheme.typography.bodyMedium),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

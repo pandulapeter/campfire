@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +93,7 @@ private fun ChordChipLabel(
         Text(
             modifier = Modifier.alignByBaseline(),
             text = gloss,
-            style = MaterialTheme.typography.labelSmall,
+            style = nameStyle(gloss, MaterialTheme.typography.labelSmall),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
@@ -100,7 +101,7 @@ private fun ChordChipLabel(
     Text(
         modifier = Modifier.alignByBaseline(),
         text = cell.name,
-        style = MaterialTheme.typography.labelLarge,
+        style = nameStyle(cell.name, MaterialTheme.typography.labelLarge),
         color = LocalSecondAccentColor.current,
         maxLines = 1,
     )

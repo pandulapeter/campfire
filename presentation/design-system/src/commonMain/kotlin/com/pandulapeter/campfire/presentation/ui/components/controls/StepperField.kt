@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
@@ -294,14 +298,17 @@ private fun StepperFieldDecoration(
     contentAlignment = Alignment.Center,
 ) {
     // What the written value has around the number (the unit of `440 Hz`) is drawn beside the field rather than in it,
-    // so that selecting what is typed selects the digits alone.
-    Row(
-        modifier = Modifier.graphicsLayer { alpha = if (isFocused) 1f else 0f },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (prefix.isNotEmpty()) Text(modifier = Modifier.clearAndSetSemantics {}, text = prefix, style = textStyle, softWrap = false)
-        Box(Modifier.width(IntrinsicSize.Max)) { innerTextField() }
-        if (suffix.isNotEmpty()) Text(modifier = Modifier.clearAndSetSemantics {}, text = suffix, style = textStyle, softWrap = false)
+    // so that selecting what is typed selects the digits alone. Always from the left, as a number and its unit are written
+    // in every language.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier.graphicsLayer { alpha = if (isFocused) 1f else 0f },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (prefix.isNotEmpty()) Text(modifier = Modifier.clearAndSetSemantics {}, text = prefix, style = textStyle, softWrap = false)
+            Box(Modifier.width(IntrinsicSize.Max)) { innerTextField() }
+            if (suffix.isNotEmpty()) Text(modifier = Modifier.clearAndSetSemantics {}, text = suffix, style = textStyle, softWrap = false)
+        }
     }
     if (!isFocused) {
         AnimatedContent(
@@ -315,7 +322,7 @@ private fun StepperFieldDecoration(
             Text(
                 modifier = Modifier.clearAndSetSemantics {},
                 text = label.value,
-                style = textStyle,
+                style = nameStyle(label.value, textStyle),
             )
         }
     }

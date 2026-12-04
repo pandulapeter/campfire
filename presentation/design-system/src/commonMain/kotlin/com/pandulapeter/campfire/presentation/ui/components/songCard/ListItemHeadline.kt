@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
@@ -21,4 +22,4 @@ import androidx.compose.ui.text.style.TextOverflow
 @Composable
 fun ListItemHeadline(
     title: String,
-) = Text(text = title, maxLines = if (isNarrowSongCardWindow) 2 else 1, overflow = TextOverflow.Ellipsis)
+) = Text(text = title, style = nameStyle(title), maxLines = if (isNarrowSongCardWindow) 2 else 1, overflow = TextOverflow.Ellipsis)

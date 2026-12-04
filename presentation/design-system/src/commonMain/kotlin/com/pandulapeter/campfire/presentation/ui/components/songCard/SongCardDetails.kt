@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -159,7 +160,7 @@ private fun SongCardNote(
                 Text(
                     modifier = noteModifier,
                     text = currentNote.text,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = nameStyle(currentNote.text, MaterialTheme.typography.labelMedium),
                     color = noteColor,
                 )
             } else {

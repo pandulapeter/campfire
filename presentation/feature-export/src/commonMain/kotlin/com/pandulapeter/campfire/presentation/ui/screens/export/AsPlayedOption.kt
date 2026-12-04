@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
+import com.pandulapeter.campfire.presentation.localization.textResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -81,7 +82,7 @@ private fun asPlayedDescription(source: PrintSource) = source.songs
 @Composable
 private fun asPlayedLabels(asPlayed: SongAsPlayed) = listOfNotNull(
     asPlayed.transposition.takeIf { it != 0 }?.let {
-        stringResource(Res.string.song_details_playing_override_transposition, transpositionLabel(transposition = it, key = null))
+        textResource(Res.string.song_details_playing_override_transposition, transpositionLabel(transposition = it, key = null))
     },
     asPlayed.capo?.let { stringResource(Res.string.song_details_capo, it) },
     asPlayed.tempo?.let { stringResource(Res.string.song_details_tempo, it.toString()) },

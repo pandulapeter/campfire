@@ -38,6 +38,7 @@ class StepperEntryTest {
         assertEquals("A4 = " to " Hz", affixesAround("A4 = 440 Hz", 440))
         assertEquals("A4 = " to " Hz", affixesAround("A4 = 4 Hz", 4))
         assertEquals("" to "", affixesAround("120", 120))
+        assertEquals("" to " Hz", affixesAround("\u2066440 Hz\u2069", 440))
     }
 
     @Test

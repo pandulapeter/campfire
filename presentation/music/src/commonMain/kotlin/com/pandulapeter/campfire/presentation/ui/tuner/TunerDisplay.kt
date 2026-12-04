@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.tuner
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -324,7 +325,7 @@ private fun NoteAndOctave(
     if (isCompact) {
         Text(
             text = shownNoteName(note, notation),
-            style = MaterialTheme.typography.displayMedium,
+            style = nameStyle(shownNoteName(note, notation), MaterialTheme.typography.displayMedium),
             fontWeight = FontWeight.Bold,
             color = color.value,
             softWrap = false,
@@ -337,7 +338,7 @@ private fun NoteAndOctave(
             // arrangement centre the pair.
             modifier = Modifier.weight(1f, fill = false),
             text = shownNoteName(note, notation),
-            style = MaterialTheme.typography.displayLarge,
+            style = nameStyle(shownNoteName(note, notation), MaterialTheme.typography.displayLarge),
             fontWeight = FontWeight.Bold,
             color = color.value,
             softWrap = false,

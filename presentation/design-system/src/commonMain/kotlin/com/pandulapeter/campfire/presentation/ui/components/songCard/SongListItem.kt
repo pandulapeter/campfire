@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActions
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
@@ -245,6 +246,7 @@ private fun SongCardArtist(
     ) {
         Text(
             text = artist,
+            style = nameStyle(artist),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

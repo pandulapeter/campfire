@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import androidx.compose.foundation.BorderStroke
@@ -83,7 +84,7 @@ fun TagPill(
             Text(
                 modifier = Modifier.weight(1f, fill = false).padding(vertical = TAG_TEXT_PADDING),
                 text = text,
-                style = textStyle,
+                style = nameStyle(text, textStyle),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

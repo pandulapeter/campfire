@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songInfo
 
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -127,7 +128,7 @@ private fun SongDefaultsValues(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = shownOverrides.joinToString("  •  "),
+                    text = shownOverrides.joinIsolated("  •  "),
                     style = MaterialTheme.typography.bodyMedium.scaled(fontScale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

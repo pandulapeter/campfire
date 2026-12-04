@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
 import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
@@ -91,7 +92,7 @@ fun CheckboxListItem(
             role = Role.Checkbox
         },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { Text(title) },
+    headlineContent = { Text(text = title, style = nameStyle(title)) },
     supportingContent = if (description != null || supportingControl != null) {
         {
             Column {

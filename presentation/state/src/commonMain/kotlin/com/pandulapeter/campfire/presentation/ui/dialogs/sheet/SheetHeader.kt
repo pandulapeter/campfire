@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.sheet
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import androidx.compose.foundation.layout.Column
@@ -68,14 +69,14 @@ internal fun SheetHeader(
         Text(
             modifier = Modifier.semantics { heading() },
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = nameStyle(title, MaterialTheme.typography.titleMedium),
             maxLines = titleMaxLines,
             overflow = TextOverflow.Ellipsis,
         )
         if (subtitle.isNotBlank()) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = nameStyle(subtitle, MaterialTheme.typography.bodyMedium),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

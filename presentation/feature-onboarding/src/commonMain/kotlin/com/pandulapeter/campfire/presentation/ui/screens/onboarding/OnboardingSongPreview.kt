@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,7 +71,7 @@ internal fun OnboardingSongPreview(
                             Column {
                                 Text(
                                     text = chord?.let { shownNames[it] ?: it } ?: "",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = nameStyle(chord.orEmpty(), MaterialTheme.typography.bodyMedium),
                                     fontWeight = FontWeight.Bold,
                                     color = chordColor,
                                 )

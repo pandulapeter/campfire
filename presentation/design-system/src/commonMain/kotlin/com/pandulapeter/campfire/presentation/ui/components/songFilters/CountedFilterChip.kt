@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.labels.TAG_GAP
 import com.pandulapeter.campfire.presentation.ui.components.labels.TagIcon
@@ -83,7 +84,7 @@ fun CountedFilterChip(
         Text(
             modifier = Modifier.widthIn(max = MAX_TAG_WIDTH),
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = nameStyle(label, MaterialTheme.typography.labelLarge),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

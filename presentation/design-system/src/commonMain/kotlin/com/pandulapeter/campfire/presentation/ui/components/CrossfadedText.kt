@@ -30,5 +30,5 @@ fun CrossfadedText(
     targetState = text,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) {
-    Text(text = it)
+    Text(text = it, style = nameStyle(it))
 }

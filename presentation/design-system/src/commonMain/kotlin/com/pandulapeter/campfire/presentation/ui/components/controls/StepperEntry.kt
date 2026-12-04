@@ -39,13 +39,17 @@ internal fun typedNumber(text: CharSequence, range: IntRange) = text.toString().
 /**
  * What [value] writes before and after [number], so that the field shows the typed digits where the written value has
  * them. Around the last occurrence, since a unit comes after the number and what comes before it may hold digits of its
- * own.
+ * own. Without the direction isolate a right-to-left language writes the number and its unit in, which says nothing once it
+ * is cut in two.
  */
 internal fun affixesAround(value: String, number: Int): Pair<String, String> {
     val digits = number.toString()
     val index = value.lastIndexOf(digits)
-    return if (index < 0) "" to "" else value.substring(0, index) to value.substring(index + digits.length)
+    if (index < 0) return "" to ""
+    return value.substring(0, index).withoutIsolates() to value.substring(index + digits.length).withoutIsolates()
 }
+
+private fun String.withoutIsolates() = filterNot { it in '\u2066'..'\u2069' }
 
 /** Digits only, and no more of them than the largest number of the range has, so that a paste cannot run on. */
 internal class StepperDigits(private val maxLength: Int) : InputTransformation {

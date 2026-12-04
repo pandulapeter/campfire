@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.instrument
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.dialogs.rememberChordShapes
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
@@ -204,7 +205,7 @@ private fun HeaderLine(
 ) = Text(
     modifier = Modifier.fillMaxWidth(),
     text = text,
-    style = style,
+    style = nameStyle(text, style),
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     textAlign = TextAlign.Center,
 )

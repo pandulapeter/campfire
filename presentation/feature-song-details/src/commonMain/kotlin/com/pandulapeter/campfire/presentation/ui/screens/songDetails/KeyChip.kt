@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -204,7 +205,7 @@ private fun CrossfadingText(
         Text(
             modifier = Modifier.padding(start = start, end = end),
             text = shownText,
-            style = style,
+            style = nameStyle(shownText, style),
             color = color,
             maxLines = 1,
         )

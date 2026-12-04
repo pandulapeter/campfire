@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.list
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
@@ -204,7 +205,7 @@ fun SectionHeader(
                         modifier = Modifier.semantics { heading() },
                         text = text,
                         // The settings screen's tab labels, the other thing that stands at the top of a top level screen.
-                        style = MaterialTheme.typography.titleSmall,
+                        style = nameStyle(text, MaterialTheme.typography.titleSmall),
                         // The palette's second accent, which is the primary color in every palette but the app's own: the
                         // headers the list is filed under stand apart from the titles of everything around the list.
                         color = LocalSecondAccentColor.current,

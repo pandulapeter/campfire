@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.finished
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.WarningCard
@@ -153,6 +154,7 @@ private fun ImportReportRowItem(
     headlineContent = {
         Text(
             text = row.title ?: row.fileName,
+            style = nameStyle(row.title ?: row.fileName),
             maxLines = 1,
             overflow = if (row.title == null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
         )

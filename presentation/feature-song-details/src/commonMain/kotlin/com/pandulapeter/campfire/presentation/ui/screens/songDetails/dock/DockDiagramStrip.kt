@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -72,12 +73,12 @@ internal fun DockDiagramStrip(
     onChordClicked: ((chordName: String) -> Unit)?,
 ) {
     val typography = MaterialTheme.typography
-    val nameStyle = if (isSmall) typography.labelMedium else typography.labelLarge
+    val chordNameStyle = if (isSmall) typography.labelMedium else typography.labelLarge
     val glossStyle = typography.labelSmall
     val hasGlosses = cells.any { (it.letterName ?: it.degree) != null }
     val density = LocalDensity.current
     val glossHeight = if (hasGlosses) with(density) { glossStyle.lineHeight.toDp() } + CELL_LINE_GAP else 0.dp
-    val diagramHeight = rowHeight - with(density) { nameStyle.lineHeight.toDp() } - CELL_LINE_GAP - glossHeight
+    val diagramHeight = rowHeight - with(density) { chordNameStyle.lineHeight.toDp() } - CELL_LINE_GAP - glossHeight
     // A reorder ([dockCellOrder]) carries every cell to its new place rather than dropping it there.
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     cells.forEachIndexed { index, cell ->
@@ -98,7 +99,7 @@ internal fun DockDiagramStrip(
                 modifier = placement,
                 cell = cell,
                 isDimmed = markedChords.isNotEmpty() && cell.name !in markedChords,
-                nameStyle = nameStyle,
+                chordNameStyle = chordNameStyle,
                 glossHeight = glossHeight,
                 diagramSize = dockDiagramSize(isFretted = cell.tuning.instrument.isFretted, maxHeight = diagramHeight),
                 onClick = onChordClicked?.let { { it(cell.name) } },
@@ -113,7 +114,7 @@ private fun DiagramCell(
     modifier: Modifier = Modifier,
     cell: ChordCell,
     isDimmed: Boolean,
-    nameStyle: TextStyle,
+    chordNameStyle: TextStyle,
     glossHeight: Dp,
     diagramSize: DpSize,
     onClick: (() -> Unit)?,
@@ -137,7 +138,7 @@ private fun DiagramCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(CELL_LINE_GAP),
     ) {
-        DiagramCellContent(cell = cell, nameStyle = nameStyle, glossHeight = glossHeight, diagramSize = diagramSize)
+        DiagramCellContent(cell = cell, chordNameStyle = chordNameStyle, glossHeight = glossHeight, diagramSize = diagramSize)
     }
 }
 
@@ -145,7 +146,7 @@ private fun DiagramCell(
 @Composable
 private fun DiagramCellContent(
     cell: ChordCell,
-    nameStyle: TextStyle,
+    chordNameStyle: TextStyle,
     glossHeight: Dp,
     diagramSize: DpSize,
 ) {
@@ -155,7 +156,7 @@ private fun DiagramCellContent(
             if (gloss != null) {
                 Text(
                     text = gloss,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = nameStyle(gloss, MaterialTheme.typography.labelSmall),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -164,7 +165,7 @@ private fun DiagramCellContent(
     }
     Text(
         text = cell.name,
-        style = nameStyle,
+        style = nameStyle(cell.name, chordNameStyle),
         color = LocalSecondAccentColor.current,
         maxLines = 1,
     )

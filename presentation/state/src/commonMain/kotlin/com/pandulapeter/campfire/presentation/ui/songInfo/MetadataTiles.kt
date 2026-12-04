@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songInfo
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -42,7 +43,7 @@ internal fun MetadataTiles(
             )
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyMedium.scaled(fontScale),
+                style = nameStyle(value, MaterialTheme.typography.bodyMedium.scaled(fontScale)),
             )
         }
     }

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -295,7 +296,7 @@ private fun CoverArtTile(
     Text(
         modifier = Modifier.padding(top = 6.dp),
         text = candidate.title,
-        style = MaterialTheme.typography.bodyMedium,
+        style = nameStyle(candidate.title, MaterialTheme.typography.bodyMedium),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

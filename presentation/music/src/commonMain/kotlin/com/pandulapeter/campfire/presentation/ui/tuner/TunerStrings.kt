@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.tuner
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -156,7 +157,7 @@ private fun StringRow(
                 ) {
                     StringMark(isSounding = isSounding, color = LocalContentColor.current)
                 }
-                val style = MaterialTheme.typography.labelLarge
+                val style = nameStyle(name, MaterialTheme.typography.labelLarge)
                 Text(
                     text = name,
                     style = style,

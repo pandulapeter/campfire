@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.lookup
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -116,7 +117,7 @@ private fun CandidateSummary(
 ) {
     Text(
         text = candidate.title,
-        style = MaterialTheme.typography.bodyLarge,
+        style = nameStyle(candidate.title, MaterialTheme.typography.bodyLarge),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )

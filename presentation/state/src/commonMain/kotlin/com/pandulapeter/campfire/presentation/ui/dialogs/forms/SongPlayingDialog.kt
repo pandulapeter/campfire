@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
@@ -267,7 +269,7 @@ internal fun songPlayingOverrides(
     )
     val labels = listOfNotNull(
         shown.transposition.takeIf { it != 0 }?.let {
-            stringResource(Res.string.song_details_playing_override_transposition, transpositionLabel(transposition = it, key = null))
+            textResource(Res.string.song_details_playing_override_transposition, transpositionLabel(transposition = it, key = null))
         },
         shown.capo?.let { stringResource(Res.string.song_details_capo, it.fret) },
         shown.tempo?.let { stringResource(Res.string.song_details_tempo, it.bpm.toString()) },
@@ -324,7 +326,7 @@ private fun SongPlayingOverridesCard(
                         // The color the steppers draw an overridden value in, which is what ties the two together.
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(text = shownOverrides.joinToString("  •  "))
+                    Text(text = shownOverrides.joinIsolated("  •  "))
                 }
                 TextButton(onClick = overrides.onReset) { Text(stringResource(Res.string.song_details_playing_override_reset)) }
             }

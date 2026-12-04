@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
@@ -117,7 +118,7 @@ private fun SharedLinkRow(
             contentDescription = null,
         )
     },
-    headlineContent = { Text(share.title) },
+    headlineContent = { Text(text = share.title, style = nameStyle(share.title)) },
     supportingContent = sharedLinkStatus(share)?.let { status ->
         {
             Text(

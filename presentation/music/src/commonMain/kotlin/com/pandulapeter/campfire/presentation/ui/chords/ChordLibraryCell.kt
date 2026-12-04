@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chords
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,7 +65,7 @@ fun ChordLibraryCell(
             Text(
                 modifier = Modifier.padding(horizontal = 8.dp),
                 text = chord.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = nameStyle(chord.name, MaterialTheme.typography.titleMedium),
                 color = LocalSecondAccentColor.current,
                 textAlign = TextAlign.Center,
                 maxLines = 1,

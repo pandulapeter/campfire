@@ -81,6 +81,8 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
 - A `Stepper`'s buttons both carry its value as state description (`valueDescription` for a spoken form).
 - A part of a clickable row (a key, an icon) is spoken with `Modifier.readAs`, never a content description: the web reads
   one merged into a row in place of all its texts.
+- A name drawn by itself (a title, an artist, a key, a chord) takes its style from `nameStyle`, so that it reads in its own
+  direction in a Hebrew interface and a Hebrew one in any other.
 - Section titles use `heading()` on their own `Text` so it merges into a clickable header.
 - A notice that appears on its own is a polite live region (`SettingsMessage(isAnnounced = true)`); one present from the
   start is not.

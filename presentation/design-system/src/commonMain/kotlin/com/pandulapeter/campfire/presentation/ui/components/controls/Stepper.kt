@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
+import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -310,7 +311,7 @@ private fun StepperValue(
                 Text(
                     modifier = if (valueDescription != null) Modifier.semantics { contentDescription = valueDescription } else Modifier,
                     text = label.value,
-                    style = style,
+                    style = nameStyle(label.value, style),
                     textAlign = TextAlign.Center,
                     color = color,
                 )
