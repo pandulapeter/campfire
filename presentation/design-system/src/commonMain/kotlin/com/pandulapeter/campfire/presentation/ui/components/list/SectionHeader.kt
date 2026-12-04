@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_CONTENT_PADDING
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -189,9 +190,9 @@ fun SectionHeader(
                 ) {
                     lastIcon?.let { painter ->
                         Icon(
-                            modifier = Modifier.padding(end = 8.dp).size(20.dp),
+                            modifier = Modifier.padding(end = 8.dp).size(20.dp).readAs(iconContentDescription),
                             painter = painter,
-                            contentDescription = iconContentDescription,
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

@@ -79,6 +79,8 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
 ## Accessibility
 
 - A `Stepper`'s buttons both carry its value as state description (`valueDescription` for a spoken form).
+- A part of a clickable row (a key, an icon) is spoken with `Modifier.readAs`, never a content description: the web reads
+  one merged into a row in place of all its texts.
 - Section titles use `heading()` on their own `Text` so it merges into a clickable header.
 - A notice that appears on its own is a polite live region (`SettingsMessage(isAnnounced = true)`); one present from the
   start is not.

@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.searchTravelS
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnChange
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedVisibilityOnChange
+import com.pandulapeter.campfire.presentation.ui.components.readAs
 import com.pandulapeter.campfire.presentation.localization.textResource
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloatAsState
@@ -51,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -378,7 +378,7 @@ private fun SongCardNote(
             ) {
                 SongCardGap()
             }
-            val noteModifier = Modifier.semantics { contentDescription = currentNote.description }
+            val noteModifier = Modifier.readAs(currentNote.description)
             val noteColor = if (currentNote.isEmphasized) LocalSecondAccentColor.current else MaterialTheme.colorScheme.onSurfaceVariant
             if (currentNote.mark == null) {
                 Text(
