@@ -224,7 +224,7 @@ class SongMetadataEditing(
      * the editor, it reads and changes the text being typed there instead, which is read through no setlist.
      */
     fun showSongPlayingDialog(song: Song, setlistFileName: String?, target: SongEditTarget) {
-        val metadata = ChordProParser.parse(songTextOf(target) ?: return).metadata
+        val metadata = ChordProParser.parse(fileTextOf(target, songTextOf(target) ?: return)).metadata
         dialogHost.showDialog(
             DialogType.SongPlaying(
                 // The sheet's key field notes a {transpose} the text opens with, which the draft may have changed since
@@ -244,8 +244,8 @@ class SongMetadataEditing(
 
     /**
      * Writes the fields of the "Song defaults" sheet that were changed there, and only those, as [setSongMetadata]
-     * does. The key is typed in the reader's notation and written in the standard one, converted on its own rather
-     * than with the file around it, which is already in the standard notation; a blank value takes a directive off.
+     * does. The key is typed in the reader's notation and written in the edited text's, the standard one in a file,
+     * converted on its own rather than with the text around it; a blank value takes a directive off.
      *
      * A `{key}` naming what sounds above the capo is true with that capo alone, so a capo changed on its own takes it to
      * the key of the chords, which is what the song is in.
@@ -257,7 +257,7 @@ class SongMetadataEditing(
     ) {
         val changed = values
             .filter { (field, value) -> value.trim() != offeredValues[field]?.trim() }
-            .mapValues { (field, value) -> if (field == ChordProMetadataFields.Field.KEY) fileKeyOf(value) else value }
+            .mapValues { (field, value) -> if (field == ChordProMetadataFields.Field.KEY) textKeyOf(target, fileKeyOf(value)) else value }
         if (changed.isEmpty()) return
         val isCapoChangedAlone = ChordProMetadataFields.Field.CAPO in changed && ChordProMetadataFields.Field.KEY !in changed
         editSong(target) { text ->

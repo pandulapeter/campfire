@@ -96,10 +96,15 @@ class SongMetadataEditingTest {
     }
 
     @Test
-    fun `a key typed in the German notation is written in the standard one`() = runTest {
+    fun `a key typed in the German notation is written in the draft’s which a save brings into the standard one`() = runTest {
         notation = UserPreferences.Notation.GERMAN
-        editing().setSongPlaying(draftTarget, values = mapOf(Field.KEY to "B"), offeredValues = mapOf(Field.KEY to ""))
-        assertEquals("Bb", ChordProParser.parse(editedText("{title: A}")).metadata.key)
+        val editing = editing()
+        listOf("B" to "Bb", "H" to "B").forEach { (typed, saved) ->
+            edits.clear()
+            editing.setSongPlaying(draftTarget, values = mapOf(Field.KEY to typed), offeredValues = mapOf(Field.KEY to ""))
+            val draftText = editedText("{title: A}")
+            assertEquals(saved, ChordProParser.parse(testSongRenderer().fileTextOf(draftText, notation)).metadata.key)
+        }
     }
 
     @Test
