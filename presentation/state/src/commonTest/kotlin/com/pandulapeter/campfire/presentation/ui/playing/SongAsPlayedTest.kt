@@ -81,6 +81,12 @@ class SongAsPlayedTest {
     }
 
     @Test
+    fun `a file in Latin chord names is moved as its page is`() = assertEquals(
+        "{title: Song}\n{key: D}\n[D]One [A]two [Bm]three\n",
+        assertNotNull(songAsPlayedOf(playback(transposition = 2), guitar)).applyTo("{title: Song}\n{key: Do}\n[Do]One [Sol]two [Lam]three\n"),
+    )
+
+    @Test
     fun `a keyboard player who keeps the key and changes nothing shown rewrites nothing`() {
         assertNull(songAsPlayedOf(playback(capo = 2, capoKeepsKey = true), keyboard))
         assertNull(songAsPlayedOf(playback(capo = 4, capoKeepsKey = true), keyboard))

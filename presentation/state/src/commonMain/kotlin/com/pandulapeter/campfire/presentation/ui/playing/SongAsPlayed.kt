@@ -41,7 +41,7 @@ data class SongAsPlayed(
 ) {
 
     /**
-     * [text] rewritten, every other byte of it kept: its notation, its comments, its layout. Chords that do not move keep
+     * [text] rewritten, every other byte of it kept: its comments, its layout. Chords that do not move keep
      * their spelling too, which the reader's accidentals would otherwise respell. The song's later changes of tempo are
      * scaled with [tempo] as the page plays them ([withTempo]). A `{key}` naming what sounds above the file's own capo is
      * true with that capo alone, so another capo is written under the key of the chords, which every reader finds.
@@ -58,8 +58,9 @@ data class SongAsPlayed(
         ChordProMetadataFields.set(text = inStandardNotation(), values = mapOf(ChordProMetadataFields.Field.KEY to key))
     } ?: this
 
-    private fun String.transposed() = if (semitones == 0) this else ChordProTransposer.transposeText(this, semitones, preferFlats)
+    private fun String.transposed() = if (semitones == 0) this else ChordProTransposer.transposeText(inStandardNotation(), semitones, preferFlats)
 
+    /** A file in another notation, put into the library by hand or by sync, is moved by the chords its page reads in it. */
     private fun String.inStandardNotation() = ChordProNotation.convertText(this, ChordNotation.STANDARD, ChordNotation.STANDARD)
 
     /**
