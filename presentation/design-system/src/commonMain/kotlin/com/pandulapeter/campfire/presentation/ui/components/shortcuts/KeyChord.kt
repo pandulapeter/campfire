@@ -16,7 +16,6 @@ import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
 
 /**
  * The keys of one [KeyShortcut]: [key] (or one of [alternates], the same key elsewhere on the keyboard), with Ctrl or
@@ -59,7 +58,7 @@ data class KeyChord(
         }
 
     fun matches(event: KeyEvent) = matches(
-        key = event.key,
+        key = event.shortcutKey,
         isCtrlOrMeta = event.isCtrlPressed || event.isMetaPressed,
         isShift = event.isShiftPressed,
         isAlt = event.isAltPressed,

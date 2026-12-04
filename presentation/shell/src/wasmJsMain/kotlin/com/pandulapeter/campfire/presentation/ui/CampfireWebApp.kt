@@ -61,9 +61,11 @@ fun CampfireWebApp(
     // Asked as the app starts rather than as the tuner opens, so that the tab's first frame already knows the answer.
     LaunchedEffect(Unit) { refreshMicrophoneStatus() }
     DisposableEffect(Unit) {
+        startNamingLettersByLayout()
         startForwardingEscapeKey()
         startSuppressingBrowserSave()
         onDispose {
+            stopNamingLettersByLayout()
             stopForwardingEscapeKey()
             stopSuppressingBrowserSave()
         }
@@ -262,7 +264,7 @@ private fun startSuppressingBrowserSave() {
         """(function () {
             if (window.campfireSaveSuppressor) return;
             window.campfireSaveSuppressor = function (event) {
-                // code, as Compose goes by it (Key.S is the physical key); key for a virtual keyboard, which has none.
+                // code, as Compose goes by it (startNamingLettersByLayout); key for a virtual keyboard, which has none.
                 var isS = event.code === 'KeyS' || event.key === 's' || event.key === 'S';
                 if ((event.ctrlKey || event.metaKey) && !event.altKey && isS) {
                     event.preventDefault();

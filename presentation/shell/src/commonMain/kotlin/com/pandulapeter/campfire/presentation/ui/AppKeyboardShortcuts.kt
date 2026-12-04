@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.shortcutKey
 import com.pandulapeter.campfire.presentation.ui.platform.rememberClipboardTextReader
 import kotlinx.coroutines.launch
 
@@ -91,7 +92,7 @@ internal fun Modifier.appKeyboardShortcuts(viewModel: CampfireViewModel): Modifi
         .onKeyEvent { keyEvent ->
             if (keyEvent.type != KeyEventType.KeyDown || lastPress.isRepeat) return@onKeyEvent false
             val shortcut = appShortcutOf(
-                key = keyEvent.key,
+                key = keyEvent.shortcutKey,
                 isCtrlOrMeta = keyEvent.isCtrlPressed || keyEvent.isMetaPressed,
                 isShift = keyEvent.isShiftPressed,
                 isAlt = keyEvent.isAltPressed,
