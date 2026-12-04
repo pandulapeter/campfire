@@ -47,7 +47,7 @@
     <string name="import_progress_bytes_unpacking">%1$s / %2$s kicsomagolva</string>
     <string name="import_progress_bytes_unpacking_so_far">Eddig %1$s kicsomagolva</string>
     <string name="import_progress_wait">Kérjük, hagyd nyitva a Campfire-t az importálás végéig.</string>
-    <string name="import_progress_wait_tab">Hagyd nyitva ezt a lapot, amíg az importálás befejeződik; ha bezárod, az importálás leáll.</string>
+    <string name="import_progress_wait_tab">Hagyd nyitva ezt a lapot, amíg az importálás be nem fejeződik; ha bezárod, az importálás leáll.</string>
     <string name="import_status_title">Importálás kész</string>
     <string name="import_status_stopped">Importálás megszakadt</string>
     <string name="import_status_partial">Az importálás egy hiba miatt megszakadt. A már importált fájlok a könyvtáradban vannak; a hátralévő fájlok nem lettek feldolgozva.</string>
@@ -507,8 +507,8 @@
     <string name="settings_read_only_mode">Csak olvasás</string>
     <string name="settings_read_only_mode_description">Előadás közben zárolja az alkalmazást: a szerkesztés, a törlés, az átrendezés és a transzponálás eltűnik, így semmi sem változhat meg véletlenül</string>
     <string name="settings_read_only_mode_description_without_setlists">Előadás közben zárolja az alkalmazást: a szerkesztés, a törlés és a transzponálás eltűnik, így semmi sem változhat meg véletlenül</string>
-    <string name="settings_songs_description">A Dalok és a Listák fül, ha csak metronómként, hangolóként, akkord- és skálatárként használnád. Kikapcsolva csak elrejti őket, egyetlen dal sem törlődik.</string>
-    <string name="settings_songs_description_without_setlists">A Dalok fül, ha csak metronómként, hangolóként, akkord- és skálatárként használnád. Kikapcsolva csak elrejti a dalokat, egyetlen dal sem törlődik.</string>
+    <string name="settings_songs_description">A Dalok és a Listák fül. Kapcsold ki, ha a Campfire-t csak metronómként, hangolóként, valamint akkord- és skálatárként használnád: a dalaid csak rejtve maradnak, egy sem törlődik.</string>
+    <string name="settings_songs_description_without_setlists">A Dalok fül. Kapcsold ki, ha a Campfire-t csak metronómként, hangolóként, valamint akkord- és skálatárként használnád: a dalaid csak rejtve maradnak, egy sem törlődik.</string>
     <string name="settings_everything_off">Minden ki van kapcsolva, így a Campfire most egy alkalmazás a Campfire beállítására. Kapcsolj vissza valamit, hogy újra hasznos legyen.</string>
     <string name="settings_chords">Akkordok</string>
     <string name="settings_show_chords">Akkordok mutatása</string>

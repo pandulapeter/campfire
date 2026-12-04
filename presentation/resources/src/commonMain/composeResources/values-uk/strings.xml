@@ -115,9 +115,9 @@
         <item quantity="other">Замінити %1$d файлів?</item>
     </plurals>
     <plurals name="import_replace_message">
-        <item quantity="one">Файл у бібліотеці буде перезаписано. Цю дію не можна скасувати.</item>
-        <item quantity="few">Файли в бібліотеці буде перезаписано. Цю дію не можна скасувати.</item>
-        <item quantity="other">Файли в бібліотеці буде перезаписано. Цю дію не можна скасувати.</item>
+        <item quantity="one">Наявні версії в бібліотеці буде перезаписано. Цю дію не можна скасувати.</item>
+        <item quantity="few">Наявні версії в бібліотеці буде перезаписано. Цю дію не можна скасувати.</item>
+        <item quantity="other">Наявні версії в бібліотеці буде перезаписано. Цю дію не можна скасувати.</item>
     </plurals>
     <string name="import_files">Імпортувати файли</string>
     <plurals name="import_result_songs">

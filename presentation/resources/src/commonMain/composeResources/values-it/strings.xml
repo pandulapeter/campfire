@@ -1332,7 +1332,7 @@
     <string name="settings_sync_connection_failed_network">Impossibile raggiungere il servizio. Controlla la connessione a internet e riprova.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox ha rifiutato la connessione.</string>
     <string name="settings_sync_connection_failed_unknown">La connessione non è riuscita.</string>
-    <string name="settings_sync_connection_failed_storage">Campfire non è riuscita a leggere o salvare la connessione su questo dispositivo. Riproverà al prossimo avvio.</string>
+    <string name="settings_sync_connection_failed_storage">Campfire non è riuscito a leggere o salvare la connessione su questo dispositivo. Riproverà al prossimo avvio.</string>
     <string name="settings_sync_connected_as">Connesso come %1$s</string>
     <string name="settings_sync_disconnect">Disconnetti</string>
     <string name="settings_sync_disconnect_confirmation">Disconnettere %1$s? Campfire dimentica l\'account e smette di sincronizzare. Non viene rimosso nulla né dalla libreria né dalla cartella cloud.</string>
@@ -1457,7 +1457,7 @@
     <string name="print_as_written">Come è scritto</string>
     <string name="print_as_written_description">Ogni file esattamente com\'è nella tua libreria, come lo condivide un link</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">La %1$d canzone della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza dei brani che Campfire rilegge come scaletta.</item>
+        <item quantity="one">L\'unica canzone della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza dei brani che Campfire rilegge come scaletta.</item>
         <item quantity="other">Le %1$d canzoni della scaletta come file ChordPro per qualsiasi app di canzonieri, con la sequenza dei brani che Campfire rilegge come scaletta.</item>
     </plurals>
     <plurals name="print_files_songs_description">

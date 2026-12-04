@@ -212,8 +212,8 @@
     <string name="import_review_left_out_count">Von dir ausgelassen: %1$d</string>
     <string name="import_review_tags">Tags für die importierten Songs</string>
     <plurals name="import_review_tags_subtitle">
-        <item quantity="one">Wird dem einen Song hinzugefügt, den dieser Import schreibt</item>
-        <item quantity="other">Wird den %1$d Songs hinzugefügt, die dieser Import schreibt</item>
+        <item quantity="one">Werden dem einen Song hinzugefügt, den dieser Import schreibt</item>
+        <item quantity="other">Werden den %1$d Songs hinzugefügt, die dieser Import schreibt</item>
     </plurals>
     <plurals name="import_review_conflicts">
         <item quantity="one">%1$d Name schon vergeben</item>
@@ -1313,11 +1313,11 @@
     <string name="picture_link_not_picture">Diese Adresse führt zu einer Seite, nicht zu einem Bild. Verwende die Adresse des Bildes selbst.</string>
     <string name="picture_link_unreachable">Das Bild konnte nicht heruntergeladen werden: Die Website hat nicht geantwortet oder erlaubt es nicht. Speichere das Bild und füge es dann aus deinen Dateien hinzu.</string>
     <string name="song_image_refused_format">Diese Art von Bild kann nicht auf jedem Gerät angezeigt werden. Wähle stattdessen eine PNG-, JPEG-, GIF- oder WebP-Datei.</string>
-    <string name="song_image_refused_too_large">Dieses Bild ist größer als 8 MB, das Höchste, was ein Song enthalten kann.</string>
+    <string name="song_image_refused_too_large">Dieses Bild ist größer als 8 MB, das Maximum, das ein Song enthalten kann.</string>
     <string name="song_image_refused_too_many_pixels">Dieses Bild hat mehr als 25 Megapixel, mehr als ein Song anzeigen kann.</string>
     <string name="song_image_refused_not_image">Diese Datei ist kein Bild.</string>
     <string name="song_image_refused_too_large_to_read">Dieses Bild ist größer als 40 MB, mehr als Campfire lesen kann.</string>
-    <string name="song_attachment_refused_too_large">Diese Datei ist größer als 50 MB, das Höchste, was ein Song mitnehmen kann. Füge stattdessen einen Link darauf hinzu.</string>
+    <string name="song_attachment_refused_too_large">Diese Datei ist größer als 50 MB, das Maximum, das ein Song mitnehmen kann. Füge stattdessen einen Link darauf hinzu.</string>
     <string name="song_attachment_refused_format">Dateien dieser Art können nicht angehängt werden. Ein Song nimmt Dokumente, Aufnahmen, Videos, Bilder und Notendateien an.</string>
     <string name="song_attachment_not_opened">Auf diesem Gerät öffnet nichts diese Art von Datei.</string>
     <string name="song_attachment_pick_lost">Campfire wurde geschlossen, während du die Datei ausgewählt hast, deshalb wurde sie nicht angehängt. Wähle sie erneut aus.</string>

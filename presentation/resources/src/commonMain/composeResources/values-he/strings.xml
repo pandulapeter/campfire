@@ -98,7 +98,7 @@
         <item quantity="other">%1$d קבצים שלא ניתן היה לייבא</item>
     </plurals>
     <plurals name="import_status_unprocessed">
-        <item quantity="one">קובץ אחד לא עובד</item>
+        <item quantity="one">קובץ אחד שלא עבר עיבוד</item>
         <item quantity="two">שני קבצים לא עובדו</item>
         <item quantity="other">%1$d קבצים לא עובדו</item>
     </plurals>
@@ -1153,7 +1153,7 @@
     <string name="page_turn_page">עמוד</string>
     <string name="page_turn_column">טור</string>
     <string name="chord_names_title">איך קוראים אקורדים עם קאפו?</string>
-    <string name="chord_names_example">בשיר הזה הקאפו על שריג %1$s: אפשר לקרוא לאקורדים לפי הצורות שמנגנים או לפי איך שהם נשמעים, או להשאיר את השיר בטונליות שלו כך שהקאפו משנה רק את הצורות.</string>
+    <string name="chord_names_example">בשיר הזה הקאפו על סריג %1$s: אפשר לקרוא לאקורדים לפי הצורות שמנגנים או לפי איך שהם נשמעים, או להשאיר את השיר בטונליות שלו כך שהקאפו משנה רק את הצורות.</string>
     <string name="chord_names_shapes_description">האקורדים שלוחצים מעל הקאפו, כמו שכותבים תווים לקאפו</string>
     <string name="chord_names_sounding_description">האקורדים שנשמעים, לנגינה יחד עם אחרים בלי קאפו</string>
     <string name="chord_names_keep_key">שמירה על הטונליות</string>
@@ -1365,7 +1365,7 @@
     <string name="song_attachment_refused_too_large">הקובץ הזה גדול מ־50 MB, המרב ששיר יכול לשאת. כדאי להוסיף במקומו קישור אליו.</string>
     <string name="song_attachment_refused_format">אי אפשר לצרף קבצים מהסוג הזה. שיר מקבל מסמכים, הקלטות, סרטונים, תמונות וקובצי תווים.</string>
     <string name="song_attachment_not_opened">אין במכשיר הזה דבר שפותח קובץ מהסוג הזה.</string>
-    <string name="song_attachment_pick_lost">Campfire נסגרה בזמן שבחרת את הקובץ, ולכן הוא לא צורף. יש לבחור אותו שוב.</string>
+    <string name="song_attachment_pick_lost">Campfire נסגר בזמן שבחרת את הקובץ, ולכן הוא לא צורף. יש לבחור אותו שוב.</string>
     <string name="song_image_shrunk">התמונה הזאת הייתה גדולה מדי לשיר, ולכן נוסף עותק קטן יותר שלה.</string>
     <string name="song_image_converted">לא ניתן להציג סוג תמונה זה בכל מכשיר, ולכן נוסף עותק שלה שניתן להציג בכל מקום.</string>
 

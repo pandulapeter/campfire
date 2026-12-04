@@ -606,7 +606,7 @@
     <string name="settings_number_sections">Numerotează secțiunile</string>
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_song_layout">Aspect</string>
-    <string name="settings_song_layout_description">Paginile încap cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
+    <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
     <string name="settings_page_turn">Întoarce câte</string>
     <string name="settings_page_turn_description">Contează doar cu mai multe coloane pe ecran: „O coloană” mută cântecul cu câte o coloană, așa că următoarea se vede mereu.</string>
     <string name="settings_notation">Notația acordurilor</string>
@@ -1361,11 +1361,11 @@
     <string name="picture_link_not_picture">Această adresă duce la o pagină, nu la o imagine. Folosește adresa imaginii înseși.</string>
     <string name="picture_link_unreachable">Imaginea nu a putut fi descărcată: site-ul nu a răspuns sau nu permite acest lucru. Salvează imaginea, apoi adaug-o din fișierele tale.</string>
     <string name="song_image_refused_format">Acest tip de imagine nu poate fi afișat pe toate dispozitivele. Alege în schimb un fișier PNG, JPEG, GIF sau WebP.</string>
-    <string name="song_image_refused_too_large">Această imagine are peste 8 MB, cel mult cât poate conține un cântec.</string>
+    <string name="song_image_refused_too_large">Această imagine are peste 8 MB, maximul pe care îl poate conține un cântec.</string>
     <string name="song_image_refused_too_many_pixels">Această imagine are peste 25 de megapixeli, mai mult decât poate afișa un cântec.</string>
     <string name="song_image_refused_not_image">Acest fișier nu este o imagine.</string>
     <string name="song_image_refused_too_large_to_read">Această imagine are peste 40 MB, mai mult decât poate citi Campfire.</string>
-    <string name="song_attachment_refused_too_large">Acest fișier are peste 50 MB, cel mult cât poate purta un cântec. Adaugă în schimb un link către el.</string>
+    <string name="song_attachment_refused_too_large">Acest fișier are peste 50 MB, maximul pe care îl poate conține un cântec. Adaugă în schimb un link către el.</string>
     <string name="song_attachment_refused_format">Fișierele de acest tip nu pot fi atașate. Un cântec acceptă documente, înregistrări, videoclipuri, imagini și fișiere de notație muzicală.</string>
     <string name="song_attachment_not_opened">Nimic de pe acest dispozitiv nu deschide acest tip de fișier.</string>
     <string name="song_attachment_pick_lost">Campfire s-a închis cât timp alegeai fișierul, așa că nu a fost atașat. Alege-l din nou.</string>
@@ -1428,15 +1428,15 @@
     <string name="settings_sync_interrupted">Ultima sincronizare a fost oprită înainte să se încheie. Tot ce fusese deja transferat a fost păstrat.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Fișierul sincronizat a dispărut din dosarul din cloud. Îl ștergi și de aici sau îl păstrezi și îl încarci din nou?</item>
-        <item quantity="few">%1$d din cele %2$d fișiere sincronizate au dispărut din dosarul din cloud. Le ștergi și de aici sau le păstrezi și le încarci din nou?</item>
-        <item quantity="other">%1$d din cele %2$d fișiere sincronizate au dispărut din dosarul din cloud. Le ștergi și de aici sau le păstrezi și le încarci din nou?</item>
+        <item quantity="few">Din fișierele sincronizate (%2$d), %1$d au dispărut din dosarul din cloud. Le ștergi și de aici sau le păstrezi și le încarci din nou?</item>
+        <item quantity="other">Din fișierele sincronizate (%2$d), %1$d au dispărut din dosarul din cloud. Le ștergi și de aici sau le păstrezi și le încarci din nou?</item>
     </plurals>
     <string name="settings_sync_delete_locally">Șterge-le și de aici</string>
     <string name="settings_sync_keep_and_upload">Păstrează și încarcă</string>
     <plurals name="settings_sync_remote_deletions_pending">
         <item quantity="one">Fișierul sincronizat a dispărut de pe acest dispozitiv. Îl ștergi și din dosarul din cloud sau îl păstrezi și îl descarci din nou?</item>
-        <item quantity="few">%1$d din cele %2$d fișiere sincronizate au dispărut de pe acest dispozitiv. Le ștergi și din dosarul din cloud sau le păstrezi și le descarci din nou?</item>
-        <item quantity="other">%1$d din cele %2$d fișiere sincronizate au dispărut de pe acest dispozitiv. Le ștergi și din dosarul din cloud sau le păstrezi și le descarci din nou?</item>
+        <item quantity="few">Din fișierele sincronizate (%2$d), %1$d au dispărut de pe acest dispozitiv. Le ștergi și din dosarul din cloud sau le păstrezi și le descarci din nou?</item>
+        <item quantity="other">Din fișierele sincronizate (%2$d), %1$d au dispărut de pe acest dispozitiv. Le ștergi și din dosarul din cloud sau le păstrezi și le descarci din nou?</item>
     </plurals>
     <string name="settings_sync_delete_remotely">Șterge-le și din cloud</string>
     <string name="settings_sync_keep_and_download">Păstrează și descarcă</string>
