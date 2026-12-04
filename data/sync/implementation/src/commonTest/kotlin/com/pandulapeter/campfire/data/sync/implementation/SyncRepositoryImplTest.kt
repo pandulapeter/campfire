@@ -370,6 +370,71 @@ class SyncRepositoryImplTest {
         assertEquals(emptySet(), assertNotNull(stateLocalSource.document).missingFolders)
     }
 
+    @Test
+    fun `deleting the songs gone from the folder is carried out before the missing setlists folder is asked about`() = runTest {
+        val world = SongsGoneAndSetlistsMissing(this)
+        val remaining = (13..20).map(::song).toSet()
+        world.repository.restore {}
+
+        assertEquals(SyncDeletionDirection.LOCAL, assertIs<SyncOutcome.DeletionsNeedConfirmation>(world.outcomeOf(SyncDeletionPolicy.ASK)).direction)
+        assertEquals((1..20).map(::song).toSet(), world.local.files.keys)
+        assertEquals(remaining + GIG, world.provider.files.keys)
+
+        val question = assertIs<SyncOutcome.DeletionsNeedConfirmation>(world.outcomeOf(SyncDeletionPolicy.DELETE_LOCALLY))
+        assertEquals(SyncDeletionDirection.REMOTE, question.direction)
+        assertEquals(remaining, world.local.files.keys)
+        assertEquals(remaining + GIG, world.provider.files.keys)
+
+        assertIs<SyncOutcome.Success>(world.outcomeOf(SyncDeletionPolicy.KEEP_AND_DOWNLOAD))
+        assertEquals(remaining + GIG, world.local.files.keys)
+        assertEquals(remaining + GIG, world.provider.files.keys)
+    }
+
+    @Test
+    fun `an answer cut off by the network still leaves the missing setlists folder asked about`() = runTest {
+        val world = SongsGoneAndSetlistsMissing(this)
+        world.provider.onUpload = { if (it == song(12)) throw SyncNetworkException("Offline") }
+        world.repository.restore {}
+        assertEquals(SyncOutcome.Failure(SyncFailureReason.NETWORK), world.outcomeOf(SyncDeletionPolicy.KEEP_AND_UPLOAD))
+        assertTrue(song(1) in world.provider.files)
+
+        world.provider.onUpload = {}
+        world.local.missingFolders = emptySet()
+        world.local.files[GIG_COPY] = "{ }".encodeToByteArray()
+
+        val question = assertIs<SyncOutcome.DeletionsNeedConfirmation>(world.outcomeOf(SyncDeletionPolicy.ASK))
+        assertEquals(SyncDeletionDirection.REMOTE, question.direction)
+        assertTrue(GIG in world.provider.files)
+    }
+
+    /** 20 songs and a setlist in step, until songs 1 to 12 went from the cloud folder and the setlists folder from this device. */
+    private class SongsGoneAndSetlistsMissing(private val scope: TestScope) {
+        private val songs = (1..20).associate { song(it) to "Song $it".encodeToByteArray() }
+        private val library = songs + (GIG to "{}".encodeToByteArray())
+        val local = FakeLibraryFileLocalSource(files = songs).apply { missingFolders = setOf(LibraryCollections.SETLISTS) }
+        val provider = FakeSyncProvider(files = library - (1..12).map(::song).toSet(), account = TEST_ACCOUNT)
+        val repository = scope.syncRepository(
+            provider = provider,
+            stateLocalSource = FakeSyncIndexLocalSource(
+                index = SyncIndexDocument.of(
+                    providerId = SyncProviderId.DROPBOX.id,
+                    accountId = TEST_ACCOUNT.indexKey(),
+                    lastSyncedAt = 1,
+                    syncedPreferences = null,
+                    syncedPreferencesFields = SyncedPreferencesDocument.OWNED_FIELDS,
+                    index = library.mapValues { (_, bytes) -> SyncIndexEntry(localHash = localContentHash(bytes), remoteRevision = "r1") },
+                ).encoded(),
+            ),
+            libraryFileLocalSource = local,
+        )
+
+        suspend fun outcomeOf(policy: SyncDeletionPolicy): SyncOutcome? {
+            repository.synchronize(policy)
+            scope.advanceUntilIdle()
+            return repository.awaitOutcome().lastOutcome
+        }
+    }
+
     /** What the browser engine of the HTTP client throws for a request that failed, were it to get past the provider. */
     @Test
     fun `a run that ends in something other than an exception still reports and clears its marker`() = runTest {

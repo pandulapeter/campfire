@@ -10,13 +10,12 @@
 package com.pandulapeter.campfire.data.sync.implementation.run
 
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
-import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 
 /**
- * The documents a run's passes planned to delete on each side, and every one their planning indexes knew, by
- * folded name, so that [DeletionGuard] judges the run rather than the pass. A second pass happens exactly when another
+ * The documents a run's passes planned to delete on each side, and every one their indexes knew, by folded
+ * name, so that [DeletionGuard] judges the run rather than the pass. A second pass happens exactly when another
  * device writes during the run, and that device may be deleting too: judged alone, each pass may delete less than half
  * of what it starts from while the two together delete most of the library. A pass is judged by what it and the passes
  * before it deleted, out of everything any of them knew, which is never more lenient than judging the pass alone.
@@ -27,14 +26,14 @@ internal class RunDeletions {
     private val local = mutableSetOf<SyncKey>()
     private val remote = mutableSetOf<SyncKey>()
 
-    /** The question to ask before [plan], made from [planningIndex], moves; what it plans counts from then on. */
+    /** The question to ask before [plan], whose pass knew [knownKeys], moves; what it plans counts from then on. */
     fun check(
         plan: List<SyncOperation>,
-        planningIndex: Map<SyncKey, SyncIndexEntry>,
+        knownKeys: Set<SyncKey>,
         isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
     ): SyncEngine.Result.DeletionsNeedConfirmation? {
-        known += planningIndex.keys.filter { it.kind.isDocument }.map { it.folded() }
+        known += knownKeys.filter { it.kind.isDocument }.map { it.folded() }
         plan.filter { it.key.kind.isDocument }.forEach { operation ->
             when (operation) {
                 is SyncOperation.DeleteLocal -> local += operation.key.folded()

@@ -289,6 +289,44 @@ class SyncEngineDeletionGuardTest {
     }
 
     @Test
+    fun `keeping the files a run asked about does not ask about the few deleted here`() = runTest {
+        val library = librarySongs(30)
+        val kept = library - (17..24).map(::song).toSet()
+        val local = FakeLibraryFileLocalSource(files = kept)
+        val provider = FakeSyncProvider(files = library - (1..16).map(::song).toSet())
+
+        val result = synchronize(local, provider, syncedIndexOf(library), deletionPolicy = SyncDeletionPolicy.KEEP_AND_UPLOAD)
+
+        assertIs<SyncEngine.Result.Completed>(result)
+        assertEquals(kept.keys, local.files.keys)
+        assertEquals(kept.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `an answer about the cloud folder moves nothing while the question about this device is open`() = runTest {
+        val songs = librarySongs(20)
+        val setlist = mapOf(GIG to "{}".encodeToByteArray())
+        val remote = librarySongs(30) - (1..12).map(::song).toSet() + setlist
+        val local = FakeLibraryFileLocalSource(files = songs).apply { missingFolders = setOf(LibraryCollections.SETLISTS) }
+        val provider = FakeSyncProvider(files = remote)
+        var document = syncedIndexOf(songs + setlist)
+        val question = SyncEngine.Result.DeletionsNeedConfirmation(
+            count = 12,
+            total = 21,
+            direction = SyncDeletionDirection.LOCAL,
+            missingFolders = setOf(LibraryCollections.SETLISTS),
+        )
+
+        listOf(SyncDeletionPolicy.DELETE_REMOTELY, SyncDeletionPolicy.ASK).forEach { policy ->
+            val result = synchronize(local, provider, document, onIndexChanged = { document = it() }, deletionPolicy = policy)
+
+            assertEquals(question, result)
+            assertEquals(songs.keys, local.files.keys)
+            assertEquals(remote.keys, provider.files.keys)
+        }
+    }
+
+    @Test
     fun `a run with no index never asks`() = runTest {
         val result = synchronize(FakeLibraryFileLocalSource(files = emptyMap()), FakeSyncProvider(), SyncIndexDocument())
 

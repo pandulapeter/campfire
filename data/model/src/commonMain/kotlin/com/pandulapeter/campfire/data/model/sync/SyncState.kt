@@ -100,9 +100,10 @@ sealed interface SyncOutcome {
     data object Interrupted : SyncOutcome
 
     /**
-     * The run stopped before anything moved, because it would have deleted [count] of the [total] files the last run
-     * saw, on the side [direction] names - the shape of a remote folder that was emptied, renamed or replaced, or of
-     * a library folder that went missing on this device, rather than of songs deleted one by one. Nothing answers
+     * The run stopped before it deleted [count] of the [total] files the last run saw, on the side [direction] names -
+     * the shape of a remote folder that was emptied, renamed or replaced, or of a library folder that went missing on
+     * this device, rather than of songs deleted one by one. Nothing else moved either, except where the run carried out
+     * an answer about this device before asking about a folder missing here, see [SyncDeletionPolicy]. Nothing answers
      * this on its own: the user decides with a [SyncDeletionPolicy], and an ordinary run asks again for as long as
      * the folder stays that way.
      */
@@ -125,8 +126,9 @@ enum class SyncDeletionDirection {
 
 /**
  * What a run does with the files it finds gone from one side, see [SyncOutcome.DeletionsNeedConfirmation]. Each answer
- * other than [ASK] waives the guard of one direction only, so a run told to delete on one side still stops if it
- * would also empty the other.
+ * other than [ASK] waives the guard of one direction only, so a run told to delete on one side still asks if it would
+ * also empty the other. An answer about this device is carried out ahead of a question about a folder missing here; ahead
+ * of any other question, nothing moves.
  */
 enum class SyncDeletionPolicy {
 

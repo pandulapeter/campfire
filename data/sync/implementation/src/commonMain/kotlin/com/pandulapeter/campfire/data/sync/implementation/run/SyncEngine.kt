@@ -202,15 +202,19 @@ internal class SyncEngine(
                 break
             }
             val missingFolders = localListing.missingFolders + missingFoldersAskedAbout
-            runDeletions.check(
+            val deletesWhatMissingFoldersHeld = plan.any { it is SyncOperation.DeleteRemote && it.key.kind in missingFolders }
+            val question = runDeletions.check(
                 plan = plan,
-                planningIndex = planningIndex,
-                isLocalFolderLost = local.none { it.key.kind.isDocument } ||
-                    plan.any { it is SyncOperation.DeleteRemote && it.key.kind in missingFolders },
+                knownKeys = prepared.knownKeys,
+                isLocalFolderLost = local.none { it.key.kind.isDocument } || deletesWhatMissingFoldersHeld,
                 policy = deletionPolicy,
-            )?.let { question ->
+            )?.copy(missingFolders = missingFolders)
+            if (question != null) {
                 logger.log("Sync: stopped to ask before ${question.count} of ${question.total} files are deleted (${question.direction})")
-                return question.copy(missingFolders = missingFolders)
+                // An answer about this device is carried out first where a missing folder keeps the other question asked, or
+                // the two would alternate for ever. Any other question is remembered by nothing but its proportion, which
+                // the files moved here would dilute until a later run deleted the rest unasked.
+                if (!deletionPolicy.waivesLocalGuard || !deletesWhatMissingFoldersHeld) return question
             }
             val outcome = apply(
                 pass = SyncPass(
@@ -221,9 +225,12 @@ internal class SyncEngine(
                     syncedPreferences = syncedPreferences,
                     largeFiles = localListing.largeFiles + remote.filter { it.size > largeFileThreshold }.map { it.key },
                     imageReferences = localListing.imageReferences,
+                    missingFolders = question?.missingFolders.orEmpty(),
                 ),
-                plan = plan,
+                // Left out of the finished plan and not before planning, whose rules look at the deletions of both sides.
+                plan = if (question == null) plan else plan.filterNot { it is SyncOperation.DeleteRemote },
             )
+            if (question != null) return question
             index = outcome.index
             summary = summary.plus(outcome.summary)
             unresolved = outcome.unresolved
@@ -305,7 +312,7 @@ internal class SyncEngine(
                     index = updated,
                     syncedPreferences = pass.syncedPreferences,
                     syncedPreferencesFields = folderDocument.ownedFields,
-                ).copy(isRunInProgress = true)
+                ).copy(isRunInProgress = true, missingFolders = pass.missingFolders.mapTo(mutableSetOf()) { it.id })
             }
         }
 
@@ -417,9 +424,11 @@ internal class SyncEngine(
         ) : Result
 
         /**
-         * Nothing moved: the plan would have deleted [count] of the [total] files the index knows from the side
-         * [direction] names, and asks first. [missingFolders] are the document collections whose folder is gone from this
-         * device, or was when an earlier run asked: remembered in the index for as long as the question is open.
+         * The plan would have deleted [count] of the [total] files the index knows from the side [direction] names, and asks
+         * first. Nothing of it moved, unless the run had an answer about this device and the question is about a missing
+         * folder: then everything but the deletions in the cloud did. [missingFolders] are the document collections whose
+         * folder is gone from this device, or was when an earlier run asked: remembered in the index for as long as the
+         * question is open.
          */
         data class DeletionsNeedConfirmation(
             val count: Int,

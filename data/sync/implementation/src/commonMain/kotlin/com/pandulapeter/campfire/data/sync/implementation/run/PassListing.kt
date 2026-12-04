@@ -26,6 +26,8 @@ import kotlinx.serialization.json.JsonObject
  * @param remote The files of the cloud folder, under the spelling this device uses for them.
  * @param index What the last run saw, under the same spellings, without the files left out on both sides.
  * @param planningIndex [index] without the files this device could not read, which is what the plan is made from.
+ * @param knownKeys What [planningIndex] held before a `KEEP_*` answer made it forget the files it is about: what deletions are
+ *   counted out of, so that an answer never raises a question that a run without one would not.
  * @param caseCollisions Local names a service that ignores case takes for one file.
  * @param unstorable The cloud folder's library files whose names this device cannot hold.
  * @param syncedPreferences The last synced folder document, without the entries of the files a `KEEP_AND_UPLOAD` makes
@@ -36,6 +38,7 @@ internal data class PreparedPass(
     val remote: List<RemoteFileState>,
     val index: Map<SyncKey, SyncIndexEntry>,
     val planningIndex: Map<SyncKey, SyncIndexEntry>,
+    val knownKeys: Set<SyncKey>,
     val caseCollisions: Set<SyncKey>,
     val unstorable: List<String>,
     val syncedPreferences: JsonObject?,
@@ -96,6 +99,7 @@ internal fun preparePass(
     // remote copy. Without one, the day the file is small enough again, or renamed to something this device can
     // hold, it is on both sides with nothing to say which is newer, which the planner settles by content.
     index = index - tooLarge - unstorableKeys
+    val knownKeys = index.keys - unreadable
     if (deletionPolicy == SyncDeletionPolicy.KEEP_AND_UPLOAD) {
         // Forgetting that the last run saw these files is what makes them new on this device: a file that is
         // here, is not there and has no index entry is planned as an upload.
@@ -123,6 +127,7 @@ internal fun preparePass(
         remote = remote,
         index = index,
         planningIndex = planningIndex,
+        knownKeys = knownKeys,
         caseCollisions = caseCollisions,
         unstorable = unstorable.map { it.name },
         syncedPreferences = syncedPreferences,

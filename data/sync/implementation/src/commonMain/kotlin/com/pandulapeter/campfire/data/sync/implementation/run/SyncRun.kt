@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.sync.implementation.RemoteFileState
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import kotlinx.serialization.json.JsonObject
@@ -31,7 +32,8 @@ internal class SyncRun(
  * What stays the same for one pass of a run: the [index] the pass was planned from, the cloud folder's files as it
  * listed them, and what [preparePass] worked out. [largeFiles] are the ones large on either side (over `SyncEngine`'s
  * `largeFileThreshold`), and [imageReferences] what the referencing documents here named when the pass listed them
- * (`LocalListing.imageReferences`).
+ * (`LocalListing.imageReferences`). [missingFolders] are those of the question this pass is carried out ahead of, and empty
+ * in any other: every index the pass reports names them, so that a run cut short still leaves them asked about.
  */
 internal class SyncPass(
     val run: SyncRun,
@@ -41,4 +43,5 @@ internal class SyncPass(
     val syncedPreferences: JsonObject?,
     val largeFiles: Set<SyncKey>,
     val imageReferences: Map<SyncKey, Set<String>>?,
+    val missingFolders: Set<SyncCollection>,
 )

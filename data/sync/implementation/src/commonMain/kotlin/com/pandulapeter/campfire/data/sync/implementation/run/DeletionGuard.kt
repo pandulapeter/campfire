@@ -23,8 +23,10 @@ internal object DeletionGuard {
      * The question to ask before [plan] moves, or null where it may go ahead.
      *
      * This device is asked about first: it is the side the user is looking at, and the one they can still fix. An
-     * answer waives only the guard it was given for, so a run that would empty both sides asks twice, once per run -
-     * two questions about one folder are better than one answer that empties both of them.
+     * answer waives only the guard it was given for, so where both sides are due there are two questions, one per run -
+     * two questions about one folder are better than one answer that empties both of them. Both are due only beside a
+     * missing folder, since no file is gone from both sides, and [SyncEngine] then carries out the answer about this
+     * device before it returns the question about the folder.
      *
      * @param planningIndexSize How many documents the index the plan was made from knows.
      * @param isLocalFolderLost Whether this device listed no document at all, or [plan] deletes in the cloud what a folder
