@@ -82,8 +82,8 @@ internal fun chordCellsOf(chords: List<SongChord>, collectedFor: ChordTuning?, t
  * same song, or -1 where it is not among them.
  */
 internal fun placedChordsOf(song: ChordProSong, chords: List<SongChord>): List<Int> = song.blocks.filterIsInstance<ChordProBlock.ChordDiagram>().map { diagram ->
-    chords.indexOfFirst { it.spelling == diagram.name }.takeIf { it >= 0 }
-        ?: ChordProChords.parse(diagram.name)?.let { chord -> chords.indexOfFirst { it.chord == chord } }
+    chords.indexOfFirst { (it.spelling ?: it.name) == diagram.name }.takeIf { it >= 0 }
+        ?: ChordProChords.parse(diagram.name)?.let { chord -> chords.indexOfFirst { it.spelling != null && it.chord == chord } }
         ?: -1
 }
 

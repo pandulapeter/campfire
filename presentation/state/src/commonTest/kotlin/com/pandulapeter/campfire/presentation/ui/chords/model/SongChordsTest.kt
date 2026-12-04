@@ -29,6 +29,30 @@ class SongChordsTest {
         songChordsOf(ChordProParser.parse(text), notation, tuning)
 
     @Test
+    fun `a chord played by a name only the song’s definition gives it is drawn with that shape`() {
+        val text = "{define: G* base-fret 1 frets 3 x 0 0 3 3}\n{define: Dopen frets x x 0 2 3 2}\n[G*]la [Dopen]la [G]la [Intro]la"
+        val chords = songChordsOf(ChordProParser.parse(text), ChordNotation.STANDARD, ChordTuning.GUITAR)
+        assertEquals(listOf("G*", "Dopen", "G"), chords.map { it.name })
+        assertEquals(listOf(listOf(3, null, 0, 0, 3, 3), listOf(null, null, 0, 2, 3, 2), null), chords.map { (it.definition?.voicing as? ChordVoicing.Fretted)?.frets })
+        assertEquals(ChordProChords.parse("D"), chords[1].chord)
+        assertTrue(hasSongChords(ChordProParser.parse("{define: Dopen frets x x 0 2 3 2}\n[Dopen]la"), ChordNotation.STANDARD))
+        // The shape is a guitar's, so another instrument has nothing to draw under its name.
+        assertEquals(listOf("G"), songChordsOf(ChordProParser.parse(text), ChordNotation.STANDARD, ChordTuning.UKULELE).map { it.name })
+    }
+
+    @Test
+    fun `a chord only a definition names moves with the song and keeps its name above a capo`() {
+        val written = ChordProParser.parse("{define: Dopen frets x x 0 2 3 2}\n[Dopen]la [D]la")
+        val sounding = ChordProTransposer.transpose(written, 2)
+        val moved = songChordsOf(sounding, ChordNotation.STANDARD, ChordTuning.GUITAR)
+        assertEquals(listOf("Dopen", "E"), moved.map { it.name })
+        assertEquals(ChordProChords.parse("E"), moved.first().chord)
+        val aboveCapo = songChordsOf(sounding, ChordNotation.STANDARD, ChordTuning.GUITAR, capo = 2).namedAsShapes(written, ChordNotation.STANDARD, nameCapo = 2)
+        assertEquals(listOf("Dopen", "D"), aboveCapo.map { it.name })
+        assertEquals(listOf(null, null, 0, 2, 3, 2), (aboveCapo.first().definition?.voicing as ChordVoicing.Fretted).frets)
+    }
+
+    @Test
     fun `under a capo a chord is named as it sounds and fingered as the shape above the capo`() {
         val chord = songChordsOf(ChordProParser.parse("[A]la"), ChordNotation.STANDARD, ChordTuning.GUITAR, capo = 2).single()
         assertEquals("A", chord.name)

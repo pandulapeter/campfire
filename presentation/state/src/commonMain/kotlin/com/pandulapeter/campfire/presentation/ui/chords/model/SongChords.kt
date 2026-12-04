@@ -33,7 +33,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordVoicing
  * @property capo The fret the shape is played above, which its diagram draws it at (see `SongPlayback.shapeCapoFor`).
  * @property letterName The page's chord in letters where the page counts it as a step of the key, which the cell names
  *   after it too: a `6-` says nothing about the shape under it to a player who has not counted the key out yet.
- * @property spelling The chord the notes are spelled from, in the standard notation.
+ * @property spelling The chord the notes are spelled from, in the standard notation; null where the name says nothing
+ *   about them, being only the one a song's definition goes by (`G*`, `Dopen`).
  * @property degree The step of the song's key the chord stands on, in Roman numerals, which the cell names after it where
  *   the page names chords by their letters (see [withDegrees]); null where it names none.
  * @property keyName The key the chord is first played in, as the page names it (`A♭`), which the Chords section heads the
@@ -70,7 +71,8 @@ data class SongChord(
  * The chords of [song], which is already transposed but still in the standard notation, each once by the name the page
  * shows in [notation] for the one it is first written with, however else the song spells it, and in the order they are
  * first played, as the song's Chords section lists them. Annotations, `N.C.` and anything else [ChordProChords] does
- * not read are not chords. A song of more than [MAX_SONG_CHORDS] chords is a songbook rather than a song, and gets none:
+ * not read are not chords, except for a name the song itself defines a shape under, which stands for the notes of that
+ * shape (see [chordOfShape]) and is moved by a transposition without being renamed, as it is in the lyrics. A song of more than [MAX_SONG_CHORDS] chords is a songbook rather than a song, and gets none:
  * a section of fifty diagrams would be a page of its own before the first line.
  *
  * The chords are read before the notation is applied rather than out of what the page shows, since in a numbering a step
@@ -112,7 +114,10 @@ fun songChordsOf(
     // One chord written two ways - (G) and G, a and Am, A# and Bb - is one diagram, under the name it is first written
     // with, unless the song defines the two spellings differently.
     val entries = shownNames.keys
-        .mapNotNull { name -> ChordProChords.parse(name)?.let { chord -> Triple(name, chord, definitionOf(name, chord)) } }
+        .mapNotNull { name ->
+            (ChordProChords.parse(name) ?: definitions.lastOrNull { it.name == name }?.let(::chordOfShape))
+                ?.let { chord -> Triple(name, chord, definitionOf(name, chord)) }
+        }
         .distinctBy { (_, chord, definition) -> chord to definition?.let { it.voicing to it.movedBy } }
     if (entries.size > MAX_SONG_CHORDS) return emptyList()
     return entries.map { (name, chord, written) ->
@@ -125,13 +130,23 @@ fun songChordsOf(
             shapeChord = shapeChord,
             capo = capo,
             letterName = name.takeIf { notation.isNumbering && shownNames[name] != name }?.let(ChordProNotation::withAccidentalSigns),
-            spelling = name,
+            spelling = name.takeIf { ChordProChords.parse(it) != null },
             defaultShape = if (definition == null && !isShapePending) ChordVoicings.default(shapeChord, tuning) else null,
             definition = definition,
             undrawnDefinition = written?.takeIf { definition == null },
             isShapePending = isShapePending,
         )
     }
+}
+
+/** The notes [definition] sounds, counted from the lowest, or null where it sounds none. */
+private fun chordOfShape(definition: ChordDefinition): Chord? {
+    val notes = when (val voicing = definition.voicing) {
+        is ChordVoicing.Fretted -> voicing.frets.zip(definition.instrument.tuning) { fret, openNote -> fret?.plus(openNote) }.filterNotNull()
+        is ChordVoicing.Keys -> listOfNotNull(voicing.bass) + voicing.notes
+    }
+    val root = notes.minOrNull() ?: return null
+    return Chord(root = root.mod(12), intervals = notes.map { (it - root).mod(12) }.distinct().sorted())
 }
 
 /**
@@ -147,6 +162,7 @@ fun List<SongChord>.namedAsShapes(namedSong: ChordProSong, notation: ChordNotati
     // Matched by the notes rather than by the spelling, which the move down may well have changed (A# and Bb).
     val spellings = shownNames.keys.mapNotNull { name -> ChordProChords.parse(name)?.let { it to name } }.distinctBy { it.first }.toMap()
     return map { chord ->
+        if (chord.spelling == null) return@map chord
         val spelling = spellings[chord.chord.movedBy(-nameCapo)] ?: return@map chord
         val shownName = shownNames.getValue(spelling)
         chord.copy(
@@ -200,7 +216,7 @@ fun List<SongChord>.withDegrees(keys: ChordKeys?, notation: ChordNotation): List
  */
 fun List<SongChord>.groupedByKey(keys: ChordKeys?, notation: ChordNotation, nameCapo: Int = 0): List<SongChord> {
     if (keys == null) return this
-    val keyOfChord = map { chord -> chord.spelling?.let(keys::of) ?: keys.home }
+    val keyOfChord = map { chord -> keys.of(chord.spelling ?: chord.name) }
     if (keyOfChord.distinct().size < 2) return this
     fun nameOf(key: String) = ChordProNotation.withAccidentalSigns(ChordProNotation.shownName(key.movedDownBy(nameCapo), notation))
     val named = mapIndexed { index, chord -> chord.copy(keyName = nameOf(keyOfChord[index])) }
@@ -214,7 +230,10 @@ fun List<SongChord>.groupedByKey(keys: ChordKeys?, notation: ChordNotation, name
  * same songs whatever the instrument.
  */
 fun hasSongChords(song: ChordProSong, notation: ChordNotation, inferredKey: String? = null): Boolean {
-    val chords = ChordProNotation.shownNames(song, notation, fallbackKey = inferredKey).keys.mapNotNull { ChordProChords.parse(it) }.distinct()
+    val definedNames = song.metadata.definitions.mapTo(mutableSetOf()) { it.name }
+    val chords = ChordProNotation.shownNames(song, notation, fallbackKey = inferredKey).keys
+        .mapNotNull { name -> ChordProChords.parse(name) ?: name.takeIf { it in definedNames } }
+        .distinct()
     return chords.isNotEmpty() && chords.size <= MAX_SONG_CHORDS
 }
 

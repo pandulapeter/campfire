@@ -39,6 +39,8 @@ hand-typed table first, a search for the rest).
 
 - A definition for another instrument is neither used nor translated (a guitar shape is another chord on a ukulele;
   `chordpro/voicings/CLAUDE.md`).
+- A name only the song's definition explains (`G*`, `Dopen`) is a chord of that instrument too, made of the notes the shape
+  sounds; a transposition moves the shape and leaves the name, as in the lyrics.
 - A definition follows its chord through every transposition in whichever octave a hand can hold; one left needing a
   fifth finger gives way to the player's shape.
 - **A definition is a standard tuning shape**: ChordPro gives `{define}` no tuning, so it is drawn only where a standard

@@ -44,4 +44,10 @@ class ChordCellsTest {
         assertNull(chordCellsOf(chords, null, ChordTuning.GUITAR, emptyMap()))
         assertNull(chordCellsOf(chords, null, ChordTuning.UKULELE, emptyMap()))
     }
+
+    @Test
+    fun `a diagram placed in the song is found by a name only the song’s definition gives`() {
+        val song = ChordProParser.parse("{define: G* frets 3 x 0 0 3 3}\n[G*]la\n{chord: G*}\n{chord: G}")
+        assertEquals(listOf(0, 1), placedChordsOf(song, songChordsOf(song, ChordNotation.STANDARD, ChordTuning.GUITAR)))
+    }
 }
