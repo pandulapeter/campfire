@@ -9,7 +9,8 @@
 -->
 # Plan: automated tests of whole flows
 
-**Status:** not started. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
+**Status:** steps 1 and 2 done (`restart()` in `runAppTest`, and the ten flows as `*FlowTest` classes in the packages of the
+screens they drive); steps 3 and 4 still to do. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
 
 ## Why
 
@@ -28,7 +29,8 @@ Each is worth having without the next.
    deleted; pictures added, removed, undone, and saved; a file imported, then another while the first is under review, then both again; a setlist filled,
    reordered, exported, and imported; a song transposed and back, with a tab and a capo; every Features switch turned off while its
    screen is open; the search, the editor, and a sheet with the keyboard up; the same in Hebrew and at the largest text size.
-   They run on every push with the other UI tests, so they share a time budget: about five minutes.
+   They run on every push with the other UI tests, so they share a time budget: about five minutes. Each is a `*FlowTest` in the package
+   of the screen it mostly drives, so the pre-commit hook runs it when that screen changes.
 3. **Three of them on the real platforms**, nightly and before a release: the first launch with a restart, a shared or opened song with a
    second one behind it, and typing in the editor. `tests.yml` already starts each release build as it ships
    (`start_android_release_build.sh`, `start_ios_release_build.sh`, `start_web_release_build.mjs`); these scripts go on to drive it: `adb` with

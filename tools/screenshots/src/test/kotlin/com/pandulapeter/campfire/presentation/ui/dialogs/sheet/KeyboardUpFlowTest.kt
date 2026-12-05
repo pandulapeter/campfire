@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openNewSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -59,6 +60,14 @@ internal class KeyboardUpFlowTest {
 
     @Test
     fun `the search, the editor, and a sheet keep what is typed and where it is typed above the keyboard, across a restart`() = keyboardFlow(TestAppearance())
+
+    @Test
+    fun `in Hebrew the search, the editor, and a sheet keep what is typed above the keyboard, across a restart`() =
+        keyboardFlow(TestAppearance(language = AppLanguage.HEBREW))
+
+    @Test
+    fun `at the largest text size the search, the editor, and a sheet keep what is typed above the keyboard, with their buttons whole`() =
+        keyboardFlow(TestAppearance(textScale = LARGEST_TEXT_SCALE))
 
     private fun keyboardFlow(appearance: TestAppearance) = Words.of(appearance).let { words ->
         runAppTest(appearance = appearance, songs = words.songs) {
@@ -98,6 +107,7 @@ internal class KeyboardUpFlowTest {
             awaitLastLineInRoom()
             keyboardHeight = 0.dp
             tap(hasContentDescription(string(Res.string.close)))
+            assertWhole(appearance, string(Res.string.song_editor_discard))
             tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
             val newSong = hasContentDescription(string(Res.string.songs_new_song))
             repeat(MAX_BACKS) { if (onAllNodes(newSong).fetchSemanticsNodes().isEmpty()) pressBack() }
@@ -111,6 +121,7 @@ internal class KeyboardUpFlowTest {
             keyboardHeight = KEYBOARD_HEIGHT
             waitForIdle()
             onNode(title and hasText(words.title)).assertExists()
+            assertWhole(appearance, string(Res.string.create))
             assertInRoom("The sheet's Create", onNode(hasText(string(Res.string.create)) and hasClickAction()).fetchSemanticsNode().boundsInRoot)
             pressBack()
         }
@@ -142,6 +153,11 @@ internal class KeyboardUpFlowTest {
         }
     }
 
+    /** Checks at a text size past the default that the text of the button labelled [label] is shown whole. */
+    private fun AppTestScope.assertWhole(appearance: TestAppearance, label: String) {
+        if (appearance.textScale > 1f) assertTrue(textLayout(hasText(label)).isWhole, "The button $label is cut at ${appearance.textScale}×.")
+    }
+
     /** Checks that [bounds] (in dp, since the tests' density is one) is inside the room the keyboard leaves. */
     private fun assertInRoom(what: String, bounds: Rect) =
         assertTrue(bounds.top >= 0f && bounds.bottom <= ROOM, "$what is not above the keyboard ($bounds, room for $ROOM dp).")
@@ -151,7 +167,8 @@ internal class KeyboardUpFlowTest {
         companion object {
             fun of(appearance: TestAppearance) = when (appearance.language) {
                 AppLanguage.HEBREW -> Words(
-                    songs = listOf("campfire_tests-shir_aroch.cho"),
+                    songs = listOf("campfire_tests-shir_aroch.cho", "campfire_tests-shir_laderech.cho"),
+                    // The titles are Latin transliterations and the search reads titles, so the Hebrew is the line typed.
                     query = "Aroch",
                     title = "Shir Aroch",
                     line = "שורה שהוקלדה מעל המקלדת",
@@ -165,6 +182,9 @@ internal class KeyboardUpFlowTest {
 /** The room a phone's keyboard leaves above it, in dp. */
 private val ROOM = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
 private const val TIMEOUT_MILLIS = 10_000L
+
+/** The largest system text size the tests use, Android's 200%. */
+private const val LARGEST_TEXT_SCALE = 2f
 
 /** More Backs than the editor, the song's details, and the search could ever take, so a Back that does nothing fails rather than loops. */
 private const val MAX_BACKS = 4

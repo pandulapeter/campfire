@@ -99,6 +99,8 @@ test's own; `ui_test_args` in `.githooks/lib.sh`), so a changed screen's tests a
 model, use cases, repositories, and files in a temporary home — and drives it like a user, through Compose's
 `SkikoComposeUiTest` at a density of one, so a `TestWindow` is in dp. A right-to-left test runs in Hebrew.
 
+- **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
+  (`restart()`), about five minutes of CI together.
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen
@@ -116,8 +118,8 @@ model, use cases, repositories, and files in a temporary home — and drives it 
   and the desktop's shortcuts (Ctrl+1 … 6) are not heard. A test of keys or hints passes `ImpersonatedPlatform.WINDOWS`
   in `TestWindow.DESKTOP`, whose keys are Ctrl on any machine, and writes them with `keys(KeyShortcut.X)`. Keys are
   sent to `onRoot()` with `performKeyInput`, hovering with `performMouseInput { enter(center) }`.
-- **A resize** (`resizeWindow`) reaches the app through a window info of the test's own (`ResizableWindowInfo`), since
-  the scene's keeps the size it was made with; the test steps the clock or waits for what follows.
+- **A resize** (`resizeWindow`) reaches the app through the test's own window info (`ResizableWindowInfo`); the test
+  steps the clock or waits for what follows.
 - **Back** is the test's to send too (`pressBack`, `swipeBack`, or a gesture held through `startBackGesture` for a test
   stepping `mainClock` itself): only the desktop app's window turns Escape into a back event.
 - **`viewModel` and `dataDirectory`** reach the paths no screen drives (`AppExitTest`): a holder is called inside
@@ -125,10 +127,9 @@ model, use cases, repositories, and files in a temporary home — and drives it 
   landed. **`restart()`** starts the app anew on the same data, settling like a desktop quit; wait on disk for other
   writes first, and reread `viewModel` after. Never `ViewModelStore.clear()` outside it. An import stage nothing
   produces yet is put up through the import's state (`ImportStagesTest`), never by faking a use case.
-- **The test's picker receives an archive into the staging folder** as a platform's intake does, so the import's
-  tests drive the streaming import the app runs.
+- **The test's picker receives an archive into the staging folder** as a platform's intake does.
 - The view model keeps `Dispatchers.Main` (Swing) while the composition runs on the test clock, and library writes
   happen on IO threads: wait with `waitForLibrary` / `waitUntil`, never a sleep. The composition's effects run on a
   standard test dispatcher, never an unconfined one, which would resume an effect back from `Dispatchers.Default` on
-  that worker and let layout race it. So queued effects run only as the clock moves, and `runAppTest` waits for idle
-  before handing over. A flaky test is fixed or deleted the same day, never retried.
+  that worker and let layout race it: queued effects run as the clock moves, so `runAppTest` waits for idle before
+  handing over. A flaky test is fixed or deleted the same day.
