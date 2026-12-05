@@ -19,14 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
 import com.pandulapeter.campfire.presentation.resources.whats_new_title
-import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
-import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.runAppTest
-import kotlinx.serialization.json.boolean
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonPrimitive
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -84,24 +77,3 @@ internal class FirstRunTest {
         onNodeWithText(string(Res.string.whats_new_title, version)).assertDoesNotExist()
     }
 }
-
-/** Whether the stored preferences still owe the onboarding, null before the first run has written any. */
-private fun AppTestScope.isOnboardingPending() = preferencesOrNull()?.let { it["isOnboardingPending"]?.jsonPrimitive?.boolean ?: false }
-
-private fun AppTestScope.seenWhatsNewVersions() =
-    preferencesOrNull()?.get("seenWhatsNewVersions")?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
-
-private fun AppTestScope.preferencesOrNull() = if (File(dataDirectory, "preferences/preferences.json").isFile) storedPreferences() else null
-
-/** Every file of the library, as its path inside the library folder. */
-private fun AppTestScope.libraryFiles() =
-    library.walk().filter { it.isFile }.map { it.relativeTo(library).invariantSeparatorsPath }.toSet()
-
-private val DEMO_LIBRARY = setOf(
-    "songs/$HOUSE_OF_THE_RISING_SUN",
-    "songs/$HOME_ON_THE_RANGE",
-    "setlists/getting_started.setlist.json",
-)
-private const val HOUSE_TITLE = "House of the Rising Sun"
-private const val HOME_TITLE = "Home on the Range"
-private const val SONGS_TIMEOUT_MILLIS = 10_000L
