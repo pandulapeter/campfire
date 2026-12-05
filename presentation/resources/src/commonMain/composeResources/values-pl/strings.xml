@@ -589,6 +589,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Pomoc</string>
     <string name="settings_group_legal">Informacje prawne</string>
+    <string name="settings_confirm_next_song">Potwierdzaj następną piosenkę</string>
+    <string name="settings_confirm_next_song_description">W setliście krok za koniec piosenki najpierw pokazuje, która jest następna, a dopiero kolejny krok do niej przechodzi</string>
     <string name="settings_number_sections">Numeruj sekcje</string>
     <string name="settings_number_sections_description">Rozróżniaj powtarzające się sekcje bez własnej nazwy, np. Zwrotka 1 i Zwrotka 2</string>
     <string name="settings_song_layout">Układ</string>

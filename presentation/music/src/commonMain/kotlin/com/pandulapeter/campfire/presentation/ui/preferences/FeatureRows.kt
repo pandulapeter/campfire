@@ -42,5 +42,8 @@ internal fun areChordSpellingRowsShown(userPreferences: UserPreferences?) = Feat
     it.areSongsEnabled || it.isChordLibraryEnabled || it.areScalesEnabled
 }
 
+/** Whether the Confirm the next song switch is there: only with the Setlists feature on, as only a setlist pages on to one. */
+internal fun isNextSongConfirmationSwitchShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).areSetlistsEnabled
+
 /** Whether the rows about a song's capo (Chord names with a capo, Capo keeps the key) are there: only with the songs. */
 internal fun areSongCapoRowsShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).areSongsEnabled

@@ -125,6 +125,11 @@ data class UserPreferences(
     /** How a song laid out in [SongLayout.PAGES] is turned. Never exported or synced, like [songLayout]; never asked about. */
     val pageTurn: PageTurn = PageTurn.PAGE,
     /**
+     * Whether a step past the end of a song in a setlist first only names the next one, and only the step after it goes
+     * there, so that one pedal press too many never puts the next song on screen mid-song. Never exported or synced.
+     */
+    val shouldConfirmNextSong: Boolean = true,
+    /**
      * Whether the sections a song gives no name of their own are numbered by their kind where it has several of one
      * ("Verse 1", "Verse 2"), the way the files of a library were once written by hand. Off, they are headed by the
      * plain name of their kind.

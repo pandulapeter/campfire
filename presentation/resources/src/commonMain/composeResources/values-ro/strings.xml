@@ -598,6 +598,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Ajutor</string>
     <string name="settings_group_legal">Informații legale</string>
+    <string name="settings_confirm_next_song">Confirmă melodia următoare</string>
+    <string name="settings_confirm_next_song_description">Într-o listă, un pas dincolo de finalul unei melodii arată întâi care urmează și abia pasul următor trece la ea</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_song_layout">Aspect</string>

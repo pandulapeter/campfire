@@ -557,6 +557,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Hilfe</string>
     <string name="settings_group_legal">Rechtliches</string>
+    <string name="settings_confirm_next_song">Nächsten Song bestätigen</string>
+    <string name="settings_confirm_next_song_description">In einer Setlist zeigt ein Schritt über das Ende eines Songs hinaus zuerst nur, welcher als Nächstes kommt, und erst der Schritt danach wechselt dorthin</string>
     <string name="settings_number_sections">Abschnitte nummerieren</string>
     <string name="settings_number_sections_description">Unterscheidet wiederholte Abschnitte ohne eigenen Namen, etwa Strophe 1 und Strophe 2</string>
     <string name="settings_song_layout">Layout</string>

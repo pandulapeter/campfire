@@ -594,6 +594,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Nápověda</string>
     <string name="settings_group_legal">Právní informace</string>
+    <string name="settings_confirm_next_song">Potvrzovat další píseň</string>
+    <string name="settings_confirm_next_song_description">V setlistu krok za konec písně nejprve ukáže, která přijde dál, a teprve další krok na ni přejde</string>
     <string name="settings_number_sections">Číslovat části</string>
     <string name="settings_number_sections_description">Rozlišovat opakované části bez vlastního názvu, například Sloka 1 a Sloka 2</string>
     <string name="settings_song_layout">Rozvržení</string>

@@ -557,6 +557,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Ayuda</string>
     <string name="settings_group_legal">Legal</string>
+    <string name="settings_confirm_next_song">Confirmar la siguiente canción</string>
+    <string name="settings_confirm_next_song_description">En un repertorio, un paso más allá del final de una canción primero muestra cuál viene después, y solo el paso siguiente pasa a ella</string>
     <string name="settings_number_sections">Numerar secciones</string>
     <string name="settings_number_sections_description">Distingue las secciones repetidas que no tienen nombre propio, como Estrofa 1 y Estrofa 2</string>
     <string name="settings_song_layout">Disposición</string>

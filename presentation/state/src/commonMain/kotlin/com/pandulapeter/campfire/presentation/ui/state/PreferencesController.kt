@@ -231,6 +231,8 @@ class PreferencesController(
 
     fun setSectionNumberingEnabled(value: Boolean) = changeUserPreferences { copy(shouldNumberSections = value) }
 
+    fun setNextSongConfirmationEnabled(value: Boolean) = changeUserPreferences { copy(shouldConfirmNextSong = value) }
+
     /** Picking a layout also answers the question the first song opened asks about it. */
     fun setSongLayout(value: SongLayout) = changeUserPreferences { copy(songLayout = value, isSongLayoutChosen = true) }
 

@@ -558,6 +558,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Ajuda</string>
     <string name="settings_group_legal">Informações legais</string>
+    <string name="settings_confirm_next_song">Confirmar a próxima música</string>
+    <string name="settings_confirm_next_song_description">Em um repertório, um passo além do fim de uma música mostra primeiro qual vem a seguir, e só o passo seguinte passa para ela</string>
     <string name="settings_number_sections">Numerar seções</string>
     <string name="settings_number_sections_description">Diferencia seções repetidas que não têm nome próprio, como Estrofe 1 e Estrofe 2</string>
     <string name="settings_song_layout">Layout</string>

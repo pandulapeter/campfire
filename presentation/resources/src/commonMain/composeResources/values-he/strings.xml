@@ -597,6 +597,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">עזרה</string>
     <string name="settings_group_legal">משפטי</string>
+    <string name="settings_confirm_next_song">אישור השיר הבא</string>
+    <string name="settings_confirm_next_song_description">בסט־ליסט, צעד מעבר לסוף השיר מציג קודם איזה שיר הבא, ורק הצעד שאחריו עובר אליו</string>
     <string name="settings_number_sections">מספור קטעים</string>
     <string name="settings_number_sections_description">הבחנה בין קטעים חוזרים שאין להם שם משלהם, כמו בית 1 ובית 2</string>
     <string name="settings_song_layout">פריסה</string>

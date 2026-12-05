@@ -28,6 +28,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_dock_metronome_
 import com.pandulapeter.campfire.presentation.resources.settings_dock_tuner_description
 import com.pandulapeter.campfire.presentation.resources.settings_group_dock
 import com.pandulapeter.campfire.presentation.resources.settings_chords_description
+import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_song
+import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_song_description
 import com.pandulapeter.campfire.presentation.resources.page_turn_column
 import com.pandulapeter.campfire.presentation.resources.page_turn_page
 import com.pandulapeter.campfire.presentation.resources.settings_group_song_page
@@ -53,7 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked; then whether a reader sees the chords at
+ * they are picked, and whether a step leaving a song in a setlist waits for the next one; then whether a reader sees the chords at
  * all (how they are drawn and written is the Chords page's) and how the song's sections are named; then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
@@ -106,6 +108,15 @@ private fun SongPageSection(
                 onSelected = preferencesController::setPageTurn,
             )
         }
+    }
+    // Every layout steps on to the next song of a setlist, so the switch stays whichever is picked.
+    AnimatedSettingsRow(isVisible = isNextSongConfirmationSwitchShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_confirm_next_song),
+            description = stringResource(Res.string.settings_confirm_next_song_description),
+            isChecked = userPreferences?.shouldConfirmNextSong != false,
+            onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
+        )
     }
     val areChordsEnabled = userPreferences?.areChordsEnabled != false
     SwitchListItem(

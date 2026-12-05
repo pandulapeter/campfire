@@ -595,6 +595,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Pomoc</string>
     <string name="settings_group_legal">Právne informácie</string>
+    <string name="settings_confirm_next_song">Potvrdzovať ďalšiu pieseň</string>
+    <string name="settings_confirm_next_song_description">V setliste krok za koniec piesne najprv ukáže, ktorá príde ďalej, a až ďalší krok na ňu prejde</string>
     <string name="settings_number_sections">Číslovať časti</string>
     <string name="settings_number_sections_description">Rozlišuje opakované časti bez vlastného názvu, napríklad Sloha 1 a Sloha 2</string>
     <string name="settings_song_layout">Rozloženie</string>

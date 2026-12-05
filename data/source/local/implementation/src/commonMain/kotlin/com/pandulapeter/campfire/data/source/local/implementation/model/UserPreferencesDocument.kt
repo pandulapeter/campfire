@@ -54,6 +54,7 @@ internal data class UserPreferencesDocument(
     val songLayout: String = "",
     val isSongLayoutChosen: Boolean = false,
     val pageTurn: String = "",
+    val shouldConfirmNextSong: Boolean = true,
     val language: String = "",
     val accidentals: String = "",
     val notation: String = "",

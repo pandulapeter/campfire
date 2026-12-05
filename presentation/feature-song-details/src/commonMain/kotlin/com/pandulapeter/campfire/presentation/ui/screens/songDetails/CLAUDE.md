@@ -27,7 +27,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   surface and read with them, rounding the surface's top where nothing stands above it, and holding the dock's controls
   where the dock hands them over (`dock/CLAUDE.md`); it numbers by place in the setlist, missing entries included; pages
   are only the songs that exist.
-- **In a setlist a step leaves a song's end only on the next press** (`NextSongConfirmation`): the first turns the pager
+- **In a setlist a step leaves a song's end only on the next press** (`NextSongConfirmation`), unless the Preferences'
+  Confirm the next song is off (`ui/preferences`): the first turns the pager
   bar to name the next song (selecting it goes on too); going back, scrolling up, or another song forgets it. A press
   while the step reaching the end still moves is not that first one. The bar's buttons, swipes, and Shift + an arrow do
   not ask.

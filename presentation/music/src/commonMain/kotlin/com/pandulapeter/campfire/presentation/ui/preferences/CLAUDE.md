@@ -28,7 +28,7 @@ same setting**: a page is one component wherever it appears (the Metronome page 
   is the only one. Settings has no buttons: its own tab row picks the page, as nested navigation (tabs over buttons) read
   as two.
 - Pages: **General** (read only mode, `PerformanceSection`, only while the songs are on; Appearance, ending with the
-  Tooltips switch; Language), **Song** (layout and, under pages, turn by; the Chords switch, i.e. lyrics only, section
+  Tooltips switch; Language), **Song** (layout and, under pages, turn by; Confirm the next song, with the setlists; the Chords switch, i.e. lyrics only, section
   numbers; then Dock (song details' dock): diagrams, scale suggestions, and the dock's own Metronome and Tuner, every switch that adds to
   song details' dock in one section), **Chords** (Diagrams: the instrument and tuning, degrees; Names: notation,
   accidentals, chord names with a capo, capo keeps the key), **Metronome** (sound, volume, subdivision, tempo change, visual
@@ -94,3 +94,5 @@ another preference takes what it adds:
   than hides. Under it while pages are picked, **Turn by** (`pageTurn`, asked under the layout question's cards while
   pages are picked there): a page, or a column at a time, the song a strip sliding sideways, stepped by a row of
   buttons along the bottom (`songView/grid`, `screens/songDetails/stepping`).
+- **Confirm the next song** (`shouldConfirmNextSong`, on by default), after the layout and under either: a setlist's step
+  past a song's end first names the next one (`screens/songDetails`, `NextSongConfirmation`); hidden with the setlists.

@@ -557,6 +557,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Súgó</string>
     <string name="settings_group_legal">Jogi információk</string>
+    <string name="settings_confirm_next_song">Következő dal megerősítése</string>
+    <string name="settings_confirm_next_song_description">Egy listában a dal végén túli lépés először csak megmutatja a következőt, és csak az utána jövő lépés lapoz oda</string>
     <string name="settings_number_sections">Szakaszok számozása</string>
     <string name="settings_number_sections_description">A saját név nélküli, ismétlődő szakaszok sorszámot kapnak, például Versszak 1 és Versszak 2</string>
     <string name="settings_song_layout">Elrendezés</string>

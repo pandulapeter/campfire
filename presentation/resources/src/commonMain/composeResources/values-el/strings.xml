@@ -557,6 +557,8 @@
     <string name="settings_group_campfire">Campfire</string>
     <string name="settings_group_help">Βοήθεια</string>
     <string name="settings_group_legal">Νομικά</string>
+    <string name="settings_confirm_next_song">Επιβεβαίωση επόμενου τραγουδιού</string>
+    <string name="settings_confirm_next_song_description">Σε μια λίστα, ένα βήμα πέρα από το τέλος ενός τραγουδιού δείχνει πρώτα ποιο ακολουθεί, και μόνο το επόμενο βήμα πηγαίνει σε αυτό</string>
     <string name="settings_number_sections">Αρίθμηση μερών</string>
     <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
     <string name="settings_song_layout">Διάταξη</string>
