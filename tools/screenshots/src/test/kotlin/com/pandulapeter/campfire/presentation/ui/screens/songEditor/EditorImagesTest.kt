@@ -11,11 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -42,13 +40,7 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.demoSongText
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.runAppTest
-import org.jetbrains.compose.resources.StringResource
-import java.awt.Color
-import java.awt.image.BufferedImage
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.security.MessageDigest
-import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -68,9 +60,6 @@ internal class EditorImagesTest {
     private val photoName = libraryName(photo)
 
     private val pictureName = libraryName(picture)
-
-    /** The name the library keeps [bytes] under: 16 hex digits of its SHA-256 and its extension. */
-    private fun libraryName(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }.take(16) + ".png"
 
     @Test
     fun `a picture inserted from the toolbar waits outside the library until Save moves it in`() = runAppTest(
@@ -155,13 +144,6 @@ internal class EditorImagesTest {
         assertTrue("{image: src=$pictureName}" in song, "The saved song does not show the picture: $song")
     }
 
-    /** Selects the entry of the Image button's menu called [source], once the menu is up. */
-    private fun AppTestScope.pickFrom(source: StringResource) {
-        val entry = hasText(string(source)) and hasClickAction()
-        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
-        onNode(entry).performSemanticsAction(SemanticsActions.OnClick)
-    }
-
     /** Picks Files from the toolbar's Image button, whose picker hands over the test's picture, and waits for its line. */
     private fun AppTestScope.insertPicture() {
         onNode(hasText(string(Res.string.song_editor_insert_image)) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
@@ -169,24 +151,9 @@ internal class EditorImagesTest {
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { "{image: src=$pictureName}" in fieldText() }
     }
 
-    /** The editor's text, empty while there is no editor yet. */
-    private fun AppTestScope.fieldText() = onAllNodes(hasSetTextAction()).fetchSemanticsNodes().firstOrNull()
-        ?.config?.let { if (SemanticsProperties.EditableText in it) it[SemanticsProperties.EditableText].text else null }.orEmpty()
-
     private fun AppTestScope.houseSong() = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText()
 
     private fun AppTestScope.draftImage() = File(dataDirectory, "editor-draft-images/$pictureName")
 
     private fun AppTestScope.libraryImage() = File(library, "files/$pictureName")
-
-    /** A small PNG of a few colours, as a photo of a chart would be. */
-    private fun png(blue: Int = 90) = ByteArrayOutputStream().also { output ->
-        val image = BufferedImage(120, 80, BufferedImage.TYPE_INT_RGB)
-        for (y in 0 until 80) for (x in 0 until 120) image.setRGB(x, y, Color(x * 2, y * 3, blue).rgb)
-        ImageIO.write(image, "png", output)
-    }.toByteArray()
-
-    private companion object {
-        const val EDITOR_TIMEOUT_MILLIS = 10_000L
-    }
 }
