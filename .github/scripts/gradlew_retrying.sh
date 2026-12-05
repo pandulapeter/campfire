@@ -36,6 +36,7 @@ while true; do
     sleep "$delay"
     attempt=$((attempt + 1))
     if [ "$attempt" -eq 2 ]; then
-        set -- --init-script "$(dirname "$0")/maven_central_mirror.init.gradle" "$@"
+        # Absolute, since Gradle reads a relative init script from the project directory a -p names.
+        set -- --init-script "$(cd "$(dirname "$0")" && pwd)/maven_central_mirror.init.gradle" "$@"
     fi
 done
