@@ -60,10 +60,6 @@ import org.jetbrains.compose.resources.painterResource
  * sheet stacked on one that may have the keyboard up leaves a small phone nothing to show either of them in. The choice
  * is written as it is made rather than with the sheet's Done: a color belongs to the tag in the whole library rather
  * than to the songs the sheet is editing, so closing the sheet without saving its ticks does not take it back.
- *
- * The popup does not take the focus: the sheet's search field holds it, and the web build hands it straight back to
- * the field's text input, which closes a focusable popup the moment it opens. A choice of discs has nothing to type
- * either, and leaving the focus where it is keeps a phone's keyboard up under the popup.
  */
 @Composable
 internal fun TagColorButton(
@@ -75,7 +71,6 @@ internal fun TagColorButton(
     val description = textResource(Res.string.song_details_tag_color, tag)
     OverflowMenu(
         modifier = modifier,
-        isFocusable = false,
         button = { open ->
             CampfireIconButton(
                 modifier = Modifier.semantics { contentDescription = description },

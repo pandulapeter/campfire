@@ -82,9 +82,14 @@ fun <T> ColorChoice(
 
 /**
  * Lets the swatches reach past the width by what rounding each of them to whole pixels can add: at a density that rounds
- * them up, a row given the exact width of its swatches ([colorChoiceWidth]) would otherwise wrap its last one.
+ * them up, a row given the exact width of its swatches ([colorChoiceWidth]) would otherwise wrap its last one. An
+ * unbounded width, which a menu's intrinsic measurement passes, has nothing to reach past, and adding to it would overflow.
  */
 private fun Modifier.forgivingRounding(swatchCount: Int) = layout { measurable, constraints ->
+    if (!constraints.hasBoundedWidth) {
+        val placeable = measurable.measure(constraints)
+        return@layout layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+    }
     val width = constraints.maxWidth
     val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = width + swatchCount))
     layout(width, placeable.height) { placeable.placeRelative(0, 0) }
