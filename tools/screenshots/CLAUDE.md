@@ -24,7 +24,7 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
 - **Every framed file is named by `.github/scripts/store_images.py`** (`SETS`, what a store's API takes; `MANUAL`, what
   stays by hand): a new device or image fails the release's check until it is named there, with its store's rules.
 - **A run is split across processes** (`ParallelRun.kt`, each about 1.6 GB), since one process holds one app start at
-  a time. A render is mostly waiting for the app to settle, so four take little longer than one.
+  a time.
 - **The library** (`library/`) is a data folder's `library/`, `covers/`, and `preferences/preferences.json`, committed
   and holding only what the images show of it. A song whose words no image shows keeps its directives and chords (a
   row without chords would read "Lyrics only"), and stays a file, since the song count moves the list's scrollbar. A
@@ -106,8 +106,9 @@ model, use cases, repositories, and files in a temporary home — and drives it 
 - The library is the demo songs plus the `src/test/resources/songs` and `setlists` files a test names; never the tool's
   own `library/`. A preferences document is written, so no onboarding, no planted demo, and no question dialogs; covers
   are off unless asked for. `isFirstRun` starts from an empty data directory instead, in English.
-- **What may be faked** is only what reaches outside or picks files (`Fakes.kt`, `TestFakes.kt`, the test's file
-  picker, a test's own `extraFakes`). A new fake comes with the test that needs it.
+- **What may be faked** is only what reaches outside or picks files (`Fakes.kt`, `TestFakes.kt`, a test's own
+  `extraFakes`, the test's file picker, whose `pickedFiles` a test may change and whose `savedFiles` keep what Save
+  wrote). A new fake comes with its test.
 - **The keyboard** is the test's to raise (`keyboardHeight`). It reaches the app twice, through
   `LocalPlatformWindowInsets` and through the scene's own insets, since a dialog (every bottom sheet) is a layer of the
   scene and `imePadding` reads its root's insets, not the composition's.

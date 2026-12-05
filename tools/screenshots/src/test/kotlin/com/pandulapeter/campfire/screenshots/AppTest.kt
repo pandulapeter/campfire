@@ -36,6 +36,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.pandulapeter.campfire.data.model.importing.ImportBudget
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.library.ExportedContent
 import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
@@ -56,6 +57,7 @@ import kotlinx.serialization.json.putJsonArray
 import org.koin.core.module.Module
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 /**
@@ -90,7 +92,8 @@ internal data class TestAppearance(
  * over a library that holds the demo songs, the [songs] of the test resources' `songs` folder, and the [setlists] of its
  * `setlists` folder, with the launch
  * screen gone and the song details screen's text at [fontScale], its songs laid out as [songLayout] and turned by [pageTurn]. The file picker hands over [pickedFiles] whenever the
- * app asks for files, and [pickedPhotos] whenever it asks the photo library, which it has only where they are given.
+ * app asks for files (until the test changes [AppTestScope.pickedFiles]), keeps what the app saves ([AppTestScope.savedFiles]),
+ * and [pickedPhotos] whenever it asks the photo library, which it has only where they are given.
  *
  * Only the network is kept out: sync is `Fakes.kt`'s, the cover search finds nothing (`OfflineCoverArtRepository`),
  * covers are switched off unless [isCoverArtEnabled], an import downloads no picture a song names by its address, and
@@ -179,6 +182,7 @@ private fun runApp(
         koin.loadModules(fakes, allowOverride = true)
     }
     var host by mutableStateOf(start())
+    val picks = TestPicks(files = pickedFiles)
     try {
         val keyboardHeight = mutableStateOf(0.dp)
         val windowSize = mutableStateOf(IntSize(window.width.value.roundToInt(), window.height.value.roundToInt()))
@@ -213,7 +217,7 @@ private fun runApp(
                     if (isAppShown) {
                         key(host) {
                             host.Content(
-                                filePicker = TestFilePicker(pickedFiles, pickedPhotos),
+                                filePicker = TestFilePicker(picks, pickedPhotos),
                                 isPrepared = true,
                                 keyboardHeight = keyboardHeight.value,
                                 onViewModel = { viewModel = it },
@@ -246,6 +250,7 @@ private fun runApp(
                     isAppShown = true
                     awaitLaunch()
                 },
+                picks = picks,
                 locale = AppLocale.findByCode(appearance.language.id),
                 keyboardHeight = keyboardHeight,
                 windowSize = windowSize,
@@ -322,8 +327,19 @@ private fun writeLibrary(
     File(dataDirectory, "preferences/preferences.json").writeText(preferences.toString())
 }
 
-/** A file picker that picks [files] every time it is asked, and [photos] from a photo library where they are given; it never saves or shares. */
-private class TestFilePicker(private val files: List<ImportedFile>, private val photos: List<ImportedFile>?) : FilePicker {
+/**
+ * What the test's file picker hands over and keeps: [files], read at each pick so that a test can change them, and the
+ * bytes of every file the app saves, by name. Both outlive a restart, as the picker is the test's rather than the app's.
+ */
+internal class TestPicks(@Volatile var files: List<ImportedFile>) {
+    val savedFiles: MutableMap<String, ByteArray> = ConcurrentHashMap()
+}
+
+/**
+ * A file picker that picks [picks]' files every time it is asked, and [photos] from a photo library where they are
+ * given; it saves into [picks] as a platform would, reading a temporary file and then deleting it, and never shares.
+ */
+private class TestFilePicker(private val picks: TestPicks, private val photos: List<ImportedFile>?) : FilePicker {
     override val canShare = false
 
     override val canPickPhotos = photos != null
@@ -332,7 +348,7 @@ private class TestFilePicker(private val files: List<ImportedFile>, private val 
     override suspend fun pickFiles(): List<ImportedFile> {
         val receiver = archiveReceiver()
         val budget = ImportBudget()
-        return files.map { file ->
+        return picks.files.map { file ->
             val bytes = file.bytes
             budget.take(
                 name = file.name,
@@ -344,11 +360,17 @@ private class TestFilePicker(private val files: List<ImportedFile>, private val 
         }
     }
 
-    override suspend fun pickAttachment() = files.firstOrNull()
+    override suspend fun pickAttachment() = picks.files.firstOrNull()
 
     override suspend fun pickPhotos(isMultiple: Boolean) = checkNotNull(photos).let { if (isMultiple) it else it.take(1) }
 
-    override suspend fun saveFile(file: ExportedFile) = false
+    override suspend fun saveFile(file: ExportedFile): Boolean {
+        picks.savedFiles[file.name] = when (val content = file.content) {
+            is ExportedContent.Bytes -> content.bytes
+            is ExportedContent.TemporaryFile -> File(content.path).let { temporary -> temporary.readBytes().also { temporary.delete() } }
+        }
+        return true
+    }
 
     override suspend fun shareFile(file: ExportedFile) = false
 }

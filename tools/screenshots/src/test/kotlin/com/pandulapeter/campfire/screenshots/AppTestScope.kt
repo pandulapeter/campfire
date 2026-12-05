@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.localization.AppLocale
 import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
 import com.pandulapeter.campfire.presentation.localization.pluralTemplate
@@ -64,6 +65,7 @@ internal class AppTestScope(
     val dataDirectory: File,
     private val currentViewModel: () -> CampfireViewModel,
     private val restartApp: () -> Unit,
+    private val picks: TestPicks,
     private val locale: AppLocale,
     keyboardHeight: MutableState<Dp>,
     private val windowSize: MutableState<IntSize>,
@@ -71,6 +73,16 @@ internal class AppTestScope(
 ) : ComposeUiTest by test {
 
     var keyboardHeight by keyboardHeight
+
+    /** What the file picker hands over at its next pick, `runAppTest`'s `pickedFiles` until a test changes it. */
+    var pickedFiles: List<ImportedFile>
+        get() = picks.files
+        set(value) {
+            picks.files = value
+        }
+
+    /** The bytes of every file the app has saved through the picker, by its name. */
+    val savedFiles: Map<String, ByteArray> get() = picks.savedFiles
 
     /** The running start's view model: read it again after [restart], never through a copy taken before. */
     val viewModel get() = currentViewModel()
