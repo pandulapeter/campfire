@@ -32,12 +32,11 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   sections that page holds, the rest turned into filler of the same length, chords and line breaks kept, since the
   page count, the Chords and the Scales sections are worked out from the whole song. Its covers are only the songs
   whose rows show. Every render copies it into its own temporary `user.home`, with the shot's theme and
-  language written in, the current version marked as introduced, and the song layout and chord names chosen (no
-  question dialogs). Nothing reaches the copy or the user's library.
-- **One app start per image** (`withCampfireApp`, which the UI tests share): home, `PlatformImpersonation`, and Koin are
-  set up before the scene and Koin stopped after, since storage, repositories, and the view model read their start
-  once. The scene runs on `Dispatchers.Main` (Swing), which the view model dispatches to, pumped a frame at a time with
-  a real `delay` so IO lands.
+  language, the current version marked introduced, and the song layout and chord names chosen. Nothing reaches the user's library.
+- **One app start per image** (`withCampfireApp`; UI tests start hosts inside `withCampfireHome`): home,
+  `PlatformImpersonation`, and Koin are set up before the scene, Koin stopped after. The scene runs on
+  `Dispatchers.Main` (Swing), which the view model dispatches to, pumped a frame at a time with a real `delay` so IO
+  lands.
 - **`settle()` waits until the screen has settled** (`Settling.kt`): up to half a second (a second after the start) for
   a first change, then until nothing has changed for a quarter of a second, measured on a grayscale thumbnail of one
   sample per 4 dp square, so a caret or a spinner does not keep it waiting. `settle(milliseconds)` is only for a shot
@@ -120,10 +119,11 @@ model, use cases, repositories, and files in a temporary home — and drives it 
   the scene's keeps the size it was made with; the test steps the clock or waits for what follows.
 - **Back** is the test's to send too (`pressBack`, `swipeBack`, or a gesture held through `startBackGesture` for a test
   stepping `mainClock` itself): only the desktop app's window turns Escape into a back event.
-- **`viewModel` and `dataDirectory`** reach the paths no screen drives, the exit and the pause (`AppExitTest`): a holder
-  is called inside `runOnIdle`, a suspending member with `runBlocking` outside it, and `storedPreferences()` /
-  `storedSetlist()` read what landed. Never `ViewModelStore.clear()` mid-test. An import stage nothing produces yet is
-  put up through the import's state (`ImportStagesTest`), never by faking a use case.
+- **`viewModel` and `dataDirectory`** reach the paths no screen drives (`AppExitTest`): a holder is called inside
+  `runOnIdle`, a suspending member with `runBlocking` outside it; `storedPreferences()` / `storedSetlist()` read what
+  landed. **`restart()`** starts the app anew on the same data, settling like a desktop quit; wait on disk for other
+  writes first, and reread `viewModel` after. Never `ViewModelStore.clear()` outside it. An import stage nothing
+  produces yet is put up through the import's state (`ImportStagesTest`), never by faking a use case.
 - **The test's picker receives an archive into the staging folder** as a platform's intake does, so the import's
   tests drive the streaming import the app runs.
 - The view model keeps `Dispatchers.Main` (Swing) while the composition runs on the test clock, and library writes

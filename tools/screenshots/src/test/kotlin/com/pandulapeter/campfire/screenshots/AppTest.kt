@@ -10,16 +10,14 @@
 package com.pandulapeter.campfire.screenshots
 
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
-import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.InternalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
@@ -34,7 +32,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
-import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.pandulapeter.campfire.data.model.importing.ImportBudget
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
@@ -45,38 +42,17 @@ import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.AppLocale
-import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
-import com.pandulapeter.campfire.presentation.localization.pluralTemplate
-import com.pandulapeter.campfire.presentation.localization.withTexts
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.key_ctrl
-import com.pandulapeter.campfire.presentation.resources.key_end
-import com.pandulapeter.campfire.presentation.resources.key_enter
-import com.pandulapeter.campfire.presentation.resources.key_escape
-import com.pandulapeter.campfire.presentation.resources.key_home
-import com.pandulapeter.campfire.presentation.resources.key_page_down
-import com.pandulapeter.campfire.presentation.resources.key_page_up
-import com.pandulapeter.campfire.presentation.resources.key_scroll
-import com.pandulapeter.campfire.presentation.resources.key_shift
-import com.pandulapeter.campfire.presentation.resources.key_space
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
-import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyNames
-import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
-import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.archiveReceiver
-import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import org.jetbrains.compose.resources.PluralStringResource
-import org.jetbrains.compose.resources.StringResource
 import org.koin.core.module.Module
 import java.io.File
 import java.util.Locale
@@ -197,63 +173,87 @@ private fun runApp(
     fakes: List<Module>,
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
-) = withCampfireApp(
-    platform = platform,
-    chrome = SystemChrome.None,
-    density = 1f,
-    writeData = writeData,
-) { host ->
-    host.koin.loadModules(fakes, allowOverride = true)
-    val keyboardHeight = mutableStateOf(0.dp)
-    val windowSize = mutableStateOf(IntSize(window.width.value.roundToInt(), window.height.value.roundToInt()))
-    // The scene is given the keyboard as well as the app's composition: a dialog, every bottom sheet among them, is a
-    // layer of the scene with a root of its own, and Modifier.imePadding reads the insets of that root, which the
-    // scene hands it, rather than the ones Content provides.
-    // The composition's effects run on a standard test dispatcher: on an unconfined one, an effect coming back from
-    // Dispatchers.Default resumes on that worker, and the snapshot notifications it sends then reach layout off the
-    // scene's thread, which Compose refuses as multithreaded access to its SnapshotStateObserver.
-    SkikoComposeUiTest(
-        width = window.width.value.toInt(),
-        height = window.height.value.toInt(),
-        density = Density(1f, appearance.textScale),
-        semanticsOwnerListener = null,
-        windowInsets = KeyboardInsets(keyboardHeight),
-        useStandardTestDispatcherForComposition = true,
-    ).runTest {
-        var isAppReady by mutableStateOf(false)
-        var viewModel: CampfireViewModel? = null
-        val backInput = DirectNavigationEventInput()
-        setContent {
-            val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
-            DisposableEffect(dispatcher) {
-                dispatcher?.addInput(backInput)
-                onDispose { dispatcher?.removeInput(backInput) }
+) = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
+    fun start() = startCampfireHost(dataDirectory = dataDirectory, chrome = SystemChrome.None, density = 1f).apply {
+        // A new graph has only Fakes.kt's, so the test's are loaded again at every start.
+        koin.loadModules(fakes, allowOverride = true)
+    }
+    var host by mutableStateOf(start())
+    try {
+        val keyboardHeight = mutableStateOf(0.dp)
+        val windowSize = mutableStateOf(IntSize(window.width.value.roundToInt(), window.height.value.roundToInt()))
+        // The scene is given the keyboard as well as the app's composition: a dialog, every bottom sheet among them, is a
+        // layer of the scene with a root of its own, and Modifier.imePadding reads the insets of that root, which the
+        // scene hands it, rather than the ones Content provides.
+        // The composition's effects run on a standard test dispatcher: on an unconfined one, an effect coming back from
+        // Dispatchers.Default resumes on that worker, and the snapshot notifications it sends then reach layout off the
+        // scene's thread, which Compose refuses as multithreaded access to its SnapshotStateObserver.
+        SkikoComposeUiTest(
+            width = window.width.value.toInt(),
+            height = window.height.value.toInt(),
+            density = Density(1f, appearance.textScale),
+            semanticsOwnerListener = null,
+            windowInsets = KeyboardInsets(keyboardHeight),
+            useStandardTestDispatcherForComposition = true,
+        ).runTest {
+            var isAppReady by mutableStateOf(false)
+            var isAppShown by mutableStateOf(true)
+            var viewModel: CampfireViewModel? = null
+            val backInput = DirectNavigationEventInput()
+            setContent {
+                val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+                DisposableEffect(dispatcher) {
+                    dispatcher?.addInput(backInput)
+                    onDispose { dispatcher?.removeInput(backInput) }
+                }
+                // The test's own window info holds the size it was made with, so a resize reaches the app through this one.
+                val windowInfo = LocalWindowInfo.current
+                CompositionLocalProvider(LocalWindowInfo provides remember(windowInfo) { ResizableWindowInfo(windowInfo, windowSize) }) {
+                    // A new host is a new composition of the app, so the last start's effects are disposed with it.
+                    if (isAppShown) {
+                        key(host) {
+                            host.Content(
+                                filePicker = TestFilePicker(pickedFiles, pickedPhotos),
+                                isPrepared = true,
+                                keyboardHeight = keyboardHeight.value,
+                                onViewModel = { viewModel = it },
+                                onAppReady = { isAppReady = true },
+                            )
+                        }
+                    }
+                }
             }
-            // The test's own window info holds the size it was made with, so a resize reaches the app through this one.
-            val windowInfo = LocalWindowInfo.current
-            CompositionLocalProvider(LocalWindowInfo provides remember(windowInfo) { ResizableWindowInfo(windowInfo, windowSize) }) {
-                host.Content(
-                    filePicker = TestFilePicker(pickedFiles, pickedPhotos),
-                    isPrepared = true,
-                    keyboardHeight = keyboardHeight.value,
-                    onViewModel = { viewModel = it },
-                    onAppReady = { isAppReady = true },
-                )
+
+            fun awaitLaunch() {
+                waitUntil(timeoutMillis = LAUNCH_TIMEOUT_MILLIS) { isAppReady }
+                // The first screen still has queued effects once the app is ready, and a test that stops the clock before
+                // touching it would otherwise touch a screen that has not taken its place yet.
+                waitForIdle()
             }
+            awaitLaunch()
+            AppTestScope(
+                test = this,
+                dataDirectory = dataDirectory,
+                currentViewModel = { checkNotNull(viewModel) { "The app was ready before its view model was made." } },
+                restartApp = {
+                    // The app's composition leaves before its graph does, as a window closes before its process ends.
+                    isAppShown = false
+                    waitForIdle()
+                    host.stop()
+                    isAppReady = false
+                    viewModel = null
+                    host = start()
+                    isAppShown = true
+                    awaitLaunch()
+                },
+                locale = AppLocale.findByCode(appearance.language.id),
+                keyboardHeight = keyboardHeight,
+                windowSize = windowSize,
+                backInput = backInput,
+            ).test()
         }
-        waitUntil(timeoutMillis = LAUNCH_TIMEOUT_MILLIS) { isAppReady }
-        // The first screen still has queued effects once the app is ready, and a test that stops the clock before
-        // touching it would otherwise touch a screen that has not taken its place yet.
-        waitForIdle()
-        AppTestScope(
-            test = this,
-            dataDirectory = host.dataDirectory,
-            viewModel = checkNotNull(viewModel) { "The app was ready before its view model was made." },
-            locale = AppLocale.findByCode(appearance.language.id),
-            keyboardHeight = keyboardHeight,
-            windowSize = windowSize,
-            backInput = backInput,
-        ).test()
+    } finally {
+        host.stop()
     }
 }
 
@@ -274,122 +274,6 @@ private class ResizableWindowInfo(private val source: WindowInfo, private val si
 @OptIn(InternalComposeUiApi::class)
 private class KeyboardInsets(private val keyboardHeight: State<Dp>) : PlatformWindowInsets {
     override val ime get() = PlatformInsets(bottom = keyboardHeight.value.value.roundToInt())
-}
-
-/**
- * What a test drives the app with: the UI test's finders and actions, the data directory the app writes to, its view
- * model (whose holders a test calls inside `runOnIdle`, on the thread its scope runs on, and whose suspending members it
- * calls with `runBlocking` outside it, since they resume there), and the on-screen keyboard, which is up while [keyboardHeight] is more than zero. The keyboard is the test's to raise: the
- * desktop has none, so focusing a text field opens nothing. Back is the test's to send too ([pressBack], [swipeBack]):
- * the scene has no window to turn Escape into one, which the desktop app's window does.
- */
-@OptIn(ExperimentalTestApi::class)
-internal class AppTestScope(
-    private val test: SkikoComposeUiTest,
-    val dataDirectory: File,
-    val viewModel: CampfireViewModel,
-    private val locale: AppLocale,
-    keyboardHeight: MutableState<Dp>,
-    private val windowSize: MutableState<IntSize>,
-    private val backInput: DirectNavigationEventInput,
-) : ComposeUiTest by test {
-
-    var keyboardHeight by keyboardHeight
-
-    val library get() = File(dataDirectory, "library")
-
-    /** The preferences document as it is on disk. */
-    fun storedPreferences() = Json.parseToJsonElement(File(dataDirectory, "preferences/preferences.json").readText()).jsonObject
-
-    /** The setlist file [fileName] as it is on disk. */
-    fun storedSetlist(fileName: String) = Json.parseToJsonElement(File(library, "setlists/$fileName").readText()).jsonObject
-
-    /** A back as the desktop's Escape, Android's back button, and the browser's Back send it, at once and whole. */
-    fun pressBack() {
-        backInput.backCompleted()
-        waitForIdle()
-    }
-
-    /** A predictive back gesture from the start edge, dragged halfway across and let go of. */
-    fun swipeBack() {
-        startBackGesture()
-        waitForIdle()
-        dragBackGesture(0.5f)
-        waitForIdle()
-        backInput.backCompleted()
-        waitForIdle()
-    }
-
-    /**
-     * A predictive back gesture from the start edge touching down, held until [dragBackGesture], [releaseBackGesture],
-     * or [cancelBackGesture], for a test that steps the clock itself through what happens meanwhile.
-     */
-    fun startBackGesture() = backInput.backStarted(NavigationEvent(swipeEdge = NavigationEvent.EDGE_LEFT))
-
-    /** The gesture [startBackGesture] began, dragged to [progress] of the way across. */
-    fun dragBackGesture(progress: Float) = backInput.backProgressed(NavigationEvent(swipeEdge = NavigationEvent.EDGE_LEFT, progress = progress))
-
-    /** The gesture let go of, which goes back. */
-    fun releaseBackGesture() = backInput.backCompleted()
-
-    /** The gesture called off, which stays. */
-    fun cancelBackGesture() = backInput.backCancelled()
-
-    /** The whole window as it is drawn, dialogs and popups included, which a node's capture leaves out. */
-    fun captureWindow() = test.captureToImage()
-
-    /**
-     * The window resized to [width] × [height] at once, as a tablet turned or a desktop window maximised; the test steps
-     * the clock or waits for what follows.
-     */
-    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
-    fun resizeWindow(width: Dp, height: Dp) {
-        windowSize.value = IntSize(width.value.roundToInt(), height.value.roundToInt())
-        test.scene.size = windowSize.value
-    }
-
-    val songsFolder get() = File(library, "songs")
-
-    /** The names of the library's song files, as they are on disk. */
-    fun songFileNames() = songsFolder.list().orEmpty().filter { it.endsWith(".cho") }.toSet()
-
-    /** The text of [resource] as the app shows it in the test's language. */
-    fun string(resource: StringResource, vararg arguments: Any) = if (arguments.isEmpty()) {
-        LocalizedStrings.get(resource, locale)
-    } else {
-        LocalizedStrings.getFormatted(resource, *arguments, locale = locale)
-    }
-
-    /** The text of [resource] with [texts] put in as the app's `textResource` puts them, each isolated. */
-    fun text(resource: StringResource, vararg texts: String) = LocalizedStrings.getFormatted(resource, locale = locale).withTexts(*texts)
-
-    /** The text of [resource] for [count] as the app shows it in the test's language, the count filling its first argument. */
-    fun pluralString(resource: PluralStringResource, count: Int) = pluralTemplate(resource, count, locale).withTexts(count.toString())
-
-    /** How [shortcut] is written in a hint on the platform the test impersonates (`Ctrl+F`), in the test's language. */
-    fun keys(shortcut: KeyShortcut) = shortcut.chord.label(
-        isApple = isAppleKeyboard,
-        names = KeyNames(
-            ctrl = string(Res.string.key_ctrl),
-            shift = string(Res.string.key_shift),
-            space = string(Res.string.key_space),
-            enter = string(Res.string.key_enter),
-            escape = string(Res.string.key_escape),
-            pageUp = string(Res.string.key_page_up),
-            pageDown = string(Res.string.key_page_down),
-            home = string(Res.string.key_home),
-            end = string(Res.string.key_end),
-            scroll = string(Res.string.key_scroll),
-        ),
-    )
-
-    /** Waits for the app to write [condition] true of the library, which it does off the main thread. */
-    fun waitForLibrary(condition: () -> Boolean) = try {
-        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS, condition = condition)
-    } catch (exception: ComposeTimeoutException) {
-        val files = library.walk().filter { it.isFile }.map { it.relativeTo(library).invariantSeparatorsPath }.sorted().toList()
-        throw AssertionError("The library never held what was waited for, only $files.", exception)
-    }
 }
 
 /** The text of the test resource at [path]. */
@@ -470,4 +354,4 @@ private class TestFilePicker(private val files: List<ImportedFile>, private val 
 }
 
 private const val LAUNCH_TIMEOUT_MILLIS = 30_000L
-private const val WRITE_TIMEOUT_MILLIS = 10_000L
+internal const val WRITE_TIMEOUT_MILLIS = 10_000L

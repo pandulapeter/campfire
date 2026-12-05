@@ -1,0 +1,189 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.screenshots
+
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.InternalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEvent
+import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
+import com.pandulapeter.campfire.presentation.localization.pluralTemplate
+import com.pandulapeter.campfire.presentation.localization.withTexts
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.key_ctrl
+import com.pandulapeter.campfire.presentation.resources.key_end
+import com.pandulapeter.campfire.presentation.resources.key_enter
+import com.pandulapeter.campfire.presentation.resources.key_escape
+import com.pandulapeter.campfire.presentation.resources.key_home
+import com.pandulapeter.campfire.presentation.resources.key_page_down
+import com.pandulapeter.campfire.presentation.resources.key_page_up
+import com.pandulapeter.campfire.presentation.resources.key_scroll
+import com.pandulapeter.campfire.presentation.resources.key_shift
+import com.pandulapeter.campfire.presentation.resources.key_space
+import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyNames
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.label
+import com.pandulapeter.campfire.presentation.ui.platform.isAppleKeyboard
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import java.io.File
+import kotlin.math.roundToInt
+
+/**
+ * What a test drives the app with: the UI test's finders and actions, the data directory the app writes to, its view
+ * model (whose holders a test calls inside `runOnIdle`, on the thread its scope runs on, and whose suspending members it
+ * calls with `runBlocking` outside it, since they resume there), and the on-screen keyboard, which is up while [keyboardHeight] is more than zero. The keyboard is the test's to raise: the
+ * desktop has none, so focusing a text field opens nothing. Back is the test's to send too ([pressBack], [swipeBack]):
+ * the scene has no window to turn Escape into one, which the desktop app's window does.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class AppTestScope(
+    private val test: SkikoComposeUiTest,
+    val dataDirectory: File,
+    private val currentViewModel: () -> CampfireViewModel,
+    private val restartApp: () -> Unit,
+    private val locale: AppLocale,
+    keyboardHeight: MutableState<Dp>,
+    private val windowSize: MutableState<IntSize>,
+    private val backInput: DirectNavigationEventInput,
+) : ComposeUiTest by test {
+
+    var keyboardHeight by keyboardHeight
+
+    /** The running start's view model: read it again after [restart], never through a copy taken before. */
+    val viewModel get() = currentViewModel()
+
+    /**
+     * The app closed and started again on the same data directory, with a new Koin graph and a new view model, as a
+     * process killed in the background comes back: what was written is read again, and nothing of the last start's
+     * memory, screens, or saved state is handed over. What was still waiting for its debounce, the editor's draft, and
+     * an import under review are settled first, as a desktop quit settles them; any other write is the test's to wait
+     * for on disk before calling this.
+     */
+    fun restart() {
+        // The editor reports its text through an effect on the test clock: let it run, or the draft stored is stale.
+        waitForIdle()
+        // Awaited rather than left to the lifecycle's pause, whose writes would race the next start reading the files.
+        runBlocking { viewModel.settleSynchronizationBeforeExit() }
+        // A new start has no field focused, so the keyboard is down.
+        keyboardHeight = 0.dp
+        restartApp()
+    }
+
+    val library get() = File(dataDirectory, "library")
+
+    /** The preferences document as it is on disk. */
+    fun storedPreferences() = Json.parseToJsonElement(File(dataDirectory, "preferences/preferences.json").readText()).jsonObject
+
+    /** The setlist file [fileName] as it is on disk. */
+    fun storedSetlist(fileName: String) = Json.parseToJsonElement(File(library, "setlists/$fileName").readText()).jsonObject
+
+    /** A back as the desktop's Escape, Android's back button, and the browser's Back send it, at once and whole. */
+    fun pressBack() {
+        backInput.backCompleted()
+        waitForIdle()
+    }
+
+    /** A predictive back gesture from the start edge, dragged halfway across and let go of. */
+    fun swipeBack() {
+        startBackGesture()
+        waitForIdle()
+        dragBackGesture(0.5f)
+        waitForIdle()
+        backInput.backCompleted()
+        waitForIdle()
+    }
+
+    /**
+     * A predictive back gesture from the start edge touching down, held until [dragBackGesture], [releaseBackGesture],
+     * or [cancelBackGesture], for a test that steps the clock itself through what happens meanwhile.
+     */
+    fun startBackGesture() = backInput.backStarted(NavigationEvent(swipeEdge = NavigationEvent.EDGE_LEFT))
+
+    /** The gesture [startBackGesture] began, dragged to [progress] of the way across. */
+    fun dragBackGesture(progress: Float) = backInput.backProgressed(NavigationEvent(swipeEdge = NavigationEvent.EDGE_LEFT, progress = progress))
+
+    /** The gesture let go of, which goes back. */
+    fun releaseBackGesture() = backInput.backCompleted()
+
+    /** The gesture called off, which stays. */
+    fun cancelBackGesture() = backInput.backCancelled()
+
+    /** The whole window as it is drawn, dialogs and popups included, which a node's capture leaves out. */
+    fun captureWindow() = test.captureToImage()
+
+    /**
+     * The window resized to [width] × [height] at once, as a tablet turned or a desktop window maximised; the test steps
+     * the clock or waits for what follows.
+     */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun resizeWindow(width: Dp, height: Dp) {
+        windowSize.value = IntSize(width.value.roundToInt(), height.value.roundToInt())
+        test.scene.size = windowSize.value
+    }
+
+    val songsFolder get() = File(library, "songs")
+
+    /** The names of the library's song files, as they are on disk. */
+    fun songFileNames() = songsFolder.list().orEmpty().filter { it.endsWith(".cho") }.toSet()
+
+    /** The text of [resource] as the app shows it in the test's language. */
+    fun string(resource: StringResource, vararg arguments: Any) = if (arguments.isEmpty()) {
+        LocalizedStrings.get(resource, locale)
+    } else {
+        LocalizedStrings.getFormatted(resource, *arguments, locale = locale)
+    }
+
+    /** The text of [resource] with [texts] put in as the app's `textResource` puts them, each isolated. */
+    fun text(resource: StringResource, vararg texts: String) = LocalizedStrings.getFormatted(resource, locale = locale).withTexts(*texts)
+
+    /** The text of [resource] for [count] as the app shows it in the test's language, the count filling its first argument. */
+    fun pluralString(resource: PluralStringResource, count: Int) = pluralTemplate(resource, count, locale).withTexts(count.toString())
+
+    /** How [shortcut] is written in a hint on the platform the test impersonates (`Ctrl+F`), in the test's language. */
+    fun keys(shortcut: KeyShortcut) = shortcut.chord.label(
+        isApple = isAppleKeyboard,
+        names = KeyNames(
+            ctrl = string(Res.string.key_ctrl),
+            shift = string(Res.string.key_shift),
+            space = string(Res.string.key_space),
+            enter = string(Res.string.key_enter),
+            escape = string(Res.string.key_escape),
+            pageUp = string(Res.string.key_page_up),
+            pageDown = string(Res.string.key_page_down),
+            home = string(Res.string.key_home),
+            end = string(Res.string.key_end),
+            scroll = string(Res.string.key_scroll),
+        ),
+    )
+
+    /** Waits for the app to write [condition] true of the library, which it does off the main thread. */
+    fun waitForLibrary(condition: () -> Boolean) = try {
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS, condition = condition)
+    } catch (exception: ComposeTimeoutException) {
+        val files = library.walk().filter { it.isFile }.map { it.relativeTo(library).invariantSeparatorsPath }.sorted().toList()
+        throw AssertionError("The library never held what was waited for, only $files.", exception)
+    }
+}

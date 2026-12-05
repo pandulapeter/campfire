@@ -47,7 +47,10 @@ import com.pandulapeter.campfire.presentation.ui.platform.PlatformImpersonation
 import com.pandulapeter.campfire.data.model.library.desktopDataDirectory
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.Koin
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
+import kotlinx.coroutines.cancel
+import com.pandulapeter.campfire.presentation.ApplicationScope
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
@@ -55,18 +58,34 @@ import kotlin.io.path.createTempDirectory
  * Starts the app over a home directory of its own, as [platform] with [chrome] around its window, runs [block] with it,
  * and stops it again: what a screenshot and a UI test share.
  *
- * Everything the app reads at its start is set up before Koin is: the home directory, which the desktop file storage
- * derives the library from as it is created ([writeData] fills its data directory first), and the platform it is drawn
- * as, which the interface reads on every access. Koin is stopped again afterwards and the home deleted, so that the next
- * start has a library of its own. A scene composing [CampfireAppHost.Content] must be closed before [block] returns.
+ * Everything the app reads at its start is set up before Koin is ([withCampfireHome], [startCampfireHost]). Koin is
+ * stopped again afterwards and the home deleted, so that the next start has a library of its own. A scene composing
+ * [CampfireAppHost.Content] must be closed before [block] returns.
  */
-@OptIn(DelicateCoilApi::class)
 internal inline fun <T> withCampfireApp(
     platform: ImpersonatedPlatform,
     chrome: SystemChrome,
     density: Float,
     writeData: (dataDirectory: File) -> Unit,
     block: (CampfireAppHost) -> T,
+): T = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
+    val host = startCampfireHost(dataDirectory = dataDirectory, chrome = chrome, density = density)
+    try {
+        block(host)
+    } finally {
+        host.stop()
+    }
+}
+
+/**
+ * Runs [block] over a home directory of its own, with the app drawn as [platform], and deletes the home afterwards. The
+ * home is set before any start, since the desktop file storage derives the library from it as it is created, and
+ * [writeData] fills its data directory first. [block] may start the app over it ([startCampfireHost]) more than once.
+ */
+internal inline fun <T> withCampfireHome(
+    platform: ImpersonatedPlatform,
+    writeData: (dataDirectory: File) -> Unit,
+    block: (dataDirectory: File) -> T,
 ): T {
     val home = createTempDirectory("campfire-app").toFile()
     try {
@@ -78,27 +97,38 @@ internal inline fun <T> withCampfireApp(
         check(dataDirectory.startsWith(home)) { "The app's data directory, $dataDirectory, is outside its own home; unset XDG_DATA_HOME or APPDATA." }
         writeData(dataDirectory)
         PlatformImpersonation.platform = platform
-        // Coil's image loader is one per process and is built once, with the cover use case of the Koin it was first
-        // composed under: kept for the next start, it would read the covers from the first start's home, deleted by now,
-        // and show only the ones its memory cache happened to hold. Each start builds its own instead.
-        SingletonImageLoader.reset()
-        val koin = startCampfireDependencyGraph().koin
-        koin.loadModules(listOf(fakes), allowOverride = true)
-        val host = CampfireAppHost(koin = koin, dataDirectory = dataDirectory, chrome = chrome, density = density)
-        try {
-            return block(host)
-        } finally {
-            host.owner.viewModelStore.clear()
-            stopKoin()
-        }
+        return block(dataDirectory)
     } finally {
         PlatformImpersonation.platform = null
         home.deleteRecursively()
     }
 }
 
+/** Starts the app's graph over [dataDirectory], which [withCampfireHome] has made, as a process starting does. */
+@OptIn(DelicateCoilApi::class)
+internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, density: Float): CampfireAppHost {
+    // Coil's image loader is one per process and is built once, with the cover use case of the Koin it was first
+    // composed under: kept for the next start, it would read the covers from the first start's home, deleted by now,
+    // and show only the ones its memory cache happened to hold. Each start builds its own instead.
+    SingletonImageLoader.reset()
+    val koin = startCampfireDependencyGraph().koin
+    koin.loadModules(listOf(fakes), allowOverride = true)
+    return CampfireAppHost(koin = koin, dataDirectory = dataDirectory, chrome = chrome, density = density)
+}
+
 /**
- * One start of the app, made by [withCampfireApp]: its Koin, the data directory its library is in, and the window
+ * What a process ending takes with it: the view model, the app's own scope, and the graph. Stopping a host whose graph
+ * is no longer the running one (a restart that failed halfway) does nothing.
+ */
+internal fun CampfireAppHost.stop() {
+    if (GlobalContext.getOrNull() !== koin) return
+    owner.viewModelStore.clear()
+    koin.get<ApplicationScope>().cancel()
+    stopKoin()
+}
+
+/**
+ * One start of the app, made by [startCampfireHost]: its Koin, the data directory its library is in, and the window
  * [Content] draws it into.
  */
 internal class CampfireAppHost(

@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.runAppTest
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
@@ -58,11 +57,25 @@ internal class FirstRunTest {
     }
 
     @Test
-    fun `an onboarding left unfinished opens again at the next start and is then no longer owed once skipped`() =
-        runAppTest(extraPreferences = mapOf("isOnboardingPending" to JsonPrimitive(true))) {
-            onNode(hasText(string(Res.string.onboarding_skip)) and hasClickAction()).performClick()
-            waitForLibrary { isOnboardingPending() == false }
+    fun `an onboarding left unfinished opens again at the next start, and once skipped it stays gone`() = runAppTest(isFirstRun = true) {
+        onNodeWithText(string(Res.string.onboarding_welcome_title)).assertExists()
+        // The planting must be over before the restart, or the next start races it.
+        waitForLibrary { isOnboardingPending() == true }
+        waitForLibrary { libraryFiles() == DEMO_LIBRARY }
+        restart()
+        onNodeWithText(string(Res.string.onboarding_welcome_title)).assertExists()
+        assertEquals(DEMO_LIBRARY, libraryFiles())
+        onNode(hasText(string(Res.string.onboarding_skip)) and hasClickAction()).performClick()
+        waitForLibrary { isOnboardingPending() == false }
+        restart()
+        waitUntil(timeoutMillis = SONGS_TIMEOUT_MILLIS) {
+            listOf(HOUSE_TITLE, HOME_TITLE).all { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() }
         }
+        waitForIdle()
+        onNodeWithText(string(Res.string.onboarding_welcome_title)).assertDoesNotExist()
+        onNodeWithText(string(Res.string.whats_new_title, System.getProperty("campfire.screenshots.versionName"))).assertDoesNotExist()
+        assertEquals(DEMO_LIBRARY, libraryFiles())
+    }
 
     @Test
     fun `What's new is recorded as seen on a first run without being shown`() = runAppTest(isFirstRun = true) {
