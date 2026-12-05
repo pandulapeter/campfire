@@ -20,8 +20,18 @@ internal enum class EditorPanes {
     EDIT, PREVIEW, SPLIT;
 
     companion object {
-        /** Saved by name rather than left to the automatic saver, which only stores what a platform can serialize. */
-        val Saver = Saver<EditorPanes, String>(save = { it.name }, restore = ::valueOf)
+        /**
+         * Saved by name rather than left to the automatic saver, which only stores what a platform can serialize.
+         *
+         * This deliberately does not delegate to the enum's generated [valueOf]: a Linux desktop release once reached
+         * it with a class the JVM no longer recognised as an enum while restoring the editor. Looking in the generated
+         * entries instead does not ask the JVM to inspect enum metadata, and keeps saving and restoring consistent if a
+         * build tool changes the entries' names.
+         */
+        val Saver = Saver<EditorPanes, String>(
+            save = { it.name },
+            restore = { savedName -> entries.firstOrNull { it.name == savedName } },
+        )
     }
 }
 

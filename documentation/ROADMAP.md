@@ -11,10 +11,13 @@
 
 What's planned for Campfire, grouped by area.
 
-## Short-term
-
+## In progress
 - **Automated tests of whole flows**: the app used as a person would, restarted on the same data, on every push, and its most important
   flows on the real platforms every night. Plan: [flow-tests.md](plans/flow-tests.md)
+- Improve the appearance of the key card when the key cannot be displayed
+
+## Short-term
+
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)

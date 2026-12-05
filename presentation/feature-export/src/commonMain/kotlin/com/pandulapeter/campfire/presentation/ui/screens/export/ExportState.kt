@@ -100,5 +100,8 @@ internal class LaidOutDocument(
     val generation: Int,
 )
 
+/** The format named by a saved export sheet, or null where it was removed or the saved value is damaged. */
+internal fun printFormatNamed(name: String) = PrintSettings.Format.entries.firstOrNull { it.name == name }
+
 /** The format picked on the screen by its name, with null (none picked yet) saved as nothing at all. */
-private val FORMAT_SAVER = Saver<PrintSettings.Format?, String>(save = { it?.name }, restore = { PrintSettings.Format.valueOf(it) })
+private val FORMAT_SAVER = Saver<PrintSettings.Format?, String>(save = { it?.name }, restore = ::printFormatNamed)

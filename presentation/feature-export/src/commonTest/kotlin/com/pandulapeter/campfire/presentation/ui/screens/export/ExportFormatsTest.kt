@@ -16,8 +16,17 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ExportFormatsTest {
+
+    @Test
+    fun `saved formats restore without enum reflection`() {
+        assertEquals(PrintSettings.Format.PDF, printFormatNamed("PDF"))
+        assertEquals(PrintSettings.Format.FILES, printFormatNamed("FILES"))
+        assertEquals(PrintSettings.Format.LINK, printFormatNamed("LINK"))
+        assertNull(printFormatNamed("HTML"))
+    }
 
     private val songExport = DialogType.Export(song = song("a.cho"))
     private val setlistExport = DialogType.Export(setlist = setlist("set.setlist.json"))

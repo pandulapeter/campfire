@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class EditorPanesTest {
 
@@ -25,4 +26,14 @@ class EditorPanesTest {
     @Test
     fun `a single pane is shown whatever the room`() =
         assertEquals(EditorPanes.PREVIEW, shownPanes(selected = EditorPanes.PREVIEW, hasRoomForSplitPanes = false))
+
+    @Test
+    fun `saved panes restore without enum reflection`() {
+        assertEquals(EditorPanes.EDIT, EditorPanes.Saver.restore("EDIT"))
+        assertEquals(EditorPanes.PREVIEW, EditorPanes.Saver.restore("PREVIEW"))
+        assertEquals(EditorPanes.SPLIT, EditorPanes.Saver.restore("SPLIT"))
+    }
+
+    @Test
+    fun `an obsolete saved pane starts fresh`() = assertNull(EditorPanes.Saver.restore("THREE_PANES"))
 }

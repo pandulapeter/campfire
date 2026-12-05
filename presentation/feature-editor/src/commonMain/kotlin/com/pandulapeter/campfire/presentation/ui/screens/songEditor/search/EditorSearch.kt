@@ -34,6 +34,9 @@ internal enum class EditorSearchMode {
     REPLACE,
 }
 
+/** The sheet mode saved by [EditorSearch.saver], or no sheet where a previous version named one no longer known. */
+internal fun editorSearchModeNamed(name: String) = EditorSearchMode.entries.firstOrNull { it.name == name }
+
 /**
  * Every occurrence of what is searched for, for the field to draw behind the text, and the one the search is at, for it
  * to draw differently and scroll into view.
@@ -161,7 +164,7 @@ internal class EditorSearch(
                     text = text,
                     query = TextFieldState(saved[0] as String),
                     replacement = TextFieldState(saved[1] as String),
-                    mode = (saved[2] as String).takeIf { it.isNotEmpty() }?.let(EditorSearchMode::valueOf),
+                    mode = editorSearchModeNamed(saved[2] as String),
                     isMatchCase = saved[3] as Boolean,
                 )
             },

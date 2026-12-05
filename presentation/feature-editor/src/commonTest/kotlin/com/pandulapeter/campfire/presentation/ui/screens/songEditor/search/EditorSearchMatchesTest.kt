@@ -11,9 +11,17 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor.search
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** The editor's Find finds every occurrence once, and picks up from where the caret is. */
 internal class EditorSearchMatchesTest {
+
+    @Test
+    fun `saved search modes restore without enum reflection`() {
+        assertEquals(EditorSearchMode.FIND, editorSearchModeNamed("FIND"))
+        assertEquals(EditorSearchMode.REPLACE, editorSearchModeNamed("REPLACE"))
+        assertNull(editorSearchModeNamed("REGEX"))
+    }
 
     @Test
     fun `every occurrence is found`() =
