@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.convert
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ChordSheetChordPlacementTest {
@@ -28,6 +29,18 @@ class ChordSheetChordPlacementTest {
         val result = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(chordLine, lyricLine)))), guessesTitle = false).single()
 
         assertTrue("forty-[C]niner, and his [G7]daughter, Clemen[C]tine." in result, result)
+    }
+
+    @Test
+    fun `chords over one long measured span take time in proportion to their number`() {
+        // A layout that measures a whole line as one span, with a chord over every word of it.
+        fun sheet(words: Int): ChordSheet {
+            val lyric = "la ".repeat(words).trimEnd()
+            val chords = ChordSheet.Line(List(words) { ChordSheet.Span("C", it * 18.0, it * 18.0 + 6.0, SIZE) })
+            return ChordSheet(listOf(ChordSheet.Page(listOf(chords, ChordSheet.Line(listOf(ChordSheet.Span(lyric, 0.0, lyric.length * 6.0, SIZE)))))))
+        }
+        assertTakesTimeInProportion(wholeSize = 16_000, inputOf = ::sheet) { ChordSheetConverter.convert(it, guessesTitle = false) }
+        assertEquals("[C]la ".repeat(3).trimEnd(), ChordSheetConverter.convert(sheet(3), guessesTitle = false).single().trim())
     }
 
     @Test

@@ -138,6 +138,12 @@ internal object ChordSheetChordPlacement {
         val isMonotone = positions.indices.drop(1).all { positions[it - 1] <= positions[it] }
         val spans = lyrics.source.spans
         val spansSorted = spans.indices.drop(1).all { spans[it - 1].start <= spans[it].start }
+        // The width of a column of each span, counted once: a line measured as one span may hold a chord over every word.
+        val columnWidths = DoubleArray(spans.size) { Double.NaN }
+        val columnWidthOf = { index: Int ->
+            columnWidths[index].takeUnless { it.isNaN() } ?: spans[index].let { (it.end - it.start) / Graphemes.width(it.text).coerceAtLeast(1) }
+                .also { columnWidths[index] = it }
+        }
         val suffixMin = positions.copyOf()
         for (index in suffixMin.lastIndex - 1 downTo 0) suffixMin[index] = minOf(suffixMin[index], suffixMin[index + 1])
         val prefixMaxEnd = DoubleArray(spans.size)
@@ -209,9 +215,9 @@ internal object ChordSheetChordPlacement {
                     nearest?.let { start ->
                         val position = positions[start]
                         val span = if (spansSorted) {
-                            spans.getOrNull(firstIndex(spans.size) { prefixMaxEnd[it] > position })?.takeIf { it.start <= position }
-                        } else spans.firstOrNull { position >= it.start && position < it.end }
-                        val width = span?.let { (it.end - it.start) / Graphemes.width(it.text).coerceAtLeast(1) } ?: 1.0
+                            firstIndex(spans.size) { prefixMaxEnd[it] > position }.takeIf { it < spans.size && spans[it].start <= position }
+                        } else spans.indexOfFirst { position >= it.start && position < it.end }.takeIf { it >= 0 }
+                        val width = span?.let(columnWidthOf) ?: 1.0
                         if (abs(lyrics.positions[start] - x) <= width * 1.05 || lyrics.text.getOrNull(at) == ' ' && start == at + 1) at = start
                     }
                 }
