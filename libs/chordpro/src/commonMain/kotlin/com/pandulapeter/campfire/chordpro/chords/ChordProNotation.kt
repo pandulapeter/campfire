@@ -75,7 +75,7 @@ public object ChordProNotation {
      * letters it is written in, which is what a note on its own, or a chord with no song around it, is named by.
      */
     public fun shownName(name: String, notation: ChordNotation): String = when (notation) {
-        ChordNotation.STANDARD, ChordNotation.NASHVILLE, ChordNotation.ROMAN -> name
+        ChordNotation.STANDARD, ChordNotation.NASHVILLE, ChordNotation.ROMAN, ChordNotation.SARGAM -> name
         ChordNotation.GERMAN -> toGerman(name)
         ChordNotation.LATIN -> toLatin(name)
     }
@@ -117,8 +117,9 @@ public object ChordProNotation {
      */
     public fun withAccidentalSigns(name: String): String {
         if (ChordProNashville.isDegree(name)) return name.replace('#', SHARP_SIGN).replace('b', FLAT_SIGN)
-        if (!ChordProChordNames.isChordName(name) && ChordProChordNames.latinExpanded(name, isLowercaseRead = true) == null) return name
-        // A root is a capital (`H` included) or a Latin name, so a lowercase `b` is a note only where a bass is written.
+        if (!ChordProChordNames.isChordName(name) && ChordProChordNames.latinExpanded(name, isLowercaseRead = true) == null && !ChordProSargam.isDegree(name)) return name
+        // A root is a capital (`H` included), a Latin name, or a swara, so a lowercase `b` is a note only where a bass is
+        // written.
         return name.mapIndexed { index, char ->
             when {
                 char == '#' -> SHARP_SIGN
@@ -303,7 +304,7 @@ public object ChordProNotation {
             val key = song.metadata.key?.takeIf { it.isNotBlank() } ?: fallbackKey
             val tonic = key?.let(ChordProNashville::tonicOf) ?: return null
             val rewrites = mutableMapOf<Int, ChordProChordRewriter.ChordRewrite>()
-            return { offset -> rewrites.getOrPut(offset) { numbering(tonic + offset, isRoman = notation == ChordNotation.ROMAN) } }
+            return { offset -> rewrites.getOrPut(offset) { numbering(tonic + offset, notation) } }
         }
         if (notation == ChordNotation.STANDARD) return null
         val rename = { name: String -> shownName(name, notation) }
@@ -311,8 +312,12 @@ public object ChordProNotation {
         return { rewrite }
     }
 
-    private fun numbering(tonic: Int, isRoman: Boolean): ChordProChordRewriter.ChordRewrite {
-        val rename = { name: String -> ChordProNashville.number(name, tonic, isRoman) }
+    private fun numbering(tonic: Int, notation: ChordNotation): ChordProChordRewriter.ChordRewrite {
+        val rename = if (notation == ChordNotation.SARGAM) {
+            { name: String -> ChordProSargam.name(name, tonic) }
+        } else {
+            { name: String -> ChordProNashville.number(name, tonic, isRoman = notation == ChordNotation.ROMAN) }
+        }
         return ChordProChordRewriter.ChordRewrite(
             rewriteTabLines = { lines -> ChordProTabTransposer.rewriteChordNames(lines, rename) },
             rename = rename,

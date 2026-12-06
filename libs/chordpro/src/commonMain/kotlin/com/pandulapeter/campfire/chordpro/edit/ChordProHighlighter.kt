@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.voicings.DefinitionWords
 import com.pandulapeter.campfire.chordpro.chords.ChordProNashville
+import com.pandulapeter.campfire.chordpro.chords.ChordProSargam
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
 import com.pandulapeter.campfire.chordpro.model.GridToken
@@ -378,8 +379,14 @@ public object ChordProHighlighter {
      * lyrics. [notation] is the one the text is shown in, which in a numbering makes a step of the key a chord too.
      */
     public fun chordsOfShownText(text: String, notation: ChordNotation = ChordNotation.STANDARD): List<Token> = ChordProDirectives.brackets(text)
-        .filter { bracket -> bracket.content.trim().let { it.isMovedChordName() || (notation.isNumbering && ChordProNashville.isDegree(it)) } }
+        .filter { bracket -> bracket.content.trim().let { it.isMovedChordName() || it.isShownStep(notation) } }
         .mapNotNull { it.token(0) }
+
+    /** Whether this is a chord as [notation] shows a step of the key, where it is a numbering. */
+    private fun String.isShownStep(notation: ChordNotation) = when (notation) {
+        ChordNotation.SARGAM -> ChordProSargam.isDegree(this)
+        else -> notation.isNumbering && ChordProNashville.isDegree(this)
+    }
 
     /**
      * The value of a directive, cut around the chords in it where it is text the song shows (see

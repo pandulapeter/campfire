@@ -10,9 +10,9 @@
 # chordpro/chords
 
 - **Every file and the model are in `STANDARD`** (`C D E F G A B`, `#`, `b`); German and Latin are ways of showing and
-  typing, Nashville and Roman of showing only. Conversion happens only at two boundaries: `toNotation` (last rendering
-  step) and `convertText` (the editor's field). An import writes standard; a file arriving otherwise is normalized the
-  next time the editor saves it. `convertText` keeps every bracket of a placed row of chords (`isPlacedChordLine`) in its
+  typing, Nashville, Roman, and Sargam of showing only. Conversion happens only at two boundaries: `toNotation` (last
+  rendering step) and `convertText` (the editor's field). An import writes standard; a file arriving otherwise is
+  normalized the next time the editor saves it. `convertText` keeps every bracket of a placed row of chords (`isPlacedChordLine`) in its
   column, moving the spaces after it; a row a longer name does not fit in comes back with its later chords moved, still
   placed.
 - **A text is read in the notation it is declared in**, except that `H`/`h` makes a standard text German, and Latin
@@ -25,6 +25,11 @@
 - **Numberings are display only**: counted from the song's key per modulated stretch, else from the key its chords
   suggest (never written into the song), and nothing is ever read from numbers (`[1]` is as often an ending).
   Definitions follow the chords but do not vote on notation.
+- **Sargam** (`ChordProSargam`) is a numbering in syllables: `Sa` is the key's note, a minor key's too, as a singer tunes
+  Sa to the song. Komal swaras are small letters (`Sa re Re ga Ga Ma Ma# Pa dha Dha ni Ni`), the typed form of the
+  Bhatkhande underline most Hindustani material online uses; tivra Ma is `Ma#` (drawn `Ma♯`), since the apostrophe some
+  write reads as the upper octave. No combining mark (the underline, the tick), which would share a column. Quality and
+  extensions follow as written, as in Latin (`Rem7`), and a bass is a swara whatever its case in the file (`Pa/Ni`).
 - `ChordProTransposer`: **a bracket moves only if `ChordProChordNames.isChordName` accepts all of it** (`[Chorus 2x]`
   stays). The text transposition leaves `{transpose}` alone, since each is relative to the song as written, and moves
   each `abc` tune by a `%%transpose` line of its own (removed at 0). A move's `capo` moves every chord name but no tab

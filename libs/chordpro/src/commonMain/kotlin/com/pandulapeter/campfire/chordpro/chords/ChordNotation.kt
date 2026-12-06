@@ -23,8 +23,9 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
  * unambiguous where guessing could not be: a German chart in a flat key never needs an `H`, and its `B` is a B flat all
  * the same.
  *
- * [NASHVILLE] and [ROMAN] are not namings of notes at all but of the steps of a key, so they are only ever shown: a text
- * said to be in either is read as [STANDARD], and nothing is ever converted into them but a parsed song.
+ * [NASHVILLE], [ROMAN], and [SARGAM] are not namings of notes at all but of the steps of a key, so they are only ever
+ * shown: a text said to be in any of them is read as [STANDARD], and nothing is ever converted into them but a parsed
+ * song.
  */
 public enum class ChordNotation {
 
@@ -48,11 +49,18 @@ public enum class ChordNotation {
      * chord `vii°`, a half-diminished one `viiø7`, an augmented one `I+`. A bass note is still an Arabic step (`V/7`).
      */
     ROMAN,
+
+    /**
+     * The swaras of Indian music counted from the song's key, `Sa` its own note: `Sa re Re ga Ga Ma Ma# Pa dha Dha ni
+     * Ni`, a komal swara in small letters, the quality and the bass (a swara too) following as in [LATIN]: `Sa Ma Pa
+     * Dham`, `Pa7/Ni`.
+     */
+    SARGAM,
     ;
 
     /**
      * Whether the chords are counted from the song's key, or from the key its chords suggest where it names none, rather
      * than named, which only a parsed song can be shown in.
      */
-    public val isNumbering: Boolean get() = this == NASHVILLE || this == ROMAN
+    public val isNumbering: Boolean get() = this == NASHVILLE || this == ROMAN || this == SARGAM
 }
