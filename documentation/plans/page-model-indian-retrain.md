@@ -9,7 +9,8 @@
 -->
 # Plan: retrain the page model with Indian songs
 
-**Status:** the corpus is ready; nothing is trained yet. The two import fixes below must land first.
+**Status:** the corpus is ready and consistent with `main` (2026-12-06): 1,353 labelled pages and 1,600 labelled
+documents. Nothing is trained yet; start at "Training" below.
 
 ## Why
 
@@ -31,21 +32,26 @@ well, Ultimate Guitar (about 90% of imports) gets no worse, and nothing ships on
   them.
 - **Grouping:** an untitled import song is now held out together with the documents made up from it (`song_group`),
   so the scores of earlier gates were slightly flattering for those songs.
-- **Import fixes landing just before this plan:** the PDF reader's Indic text (joined letters and spaces inside
-  words), and pages whose chords sit inside the words. **Both change what training sees.**
+- **Import fixes landed on 2026-12-06, which change what training sees:**
+  - The PDF reader keeps Indic letters that Chrome spells only in a PDF's actual text, and no longer puts spaces
+    inside words.
+  - The chord-sheet converter pairs widely spaced chord rows with their lyrics, no longer splits a song at every
+    lyric line, places chords over wide syllables correctly, and reads chord rows padded with dots.
+  - The web page reader keeps words whole where a site lifts each chord out of the word (tamilchristiansongs.in,
+    akordy.kytary.cz, ukebuddy.com).
+- **The corpus after the fixes:**
+  - The 21 pages whose snapshot changed were collected and labelled again. All 21 were kept, at 0.988 to 1.0
+    agreement.
+  - The documents were dumped and aligned again: 1,600 labelled and 254 skipped, up from 1,567 and 287.
+  - The Hindi song `koi_nahi_kar_sakega`'s refrain is now labelled a chorus in its expected `.cho`.
 
 ## Before training
 
-1. **Both import fixes have landed on `main`.**
-2. **Pages whose snapshot changed** were collected again and labelled again, twice, then merged (step 2 of
-   `tools/page-model/CLAUDE.md`). The page reader fix's report lists them.
-3. **Dump and align again, from the main checkout:**
+1. **Re-dump and realign first if `main` changed the importer since 2026-12-06** (the PDF reader, `chord-sheet`, or
+   `ChordSheetPageLines`). The gate refuses to start while they are stale.
    1. Run `./gradlew :data:source:local:implementation:desktopTest --tests '*PageCorpusDocumentsDump'`.
    2. Then run `.venv/bin/python -I tools/page-model/align_documents.py /Users/pandulapeter/Projects/CampfirePageCorpus`.
-   - The gate refuses to start while they are stale.
-   - Before the fixes it labelled 1,567 documents and skipped 287. With the PDF fix, more Indian documents should
-     align, not fewer.
-4. **Nothing else on the GPU:** one job at a time (24 GB Mac). Check the footprint at the first epoch.
+2. **Nothing else on the GPU:** one job at a time (24 GB Mac). Check the footprint at the first epoch.
 
 ## Training: about 43 hours, one run after another
 
