@@ -9,7 +9,7 @@
 # Asks every distribution channel which version it serves right now and writes the answers into latest/ of the website's
 # repository (.github/scripts/live_versions.py): versions.json, which only the website's download buttons request, and
 # latest/<platform>/<versionName>.json for every released version, which only the apps' update check requests. The
-# web's entry is publish-web.yml's, written as it deploys. A channel that cannot be read keeps its entry and turns
+# web's entry, like Linux's, is the latest GitHub release's. A channel that cannot be read keeps its entry and turns
 # the run red after the others are written. Commits only when something changed. Hourly, as far as GitHub keeps to a
 # schedule (runs come late, or never); dispatch it by hand to write the versions at once.
 
@@ -70,7 +70,7 @@ jobs:
         run: git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' > "$RUNNER_TEMP/tags.txt"
       # Only latest/ is written: the website's pages read versions.json themselves, so stamp.py has nothing to do. Written
       # again onto the website's newest commit when a push is refused (publish-web.yml or a release's screenshots got
-      # there first), rather than rebased: publish-web.yml changes latest/versions.json too.
+      # there first), rather than rebased onto it.
       - name: Commit and push to the website
         working-directory: website
         run: |
