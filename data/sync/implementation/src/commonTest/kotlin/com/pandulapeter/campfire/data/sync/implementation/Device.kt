@@ -139,6 +139,7 @@ internal class Device(
                     writtenIndexes += snapshot()
                 },
                 deletionPolicy = deletionPolicy,
+                accountId = accountIdOf(cloud),
             )
         } catch (throwable: Throwable) {
             reported?.let { index = it().markedAsFinished() }
@@ -170,7 +171,7 @@ internal class Device(
      * ends it with the engine's index kept, and anything else is that step's problem alone.
      */
     private suspend fun settle(cloud: FakeSyncProvider, completed: SyncEngine.Result.Completed) {
-        val unchanged = preferencesSync?.unchangedIn(index, ACCOUNT_ID, completed.documentRevisions)
+        val unchanged = preferencesSync?.unchangedIn(index, accountIdOf(cloud), completed.documentRevisions)
         index = completed.index
         val settled = afterRun {
             preferencesSync?.synchronize(
@@ -247,5 +248,9 @@ internal class Device(
         setlistComparison = DayBlindSetlistComparison,
         lock = lock,
         deletionPolicy = deletionPolicy,
+        accountId = accountIdOf(cloud),
     )
+
+    /** The same person's account on whichever service [cloud] is, filed as [ACCOUNT_ID] is on Dropbox. */
+    private fun accountIdOf(cloud: FakeSyncProvider) = "${cloud.id.id}:${ACCOUNT_ID.substringAfter(':')}"
 }

@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.sharedEntry
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.sync.implementation.merge.FolderDocumentJson
 import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -120,6 +121,26 @@ class TwoDeviceSyncTest {
         }
         assertEverywhere(sharedContents() + copies + ("song_9.cho" to "Only on B"), a, b)
         assertConverges(a, b)
+    }
+
+    @Test
+    fun `a device that switches to another service joins its folder without copies or deletions`() = runTest {
+        val (a, b) = devicesInStep(mapOf(song(9) to "Known to the first service".encodeToByteArray()))
+        // B moved to the other service first, and took the library there; A's index still describes the first folder,
+        // where song 9 is, so read against the new folder it would delete song 9 here.
+        val otherCloud = FakeSyncProvider(id = SyncProviderId("other"))
+        b.library.files -= song(9)
+        b.library.files[song(4)] = "Only in the other folder".encodeToByteArray()
+        b.sync(otherCloud)
+        a.sync(otherCloud)
+        b.sync(otherCloud)
+
+        val expected = sharedContents() + ("song_9.cho" to "Known to the first service") + ("song_4.cho" to "Only in the other folder")
+        assertEquals(expected, a.contents, "Device A")
+        assertEquals(expected, b.contents, "Device B")
+        assertEquals(expected, otherCloud.contents, "The other folder")
+        assertTrue(otherCloud.files.keys.none { "(2)" in it.name }, "No conflict copy in the other folder")
+        assertConverges(a, b, otherCloud)
     }
 
     @Test
