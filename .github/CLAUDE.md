@@ -155,7 +155,7 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   desktop with `--campfire-screen-tour`, Android with `setprop debug.campfire.screen_tour true`, iOS with
   `-CampfireScreenTour YES`, the web with a global set through DevTools. Each script waits, bounded, for the tour's
   "passed" or "failed" line, before its last links (the editor's draft they leave refuses later starts).
-- **The release builds' flows** (`documentation/plans/flow-tests.md`, step 3): after the Android, iOS, and web start
+- **The release builds' flows**: after the Android, iOS, and web start
   checks, `tests.yml` drives the same build through a first launch and a second start, two song files handed over (the
   second while the first is open), and a song typed in the editor. Android and iOS share one set of Maestro flows
   (`.github/flows`), which find what they press by what the app tells screen readers; `run_android_flows.sh` and

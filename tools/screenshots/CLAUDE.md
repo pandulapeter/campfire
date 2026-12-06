@@ -137,3 +137,11 @@ model, use cases, repositories, and files in a temporary home — and drives it 
   standard test dispatcher, never an unconfined one, which would resume an effect back from `Dispatchers.Default` on
   that worker and let layout race it: queued effects run as the clock moves, so `runAppTest` waits for idle before
   handing over. A flaky test is fixed or deleted the same day.
+
+### Rules for flows
+
+- Every test runs on every push to main; there is no nightly run, and a test too slow for a push is made faster or split
+  over runners, never moved to a schedule. A release's run repeats them all from scratch.
+- A bug somebody reports gets a flow or a step of one before its fix, where a unit test cannot show it.
+- A change to the startup, the preferences, or anything saved is tested at a second start (`restart()`).
+- Not covered, so still tried by hand before a release: sync with a real account, the microphone, and real devices.
