@@ -25,10 +25,14 @@ import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import org.jetbrains.compose.resources.painterResource
 
-/** The invitation to connect, with the reason the last attempt failed under it, in the Sync section. */
+/**
+ * The invitation to connect, with the reason the last attempt failed under it, in the Sync section.
+ *
+ * @param syncProvider What Connect connects, see [providerToConnect].
+ */
 @Composable
 internal fun ColumnScope.DisconnectedSyncSettings(
-    offeredSyncProvider: SyncProviderId?,
+    syncProvider: SyncProviderId?,
     onConnectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
     syncState: SyncState,
 ) {
@@ -36,8 +40,8 @@ internal fun ColumnScope.DisconnectedSyncSettings(
     ActionListItem(
         title = stringResource(Res.string.settings_sync_connect_dropbox),
         icon = painterResource(Res.drawable.ic_cloud),
-        isEnabled = offeredSyncProvider != null,
-        onClick = { offeredSyncProvider?.let { onConnectSyncProvider(it, completionPage) } },
+        isEnabled = syncProvider != null,
+        onClick = { syncProvider?.let { onConnectSyncProvider(it, completionPage) } },
     )
     // Under the Connect row rather than above it, so that Connect is the first row of its stage with or without a
     // reason: the first row of the connecting stage is text that takes no taps, where it would otherwise be the Cancel
@@ -49,3 +53,10 @@ internal fun ColumnScope.DisconnectedSyncSettings(
         )
     }
 }
+
+/**
+ * The provider the Connect row connects: a failed connection's own, whose credentials are still stored and would be
+ * replaced by another provider's, else the one the build offers.
+ */
+internal fun SyncState.providerToConnect(offeredSyncProvider: SyncProviderId?) =
+    (this as? SyncState.ConnectionFailed)?.providerId ?: offeredSyncProvider

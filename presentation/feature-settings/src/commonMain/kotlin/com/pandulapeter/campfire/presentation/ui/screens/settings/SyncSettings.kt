@@ -114,7 +114,7 @@ internal fun ColumnScope.SyncSettings(
         Column {
             when (state) {
                 SyncState.Disconnected, is SyncState.ConnectionFailed -> DisconnectedSyncSettings(
-                    offeredSyncProvider = syncController.offeredSyncProvider,
+                    syncProvider = state.providerToConnect(syncController.offeredSyncProvider),
                     onConnectSyncProvider = onConnectSyncProvider,
                     syncState = state,
                 )

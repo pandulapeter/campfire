@@ -73,8 +73,9 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - **No action takes another's place as its state changes** (a double tap's second half would hit the opposite action):
   "Sync now" stays, disabled during a run, "Stop syncing" appears under it, a connection failure's reason sits under
   Connect. A run's progress takes the status line under the account, not a row of its own.
-- A failed connection is drawn as the invitation with the reason. Connecting is left through Cancel whether or not the
-  attempt still runs (on the web it never does).
+- A failed connection is drawn as the invitation with the reason, its Connect asking the failed account's own provider
+  (`providerToConnect`), never the one offered. Connecting is left through Cancel whether or not the attempt still runs
+  (on the web it never does).
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 
