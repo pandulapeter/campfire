@@ -16,6 +16,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalDensity
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.chords.ChordCell
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleChipBlock
@@ -54,7 +55,7 @@ internal class ScaleRowWidths {
 @Composable
 internal fun rememberDockRowsOrder(content: DockContent?, stepper: SongStepper?, cells: List<ChordCell>, isHeld: () -> Boolean): DockRowsOrder {
     val names = remember(cells) { cells.mapTo(mutableSetOf()) { it.name } }
-    val chordsOnScreen = rememberChordsOnScreen(stepper, content?.model?.sections.orEmpty(), names)
+    val chordsOnScreen = rememberChordsOnScreen(stepper, content?.model?.sections.orEmpty(), names, content?.model?.notation ?: ChordNotation.STANDARD)
     val groupsOnScreen = rememberScaleGroupsOnScreen(stepper, content?.model?.scaleGroups.orEmpty())
     val chordOrder = rememberSettledForDockOrder(chordsOnScreen, isHeld)
     val groupOrder = rememberSettledForDockOrder(groupsOnScreen, isHeld)

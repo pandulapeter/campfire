@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
@@ -31,14 +32,14 @@ internal class ChordsOnScreenTest {
 
     @Test
     fun `a page starting with a section is headed by the first chord the section plays`() {
-        assertEquals("Am", firstChordFrom(sections, 0, 0, names))
-        assertEquals("F", firstChordFrom(sections, 2, 0, names))
-        assertEquals("E", firstChordFrom(sections, 3, 0, names))
+        assertEquals("Am", firstChordFrom(sections, 0, 0, names, ChordNotation.STANDARD))
+        assertEquals("F", firstChordFrom(sections, 2, 0, names, ChordNotation.STANDARD))
+        assertEquals("E", firstChordFrom(sections, 3, 0, names, ChordNotation.STANDARD))
     }
 
     @Test
     fun `the chords on the screen are every chord its lines play`() =
-        assertEquals(setOf("Am", "C", "D", "F"), chordsOnScreen(sections, listOf(piece(0), piece(1), piece(2)), names))
+        assertEquals(setOf("Am", "C", "D", "F"), chordsOnScreen(sections, listOf(piece(0), piece(1), piece(2)), names, ChordNotation.STANDARD))
 
     @Test
     fun `a section split over two pages marks on each only the chords of its lines there`() {
@@ -47,8 +48,8 @@ internal class ChordsOnScreenTest {
                 SectionPart.Lines(lines = listOf(lyrics("Am"), lyrics("C"), lyrics("D"))),
             ),
         )
-        assertEquals(setOf("Am", "C"), chordsOnScreen(listOf(verse), listOf(piece(0, 0..0), piece(0, 1..1)), names))
-        assertEquals(setOf("D"), chordsOnScreen(listOf(verse), listOf(piece(0, 2..2)), names))
+        assertEquals(setOf("Am", "C"), chordsOnScreen(listOf(verse), listOf(piece(0, 0..0), piece(0, 1..1)), names, ChordNotation.STANDARD))
+        assertEquals(setOf("D"), chordsOnScreen(listOf(verse), listOf(piece(0, 2..2)), names, ChordNotation.STANDARD))
     }
 
     @Test
@@ -59,7 +60,7 @@ internal class ChordsOnScreenTest {
             parts = listOf(SectionPart.Lines(lines = listOf(lyrics("Am"), ChordProLine.Lyrics(text = "words", chords = emptyList()), lyrics("E")))),
             isOnCard = false,
         )
-        assertEquals(setOf("E"), chordsOnScreen(listOf(verse), listOf(piece(0, 1..1)), names))
+        assertEquals(setOf("E"), chordsOnScreen(listOf(verse), listOf(piece(0, 1..1)), names, ChordNotation.STANDARD))
     }
 
     @Test
@@ -76,7 +77,7 @@ internal class ChordsOnScreenTest {
             ),
             isOnCard = false,
         )
-        assertEquals(setOf("E", "C", "D"), chordsOnScreen(listOf(grid), listOf(piece(0)), names))
+        assertEquals(setOf("E", "C", "D"), chordsOnScreen(listOf(grid), listOf(piece(0)), names, ChordNotation.STANDARD))
     }
 
     @Test
@@ -94,26 +95,26 @@ internal class ChordsOnScreenTest {
             ),
             isOnCard = false,
         )
-        assertEquals(setOf("Am", "C", "E"), chordsOnScreen(listOf(tab), listOf(piece(0, 0..1)), names))
+        assertEquals(setOf("Am", "C", "E"), chordsOnScreen(listOf(tab), listOf(piece(0, 0..1)), names, ChordNotation.STANDARD))
     }
 
     @Test
-    fun `a screen of no chords marks the chord it is headed by`() = assertEquals(setOf("F"), chordsOnScreen(sections, listOf(piece(1)), names))
+    fun `a screen of no chords marks the chord it is headed by`() = assertEquals(setOf("F"), chordsOnScreen(sections, listOf(piece(1)), names, ChordNotation.STANDARD))
 
     @Test
-    fun `a section of no chords is headed by the next chord played`() = assertEquals("F", firstChordFrom(sections, 1, 0, names))
+    fun `a section of no chords is headed by the next chord played`() = assertEquals("F", firstChordFrom(sections, 1, 0, names, ChordNotation.STANDARD))
 
     @Test
-    fun `past the last chord the page is headed by the last one played`() = assertEquals("E", firstChordFrom(sections, 4, 0, names))
+    fun `past the last chord the page is headed by the last one played`() = assertEquals("E", firstChordFrom(sections, 4, 0, names, ChordNotation.STANDARD))
 
     @Test
     fun `annotations and chords the strip does not draw are passed over`() {
         val annotated = listOf(verse("N.C.", "D"))
-        assertEquals("D", firstChordFrom(annotated, 0, 0, names))
+        assertEquals("D", firstChordFrom(annotated, 0, 0, names, ChordNotation.STANDARD))
     }
 
     @Test
-    fun `a song playing none of the strip’s chords heads no page`() = assertNull(firstChordFrom(listOf(verse("G")), 0, 0, names))
+    fun `a song playing none of the strip’s chords heads no page`() = assertNull(firstChordFrom(listOf(verse("G")), 0, 0, names, ChordNotation.STANDARD))
 
     private fun piece(section: Int, items: IntRange = 0..0) = SongPiece(start = 0, end = 1, section = section, items = items)
 

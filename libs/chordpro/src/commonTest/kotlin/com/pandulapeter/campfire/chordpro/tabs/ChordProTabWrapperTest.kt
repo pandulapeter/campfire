@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.tabs
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -379,7 +380,7 @@ class ChordProTabWrapperTest {
     @Test
     fun `preformatted text that fits is returned as it is`() {
         val lines = listOf("    Am         C", "Hello darkness my old friend")
-        assertSame(lines, ChordProTabWrapper.wrapPreformatted(lines, maxColumns = 40).single())
+        assertSame(lines, ChordProTabWrapper.wrapPreformatted(lines, maxColumns = 40, notation = ChordNotation.STANDARD).single())
     }
 
     @Test
@@ -389,7 +390,7 @@ class ChordProTabWrapperTest {
                 listOf("    Am", "Hello darkness"),
                 listOf("C", "my old friend"),
             ),
-            ChordProTabWrapper.wrapPreformatted(listOf("    Am         C", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("    Am         C", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.STANDARD),
         )
     }
 
@@ -397,7 +398,7 @@ class ChordProTabWrapperTest {
     fun `a line of lyrics alone is cut between its words`() {
         assertEquals(
             listOf(listOf("one two"), listOf("three"), listOf("four")),
-            ChordProTabWrapper.wrapPreformatted(listOf("one two three four"), maxColumns = 9),
+            ChordProTabWrapper.wrapPreformatted(listOf("one two three four"), maxColumns = 9, notation = ChordNotation.STANDARD),
         )
     }
 
@@ -405,13 +406,13 @@ class ChordProTabWrapperTest {
     fun `a word longer than the row is cut inside it`() {
         assertEquals(
             listOf(listOf("abcd"), listOf("efgh"), listOf("ij")),
-            ChordProTabWrapper.wrapPreformatted(listOf("abcdefghij"), maxColumns = 4),
+            ChordProTabWrapper.wrapPreformatted(listOf("abcdefghij"), maxColumns = 4, notation = ChordNotation.STANDARD),
         )
     }
 
     @Test
     fun `lines that are not chord names are cut on their own`() {
-        val rows = ChordProTabWrapper.wrapPreformatted(listOf("first line of words", "second line of words"), maxColumns = 12)
+        val rows = ChordProTabWrapper.wrapPreformatted(listOf("first line of words", "second line of words"), maxColumns = 12, notation = ChordNotation.STANDARD)
         assertTrue(rows.all { it.size == 1 })
         assertEquals("first line of words second line of words", rows.joinToString(" ") { it.single() })
     }
@@ -462,9 +463,25 @@ class ChordProTabWrapperTest {
 
     @Test
     fun `a line of chord names with a second shape’s star is a line of chords but a starred word alone is not`() {
-        assertTrue(ChordProTabWrapper.isChordLine("       G              Am7           G/B*          Am7"))
-        assertFalse(ChordProTabWrapper.isChordLine("*Slowly"))
-        assertFalse(ChordProTabWrapper.isChordLine("G* the end"))
+        assertTrue(ChordProTabWrapper.isChordLine("       G              Am7           G/B*          Am7", ChordNotation.STANDARD))
+        assertFalse(ChordProTabWrapper.isChordLine("*Slowly", ChordNotation.STANDARD))
+        assertFalse(ChordProTabWrapper.isChordLine("G* the end", ChordNotation.STANDARD))
+    }
+
+    @Test
+    fun `a row of swaras in a tab is a row of chords only in the Sargam notation`() {
+        val block = listOf("Sa   Re   Ga   Ma", "one  two  six  ten")
+
+        assertFalse(ChordProTabWrapper.isChordLine(block.first(), ChordNotation.STANDARD))
+        assertTrue(ChordProTabWrapper.isChordLine(block.first(), ChordNotation.SARGAM))
+        assertEquals(
+            listOf(listOf("Sa   Re"), listOf("Ga   Ma"), listOf("one  two"), listOf("six  ten")),
+            ChordProTabWrapper.wrapPreformatted(block, maxColumns = 10, notation = ChordNotation.STANDARD),
+        )
+        assertEquals(
+            listOf(listOf("Sa   Re", "one  two"), listOf("Ga   Ma", "six  ten")),
+            ChordProTabWrapper.wrapPreformatted(block, maxColumns = 10, notation = ChordNotation.SARGAM),
+        )
     }
 
     /** The rows' lines as text, which is what most of these tests are about. */

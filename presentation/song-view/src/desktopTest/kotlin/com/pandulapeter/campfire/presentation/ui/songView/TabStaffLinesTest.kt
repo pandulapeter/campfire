@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,7 +39,7 @@ internal class TabStaffLinesTest {
 
     @Test
     fun `two staff lines holding the same fret share its layout`() {
-        val staffLines = TabStaffLines(styles, textMeasurer)
+        val staffLines = TabStaffLines(styles, textMeasurer, ChordNotation.STANDARD)
         val first = staffLines.line(TabRowLine("e|---3---|", isStaffLine = true)).texts.single { it.layout.layoutInput.text.text == "3" }
         val second = staffLines.line(TabRowLine("B|-3-----|", isStaffLine = true)).texts.single { it.layout.layoutInput.text.text == "3" }
 
@@ -52,6 +53,7 @@ internal class TabStaffLinesTest {
             lines = listOf("  Am      C       G", "e|--5---|--3---|--3---|--7---|", "B|--5---|--1---|--0---|--8---|"),
             styles = styles,
             textMeasurer = textMeasurer,
+            notation = ChordNotation.STANDARD,
             isPreformatted = false,
         )
         val whole = rows.at(Int.MAX_VALUE)
@@ -65,7 +67,7 @@ internal class TabStaffLinesTest {
 
     @Test
     fun `a string name and a fret of the same text keep their own styles`() {
-        val texts = TabStaffLines(styles, textMeasurer).line(TabRowLine("3|---3---|", isStaffLine = true)).texts
+        val texts = TabStaffLines(styles, textMeasurer, ChordNotation.STANDARD).line(TabRowLine("3|---3---|", isStaffLine = true)).texts
 
         assertEquals(2, texts.size)
         assertNotSame(texts[0].layout, texts[1].layout)

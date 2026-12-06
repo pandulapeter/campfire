@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
@@ -28,11 +29,12 @@ import kotlin.math.roundToInt
  * lyrics' face's bold tabular figures (a string's name in the regular weight), centred on its string and on the columns
  * it takes, in the proportions of the sheet music's tab staff ([TabEngraving]). Every other line of a run is set
  * in the lyrics' face from the column each word starts at, pushed along where the word before it ran past its columns,
- * since a proportional word is not as wide as the characters it was typed in; a line of chord names in the chords' style.
+ * since a proportional word is not as wide as the characters it was typed in; a line of chord names (in [notation]) in
+ * the chords' style.
  * A run's thousands of frets are a few dozen distinct texts, and a layout is placed and coloured only when drawn, so each
  * distinct text is laid out once per style and shared by every line and every column count of the run that holds it.
  */
-internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMeasurer) {
+internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMeasurer, private val notation: ChordNotation) {
 
     private val textStyle = styles.text
     private val nameStyle = textStyle.copy(
@@ -87,7 +89,7 @@ internal class TabStaffLines(styles: RunStyles, private val textMeasurer: TextMe
     }
 
     private fun wordLine(text: String): TabLine {
-        val isChord = ChordProTabWrapper.isChordLine(text)
+        val isChord = ChordProTabWrapper.isChordLine(text, notation)
         var end = Float.NEGATIVE_INFINITY
         val texts = WORD.findAllInOnePass(text).map { word ->
             val layout = (if (isChord) chords else words)[word.value]

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 import com.pandulapeter.campfire.presentation.ui.notation.NotationDrawing
 import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.notation.abcTune
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
@@ -52,6 +53,9 @@ internal class PrintRows(
      * song does, so tablature, grids, and sheet music keep their insides and only move to that edge. Null outside a song.
      */
     var direction: WritingDirection? = null
+
+    /** The notation the song being laid out names its chords in, which tells a tab's row of chord names from words. */
+    var notation = ChordNotation.STANDARD
 
     // The page reads from the title down to the lyrics: the title large, the details and the section labels smaller and
     // gray, so that a label is never taken for a chord, and only tablature and grids in the monospace face.
@@ -218,7 +222,7 @@ internal class PrintRows(
     private fun tabRows(lines: List<ChordProLine>, sectionLabel: String?, lineWidth: Float): List<Row> {
         val run = lines.map { (it as ChordProLine.Tab).text }
         val label = (lines.first() as ChordProLine.Tab).label?.takeUnless { it == sectionLabel }?.let { labelRows(it, lineWidth) }.orEmpty()
-        val systems = if (ChordProTabWrapper.isTablature(run)) tabEngraver.rows(run, lineWidth) else monospaceRows(run, isSelectable = true, lineWidth)
+        val systems = if (ChordProTabWrapper.isTablature(run)) tabEngraver.rows(run, lineWidth, notation) else monospaceRows(run, isSelectable = true, lineWidth)
         return label + systems.atLineEnd(lineWidth)
     }
 
@@ -251,9 +255,9 @@ internal class PrintRows(
      */
     private fun monospaceRows(run: List<String>, isSelectable: Boolean, lineWidth: Float): List<Row> = buildList {
         val characters = (lineWidth / measure("M", tabStyle)).toInt().coerceAtLeast(1)
-        ChordProTabWrapper.wrapPreformatted(run, characters).forEach { system ->
+        ChordProTabWrapper.wrapPreformatted(run, characters, notation).forEach { system ->
             val rows = system.flatMap { line ->
-                if (!isSelectable || !ChordProTabWrapper.isChordLine(line)) return@flatMap wrapped(line, tabStyle, lineWidth, isSelectable)
+                if (!isSelectable || !ChordProTabWrapper.isChordLine(line, notation)) return@flatMap wrapped(line, tabStyle, lineWidth, isSelectable)
                 wrapped(line, gridStyle, lineWidth, isSelectable = false).map { row -> row.copy(parts = row.parts + row.parts.map(tabEngraver::selectable)) }
             }
             val systemHeight = rows.sumOf { it.height.toDouble() }.toFloat()

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import kotlin.test.Test
@@ -45,31 +46,32 @@ internal class SongTextMeasurementsTest {
 
     @Test
     fun `every chunk of a tab run shares one set of rows`() {
-        assertSame(measurements.tabRows(staff, styles), measurements.tabRows(staff.toList(), styles.copy(text = style.copy())))
+        assertSame(measurements.tabRows(staff, styles, ChordNotation.STANDARD), measurements.tabRows(staff.toList(), styles.copy(text = style.copy()), ChordNotation.STANDARD))
     }
 
     @Test
     fun `a different run or a different style has rows of its own`() {
-        val rows = measurements.tabRows(staff, styles)
-        assertNotSame(rows, measurements.tabRows(staff + "D|---2---|", styles))
-        assertNotSame(rows, measurements.tabRows(staff, styles.copy(monospaceText = monospaceStyle.copy(fontSize = 20.sp))))
-        assertNotSame(rows, measurements.tabRows(staff, styles.copy(text = style.copy(fontSize = 20.sp))))
+        val rows = measurements.tabRows(staff, styles, ChordNotation.STANDARD)
+        assertNotSame(rows, measurements.tabRows(staff + "D|---2---|", styles, ChordNotation.STANDARD))
+        assertNotSame(rows, measurements.tabRows(staff, styles.copy(monospaceText = monospaceStyle.copy(fontSize = 20.sp)), ChordNotation.STANDARD))
+        assertNotSame(rows, measurements.tabRows(staff, styles.copy(text = style.copy(fontSize = 20.sp)), ChordNotation.STANDARD))
+        assertNotSame(rows, measurements.tabRows(staff, styles, ChordNotation.SARGAM))
     }
 
     @Test
     fun `a run drawn preformatted has no staff even where its lines look like one`() {
-        val preformatted = measurements.tabRows(staff, styles, isPreformatted = true)
+        val preformatted = measurements.tabRows(staff, styles, ChordNotation.STANDARD, isPreformatted = true)
 
-        assertNotSame(measurements.tabRows(staff, styles), preformatted)
+        assertNotSame(measurements.tabRows(staff, styles, ChordNotation.STANDARD), preformatted)
         assertEquals(0, preformatted.rowGap)
         assertTrue(preformatted.at(1000).all { it.staff.strings.isEmpty() && it.staff.bars.isEmpty() })
     }
 
     @Test
     fun `the tab runs start over once there are too many of them`() {
-        val first = measurements.tabRows(staff, styles)
-        repeat(MAX_TAB_RUNS) { measurements.tabRows(listOf("e|---$it---|"), styles) }
-        assertNotSame(first, measurements.tabRows(staff, styles))
+        val first = measurements.tabRows(staff, styles, ChordNotation.STANDARD)
+        repeat(MAX_TAB_RUNS) { measurements.tabRows(listOf("e|---$it---|"), styles, ChordNotation.STANDARD) }
+        assertNotSame(first, measurements.tabRows(staff, styles, ChordNotation.STANDARD))
     }
 
     @Test

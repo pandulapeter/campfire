@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLayout
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridMetrics
@@ -77,11 +78,13 @@ internal class SongTextMeasurements(
     fun fragmentWidth(fragment: String) = fragmentWidths.bounded().getOrPut(fragment) { measureFragment(fragment) }
 
     /**
-     * The rows of the tab run of [lines] in [styles], one for every chunk the run is drawn as, wrapped as preformatted
-     * text whatever its lines look like where [isPreformatted] (see [TabRows]).
+     * The rows of the tab run of [lines] in [styles], its chord names in [notation], one for every chunk the run is drawn
+     * as, wrapped as preformatted text whatever its lines look like where [isPreformatted] (see [TabRows]).
      */
-    fun tabRows(lines: List<String>, styles: RunStyles, isPreformatted: Boolean = false) =
-        tabRows.boundedTo(MAX_TAB_RUNS).getOrPut(TabRunKey(lines, styles, isPreformatted)) { TabRows(lines, styles, textMeasurer, isPreformatted) }
+    fun tabRows(lines: List<String>, styles: RunStyles, notation: ChordNotation, isPreformatted: Boolean = false) =
+        tabRows.boundedTo(MAX_TAB_RUNS).getOrPut(TabRunKey(lines, styles, notation, isPreformatted)) {
+            TabRows(lines, styles, textMeasurer, notation, isPreformatted)
+        }
 
     /**
      * The bars of the grid run [run] in [styles], their columns measured once for every chunk the run is drawn as, so that
@@ -115,7 +118,7 @@ internal class SongTextMeasurements(
     private fun <K, V> HashMap<K, V>.boundedTo(max: Int) = also { if (size >= max) clear() }
 
     /** The styles are part of the key, since the ones a run is drawn in are none of the three this is keyed by. */
-    private data class TabRunKey(val lines: List<String>, val styles: RunStyles, val isPreformatted: Boolean)
+    private data class TabRunKey(val lines: List<String>, val styles: RunStyles, val notation: ChordNotation, val isPreformatted: Boolean)
 }
 
 internal const val LINE_HEIGHT_SAMPLE = "X"

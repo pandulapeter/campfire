@@ -110,7 +110,7 @@ class ChordProSargamTest {
         assertEquals(listOf("Sa", "Ma♯m7♭5", "Pa/Ni", "Re(add9)"), listOf("Sa", "Ma#m7b5", "Pa/Ni", "Re(add9)").map(ChordProNotation::withAccidentalSigns))
         assertTrue(listOf("Sa", "dham", "Ma#dim", "Ma♯", "Pa7/Ni", "(Pa7)", "Sa6/9").all(ChordProSargam::isDegree))
         assertFalse(listOf("Sab", "Pa/E", "Sax", "Chorus", "Mi").any(ChordProSargam::isDegree))
-        assertTrue(ChordProChordNames.isDisplayedChordName("dha7"))
+        assertTrue(ChordProChordNames.isDisplayedChordName("dha7", ChordNotation.SARGAM))
         assertEquals(1, ChordProHighlighter.chordsOfShownText("Intro: [Ma#m7]", ChordNotation.SARGAM).size)
         assertEquals(0, ChordProHighlighter.chordsOfShownText("Intro: [Ma#m7]", ChordNotation.NASHVILLE).size)
     }

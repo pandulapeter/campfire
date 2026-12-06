@@ -212,10 +212,7 @@ internal fun SongSectionContent(
                     // Never reached: tablature, grid, and verbatim lines are always part of a run of their own.
                     is ChordProLine.Tab, is ChordProLine.Grid, is ChordProLine.Verbatim -> Unit
 
-                    ChordProLine.Blank -> Text(
-                        text = "",
-                        style = lyricsStyle,
-                    )
+                    ChordProLine.Blank -> Text(text = "", style = lyricsStyle)
                 }
 
                 is SectionItem.RunSlot -> {
@@ -239,6 +236,7 @@ internal fun SongSectionContent(
                         runStyles = runStyles,
                         textMeasurements = textMeasurements,
                         notations = notations,
+                        notation = notation,
                     )
                     item = lastSlotItem
                 }
@@ -334,6 +332,7 @@ private fun SectionRun(
     runStyles: RunStyles,
     textMeasurements: SongTextMeasurements,
     notations: SongNotations,
+    notation: ChordNotation,
 ) {
     val runModifier = if (!hasToggle || foldedRuns == null) {
         Modifier
@@ -382,8 +381,8 @@ private fun SectionRun(
             // of a staff, and be drawn with strokes through it.
             kind == FoldableKind.TAB || kind == FoldableKind.VERBATIM -> {
                 val lines = remember(run) { run.map { it.monospaceText.orEmpty() } }
-                val rows = remember(lines, runStyles, textMeasurements, kind) {
-                    textMeasurements.tabRows(lines, runStyles, isPreformatted = kind == FoldableKind.VERBATIM)
+                val rows = remember(lines, runStyles, textMeasurements, kind, notation) {
+                    textMeasurements.tabRows(lines, runStyles, notation, isPreformatted = kind == FoldableKind.VERBATIM)
                 }
                 shownSlots.forEach { slot ->
                     SongTabBlock(

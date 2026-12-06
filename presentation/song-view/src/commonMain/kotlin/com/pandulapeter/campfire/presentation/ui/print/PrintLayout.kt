@@ -234,6 +234,7 @@ private class PrintLayouter(
         // direction starts a page of its own.
         if (columns > 1 && (direction == WritingDirection.RIGHT_TO_LEFT) != (printRows.direction == WritingDirection.RIGHT_TO_LEFT)) newPage()
         printRows.direction = direction
+        printRows.notation = entry.notationChords.notation
         val title = entry.index?.let { "$it. ${entry.title}" } ?: entry.title
         val heading = printRows.wrapped(title, printRows.titleStyle).toMutableList()
         if (options.showMetadata) entry.artist?.takeIf { it.isNotBlank() }?.let { heading += printRows.wrapped(it) }

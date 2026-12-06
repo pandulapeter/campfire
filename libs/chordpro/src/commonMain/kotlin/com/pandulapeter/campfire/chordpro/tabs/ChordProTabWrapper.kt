@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.tabs
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
@@ -92,7 +93,8 @@ public object ChordProTabWrapper {
      * Cuts [lines], a run of preformatted text inside a tab environment (one that is not tablature, see [isTablature]),
      * into rows of at most [maxColumns] characters, so that none of it is out of reach past the edge of a screen that
      * is only ever scrolled up and down. Such a run is chord names written over lyrics, whose columns only line up
-     * while the two lines are cut at the same places, so a line of nothing but chord names is cut together with the
+     * while the two lines are cut at the same places, so a line of nothing but chord names (in [notation], see
+     * [isChordLine]) is cut together with the
      * line under it and every other line on its own, the rows following each other with no gap, the way wrapped text
      * does. A cut falls in front of the last column that is a space on every line it is made in, so that words and
      * chord names stay whole, and only a word longer than the whole row is cut inside it. The spaces a cut leaves at the
@@ -102,7 +104,7 @@ public object ChordProTabWrapper {
      * The run comes back as a single row whenever it fits as it is, and so does one that would wrap into more row lines
      * than half its characters, for the reason [wrapLines] gives.
      */
-    public fun wrapPreformatted(lines: List<String>, maxColumns: Int): List<List<String>> {
+    public fun wrapPreformatted(lines: List<String>, maxColumns: Int, notation: ChordNotation): List<List<String>> {
         if ((lines.maxOfOrNull { it.length } ?: 0) <= maxColumns) return listOf(lines)
         val capacity = maxColumns.coerceAtLeast(1)
         val budget = lines.size + lines.sumOf { it.length } / 2
@@ -110,7 +112,7 @@ public object ChordProTabWrapper {
         var lineCount = 0
         var index = 0
         while (index < lines.size) {
-            val groupSize = if (index + 1 < lines.size && isChordLine(lines[index]) && !isChordLine(lines[index + 1])) 2 else 1
+            val groupSize = if (index + 1 < lines.size && isChordLine(lines[index], notation) && !isChordLine(lines[index + 1], notation)) 2 else 1
             cutTogether(lines.subList(index, index + groupSize), capacity).forEach { row ->
                 lineCount += row.size
                 if (lineCount > budget) return listOf(lines)
@@ -149,15 +151,15 @@ public object ChordProTabWrapper {
     /**
      * Whether [line] holds chord names and nothing else a reader would sing: a bar line, a slash or a repeat count
      * (`x2`) may stand between them, and a name may be put in parentheses and keeps its own (`5(7)`). The song has
-     * already been converted into the reader's notation, so a name is one as a page may show it (`Sol`, `6-`, `IV`); a
+     * already been converted into the reader's [notation], so a name is one as a page may show it (`Sol`, `6-`, `IV`); a
      * bare `I` stands between them like a bar line but makes no row of chords on its own, since it is a word far more
      * often than it is a chord.
      */
-    public fun isChordLine(line: String): Boolean {
+    public fun isChordLine(line: String, notation: ChordNotation): Boolean {
         val words = ChordProTokens.words(line).map { it.value }
-        return words.any(::isChordWord) && words.all { word ->
+        return words.any { isChordWord(it, notation) } && words.all { word ->
             val trimmed = word.trim('(', ')')
-            trimmed.isEmpty() || trimmed == ROMAN_ONE || isChordWord(word) || trimmed.none(Char::isLetterOrDigit) || repeatCountRegex.matches(trimmed)
+            trimmed.isEmpty() || trimmed == ROMAN_ONE || isChordWord(word, notation) || trimmed.none(Char::isLetterOrDigit) || repeatCountRegex.matches(trimmed)
         }
     }
 
@@ -166,8 +168,9 @@ public object ChordProTabWrapper {
      * them written across words (`(G`, `D)`) — the parentheses inside a name kept, since they are part of it (`5(7)`, a
      * numbered extension, and `C(add9)`) — and the stars marking a second shape of it left out (`G/B*`).
      */
-    internal fun isChordWord(word: String) = ChordProChordNames.withoutShapeMark(word).let { name ->
-        ChordProChordNames.isDisplayedChordName(name.trim('(', ')')) || ChordProChordNames.isDisplayedChordName(withoutUnmatchedParentheses(name))
+    internal fun isChordWord(word: String, notation: ChordNotation) = ChordProChordNames.withoutShapeMark(word).let { name ->
+        ChordProChordNames.isDisplayedChordName(name.trim('(', ')'), notation) ||
+            ChordProChordNames.isDisplayedChordName(withoutUnmatchedParentheses(name), notation)
     }
 
     /** [word] without the `(` it starts with or the `)` it ends with where nothing in it closes or opens them. */

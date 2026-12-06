@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.print
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.TabRowLine
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
@@ -43,22 +44,25 @@ internal class PrintTabEngraver(
     private val wordLineHeight = fontSize * WORD_LINE_HEIGHT_PER_EM
     private val strokeWidth = columnWidth * TabEngraving.STROKE_WIDTH_PER_COLUMN
 
-    /** The rows of a run of tablature, wrapped into systems of [lineWidth], a string spacing between two of them. */
-    fun rows(run: List<String>, lineWidth: Float): List<Row> =
+    /**
+     * The rows of a run of tablature, wrapped into systems of [lineWidth], a string spacing between two of them, its
+     * chord names in [notation].
+     */
+    fun rows(run: List<String>, lineWidth: Float, notation: ChordNotation): List<Row> =
         ChordProTabWrapper.wrapLines(run, (lineWidth / columnWidth).toInt().coerceAtLeast(1)).flatMapIndexed { index, system ->
-            listOfNotNull(Row(emptyList(), stringSpacing).takeIf { index > 0 }, systemRow(system))
+            listOfNotNull(Row(emptyList(), stringSpacing).takeIf { index > 0 }, systemRow(system, notation))
         }
 
     /** [part], drawn in another style, as it reaches the text layer: in the regular weight, and only there. */
     fun selectable(part: Part) = part.copy(style = part.style.copy(bold = false), isSelectable = true, isDrawn = false)
 
-    private fun systemRow(system: List<TabRowLine>): Row {
+    private fun systemRow(system: List<TabRowLine>, notation: ChordNotation): Row {
         val tops = system.runningFold(0f) { top, line -> top + if (line.isStaffLine) stringSpacing else wordLineHeight }
         val parts = system.flatMapIndexed { index, line ->
             val top = tops[index]
             // The invisible line shares its baseline with what is drawn of it: a string's, or a line of words'.
             val baseline = if (line.isStaffLine) top + (stringSpacing + textStyle.size * MONOSPACE_CAP_HEIGHT_PER_EM) / 2 else top + fontSize * TabEngraving.ASCENT_PER_EM
-            val drawn = if (line.isStaffLine) staffParts(line, top) else wordParts(line.text, top)
+            val drawn = if (line.isStaffLine) staffParts(line, top) else wordParts(line.text, top, notation)
             drawn + Part(line.text, y = baseline - textStyle.size * MONOSPACE_ASCENT_PER_EM, style = textStyle, isDrawn = false)
         }
         return Row(parts = parts, height = tops.last(), rules = staffRules(system, tops))
@@ -75,8 +79,8 @@ internal class PrintTabEngraver(
         }.toList()
     }
 
-    private fun wordParts(text: String, top: Float): List<Part> {
-        val style = if (ChordProTabWrapper.isChordLine(text)) chordStyle else wordStyle
+    private fun wordParts(text: String, top: Float, notation: ChordNotation): List<Part> {
+        val style = if (ChordProTabWrapper.isChordLine(text, notation)) chordStyle else wordStyle
         var end = Float.NEGATIVE_INFINITY
         return WORD.findAllInOnePass(text).map { word ->
             val x = maxOf(word.range.first * columnWidth, end + columnWidth * TabEngraving.MIN_WORD_GAP_PER_COLUMN)

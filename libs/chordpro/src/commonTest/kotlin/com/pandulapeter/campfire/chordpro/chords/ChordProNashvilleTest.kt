@@ -204,28 +204,28 @@ class ChordProNashvilleTest {
 
     @Test
     fun `a row of numbers over a staff travels with its columns and a lyric line of I does not`() {
-        assertTrue(ChordProChordNames.isDisplayedChordName("6-"))
-        assertTrue(ChordProChordNames.isDisplayedChordName("Sol"))
-        assertTrue(ChordProChordNames.isDisplayedChordName("IV"))
+        assertTrue(ChordProChordNames.isDisplayedChordName("6-", ChordNotation.NASHVILLE))
+        assertTrue(ChordProChordNames.isDisplayedChordName("Sol", ChordNotation.LATIN))
+        assertTrue(ChordProChordNames.isDisplayedChordName("IV", ChordNotation.ROMAN))
         assertEquals(
             listOf(listOf("    6-", "Hello darkness"), listOf("1", "my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("    6-         1", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("    6-         1", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.NASHVILLE),
         )
         assertEquals(
             listOf(listOf("I I I I I I"), listOf("Hello darkness"), listOf("my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("I I I I I I", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("I I I I I I", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.NASHVILLE),
         )
         assertEquals(
             listOf(listOf("    5(7)", "Hello darkness"), listOf("#4(6/9)", "my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("    5(7)       #4(6/9)", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("    5(7)       #4(6/9)", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.NASHVILLE),
         )
         assertEquals(
             listOf(listOf("(5(7)", "Hello darkness"), listOf("1(add9))", "my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("(5(7)          1(add9))", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("(5(7)          1(add9))", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.NASHVILLE),
         )
         assertEquals(
             listOf(listOf("    C(add9)", "Hello darkness"), listOf("(G)  x2", "my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("    C(add9)    (G)  x2", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("    C(add9)    (G)  x2", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.NASHVILLE),
         )
     }
 

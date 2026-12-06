@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 
@@ -23,7 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
  * on every frame of a scroll.
  */
 @Composable
-internal fun rememberChordsOnScreen(stepper: SongStepper?, sections: List<RenderSection>, names: Set<String>): Set<String> {
+internal fun rememberChordsOnScreen(stepper: SongStepper?, sections: List<RenderSection>, names: Set<String>, notation: ChordNotation): Set<String> {
     val onScreen by remember(stepper) { derivedStateOf { stepper?.shownPieces } }
-    return remember(sections, names, onScreen) { onScreen?.let { chordsOnScreen(sections, it, names) }.orEmpty() }
+    return remember(sections, names, notation, onScreen) { onScreen?.let { chordsOnScreen(sections, it, names, notation) }.orEmpty() }
 }

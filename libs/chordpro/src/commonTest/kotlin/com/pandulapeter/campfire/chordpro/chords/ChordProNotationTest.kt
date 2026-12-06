@@ -86,8 +86,8 @@ class ChordProNotationTest {
 
     @Test
     fun `a shown step with signs is still recognized as one`() {
-        assertTrue(ChordProChordNames.isDisplayedChordName("♭7(7sus4)"))
-        assertTrue(ChordProChordNames.isDisplayedChordName("♭VII"))
+        assertTrue(ChordProChordNames.isDisplayedChordName("♭7(7sus4)", ChordNotation.NASHVILLE))
+        assertTrue(ChordProChordNames.isDisplayedChordName("♭VII", ChordNotation.ROMAN))
     }
 
     @Test

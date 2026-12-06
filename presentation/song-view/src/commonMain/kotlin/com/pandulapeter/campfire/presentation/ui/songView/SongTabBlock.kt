@@ -27,6 +27,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Constraints
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabWrapper
 import com.pandulapeter.campfire.presentation.ui.songLayout.runSlotCount
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -150,10 +151,11 @@ internal class TabRows(
     private val lines: List<String>,
     private val styles: RunStyles,
     private val textMeasurer: TextMeasurer,
+    private val notation: ChordNotation,
     private val isPreformatted: Boolean,
 ) {
 
-    private val staffLines = if (!isPreformatted && ChordProTabWrapper.isTablature(lines)) TabStaffLines(styles, textMeasurer) else null
+    private val staffLines = if (!isPreformatted && ChordProTabWrapper.isTablature(lines)) TabStaffLines(styles, textMeasurer, notation) else null
 
     /** The gap between the systems of tablature, and nothing elsewhere. */
     val rowGap = staffLines?.stringSpacing ?: 0
@@ -201,7 +203,7 @@ internal class TabRows(
                     TabRow(lines = row.map(staffLines::line), staff = tabStaffGeometryOf(row))
                 }
             } else {
-                ChordProTabWrapper.wrapPreformatted(lines, maxColumns).map { row ->
+                ChordProTabWrapper.wrapPreformatted(lines, maxColumns, notation).map { row ->
                     TabRow(
                         lines = row.map(::preformattedLine),
                         staff = TabStaffGeometry(strings = emptyList(), bars = emptyList()),
@@ -225,7 +227,7 @@ internal class TabRows(
      * chords are, while another program's notation is only text.
      */
     private fun preformattedLine(line: String): TabLine {
-        val isChord = !isPreformatted && ChordProTabWrapper.isChordLine(line)
+        val isChord = !isPreformatted && ChordProTabWrapper.isChordLine(line, notation)
         val style = if (isChord) styles.monospaceChord else styles.monospaceText
         return TabLine.of(textMeasurer.measure(AnnotatedString(line), style, softWrap = false), isChord = isChord)
     }

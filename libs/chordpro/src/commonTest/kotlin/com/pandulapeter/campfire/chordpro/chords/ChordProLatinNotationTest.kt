@@ -236,7 +236,7 @@ class ChordProLatinNotationTest {
     fun `a Latin row of chords travels with the lyrics under it`() {
         assertEquals(
             listOf(listOf("    Lam", "Hello darkness"), listOf("Do", "my old friend")),
-            ChordProTabWrapper.wrapPreformatted(listOf("    Lam        Do", "Hello darkness my old friend"), maxColumns = 14),
+            ChordProTabWrapper.wrapPreformatted(listOf("    Lam        Do", "Hello darkness my old friend"), maxColumns = 14, notation = ChordNotation.LATIN),
         )
     }
 
