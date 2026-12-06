@@ -59,7 +59,7 @@ Each run gets its own `--out` and its own seed. The times are the Greek retrain'
 
 | # | Run | Command (from the main checkout's root) | Time |
 |---|---|---|---|
-| 1 | Gate, plain, seed 7 | `.venv/bin/python -I tools/page-model/gate.py /Users/pandulapeter/Projects/CampfirePageCorpus --synthetic /Users/pandulapeter/Projects/CampfireImportCorpus --no-marks --seed 7 --out /Users/pandulapeter/Projects/CampfirePageCorpus/.runs/gate-plain-indian-s7` | ~8 h |
+| 1 | Gate, plain, seed 7 | `.venv/bin/python -I tools/page-model/gate.py /Users/pandulapeter/Projects/CampfirePageCorpus --synthetic /Users/pandulapeter/Projects/CampfireImportCorpus --variants both --no-marks --seed 7 --out /Users/pandulapeter/Projects/CampfirePageCorpus/.runs/gate-plain-indian-s7` | ~8 h |
 | 2 | Gate, plain, seed 11 | the same with `--seed 11` and `…/gate-plain-indian-s11` | ~8 h |
 | 3 | Gate, marked, seed 7 | the same without `--no-marks`, with `--seed 7` and `…/gate-marked-indian-s7` | ~10 h |
 | 4 | Gate, marked, seed 11 | the same with `--seed 11` and `…/gate-marked-indian-s11` | ~10 h |
