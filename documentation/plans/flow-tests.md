@@ -10,7 +10,7 @@
 # Plan: automated tests of whole flows
 
 **Status:** steps 1, 2, and 4 done (`restart()` in `runAppTest`, the ten flows as `*FlowTest` classes in the packages of the
-screens they drive, and `RandomWalkTest`, short on every push and long from a fresh seed every night); step 3 still to do. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
+screens they drive, and `RandomWalkTest`, short on every push and long from a fresh seed every night); steps 3 and 5 still to do. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
 
 ## Why
 
@@ -40,6 +40,18 @@ Each is worth having without the next.
    exception or a screen with nothing to press. The review's ran 11,800 steps without a crash, so it guards against new ones. A failing seed becomes a
    flow of step 2. A nightly seed is replayed with `-Pcampfire.randomWalk.seed=<seed> -Pcampfire.randomWalk.steps=<steps>`, and the walk
    presses nothing that leaves the JVM.
+5. **Every screen and dialog, in every release build, on every push.** The tour is listed from the code, never by hand: every
+   `CampfireDestination` and every `DialogType`, so that a new one is toured without anybody adding it. Each is opened, covered by another
+   screen and uncovered, and its saved state written and restored, since a screen that only opens passes where coming back to it crashes.
+   It runs twice:
+   - **In the UI tests**, on the debug desktop build with the others, which catches what breaks in every build (the tag color popup's
+     unbounded measurement, 2026-12-05).
+   - **Inside each release build `tests.yml` already starts** (Android's on the emulator, iOS's on the simulator, the web's in headless
+     Chrome, the desktop's on Linux, Windows, and macOS), which catches what only the shipped binary breaks: ProGuard removed the desktop
+     enums' `values()`, so restoring the editor's panes crashed a Linux user going back to the editor from an import's review (5.2.4 to
+     5.8.1). The app tours itself when started with a launch argument only the start scripts pass, and exits with an error on any exception
+     or a screen that did not appear: one implementation in the exact binary that ships, rather than a driver per platform. The argument
+     does nothing else, and nothing a person can do sets it.
 
 ## Rules
 
