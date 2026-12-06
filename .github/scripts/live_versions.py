@@ -93,6 +93,17 @@ def linux_live_version(release):
     return match.group() if match else None
 
 
+def github_live_versions(release):
+    """
+    The Linux and web entries a GitHub release gives. A release is the latest from the moment it is published, which is
+    what starts its builds, so Linux is told of it only once its .deb is attached; until then, or for good if its build
+    fails, the Linux entry stays the previous release's.
+    """
+    version = linux_live_version(release)
+    is_packaged = any(asset.get("name", "").endswith(".deb") for asset in release.get("assets", []))
+    return {"linux": version if is_packaged else None, "web": version}
+
+
 def merged(previous, answers):
     """
     versions.json's content with the answers in it: a channel answered None, or not asked, keeps its previous entry, and
@@ -194,7 +205,7 @@ def ask_microsoft_store(identity_name):
 
 def ask_github(repository):
     token = os.environ["GITHUB_TOKEN"]
-    return linux_live_version(request_json("GET", f"https://api.github.com/repos/{repository}/releases/latest", lambda: token))
+    return github_live_versions(request_json("GET", f"https://api.github.com/repos/{repository}/releases/latest", lambda: token))
 
 
 def ask(bundle_identifier, package_name, identity_name, repository):
@@ -204,7 +215,7 @@ def ask(bundle_identifier, package_name, identity_name, repository):
         (["android"], lambda: {"android": ask_play(package_name)}),
         (["windows"], lambda: {"windows": ask_microsoft_store(identity_name)}),
         # The web app is published with every GitHub release, as the Linux packages are.
-        (["linux", "web"], lambda: dict.fromkeys(["linux", "web"], ask_github(repository))),
+        (["linux", "web"], lambda: ask_github(repository)),
     ]
     answers = {}
     for platforms, question in questions:

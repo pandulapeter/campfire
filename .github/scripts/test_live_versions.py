@@ -52,6 +52,12 @@ class LiveVersionsTest(unittest.TestCase):
         self.assertEqual("5.8.1", live_versions.linux_live_version({"tag_name": "v5.8.1"}))
         self.assertIsNone(live_versions.linux_live_version({"tag_name": "nightly"}))
 
+    def test_linux_waits_for_the_release_to_carry_its_packages(self):
+        release = {"tag_name": "5.8.2", "assets": [{"name": "Campfire-5.8.2-linux-amd64.AppImage"}]}
+        self.assertEqual({"linux": None, "web": "5.8.2"}, live_versions.github_live_versions(release))
+        release["assets"].append({"name": "Campfire-5.8.2-linux-amd64.deb"})
+        self.assertEqual({"linux": "5.8.2", "web": "5.8.2"}, live_versions.github_live_versions(release))
+
     def test_versions_compare_numerically(self):
         track = {"releases": [{"name": "5.9.0", "status": "completed"}, {"name": "5.10.0", "status": "completed"}]}
         self.assertEqual("5.10.0", live_versions.play_live_version(track))
@@ -110,7 +116,7 @@ class LiveVersionsTest(unittest.TestCase):
                 mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.1", "macos": "5.8.1"}), \
                 mock.patch.object(live_versions, "ask_play", side_effect=fail), \
                 mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.1"), \
-                mock.patch.object(live_versions, "ask_github", return_value=None), \
+                mock.patch.object(live_versions, "ask_github", return_value={"linux": None, "web": None}), \
                 mock.patch("builtins.print"):
             answers = Path(folder) / "answers.json"
             status = live_versions.main(["ask", str(answers), "bundle", "package", "identity", "owner/repository"])
