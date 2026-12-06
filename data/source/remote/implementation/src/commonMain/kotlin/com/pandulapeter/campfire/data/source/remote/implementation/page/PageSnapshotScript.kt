@@ -37,7 +37,9 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * as a chord row, every chord at the column of the character it was drawn over, above the line's words, which is the
  * shape the import reads a chord sheet in: columns counted as `:libs:chordpro`'s `Graphemes` counts a monospace
  * display's (`columnOf`), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
- * and a `<pre>`'s text are never taken for one.
+ * and a `<pre>`'s text are never taken for one. Chords set side by side in boxes of their own with nothing between them
+ * in the text (a row of chords over no lyric, as Czech songbooks set an intro) would reach `innerText` glued into one
+ * word (`CCCG7`): where a gap is drawn between two on one line, a space is written between them.
  *
  * A page that sets each word or syllable as a block or a flex item of its own, a chord stacked over one in a box of its
  * own (lecarnetdenotes.com), reaches `innerText` a chunk a line. A chord's name whose middle sits above the top of the
@@ -227,6 +229,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         };
         const raised = [];
         const stacked = new Map();
+        const names = [];
         // A lifted box is one chord whatever it holds, a name set in two elements (a root and its quality) included.
         const lifts = new Set();
         const chordBox = (element) => {
@@ -237,6 +240,56 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             glyphs.selectNodeContents(element);
             const box = glyphs.getBoundingClientRect();
             return box.height ? box : null;
+        };
+        // The element a chord's whole name is set in, where its root and its quality are set apart.
+        const wholeChord = (element) => {
+            let at = element;
+            while (at.parentElement && isInline(at.parentElement) && chordBox(at.parentElement) && names.filter((name) => at.parentElement.contains(name)).length === 1) at = at.parentElement;
+            return at;
+        };
+        // The text node beside an element, after it or before it, where nothing stands between them in the text (no
+        // whitespace, no line break, no block): what innerText glues to it.
+        const glued = (element, back) => {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+            walker.currentNode = back ? element : (element.lastChild || element);
+            for (let node = back ? walker.previousNode() : walker.nextNode(); node; node = back ? walker.previousNode() : walker.nextNode()) {
+                if (element.contains(node) || node.contains(element)) continue;
+                if (node.nodeType !== 3) { if (node.nodeName === 'BR' || !isInline(node)) return null; continue; }
+                if (!node.textContent.length) continue;
+                return /\s/.test(back ? node.textContent.slice(-1) : node.textContent[0]) || block(node.parentElement) !== block(element) ? null : node;
+            }
+            return null;
+        };
+        // Whether all the text glued to a chord on either side, and to that in turn, is chords' names: a row of links one
+        // letter each (an index from A to Z) is not a row of chords.
+        const isChordRun = (element) => {
+            for (const back of [false, true]) {
+                for (let at = element, count = 0; count < 64; count++) {
+                    const node = glued(at, back);
+                    if (!node) break;
+                    at = wholeChord(node.parentElement);
+                    if (!chordBox(at) || at.contains(element)) return false;
+                }
+            }
+            return true;
+        };
+        // Whether a chord and the text glued after it are drawn on one line with a gap between them, in an inline flow (a
+        // space between two flex or grid items would be an item of its own).
+        const isDrawnApart = (element, node) => {
+            let host = element.parentElement;
+            while (host && getComputedStyle(host).display === 'contents') host = host.parentElement;
+            if (!host || /flex|grid/.test(getComputedStyle(host).display)) return false;
+            const glyphs = document.createRange();
+            glyphs.selectNodeContents(element);
+            const before = glyphs.getBoundingClientRect();
+            const first = document.createRange();
+            first.setStart(node, 0);
+            first.setEnd(node, 1);
+            const after = first.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            const gap = style.direction === 'rtl' ? before.left - after.right : after.left - before.right;
+            const level = Math.min(before.bottom, after.bottom) - Math.max(before.top, after.top) >= Math.min(before.height, after.height) / 2;
+            return level && gap > (parseFloat(style.fontSize) || 16) * 0.2;
         };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
@@ -250,6 +303,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
             const box = chordBox(element);
             if (!box) continue;
+            names.push(element);
             if (isRaised(element, box, block)) { raised.push(element); continue; }
             const under = below(element);
             if (!under || block(under.node.parentElement) === block(element) || !isOver(box, under.box)) continue;
@@ -283,6 +337,18 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         const inRow = (element) => { for (let i = 0; i < rows.length; i++) if (rows[i].element.contains(element)) return true; return false; };
         const inline = [];
         for (const element of raised) if (!inRow(element)) inline.push(element);
+        // Chords set side by side, each in a box of its own drawn apart from the next with nothing between them in the text
+        // (a row of chords over no lyric), would reach innerText glued into one word (CCCG7): for the read, a space stands
+        // between each two, so the line is a chord row.
+        const placed = raised.concat(Array.from(stacked.keys()));
+        for (const name of new Set(names.map(wholeChord))) {
+            if (inRow(name) || placed.some((other) => name.contains(other) || other.contains(name))) continue;
+            const next = glued(name, false);
+            if (!next || !isDrawnApart(name, next) || !isChordRun(name)) continue;
+            const space = document.createTextNode(' ');
+            name.after(space);
+            sentinels.push(space);
+        }
         let chords = inline.length;
         stacked.forEach((height, element) => { for (let i = drawnCount; i < rows.length; i++) if (rows[i].element.contains(element)) { chords++; return; } });
         for (let i = 0; i < rows.length; i++) {

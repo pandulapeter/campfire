@@ -51,6 +51,24 @@ class PageSnapshotScriptTest {
         assertTrue("G       Em\nWhen the night has come\nC         D\nAnd the land is dark" in text, text)
     }
 
+    @Test
+    fun `chords drawn apart in boxes of their own over no lyric are written as a chord row`() {
+        val text = snapshotTextOf(
+            """
+            <style>
+                .intro .chord, .index a { display: inline-block; margin-right: 1em; }
+            </style>
+            <div class="intro"><span class="chord">C</span><span class="chord">Am</span><span class="chord"><b>G</b><i>7</i></span></div>
+            <div>Hello world</div>
+            <div class="index"><a>A</a><a>B</a><a>C</a><a>D</a><a>E</a><a>F</a><a>G</a><a>H</a><a>I</a><a>J</a></div>
+            """.trimIndent(),
+        )
+
+        assertTrue("C Am G7\nHello world" in text, text)
+        // A row of links one letter each is no row of chords, though its first ones are chords' names.
+        assertTrue("\nABCDEFGHIJ" in text, text)
+    }
+
     /** A chord as such pages set it, each of its name's [parts] in an element of its own (a root, then its quality). */
     private fun chord(vararg parts: String) =
         "<span class=\"anchor\"><span class=\"stack\">" + parts.joinToString("") { "<span class=\"name\">$it</span>" } + "</span></span>"

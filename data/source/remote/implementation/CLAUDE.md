@@ -148,7 +148,8 @@ cannot tell from no answer.
   `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what it
   skips, and a chord drawn above its syllable written as a chord row over its line, not glued into the word (inline,
   an absolutely positioned box over a zero-width anchor included) or left a chunk a line (stacked over a block or flex
-  item of its own), its column counted as `Graphemes` counts a display's (`PageSnapshotScript.kt`), a right-to-left sheet
+  item of its own), its column counted as `Graphemes` counts a display's, and chords drawn apart in boxes of their own
+  over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`), a right-to-left sheet
   `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a box) read again from where
   its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain text (`PageDrawnLinesScript.kt`),
   and a character reference printed as text decoded; title, address; per line, the structure marks the page model can
