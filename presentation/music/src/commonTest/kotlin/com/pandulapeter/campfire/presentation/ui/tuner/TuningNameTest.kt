@@ -23,6 +23,7 @@ class TuningNameTest {
         assertEquals("H", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.GERMAN))
         assertEquals("Si", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.LATIN))
         assertEquals("B", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.NASHVILLE))
+        assertEquals("B", noteOf(InstrumentTuning.GUITAR_DROP_B, ChordNotation.SARGAM))
         assertEquals("C#", noteOf(InstrumentTuning.GUITAR_DROP_C_SHARP, ChordNotation.STANDARD))
         assertEquals("Sol", noteOf(InstrumentTuning.BANJO, ChordNotation.LATIN))
     }

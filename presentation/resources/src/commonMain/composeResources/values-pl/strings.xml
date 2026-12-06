@@ -611,6 +611,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, liczone od tonacji piosenki, a w piosence molowej od jej własnej toniki. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
     <string name="settings_notation_roman">Cyfry rzymskie</string>
     <string name="settings_notation_roman_description">I IV V vi, liczone od tonacji piosenki: wielkie litery dla akordów durowych, małe dla molowych. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, liczone od tonacji piosenki, której toniką jest Sa: swary komal (obniżone) małymi literami (re, ga, dha, ni), Ma tivra jako Ma♯. Piosenka bez podanej tonacji jest liczona od tonacji, którą sugerują jej akordy, a edytor zawsze używa liter.</string>
     <string name="settings_accidentals">Znaki chromatyczne</string>
     <string name="settings_accidentals_description">Czy akord na czarnym klawiszu zapisywać z bemolem (%1$s), czy z krzyżykiem (%2$s). Przy ustawieniu „Jak w pliku” Campfire wybiera to, co pasuje do tonacji piosenki.</string>
     <string name="settings_accidentals_original">Jak w pliku</string>

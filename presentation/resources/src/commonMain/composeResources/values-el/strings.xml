@@ -579,6 +579,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, με βάση τον τόνο του τραγουδιού και, στα μινόρε τραγούδια, τη δική τους τονική. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
     <string name="settings_notation_roman">Λατινικοί αριθμοί</string>
     <string name="settings_notation_roman_description">I IV V vi, με βάση τον τόνο του τραγουδιού: κεφαλαία για τις ματζόρε συγχορδίες, πεζά για τις μινόρε. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, με βάση τον τόνο του τραγουδιού, με το Sa ως τονική: οι komal (υφεσμένες) σβάρες με πεζά (re, ga, dha, ni) και το tivra Ma ως Ma♯. Αν ένα τραγούδι δεν αναφέρει τόνο, η αρίθμηση ακολουθεί τον τόνο που υποδεικνύουν οι συγχορδίες του. Ο επεξεργαστής χρησιμοποιεί πάντα γράμματα.</string>
     <string name="settings_accidentals">Αλλοιώσεις</string>
     <string name="settings_accidentals_description">Αν μια συγχορδία σε μαύρο πλήκτρο γράφεται με ύφεση (%1$s) ή με δίεση (%2$s). Με την επιλογή «Όπως είναι», το Campfire διαλέγει ό,τι ταιριάζει στον τόνο του τραγουδιού.</string>
     <string name="settings_accidentals_original">Όπως είναι</string>

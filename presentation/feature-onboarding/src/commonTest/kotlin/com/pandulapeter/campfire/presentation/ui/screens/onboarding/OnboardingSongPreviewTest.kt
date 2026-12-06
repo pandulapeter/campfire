@@ -45,4 +45,10 @@ class OnboardingSongPreviewTest {
             onboardingPreviewChordNames(ChordNotation.NASHVILLE, UserPreferences.Accidentals.FLATS),
         )
     }
+
+    @Test
+    fun `sargam names every chord by its swara with the key as sa`() {
+        val names = onboardingPreviewChordNames(ChordNotation.SARGAM, UserPreferences.Accidentals.ORIGINAL)
+        assertEquals(listOf("Sa", "Sa7", "Ma", "Dham", "Pa"), listOf("E", "E7", "A", "C#m", "B").map { names[it] })
+    }
 }

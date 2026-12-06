@@ -139,8 +139,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in
   bulk: `ui/screens/songs`.
 - A song is named by its own header; renames happen only when asked or when lossless: `domain/implementation`.
-- Files use standard chord notation; German, Latin, Nashville, and Roman are display (German and Latin also input, Roman
-  for an import that names its key): `chordpro`, `chord-sheet`.
+- Files use standard chord notation; German, Latin, Nashville, Roman, and Sargam are display (German and Latin also
+  input, Roman for an import that names its key): `chordpro`, `chord-sheet`.
 
 ### Importing
 

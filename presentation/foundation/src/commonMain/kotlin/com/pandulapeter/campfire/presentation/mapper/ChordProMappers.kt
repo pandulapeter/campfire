@@ -19,6 +19,7 @@ fun UserPreferences.Notation.toChordNotation() = when (this) {
     UserPreferences.Notation.LATIN -> ChordNotation.LATIN
     UserPreferences.Notation.NASHVILLE -> ChordNotation.NASHVILLE
     UserPreferences.Notation.ROMAN -> ChordNotation.ROMAN
+    UserPreferences.Notation.SARGAM -> ChordNotation.SARGAM
 }
 
 /**

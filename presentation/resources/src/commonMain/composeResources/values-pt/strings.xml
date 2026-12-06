@@ -580,6 +580,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, contados a partir do tom da música; uma música menor, a partir da própria tônica. Uma música sem tom indicado é contada a partir do tom que os acordes sugerem, e o editor usa sempre letras.</string>
     <string name="settings_notation_roman">Algarismos romanos</string>
     <string name="settings_notation_roman_description">I IV V vi, contados a partir do tom da música: maiúsculas para acordes maiores, minúsculas para menores. Uma música sem tom indicado é contada a partir do tom que os acordes sugerem, e o editor usa sempre letras.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, contados a partir do tom da música, sendo Sa a tônica: os swaras komal (bemóis) em minúsculas (re, ga, dha, ni) e o Ma tivra como Ma♯. Uma música sem tom indicado é contada a partir do tom que os acordes sugerem, e o editor usa sempre letras.</string>
     <string name="settings_accidentals">Acidentes</string>
     <string name="settings_accidentals_description">Se um acorde numa tecla preta é escrito com bemol (%1$s) ou com sustenido (%2$s). Com “Original”, o Campfire escolhe o que combina com o tom da música.</string>
     <string name="settings_accidentals_original">Original</string>

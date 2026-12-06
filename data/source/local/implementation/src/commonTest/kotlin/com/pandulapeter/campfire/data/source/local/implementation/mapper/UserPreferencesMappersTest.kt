@@ -370,6 +370,7 @@ internal class UserPreferencesMappersTest {
         }
         assertEquals("latin", UserPreferencesDocument(notation = "latin").toModel().toDocument().notation)
         assertEquals(UserPreferences.Notation.ROMAN, UserPreferencesDocument(notation = "roman").toModel().chordSpelling.notation)
+        assertEquals(UserPreferences.Notation.SARGAM, UserPreferencesDocument(notation = "sargam").toModel().chordSpelling.notation)
         assertEquals(UserPreferences.Notation.STANDARD, UserPreferencesDocument(notation = "solfege").toModel().chordSpelling.notation)
     }
 

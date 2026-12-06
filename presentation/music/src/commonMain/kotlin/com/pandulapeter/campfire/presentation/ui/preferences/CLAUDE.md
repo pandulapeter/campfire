@@ -78,7 +78,7 @@ another preference takes what it adds:
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
   shapes kept.
 - **Chord degrees** (`areChordDegreesEnabled`): off by default, since numerals a reader never asked for look like the
-  notation gone wrong; disabled while no diagram it labels is drawn (a song's in neither numbering, or a scale sheet's,
+  notation gone wrong; disabled while no diagram it labels is drawn (a song's in no numbering, or a scale sheet's,
   which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
   sheet's numerals.
 - **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the Scales feature off, disabled with the chords off

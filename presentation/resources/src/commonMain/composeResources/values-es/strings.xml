@@ -579,6 +579,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, contados desde la tonalidad de la canción; una canción menor, desde su propia tónica. Una canción que no indica tonalidad se cuenta desde la que sugieren sus acordes, y el editor siempre usa letras.</string>
     <string name="settings_notation_roman">Números romanos</string>
     <string name="settings_notation_roman_description">I IV V vi, contados desde la tonalidad de la canción: mayúsculas para los acordes mayores y minúsculas para los menores. Una canción que no indica tonalidad se cuenta desde la que sugieren sus acordes, y el editor siempre usa letras.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, contados desde la tonalidad de la canción, con Sa como tónica: los swaras komal (bemoles) en minúsculas (re, ga, dha, ni) y el Ma tivra como Ma♯. Una canción que no indica tonalidad se cuenta desde la que sugieren sus acordes, y el editor siempre usa letras.</string>
     <string name="settings_accidentals">Alteraciones</string>
     <string name="settings_accidentals_description">Si un acorde sobre una tecla negra se escribe como bemol (%1$s) o como sostenido (%2$s). Con «Original», Campfire elige lo que mejor encaje con la tonalidad de la canción.</string>
     <string name="settings_accidentals_original">Original</string>

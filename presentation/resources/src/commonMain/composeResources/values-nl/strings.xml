@@ -579,6 +579,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, geteld vanaf de toonsoort van het nummer, een nummer in mineur vanaf zijn eigen grondtoon. Een nummer zonder toonsoort wordt geteld vanaf de toonsoort die de akkoorden doen vermoeden, en de editor gebruikt altijd letters.</string>
     <string name="settings_notation_roman">Romeinse cijfers</string>
     <string name="settings_notation_roman_description">I IV V vi, geteld vanaf de toonsoort van het nummer: hoofdletters voor majeurakkoorden, kleine letters voor mineur. Een nummer zonder toonsoort wordt geteld vanaf de toonsoort die de akkoorden doen vermoeden, en de editor gebruikt altijd letters.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, geteld vanaf de toonsoort van het nummer, met Sa als grondtoon: komal (verlaagde) swara\'s in kleine letters (re, ga, dha, ni), tivra Ma als Ma♯. Een nummer zonder toonsoort wordt geteld vanaf de toonsoort die de akkoorden doen vermoeden, en de editor gebruikt altijd letters.</string>
     <string name="settings_accidentals">Voortekens</string>
     <string name="settings_accidentals_description">Of een akkoord op een zwarte toets als mol (%1$s) of als kruis (%2$s) wordt geschreven. Bij ‘Origineel’ kiest Campfire wat bij de toonsoort van het nummer past.</string>
     <string name="settings_accidentals_original">Origineel</string>

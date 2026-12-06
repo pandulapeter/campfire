@@ -620,6 +620,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, від тоніки тональності пісні, а мінорна пісня – від власної тоніки. Пісня без указаної тональності рахується від тональності, яку підказують її акорди, а редактор завжди показує літери.</string>
     <string name="settings_notation_roman">Римські цифри</string>
     <string name="settings_notation_roman_description">I IV V vi, від тональності пісні: великі для мажорних акордів, малі для мінорних. Пісня без указаної тональності рахується від тональності, яку підказують її акорди, а редактор завжди показує літери.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, від тональності пісні, тоніка якої — Sa: комал (знижені) свари малими літерами (re, ga, dha, ni), тівра Ma як Ma♯. Пісня без указаної тональності рахується від тональності, яку підказують її акорди, а редактор завжди показує літери.</string>
     <string name="settings_accidentals">Знаки альтерації</string>
     <string name="settings_accidentals_description">Чи записувати акорд на чорній клавіші з бемолем (%1$s), чи з дієзом (%2$s). Якщо залишити як записано, Campfire вибере те, що пасує до тональності пісні.</string>
     <string name="settings_accidentals_original">Як записано</string>

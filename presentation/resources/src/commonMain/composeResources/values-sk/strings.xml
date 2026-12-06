@@ -617,6 +617,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, počítané od tóniny piesne, pri molovej piesni od jej vlastnej toniky. Pieseň bez uvedenej tóniny sa počíta od tóniny, ktorú naznačujú jej akordy, a editor vždy používa písmená.</string>
     <string name="settings_notation_roman">Rímske číslice</string>
     <string name="settings_notation_roman_description">I IV V vi, počítané od tóniny piesne: veľké písmená pre durové akordy, malé pre molové. Pieseň bez uvedenej tóniny sa počíta od tóniny, ktorú naznačujú jej akordy, a editor vždy používa písmená.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, počítané od tóniny piesne, ktorej základným tónom je Sa: komal (znížené) svary malými písmenami (re, ga, dha, ni), tivra Ma ako Ma♯. Pieseň bez uvedenej tóniny sa počíta od tóniny, ktorú naznačujú jej akordy, a editor vždy používa písmená.</string>
     <string name="settings_accidentals">Posuvky</string>
     <string name="settings_accidentals_description">Či sa akord na čiernej klávese zapisuje s bé (%1$s), alebo s krížikom (%2$s). Pri voľbe „Pôvodné“ vyberie Campfire to, čo zodpovedá tónine piesne.</string>
     <string name="settings_accidentals_original">Pôvodné</string>

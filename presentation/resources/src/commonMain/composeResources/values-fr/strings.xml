@@ -582,6 +582,8 @@
     <string name="settings_notation_nashville_description">1 4 5 6-, comptés depuis la tonalité de la chanson, et pour une chanson mineure depuis sa propre tonique. Une chanson qui n\'indique pas de tonalité est comptée depuis celle que suggèrent ses accords, et l\'éditeur est toujours en lettres.</string>
     <string name="settings_notation_roman">Chiffres romains</string>
     <string name="settings_notation_roman_description">I IV V vi, comptés depuis la tonalité de la chanson : majuscules pour les accords majeurs, minuscules pour les mineurs. Une chanson qui n\'indique pas de tonalité est comptée depuis celle que suggèrent ses accords, et l\'éditeur est toujours en lettres.</string>
+    <string name="settings_notation_sargam">Sargam</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, comptés depuis la tonalité de la chanson, Sa en étant la tonique : les swaras komal (bémolisés) en minuscules (re, ga, dha, ni), le Ma tivra écrit Ma♯. Une chanson qui n\'indique pas de tonalité est comptée depuis celle que suggèrent ses accords, et l\'éditeur est toujours en lettres.</string>
     <string name="settings_accidentals">Altérations</string>
     <string name="settings_accidentals_description">Écrire un accord sur une touche noire avec un bémol (%1$s) ou un dièse (%2$s). Tel qu\'écrit, Campfire choisit ce qui convient à la tonalité de la chanson.</string>
     <string name="settings_accidentals_original">Tel qu\'écrit</string>

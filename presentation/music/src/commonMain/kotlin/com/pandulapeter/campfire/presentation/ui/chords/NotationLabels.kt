@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_notation_nashvi
 import com.pandulapeter.campfire.presentation.resources.settings_notation_nashville_description
 import com.pandulapeter.campfire.presentation.resources.settings_notation_roman
 import com.pandulapeter.campfire.presentation.resources.settings_notation_roman_description
+import com.pandulapeter.campfire.presentation.resources.settings_notation_sargam
+import com.pandulapeter.campfire.presentation.resources.settings_notation_sargam_description
 import com.pandulapeter.campfire.presentation.resources.settings_notation_standard
 import com.pandulapeter.campfire.presentation.resources.settings_notation_standard_description
 
@@ -30,6 +32,7 @@ val UserPreferences.Notation.label
         UserPreferences.Notation.LATIN -> Res.string.settings_notation_latin
         UserPreferences.Notation.NASHVILLE -> Res.string.settings_notation_nashville
         UserPreferences.Notation.ROMAN -> Res.string.settings_notation_roman
+        UserPreferences.Notation.SARGAM -> Res.string.settings_notation_sargam
     }
 
 /** The example written under the notation's name, which is what tells the notations apart. */
@@ -40,4 +43,5 @@ internal val UserPreferences.Notation.description
         UserPreferences.Notation.LATIN -> Res.string.settings_notation_latin_description
         UserPreferences.Notation.NASHVILLE -> Res.string.settings_notation_nashville_description
         UserPreferences.Notation.ROMAN -> Res.string.settings_notation_roman_description
+        UserPreferences.Notation.SARGAM -> Res.string.settings_notation_sargam_description
     }

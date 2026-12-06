@@ -50,7 +50,7 @@ internal fun NotationStep(
         accidentals = accidentals,
     )
     val notations = UserPreferences.Notation.entries.map { it to it.label }
-    // Two columns where they fit, since five cards with a name each would otherwise make the longest page of the
+    // Two columns where they fit, since six cards with a name each would otherwise make the longest page of the
     // onboarding out of the shortest answers.
     BoxWithConstraints {
         OnboardingChoiceGrid(
