@@ -12,6 +12,9 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
+- **Page model retrained with Indian songs**: the full recipe, both models gated over two seeds each (about 43 hours on
+  the GPU), shipped only if Ultimate Guitar and every language hold up and the Indian pages crop well.
+  Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
 - **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
   clock; built-in styles and custom ones, stored in the song's ChordPro file; played inside a song and on a Backing
   screen of its own. Plan: [backing-track.md](plans/backing-track.md)

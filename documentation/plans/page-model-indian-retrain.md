@@ -1,0 +1,105 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+# Plan: retrain the page model with Indian songs
+
+**Status:** the corpus is ready; nothing is trained yet. The two import fixes below must land first.
+
+## Why
+
+India is one of Campfire's largest countries, but until December 2026 the page model had never seen an Indian page. The
+corpus now has them, and the model's features have changed (below), so the shipped weights no longer match the code
+that reads them. **The goal is a better model for everyone, not one that merely holds up:** the Indian pages are cropped
+well, Ultimate Guitar (about 90% of imports) gets no worse, and nothing ships on the strength of one lucky seed.
+
+## What changed since the last training (the Greek one, 2026-12-04)
+
+- **Corpus:**
+  - 113 Indian pages from 29 sites, of which 110 are labelled. They cover Hindi in Devanagari and in Latin letters, and
+    Marathi, Bengali, Tamil, Telugu, and Malayalam in their own scripts and in Latin letters. Punjabi, Kannada, and
+    Gujarati are in Latin letters only.
+  - Their language codes (`hi`, `hi-Latn`, `ta`, …) in `urls.tsv` give the gate a row per language.
+  - The import corpus has an `indian-web/` folder of 8 songs.
+- **Features:** marks (vowel signs) count as letters in feature 7, in `lines.py` and in `LineText.kt` alike. **The
+  shipped weights were trained without this, so exporting is required**, even though `PageCorpusTest` still passes on
+  them.
+- **Grouping:** an untitled import song is now held out together with the documents made up from it (`song_group`),
+  so the scores of earlier gates were slightly flattering for those songs.
+- **Import fixes landing just before this plan:** the PDF reader's Indic text (joined letters and spaces inside
+  words), and pages whose chords sit inside the words. **Both change what training sees.**
+
+## Before training
+
+1. **Both import fixes have landed on `main`.**
+2. **Pages whose snapshot changed** were collected again and labelled again, twice, then merged (step 2 of
+   `tools/page-model/CLAUDE.md`). The page reader fix's report lists them.
+3. **Dump and align again, from the main checkout:**
+   1. Run `./gradlew :data:source:local:implementation:desktopTest --tests '*PageCorpusDocumentsDump'`.
+   2. Then run `.venv/bin/python -I tools/page-model/align_documents.py /Users/pandulapeter/Projects/CampfirePageCorpus`.
+   - The gate refuses to start while they are stale.
+   - Before the fixes it labelled 1,567 documents and skipped 287. With the PDF fix, more Indian documents should
+     align, not fewer.
+4. **Nothing else on the GPU:** one job at a time (24 GB Mac). Check the footprint at the first epoch.
+
+## Training: about 43 hours, one run after another
+
+Each run gets its own `--out` and its own seed. The times are the Greek retrain's, scaled up by the corpus's 10% growth.
+
+| # | Run | Command (from the main checkout's root) | Time |
+|---|---|---|---|
+| 1 | Gate, plain, seed 7 | `.venv/bin/python -I tools/page-model/gate.py /Users/pandulapeter/Projects/CampfirePageCorpus --synthetic /Users/pandulapeter/Projects/CampfireImportCorpus --no-marks --seed 7 --out /Users/pandulapeter/Projects/CampfirePageCorpus/.runs/gate-plain-indian-s7` | ~8 h |
+| 2 | Gate, plain, seed 11 | the same with `--seed 11` and `…/gate-plain-indian-s11` | ~8 h |
+| 3 | Gate, marked, seed 7 | the same without `--no-marks`, with `--seed 7` and `…/gate-marked-indian-s7` | ~10 h |
+| 4 | Gate, marked, seed 11 | the same with `--seed 11` and `…/gate-marked-indian-s11` | ~10 h |
+| 5 | Export, plain | `.venv/bin/python -I tools/page-model/export.py /Users/pandulapeter/Projects/CampfirePageCorpus --synthetic /Users/pandulapeter/Projects/CampfireImportCorpus --weights presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks` | ~2 h 20 min |
+| 6 | Export, marked | the same with `--weights …/files/page-model-marked.bin` and without `--no-marks` | ~3 h 20 min |
+| 7 | Documents held out | `export.py … --held-out <scratch folder> --no-marks`, then `ImportCorpusTest` with `-Pcampfire.pageModelHeldOut=<scratch folder>` | ~2 h |
+
+The marked model reads every pasted link, Ultimate Guitar's and the Indian sites' included. Gating it (runs 3 and 4)
+is not optional.
+
+## How to judge it
+
+**Compare page by page, not by totals.** The baselines were gated on a smaller corpus, so their totals are not
+comparable. Compare the pages and documents both runs scored, from each run's `gate.tsv` (`--rescore` scores a run again
+without training). Average each side over its two seeds.
+
+| Model | Baseline |
+|---|---|
+| Plain | `.runs/gate-plain-greek` (a single seed) |
+| Marked | `.runs/flex-marks-s7` and `.runs/flex-marks-s11` |
+
+**The retrain ships when all of these hold:**
+
+1. **Ultimate Guitar, for both models:** its pages' mean line F1, and the song lines they lost, are no worse than
+   the baseline beyond seed noise. Seeds differ by up to 0.02 F1 and tens of lost song lines.
+2. **Every other existing language row** holds up the same way, and so do the documents.
+3. **Every Indian language row is cropped better than keeping every line.** Its F1 and lost lines are written down
+   here as the next training's baseline.
+4. **Song and no-song pages are still told apart**, and title and artist hits don't fall.
+
+**When a check fails, find out why before exporting.**
+- Read `lost.txt` and `predictions.json` for the pages that got worse.
+- Fix the cause in the labels, the data, or the features, rather than lowering the bar.
+- Then gate again: both seeds, of the model that failed.
+
+An Indian row that is weak because it has few pages needs more pages of that kind, through steps 1 and 2.
+
+## After the export
+
+- **`./gradlew :domain:implementation:desktopTest --tests '*PageCorpusTest'`** checks the shipped weights, and
+  `ImportCorpusTest` the documents. The `indian-web` songs should score well now that the PDF reader reads their text.
+- **Update `tools/page-model/CLAUDE.md`:** the plain model's baseline becomes `gate-plain-indian-s7` and `-s11`, and
+  the marked model's baseline becomes `gate-marked-indian-s7` and `-s11`.
+- **Commit** both `.bin` files, the fixtures if the export rewrote them, and the documentation.
+- **When it's done**, delete this plan and its roadmap entry.
+
+## Results
+
+*Each run's scores against its baseline go here as they finish.*
