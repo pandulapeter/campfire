@@ -31,6 +31,14 @@
 # https://github.com/Guardsquare/proguard/issues/533
 -optimizations !method/specialization/*,!method/generalization/*,!field/specialization/*,!field/generalization/*
 
+# Enum.valueOf, which every Kotlin `valueOf` call ends in, finds the constants by calling the enum's static `values()`
+# reflectively. Kotlin's own code reads them through `entries` instead, so ProGuard sees nothing call `values()` and
+# removes it, and the JVM then refuses the class with "is not an enum class": a Linux release crashed restoring the
+# editor's panes when the user went back to it from an import's review.
+-keepclassmembers enum * {
+    public static **[] values();
+}
+
 # The single instance lock is held by keeping its FileLock in a field that nothing ever reads, since holding it is the
 # whole of its job. ProGuard removes a field that is only written, the lock and its channel are then unreachable, and
 # the first garbage collection closes the channel and releases the lock: every file opened in Explorer after that
