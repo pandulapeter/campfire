@@ -1,0 +1,75 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.update
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
+import com.pandulapeter.campfire.data.model.update.UpdatePlatform
+import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.app_update_later
+import com.pandulapeter.campfire.presentation.resources.app_update_new_version
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.jsonPrimitive
+import org.koin.dsl.module
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The update check's prompt on a desktop build, which has no store of its own to ask: a newer version the website names
+ * is offered once the app is on screen, and Later keeps it from being offered again, however often the app starts.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class UpdatePromptFlowTest {
+
+    private val requests = mutableListOf<Pair<UpdatePlatform, String>>()
+
+    private val answeringRepository = module {
+        single<UpdateCheckRepository> {
+            object : UpdateCheckRepository {
+                override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): String {
+                    requests += platform to versionName
+                    return NEWER_VERSION
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a newer version is offered once and Later keeps it from being offered again after a restart`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        extraFakes = listOf(answeringRepository),
+    ) {
+        val prompt = hasText(string(Res.string.app_update_new_version, NEWER_VERSION))
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(UpdatePlatform.WINDOWS, requests.single().first)
+        tap(hasText(string(Res.string.app_update_later)))
+        onNode(prompt).assertDoesNotExist()
+        waitUntil(timeoutMillis = 10_000) { storedDismissedVersion() == NEWER_VERSION }
+
+        restart()
+        waitForIdle()
+        onNode(prompt).assertDoesNotExist()
+        // The day was stored with the answer, so the second start that day sends nothing.
+        assertEquals(1, requests.size)
+    }
+
+    private fun AppTestScope.storedDismissedVersion() =
+        storedPreferences()["dismissedUpdateVersion"]?.jsonPrimitive?.content
+
+    private companion object {
+        const val NEWER_VERSION = "99.0.0"
+    }
+}
