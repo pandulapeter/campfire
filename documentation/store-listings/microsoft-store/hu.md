@@ -53,7 +53,7 @@ Akkordok és skálák
 • Skálák fül, amely minden skálát és modust megmutat és lejátszik a hangszereden, a hangolásodban
 • Minden dalhoz illő skálákat javasol, a tabulatúrákat pedig a hangszeredre írja át
 • Transzponálj, tedd fel a capót, és a Campfire megmondja, milyen hangnemet hall a zenekar
-• Olvasd az akkordokat szabványos, német (H) vagy latin (Do Re Mi) jelöléssel, Nashville-számokként vagy római számokként
+• Olvasd az akkordokat szabványos, német (H) vagy latin (Do Re Mi) jelöléssel, Nashville-számokként, római számokként vagy Sargam jelöléssel
 
 Hangoló
 • Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, vagy bármilyen hangszeré kromatikusan
@@ -121,7 +121,7 @@ Akkordok fül minden hangnem gyakori akkordjaival, és bármelyik akkord megtal�
 Skálák fül, amely minden skálát és modust megmutat és lejátszik a hangszereden, és minden dalhoz javasolja az illő skálákat
 ```
 ```
-Transzponálás, capo, és akkordjelölés szabványos, német, latin, Nashville- vagy római számos formában
+Transzponálás, capo, és akkordjelölés szabványos, német, latin, Nashville-, római számos vagy Sargam formában
 ```
 ```
 Hangoló gitárhoz, basszusgitárhoz, ukuleléhez, hegedűhöz, mandolinhoz vagy bendzsóhoz, referenciahangokkal és kromatikus móddal

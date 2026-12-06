@@ -32,7 +32,7 @@ Cifras, letras e repertórios
 ## Promotional text (170 characters max)
 
 ```
-Novo na 5.8.0: importações mais limpas de páginas web e PDFs, acordes acima da letra passados para ela, padrões de batida e o app em eslovaco, ucraniano e holandês.
+Novo na 5.8.2: acordes em Sargam, acordes sobre suas sílabas em toda escrita, importações mais limpas de músicas indianas e verificação diária de atualizações.
 ```
 
 ## Description (4,000 characters max)
@@ -57,8 +57,8 @@ Acordes e escalas
 • Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nas formas que você toca
 • Aba Acordes com os acordes comuns de cada tom, e aba Escalas que desenha e toca cada escala no seu instrumento
 • Cada música sugere suas escalas e passa as tablaturas para o seu instrumento
-• Transponha e ponha o capotraste: o Campfire diz o tom que a banda ouve
-• Acordes em notação padrão, alemã (H), latina (Dó Ré Mi), Nashville ou algarismos romanos
+• Transponha, ponha o capotraste e veja o tom que a banda ouve
+• Acordes em notação padrão, alemã (H), latina (Dó Ré Mi), Nashville, algarismos romanos ou Sargam
 
 Afinador
 • Afine violão, baixo, ukulele, violino, bandolim ou banjo corda por corda, em várias afinações, ou qualquer instrumento no cromático

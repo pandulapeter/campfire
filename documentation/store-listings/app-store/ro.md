@@ -32,7 +32,7 @@ Versuri, acorduri și liste
 ## Promotional text (170 characters max)
 
 ```
-Nou în 5.8.0: importuri mai curate din pagini web și PDF-uri, acordurile de deasupra mutate în versuri, modele de ritm și aplicația în slovacă, ucraineană și neerlandeză.
+Nou în 5.8.2: acorduri în Sargam, acorduri păstrate deasupra silabelor în orice scriere, importuri mai curate de cântece indiene și verificare zilnică de actualizări.
 ```
 
 ## Description (4,000 characters max)
@@ -58,7 +58,7 @@ Acorduri și game
 • Fila Acorduri: acordurile uzuale din fiecare tonalitate; fila Game: orice gamă desenată și cântată pe instrumentul tău
 • Fiecare cântec își sugerează gamele, iar tabulaturile lui se mută pe instrumentul tău
 • Transpui, pui capodastrul, iar Campfire îți spune tonalitatea auzită de trupă
-• Acorduri în notație standard, germană (H), latină (Do Re Mi), Nashville sau cu cifre romane
+• Acorduri în notație standard, germană (H), latină (Do Re Mi), Nashville, romană sau Sargam
 
 Acordor
 • Chitară, bas, ukulele, vioară, mandolină sau banjo, coardă cu coardă și în multe acordaje, sau orice instrument, cromatic

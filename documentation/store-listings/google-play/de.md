@@ -50,7 +50,7 @@ Akkorde und Tonleitern
 • „Akkorde“ zeigt die gängigen Akkorde jeder Tonart, „Tonleitern“ zeichnet und spielt jede Tonleiter auf deinem Instrument
 • Jeder Song schlägt passende Tonleitern vor, und seine Tabs wandern auf dein Instrument
 • Transponieren und Kapodaster, und Campfire nennt die Tonart, die die Band hört
-• Akkorde in Standard-, deutscher (H), lateinischer (Do Re Mi), Nashville- oder römischer Schreibweise
+• Akkordschreibweise: Standard, Deutsch (H), Lateinisch (Do Re Mi), Nashville, römisch oder Sargam
 
 Stimmgerät
 • Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite in vielen Stimmungen, jedes Instrument chromatisch

@@ -53,7 +53,7 @@ Akkorde und Tonleitern
 • Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument in deiner Stimmung
 • Jeder Song schlägt die passenden Tonleitern vor, und seine Tabs werden auf dein Instrument übertragen
 • Transponiere und setz den Kapodaster, und Campfire nennt die Tonart, die die Band hört
-• Lies Akkorde in Standard-, deutscher (H) oder lateinischer (Do Re Mi) Schreibweise, als Nashville-Zahlen oder als römische Ziffern
+• Lies Akkorde in Standard-, deutscher (H) oder lateinischer (Do Re Mi) Schreibweise, als Nashville-Zahlen, als römische Ziffern oder in Sargam
 
 Stimmgerät
 • Stimme Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite, in vielen Stimmungen, oder jedes Instrument chromatisch
@@ -121,7 +121,7 @@ Unter „Akkorde“ die gängigen Akkorde jeder Tonart, und jeder Akkord über s
 Unter „Tonleitern“ jede Tonleiter und jeder Modus, gezeichnet und vorgespielt auf deinem Instrument, und die Tonleitern, die zu jedem Song passen
 ```
 ```
-Transponieren, Kapodaster setzen und Akkorde in Standard-, deutscher, lateinischer, Nashville- oder römischer Schreibweise lesen
+Transponieren, Kapodaster setzen und Akkorde in Standard-, deutscher, lateinischer, Nashville-, römischer oder Sargam-Schreibweise lesen
 ```
 ```
 Ein Stimmgerät für Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo, mit Referenztönen und chromatischem Modus

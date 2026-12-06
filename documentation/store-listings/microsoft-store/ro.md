@@ -53,7 +53,7 @@ Acorduri și game
 • O filă Game care desenează și cântă orice gamă și orice mod pe instrumentul și acordajul tău
 • Fiecare cântec îți sugerează gamele care i se potrivesc, iar tabulaturile lui sunt mutate pe instrumentul tău
 • Transpune și pune capodastrul, iar Campfire îți spune tonalitatea pe care o aude trupa
-• Citește acordurile în notație standard, germană (H) sau latină (Do Re Mi), ca numere Nashville sau cu cifre romane
+• Citește acordurile în notație standard, germană (H) sau latină (Do Re Mi), ca numere Nashville, cu cifre romane sau în Sargam
 
 Acordor
 • Acordează coardă cu coardă chitara, basul, ukulele, vioara, mandolina sau banjo, în multe acordaje, sau orice instrument în modul cromatic
@@ -121,7 +121,7 @@ O filă Acorduri cu acordurile uzuale din fiecare tonalitate și orice acord gă
 O filă Game care desenează și cântă orice gamă și orice mod pe instrumentul tău, plus gamele potrivite fiecărui cântec
 ```
 ```
-Transpune, pune capodastrul și citește acordurile în notație standard, germană, latină, Nashville sau cu cifre romane
+Transpune, pune capodastrul și citește acordurile în notație standard, germană, latină, Nashville, cu cifre romane sau Sargam
 ```
 ```
 Un acordor pentru chitară, bas, ukulele, vioară, mandolină sau banjo, cu tonuri de referință și mod cromatic

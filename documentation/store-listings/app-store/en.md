@@ -30,7 +30,7 @@ Chords, lyrics, and setlists
 ## Promotional text (170 characters max)
 
 ```
-New in 5.8.0: cleaner imports from web pages and PDFs, chords typed above the lyrics moved into them, strum patterns, and the app in Slovak, Ukrainian, and Dutch.
+New in 5.8.2: chords in Sargam, chords kept over their syllables in every script, cleaner imports of Indian songs, and a daily update check.
 ```
 
 ## Description (4,000 characters max)
@@ -56,7 +56,7 @@ Chords and scales
 • A Chords tab with every key's common chords, and a Scales tab that draws and plays every scale on your instrument
 • Every song suggests the scales that fit it, and its tabs are moved to your instrument
 • Transpose and set the capo, and Campfire names the key the band hears
-• Chords in standard, German (H), Latin (Do Re Mi), Nashville, or Roman numeral notation
+• Chords in standard, German (H), Latin (Do Re Mi), Nashville, Roman, or Sargam notation
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
@@ -132,6 +132,8 @@ https://campfire-songbook.com/
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
 New in 5.8.2:
+• Settings → Chords → Chord notation (also in a song's menu → Preferences, on its Chords page): Sargam, a sixth notation, names chords Sa Re Ga Ma Pa Dha Ni counted from the song's key; the demo songs show it.
+• Settings → Features → Update check: the daily update check described below, on by default.
 • Settings → Song → Confirm the next song (also in a song's menu → Preferences, which opens on its Song page; shown while Setlists are on): switched off, a step past the end of a song opened from a setlist goes straight to the next song instead of first naming it in the bar at the bottom.
 
 The microphone is used only by the Tuner tab (and the tuner sheet opened from a song), and is asked for only when the user taps the button on that page. It is listened to only while that page is on screen; nothing it hears is recorded, kept, or sent anywhere.

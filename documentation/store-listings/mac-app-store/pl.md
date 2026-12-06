@@ -21,7 +21,7 @@ Paste into App Store Connect's pl localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 5.8.0: czystszy import stron WWW i PDF-ów, wstawianie do tekstu akordów wpisanych nad nim, schematy bicia i aplikacja po słowacku, ukraińsku i niderlandzku.
+Nowość w 5.8.2: akordy w Sargam, akordy nad swoimi sylabami w każdym piśmie, czystszy import indyjskich piosenek i codzienne sprawdzanie aktualizacji.
 ```
 
 ## Description (4,000 characters max)
@@ -47,7 +47,7 @@ Akordy i skale
 • Karta Akordy z popularnymi akordami każdej tonacji i karta Skale, która rysuje i gra każdą skalę na twoim instrumencie
 • Każda piosenka podpowiada pasujące skale, a tabulatury przenosi na twój instrument
 • Transponuj i załóż kapodaster, a Campfire poda tonację, którą słyszy zespół
-• Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville lub cyfry rzymskie
+• Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville, rzymski lub Sargam
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie

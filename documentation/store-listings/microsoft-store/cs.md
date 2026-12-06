@@ -53,7 +53,7 @@ Akordy a stupnice
 • Karta Stupnice, která nakreslí a zahraje každou stupnici a každý mód na tvém nástroji a v tvém ladění
 • Každá píseň navrhne stupnice, které k ní sedí, a její tabulatury se přenesou na tvůj nástroj
 • Transponuj a nasaď kapodastr a Campfire ti řekne, jakou tóninu slyší kapela
-• Čti akordy ve standardním, německém (H) nebo latinském (Do Re Mi) zápisu, jako nashvillská čísla nebo římské číslice
+• Čti akordy ve standardním, německém (H) nebo latinském (Do Re Mi) zápisu, jako nashvillská čísla, římské číslice nebo v Sargam
 
 Ladička
 • Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo struna po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
@@ -121,7 +121,7 @@ Karta Akordy s běžnými akordy každé tóniny, kde najdeš i jakýkoli akord 
 Karta Stupnice, která nakreslí a zahraje každou stupnici a každý mód na tvém nástroji, a stupnice, které sedí ke každé písni
 ```
 ```
-Transponuj, nasaď kapodastr a čti akordy ve standardním, německém, latinském, nashvillském nebo římském zápisu
+Transponuj, nasaď kapodastr a čti akordy ve standardním, německém, latinském, nashvillském či římském zápisu nebo v Sargam
 ```
 ```
 Ladička pro kytaru, baskytaru, ukulele, housle, mandolínu a banjo, s referenčními tóny a chromatickým režimem

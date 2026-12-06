@@ -53,7 +53,7 @@ Akordy i skale
 • Karta Skale, która rysuje i odgrywa każdą skalę i każdy modus na twoim instrumencie, w twoim stroju
 • Każda piosenka podpowiada pasujące do niej skale, a jej tabulatury trafiają na twój instrument
 • Transponuj i załóż kapodaster, a Campfire poda tonację, którą słyszy zespół
-• Czytaj akordy w zapisie standardowym, niemieckim (H) lub łacińskim (Do Re Mi), w systemie Nashville albo cyframi rzymskimi
+• Czytaj akordy w zapisie standardowym, niemieckim (H) lub łacińskim (Do Re Mi), w systemie Nashville, cyframi rzymskimi albo w Sargam
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument w trybie chromatycznym
@@ -121,7 +121,7 @@ Karta Akordy z popularnymi akordami każdej tonacji, a każdy akord znajdziesz p
 Karta Skale, która rysuje i odgrywa każdą skalę i każdy modus na twoim instrumencie, oraz skale pasujące do każdej piosenki
 ```
 ```
-Transponuj, załóż kapodaster i czytaj akordy w zapisie standardowym, niemieckim, łacińskim, Nashville lub rzymskim
+Transponuj, załóż kapodaster i czytaj akordy w zapisie standardowym, niemieckim, łacińskim, Nashville, rzymskim lub Sargam
 ```
 ```
 Tuner do gitary, basu, ukulele, skrzypiec, mandoliny i banjo, z dźwiękami wzorcowymi i trybem chromatycznym

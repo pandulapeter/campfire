@@ -50,7 +50,7 @@ Akkordok és skálák
 • Akkordok fül minden hangnem gyakori akkordjaival; Skálák fül, amely minden skálát megmutat és lejátszik a hangszereden
 • Minden dalhoz illő skálákat javasol, a tabulatúrákat pedig a hangszeredre írja át
 • Transzponálj, tegyél fel capót: a Campfire megmondja, milyen hangnemet hall a zenekar
-• Akkordjelölés: szabványos, német (H), latin (Do Re Mi), Nashville- vagy római számok
+• Akkordjelölés: szabványos, német (H), latin (Do Re Mi), Nashville, római vagy Sargam
 
 Hangoló
 • Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, kromatikusan bármely hangszeré

@@ -53,7 +53,7 @@ Accords et gammes
 • Un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument et ton accordage
 • Chaque chanson suggère les gammes qui lui vont, et ses tablatures sont adaptées à ton instrument
 • Transpose et place le capo, et Campfire nomme la tonalité qu'entend le groupe
-• Lis les accords en notation standard, allemande (H) ou latine (Do Ré Mi), en chiffres de Nashville ou en chiffres romains
+• Lis les accords en notation standard, allemande (H) ou latine (Do Ré Mi), en chiffres de Nashville, en chiffres romains ou en Sargam
 
 Accordeur
 • Accorde une guitare, une basse, un ukulélé, un violon, une mandoline ou un banjo corde par corde, dans de nombreux accordages, ou n'importe quel instrument en mode chromatique
@@ -121,7 +121,7 @@ Un onglet Accords avec les accords courants de chaque tonalité, et n'importe qu
 Un onglet Gammes qui dessine et joue chaque gamme et chaque mode sur ton instrument, et les gammes qui vont avec chaque chanson
 ```
 ```
-Transpose, place le capo et lis les accords en notation standard, allemande, latine, Nashville ou en chiffres romains
+Transpose, place le capo et lis les accords en notation standard, allemande, latine, Nashville, en chiffres romains ou en Sargam
 ```
 ```
 Un accordeur pour guitare, basse, ukulélé, violon, mandoline ou banjo, avec sons de référence et mode chromatique

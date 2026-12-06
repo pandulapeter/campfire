@@ -50,7 +50,7 @@ Akordy i skale
 • Karta Akordy z popularnymi akordami każdej tonacji i karta Skale, która rysuje i gra każdą skalę na twoim instrumencie
 • Każda piosenka podpowiada pasujące skale, a tabulatury przenosi na twój instrument
 • Transponuj i załóż kapodaster, a Campfire poda tonację, którą słyszy zespół
-• Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville lub cyfry rzymskie
+• Zapis akordów: standardowy, niemiecki (H), łaciński (Do Re Mi), Nashville, rzymski lub Sargam
 
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie

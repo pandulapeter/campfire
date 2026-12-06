@@ -53,7 +53,7 @@ Acordes y escalas
 • Una pestaña Escalas que dibuja y hace sonar todas las escalas y modos en tu instrumento y tu afinación
 • Cada canción sugiere las escalas que encajan con ella, y sus tablaturas se pasan a tu instrumento
 • Transpón y pon el capo, y Campfire te dice la tonalidad que oye la banda
-• Lee los acordes en notación estándar, alemana (H) o latina (Do Re Mi), como números de Nashville o como números romanos
+• Lee los acordes en notación estándar, alemana (H) o latina (Do Re Mi), como números de Nashville, como números romanos o en Sargam
 
 Afinador
 • Afina guitarra, bajo, ukelele, violín, mandolina o banjo cuerda por cuerda, en muchas afinaciones, o cualquier instrumento en modo cromático
@@ -121,7 +121,7 @@ Una pestaña Acordes con los acordes habituales de cada tonalidad, y cualquier a
 Una pestaña Escalas que dibuja y hace sonar todas las escalas y modos en tu instrumento, y las escalas que encajan con cada canción
 ```
 ```
-Transpón, pon el capo y lee los acordes en notación estándar, alemana, latina, de Nashville o romana
+Transpón, pon el capo y lee los acordes en notación estándar, alemana, latina, de Nashville, romana o Sargam
 ```
 ```
 Un afinador para guitarra, bajo, ukelele, violín, mandolina o banjo, con tonos de referencia y modo cromático

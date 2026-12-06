@@ -33,7 +33,7 @@ Letras, acordes y repertorios
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 5.8.0: importaciones más limpias de webs y PDF, acordes escritos encima que pasan a la letra, patrones de rasgueo y la app en eslovaco, ucraniano y neerlandés.
+Novedad en 5.8.2: acordes en Sargam, acordes sobre sus sílabas en toda escritura, importación más limpia de canciones indias y búsqueda diaria de actualizaciones.
 ```
 
 ## Description (4,000 characters max)
@@ -58,8 +58,8 @@ Acordes y escalas
 • Diagramas de acordes para guitarra, ukelele, mandolina, banjo o teclado, también en afinaciones alternativas, con las posiciones que tocas
 • Pestaña Acordes con los acordes habituales de cada tonalidad, y pestaña Escalas que dibuja y hace sonar cada escala en tu instrumento
 • Cada canción sugiere sus escalas, y sus tablaturas pasan a tu instrumento
-• Transpón y pon el capo: Campfire indica la tonalidad que oye la banda
-• Notación estándar, alemana (H), latina (Do Re Mi), Nashville o romana
+• Transpón y pon el capo, y verás la tonalidad que oye la banda
+• Notación estándar, alemana (H), latina (Do Re Mi), Nashville, romana o Sargam
 
 Afinador
 • Afina guitarra, bajo, ukelele, violín, mandolina o banjo cuerda a cuerda, en muchas afinaciones, o cualquier instrumento en cromático

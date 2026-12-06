@@ -53,7 +53,7 @@ Akkoorden en toonladders
 • Een tabblad ‘Toonladders’ dat elke toonladder en modus tekent en speelt op je instrument en in je stemming
 • Elk nummer stelt de toonladders voor die erbij passen, en de tabs worden naar je instrument omgezet
 • Transponeer en zet een capo, en Campfire noemt de toonsoort die de band hoort
-• Lees akkoorden in standaard-, Duitse (H) of Latijnse (Do Re Mi) notatie, als Nashville-getallen of in Romeinse cijfers
+• Lees akkoorden in standaard-, Duitse (H) of Latijnse (Do Re Mi) notatie, als Nashville-getallen, in Romeinse cijfers of in Sargam
 
 Tuner
 • Stem een gitaar, bas, ukelele, viool, mandoline of banjo snaar voor snaar, in allerlei stemmingen, of elk instrument chromatisch
@@ -121,7 +121,7 @@ Een tabblad ‘Akkoorden’ met de gangbare akkoorden van elke toonsoort, en elk
 Een tabblad ‘Toonladders’ dat elke toonladder en modus tekent en speelt op je instrument, en de toonladders die bij elk nummer passen
 ```
 ```
-Transponeer, zet een capo en lees akkoorden in standaard-, Duitse, Latijnse, Nashville- of Romeinse notatie
+Transponeer, zet een capo en lees akkoorden in standaard-, Duitse, Latijnse, Nashville-, Romeinse of Sargam-notatie
 ```
 ```
 Een tuner voor gitaar, bas, ukelele, viool, mandoline of banjo, met referentietonen en een chromatische modus

@@ -50,7 +50,7 @@ Accordi e scale
 • Una scheda Accordi con gli accordi comuni di ogni tonalità, e una scheda Scale che disegna e suona ogni scala sul tuo strumento
 • Ogni canzone suggerisce le sue scale e sposta le tablature sul tuo strumento
 • Trasponi e imposta il capotasto: Campfire indica la tonalità che sente la band
-• Accordi in notazione standard, tedesca (H), latina (Do Re Mi), Nashville o numeri romani
+• Accordi in notazione standard, tedesca (H), latina (Do Re Mi), Nashville, romana o Sargam
 
 Accordatore
 • Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o ogni strumento in cromatico

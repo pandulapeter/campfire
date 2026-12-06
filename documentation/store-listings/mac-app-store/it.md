@@ -21,7 +21,7 @@ review notes and App Sandbox information stay in `en.md`.
 ## Promotional text (170 characters max)
 
 ```
-Novità della 5.8.0: importazioni più pulite da pagine web e PDF, accordi sopra il testo spostati al suo interno, schemi di pennata e app in slovacco, ucraino e olandese.
+Novità della 5.8.2: accordi in Sargam, accordi fermi sulle sillabe in ogni scrittura, canzoni indiane importate meglio e controllo giornaliero degli aggiornamenti.
 ```
 
 ## Description (4,000 characters max)
@@ -47,7 +47,7 @@ Accordi e scale
 • Una scheda Accordi con gli accordi comuni di ogni tonalità, e una scheda Scale che disegna e suona ogni scala sul tuo strumento
 • Ogni canzone suggerisce le sue scale e sposta le tablature sul tuo strumento
 • Trasponi e imposta il capotasto: Campfire indica la tonalità che sente la band
-• Accordi in notazione standard, tedesca (H), latina (Do Re Mi), Nashville o numeri romani
+• Accordi in notazione standard, tedesca (H), latina (Do Re Mi), Nashville, romana o Sargam
 
 Accordatore
 • Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o ogni strumento in cromatico

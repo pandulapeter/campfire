@@ -51,7 +51,7 @@ Chords and scales
 • A Scales tab that draws and plays every scale and mode on your instrument and tuning
 • Every song suggests the scales that fit it, and its tabs are moved to your instrument
 • Transpose and set the capo, and Campfire names the key the band hears
-• Read chords in standard, German (H), or Latin (Do Re Mi) notation, as Nashville numbers, or as Roman numerals
+• Read chords in standard, German (H), or Latin (Do Re Mi) notation, as Nashville numbers, as Roman numerals, or in Sargam
 
 Tuner
 • Tune a guitar, bass, ukulele, violin, mandolin, or banjo string by string, in many tunings, or any instrument chromatically
@@ -119,7 +119,7 @@ A Chords tab with every key's common chords, and any chord found by its name
 A Scales tab that draws and plays every scale and mode on your instrument, and the scales that fit each song
 ```
 ```
-Transpose, set the capo, and read chords in standard, German, Latin, Nashville, or Roman notation
+Transpose, set the capo, and read chords in standard, German, Latin, Nashville, Roman, or Sargam notation
 ```
 ```
 A tuner for guitar, bass, ukulele, violin, mandolin, or banjo, with reference tones and a chromatic mode

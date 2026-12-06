@@ -49,8 +49,8 @@ Acordes e escalas
 • Diagramas de acordes para violão, ukulele, bandolim, banjo ou teclado, também em afinações alternativas, nas formas que você toca
 • Aba Acordes com os acordes comuns de cada tom, e aba Escalas que desenha e toca cada escala no seu instrumento
 • Cada música sugere suas escalas e passa as tablaturas para o seu instrumento
-• Transponha e ponha o capotraste: o Campfire diz o tom que a banda ouve
-• Acordes em notação padrão, alemã (H), latina (Dó Ré Mi), Nashville ou algarismos romanos
+• Transponha, ponha o capotraste e veja o tom que a banda ouve
+• Acordes em notação padrão, alemã (H), latina (Dó Ré Mi), Nashville, algarismos romanos ou Sargam
 
 Afinador
 • Afine violão, baixo, ukulele, violino, bandolim ou banjo corda por corda, em várias afinações, ou qualquer instrumento no cromático

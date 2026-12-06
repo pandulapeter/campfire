@@ -20,7 +20,7 @@ Paste into the App Store Connect localization hu (macOS).
 ## Promotional text (170 characters max)
 
 ```
-Újdonság az 5.8.0-ban: tisztább importálás weboldalakról és PDF-ekből, a szöveg fölé írt akkordok a szövegbe illesztve, pengetési minták, szlovák, ukrán és holland nyelv.
+Újdonság az 5.8.2-ben: Sargam akkordnevek, a szótagjuk fölött maradó akkordok minden írásban, tisztább importálás indiai dalokból és napi frissítéskeresés.
 ```
 
 ## Description (4,000 characters max)
@@ -46,7 +46,7 @@ Akkordok és skálák
 • Akkordok fül minden hangnem gyakori akkordjaival; Skálák fül, amely minden skálát megmutat és lejátszik a hangszereden
 • Minden dalhoz illő skálákat javasol, a tabulatúrákat pedig a hangszeredre írja át
 • Transzponálj, tegyél fel capót: a Campfire megmondja, milyen hangnemet hall a zenekar
-• Akkordjelölés: szabványos, német (H), latin (Do Re Mi), Nashville- vagy római számok
+• Akkordjelölés: szabványos, német (H), latin (Do Re Mi), Nashville, római vagy Sargam
 
 Hangoló
 • Gitár, basszusgitár, ukulele, hegedű, mandolin vagy bendzsó hangolása húronként, sokféle hangolásban, kromatikusan bármely hangszeré

@@ -20,7 +20,7 @@ Paste into App Store Connect's French localizations: fr-FR and fr-CA.
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 5.8.0 : imports web et PDF plus propres, accords de la ligne du dessus placés dans les paroles, rythmiques, et l'appli en slovaque, ukrainien et néerlandais.
+Nouveau en 5.8.2 : accords en Sargam, accords fixés sur leurs syllabes dans toute écriture, chansons indiennes mieux importées et recherche quotidienne de mises à jour.
 ```
 
 ## Description (4,000 characters max)
@@ -46,7 +46,7 @@ Accords et gammes
 • Onglet Accords : les accords courants de chaque tonalité. Onglet Gammes : chaque gamme dessinée et jouée sur ton instrument
 • Chaque chanson suggère ses gammes, et ses tablatures s'adaptent à ton instrument
 • Transpose et place le capo : Campfire nomme la tonalité qu'entend le groupe
-• Notation standard, allemande (H), latine (Do Ré Mi), Nashville ou chiffres romains
+• Notation standard, allemande (H), latine (Do Ré Mi), Nashville, romaine ou Sargam
 
 Accordeur
 • Guitare, basse, ukulélé, violon, mandoline ou banjo corde par corde, en de nombreux accordages, ou tout instrument en chromatique

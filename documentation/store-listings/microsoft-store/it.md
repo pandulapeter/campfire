@@ -53,7 +53,7 @@ Accordi e scale
 • Una scheda Scale che disegna e suona ogni scala e ogni modo sul tuo strumento e nella tua accordatura
 • Ogni canzone suggerisce le scale adatte, e le sue tablature vengono spostate sul tuo strumento
 • Trasponi e imposta il capotasto, e Campfire ti dice la tonalità che sente la band
-• Leggi gli accordi in notazione standard, tedesca (H) o latina (Do Re Mi), come numeri Nashville o come numeri romani
+• Leggi gli accordi in notazione standard, tedesca (H) o latina (Do Re Mi), come numeri Nashville, come numeri romani o in Sargam
 
 Accordatore
 • Accorda chitarra, basso, ukulele, violino, mandolino o banjo corda per corda, in molte accordature, o qualsiasi strumento in modalità cromatica
@@ -121,7 +121,7 @@ Una scheda Accordi con gli accordi più comuni di ogni tonalità, e qualsiasi ac
 Una scheda Scale che disegna e suona ogni scala e ogni modo sul tuo strumento, e le scale adatte a ogni canzone
 ```
 ```
-Trasponi, imposta il capotasto e leggi gli accordi in notazione standard, tedesca, latina, Nashville o romana
+Trasponi, imposta il capotasto e leggi gli accordi in notazione standard, tedesca, latina, Nashville, romana o Sargam
 ```
 ```
 Un accordatore per chitarra, basso, ukulele, violino, mandolino o banjo, con toni di riferimento e una modalità cromatica

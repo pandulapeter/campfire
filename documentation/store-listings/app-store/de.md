@@ -33,7 +33,7 @@ Songtexte, Akkorde, Setlists
 ## Promotional text (170 characters max)
 
 ```
-Neu in 5.8.0: sauberere Importe aus Webseiten und PDFs, Akkorde über dem Text wandern hinein, Schlagmuster und die App auf Slowakisch, Ukrainisch und Niederländisch.
+Neu in 5.8.2: Akkorde in Sargam, Akkorde bleiben in jeder Schrift über ihren Silben, sauberere Importe indischer Songs und eine tägliche Update-Prüfung.
 ```
 
 ## Description (4,000 characters max)
@@ -59,7 +59,7 @@ Akkorde und Tonleitern
 • „Akkorde“ zeigt die gängigen Akkorde jeder Tonart, „Tonleitern“ zeichnet und spielt jede Tonleiter auf deinem Instrument
 • Jeder Song schlägt passende Tonleitern vor, und seine Tabs wandern auf dein Instrument
 • Transponieren und Kapodaster, und Campfire nennt die Tonart, die die Band hört
-• Akkorde in Standard-, deutscher (H), lateinischer (Do Re Mi), Nashville- oder römischer Schreibweise
+• Akkordschreibweise: Standard, Deutsch (H), Lateinisch (Do Re Mi), Nashville, römisch oder Sargam
 
 Stimmgerät
 • Gitarre, Bass, Ukulele, Geige, Mandoline oder Banjo Saite für Saite in vielen Stimmungen, jedes Instrument chromatisch

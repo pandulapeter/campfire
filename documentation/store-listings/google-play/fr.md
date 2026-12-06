@@ -50,7 +50,7 @@ Accords et gammes
 • Onglet Accords : les accords courants de chaque tonalité. Onglet Gammes : chaque gamme dessinée et jouée sur ton instrument
 • Chaque chanson suggère ses gammes, et ses tablatures s'adaptent à ton instrument
 • Transpose et place le capo : Campfire nomme la tonalité qu'entend le groupe
-• Notation standard, allemande (H), latine (Do Ré Mi), Nashville ou chiffres romains
+• Notation standard, allemande (H), latine (Do Ré Mi), Nashville, romaine ou Sargam
 
 Accordeur
 • Guitare, basse, ukulélé, violon, mandoline ou banjo corde par corde, en de nombreux accordages, ou tout instrument en chromatique

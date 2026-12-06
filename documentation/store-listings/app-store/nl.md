@@ -32,7 +32,7 @@ Teksten, akkoorden en setlists
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 5.8.0: schonere import van webpagina's en pdf's, akkoorden boven de tekst in de tekst zetten, slagpatronen, en de app in het Slowaaks, Oekraïens en Nederlands.
+Nieuw in 5.8.2: akkoorden in Sargam, akkoorden die in elk schrift boven hun lettergrepen blijven, schonere import van Indiase nummers en een dagelijkse updatecontrole.
 ```
 
 ## Description (4,000 characters max)
@@ -58,7 +58,7 @@ Akkoorden en toonladders
 • ‘Akkoorden’ toont de gangbare akkoorden per toonsoort, ‘Toonladders’ tekent en speelt elke toonladder op je instrument
 • Elk nummer stelt passende toonladders voor, en de tabs gaan mee naar je instrument
 • Transponeer en zet een capo, en Campfire noemt de toonsoort die de band hoort
-• Akkoorden in standaard-, Duitse (H), Latijnse (Do Re Mi), Nashville- of Romeinse notatie
+• Akkoordnotatie: standaard, Duits (H), Latijns (Do Re Mi), Nashville, Romeins of Sargam
 
 Tuner
 • Stem gitaar, bas, ukelele, viool, mandoline of banjo snaar voor snaar, in allerlei stemmingen, of elk instrument chromatisch

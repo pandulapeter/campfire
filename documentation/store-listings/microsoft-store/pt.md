@@ -54,7 +54,7 @@ Acordes e escalas
 • Uma aba Escalas que desenha e toca todas as escalas e modos no seu instrumento e na sua afinação
 • Cada música sugere as escalas que combinam com ela, e as tablaturas passam para o seu instrumento
 • Transponha e coloque o capotraste, e o Campfire diz o tom que a banda ouve
-• Leia os acordes em notação padrão, alemã (H) ou latina (Dó Ré Mi), como números de Nashville ou como algarismos romanos
+• Leia os acordes em notação padrão, alemã (H) ou latina (Dó Ré Mi), como números de Nashville, como algarismos romanos ou em Sargam
 
 Afinador
 • Afine violão, baixo, ukulele, violino, bandolim ou banjo corda por corda, em várias afinações, ou qualquer instrumento no modo cromático
@@ -122,7 +122,7 @@ Uma aba Acordes com os acordes comuns de cada tom, e qualquer acorde encontrado 
 Uma aba Escalas que desenha e toca todas as escalas e modos no seu instrumento, e as escalas que combinam com cada música
 ```
 ```
-Transponha, coloque o capotraste e leia os acordes em notação padrão, alemã, latina, de Nashville ou romana
+Transponha, coloque o capotraste e leia os acordes em notação padrão, alemã, latina, de Nashville, romana ou Sargam
 ```
 ```
 Um afinador para violão, baixo, ukulele, violino, bandolim ou banjo, com notas de referência e modo cromático

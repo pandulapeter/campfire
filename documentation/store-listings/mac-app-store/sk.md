@@ -21,7 +21,7 @@ Paste into App Store Connect's sk localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Novinka v 5.8.0: čistejší import z webových stránok a PDF, presun akordov napísaných nad textom do textu, rytmické vzory a aplikácia po slovensky, ukrajinsky a holandsky.
+Novinka v 5.8.2: akordy v zápise Sargam, akordy nad svojimi slabikami v každom písme, čistejší import indických piesní a denná kontrola aktualizácií.
 ```
 
 ## Description (4,000 characters max)
@@ -47,7 +47,7 @@ Akordy a stupnice
 • Karta Akordy s bežnými akordmi každej tóniny a karta Stupnice, ktorá nakreslí a zahrá každú stupnicu na tvojom nástroji
 • Každá pieseň navrhne stupnice, ktoré k nej sedia, a jej tabulatúry sa prenesú na tvoj nástroj
 • Transponuj a nasaď kapodaster a Campfire ti povie, akú tóninu počuje kapela
-• Akordy v štandardnom, nemeckom (H) alebo latinskom (Do Re Mi) zápise, ako nashvillské čísla alebo rímske číslice
+• Akordy v štandardnom, nemeckom (H), latinskom (Do Re Mi) zápise, ako nashvillské čísla, rímske číslice či Sargam
 
 Ladička
 • Laď gitaru, basgitaru, ukulele, husle, mandolínu alebo banjo strunu po strune, v mnohých ladeniach, alebo akýkoľvek nástroj chromaticky

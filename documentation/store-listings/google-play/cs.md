@@ -50,7 +50,7 @@ Akordy a stupnice
 • Karta Akordy s běžnými akordy každé tóniny a karta Stupnice, která nakreslí a zahraje každou stupnici na tvém nástroji
 • Každá píseň navrhne stupnice, které k ní sedí, a její tabulatury se přenesou na tvůj nástroj
 • Transponuj a nasaď kapodastr a Campfire ti řekne, jakou tóninu slyší kapela
-• Akordy ve standardním, německém (H) nebo latinském (Do Re Mi) zápisu, jako nashvillská čísla nebo římské číslice
+• Akordy ve standardním, německém (H), latinském (Do Re Mi), nashvillském či římském zápisu nebo v Sargam
 
 Ladička
 • Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo struna po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
