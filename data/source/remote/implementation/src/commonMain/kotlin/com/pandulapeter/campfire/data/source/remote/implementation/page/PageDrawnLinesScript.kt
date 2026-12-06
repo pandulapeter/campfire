@@ -230,7 +230,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         const lyric = text.replace(/\u00A0/g, ' ').trimEnd();
         if (!chords.length) return [lyric];
         if (!lyric.trim()) return [chords.map((chord) => chord.name).join(' ')];
-        // A unit is a grapheme cluster, its columns as the other readers count them (columnOf), or one whitespace character.
+        // A unit is a grapheme cluster, its columns as the other readers count them (clusterWidth), or one whitespace character.
         const units = [];
         const unitOf = [];
         let offset = 0;

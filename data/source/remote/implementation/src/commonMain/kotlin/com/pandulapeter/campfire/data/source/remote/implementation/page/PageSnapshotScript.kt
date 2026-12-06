@@ -36,7 +36,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * the box on a line of its own; a run of stacked chunks (below) it stands in, where written again, writes it instead. Where the page has two or more, each line holding them is written
  * as a chord row, every chord at the column of the character it was drawn over, above the line's words, which is the
  * shape the import reads a chord sheet in: columns counted as `:libs:chordpro`'s `Graphemes` counts a monospace
- * display's (`columnOf`), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
+ * display's (`clusterWidth`), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
  * and a `<pre>`'s text are never taken for one. Chords set side by side in boxes of their own with nothing between them
  * in the text (a row of chords over no lyric, as Czech songbooks set an intro) would reach `innerText` glued into one
  * word (`CCCG7`): where a gap is drawn between two on one line, a space is written between them.
@@ -65,6 +65,10 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  */
 internal const val PAGE_SNAPSHOT_SCRIPT = """
 (() => {
+    // Built once for the read, before the functions at its end use them on every part of every chord line.
+    const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
+    const wideCharacter = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
+    const noColumn = /[\p{Mn}\p{Me}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F]/u;
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
     (document.head || document.documentElement).appendChild(shown);
@@ -241,10 +245,14 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             const box = glyphs.getBoundingClientRect();
             return box.height ? box : null;
         };
-        // The element a chord's whole name is set in, where its root and its quality are set apart.
+        // The element a chord's whole name is set in (its root and quality set apart), kept for isChordRun's walks: asked
+        // only once namesIn holds how many names each element holds, which the sentinels set later, text nodes, never change.
+        const wholeChords = new Map();
+        const namesIn = new Map();
         const wholeChord = (element) => {
-            let at = element;
-            while (at.parentElement && isInline(at.parentElement) && chordBox(at.parentElement) && names.filter((name) => at.parentElement.contains(name)).length === 1) at = at.parentElement;
+            let at = wholeChords.get(element) || element;
+            while (!wholeChords.has(element) && at.parentElement && isInline(at.parentElement) && chordBox(at.parentElement) && namesIn.get(at.parentElement) === 1) at = at.parentElement;
+            wholeChords.set(element, at);
             return at;
         };
         // The text node beside an element, after it or before it, where nothing stands between them in the text (no
@@ -315,6 +323,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(box, under.box, false);
             if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(element, under.box.bottom - box.top);
         }
+        for (const name of names) for (let at = name.parentElement; at; at = at.parentElement) namesIn.set(at, (namesIn.get(at) || 0) + 1);
         // A chord in a lifted box is raised in the line of its anchor, unless the run of stacked chunks it stands in is
         // written again below (which leaves out what it holds).
         lifts.forEach((element) => {
@@ -340,15 +349,17 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         // Chords set side by side, each in a box of its own drawn apart from the next with nothing between them in the text
         // (a row of chords over no lyric), would reach innerText glued into one word (CCCG7): for the read, a space stands
         // between each two, so the line is a chord row.
-        const placed = raised.concat(Array.from(stacked.keys()));
-        for (const name of new Set(names.map(wholeChord))) {
-            if (inRow(name) || placed.some((other) => name.contains(other) || other.contains(name))) continue;
+        // A name holding a placed chord or inside one is placed. The spaces are set once all are decided, as one set among
+        // them would lay the page out again for the next name's reads; a later name's walk back then steps over chords found.
+        const placed = new Set(raised.concat(Array.from(stacked.keys())));
+        const holdsPlaced = new Set();
+        placed.forEach((element) => { for (let at = element.parentElement; at; at = at.parentElement) holdsPlaced.add(at); });
+        const isInPlaced = (element) => { for (let at = element; at; at = at.parentElement) if (placed.has(at)) return true; return false; };
+        Array.from(new Set(names.map(wholeChord))).filter((name) => {
+            if (inRow(name) || holdsPlaced.has(name) || isInPlaced(name)) return false;
             const next = glued(name, false);
-            if (!next || !isDrawnApart(name, next) || !isChordRun(name)) continue;
-            const space = document.createTextNode(' ');
-            name.after(space);
-            sentinels.push(space);
-        }
+            return next && isDrawnApart(name, next) && isChordRun(name);
+        }).forEach((name) => { const space = document.createTextNode(' '); name.after(space); sentinels.push(space); });
         let chords = inline.length;
         stacked.forEach((height, element) => { for (let i = drawnCount; i < rows.length; i++) if (rows[i].element.contains(element)) { chords++; return; } });
         for (let i = 0; i < rows.length; i++) {
@@ -409,13 +420,22 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             let words = '';
             let chords = '';
             const placed = [];
+            // The words' columns as :libs:chordpro's Graphemes counts them, kept as they grow: their last cluster is segmented
+            // again with each part, which may begin with a mark joining it (a chord set before a vowel sign); none before moves.
+            let wordsColumn = 0;
+            let lastCluster = '';
+            const append = (part) => {
+                const clusters = clustersOf(lastCluster + part);
+                wordsColumn += clusters.reduce((sum, cluster) => sum + clusterWidth(cluster), lastCluster ? -clusterWidth(lastCluster) : 0);
+                lastCluster = clusters.length ? clusters[clusters.length - 1] : '';
+                words += part;
+            };
             line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
-                if (index % 2 === 0) { words += part; return; }
+                if (index % 2 === 0) { append(part); return; }
                 const name = part.trim();
                 if (!name) return;
                 placed.push({at: words.length, name: name});
-                const column = columnOf(words);
-                chords = chords.padEnd(chords.length && chords.length >= column ? chords.length + 1 : column) + name;
+                chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;
             });
             if (rtl) {
                 const rows = rightToLeftRows(words, placed);
@@ -443,20 +463,10 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         for (const at of lifted.splice(0)) if (at.style === null) at.element.removeAttribute('style'); else at.element.setAttribute('style', at.style);
     }
 
-    // The columns a monospace display gives a text, as :libs:chordpro's Graphemes counts them, which the chord sheet's
-    // reading of a chord row over its lyric goes by.
-    function columnOf(text) {
-        let width = 0;
-        for (const cluster of clustersOf(text)) width += clusterWidth(cluster);
-        return width;
-    }
-
     // A text's grapheme clusters. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and joined
     // characters after it.
     function clustersOf(text) {
-        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-            return Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(text), (part) => part.segment);
-        }
+        if (segmenter) return Array.from(segmenter.segment(text), (part) => part.segment);
         const clusters = [];
         for (const character of text) {
             const last = clusters.length ? clusters[clusters.length - 1] : '';
@@ -470,11 +480,9 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
     // Hangul vowel or final jamo none, and an East Asian wide character two), an emoji two where drawn as one, and a mark
     // with no letter before it one.
     function clusterWidth(cluster) {
-        const wide = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
-        if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) return /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wide.test(cluster) ? 2 : 1;
-        const none = /[\p{Mn}\p{Me}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F]/u;
+        if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) return /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wideCharacter.test(cluster) ? 2 : 1;
         let letters = 0;
-        for (const character of cluster) letters += wide.test(character) ? 2 : none.test(character) ? 0 : 1;
+        for (const character of cluster) letters += wideCharacter.test(character) ? 2 : noColumn.test(character) ? 0 : 1;
         return letters || (/^\p{M}/u.test(cluster) ? 1 : 0);
     }
 

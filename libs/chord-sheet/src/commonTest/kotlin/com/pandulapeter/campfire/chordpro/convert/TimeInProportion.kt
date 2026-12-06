@@ -23,7 +23,8 @@ import kotlin.time.measureTime
  * timed, and their fastest runs compared. Even the fastest run of linear work over the whole takes several times its
  * share, the small input living in the caches and the whole in memory, so the sizes lie far apart: linear work grows
  * sixty-four times, a step gone quadratic four thousand, and the bound sits between them, eight times from either.
- * `:data:formats` and `:libs:chordpro` keep copies of their own, test sources not being shared between modules.
+ * `:data:formats`, `:libs:chordpro`, and `:data:source:remote:implementation` keep copies of their own, test sources not
+ * being shared between modules.
  */
 internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
     assertTakesLessThan(times = 512, baseline = inputOf(wholeSize / 64), input = inputOf(wholeSize), read = read)
