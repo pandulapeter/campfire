@@ -15,11 +15,15 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncIndexLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
+import com.pandulapeter.campfire.data.sync.implementation.RecordingLogger
 import com.pandulapeter.campfire.data.sync.implementation.SyncRepositoryImpl
 import com.pandulapeter.campfire.data.sync.implementation.TEST_ACCOUNT
 import com.pandulapeter.campfire.data.sync.implementation.awaitOutcome
 import com.pandulapeter.campfire.data.sync.implementation.syncRepository
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -95,6 +99,36 @@ class LibraryMoveTest {
         assertFalse(repository.disconnect(isMoving = true))
 
         assertEquals(SyncState.Disconnected, repository.syncState.value)
+    }
+
+    @Test
+    fun `a run asked for while a move writes its note never reads it as another device’s`() = runTest {
+        val noteWritten = CompletableDeferred<Unit>()
+        val proceed = CompletableDeferred<Unit>()
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val logger = RecordingLogger()
+        val repository = syncRepository(provider = provider, logger = logger)
+        repository.restore {}
+        repository.run()
+        val listed = provider.listCount
+        // Held after the write, before the upload answers: the note is in the folder while the move still waits for it.
+        provider.onDocumentWritten = { name ->
+            if (name == LibraryMovedNote.FILE_NAME) {
+                noteWritten.complete(Unit)
+                proceed.await()
+            }
+        }
+
+        val disconnect = async { repository.disconnect(isMoving = true) }
+        noteWritten.await()
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        runCurrent()
+        proceed.complete(Unit)
+
+        assertTrue(disconnect.await())
+        assertEquals(SyncState.Disconnected, repository.syncState.value)
+        assertEquals(listed, provider.listCount)
+        assertTrue(logger.lines.none { "another device moved this library" in it })
     }
 
     @Test

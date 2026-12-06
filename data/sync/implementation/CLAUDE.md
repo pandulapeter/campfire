@@ -45,7 +45,7 @@ files under `SyncKey.path`, the key the engine looks them up by.
 
 - `SyncConnectionManager`'s restore lock: never held across a run; forgetting the stored connection runs under it.
 - `SyncRunner`'s run lock: held only by a run (its `SyncRunSteps` included, in order, after the files), by `disconnect`
-  around deleting the index and forgetting the steps (the shared links' mirror and journal), and by a finished
+  around a move's note and around deleting the index and forgetting the steps (the shared links' mirror and journal), and by a finished
   authorization around resetting them for another account and showing it. Sharing actions never take it.
 - `SharedLinksJournal.whileApplying`: held by the run's shared-copy step (inside the run lock), by
   `SharedLinksJournalApplier` from loading the journal until what was applied is removed, and by Stop sharing and Stop

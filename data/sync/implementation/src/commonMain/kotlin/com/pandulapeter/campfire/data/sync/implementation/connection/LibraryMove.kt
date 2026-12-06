@@ -45,7 +45,8 @@ internal class LibraryMove(
      * Writes a new note into the connected provider's folder over whatever is there, and answers whether it was written.
      * Called before the credentials are forgotten, which it needs. Bounded in time, since a disconnect waits for it, and
      * never throws but cancellation: the disconnect goes ahead whatever this answers. A conflict is another device writing
-     * a note at the same moment, and is tried once more over it.
+     * a note at the same moment, and is tried once more over it. Called under the run lock, so it must never take it: the
+     * lock is not reentrant.
      */
     suspend fun leaveNote(): Boolean {
         environment.logger.log("Sync: disconnecting to move the library, leaving a note in the folder")

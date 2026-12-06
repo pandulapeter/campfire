@@ -46,9 +46,10 @@
 ## The moved library note (`library-moved.json`)
 
 - Written only by a disconnect the user calls a move (`LibraryMove.leaveNote`), before the credentials go, bounded to
-  15 s, over whatever note is there; the disconnect goes ahead either way and answers whether it was written. A plain
-  Disconnect writes nothing: only the user knows the library is going elsewhere, and a note left on every disconnect
-  would tell the other devices of a move that never happened.
+  15 s, over whatever note is there; the disconnect goes ahead either way and answers whether it was written. Written
+  under the run lock, and the runs asked for meanwhile are dropped before the lock is let go, so that no run reads this
+  device's own note as another device's. A plain Disconnect writes nothing: only the user knows the library is going
+  elsewhere, and a note left on every disconnect would tell the other devices of a move that never happened.
 - Read by `LibraryMovedNotes`, a run step (its timing, the feed's reading of its document, and forgetting with the
   index), downloaded only when the listing names an unread revision. Its `movedAt` is the moving device's clock and only
   shown as a day; nothing is decided by it. Undecodable, or of another `version`, it is no note.

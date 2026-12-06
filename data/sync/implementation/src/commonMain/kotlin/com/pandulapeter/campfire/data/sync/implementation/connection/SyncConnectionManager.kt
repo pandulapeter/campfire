@@ -319,7 +319,10 @@ internal class SyncConnectionManager(
         // A run that is still going would carry on against an account that is gone, fail, and report that failure
         // onto an account the user just disconnected.
         scheduler.stopForConnectionChange()
-        val isNoteLeft = !isMoving || libraryMove.leaveNote()
+        // Under the run lock, so that no run lists the folder while the note goes in and reads it as another device's. A
+        // run asked for meanwhile waits for the lock, and is dropped before the lock is let go: once it is, the queued
+        // run resumes at once on another thread of the scheduler's dispatcher, ahead of any cancel sent after it.
+        val isNoteLeft = !isMoving || runner.withRunLock { libraryMove.leaveNote().also { scheduler.stopForConnectionChange() } }
         withContext(NonCancellable) {
             // Asked inside the try, so that credentials that cannot be read right now still end in a disconnect.
             val pendingRevocations = listOfNotNull(
@@ -331,7 +334,8 @@ internal class SyncConnectionManager(
             // The index describes a remote folder this device is no longer looking at. Kept, and it would read that
             // folder's every file as a deletion the next time something connects. Under the run lock, because a run
             // that was stopped a moment ago is not in the scheduler's syncJob any more and may still be writing the index on its way
-            // out; no new one can slip in, since the providers above no longer say they are connected.
+            // out. One asked for in the instant before the providers above stopped saying they are connected can still
+            // queue here; it then finds no provider and reports ConnectionFailed, which the Disconnected below replaces.
             runner.withRunLock {
                 indexStore.clear()
                 forgetSteps()
