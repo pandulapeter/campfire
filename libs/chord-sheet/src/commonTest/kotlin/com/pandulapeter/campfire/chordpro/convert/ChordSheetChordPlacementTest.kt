@@ -39,6 +39,14 @@ class ChordSheetChordPlacementTest {
     }
 
     @Test
+    fun `chords padded with runs of dots are a chord row`() {
+        val sheet = "G....C......D\nWalk with me down the road\n..Am...Em\nAll along the way"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertTrue(result.startsWith("[G]Walk [C]with me [D]down the road\nAl[Am]l alo[Em]ng the way"), result)
+    }
+
+    @Test
     fun `a gap a layout opens in a word for a chord is no word break - a word space with no glyph drawn is`() {
         // Each part starts where its chord does, a little past where the part before ends; "nem" and "hat" stand a space apart.
         val parts = listOf("Ma ", "nem", "hat rám a ", "józan", "ság sza", "va.")
