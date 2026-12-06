@@ -15,9 +15,15 @@ package com.pandulapeter.campfire.data.model.preferences
  *
  * @param lastEpochDay The UTC date the check last had an answer, in days since 1970-01-01; null before the first one.
  *   A failed request does not set it, so the next return to the app asks again.
- * @param dismissedVersion The newest version the user said no to: it, and any version not newer, is not offered again.
+ * @param latestVersion The version the last answer named, so that a prompt put away without an answer (a tap outside it)
+ *   is offered again by the next launch, even one on a day the check sends nothing.
+ * @param dismissedVersion The newest version the user said Later to: it, and any version not newer, is not offered again
+ *   until [dismissedAtEpochMillis] is three days past.
+ * @param dismissedAtEpochMillis When [dismissedVersion] was said Later to, in milliseconds since 1970-01-01 UTC.
  */
 data class UpdateCheck(
     val lastEpochDay: Long? = null,
+    val latestVersion: String? = null,
     val dismissedVersion: String? = null,
+    val dismissedAtEpochMillis: Long? = null,
 )

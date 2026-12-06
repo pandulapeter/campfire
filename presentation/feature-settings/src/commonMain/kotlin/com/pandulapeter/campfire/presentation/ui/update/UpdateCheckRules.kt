@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.update
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
 import com.pandulapeter.campfire.presentation.ui.platform.Distribution
+import kotlin.time.Duration.Companion.days
 
 /**
  * Whether [candidate] is a later version than [current], comparing the dotted parts as numbers (`5.10.0` is after
@@ -33,12 +34,26 @@ private fun versionParts(version: String): List<Int>? = version.trim().split('.'
 }
 
 /**
- * The version the update prompt offers, or null: [latest] when it is newer than the running [current] and than the
- * version the user last dismissed, so that a dismissed version is never offered again and a newer one is.
+ * The version the update prompt offers, or null: [latest] when it is newer than the running [current], and than the
+ * version the user last said Later to unless that was [DISMISSAL_LIFETIME] ago, so that a dismissed version rests for
+ * three days and a newer one is offered at once. A dismissal with no time stored (one from before it was kept) has
+ * expired.
  */
-internal fun offeredUpdateVersion(latest: String?, current: String, dismissed: String?) = latest?.takeIf { version ->
-    isNewerVersion(version, current) && (dismissed == null || isNewerVersion(version, dismissed))
+internal fun offeredUpdateVersion(
+    latest: String?,
+    current: String,
+    dismissed: String?,
+    dismissedAtEpochMillis: Long?,
+    nowEpochMillis: Long,
+) = latest?.takeIf { version ->
+    val isDismissalInForce = dismissed != null &&
+        dismissedAtEpochMillis != null &&
+        nowEpochMillis - dismissedAtEpochMillis < DISMISSAL_LIFETIME.inWholeMilliseconds
+    isNewerVersion(version, current) && (!isDismissalInForce || isNewerVersion(version, dismissed))
 }
+
+/** How long Later keeps a version from being offered again. */
+internal val DISMISSAL_LIFETIME = 3.days
 
 /**
  * Whether this build shows the update check's prompt at all. The web build never does: it switches to a new build by

@@ -29,7 +29,8 @@ import kotlin.test.assertEquals
 
 /**
  * The update check's prompt on a desktop build, which has no store of its own to ask: a newer version the website names
- * is offered once the app is on screen, and Later keeps it from being offered again, however often the app starts.
+ * is offered once the app is on screen, Later keeps it from being offered again however often the app starts that
+ * day, and a prompt put away without an answer comes back with the next start.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class UpdatePromptFlowTest {
@@ -66,6 +67,27 @@ internal class UpdatePromptFlowTest {
         // The day was stored with the answer, so the second start that day sends nothing.
         assertEquals(1, requests.size)
     }
+
+    @Test
+    fun `a prompt put away without an answer is offered again after a restart`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        extraFakes = listOf(answeringRepository),
+    ) {
+        val prompt = hasText(string(Res.string.app_update_new_version, NEWER_VERSION))
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = 10_000) { storedLatestVersion() == NEWER_VERSION }
+
+        restart()
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
+        // Offered from the version stored with the day's answer, so the second start sends nothing.
+        assertEquals(1, requests.size)
+    }
+
+    private fun AppTestScope.storedLatestVersion() =
+        storedPreferences()["latestUpdateVersion"]?.jsonPrimitive?.content
 
     private fun AppTestScope.storedDismissedVersion() =
         storedPreferences()["dismissedUpdateVersion"]?.jsonPrimitive?.content

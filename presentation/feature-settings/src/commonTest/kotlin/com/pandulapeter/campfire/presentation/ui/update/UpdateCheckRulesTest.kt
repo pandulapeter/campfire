@@ -41,17 +41,32 @@ class UpdateCheckRulesTest {
 
     @Test
     fun `only a version newer than the running one is offered`() {
-        assertEquals("5.8.3", offeredUpdateVersion(latest = "5.8.3", current = "5.8.2", dismissed = null))
-        assertNull(offeredUpdateVersion(latest = "5.8.2", current = "5.8.2", dismissed = null))
-        assertNull(offeredUpdateVersion(latest = null, current = "5.8.2", dismissed = null))
+        assertEquals("5.8.3", offered(latest = "5.8.3", dismissed = null))
+        assertNull(offered(latest = "5.8.2", dismissed = null))
+        assertNull(offered(latest = null, dismissed = null))
     }
 
     @Test
-    fun `a dismissed version is never offered again but a newer one is`() {
-        assertNull(offeredUpdateVersion(latest = "5.8.3", current = "5.8.2", dismissed = "5.8.3"))
-        assertNull(offeredUpdateVersion(latest = "5.8.3", current = "5.8.2", dismissed = "5.9.0"))
-        assertEquals("5.8.4", offeredUpdateVersion(latest = "5.8.4", current = "5.8.2", dismissed = "5.8.3"))
+    fun `a dismissed version rests for three days but a newer one is offered at once`() {
+        val justBefore = DISMISSAL_LIFETIME.inWholeMilliseconds - 1
+        assertNull(offered(latest = "5.8.3", dismissed = "5.8.3", dismissedAgo = justBefore))
+        assertNull(offered(latest = "5.8.3", dismissed = "5.9.0", dismissedAgo = justBefore))
+        assertEquals("5.8.4", offered(latest = "5.8.4", dismissed = "5.8.3", dismissedAgo = 0))
+        assertEquals("5.8.3", offered(latest = "5.8.3", dismissed = "5.8.3", dismissedAgo = DISMISSAL_LIFETIME.inWholeMilliseconds))
     }
+
+    @Test
+    fun `a dismissal with no time stored has expired`() {
+        assertEquals("5.8.3", offeredUpdateVersion("5.8.3", "5.8.2", "5.8.3", dismissedAtEpochMillis = null, nowEpochMillis = NOW))
+    }
+
+    private fun offered(latest: String?, dismissed: String?, dismissedAgo: Long = 0) = offeredUpdateVersion(
+        latest = latest,
+        current = "5.8.2",
+        dismissed = dismissed,
+        dismissedAtEpochMillis = NOW - dismissedAgo,
+        nowEpochMillis = NOW,
+    )
 
     @Test
     fun `Android shows the prompt only where Play’s own check failed`() {
@@ -89,5 +104,9 @@ class UpdateCheckRulesTest {
             assertTrue(hasUpdateCheckSwitch(build))
         }
         assertFalse(hasUpdateCheckSwitch(AppBuild.WEB))
+    }
+
+    private companion object {
+        const val NOW = 1_765_000_000_000L
     }
 }

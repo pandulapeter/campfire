@@ -175,7 +175,11 @@ private fun CheckForUpdateInForeground(isAppOnScreen: Boolean, updateChecker: Up
     LaunchedEffect(isAppOnScreen) { if (isAppOnScreen) updateChecker.check() }
 }
 
-/** The update check's prompt for a newer version, in the flexible update's dialog: Update opens the store's page. */
+/**
+ * The update check's prompt for a newer version, in the flexible update's dialog: Update opens the store's page, Later
+ * rests the version for three days, and a tap outside only puts it away until the next launch, being as likely an
+ * accident.
+ */
 @Composable
 private fun NewVersionPrompt(updateChecker: UpdateChecker, openUrl: (String) -> Unit) {
     val version = updateChecker.offeredVersion.collectAsStateWithLifecycle().value ?: return
@@ -189,6 +193,7 @@ private fun NewVersionPrompt(updateChecker: UpdateChecker, openUrl: (String) -> 
             openUrl(url)
         },
         onDismiss = updateChecker::dismiss,
+        onDismissRequest = updateChecker::hideForThisRun,
     )
 }
 
@@ -234,8 +239,8 @@ private fun AppUpdateRequiredScreen(
 }
 
 /**
- * Dismissible on purpose, in every way a dialog can be: an update offered is still an update the user may say no to,
- * and the tap outside means the same thing the "Later" button does.
+ * Dismissible on purpose, in every way a dialog can be: an update offered is still an update the user may say no to.
+ * A tap outside, back, or Escape is [onDismissRequest], the same as Later unless the caller tells an accident apart.
  */
 @Composable
 private fun AppUpdateDialog(
@@ -244,8 +249,9 @@ private fun AppUpdateDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    onDismissRequest: () -> Unit = onDismiss,
 ) = AlertDialog(
-    onDismissRequest = onDismiss,
+    onDismissRequest = onDismissRequest,
     title = { Text(title) },
     text = { Text(text) },
     confirmButton = {

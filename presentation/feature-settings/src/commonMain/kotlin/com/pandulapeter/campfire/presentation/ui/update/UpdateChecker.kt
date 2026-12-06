@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.update
 
+import com.pandulapeter.campfire.data.model.preferences.UpdateCheck
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 /**
  * The update check of every build (see the package's `CLAUDE.md`), one per process: [check] is called as the app comes
@@ -34,7 +36,7 @@ import kotlinx.coroutines.launch
  * @param platform How the request names this build, or null where nothing is ever sent: the web build, and a debug
  *   build, which is an app of its own and would be counted as a device. Asked at every check rather than once, since on
  *   Android whether the build is a debug one is read from the application's context.
- * @param todayEpochDay The UTC date now, in days since 1970-01-01.
+ * @param clock What tells the UTC date a request is owed for and how old a dismissal is.
  */
 class UpdateChecker(
     private val scope: CoroutineScope,
@@ -43,23 +45,34 @@ class UpdateChecker(
     userPreferences: Flow<UserPreferences?>,
     private val platform: () -> UpdatePlatform?,
     private val versionName: String,
-    private val todayEpochDay: () -> Long,
+    private val clock: Clock,
 ) {
     private var job: Job? = null
     private var isOffForThisRun = false
 
-    /** The version this process's last answer named, until it is opened or dismissed. */
-    private val latestVersion = MutableStateFlow<String?>(null)
+    /**
+     * The version a prompt was put away from without an answer (Update, or a tap outside), kept from this process only:
+     * the next launch offers it again, read from [UpdateCheck.latestVersion].
+     */
+    private val hiddenVersion = MutableStateFlow<String?>(null)
 
     /**
      * The version the prompt offers, or null. Gone at once when the switch is turned off, which hides the prompt as
      * every switch only hides; the version found is kept in memory and comes back with the switch.
      */
-    val offeredVersion: StateFlow<String?> = combine(latestVersion, userPreferences) { latest, preferences ->
+    val offeredVersion: StateFlow<String?> = combine(hiddenVersion, userPreferences) { hidden, preferences ->
         if (preferences?.isUpdateCheckEnabled != true) {
             null
         } else {
-            offeredUpdateVersion(latest = latest, current = versionName, dismissed = preferences.updateCheck.dismissedVersion)
+            // Read again whenever the preferences change, so a dismissal that ran out while the app stayed open counts
+            // as expired by the next day's answer at the latest, which stores the day.
+            offeredUpdateVersion(
+                latest = preferences.updateCheck.latestVersion,
+                current = versionName,
+                dismissed = preferences.updateCheck.dismissedVersion,
+                dismissedAtEpochMillis = preferences.updateCheck.dismissedAtEpochMillis,
+                nowEpochMillis = clock.now().toEpochMilliseconds(),
+            )?.takeIf { it != hidden }
         }
     }.stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -81,38 +94,57 @@ class UpdateChecker(
         if (isOffForThisRun || job?.isActive == true) return
         val platform = platform() ?: return
         job = scope.launch {
-            when (val outcome = checkForUpdate(platform = platform, versionName = versionName, todayEpochDay = todayEpochDay())) {
+            val todayEpochDay = clock.now().toEpochMilliseconds().floorDiv(MILLIS_PER_DAY)
+            when (val outcome = checkForUpdate(platform = platform, versionName = versionName, todayEpochDay = todayEpochDay)) {
                 UpdateCheckOutcome.SwitchedOff, UpdateCheckOutcome.CheckedToday -> Unit
                 UpdateCheckOutcome.Unanswered -> println("Update check: no answer")
                 UpdateCheckOutcome.NoVersion -> println("Update check: answered without a version")
                 is UpdateCheckOutcome.Answered -> {
                     val isNewer = isNewerVersion(outcome.version, versionName)
                     println(if (isNewer) "Update check: a newer version is out" else "Update check: up to date")
-                    if (isNewer) latestVersion.value = outcome.version
+                    remember("the version found") { it.copy(latestVersion = outcome.version) }
                 }
             }
         }
     }
 
-    /** The prompt's Update was pressed: it goes for this process, and comes back with the next answer if not installed. */
+    /** The prompt's Update was pressed: it goes for this process, and the next launch offers it again if not installed. */
     fun onUpdateOpened() {
         println("Update check: store page opened")
-        latestVersion.value = null
+        hiddenVersion.value = offeredVersion.value
     }
 
-    /** The prompt was dismissed: [offeredVersion] is never offered again on this device, a newer one is. */
+    /**
+     * The prompt went without an answer (a tap outside it, back, Escape), which is as likely an accident as a no: it
+     * goes for this process only, as [onUpdateOpened] does.
+     */
+    fun hideForThisRun() {
+        println("Update check: put away")
+        hiddenVersion.value = offeredVersion.value
+    }
+
+    /** Later was pressed: [offeredVersion] is not offered again on this device for [DISMISSAL_LIFETIME], a newer one is. */
     fun dismiss() {
         val version = offeredVersion.value ?: return
         println("Update check: dismissed")
-        latestVersion.value = null
+        hiddenVersion.value = version
+        val now = clock.now().toEpochMilliseconds()
+        remember("the dismissed version") { it.copy(dismissedVersion = version, dismissedAtEpochMillis = now) }
+    }
+
+    private fun remember(what: String, update: (UpdateCheck) -> UpdateCheck) {
         scope.launch {
             try {
-                updateUserPreferences { it.copy(updateCheck = it.updateCheck.copy(dismissedVersion = version)) }
+                updateUserPreferences { it.copy(updateCheck = update(it.updateCheck)) }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                println("Update check: could not remember the dismissed version: ${exception::class.simpleName}")
+                println("Update check: could not remember $what: ${exception::class.simpleName}")
             }
         }
+    }
+
+    private companion object {
+        const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
     }
 }

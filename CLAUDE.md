@@ -190,7 +190,7 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Launcher shortcuts and home screen widgets (Android, iOS) follow the switches; widgets read only a snapshot the app
   writes: `ui/shortcuts`, `ui/widget`, `app/android`, `app/ios`.
 - Play in-app updates on Android only; every native build checks the website once a day for a newer version and offers
-  it once per version (Android only where Play cannot): `ui/update`. The web library is in OPFS, owned by one tab, and works offline:
+  it until Later, which rests it for three days (Android only where Play cannot): `ui/update`. The web library is in OPFS, owned by one tab, and works offline:
   `app/web`.
 
 ### Sync and sharing

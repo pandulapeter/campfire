@@ -23,12 +23,19 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 class UpdateCheckerTest {
 
     private val preferences = MutableStateFlow<UserPreferences?>(testPreferences())
     private var answer = CompletableDeferred<UpdateCheckOutcome>()
     private var requestCount = 0
+    private var now = Instant.fromEpochMilliseconds(20_428L * 24 * 60 * 60 * 1000)
+    private val clock = object : Clock {
+        override fun now() = now
+    }
 
     private val checkForUpdate = object : CheckForUpdateUseCase {
         override suspend fun invoke(platform: UpdatePlatform, versionName: String, todayEpochDay: Long): UpdateCheckOutcome {
@@ -50,7 +57,7 @@ class UpdateCheckerTest {
         userPreferences = preferences,
         platform = { platform },
         versionName = "5.8.2",
-        todayEpochDay = { 20_428L },
+        clock = clock,
     )
 
     @Test
@@ -96,7 +103,7 @@ class UpdateCheckerTest {
     }
 
     @Test
-    fun `a dismissed version is remembered and is not offered by the next answer`() = runTest {
+    fun `a version dismissed with Later is not offered again for three days`() = runTest {
         val checker = backgroundScope.checker()
         checker.check()
         answer.complete(UpdateCheckOutcome.Answered("5.8.3"))
@@ -107,10 +114,47 @@ class UpdateCheckerTest {
         assertEquals("5.8.3", preferences.value?.updateCheck?.dismissedVersion)
         assertNull(checker.offeredVersion.value)
 
+        now += 2.days
         answer = CompletableDeferred(UpdateCheckOutcome.Answered("5.8.3"))
+        val nextLaunch = backgroundScope.checker()
+        nextLaunch.check()
+        runCurrent()
+        assertNull(nextLaunch.offeredVersion.value)
+
+        now += 1.days
+        val launchAfterThreeDays = backgroundScope.checker()
+        runCurrent()
+        assertEquals("5.8.3", launchAfterThreeDays.offeredVersion.value)
+    }
+
+    @Test
+    fun `a newer version than the one dismissed is offered at once`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.3"))
+        runCurrent()
+        checker.dismiss()
+        runCurrent()
+
+        answer = CompletableDeferred(UpdateCheckOutcome.Answered("5.8.4"))
         checker.check()
         runCurrent()
+        assertEquals("5.8.4", checker.offeredVersion.value)
+    }
+
+    @Test
+    fun `a prompt put away without an answer is offered again by the next launch the same day`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.check()
+        answer.complete(UpdateCheckOutcome.Answered("5.8.3"))
+        runCurrent()
+        checker.hideForThisRun()
+        runCurrent()
+
         assertNull(checker.offeredVersion.value)
+        val nextLaunch = backgroundScope.checker()
+        runCurrent()
+        assertEquals("5.8.3", nextLaunch.offeredVersion.value)
     }
 
     @Test

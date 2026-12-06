@@ -103,7 +103,9 @@ internal data class UserPreferencesDocument(
     val lastSongOpenEpochDay: Long? = null,
     val isSpreadTheWordShown: Boolean = false,
     val lastUpdateCheckEpochDay: Long? = null,
+    val latestUpdateVersion: String? = null,
     val dismissedUpdateVersion: String? = null,
+    val updateDismissedAtEpochMillis: Long? = null,
 )
 
 @Serializable

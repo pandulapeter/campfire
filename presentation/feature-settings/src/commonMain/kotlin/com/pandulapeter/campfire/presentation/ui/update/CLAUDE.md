@@ -64,10 +64,13 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
   A new script that starts a release build passes it too. `tools/screenshots` (UI tests,
   flow tests, the random walk, renders, the benchmark, the promo video's footage) never reaches the remote source: its
   `fakes` bind an `UpdateCheckRepository` that answers nothing.
-- A version newer than the running one (numeric, part by part, `isNewerVersion`) and than the one last dismissed
-  (`UpdateCheck.dismissedVersion`) is offered in the flexible update's dialog, "Campfire 5.8.3 is out": Update opens
-  the build's store (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux,
-  Play), Later or a tap outside dismisses that version for good. Not over an editor holding unsaved text.
+- The version an answer names is stored (`UpdateCheck.latestVersion`), so every launch can offer it, a launch on a day
+  that sends nothing too. One newer than the running one (numeric, part by part, `isNewerVersion`) is offered in the
+  flexible update's dialog, "Campfire 5.8.3 is out", unless Later was said to it or a newer one in the last three days
+  (`dismissedVersion`, `dismissedAtEpochMillis`, `DISMISSAL_LIFETIME`). Update opens the build's store
+  (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux, Play) and puts the
+  prompt away for this process; a tap outside, back, or Escape does the same (`hideForThisRun`), being as likely an
+  accident, so the next launch offers it again. Not over an editor holding unsaved text.
 - **Android keeps Play's flows**: the prompt shows there only once Play's check failed saying it cannot update this
   installation (`hasStoreCheckFailed`: not owned, no Play or no in-app updates, install unavailable;
   `isPlayUnableToUpdate`), so one update is never offered twice (`isUpdatePromptAllowed`). A passing failure (no

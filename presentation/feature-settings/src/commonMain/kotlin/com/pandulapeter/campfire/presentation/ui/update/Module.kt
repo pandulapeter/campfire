@@ -43,8 +43,6 @@ object PresentationSettingsModule {
         userPreferences = getUserPreferences().map { it.data },
         platform = { if (isDebugBuild) null else updatePlatformOf(appBuild) },
         versionName = CAMPFIRE_VERSION_NAME,
-        todayEpochDay = { Clock.System.now().toEpochMilliseconds().floorDiv(MILLIS_PER_DAY) },
+        clock = Clock.System,
     )
-
-    private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
 }
