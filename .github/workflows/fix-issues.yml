@@ -124,6 +124,16 @@ jobs:
             git branch --force fixes HEAD
             git bundle create "$RUNNER_TEMP/fixes.bundle" "$START..fixes"
           fi
+      # The repository is public and so are its artifacts, which GitHub's masking of secrets does not reach: a command the
+      # agent ran that printed its environment would otherwise publish the key.
+      - name: Take the API key out of the transcript
+        if: ${{ always() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -f "$RUNNER_TEMP/fix.jsonl" ]; then
+            python3 -c 'import os, sys; key = os.environ["ANTHROPIC_API_KEY"]; path = sys.argv[1]; text = open(path).read(); key and open(path, "w").write(text.replace(key, "***"))' "$RUNNER_TEMP/fix.jsonl"
+          fi
       - name: Keep the transcript, the report, and the commits
         if: ${{ always() }}
         uses: actions/upload-artifact@v7

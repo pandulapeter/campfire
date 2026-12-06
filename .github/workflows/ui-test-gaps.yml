@@ -151,6 +151,16 @@ jobs:
           jq -Rne '[inputs | fromjson? | select(.type == "result")] | last | . != null and .is_error != true' \
             "$RUNNER_TEMP/gaps.jsonl" > /dev/null \
             || { echo "::error::Claude Code ended without a successful result; see the transcript."; exit 1; }
+      # The repository is public and so are its artifacts, which GitHub's masking of secrets does not reach: a command the
+      # agent ran that printed its environment would otherwise publish the key.
+      - name: Take the API key out of the transcript
+        if: ${{ always() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -f "$RUNNER_TEMP/gaps.jsonl" ]; then
+            python3 -c 'import os, sys; key = os.environ["ANTHROPIC_API_KEY"]; path = sys.argv[1]; text = open(path).read(); key and open(path, "w").write(text.replace(key, "***"))' "$RUNNER_TEMP/gaps.jsonl"
+          fi
       - name: Keep the transcript, the list, and the report
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
