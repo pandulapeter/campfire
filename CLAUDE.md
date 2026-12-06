@@ -40,9 +40,9 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
   one downloads that zip from `dl.dropboxusercontent.com`, needing no account and keeping nothing beyond the import.
 - **Update check** (Android, iOS, macOS, Windows, Linux; not the web): asks
   `campfire-songbook.com/latest/<platform>/<version>.json` at most once per UTC day per installation, counted there as
-  one active device; the platform and the version in the path are all it carries (no query, no identifier). Never from
-  a debug build or a launch a script marks as automated (`ui/update`); the "Update check" switch in Settings →
-  Features removes it.
+  one active device; the platform and the version in the path (the version again in the User-Agent) are all it carries
+  (no query, no identifier). Never from a debug build or a launch a script marks as automated (`ui/update`); the
+  "Update check" switch in Settings → Features removes it.
 - **Missing characters** (web only, requested by Compose itself): a character the bundled fonts lack (an emoji, Chinese,
   Japanese, Korean, Thai) is drawn in a Noto font downloaded from Google Fonts, a part of the font at a time.
 - Not Campfire's requests: the web build asks its own deployment which build is current (how it updates, so no switch),
