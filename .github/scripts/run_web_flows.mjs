@@ -282,16 +282,23 @@ async function click(x, y) {
     await page('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+/** A small picture of the page: what moves on it, a sheet sliding in, is not in the accessibility mirror's places. */
+async function thumbnail() {
+    const [width, height] = await evaluate('[innerWidth, innerHeight]');
+    return (await page('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 0.25 } })).data;
+}
+
 /**
- * Waits for a node matching the pattern on a screen that settled - the same nodes in the same places twice in a row, as
- * Maestro waits for the screen to settle - and presses it: a press while a screen slides in is lost.
+ * Waits for a node matching the pattern on a screen that settled - the same nodes and the same picture twice in a row, as
+ * Maestro waits for the screen to settle - and presses it: a press while a sheet slides in lands on whatever is under
+ * the finger then. A blinking cursor only makes it look again.
  */
 async function tap(pattern) {
     const startedAt = Date.now();
     let before = null;
     for (;;) {
         await waitFor(pattern, Math.max(STEP_TIMEOUT - (Date.now() - startedAt), 0));
-        const now = JSON.stringify(await screen());
+        const now = JSON.stringify(await screen()) + await thumbnail();
         if (now === before) {
             break;
         }
@@ -299,7 +306,7 @@ async function tap(pattern) {
             throw new Error(`The screen with ${pattern} did not settle in ${STEP_TIMEOUT / 1000} s.`);
         }
         before = now;
-        await new Promise((resolve) => setTimeout(resolve, 250));
+        await new Promise((resolve) => setTimeout(resolve, 100));
     }
     const { x, y } = await waitFor(pattern);
     await click(x, y);

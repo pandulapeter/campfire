@@ -14,7 +14,12 @@ appId: com.pandulapeter.campfire
     visible: "New song"
     timeout: 120000
 - tapOn: "New song"
+# A press while the menu or the sheet still moves in lands on whatever is under the finger then.
+- waitForAnimationToEnd:
+    timeout: 10000
 - tapOn: "Create a song"
+- waitForAnimationToEnd:
+    timeout: 10000
 - tapOn: "Title"
 - inputText: "Typed Song"
 - tapOn: "Create"
