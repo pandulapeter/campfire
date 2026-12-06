@@ -160,7 +160,7 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   scratch), each leg retried alone when it gets no runner: GitHub runs five macOS jobs of an account at once, so
   `tests.yml` asks for no more than five on a push or a pull request, where a sixth waited some twenty minutes;
   from debug test binaries on a push or a pull request, from optimized ones, as the app ships, only in the runs from
-  scratch (`CAMPFIRE_BUILD_CACHE` `off`: a release's and the nightly one), which set `campfire.iosTestBuildType=release`,
+  scratch (`CAMPFIRE_BUILD_CACHE` `off`: a release's), which set `campfire.iosTestBuildType=release`,
   since linking every module's optimized test binary keeps the three-core runner busy for well over an hour
   (`gradle/build-logic/CLAUDE.md`). No test may compare a time with a fixed bound, which only one binary type meets;
   each compares one run's times (root `CLAUDE.md`'s Tests). `ios-release` builds the app as `publish-ios.yml` archives
@@ -203,8 +203,7 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   compilations and links, is 0.3 GB): about 7 GB in use. Between a run's saves and its pruning the replaced build cache
   entries are there too; past the cap, those are what GitHub evicts first, since nothing restores them.
 - **A cached result cannot differ from a run**: every test task declares the files, variables, and platform it depends
-  on (`gradle/build-logic/CLAUDE.md`). A release's tests (`publish-all.yml` calls with `fresh`, true by default) and the
-  nightly run are `off`: no build cache restored or saved, and `org.gradle.caching=false` in Gradle's own properties, so
+  on (`gradle/build-logic/CLAUDE.md`). A release's tests (`publish-all.yml` calls with `fresh`, true by default) are `off`: no build cache restored or saved, and `org.gradle.caching=false` in Gradle's own properties, so
   everything compiles and every test runs. What runs the app (the release builds' start checks, the Android device
   tests) is a workflow step or an uncacheable task, run every time (`ios-release` but for files it already started,
   above). The publish workflows name no build cache.

@@ -8,7 +8,7 @@
 # https://mozilla.org/MPL/2.0/.
 
 # The checks tests.yml runs that take seconds, run before every commit instead, so that nothing they refuse reaches
-# the branch and waits there for a nightly run or a release to fail. Enabled once per clone with
+# the branch and waits there for CI or a release to fail. Enabled once per clone with
 # `git config core.hooksPath .githooks`.
 set -e
 . "$(dirname "$0")/lib.sh"

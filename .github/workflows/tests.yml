@@ -26,8 +26,9 @@
 # push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time,
 # but the iOS release build, whose link alone takes a runner the better part of an hour: it is left out where the very
 # files it is made of were built and started by an earlier push to main (ios-release-inputs).
-# A release's run and a nightly one read no build cache and save none: everything is compiled and tested afresh, the iOS
-# tests from optimized binaries, as the app ships, rather than the debug ones a push or a pull request links quickly.
+# A release's run reads no build cache and saves none: everything is compiled and tested afresh, the iOS tests from
+# optimized binaries, as the app ships, rather than the debug ones a push or a pull request links quickly. There is no
+# nightly run: releases come often, and every test runs on every push to main, the random walk's long one included.
 
 name: 'Run all tests'
 
@@ -66,20 +67,15 @@ on:
       macos:
         value: ${{ jobs.passed.outputs.macos }}
   workflow_dispatch:
-  # Code that no push changes is otherwise tested only from the build cache, over whatever runner image, Chrome, Xcode,
-  # and simulator a day brings: every night everything is compiled and tested afresh, as for a release.
-  # Off the full hour, where GitHub delays and drops the most scheduled runs.
-  schedule:
-    - cron: '23 3 * * *'
 
 permissions:
   contents: read
 
 env:
-  # For .github/actions/setup-jdk: 'off' (a release's run and the nightly one) restores and saves no build cache and
+  # For .github/actions/setup-jdk: 'off' (a release's run) restores and saves no build cache and
   # turns it off, 'write' (a push, which runs only on main) restores and saves it, 'read' (a pull request, a dispatch)
   # only restores it.
-  CAMPFIRE_BUILD_CACHE: ${{ (github.event_name == 'schedule' || inputs.fresh) && 'off' || github.event_name == 'push' && 'write' || 'read' }}
+  CAMPFIRE_BUILD_CACHE: ${{ inputs.fresh && 'off' || github.event_name == 'push' && 'write' || 'read' }}
 
 concurrency:
   # A new push to a pull request makes the run for the previous one moot, and a new push to main the run for the
@@ -172,8 +168,11 @@ jobs:
       # The unqualified tasks run in every module that has them, so a module that gains tests is covered without a
       # change here. --continue reports the failures of every module rather than only the first, and a ktlint violation
       # (spotlessCheck) together with them. The UI tests drive the whole desktop app offscreen from the screenshot tool's
-      # module, a plain JVM one with no desktopTest of its own.
+      # module, a plain JVM one with no desktopTest of its own; on a push to main and in a release's run its random walk
+      # goes far from a seed of its own (tools/screenshots/build.gradle.kts), here only, not again on macOS.
       - name: Run the unit tests
+        env:
+          CAMPFIRE_RANDOM_WALK: ${{ (github.event_name == 'push' || inputs.fresh) && 'long' || 'short' }}
         run: bash .github/scripts/gradlew_retrying.sh spotlessCheck desktopTest :tools:screenshots:test --continue
       # Archives far larger than the heap imported under a 128 MiB one, kept out of desktopTest (and so out of the
       # pre-commit hook) for the gigabytes it writes.
@@ -380,7 +379,7 @@ jobs:
       fail-fast: false
       matrix:
         include: >-
-          ${{ fromJSON((github.event_name == 'schedule' || inputs.fresh)
+          ${{ fromJSON(inputs.fresh
           && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
           || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]') }}
     env: &compile-ios-env
@@ -404,7 +403,7 @@ jobs:
       # Every module's common tests on Kotlin/Native, whose strings, regular expressions, and standard library differ
       # from the JVM's in ways desktopTest cannot show, and the iOS ones beside them (the file storage contract over the
       # Foundation calls the app makes), on the simulator Kotlin boots by default. A push or a pull request runs them from
-      # debug test binaries, whose links are quick; a run from scratch (a release's, the nightly one), which nobody waits
+      # debug test binaries, whose links are quick; a run from scratch (a release's), which nobody waits
       # on, from optimized ones, as the app ships (campfire.iosTestBuildType, gradle/build-logic): linking every module's
       # optimized test binary takes the three-core runner well over an hour. The tests that guard against quadratic work
       # compare times within one run, so they hold on either. The unqualified task runs in every module that has tests,
@@ -445,7 +444,7 @@ jobs:
       wait_minutes: 20
       # The legs of compile-ios's matrix, with the titles their jobs are named by.
       plan: >-
-        ${{ (github.event_name == 'schedule' || inputs.fresh)
+        ${{ inputs.fresh
         && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
         || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]' }}
 
@@ -498,7 +497,7 @@ jobs:
   # cache entry of a few bytes named by that hash. Found again (the notes, a test, another platform's code changed, and nothing
   # else), the job is skipped, on a pull request too. Content decides, not what a push changed: a run a newer push
   # cancelled left no entry, so the newer one runs the job. A run from scratch asks nothing and always runs it, which
-  # is also what tries the same files against a new runner image, Xcode, and simulator every night.
+  # is also what tries the same files against a new runner image, Xcode, and simulator before every release.
   ios-release-inputs:
     name: Ask whether the iOS release build was started as it is
     if: ${{ inputs.part != 'others' }}

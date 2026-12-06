@@ -78,7 +78,7 @@ internal fun Project.configureKotlinMultiplatform(
         iosArm64()
         // The common tests run on the simulator from a debug test binary, Kotlin's default, unless campfire.iosTestBuildType
         // asks for one built as the app's release framework is, with Kotlin/Native's optimizations on: the code that ships,
-        // but a link several times longer per module, which only CI's runs from scratch (a release's, the nightly one) pay.
+        // but a link several times longer per module, which only CI's runs from scratch (a release's) pay.
         // The tests that guard against quadratic work compare times within one run, so they hold on either.
         iosSimulatorArm64 {
             if (testBuildType != NativeBuildType.DEBUG) {

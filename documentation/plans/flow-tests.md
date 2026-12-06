@@ -10,7 +10,11 @@
 # Plan: automated tests of whole flows
 
 **Status:** steps 1, 2, and 4 done (`restart()` in `runAppTest`, the ten flows as `*FlowTest` classes in the packages of the
-screens they drive, and `RandomWalkTest`, short on every push and long from a fresh seed every night); steps 3 and 5 still to do. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
+screens they drive, and `RandomWalkTest`, long from a fresh seed on every push to main); steps 3 and 5 still to do. The goal is that a bug anyone meets in the
+first ten minutes with the app fails a build instead.
+
+**Every test runs on every push to main.** Releases come often, so there is no nightly run, nor any test kept for one: a test too slow
+for a push is made faster or split over runners, never moved to a schedule. A release's run repeats them all from scratch.
 
 ## Why
 
@@ -31,14 +35,14 @@ Each is worth having without the next.
    screen is open; the search, the editor, and a sheet with the keyboard up; the same in Hebrew and at the largest text size.
    They run on every push with the other UI tests, so they share a time budget: about five minutes. Each is a `*FlowTest` in the package
    of the screen it mostly drives, so the pre-commit hook runs it when that screen changes.
-3. **Three of them on the real platforms**, nightly and before a release: the first launch with a restart, a shared or opened song with a
+3. **Three of them on the real platforms**, on every push to main: the first launch with a restart, a shared or opened song with a
    second one behind it, and typing in the editor. `tests.yml` already starts each release build as it ships
    (`start_android_release_build.sh`, `start_ios_release_build.sh`, `start_web_release_build.mjs`); these scripts go on to drive it: `adb` with
    `uiautomator`, XCUITest, and headless Chrome. Spike first whether one tool (Maestro) can drive all three by what Compose tells screen readers.
    No flow may wait for a fixed time.
-4. **A random walk, nightly.** A UI test that taps, types, goes back, resizes, and changes the language at random from a seed it prints, failing on an
+4. **A random walk, long on every push to main.** A UI test that taps, types, goes back, resizes, and changes the language at random from a seed it prints, failing on an
    exception or a screen with nothing to press. The review's ran 11,800 steps without a crash, so it guards against new ones. A failing seed becomes a
-   flow of step 2. A nightly seed is replayed with `-Pcampfire.randomWalk.seed=<seed> -Pcampfire.randomWalk.steps=<steps>`, and the walk
+   flow of step 2. A push's seed, which its log names, is replayed with `-Pcampfire.randomWalk.seed=<seed> -Pcampfire.randomWalk.steps=<steps>`, and the walk
    presses nothing that leaves the JVM.
 5. **Every screen and dialog, in every release build, on every push.** The tour is listed from the code, never by hand: every
    `CampfireDestination` and every `DialogType`, so that a new one is toured without anybody adding it. Each is opened, covered by another

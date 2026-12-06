@@ -100,7 +100,7 @@ model, use cases, repositories, and files in a temporary home — and drives it 
 
 - **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
   (`restart()`), five minutes of CI together.
-- **The random walk** (`RandomWalkTest`) acts at random from a seed (nightly, one the log names, `nightlySteps` long),
+- **The random walk** (`RandomWalkTest`) acts at random from a seed (on a push to main and in a release's run, one the log names, `longSteps` long),
   failing on a crash or dead end; offline (`offlineFakes`), inside the JVM (`WalkTargets.kt`).
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
