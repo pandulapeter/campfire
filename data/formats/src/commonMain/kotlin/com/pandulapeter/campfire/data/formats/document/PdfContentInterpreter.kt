@@ -64,6 +64,8 @@ internal class PdfContentInterpreter(
     val glyphs = mutableListOf<Positioned>()
     val pictures = mutableListOf<PdfPictureRows.Picture>()
     private val activeForms = mutableSetOf<PdfStream>()
+    /** How many marked-content sequences carrying an `ActualText` are open, forms' included. */
+    private var openActualTexts = 0
 
     /**
      * The glyphs shown since [from] (forms run inside the marked content included) replaced by the [actual] text a
@@ -71,30 +73,46 @@ internal class PdfContentInterpreter(
      * over glyphs on more than one baseline is left alone: Word and InDesign put a whole word over one hyphenated
      * across a line break, and a span at the first line's baseline reaching back to the second line's margin would
      * garble both lines.
+     *
+     * The glyphs counted include the [placeholders][isPlaceholder] of those with no text of their own: Chrome maps an
+     * Indic conjunct or a reordered vowel sign to nothing and spells the cluster in the `ActualText` alone, so without them
+     * a cluster of only such glyphs would vanish, and one with a mapped vowel sign would start at the sign, the gap left
+     * before it read as a space. Placeholders never outlive the sequence, replaced or not.
      */
     private fun replace(from: Int, actual: PdfString) {
         if (from >= glyphs.size) return
         val replaced = glyphs.subList(from, glyphs.size)
-        if (replaced.maxOf { it.y } - replaced.minOf { it.y } > replaced.minOf { it.span.size } * 0.22) return
-        val bytes = actual.bytes
-        if (bytes.size > MAX_ACTUAL_TEXT_BYTES) return
-        val isUtf16 = bytes.size >= 2 && bytes[0] == 0xfe.toByte() && bytes[1] == 0xff.toByte()
-        if (isUtf16 && bytes.size % 2 != 0) return
-        val text = if (isUtf16) PdfFont.utf16(bytes) else bytes.latin1()
+        val text = actualText(replaced, actual)
+        if (text == null) { replaced.removeAll(::isPlaceholder); return }
         // An empty replacement is how a producer marks a hyphen or a decoration as not being text.
         if (text.isEmpty()) { replaced.clear(); return }
-        if (text.any { it == '\u0000' || it == '\ufffd' } || PdfTextExtractor.hasLoneSurrogate(text)) return
         // The glyphs replaced stay charged, so a replacement around every glyph costs at most twice the text.
         budget.textBytes += text.length * 3
         requireWithinLimit(budget.textBytes <= ImportLimits.MAX_TEXT_FILE_SIZE && ++budget.glyphCount <= PdfTextExtractor.MAX_GLYPHS) { "PDF text too large" }
         val first = replaced.first()
         // The glyphs go along where they spell the text out in its order, as Campfire's export writes them, so that the
         // converter still finds a chord's character over a row it can only place by its ends otherwise.
-        val pieces = if (replaced.joinToString("") { it.span.text } == text) replaced.map { it.span } else emptyList()
+        val readable = replaced.filterNot(::isPlaceholder)
+        val pieces = if (readable.joinToString("") { it.span.text } == text) readable.map { it.span } else emptyList()
         val span = first.span.copy(text = text, start = replaced.minOf { it.span.start }, end = replaced.maxOf { it.span.end }, pieces = pieces)
         replaced.clear()
         glyphs += Positioned(span, first.y)
     }
+
+    /** The text [actual] stands for over [replaced], or null where it may not replace them. */
+    private fun actualText(replaced: List<Positioned>, actual: PdfString): String? {
+        if (replaced.maxOf { it.y } - replaced.minOf { it.y } > replaced.minOf { it.span.size } * 0.22) return null
+        val bytes = actual.bytes
+        if (bytes.size > MAX_ACTUAL_TEXT_BYTES) return null
+        val isUtf16 = bytes.size >= 2 && bytes[0] == 0xfe.toByte() && bytes[1] == 0xff.toByte()
+        if (isUtf16 && bytes.size % 2 != 0) return null
+        val text = if (isUtf16) PdfFont.utf16(bytes) else bytes.latin1()
+        if (text.any { it == '\u0000' || it == '\ufffd' } || PdfTextExtractor.hasLoneSurrogate(text)) return null
+        return text
+    }
+
+    /** Where a glyph with no text of its own is drawn inside an `ActualText`, kept only until the sequence ends ([replace]). */
+    private fun isPlaceholder(glyph: Positioned) = glyph.span.text.isEmpty()
 
     suspend fun interpret(data: ByteArray, resource: PdfDictionary?, initial: State, depth: Int = 0) {
         require(depth <= 32)
@@ -124,18 +142,20 @@ internal class PdfContentInterpreter(
                 requireWithinLimit(budget.shown <= PdfTextExtractor.MAX_SHOWN_GLYPHS) { "PDF glyph limit" }
                 if (budget.shown % 4096 == 0L) yield()
                 val value = glyph.text
-                if (value == null) budget.unreadable++
+                val isReadable = !value.isNullOrEmpty() && value.none { it == '\u0000' || it == '\ufffd' } && !PdfTextExtractor.hasLoneSurrogate(value)
+                // A glyph an ActualText spells is no unreadable one, though its font maps it to nothing.
+                if (value == null && openActualTexts == 0) budget.unreadable++
                 val transform = state.ctm * state.text
                 val start = point(transform.point(0.0, state.rise))
                 val end = point(transform.point(glyph.width * state.size / 1000 * state.scale, state.rise))
                 val top = point(transform.point(0.0, state.rise + state.size))
                 val size = hypot(top.x - start.x, top.y - start.y).coerceIn(0.1, 1000.0)
-                if (!value.isNullOrEmpty() && value.none { it == '\u0000' || it == '\ufffd' } && !PdfTextExtractor.hasLoneSurrogate(value) &&
-                    end.x >= start.x && abs(end.y - start.y) <= maxOf(0.1, abs(end.x - start.x) * 0.03)) {
-                    budget.textBytes += value.length * 3
+                if ((isReadable || openActualTexts > 0) && end.x >= start.x && abs(end.y - start.y) <= maxOf(0.1, abs(end.x - start.x) * 0.03)) {
+                    val text = if (isReadable) value else ""
+                    budget.textBytes += text.length * 3
                     requireWithinLimit(budget.textBytes <= ImportLimits.MAX_TEXT_FILE_SIZE && ++budget.glyphCount <= PdfTextExtractor.MAX_GLYPHS) { "PDF text too large" }
                     require(start.x.isFinite() && start.y.isFinite() && end.x.isFinite() && abs(start.x) < 10_000_000 && abs(start.y) < 10_000_000)
-                    glyphs += Positioned(ChordSheet.Span(value, start.x, end.x, size, font.bold, font.monospace, abs(state.rise) > state.size * 0.15, font.italic), start.y)
+                    glyphs += Positioned(ChordSheet.Span(text, start.x, end.x, size, font.bold, font.monospace, abs(state.rise) > state.size * 0.15, font.italic), start.y)
                 }
                 val advance = (glyph.width * state.size / 1000 + state.charSpace + if (glyph.code == 32) state.wordSpace else 0.0) * state.scale
                 state.text = state.text.translated(advance, 0.0)
@@ -161,12 +181,20 @@ internal class PdfContentInterpreter(
                 "ET" -> state.inText = false
                 "BMC" -> marked += glyphs.size to null
                 // A property list named rather than written inline is ordinary marked content.
-                "BDC" -> marked += glyphs.size to ((operands.getOrNull(1) as? PdfDictionary)?.get("ActualText") as? PdfString)
+                "BDC" -> {
+                    val actual = (operands.getOrNull(1) as? PdfDictionary)?.get("ActualText") as? PdfString
+                    marked += glyphs.size to actual
+                    if (actual != null) openActualTexts++
+                }
                 "EMC" -> if (marked.isNotEmpty()) {
                     val (from, actual) = marked.removeAt(marked.lastIndex)
                     // Every glyph shown inside is looked at again, and nested sequences each look at all of them, so the
                     // look is paid for like content read again.
-                    if (actual != null) { budget.chargeWork(maxOf(0, glyphs.size - from).toLong()); replace(from, actual) }
+                    if (actual != null) {
+                        openActualTexts--
+                        budget.chargeWork(maxOf(0, glyphs.size - from).toLong())
+                        replace(from, actual)
+                    }
                 }
                 "Tf" -> {
                     val name = operands.firstOrNull().name()
@@ -198,6 +226,8 @@ internal class PdfContentInterpreter(
                     if (form?.dictionary?.get("Subtype").name() == "Form") {
                         // The cycle is tested outside the try, whose finally would otherwise remove the entry of the
                         // invocation of the same form that is still running further up.
+                        val open = openActualTexts
+                        val from = glyphs.size
                         if (!activeForms.add(form!!)) { budget.shown++; budget.unreadable++ }
                         else try {
                             val transform = if (form.dictionary["Matrix"] != null) matrix(file.array(form.dictionary["Matrix"])) else Matrix()
@@ -211,6 +241,7 @@ internal class PdfContentInterpreter(
                         } catch (exception: Exception) {
                             if (file.isEncrypted) throw exception
                             budget.shown++; budget.unreadable++
+                            endActualTexts(from, open)
                         } finally {
                             activeForms.remove(form)
                         }
@@ -232,6 +263,16 @@ internal class PdfContentInterpreter(
             }
             operands.clear()
         }
+        marked.firstOrNull { it.second != null }?.let { (from, _) -> endActualTexts(from, openActualTexts - marked.count { it.second != null }) }
+    }
+
+    /**
+     * Ends the `ActualText` sequences a content or a form left open since glyph [from], so that [openActualTexts] is back
+     * to [open], and drops the placeholders no sequence still open will replace.
+     */
+    private fun endActualTexts(from: Int, open: Int) {
+        openActualTexts = open
+        if (open == 0 && from < glyphs.size) glyphs.subList(from, glyphs.size).removeAll(::isPlaceholder)
     }
 
     data class Point(val x: Double, val y: Double)

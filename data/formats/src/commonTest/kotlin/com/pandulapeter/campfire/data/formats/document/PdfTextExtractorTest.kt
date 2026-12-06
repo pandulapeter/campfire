@@ -309,6 +309,26 @@ class PdfTextExtractorTest {
     }
 
     @Test
+    fun `actual text spells a cluster whose glyphs map to nothing where they are drawn`() = runTest {
+        // Chrome's Telugu: a conjunct's glyphs map to U+0000 and only the ActualText spells them; a vowel sign mapped on
+        // its own follows them.
+        val font = "/Type /Font /Subtype /Type0 /BaseFont /NotoSansTelugu /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R"
+        fun page(content: String) = PdfTestWriter.song("BT /F1 10 Tf 50 700 Td $content ET", font, extra = { writer ->
+            writer.add("<< /Type /Font /Subtype /CIDFontType2 /DW 500 >>")
+            writer.stream("1 begincodespacerange <0000> <FFFF> endcodespacerange 4 beginbfchar <0001> <0000> <0002> <0C41> <0003> <0C28> <0004> <0C3F> endbfchar")
+        })
+        suspend fun spans(bytes: ByteArray) = PdfTextExtractor.extract(bytes).pages.single().lines.single().spans
+        val cluster = "/Span << /ActualText <FEFF0C1A0C4D0C1A0C41> >> BDC <00010002> Tj EMC"
+        assertEquals("నిచ్చున", spans(page("<00030004> Tj $cluster <0003> Tj")).joinToString("") { it.text })
+        val unmapped = "/Span << /ActualText <FEFF0C2A0C4D0C300C47> >> BDC <00010001> Tj EMC"
+        val spans = spans(page("<0003> Tj $unmapped <0003> Tj"))
+        assertEquals("నప్రేన", spans.joinToString("") { it.text })
+        assertEquals(55.0, spans[1].start)
+        val twoBaselines = "/Span << /ActualText <FEFF0C2A> >> BDC <0001> Tj 0 -20 Td <0003> Tj EMC"
+        assertTrue(PdfTextExtractor.extract(page("<0003> Tj $twoBaselines")).pages.single().lines.flatMap { it.spans }.none { it.text.isEmpty() })
+    }
+
+    @Test
     fun `nested actual text sequences over many glyphs hit the work budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
         val shown = "BT /F1 10 Tf 50 700 Td (" + "a".repeat(55_000) + ") Tj 0 -20 Td (" + "a".repeat(55_000) + ") Tj ET "
         val content = "/Span << /ActualText (x) >> BDC ".repeat(1_000) + shown + "EMC ".repeat(1_000)

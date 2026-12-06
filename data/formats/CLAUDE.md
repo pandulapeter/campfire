@@ -68,7 +68,8 @@ Documents are read locally, never rendered, uploaded, or kept.
   each side, so a tightly set songbook's stanzas part while a header's credits and a diagram's name over its frets stay.
 - An `ActualText` over glyphs on one baseline replaces them (how Campfire's export carries right-to-left runs in logical
   order); the glyphs stay as its `pieces` where they spell its text in order, so the converter still knows where each
-  character is drawn. One spanning several baselines (a hyphenated word) is ignored.
+  character is drawn. One spanning several baselines (a hyphenated word) is ignored. Glyphs mapped to nothing count
+  inside one (Chrome spells Indic clusters only there), so a cluster is neither lost nor read with a space before it.
 - Other producers draw right-to-left text glyph by glyph from the left, so `PdfBidi` reorders such a line (a subset of
   UAX #9, `:libs:chordpro`'s `BidiOrder`, runs by `isStrongRtl`) into one span with `pieces`; a line with an
   `ActualText` is left alone. A line's direction is the side of its column it aligns to, else its column's letters,
