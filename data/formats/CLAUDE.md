@@ -63,9 +63,11 @@ Documents are read locally, never rendered, uploaded, or kept.
   of bare digits (`1 2 3 4`) is still taken for a diagram: nothing in the glyphs tells it from one.
   A column of diagrams beside the song, sharing its baselines, goes first: one past a band no glyph crosses (two ems)
   at either edge where every row is chord names each followed by small marks, two names or more.
-- A blank line is a gap over 2.2 em, or one 1.4 times the document's usual step (`PdfParagraphs`: a quantile above the
-  median, since a chord row sits closer to its lyric than to the lyric before it) between runs of three lines or more on
-  each side, so a tightly set songbook's stanzas part while a header's credits and a diagram's name over its frets stay.
+- A blank line is a gap over 2.2 em (over a fifth more than its column's usual step where that is wider: Chrome sets an
+  Indic script's every line over two ems apart), or one 1.4 times the document's usual step (`PdfParagraphs`: a quantile
+  above the median, since a chord row sits closer to its lyric than to the lyric before it) between runs of three lines
+  or more on each side, so a tightly set songbook's stanzas part while a header's credits and a diagram's name over its
+  frets stay.
 - An `ActualText` over glyphs on one baseline replaces them (how Campfire's export carries right-to-left runs in logical
   order); the glyphs stay as its `pieces` where they spell its text in order, so the converter still knows where each
   character is drawn. One spanning several baselines (a hyphenated word) is ignored. Glyphs mapped to nothing count

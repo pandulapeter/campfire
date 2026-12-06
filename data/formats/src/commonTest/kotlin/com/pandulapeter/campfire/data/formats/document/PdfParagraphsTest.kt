@@ -51,4 +51,15 @@ class PdfParagraphsTest {
             read(listOf(0.0 to "Title", 18.0 to "Words by someone", 18.0 to "Music by someone else") + stanza + stanza + stanza),
         )
     }
+
+    @Test
+    fun `a column set more than two ems apart throughout has blank lines only where a gap stands out from its leading`() = runTest {
+        // Chrome sets an Indic script's lines this far apart, its chord rows too.
+        val pair = listOf(22.5 to "G C", 22.0 to "Lyric line")
+        val stanza = listOf(45.0 to "G C", 22.0 to "Lyric line") + pair + pair
+        assertEquals(
+            listOf("G C", "Lyric line", "G C", "Lyric line", "G C", "Lyric line", "", "G C", "Lyric line", "G C", "Lyric line", "G C", "Lyric line"),
+            read(stanza + stanza),
+        )
+    }
 }
