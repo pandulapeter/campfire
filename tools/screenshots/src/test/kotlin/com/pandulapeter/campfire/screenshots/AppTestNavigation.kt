@@ -21,6 +21,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -41,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.resources.tuner
+import org.jetbrains.compose.resources.StringResource
 
 /** Taps the node [matcher] finds as a finger does, which leaves no pointer hovering over the screen to draw a highlight. */
 internal fun AppTestScope.tap(matcher: SemanticsMatcher) {
@@ -108,6 +110,18 @@ internal fun AppTestScope.openAboutTheSong() {
     openSong()
     tap(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction())
 }
+
+/**
+ * Opens one of the About the song sheet's groups by the label its click is announced with. The click is the group's
+ * action rather than a tap at its middle, where the Links group has its links, which a tap would open instead.
+ */
+internal fun AppTestScope.openAboutTheSongTile(clickLabel: StringResource) {
+    openAboutTheSong()
+    onNode(hasClickLabel(string(clickLabel))).performSemanticsAction(SemanticsActions.OnClick)
+    waitForIdle()
+}
+
+internal fun hasClickLabel(label: String) = SemanticsMatcher("is clicked to $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
 internal fun AppTestScope.openSongMetadata() {
     openAboutTheSong()

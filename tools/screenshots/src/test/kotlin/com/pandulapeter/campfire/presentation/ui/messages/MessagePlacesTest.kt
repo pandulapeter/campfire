@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.messages
 
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
@@ -19,7 +17,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_attachment_not_opened
@@ -28,10 +25,10 @@ import com.pandulapeter.campfire.presentation.resources.song_details_attachment_
 import com.pandulapeter.campfire.presentation.resources.song_details_attachments_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_links_edit
 import com.pandulapeter.campfire.screenshots.AppTestScope
-import com.pandulapeter.campfire.screenshots.openAboutTheSong
+import com.pandulapeter.campfire.screenshots.hasClickLabel
+import com.pandulapeter.campfire.screenshots.openAboutTheSongTile
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -78,19 +75,11 @@ internal class MessagePlacesTest {
         assertEquals(1, onAllNodes(message and !hasAnyAncestor(isDialog())).fetchSemanticsNodes().size, "The message is not drawn at the root.")
     }
 
-    private fun AppTestScope.openAboutTheSongTile(clickLabel: StringResource) {
-        openAboutTheSong()
-        onNode(hasClickLabel(string(clickLabel))).performSemanticsAction(SemanticsActions.OnClick)
-        waitForIdle()
-    }
-
     private fun AppTestScope.awaitMessage(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = MESSAGE_TIMEOUT_MILLIS) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
 
     /** Inside the window of the sheet that holds what [matcher] finds. */
     private fun inSheetWith(matcher: SemanticsMatcher) = hasAnyAncestor(isDialog() and hasAnyDescendant(matcher))
-
-    private fun hasClickLabel(label: String) = SemanticsMatcher("is clicked to $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
     private companion object {
         const val MESSAGE_TIMEOUT_MILLIS = 10_000L

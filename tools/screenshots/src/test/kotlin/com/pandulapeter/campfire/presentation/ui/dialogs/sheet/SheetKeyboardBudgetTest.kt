@@ -10,9 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.sheet
 
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
@@ -23,7 +21,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
@@ -47,7 +44,7 @@ import com.pandulapeter.campfire.screenshots.KEYBOARD_HEIGHT
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.isWhole
-import com.pandulapeter.campfire.screenshots.openAboutTheSong
+import com.pandulapeter.campfire.screenshots.openAboutTheSongTile
 import com.pandulapeter.campfire.screenshots.openCoverSearch
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openNewSong
@@ -164,18 +161,6 @@ private class SheetCase(
     val appearance: TestAppearance = TestAppearance(),
     val open: AppTestScope.() -> Unit,
 )
-
-/**
- * Opens one of the About the song sheet's groups by the label its click is announced with. The click is the group's
- * action rather than a tap at its middle, where the Links group has its links, which a tap would open instead.
- */
-private fun AppTestScope.openAboutTheSongTile(clickLabel: StringResource) {
-    openAboutTheSong()
-    onNode(hasClickLabel(string(clickLabel))).performSemanticsAction(SemanticsActions.OnClick)
-    waitForIdle()
-}
-
-private fun hasClickLabel(label: String) = SemanticsMatcher("is clicked to $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
 
 private val isFocused = SemanticsMatcher.expectValue(SemanticsProperties.Focused, true)
 
