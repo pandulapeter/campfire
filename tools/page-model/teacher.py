@@ -40,7 +40,7 @@ Each `teacher/<id>.txt` is one web page's text as a browser renders it, one numb
 lines cut. Its first rows give the page's title and address. Label every line with one of:
 
 - `SONG`: the song itself, from its first section to its last: lyrics, chord rows, inline chords, section labels
-  (Verse, Chorus, [Intro]…), tab staves, chord grids, ABC notation, repeat marks, and the blank lines inside it.
+  (Verse, Chorus, [Intro], Pallavi, Antara…), tab staves, chord grids, ABC notation, repeat marks, and the blank lines inside it.
   A chord diagram's name list or a "Chords used" block that sits right above or below the song and only names the
   song's chords is `SONG` too, but a chord diagram drawn as characters, one mark a line (`×`, `7fr`), is `JUNK`. Anything the site put inside the song that is not the song (an ad, "Report this",
   a "Transpose" control, a video placeholder, "continue reading", a print button) is not.
@@ -51,6 +51,10 @@ lines cut. Its first rows give the page's title and address. Label every line wi
   metadata (JUNK); credits (words/music/composer/lyricist), and its album or year where stated beside the title.
 - everything else is `JUNK`: menus, cookie banners, login, search, ratings, comments, related songs, footers, the
   site's calls to action, advertising, share buttons, other songs' lists, the site's own transposer or font controls.
+
+Lyrics may be in any script, or in one written in Latin letters (Hindi or Tamil spelled out): judge them by where they
+sit, not by whether you can read them. Where a page prints the song twice, once with chords and once as lyrics alone
+(often in another script or a transliteration), the copy with the chords is `SONG` and the other copy is `JUNK`.
 
 Where a page holds no song at all (an index, a news article, search results) or only a fragment of one behind a
 paywall, write `"noSong": true` and nothing else. A page with several complete songs: label only the first.
