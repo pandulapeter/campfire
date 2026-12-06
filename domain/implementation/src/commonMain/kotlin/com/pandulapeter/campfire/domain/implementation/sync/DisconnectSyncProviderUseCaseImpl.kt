@@ -18,5 +18,5 @@ internal class DisconnectSyncProviderUseCaseImpl(
     private val syncRepository: SyncRepository,
 ) : DisconnectSyncProviderUseCase {
 
-    override suspend operator fun invoke() = syncRepository.disconnect()
+    override suspend operator fun invoke(isMoving: Boolean) = syncRepository.disconnect(isMoving)
 }

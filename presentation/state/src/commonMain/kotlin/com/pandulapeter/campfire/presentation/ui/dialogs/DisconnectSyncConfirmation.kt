@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -18,13 +22,19 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_pending_stops
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_shared_links
+import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
+import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 
-/** Disconnecting the account sync runs against, which says what becomes of the links shared from it. */
+/**
+ * Disconnecting the account sync runs against, which says what becomes of the links shared from it. Where the build
+ * offers another service ([SyncController.isMoveOffered]) it also offers to disconnect to move the library there, telling
+ * the devices still syncing with this one; elsewhere it is the dialog it always was.
+ */
 @Composable
 fun DisconnectSyncConfirmation(
     shareLinkController: ShareLinkController,
-    onDisconnect: () -> Unit,
+    syncController: SyncController,
     onDismiss: () -> Unit,
     dialog: DialogType.DisconnectSync,
 ) = ConfirmationDialog(
@@ -45,7 +55,21 @@ fun DisconnectSyncConfirmation(
     confirmLabel = stringResource(Res.string.settings_sync_disconnect),
     onDismiss = onDismiss,
     onConfirm = {
-        onDisconnect()
+        syncController.disconnectSyncProvider()
         onDismiss()
+    },
+    // A disconnect as much as the confirm button is, so it looks like one.
+    extraButton = if (syncController.isMoveOffered) {
+        {
+            TextButton(
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                onClick = {
+                    syncController.disconnectSyncProvider(isMoving = true)
+                    onDismiss()
+                },
+            ) { Text(stringResource(Res.string.settings_sync_move)) }
+        }
+    } else {
+        null
     },
 )

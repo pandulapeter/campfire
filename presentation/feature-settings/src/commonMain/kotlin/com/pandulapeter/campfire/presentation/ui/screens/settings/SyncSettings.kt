@@ -144,6 +144,7 @@ private fun ColumnScope.ConnectedSyncSettings(
             }
         },
     )
+    LibraryMovedSettings(notice = syncState.libraryMovedNotice, onKeepSyncing = syncController::dismissLibraryMovedNotice)
     AnimatedSettingsRow(value = (syncState.lastOutcome as? SyncOutcome.DeletionsNeedConfirmation)?.direction) { direction ->
         Column {
             when (direction) {

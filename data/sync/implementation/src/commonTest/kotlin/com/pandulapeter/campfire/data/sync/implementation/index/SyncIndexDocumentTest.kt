@@ -54,7 +54,8 @@ class SyncIndexDocumentTest {
                     "version": 1
                 },
                 "syncedPreferencesFields": ["capo", "tags"],
-                "syncedPreferencesRevision": "r3"
+                "syncedPreferencesRevision": "r3",
+                "dismissedLibraryMovedNote": "moved"
             }
             """.trimIndent(),
         )
@@ -73,6 +74,7 @@ class SyncIndexDocumentTest {
                 syncedPreferences = JsonObject(mapOf("version" to JsonPrimitive(1))),
                 syncedPreferencesFields = setOf("capo", "tags"),
                 syncedPreferencesRevision = "r3",
+                dismissedLibraryMovedNote = "moved",
             ),
             document,
         )

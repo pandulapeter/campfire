@@ -1570,6 +1570,11 @@
     <string name="settings_sync_disconnect_pending_stops">Algunas canciones o repertorios eliminados en este dispositivo aún no se han sincronizado. Si alguno está compartido, su enlace seguirá funcionando a menos que sincronices antes de desconectar.</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">No se pudo volver a conectar Dropbox. La conexión que tenías sigue funcionando.</string>
+    <!-- Settings screen: sync, moving the library to another service, and another device's move -->
+    <string name="settings_sync_move">Mudar a otro servicio</string>
+    <string name="settings_sync_library_moved">Otro dispositivo mudó esta biblioteca a otro servicio de sincronización el %1$s. Para seguir sincronizando con él, desconecta aquí y conecta ese servicio.</string>
+    <string name="settings_sync_library_moved_keep">Seguir sincronizando aquí</string>
+    <string name="settings_sync_move_note_failed">No se pudo avisar a tus otros dispositivos de la mudanza. Desconecta cada uno de ellos y conecta allí el nuevo servicio.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Ctrl</string>
     <string name="key_shift">Mayús</string>

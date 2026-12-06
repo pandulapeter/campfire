@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation
 
+import com.pandulapeter.campfire.data.sync.implementation.connection.LibraryMovedNotes
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
@@ -123,7 +124,11 @@ object DataSyncModule {
         buildNumber = CAMPFIRE_BUILD_NUMBER,
     )
 
-    /** What a run brings up to date after the library files, in order: Campfire's shared links. */
+    /**
+     * What a run brings up to date after the library files, in order: the folder's moved note, read first since it only
+     * reads, then Campfire's shared links.
+     */
     @Single
-    internal fun syncRunSteps(sharedCopyStep: SharedCopyStep): SyncRunSteps = SyncRunSteps(all = listOf(sharedCopyStep))
+    internal fun syncRunSteps(libraryMovedNotes: LibraryMovedNotes, sharedCopyStep: SharedCopyStep): SyncRunSteps =
+        SyncRunSteps(all = listOf(libraryMovedNotes, sharedCopyStep))
 }

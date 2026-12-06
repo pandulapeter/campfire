@@ -88,7 +88,20 @@ interface SyncRepository {
      */
     suspend fun cancelConnection()
 
-    suspend fun disconnect()
+    /**
+     * Forgets the account, stops syncing, and tells the service. Nothing in the library or in the cloud folder is touched,
+     * but for a move: with [isMoving] the note that this library moved to another service is left in the folder first, for
+     * the devices still syncing with it ([SyncState.Connected.libraryMovedNotice]), within a few seconds. The disconnect
+     * goes ahead whether or not the note could be left, and the answer says which: false only for a move whose note could
+     * not be left.
+     */
+    suspend fun disconnect(isMoving: Boolean = false): Boolean
+
+    /**
+     * Stops showing [SyncState.Connected.libraryMovedNotice] on this device for as long as the connection lasts: the user
+     * moved back, or this device stays on purpose. Remembered by the note's id, so a later move shows again.
+     */
+    suspend fun dismissLibraryMovedNotice()
 
     /**
      * Forgets the credentials, the unfinished authorization and the index this device has stored, and makes no

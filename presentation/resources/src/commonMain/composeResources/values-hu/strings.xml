@@ -1569,6 +1569,11 @@
     <string name="settings_sync_disconnect_pending_stops">Az ezen az eszközön törölt dalok vagy listák egy része még nincs szinkronizálva. Ha valamelyiknek van megosztott linkje, az továbbra is működik, hacsak nem szinkronizálsz a leválasztás előtt.</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Nem sikerült újra csatlakoztatni a Dropboxot. A meglévő kapcsolat továbbra is működik.</string>
+    <!-- Settings screen: sync, moving the library to another service, and another device's move -->
+    <string name="settings_sync_move">Áthelyezés másik szolgáltatásba</string>
+    <string name="settings_sync_library_moved">Egy másik eszköz áthelyezte ezt a könyvtárat egy másik szinkronizáló szolgáltatásba (%1$s). Ha vele együtt szeretnél szinkronizálni, válaszd le itt, és csatlakoztasd azt a szolgáltatást.</string>
+    <string name="settings_sync_library_moved_keep">Szinkronizálás itt marad</string>
+    <string name="settings_sync_move_note_failed">Nem sikerült értesíteni a többi eszközödet az áthelyezésről. Mindegyiken válaszd le a fiókot, és csatlakoztasd az új szolgáltatást.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Ctrl</string>
     <string name="key_shift">Shift</string>

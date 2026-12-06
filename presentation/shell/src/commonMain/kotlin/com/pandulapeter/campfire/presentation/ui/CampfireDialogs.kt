@@ -289,7 +289,7 @@ private fun CampfireDialog(
 
         is DialogType.DisconnectSync -> DisconnectSyncConfirmation(
             shareLinkController = viewModel.shareLinkController,
-            onDisconnect = viewModel.syncController::disconnectSyncProvider,
+            syncController = viewModel.syncController,
             onDismiss = dialogHost::dismissDialog,
             dialog = dialog,
         )

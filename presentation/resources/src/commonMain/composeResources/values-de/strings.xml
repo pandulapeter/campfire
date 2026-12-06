@@ -1570,6 +1570,11 @@
     <string name="settings_sync_disconnect_pending_stops">Einige auf diesem Gerät gelöschte Songs oder Setlists sind noch nicht synchronisiert. Ist eines davon geteilt, funktioniert sein Link weiter, außer du synchronisierst vor dem Trennen.</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Dropbox konnte nicht erneut verbunden werden. Die bisherige Verbindung funktioniert weiterhin.</string>
+    <!-- Settings screen: sync, moving the library to another service, and another device's move -->
+    <string name="settings_sync_move">Zu einem anderen Dienst umziehen</string>
+    <string name="settings_sync_library_moved">Ein anderes Gerät hat diese Bibliothek am %1$s zu einem anderen Sync-Dienst umgezogen. Um weiter mit ihm zu synchronisieren, trenne die Verbindung hier und verbinde diesen Dienst.</string>
+    <string name="settings_sync_library_moved_keep">Hier weiter synchronisieren</string>
+    <string name="settings_sync_move_note_failed">Deine anderen Geräte konnten nicht über den Umzug informiert werden. Trenne auf jedem die Verbindung und verbinde dort den neuen Dienst.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Strg</string>
     <string name="key_shift">Umschalt</string>

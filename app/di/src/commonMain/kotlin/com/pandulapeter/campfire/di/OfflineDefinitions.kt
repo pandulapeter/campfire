@@ -144,7 +144,9 @@ private class DisconnectedSyncRepository : SyncRepository {
 
     override suspend fun cancelConnection() = Unit
 
-    override suspend fun disconnect() = Unit
+    override suspend fun disconnect(isMoving: Boolean) = true
+
+    override suspend fun dismissLibraryMovedNotice() = Unit
 
     override suspend fun forgetStoredConnection() = Unit
 

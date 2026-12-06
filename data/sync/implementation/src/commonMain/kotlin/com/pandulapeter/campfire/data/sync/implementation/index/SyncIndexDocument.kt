@@ -68,6 +68,12 @@ internal data class SyncIndexDocument(
      * as deleted one by one. [of] leaves it out, so a run that completes clears it.
      */
     val missingFolders: Set<String> = emptySet(),
+    /**
+     * The id of the folder's moved note (`connection/LibraryMovedNotes`) the user chose to keep syncing despite, so that
+     * it stops showing until another move writes a new one. Here, so that it goes with the connection. Not the engine's:
+     * [of] leaves it out, and `SyncRunner` carries it over every write of a run from the index the run started from.
+     */
+    val dismissedLibraryMovedNote: String? = null,
 ) {
 
     @Serializable
@@ -82,6 +88,9 @@ internal data class SyncIndexDocument(
 
     /** This document with the marker saying a run is going, and whether it is an automatic one. */
     fun markedAsRunning(isAutomatic: Boolean) = copy(isRunInProgress = true, isAutomaticRunInProgress = isAutomatic)
+
+    /** [index] with what this document remembers of the connection beside the files, which [of] leaves out. */
+    fun keptIn(index: SyncIndexDocument) = index.copy(dismissedLibraryMovedNote = dismissedLibraryMovedNote)
 
     /** This document with no run marked as going. */
     fun markedAsFinished() = copy(isRunInProgress = false, isAutomaticRunInProgress = false)

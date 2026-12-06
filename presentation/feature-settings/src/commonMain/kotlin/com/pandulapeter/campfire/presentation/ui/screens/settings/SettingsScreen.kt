@@ -135,7 +135,7 @@ fun SettingsScreen(
     // rather than the whole screen for the one thing the tabs want to know about it.
     val syncState = holders.syncController.syncState.collectAsStateWithLifecycle()
     val isSyncAnswerPending by remember(syncState) {
-        derivedStateOf { (syncState.value as? SyncState.Connected)?.lastOutcome is SyncOutcome.DeletionsNeedConfirmation }
+        derivedStateOf { syncState.value.isAnswerPending }
     }
     val layoutDirection = LocalLayoutDirection.current
     val endPadding = contentPadding.calculateEndPadding(layoutDirection)
@@ -282,3 +282,7 @@ private fun SettingsTabContent(
         }
     },
 )
+
+/** Whether sync waits for the user: a question about deletions, or another device's move to keep syncing despite. */
+private val SyncState.isAnswerPending
+    get() = (this as? SyncState.Connected)?.let { it.lastOutcome is SyncOutcome.DeletionsNeedConfirmation || it.libraryMovedNotice != null } == true

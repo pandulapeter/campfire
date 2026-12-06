@@ -11,6 +11,10 @@ package com.pandulapeter.campfire.domain.api.sync
 
 interface DisconnectSyncProviderUseCase {
 
-    /** Forgets the account. Nothing in the library and nothing in the remote folder is touched. */
-    suspend operator fun invoke()
+    /**
+     * Forgets the account. Nothing in the library and nothing in the remote folder is touched, but for a move
+     * ([isMoving]), which first leaves the folder a note telling the devices still syncing with it. Answers false only
+     * for a move whose note could not be left; the account is forgotten either way.
+     */
+    suspend operator fun invoke(isMoving: Boolean): Boolean
 }

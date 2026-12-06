@@ -1570,6 +1570,11 @@
     <string name="settings_sync_disconnect_pending_stops">Κάποια τραγούδια ή κάποιες setlist που διαγράφηκαν σε αυτή τη συσκευή δεν έχουν συγχρονιστεί ακόμη. Αν κάτι από αυτά είναι κοινόχρηστο, ο σύνδεσμός του θα συνεχίσει να λειτουργεί, εκτός αν συγχρονίσεις πριν από την αποσύνδεση.</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Η νέα σύνδεση με το Dropbox απέτυχε. Η σύνδεση που είχες λειτουργεί ακόμη.</string>
+    <!-- Settings screen: sync, moving the library to another service, and another device's move -->
+    <string name="settings_sync_move">Μεταφορά σε άλλη υπηρεσία</string>
+    <string name="settings_sync_library_moved">Μια άλλη συσκευή μετέφερε αυτή τη βιβλιοθήκη σε άλλη υπηρεσία συγχρονισμού στις %1$s. Για να συνεχίσεις τον συγχρονισμό μαζί της, αποσυνδέσου εδώ και σύνδεσε εκείνη την υπηρεσία.</string>
+    <string name="settings_sync_library_moved_keep">Συνέχιση συγχρονισμού εδώ</string>
+    <string name="settings_sync_move_note_failed">Δεν ήταν δυνατό να ενημερωθούν οι άλλες συσκευές σου για τη μεταφορά. Αποσύνδεσε την καθεμία και σύνδεσε εκεί τη νέα υπηρεσία.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Ctrl</string>
     <string name="key_shift">Shift</string>

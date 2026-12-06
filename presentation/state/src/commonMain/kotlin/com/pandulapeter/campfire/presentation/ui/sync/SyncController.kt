@@ -112,9 +112,23 @@ class SyncController(
     /** A disconnect that is still going, which a second confirmation leaves to finish rather than starting another. */
     private var disconnectJob: Job? = null
 
-    fun disconnectSyncProvider() {
+    /**
+     * Whether Disconnect also offers to move the library to another service, leaving a note for the other devices: only
+     * where the build offers another service to move to.
+     */
+    val isMoveOffered = syncProviders.size > 1
+
+    /** @param isMoving Whether the library is moving to another service, which the devices still syncing are told of. */
+    fun disconnectSyncProvider(isMoving: Boolean = false) {
         if (disconnectJob?.isActive == true) return
-        disconnectJob = messageSink.launchLibraryChange("disconnect sync") { connectionUseCases.disconnectSyncProvider.invoke() }
+        disconnectJob = messageSink.launchLibraryChange(if (isMoving) "disconnect sync to move" else "disconnect sync") {
+            if (!connectionUseCases.disconnectSyncProvider(isMoving)) messageSink.sendMessage(Message.LibraryMovedNoteFailed)
+        }
+    }
+
+    /** Keeps syncing with a folder another device's note says was moved away from, see `LibraryMovedNotice`. */
+    fun dismissLibraryMovedNotice() {
+        messageSink.launchLibraryChange("keep syncing after a move") { connectionUseCases.dismissLibraryMovedNotice() }
     }
 
     /**

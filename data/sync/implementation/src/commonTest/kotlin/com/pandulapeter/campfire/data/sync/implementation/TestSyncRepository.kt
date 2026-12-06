@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.data.sync.implementation
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexStore
+import com.pandulapeter.campfire.data.sync.implementation.connection.LibraryMove
+import com.pandulapeter.campfire.data.sync.implementation.connection.LibraryMovedNotes
 import com.pandulapeter.campfire.data.sync.implementation.connection.SyncConnectionManager
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncLibraryRefresher
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher
@@ -97,8 +99,9 @@ internal fun TestScope.syncRepository(
     // before its assignment, which the compiler's suggestion would need.
     @Suppress("CAN_BE_VAL_LATEINIT")
     lateinit var runner: SyncRunner
+    val libraryMovedNotes = LibraryMovedNotes(stateHolder, indexStore, environment)
     val steps = SyncRunSteps(
-        all = listOf(SharedCopyStep(sharedCopySync, sharedLinksRegistry, sharedLinksMirror, sharedLinksJournal, logger)) +
+        all = listOf(libraryMovedNotes, SharedCopyStep(sharedCopySync, sharedLinksRegistry, sharedLinksMirror, sharedLinksJournal, logger)) +
             extraSteps { block -> runner.withRunLock { block() } },
     )
     runner = SyncRunner(
@@ -127,9 +130,11 @@ internal fun TestScope.syncRepository(
         connectivityMonitor = connectivityMonitor,
         environment = environment,
     )
+    val libraryMove = LibraryMove(syncProviders, libraryMovedNotes, runner, indexStore, stateHolder, environment)
     return SyncRepositoryImpl(
         syncProviders = syncProviders,
         stateHolder = stateHolder,
+        libraryMove = libraryMove,
         connectionManager = SyncConnectionManager(
             syncProviders = syncProviders,
             authenticator = authenticator,
@@ -140,6 +145,7 @@ internal fun TestScope.syncRepository(
             runner = runner,
             scheduler = scheduler,
             steps = steps,
+            libraryMove = libraryMove,
             environment = environment,
         ),
         scheduler = scheduler,

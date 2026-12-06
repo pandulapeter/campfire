@@ -12,11 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.sync
 import com.pandulapeter.campfire.domain.api.sync.CancelSyncConnectionUseCase
 import com.pandulapeter.campfire.domain.api.sync.ConnectSyncProviderUseCase
 import com.pandulapeter.campfire.domain.api.sync.DisconnectSyncProviderUseCase
+import com.pandulapeter.campfire.domain.api.sync.DismissLibraryMovedNoticeUseCase
 import com.pandulapeter.campfire.domain.api.sync.ForgetSyncConnectionUseCase
 import com.pandulapeter.campfire.domain.api.sync.RestoreSyncUseCase
 import org.koin.core.annotation.Factory
 
-/** The use cases [SyncController] makes, restores, and ends the connection with, which the view model passes on as one. */
+/**
+ * The use cases [SyncController] makes, restores, and ends the connection with, and keeps it despite another device's
+ * move, which the view model passes on as one.
+ */
 @Factory
 class SyncConnectionUseCases(
     internal val connectSyncProvider: ConnectSyncProviderUseCase,
@@ -24,4 +28,5 @@ class SyncConnectionUseCases(
     internal val cancelSyncConnection: CancelSyncConnectionUseCase,
     internal val forgetSyncConnection: ForgetSyncConnectionUseCase,
     internal val restoreSync: RestoreSyncUseCase,
+    internal val dismissLibraryMovedNotice: DismissLibraryMovedNoticeUseCase,
 )

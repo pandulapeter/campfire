@@ -1,0 +1,183 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.sync.implementation.connection
+
+import com.pandulapeter.campfire.data.model.sync.LibraryMovedNotice
+import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import com.pandulapeter.campfire.data.sync.implementation.FakeSyncIndexLocalSource
+import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
+import com.pandulapeter.campfire.data.sync.implementation.SyncRepositoryImpl
+import com.pandulapeter.campfire.data.sync.implementation.TEST_ACCOUNT
+import com.pandulapeter.campfire.data.sync.implementation.awaitOutcome
+import com.pandulapeter.campfire.data.sync.implementation.syncRepository
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * The note a device leaves in the folder as it disconnects to move the library to another service, and the notice the
+ * devices still syncing with that folder show for it, driven through the repository over the same fakes a run uses.
+ */
+class LibraryMoveTest {
+
+    @Test
+    fun `a move leaves the note in the folder and still disconnects`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val stateLocalSource = FakeSyncIndexLocalSource(index = "{}")
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+
+        assertTrue(repository.disconnect(isMoving = true))
+
+        val note = assertNotNull(LibraryMovedNote.decode(assertNotNull(provider.documents[LibraryMovedNote.FILE_NAME]).first))
+        assertTrue(note.id.isNotEmpty())
+        assertEquals(SyncState.Disconnected, repository.syncState.value)
+        assertFalse(provider.connected)
+        assertNull(stateLocalSource.index)
+    }
+
+    @Test
+    fun `a move writes its note over one an earlier move left`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { documents[LibraryMovedNote.FILE_NAME] = note("earlier") to "r9" }
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+
+        assertTrue(repository.disconnect(isMoving = true))
+
+        assertTrue(LibraryMovedNote.decode(assertNotNull(provider.documents[LibraryMovedNote.FILE_NAME]).first)?.id != "earlier")
+    }
+
+    @Test
+    fun `a plain disconnect leaves nothing in the folder`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+
+        assertTrue(repository.disconnect())
+
+        assertTrue(provider.documents.isEmpty())
+        assertEquals(SyncState.Disconnected, repository.syncState.value)
+    }
+
+    @Test
+    fun `a move whose note cannot be written still disconnects and says so`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { onUploadDocument = { throw SyncNetworkException("offline") } }
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+
+        assertFalse(repository.disconnect(isMoving = true))
+
+        assertEquals(SyncState.Disconnected, repository.syncState.value)
+        assertFalse(provider.connected)
+    }
+
+    @Test
+    fun `a move whose note never answers gives up on it and still disconnects`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { onUploadDocument = { awaitCancellation() } }
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+
+        assertFalse(repository.disconnect(isMoving = true))
+
+        assertEquals(SyncState.Disconnected, repository.syncState.value)
+    }
+
+    @Test
+    fun `a run shows the note another device left and none where there is none`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+
+        assertNull(repository.run().libraryMovedNotice)
+        provider.documents[LibraryMovedNote.FILE_NAME] = note("moved", movedAt = 1_760_000_000_000) to "r9"
+        assertEquals(LibraryMovedNotice(id = "moved", movedAt = 1_760_000_000_000), repository.run().libraryMovedNotice)
+        provider.documents -= LibraryMovedNote.FILE_NAME
+        assertNull(repository.run().libraryMovedNotice)
+    }
+
+    @Test
+    fun `a note the folder still holds unchanged is not downloaded again`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { documents[LibraryMovedNote.FILE_NAME] = note("moved") to "r9" }
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+        repository.run()
+        // Other bytes under the same revision, which only a download would find.
+        provider.documents[LibraryMovedNote.FILE_NAME] = note("other") to "r9"
+
+        assertEquals("moved", repository.run().libraryMovedNotice?.id)
+    }
+
+    @Test
+    fun `a note this version cannot read shows nothing`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val repository = syncRepository(provider = provider)
+        repository.restore {}
+
+        listOf(
+            "not json".encodeToByteArray(),
+            """{"version":2,"id":"newer","movedAt":1}""".encodeToByteArray(),
+            """{"version":1,"movedAt":1}""".encodeToByteArray(),
+        ).forEachIndexed { index, bytes ->
+            provider.documents[LibraryMovedNote.FILE_NAME] = bytes to "r${10 + index}"
+            assertNull(repository.run().libraryMovedNotice)
+        }
+    }
+
+    @Test
+    fun `a dismissed note stays hidden across runs and starts while a later move shows again`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { documents[LibraryMovedNote.FILE_NAME] = note("first") to "r9" }
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+        assertNotNull(repository.run().libraryMovedNotice)
+
+        repository.dismissLibraryMovedNotice()
+
+        assertNull(assertIs<SyncState.Connected>(repository.syncState.value).libraryMovedNotice)
+        assertNull(repository.run().libraryMovedNotice)
+        val restarted = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        restarted.restore {}
+        assertNull(restarted.run().libraryMovedNotice)
+        provider.documents[LibraryMovedNote.FILE_NAME] = note("second") to "r10"
+        assertEquals("second", restarted.run().libraryMovedNotice?.id)
+    }
+
+    @Test
+    fun `a dismissal is forgotten with the connection`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { documents[LibraryMovedNote.FILE_NAME] = note("moved") to "r9" }
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+        repository.run()
+        repository.dismissLibraryMovedNotice()
+
+        repository.disconnect()
+        provider.connected = true
+        val restarted = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        restarted.restore {}
+
+        assertEquals("moved", restarted.run().libraryMovedNotice?.id)
+    }
+
+    private suspend fun SyncRepositoryImpl.run(): SyncState.Connected {
+        synchronize(SyncDeletionPolicy.ASK)
+        return awaitOutcome()
+    }
+
+    private fun note(id: String, movedAt: Long = 1) = LibraryMovedNote(version = LibraryMovedNote.VERSION, id = id, movedAt = movedAt).encode()
+}

@@ -1570,6 +1570,11 @@
     <string name="settings_sync_disconnect_pending_stops">Sommige nummers of setlists die op dit apparaat zijn verwijderd, zijn nog niet gesynchroniseerd. Als een ervan gedeeld is, blijft de link werken, tenzij je synchroniseert voordat je de verbinding verbreekt.</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Kan Dropbox niet opnieuw verbinden. Je huidige verbinding werkt nog.</string>
+    <!-- Settings screen: sync, moving the library to another service, and another device's move -->
+    <string name="settings_sync_move">Verhuizen naar een andere dienst</string>
+    <string name="settings_sync_library_moved">Een ander apparaat heeft deze bibliotheek op %1$s verhuisd naar een andere synchronisatiedienst. Om ermee te blijven synchroniseren, verbreek je hier de verbinding en verbind je die dienst.</string>
+    <string name="settings_sync_library_moved_keep">Hier blijven synchroniseren</string>
+    <string name="settings_sync_move_note_failed">Je andere apparaten konden niet over de verhuizing worden ingelicht. Verbreek op elk ervan de verbinding en verbind daar de nieuwe dienst.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Ctrl</string>
     <string name="key_shift">Shift</string>

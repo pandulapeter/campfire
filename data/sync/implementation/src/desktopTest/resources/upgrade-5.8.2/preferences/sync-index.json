@@ -1,0 +1,36 @@
+{
+    "providerId": "dropbox",
+    "accountId": "dropbox:dbid:1",
+    "lastSyncedAt": 1760000000000,
+    "isRunInProgress": false,
+    "isAutomaticRunInProgress": false,
+    "entries": {
+        "songs/song_1.cho": {
+            "localHash": "530e58c5bd68efddd151f0e66fef6912473895479ae1e754004042196866ab09",
+            "remoteRevision": "r1"
+        },
+        "songs/song_2.cho": {
+            "localHash": "ad45433d6379b7b398978bcc2534ee6344666bd8a4259743fa287ba476d3cb14",
+            "remoteRevision": "r1"
+        },
+        "songs/song_3.cho": {
+            "localHash": "b4029dc241e6580c7e990ca2217b8163ed9c7e79d0f57d94fd6ff770d002a582",
+            "remoteRevision": "r2"
+        }
+    },
+    "syncedPreferences": {
+        "version": 1,
+        "songs": {}
+    },
+    "syncedPreferencesFields": [
+        "transposition",
+        "tempo",
+        "capo",
+        "autoScrollSpeed",
+        "beatLevels",
+        "chords",
+        "tags"
+    ],
+    "syncedPreferencesRevision": "r3",
+    "missingFolders": []
+}

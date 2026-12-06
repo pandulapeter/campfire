@@ -141,7 +141,7 @@ internal class SyncRunner(
                         libraryRefresher.scheduleLiveRefresh()
                     },
                     onIndexChanged = { snapshot ->
-                        val marked = { snapshot().markedAsRunning(isAutomatic) }
+                        val marked = { document.keptIn(snapshot()).markedAsRunning(isAutomatic) }
                         latestIndex = marked
                         hasFinishedOperations = true
                         scheduleIndexWrite(marked)
@@ -170,9 +170,11 @@ internal class SyncRunner(
                     }
 
                     is SyncEngine.Result.Completed -> {
+                        // The engine's index knows the files only; a dismissal made since waits for the run lock.
+                        val engineIndex = document.keptIn(result.index)
                         // From here on a Stop must never write an index older than the one the engine returned, nor,
                         // once the folder document's values are written here, one whose base predates them.
-                        latestIndex = { result.index }
+                        latestIndex = { engineIndex }
                         // The index loaded at the start, not the engine's: only it pairs the base with the revision
                         // the folder had for it, which the engine's rebuilt index leaves null.
                         val unchanged = folderDocument.unchangedIn(document, connected.account.indexKey(), result.documentRevisions)
@@ -180,7 +182,7 @@ internal class SyncRunner(
                         var storedBase = result.index.syncedPreferences
                         val settled = synchronizeFolderDocument(provider, result, unchanged) { base ->
                             storedBase = base
-                            latestIndex = { result.index.copy(syncedPreferences = base) }
+                            latestIndex = { engineIndex.copy(syncedPreferences = base) }
                         }
                         // Before the index is saved and the watch point set, so that a run a step ends hands the feed no point.
                         val failedSteps = runSteps(provider, result)
@@ -190,7 +192,7 @@ internal class SyncRunner(
                         // Any run that got to the end, whatever files it could not move: those are listed beside the time,
                         // and one damaged file in the folder would otherwise leave a device with no time to show, ever.
                         val syncedAt = environment.clock.now().toEpochMilliseconds()
-                        val completed = result.index.copy(
+                        val completed = engineIndex.copy(
                             lastSyncedAt = syncedAt,
                             syncedPreferences = settled?.document ?: storedBase,
                             syncedPreferencesRevision = settled?.revision,

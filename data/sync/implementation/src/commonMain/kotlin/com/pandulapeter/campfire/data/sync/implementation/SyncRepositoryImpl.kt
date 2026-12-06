@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation
 
+import com.pandulapeter.campfire.data.sync.implementation.connection.LibraryMove
 import com.pandulapeter.campfire.data.sync.implementation.connection.SyncConnectionManager
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRemoteWatcher
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunScheduler
@@ -32,6 +33,7 @@ internal class SyncRepositoryImpl(
     syncProviders: SyncProviders,
     stateHolder: SyncStateHolder,
     private val connectionManager: SyncConnectionManager,
+    private val libraryMove: LibraryMove,
     private val scheduler: SyncRunScheduler,
     private val remoteWatcher: SyncRemoteWatcher,
 ) : SyncRepository {
@@ -49,7 +51,9 @@ internal class SyncRepositoryImpl(
 
     override suspend fun cancelConnection() = connectionManager.cancelConnection()
 
-    override suspend fun disconnect() = connectionManager.disconnect()
+    override suspend fun disconnect(isMoving: Boolean) = connectionManager.disconnect(isMoving)
+
+    override suspend fun dismissLibraryMovedNotice() = libraryMove.dismissNotice()
 
     override suspend fun forgetStoredConnection() = connectionManager.forgetStoredConnection()
 

@@ -1626,6 +1626,11 @@
     <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené na tomto zariadení ešte neboli synchronizované. Ak je niektorá z nich zdieľaná, jej odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Dropbox sa nepodarilo znova pripojiť. Pôvodné pripojenie stále funguje.</string>
+    <!-- Settings screen: sync, moving the library to another service, and another device's move -->
+    <string name="settings_sync_move">Presunúť do inej služby</string>
+    <string name="settings_sync_library_moved">Iné zariadenie presunulo túto knižnicu do inej synchronizačnej služby dňa %1$s. Ak s ním chceš ďalej synchronizovať, odpoj sa tu a pripoj tú službu.</string>
+    <string name="settings_sync_library_moved_keep">Synchronizovať ďalej tu</string>
+    <string name="settings_sync_move_note_failed">Ostatné zariadenia sa o presune nepodarilo informovať. Na každom z nich sa odpoj a pripoj novú službu.</string>
     <!-- Keyboard shortcut hints: the names of keys, as printed on the keyboards of the language -->
     <string name="key_ctrl">Ctrl</string>
     <string name="key_shift">Shift</string>

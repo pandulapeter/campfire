@@ -69,6 +69,7 @@ internal class SyncConnectionManager(
     private val runner: SyncRunner,
     private val scheduler: SyncRunScheduler,
     private val steps: SyncRunSteps,
+    private val libraryMove: LibraryMove,
     private val environment: SyncEnvironment,
 ) {
 
@@ -308,15 +309,17 @@ internal class SyncConnectionManager(
      * Carried to its end once it has started taking the connection apart: the credentials go first, and a disconnect
      * stopped after that would leave an account on screen that nothing can sync. What comes before - waiting for a
      * run to stop - can still be cancelled with the caller. The part that cannot is local; telling the service, which
-     * a dead network can stretch to many seconds, happens after Disconnected is shown, see [SyncRevocations].
+     * a dead network can stretch to many seconds, happens after Disconnected is shown, see [SyncRevocations]. A move
+     * first leaves its note with the credentials still there ([LibraryMove.leaveNote]), and answers whether it could.
      */
-    suspend fun disconnect() {
+    suspend fun disconnect(isMoving: Boolean): Boolean {
         // An answer still on its way belongs to the account that is about to go, and loadAccount writes the name it
         // reads into whatever credentials are stored by then - which could be the next account's.
         accountRefresh.cancel()
         // A run that is still going would carry on against an account that is gone, fail, and report that failure
         // onto an account the user just disconnected.
         scheduler.stopForConnectionChange()
+        val isNoteLeft = !isMoving || libraryMove.leaveNote()
         withContext(NonCancellable) {
             // Asked inside the try, so that credentials that cannot be read right now still end in a disconnect.
             val pendingRevocations = listOfNotNull(
@@ -337,6 +340,7 @@ internal class SyncConnectionManager(
             }
             revocations.start(pendingRevocations)
         }
+        return isNoteLeft
     }
 
     suspend fun forgetStoredConnection() {

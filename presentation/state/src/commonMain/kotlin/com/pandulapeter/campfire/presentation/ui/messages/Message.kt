@@ -107,6 +107,9 @@ sealed interface Message {
      */
     data object ReconnectFailed : Message
 
+    /** A disconnect to move the library went ahead without its note, so the other devices were not told of the move. */
+    data object LibraryMovedNoteFailed : Message
+
     /**
      * The first run's onboarding was left before its last page, which offers to open the link the clipboard seems to hold:
      * the offer, made once more, with an action that takes it.

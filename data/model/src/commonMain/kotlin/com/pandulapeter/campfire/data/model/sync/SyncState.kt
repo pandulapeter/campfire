@@ -64,6 +64,8 @@ sealed interface SyncState {
         /** Milliseconds since the epoch of the last run that *finished*, null until one has. */
         val lastSyncedAt: Long?,
         val lastOutcome: SyncOutcome?,
+        /** Another device's note that it moved the library to another service, unless dismissed on this connection. */
+        val libraryMovedNotice: LibraryMovedNotice? = null,
     ) : SyncState {
 
         val isSyncing get() = progress != null
