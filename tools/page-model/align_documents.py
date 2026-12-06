@@ -211,6 +211,15 @@ def group_of(cho):
     return titles[0] if titles else None
 
 
+def song_group(cho, path, import_corpus):
+    """
+    The group an import corpus song is held out by: its title, else the dump's id of a document beside its `.cho`
+    (`import__` and its path), so a song with no title is held out with the documents made up of it, never trained on
+    through them while its own is scored.
+    """
+    return group_of(cho) or "import__" + os.path.relpath(os.path.splitext(path)[0], import_corpus).replace(os.sep, "_")
+
+
 def main(corpus):
     written, skipped = 0, []
     os.makedirs(os.path.join(corpus, "labels"), exist_ok=True)

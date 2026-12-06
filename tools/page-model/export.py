@@ -187,7 +187,7 @@ DOCUMENTS = (".pdf", ".docx")
 
 def import_folds(import_corpus, seed):
     """Each import document beside a `.cho` (the dump's `import__` id) and its fold, by its song as `align_documents` groups it."""
-    from align_documents import group_of  # noqa: E402
+    from align_documents import song_group  # noqa: E402
 
     groups = {}
     for folder, names, files in os.walk(import_corpus):
@@ -199,7 +199,7 @@ def import_folds(import_corpus, seed):
                 continue
             identity = "import__" + os.path.relpath(os.path.join(folder, stem), import_corpus).replace(os.sep, "_")
             with open(cho, encoding="utf-8", errors="replace") as file:
-                groups[identity] = group_of(file.read()) or identity
+                groups[identity] = song_group(file.read(), cho, import_corpus)
     songs = sorted(set(groups.values()))
     random.Random(seed).shuffle(songs)
     fold_of = {song: index % HELD_OUT_FOLDS for index, song in enumerate(songs)}

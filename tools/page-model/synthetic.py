@@ -22,7 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lines import normalized  # noqa: E402
+from align_documents import song_group  # noqa: E402
 
 DIRECTIVE = re.compile(r"^\{\s*([a-z_-]+)\s*[: ]?\s*(.*?)\s*\}$")
 CHORD = re.compile(r"\[([^\]]*)\]")
@@ -142,9 +142,7 @@ def synthetic_pages(import_corpus, training_pages, held_groups, seed, per_song=2
     for path in sorted(glob.glob(os.path.join(import_corpus, "**", "*.cho"), recursive=True)):
         with open(path, encoding="utf-8", errors="replace") as file:
             cho = file.read().split("{new_song}")[0]
-        directives = [DIRECTIVE.match(line.strip()) for line in cho.splitlines()]
-        title = next((match.group(2) for match in directives if match and match.group(1).lower() in ("title", "t")), None)
-        if title and normalized(title) in held_groups:
+        if song_group(cho, path, import_corpus) in held_groups:
             continue
         song = edges(rendered(cho, rng), CHORD.findall(cho), rng)
         if sum(1 for _, label in song if label == "SONG") < 4:

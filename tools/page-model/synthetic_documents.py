@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from playwright.async_api import async_playwright  # noqa: E402
 
-from lines import normalized  # noqa: E402
+from align_documents import song_group  # noqa: E402
 
 DIRECTIVE = re.compile(r"^\{\s*([a-z_-]+)\s*[: ]?\s*(.*?)\s*\}$")
 CHORD = re.compile(r"(\[[^\]]*\])")
@@ -235,7 +235,8 @@ async def main():
         page = await context.new_page()
         for path in songs:
             with open(path, encoding="utf-8", errors="replace") as file:
-                rows = parse(file.read())
+                cho = file.read()
+            rows = parse(cho)
             if sum(1 for kind, _ in rows if kind == "line") < 4:
                 continue
             title = next((value for kind, value in rows if kind == "title"), os.path.basename(path))
@@ -253,7 +254,7 @@ async def main():
                     margin={"top": "1.5cm", "bottom": "1.5cm", "left": "1.5cm", "right": "1.5cm"},
                 )
                 with open(os.path.join(folder, identity + ".lines.json"), "w", encoding="utf-8") as file:
-                    json.dump({"id": identity, "group": normalized(title), "lines": made}, file, ensure_ascii=False)
+                    json.dump({"id": identity, "group": song_group(cho, path, arguments.import_corpus), "lines": made}, file, ensure_ascii=False)
                 written += 1
         await browser.close()
     print(f"wrote {written} synthetic documents into {folder}")
