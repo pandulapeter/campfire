@@ -469,6 +469,16 @@ class ChordProTabWrapperTest {
     }
 
     @Test
+    fun `a row of steps in a tab is a row of chords only in their numbering`() {
+        assertFalse(ChordProTabWrapper.isChordLine("1 & 2 & 3 & 4 &", ChordNotation.STANDARD))
+        assertFalse(ChordProTabWrapper.isChordLine("1 & 2 & 3 & 4 &", ChordNotation.SARGAM))
+        assertTrue(ChordProTabWrapper.isChordLine("1 & 2 & 3 & 4 &", ChordNotation.NASHVILLE))
+        assertFalse(ChordProTabWrapper.isChordLine("I   IV   V", ChordNotation.LATIN))
+        assertTrue(ChordProTabWrapper.isChordLine("I   IV   V", ChordNotation.ROMAN))
+        assertTrue(ChordProTabWrapper.isChordLine("Lam   Do", ChordNotation.STANDARD))
+    }
+
+    @Test
     fun `a row of swaras in a tab is a row of chords only in the Sargam notation`() {
         val block = listOf("Sa   Re   Ga   Ma", "one  two  six  ten")
 

@@ -162,13 +162,18 @@ public object ChordProChordNames {
 
     /**
      * Whether [word] is a chord name as a page may show it once [ChordProNotation.toNotation] has written it in
-     * [notation]: in the standard or the German notation, in the Latin one, or as a step of the key in a numbering. A
-     * swara is one only where [notation] is [ChordNotation.SARGAM], since nothing but that conversion writes one, and a
-     * row of syllables (`Sa Re Ga Ma`) is a singer's exercise in any other. Only what reads a song that has already been
-     * converted asks this, which is the viewer cutting a tab into rows.
+     * [notation]: in the standard or the German notation, in the Latin one (which a file may be typed in), or as a step
+     * of the key in the numbering [notation] is. A step is one only there, since nothing but that conversion writes one:
+     * in any other notation a row of numbers (`1 2 3 4`) is a count and a row of syllables (`Sa Re Ga Ma`) a singer's
+     * exercise. Only what reads a song that has already been converted asks this, which is the viewer cutting a tab into
+     * rows.
      */
     internal fun isDisplayedChordName(word: String, notation: ChordNotation) = isChordName(word) || latinExpanded(word) != null ||
-        ChordProNashville.isDegree(word) || notation == ChordNotation.SARGAM && ChordProSargam.isDegree(word)
+        when (notation) {
+            ChordNotation.NASHVILLE, ChordNotation.ROMAN -> ChordProNashville.isDegree(word)
+            ChordNotation.SARGAM -> ChordProSargam.isDegree(word)
+            ChordNotation.STANDARD, ChordNotation.GERMAN, ChordNotation.LATIN -> false
+        }
 
     /** The length of the Latin note [key] starts with, in title case or capitals and without its accidental, or null. */
     public fun latinNoteLength(key: String): Int? = latinNoteAt(key, 0, isAnyCase = false)?.second

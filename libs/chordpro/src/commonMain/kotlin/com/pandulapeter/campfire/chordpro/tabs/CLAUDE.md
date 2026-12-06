@@ -13,7 +13,8 @@
   neck**, and one that fits no octave is left alone rather than half moved. Only staff lines are fretted.
 - A line that is not a staff line is a chord row when every word on it is a chord name or a marker, the rule the viewer
   draws rows by; the transposition, the chord list, and the editor's colours all read it so. The viewer asks it in the
-  reader's notation (`isChordLine`): a swara is a chord name only in Sargam, so `Sa Re Ga Ma` is words in any other.
+  reader's notation (`isChordLine`): a step is a chord name only in its own numbering, so a count (`1 & 2 &`) and
+  `Sa Re Ga Ma` are words in any other; a Latin name is one in every notation, since a file may be typed in it.
 - `ChordProTabColumns`: a column widens or narrows on every line by exactly what its widest fret gained or lost, never
   borrowing a neighbouring dash, so **transposing up and back gives back the same text**, and an author's padding stays.
 - `ChordProTabs.select` keeps, of adjacent selector tabs, the reader's, else `guitar`, else the first. Delegated
