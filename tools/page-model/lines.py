@@ -46,9 +46,13 @@ def visible(text):
 
 
 def normalized(text):
-    """A line's words for matching across sources: NFC, lowercase, punctuation and spacing folded."""
+    """
+    A line's words for matching across sources: NFC, lowercase, punctuation and spacing folded. A combining mark stays
+    with its word: `\\w` has none of them, and splitting on them would cut a Devanagari, Tamil, or Bengali word at
+    every vowel sign (`तुम` and `तम` both `त म`).
+    """
     text = unicodedata.normalize("NFC", visible(text)).lower()
-    text = re.sub(r"[^\w\s]", " ", text)
+    text = "".join(c if c.isspace() or c == "_" or unicodedata.category(c)[0] in "LMN" else " " for c in text)
     return " ".join(text.split())
 
 
