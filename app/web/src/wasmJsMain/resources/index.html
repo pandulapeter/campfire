@@ -97,6 +97,21 @@
             }
 
             /**
+             * The address build.json is asked under, relative to the folder: daily/build.json, the same file under an
+             * address of its own, until an ask of it has been answered on the UTC day of [now] ([lastDailyDay], what
+             * the last answered one stored), then build.json. The website counts the first as one browser using the
+             * app that day, apart from its launches; neither carries anything else.
+             */
+            function deploymentPath(lastDailyDay, now) {
+                return lastDailyDay === String(utcDay(now)) ? 'build.json' : 'daily/build.json';
+            }
+
+            /** The UTC calendar day of [millis], in days since 1970-01-01, which daily/build.json is asked once in. */
+            function utcDay(millis) {
+                return Math.floor(millis / 86400000);
+            }
+
+            /**
              * Whether to start the page's own build ("keep") or download the one the deployment named and start that
              * ("update"). A build the page already reloaded for once in this tab is not tried again: a deployment
              * whose files keep failing their check would otherwise reload the page for ever.
@@ -191,6 +206,8 @@
                 staleAddresses: staleAddresses,
                 isPageOf: isPageOf,
                 parseAnswer: parseAnswer,
+                deploymentPath: deploymentPath,
+                utcDay: utcDay,
                 nextStep: nextStep,
                 isComplete: isComplete,
                 answerWindow: answerWindow,
@@ -1092,6 +1109,7 @@
         var CACHE_NAME = 'campfire-web-app';
         var RELOADED_FOR = 'campfire-reloaded-for';
         var UPDATE_WAITING = 'campfire-update-waiting';
+        var DAILY_DAY = 'campfire-daily-day';
         var ANSWER_TIMEOUT = window.campfireLaunch.ANSWER_TIMEOUT;
         // A download gives up when nothing has arrived for this long rather than after a total time, which a slow
         // connection could never meet for sixteen megabytes.
@@ -1196,6 +1214,21 @@
             }
         }
 
+        function readDailyDay() {
+            try {
+                return window.localStorage.getItem(DAILY_DAY);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function rememberDailyDay(day) {
+            try {
+                window.localStorage.setItem(DAILY_DAY, String(day));
+            } catch (e) {
+            }
+        }
+
         function forgetUpdateWaiting() {
             try {
                 window.localStorage.removeItem(UPDATE_WAITING);
@@ -1219,20 +1252,27 @@
 
         /**
          * build.json, past the HTTP cache and the host's with an address of its own, or null. navigator.onLine is not
-         * asked: it says yes on a network that leads nowhere, which is what the time limit is for.
+         * asked: it says yes on a network that leads nowhere, which is what the time limit is for. The first ask of a
+         * UTC day goes to daily/build.json (deploymentPath), whose day is stored only once it has been answered.
          */
         function askDeployment() {
             var controller = new AbortController();
             var timer = setTimeout(function () {
                 controller.abort();
             }, ANSWER_TIMEOUT);
-            var address = new URL('build.json', folder);
-            address.searchParams.set('launch', Date.now().toString(36) + Math.random().toString(36).slice(2));
+            var now = Date.now();
+            var path = window.campfireLaunch.deploymentPath(readDailyDay(), now);
+            var address = new URL(path, folder);
+            address.searchParams.set('launch', now.toString(36) + Math.random().toString(36).slice(2));
             return versionedFetch(address.href, { cache: 'no-store', signal: controller.signal }).then(function (response) {
                 return response.ok ? response.json() : null;
             }).then(function (value) {
                 clearTimeout(timer);
-                return window.campfireLaunch.parseAnswer(value);
+                var answer = window.campfireLaunch.parseAnswer(value);
+                if (answer && path !== 'build.json') {
+                    rememberDailyDay(window.campfireLaunch.utcDay(now));
+                }
+                return answer;
             }, function () {
                 clearTimeout(timer);
                 return null;

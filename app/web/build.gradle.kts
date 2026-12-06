@@ -54,8 +54,8 @@ tasks.named<KotlinWebpack>("wasmJsBrowserProductionWebpack") {
 val buildManifestPlaceholder = "/*{{BUILD}}*/null"
 
 /**
- * Tells index.html what makes up the build it belongs to, and writes the same into build.json for the page of an
- * earlier build to compare itself with, and then, with `campfire.web.precompress` on, writes a precompressed copy of
+ * Tells index.html what makes up the build it belongs to, and writes the same into build.json (and daily/build.json,
+ * its copy for a browser's first launch of each UTC day) for the page of an earlier build to compare itself with, and then, with `campfire.web.precompress` on, writes a precompressed copy of
  * everything worth compressing next to it, for hosts that serve those.
  *
  * The map names every file the app can ask for, with its size, which the progress bar measures the download against,
@@ -84,7 +84,7 @@ val finishWebDistribution = tasks.register<FinishWebDistribution>("finishWebDist
     // Text-shaped enough to be worth compressing; the icon already is.
     compressibleSuffixes = setOf(".cho", ".cvr", ".html", ".js", ".json", ".txt", ".wasm", ".xml")
     // Files of the distribution that are not part of the build the page starts: what the browser asks for past it.
-    unversionedFiles = setOf("index.html", "build.json", "service-worker.js")
+    unversionedFiles = setOf("index.html", "build.json", "daily/build.json", "service-worker.js")
 }
 
 tasks.named("wasmJsBrowserDistribution") {

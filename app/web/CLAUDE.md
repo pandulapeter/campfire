@@ -91,6 +91,11 @@ when the kept build is whole. A late answer naming another build is noted (`camp
 launch waits the full 3 s. Another build is downloaded and the page reloads once per build id per tab; no answer, or a
 failed update, starts the kept build. Downloads give up after 15 s without data, never on a total time.
 
+- **The first ask of each UTC day per browser profile goes to `daily/build.json`** (`deploymentPath`, the same file under
+  an address of its own, written beside `build.json`), so the website's request counts tell browsers from launches; the
+  day is stored (`campfire-daily-day` in local storage) only once that ask is answered. Nothing else differs, and the
+  Settings → Features "Update check" switch does not apply here: this check is how the web build updates itself. Never
+  on the development server, which has no build manifest and asks nothing.
 - **Storing the page last is the commit**: a kept build = kept page + every file its map names, so an interrupted update
   leaves the previous build whole.
 - Each file is checked against its full SHA-256, fetched with `cache: 'no-cache'` (Pages ignores the query string, so a
@@ -99,8 +104,8 @@ failed update, starts the kept build. Downloads give up after 15 s without data,
   running one.
 - `service-worker.js` decides nothing (kept page or network; nothing outside the folder), which is why `skipWaiting()` +
   `clients.claim()` is safe. Update detection depends on its routes: a screen address is redirected to the `?/` form;
-  `build.json` and the worker itself always come from the network; any other GET inside the folder is answered from
-  its exact cache entry, else the network.
+  `build.json`, `daily/build.json`, and the worker itself always come from the network; any other GET inside the folder
+  is answered from its exact cache entry, else the network.
 - **Two rules outlive any release**: the cache layout is a contract with every page ever kept (a new layout takes a new
   cache name); the worker's address is permanent, registered with `updateViaCache: 'none'`. Fix a broken kept page by
   publishing a worker that sends navigations to the network; remove offline support by publishing one that deletes the
@@ -109,8 +114,9 @@ failed update, starts the kept build. Downloads give up after 15 s without data,
 ## Build (`FinishWebDistribution`)
 
 - Replaces `/*{{BUILD}}*/null` in `index.html` with the build id and a map of every file to size and SHA-256 (first 16
-  hex digits = version), and writes `build.json`. The token is valid JS so the dev server works; the page is written
-  from source, so the task is idempotent.
+  hex digits = version), and writes `build.json` and its copy `daily/build.json`, inside the distribution
+  `publish-web.yml` deploys whole. The token is valid JS so the dev server works; the page is written from source, so
+  the task is idempotent.
 - `campfire.web.precompress` is **off**: GitHub Pages doesn't serve precompressed files (it gzips on the fly).
 - `settings.gradle.kts` uses `RepositoriesMode.PREFER_SETTINGS`, since the Kotlin/Wasm tooling adds the Node.js, Yarn,
   and Binaryen repositories to the root project.

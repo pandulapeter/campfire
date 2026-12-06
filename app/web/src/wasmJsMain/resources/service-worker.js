@@ -35,8 +35,8 @@ var ROUTES = ['songs', 'search', 'setlists', 'metronome', 'tuner', 'chords', 'sc
  * A screen's address is redirected to the form the site's 404.html produces (…/app/?/song/…) rather than answered
  * with the page, which works out where its folder ends from the address it was loaded at. The page's own address is
  * answered whatever its query string, which is where an authorization answer arrives - so that is never a cache key.
- * build.json is what the page asks the deployment, and this file is what the browser does, so both always go to the
- * network.
+ * build.json (and daily/build.json, its daily copy) is what the page asks the deployment, and this file is what the
+ * browser does, so all of them always go to the network.
  */
 function campfireRoute(method, mode, address, scope) {
     if (method !== 'GET' || address.indexOf(scope) !== 0) {
@@ -55,7 +55,7 @@ function campfireRoute(method, mode, address, scope) {
         var query = url.search ? '&' + url.search.slice(1).replace(/&/g, '~and~') : '';
         return { action: 'redirect', location: scope + '?/' + segments.join('/') + query + url.hash };
     }
-    if (path === 'build.json' || path === 'service-worker.js') {
+    if (path === 'build.json' || path === 'daily/build.json' || path === 'service-worker.js') {
         return null;
     }
     return { action: 'cache' };

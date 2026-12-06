@@ -75,7 +75,11 @@ abstract class FinishWebDistribution : DefaultTask() {
         val manifest = webBuildManifest(versioned.map { (path, file) -> path to file.readBytes() }, template)
         val finishedPage = template.replace(token, manifest.pageManifest)
         File(directory, page).writeText(finishedPage)
-        File(directory, "build.json").writeText(manifest.buildJson(finishedPage.toByteArray().sha256()))
+        val buildJson = manifest.buildJson(finishedPage.toByteArray().sha256())
+        File(directory, "build.json").writeText(buildJson)
+        // The same answer under an address of its own, which the page asks for its first launch of each UTC day, so that
+        // the website's request counts tell the browsers using the app apart from its launches (app/web/CLAUDE.md).
+        File(directory, "daily/build.json").apply { parentFile.mkdirs() }.writeText(buildJson)
         logger.lifecycle(
             "Web distribution: build ${manifest.id}, ${deployed.size} files, ${versioned.size} of them versioned, " +
                 "${versioned.sumOf { it.second.length() } / 1024} KiB",

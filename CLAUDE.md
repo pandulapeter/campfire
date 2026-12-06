@@ -38,11 +38,16 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
 - **Shared links**: sharing a song or setlist publishes a copy (with the pictures and, within a budget of their own,
   the attachments its songs name) as a public link in the Dropbox connected for Sync, kept current by sync runs; opening
   one downloads that zip from `dl.dropboxusercontent.com`, needing no account and keeping nothing beyond the import.
+- **Update check** (Android, iOS, macOS, Windows, Linux; not the web): asks
+  `campfire-songbook.com/latest/<platform>/<version>.json` at most once per UTC day per installation, counted there as
+  one active device; the platform and the version in the path are all it carries (no query, no identifier). Never from
+  a debug build; the "Update check" switch in Settings → Features removes it.
 - **Missing characters** (web only, requested by Compose itself): a character the bundled fonts lack (an emoji, Chinese,
   Japanese, Korean, Thai) is drawn in a Noto font downloaded from Google Fonts, a part of the font at a time.
-- Not Campfire's requests: the web build asks its own deployment which build is current; Android asks Play for updates
-  and, on a first launch, the install referrer over IPC (Play Store app); the Android/iOS system backup copies the library
-  and the preferences, never credentials (`data/CLAUDE.md`).
+- Not Campfire's requests: the web build asks its own deployment which build is current (how it updates, so no switch),
+  its first launch of each UTC day per browser under an address of its own that is counted (`app/daily/build.json`);
+  Android asks Play for updates and, on a first launch, the install referrer over IPC (Play Store app); the Android/iOS
+  system backup copies the library and the preferences, never credentials (`data/CLAUDE.md`).
 
 ## Architecture
 
@@ -182,7 +187,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   `ui/screens/settings`.
 - Launcher shortcuts and home screen widgets (Android, iOS) follow the switches; widgets read only a snapshot the app
   writes: `ui/shortcuts`, `ui/widget`, `app/android`, `app/ios`.
-- Play in-app updates on Android only: `ui/update`. The web library is in OPFS, owned by one tab, and works offline:
+- Play in-app updates on Android only; every native build checks the website once a day for a newer version and offers
+  it once per version (Android only where Play cannot): `ui/update`. The web library is in OPFS, owned by one tab, and works offline:
   `app/web`.
 
 ### Sync and sharing

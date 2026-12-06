@@ -9,9 +9,11 @@
 -->
 # Plan: the update check
 
-**Status:** spikes and the files done (`live-versions.yml`, `.github/CLAUDE.md`); the request, the message, and the
-counting not started. Every native build learns once per launch whether a newer version is out for its platform, and
-says so; the same request is counted, by country, platform, and version, as Campfire's only usage statistic of its own.
+**Status:** steps 1 to 3 done: the files, and in the apps the request, the Update check switch, and the prompt
+(`ui/update/CLAUDE.md`). The web build sends none: its own `build.json` check asks `app/daily/build.json` instead on its
+first launch of each UTC day per browser profile, which is what is counted for it (`app/web/CLAUDE.md`). Every native
+build learns once per UTC day whether a newer version is out for its platform, and says so; the same request is
+counted, by country, platform, and version, as Campfire's only usage statistic of its own.
 
 ## Why
 
@@ -27,7 +29,8 @@ naming exactly what the request carries. Nothing else is ever added to it.
 `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json`, once per launch, after the app is on
 screen (`LaunchState.isAppOnScreen`), from `:data:source:remote:implementation` like every other request.
 
-- `<platform>`: `android`, `ios`, `macos`, `windows`, `linux`. The web build keeps its own `build.json`, unchanged.
+- `<platform>`: `android`, `ios`, `macos`, `windows`, `linux`. The web build keeps its own `build.json`, asked as
+  `daily/build.json` on its first launch of each UTC day (`app/web/CLAUDE.md`).
 - It carries the platform and the version (both in the path), and what any request carries (the address, from which
   Cloudflare names the country). **No identifier, no device model, no OS version, no settings, nothing of the library.**
 - The answer is the platform's entry, `{"version": "5.9.0"}`. A failure, a timeout, or an answer that
@@ -84,7 +87,7 @@ in the path.)
 
 1. ~~Spikes: the channels' live versions, and Cloudflare's query dimension.~~ Done.
 2. ~~The workflow and the files on the website, before any build asks for them.~~ Done.
-3. The request, the switch, and the banner, with tests of the comparison, the once-per-version rule, and the Android
-   rule.
+3. ~~The request, the switch, and the banner, with tests of the comparison, the once-per-version rule, and the Android
+   rule.~~ Done: once per UTC day per installation rather than per launch, the banner the flexible update's dialog.
 4. The stats repository's reading and dashboard rows.
 5. The privacy policy and the stores' forms, with the release that ships step 3.

@@ -105,8 +105,9 @@ test('the worker leaves alone what is not the app\'s', () => {
     assert.equal(route(`${SCOPE}campfire.js`, 'no-cors', 'POST'), null);
 });
 
-test('the worker always sends build.json and itself to the network', () => {
+test('the worker always sends build.json, its daily copy, and itself to the network', () => {
     assert.equal(route(`${SCOPE}build.json?launch=abc`), null);
+    assert.equal(route(`${SCOPE}daily/build.json?launch=abc`), null);
     assert.equal(route(`${SCOPE}service-worker.js`), null);
 });
 
@@ -161,6 +162,27 @@ test('only a build\'s own answer is taken from build.json', () => {
     assert.equal(launch.parseAnswer({ id: 'a', files: FILES }), null);
     assert.equal(launch.parseAnswer({ id: 1, page: 'x', files: FILES }), null);
     assert.equal(launch.parseAnswer({ id: 'a', page: 'x' }), null);
+});
+
+const DAY = 20428;
+const MILLIS_PER_DAY = 86400000;
+
+test('the first ask of each UTC day goes to the daily copy of build.json', () => {
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY), 'daily/build.json');
+    assert.equal(launch.deploymentPath(String(DAY - 1), DAY * MILLIS_PER_DAY + 5), 'daily/build.json');
+    assert.equal(launch.deploymentPath('not a day', DAY * MILLIS_PER_DAY), 'daily/build.json');
+});
+
+test('once the daily copy has answered that UTC day every other ask goes to build.json', () => {
+    assert.equal(launch.deploymentPath(String(DAY), DAY * MILLIS_PER_DAY), 'build.json');
+    assert.equal(launch.deploymentPath(String(DAY), (DAY + 1) * MILLIS_PER_DAY - 1), 'build.json');
+    assert.equal(launch.deploymentPath(String(DAY), (DAY + 1) * MILLIS_PER_DAY), 'daily/build.json');
+});
+
+test('the UTC day is counted from 1970-01-01 whatever the time zone', () => {
+    assert.equal(launch.utcDay(Date.UTC(2025, 11, 6, 0, 0, 0)), launch.utcDay(Date.UTC(2025, 11, 6, 23, 59, 59)));
+    assert.equal(launch.utcDay(Date.UTC(2025, 11, 7)) - launch.utcDay(Date.UTC(2025, 11, 6, 23, 59, 59)), 1);
+    assert.equal(launch.utcDay(0), 0);
 });
 
 test('another build is downloaded once per tab, and nothing else is', () => {
