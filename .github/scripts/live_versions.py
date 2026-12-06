@@ -47,6 +47,8 @@ from store_http import request_json
 PLATFORMS = ["android", "ios", "macos", "windows", "linux", "web"]
 # The channels `ask` reads: all of them.
 ASKED = PLATFORMS
+# The .deb of each architecture publish-linux.yml attaches, which the one Linux entry tells every installation of.
+LINUX_PACKAGES = ("-linux-amd64.deb", "-linux-arm64.deb")
 # The platforms whose apps request an answer file; the web app checks its own build.json instead.
 ANSWERED = [platform for platform in PLATFORMS if platform != "web"]
 VERSION = re.compile(r"\d+(?:\.\d+)+")
@@ -96,12 +98,13 @@ def linux_live_version(release):
 def github_live_versions(release):
     """
     The Linux and web entries a GitHub release gives. A release is the latest from the moment it is published, which is
-    what starts its builds, so Linux is told of it only once its .deb is attached; until then, or for good if its build
-    fails, the Linux entry stays the previous release's.
+    what starts its builds, so Linux is told of it only once the .deb of every architecture is attached: until then, or
+    for good if a build of it fails, Linux is left out of the answers, which keeps its previous entry without an error.
     """
     version = linux_live_version(release)
-    is_packaged = any(asset.get("name", "").endswith(".deb") for asset in release.get("assets", []))
-    return {"linux": version if is_packaged else None, "web": version}
+    names = [asset.get("name", "") for asset in release.get("assets", [])]
+    is_packaged = all(any(name.endswith(suffix) for name in names) for suffix in LINUX_PACKAGES)
+    return {"linux": version, "web": version} if is_packaged else {"web": version}
 
 
 def merged(previous, answers):
@@ -209,7 +212,10 @@ def ask_github(repository):
 
 
 def ask(bundle_identifier, package_name, identity_name, repository):
-    """Every asked channel's version, None where it could not be read; the reasons are printed as errors."""
+    """
+    Every asked channel's version, None where it could not be read (the reasons are printed as errors), and left out
+    where the channel has nothing new to tell yet.
+    """
     questions = [
         (["ios", "macos"], lambda: ask_app_store(bundle_identifier)),
         (["android"], lambda: {"android": ask_play(package_name)}),
@@ -226,7 +232,9 @@ def ask(bundle_identifier, package_name, identity_name, repository):
             print(f"::error::Could not ask {' and '.join(platforms)}: {type(error).__name__} {error}", file=sys.stderr)
             answers.update({platform: None for platform in platforms})
     for platform in ASKED:
-        if answers.get(platform) is None:
+        if platform not in answers:
+            print(f"{platform}: waiting for its packages; its previous entry is kept.")
+        elif answers[platform] is None:
             print(f"::error::No live version of {platform}; its previous entry is kept.", file=sys.stderr)
         else:
             print(f"{platform}: {answers[platform]}")
@@ -238,7 +246,7 @@ def main(arguments):
     if command == "ask" and len(rest) == 5:
         answers = ask(*rest[1:])
         Path(rest[0]).write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
-        return 1 if any(answers.get(platform) is None for platform in ASKED) else 0
+        return 1 if any(platform in answers and answers[platform] is None for platform in ASKED) else 0
     if command == "apply" and len(rest) == 3:
         answers = json.loads(Path(rest[0]).read_text(encoding="utf-8"))
         report(write_if_changed(rest[1], answers, released_versions(Path(rest[2]).read_text(encoding="utf-8").split())))

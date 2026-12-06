@@ -207,7 +207,7 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   entry is what its channel serves now (`live_versions.py`): App Store Connect's `READY_FOR_SALE` version per platform, Play production's
   `completed` release (a staged rollout counts once completed; the edit is deleted, never committed), the Microsoft
   Store's last published package (5.8.1.0 written 5.8.1; in the `microsoft-store` environment, whose lack of protection
-  rules lets a scheduled run use it), and GitHub's latest release for the web and, once its `.deb` is attached, Linux. A channel that cannot be read keeps its
+  rules lets a scheduled run use it), and GitHub's latest release for the web and, once the `.deb` of both architectures is attached (no error before), Linux. A channel that cannot be read keeps its
   entry and the run ends red after writing the rest. Only `latest/` is written (the pages fetch `versions.json`
   themselves, so no `stamp.py`), and committed only when a file changed.
   Its own concurrency group, not `campfire-website` (where a scheduled run waiting would cancel a release's waiting
