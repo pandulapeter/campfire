@@ -1,0 +1,31 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# The second song file, handed over while the first was open (open_first.yaml), turns the preview into a review of
+# both; both are imported and listed, and still there at the next start.
+appId: com.pandulapeter.campfire
+---
+- extendedWaitUntil:
+    visible: "Review the import"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Import .2. files"
+    timeout: 30000
+- tapOn: "Import .2. files"
+- extendedWaitUntil:
+    visible: "A New Song"
+    timeout: 60000
+- assertVisible: "The Long Road North"
+- stopApp
+- launchApp:
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "A New Song"
+    timeout: 120000
+- assertVisible: "The Long Road North"

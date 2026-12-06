@@ -13,8 +13,8 @@ for a commit whose iOS app is, file for file, one it already built and started.
 
 A file counts unless it is known not to reach the iOS app: what is not listed here is an input, so a new folder or
 source set runs the job until it is named. Left out are the notes and plans, the tests' source sets, the other
-platforms' source sets and apps, the tools, the IDE's and Claude's settings, and of `.github` everything but what the
-job itself runs. Content decides, never a path's history: the hash is of each counted file's path, mode, and blob, as
+platforms' source sets and apps, the tools (but the song files the flows open), the IDE's and Claude's settings, and of
+`.github` everything but what the job itself runs. Content decides, never a path's history: the hash is of each counted file's path, mode, and blob, as
 the commit's tree has them.
 
 Prints `hash=<sha256>` for $GITHUB_OUTPUT.
@@ -42,21 +42,28 @@ LEFT_OUT_FOLDERS = (
 LEFT_OUT_FILES = ("README.md", ".git-blame-ignore-revs")
 # The other platforms' source sets, and every test's.
 LEFT_OUT_SOURCE_SETS = re.compile(r"/src/(androidMain|debug|desktopMain|jvmSharedMain|wasmJsMain|[A-Za-z]+Test)/")
-# What the job runs of .github: the workflow, the actions it uses, its scripts, and this one.
+# What the job runs of .github: the workflow, the actions it uses, its scripts, the flows, and this one.
 GITHUB_INPUTS = (
     ".github/workflows/tests.yml",
     ".github/actions/setup-jdk/",
     ".github/actions/save-gradle-cache/",
+    ".github/flows/",
+    ".github/scripts/install_maestro.sh",
     ".github/scripts/ios_release_inputs.py",
+    ".github/scripts/run_ios_flows.sh",
     ".github/scripts/start_ios_release_build.sh",
     ".github/scripts/with_memory_samples.sh",
 )
+# The song files run_ios_flows.sh opens, in a test source set of the tools.
+FLOW_FIXTURES = "tools/screenshots/src/test/resources/songs/"
 
 
 def is_input(path):
     """Whether the file at this path may reach the iOS release build or its start check."""
     if path.startswith(".github/"):
         return path.startswith(GITHUB_INPUTS)
+    if path.startswith(FLOW_FIXTURES):
+        return True
     if path.startswith(LEFT_OUT_FOLDERS) or path in LEFT_OUT_FILES:
         return False
     if path == "CLAUDE.md" or path.endswith("/CLAUDE.md"):

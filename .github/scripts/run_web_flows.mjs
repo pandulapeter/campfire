@@ -1,0 +1,424 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+// Drives the web distribution in headless Chrome through the three flows a user takes in the first minutes that
+// .github/flows holds for Android and iOS, for tests.yml: the first visit and a second one, two song files dropped on
+// the page (the second while the first is open), and a song typed in the editor. Maestro's web driver reads only the
+// page's DOM, and Compose draws on a canvas, so this finds what it presses as Maestro does on the phones: by what the
+// app tells screen readers, which Compose mirrors into a shadow root beside its canvas (#cmp_a11y_root). It presses and
+// types through Chrome's input events, drops files as the browser does a drag from the desktop, and starts the app
+// again by closing its tab and opening a new one on the same profile, whose OPFS library and preferences stay.
+//
+// The distribution is served under /app/ from localhost as start_web_release_build.mjs serves it, in a fresh profile.
+// Every wait is for a condition, bounded; a failure prints what the screen holds and keeps a screenshot in OUTPUT, and an
+// uncaught error, a rejected promise, an error on the console, or an exception the app printed fails a flow.
+//
+// Chrome is driven over its DevTools protocol on a pipe, which needs nothing beyond Node itself. CHROME_BIN names the
+// browser, else the PATH's google-chrome or chromium, else macOS's Google Chrome.
+//
+//     node .github/scripts/run_web_flows.mjs app/web/build/dist/wasmJs/productionExecutable [OUTPUT]
+
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const START_TIMEOUT = 120_000;
+const STEP_TIMEOUT = 30_000;
+const TYPES = {
+    '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm',
+    '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf',
+    '.otf': 'font/otf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml',
+};
+const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), '../../tools/screenshots/src/test/resources/songs');
+const FIRST_SONG = join(FIXTURES, 'campfire_tests-a_new_song.cho');
+const SECOND_SONG = join(FIXTURES, 'campfire_tests-the_long_road_north.cho');
+
+const distribution = process.argv[2];
+const output = process.argv[3] ?? mkdtempSync(join(tmpdir(), 'campfire-web-flows-'));
+if (!distribution || !existsSync(join(distribution, 'index.html')) || !existsSync(FIRST_SONG)) {
+    console.error(`::error::No web distribution at '${distribution}', or no fixtures beside the script.`);
+    process.exit(2);
+}
+mkdirSync(output, { recursive: true });
+const root = normalize(distribution + sep);
+
+const server = createServer((request, response) => {
+    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const file = path === '/app/' ? join(root, 'index.html') : normalize(join(root, path.slice('/app/'.length)));
+    if (!path.startsWith('/app/') || !file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
+        response.writeHead(404).end();
+        return;
+    }
+    response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    response.end(readFileSync(file));
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://localhost:${server.address().port}`;
+
+function chromePath() {
+    if (process.env.CHROME_BIN) {
+        return process.env.CHROME_BIN;
+    }
+    const names = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
+    const found = (process.env.PATH ?? '').split(delimiter)
+        .flatMap((folder) => names.map((name) => join(folder, name)))
+        .find(existsSync);
+    return found ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+}
+
+const profile = mkdtempSync(join(tmpdir(), 'campfire-web-'));
+// As start_web_release_build.mjs says: no sandbox (the runner's AppArmor), and SwiftShader's WebGL for Skia.
+const chrome = spawn(chromePath(), [
+    '--headless', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
+    '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1280,800', 'about:blank',
+], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+let chromeOutput = '';
+chrome.stderr.on('data', (chunk) => {
+    chromeOutput += chunk;
+});
+
+let flowName = 'starting Chrome';
+let sessionId;
+
+async function finish(code, message) {
+    if (message) {
+        console.log(code === 0 ? message : `::error::${message}`);
+    }
+    if (code !== 0) {
+        await printScreen().catch(() => console.log('(The screen could not be read.)'));
+        if (chromeOutput) {
+            console.log(chromeOutput.split('\n').slice(-50).join('\n'));
+        }
+    }
+    chrome.kill('SIGKILL');
+    server.close();
+    try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch {
+        // The runner's temporary folder is discarded with it.
+    }
+    process.exit(code);
+}
+
+chrome.on('exit', (code) => finish(1, `Chrome exited (${code}) during ${flowName}.`));
+
+let nextId = 0;
+const pending = new Map();
+const thrown = [];
+let buffer = '';
+chrome.stdio[4].on('data', (chunk) => {
+    buffer += chunk;
+    let end;
+    while ((end = buffer.indexOf('\0')) >= 0) {
+        const message = JSON.parse(buffer.slice(0, end));
+        buffer = buffer.slice(end + 1);
+        if (message.id !== undefined) {
+            pending.get(message.id)?.(message);
+            pending.delete(message.id);
+        } else if (message.method === 'Runtime.exceptionThrown') {
+            const details = message.params.exceptionDetails;
+            thrown.push(details.exception?.description ?? details.text);
+        } else if (message.method === 'Runtime.consoleAPICalled') {
+            const text = message.params.args.map((argument) => argument.value ?? argument.description ?? '').join(' ');
+            if (message.params.type === 'error' || message.params.type === 'assert' || text.includes('Exception')) {
+                thrown.push(`console.${message.params.type}: ${text}`);
+            }
+        }
+    }
+});
+
+function send(method, params = {}, session = undefined) {
+    const id = ++nextId;
+    chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId: session }) + '\0');
+    return new Promise((resolve, reject) => {
+        pending.set(id, (message) => {
+            if (message.error) {
+                reject(new Error(`${method}: ${message.error.message}`));
+            } else {
+                resolve(message.result);
+            }
+        });
+    });
+}
+
+const page = (method, params) => send(method, params, sessionId);
+
+async function evaluate(expression) {
+    return (await page('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+}
+
+/** Opens the app in a new tab, the one before it closed first: a start of the app, its library kept in the profile. */
+async function startApp() {
+    const { targetInfos } = await send('Target.getTargets');
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+    for (const target of targetInfos.filter((target) => target.type === 'page')) {
+        await send('Target.closeTarget', { targetId: target.targetId });
+    }
+    ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }));
+    await page('Runtime.enable');
+    await page('Page.enable');
+    await page('Page.navigate', { url: `${origin}/app/` });
+    // The loading screen covers the app, and takes every press, until the page takes it away.
+    const startedAt = Date.now();
+    for (;;) {
+        checkThrown();
+        // Until the navigation commits, the document asked is still the blank one, and until it is parsed, the page's
+        // has no loading screen yet either.
+        const state = await evaluate(`(() => {
+            if (location.origin !== ${JSON.stringify(origin)} || document.readyState === 'loading') return 'loading';
+            const splash = document.getElementById('splash');
+            const message = document.getElementById('splash-message');
+            if (message && !message.hidden) return 'failed: ' + message.textContent;
+            return !splash || splash.classList.contains('is-done') ? 'ready' : 'loading';
+        })()`).catch(() => 'loading');
+        if (state === 'ready') {
+            return;
+        }
+        if (state.startsWith('failed') || Date.now() - startedAt > START_TIMEOUT) {
+            throw new Error(`The loading screen did not give way to the app: ${state}.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+}
+
+/**
+ * What the screen holds as screen readers are told it: every node of Compose's mirror with a text or a label whose
+ * middle is in the window (a pager keeps its neighbouring pages beside it), with that middle in CSS pixels.
+ */
+async function screen() {
+    return await evaluate(`(() => {
+        const find = (scope) => {
+            const found = scope.getElementById?.('cmp_a11y_root');
+            if (found) return found;
+            for (const element of scope.querySelectorAll('*')) {
+                const inside = element.shadowRoot && find(element.shadowRoot);
+                if (inside) return inside;
+            }
+            return null;
+        };
+        const rootNode = find(document);
+        if (!rootNode) return [];
+        const nodes = [];
+        for (const element of rootNode.querySelectorAll('*')) {
+            const text = [...element.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join('').trim();
+            const label = element.getAttribute('aria-label') ?? '';
+            if (!text && !label) continue;
+            const box = element.getBoundingClientRect();
+            const x = box.x + box.width / 2;
+            const y = box.y + box.height / 2;
+            if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+            nodes.push({ text, label, role: element.getAttribute('role') ?? '', x, y });
+        }
+        return nodes;
+    })()`).catch(() => []);
+}
+
+/** Whether the node's text or label, or a line of either, matches: a list's row is one node of all its lines. */
+function matches(node, pattern) {
+    return [node.text, node.label, ...node.text.split('\n'), ...node.label.split('\n')].some((said) => pattern.test(said));
+}
+
+/** What a screen reader says for the node: its label where it has one, else its text. */
+function said(node) {
+    return node.label || node.text;
+}
+
+function checkThrown() {
+    if (thrown.length) {
+        throw new Error(`The page threw: ${thrown.join('\n')}`);
+    }
+}
+
+/** Waits for a node matching the pattern to be on screen, and returns it. */
+async function waitFor(pattern, timeout = STEP_TIMEOUT) {
+    const startedAt = Date.now();
+    for (;;) {
+        checkThrown();
+        const node = (await screen()).find((candidate) => matches(candidate, pattern));
+        if (node) {
+            return node;
+        }
+        if (Date.now() - startedAt > timeout) {
+            throw new Error(`${pattern} was not on screen in ${timeout / 1000} s.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+}
+
+async function assertGone(pattern) {
+    if ((await screen()).some((node) => matches(node, pattern))) {
+        throw new Error(`${pattern} is on screen.`);
+    }
+}
+
+/** Waits for every node matching the pattern to leave the screen. */
+async function waitForGone(pattern, timeout = STEP_TIMEOUT) {
+    const startedAt = Date.now();
+    while ((await screen()).some((node) => matches(node, pattern))) {
+        checkThrown();
+        if (Date.now() - startedAt > timeout) {
+            throw new Error(`${pattern} was still on screen after ${timeout / 1000} s.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+}
+
+/**
+ * A finger's tap at the point, as on a phone's browser: a mouse would hover first, and the tooltip a hover opens on a
+ * slow machine can come up under the click.
+ */
+async function click(x, y) {
+    await page('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await page('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
+/**
+ * Waits for a node matching the pattern on a screen that settled - the same nodes in the same places twice in a row, as
+ * Maestro waits for the screen to settle - and presses it: a press while a screen slides in is lost.
+ */
+async function tap(pattern) {
+    const startedAt = Date.now();
+    let before = null;
+    for (;;) {
+        await waitFor(pattern, Math.max(STEP_TIMEOUT - (Date.now() - startedAt), 0));
+        const now = JSON.stringify(await screen());
+        if (now === before) {
+            break;
+        }
+        if (Date.now() - startedAt > STEP_TIMEOUT) {
+            throw new Error(`The screen with ${pattern} did not settle in ${STEP_TIMEOUT / 1000} s.`);
+        }
+        before = now;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    const { x, y } = await waitFor(pattern);
+    await click(x, y);
+}
+
+/**
+ * Types the text a key at a time, as a keyboard does, into whatever has the focus, each key once the text field shows
+ * the one before, as someone typing sees it: keys sent faster than a slow runner draws its frames came out of order
+ * (2026-12-06, "Song" typed as "Sogn" at four times Chrome's CPU throttling).
+ */
+async function type(text) {
+    for (let index = 0; index < text.length; index++) {
+        const character = text[index];
+        await page('Input.dispatchKeyEvent', { type: 'keyDown', key: character, text: character });
+        await page('Input.dispatchKeyEvent', { type: 'keyUp', key: character });
+        // Without a trailing space, which the screen's text is read without; the next key's wait sees it.
+        const typed = text.slice(0, index + 1).trimEnd();
+        const startedAt = Date.now();
+        while (!(await screen()).some((node) => node.role === 'textbox' && (node.text.includes(typed) || node.label.includes(typed)))) {
+            checkThrown();
+            if (Date.now() - startedAt > STEP_TIMEOUT) {
+                throw new Error(`No text field showed ${JSON.stringify(typed)} in ${STEP_TIMEOUT / 1000} s.`);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+    }
+}
+
+/** Drops the files on the middle of the page, as a drag from the desktop does. */
+async function drop(...files) {
+    const [width, height] = await evaluate('[innerWidth, innerHeight]');
+    // Copy, link, and move, which a file manager offers: Chrome drops nothing where copy alone is offered.
+    const data = { items: [], files, dragOperationsMask: 1 | 2 | 16 };
+    for (const type of ['dragEnter', 'dragOver', 'drop']) {
+        await page('Input.dispatchDragEvent', { type, x: width / 2, y: height / 2, data });
+    }
+}
+
+async function printScreen() {
+    console.log('--- the screen ---');
+    for (const node of await screen()) {
+        console.log(`${node.role || 'node'} ${JSON.stringify(said(node))} @${Math.round(node.x)},${Math.round(node.y)}`);
+    }
+    const { data } = await page('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(output, 'failure.png'), Buffer.from(data, 'base64'));
+}
+
+async function flow(name, steps) {
+    flowName = name;
+    const startedAt = Date.now();
+    await steps();
+    checkThrown();
+    console.log(`Passed: ${name} (${((Date.now() - startedAt) / 1000).toFixed(1)} s).`);
+}
+
+const songsShown = /^House of the Rising Sun$/;
+
+try {
+    // The first visit, through every page of the onboarding, then a second one, where it must be gone: one fix of
+    // 2026-12-04 brought it back at every start.
+    await flow('first_launch', async () => {
+        await startApp();
+        await waitFor(/^Welcome to Campfire!$/, START_TIMEOUT);
+        // Each page is a question of its own, and how many there are depends on the platform.
+        const pages = Number(said(await waitFor(/^Step 1 of \d+$/)).match(/of (\d+)/)[1]);
+        for (let step = 2; step <= pages; step++) {
+            await tap(/^Next$/);
+            await waitFor(new RegExp(`^Step ${step} of ${pages}$`));
+        }
+        await tap(/^Start playing$/);
+        await waitFor(songsShown, 60_000);
+        await startApp();
+        await waitFor(songsShown, START_TIMEOUT);
+        await assertGone(/^Welcome to Campfire!$/);
+        await assertGone(/^What's new/);
+    });
+
+    // A song file dropped on the page opens as a preview; a second one dropped while it is open turns it into a review of
+    // both, and both are imported, listed, and there at the next visit.
+    await flow('open_first', async () => {
+        await drop(FIRST_SONG);
+        await waitFor(/^Preview: not in your library yet$/, 60_000);
+        await waitFor(/^A New Song$/);
+    });
+    await flow('open_second', async () => {
+        await drop(SECOND_SONG);
+        await waitFor(/^Review the import$/, 60_000);
+        await tap(/^Import .2. files$/);
+        await waitForGone(/^Review the import$/, 60_000);
+        await waitFor(/^A New Song$/);
+        await waitFor(/^The Long Road North$/);
+        await startApp();
+        await waitFor(/^A New Song$/, START_TIMEOUT);
+        await waitFor(/^The Long Road North$/);
+    });
+
+    // A song written from the songs list: its title typed into the New song form, a line with a chord typed into the
+    // editor, saved, and there at the next visit.
+    await flow('editor', async () => {
+        await tap(/^New song$/);
+        await tap(/^Create a song$/);
+        await tap(/^Title$/);
+        await type('Typed Song');
+        await tap(/^Create$/);
+        // The text field's middle is below the template's last line, where a press puts the cursor at the end of the
+        // text. A wide window shows the editor beside the song's details, so the field is no more than its left half.
+        await tap(/^\{title: Typed Song\}$/);
+        await type('[G]Typed by the flow');
+        await tap(/^Save$/);
+        await tap(/^Close$/);
+        // The first song opened asks how songs are laid out.
+        await waitFor(/^How should songs be laid out\?$/);
+        await tap(/^Confirm$/);
+        await waitFor(/Typed by the flow/);
+        await startApp();
+        await tap(/^Typed Song$/);
+        await waitFor(/Typed by the flow/);
+    });
+} catch (error) {
+    await finish(1, `The web release build failed a flow, ${flowName}: ${error.message}`);
+}
+await finish(0, 'The web release build passed every flow.');

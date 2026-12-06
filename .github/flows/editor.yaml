@@ -1,0 +1,48 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A song written from the songs list: its title typed into the New song form, a line with a chord typed into the editor
+# with the platform's own keyboard, saved, and there again at the next start. Run past the onboarding.
+appId: com.pandulapeter.campfire
+---
+- extendedWaitUntil:
+    visible: "New song"
+    timeout: 120000
+- tapOn: "New song"
+- tapOn: "Create a song"
+- tapOn: "Title"
+- inputText: "Typed Song"
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 30000
+# Below the template's last line, where a tap puts the cursor at the end of the text.
+- tapOn:
+    point: "50%,85%"
+- inputText: "[G]Typed by the flow"
+- tapOn: "Save"
+- tapOn: "Close"
+# The first song opened asks how songs are laid out.
+- extendedWaitUntil:
+    visible: "How should songs be laid out?"
+    timeout: 30000
+- tapOn: "Confirm"
+- extendedWaitUntil:
+    visible: ".*Typed by the flow"
+    timeout: 30000
+- stopApp
+- launchApp:
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Typed Song"
+    timeout: 120000
+- tapOn: "Typed Song"
+- extendedWaitUntil:
+    visible: ".*Typed by the flow"
+    timeout: 30000

@@ -36,6 +36,9 @@ class IosReleaseInputsTest(unittest.TestCase):
         self.assertTrue(is_input(".github/actions/setup-jdk/action.yml"))
         self.assertTrue(is_input(".github/scripts/start_ios_release_build.sh"))
         self.assertTrue(is_input(".github/scripts/ios_release_inputs.py"))
+        self.assertTrue(is_input(".github/scripts/run_ios_flows.sh"))
+        self.assertTrue(is_input(".github/flows/editor.yaml"))
+        self.assertFalse(is_input(".github/scripts/run_android_flows.sh"))
         self.assertFalse(is_input(".github/workflows/publish-ios.yml"))
         self.assertFalse(is_input(".github/scripts/play_store_release.py"))
         self.assertFalse(is_input(".github/CLAUDE.md"))
@@ -59,6 +62,10 @@ class IosReleaseInputsTest(unittest.TestCase):
             ".claude/skills/code-style/SKILL.md",
         ):
             self.assertFalse(is_input(path), path)
+
+    def test_the_song_files_the_flows_open_count(self):
+        self.assertTrue(is_input("tools/screenshots/src/test/resources/songs/campfire_tests-a_new_song.cho"))
+        self.assertFalse(is_input("tools/screenshots/src/test/resources/setlists/campfire_tests-a_setlist.json"))
 
     def test_a_folder_nobody_named_counts(self):
         self.assertTrue(is_input("payments/src/commonMain/kotlin/Pay.kt"))

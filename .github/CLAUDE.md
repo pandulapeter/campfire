@@ -155,6 +155,19 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   desktop with `--campfire-screen-tour`, Android with `setprop debug.campfire.screen_tour true`, iOS with
   `-CampfireScreenTour YES`, the web with a global set through DevTools. Each script waits, bounded, for the tour's
   "passed" or "failed" line, before its last links (the editor's draft they leave refuses later starts).
+- **The release builds' flows** (`documentation/plans/flow-tests.md`, step 3): after the Android, iOS, and web start
+  checks, `tests.yml` drives the same build through a first launch and a second start, two song files handed over (the
+  second while the first is open), and a song typed in the editor. Android and iOS share one set of Maestro flows
+  (`.github/flows`), which find what they press by what the app tells screen readers; `run_android_flows.sh` and
+  `run_ios_flows.sh` clear or reinstall the app and hand the files over between flows as the platform does (a VIEW
+  intent naming a MediaStore document; an "Open with" launch, `-CampfireOpenLink`, then a share left in the App Group's
+  `ShareInbox` with its Darwin notification). Maestro is a pinned release checked against its SHA-256
+  (`install_maestro.sh`), its analytics off. Its web driver reads only the DOM, never Compose's canvas, so the web's
+  flows are `run_web_flows.mjs`, over the DevTools protocol: Compose's accessibility mirror (`#cmp_a11y_root`), touches,
+  keys, and a file drop. Android's run on the emulator started again (a step of its own). A wait is for a condition,
+  bounded, never a time, and a failure prints the screen and uploads what it saw. The flows find English texts, so a
+  string they press is renamed there too; the files are `tools/screenshots`' test songs, which `ios_release_inputs.py`
+  counts.
 - `tests.yml`'s `test-android` runs every module's common tests on an API 34 emulator (`connectedAndroidDeviceTest`,
   unqualified). `check_regexes.py` stays: it reads every expression in seconds, a device only those a test builds.
 - `tests.yml`'s `test-web` runs every module's common tests on Kotlin/Wasm in headless Chrome (`wasmJsBrowserTest`,

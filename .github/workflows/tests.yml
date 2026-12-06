@@ -15,7 +15,7 @@
 # platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
 # started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded app image on every system it ships for (Linux
 # on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
-# headless Chrome.
+# headless Chrome, Android's, iOS's, and the web's then driven through the flows a user takes in the first minutes.
 # Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
 # documentation/, and by publish-all.yml, which calls it twice, once for the jobs on macOS runners and once for all the
 # others (`part`): a caller hears of nothing before every job it called is done, and a release's other stores are not to
@@ -231,6 +231,18 @@ jobs:
       # loads the site publish-web.yml ships: it is opened in headless Chrome at a few addresses.
       - name: Start the web release build in headless Chrome
         run: node .github/scripts/start_web_release_build.mjs app/web/build/dist/wasmJs/productionExecutable
+      # A first visit and a second one, two song files dropped on the page, and a song typed in the editor, as a user
+      # takes them in the first minutes (run_web_flows.mjs).
+      - name: Drive the web release build through its flows
+        run: node .github/scripts/run_web_flows.mjs app/web/build/dist/wasmJs/productionExecutable "$RUNNER_TEMP/web-flows"
+      - name: Upload what the browser showed
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-flows
+          path: ${{ runner.temp }}/web-flows
+          retention-days: 7
+          if-no-files-found: ignore
       # What ProGuard breaks for reflection passes the verification above and fails only once the app runs, which a
       # publishing leg would otherwise be the first to do, after other stores' builds went out. The app image the .deb
       # ships, its class data sharing archive recorded (which needs a display: Xvfb, with Skiko drawing in software), is
@@ -303,6 +315,26 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/start_android_release_build.sh app/android/build/outputs/apk/release/android-release.apk
+      - name: Install Maestro
+        run: bash .github/scripts/install_maestro.sh
+      # The first launch and a second start, two song files opened with the app, and a song typed in the editor, as a
+      # user takes them in the first minutes (run_android_flows.sh), on the same emulator started again.
+      - name: Drive the release build through its flows on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/run_android_flows.sh app/android/build/outputs/apk/release/android-release.apk "$RUNNER_TEMP/android-flows"
+      - name: Upload what the emulator showed
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-flows
+          path: ${{ runner.temp }}/android-flows
+          retention-days: 7
+          if-no-files-found: ignore
 
   # ART, Android's ICU regular expressions and Normalizer, its java.text and file system: every module's common tests run
   # again on an emulator, as instrumented tests (gradle/build-logic). A job of its own beside android-release, since each
@@ -554,6 +586,14 @@ jobs:
         uses: ./.github/actions/save-gradle-cache
       - name: Start the release build on the simulator
         run: bash .github/scripts/start_ios_release_build.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app"
+      - name: Install Maestro
+        run: bash .github/scripts/install_maestro.sh
+      # The first launch and a second start, a song file opened with the app and another shared to it, and a song typed
+      # in the editor, as a user takes them in the first minutes (run_ios_flows.sh), on the simulator the start booted.
+      - name: Drive the release build through its flows on the simulator
+        run: >-
+          bash .github/scripts/run_ios_flows.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app" ""
+          "$RUNNER_TEMP/ios-flows"
       - name: Upload what the simulator showed
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
@@ -561,6 +601,14 @@ jobs:
           name: ios-start-screenshots
           path: ${{ runner.temp }}/ios-start-screenshots
           retention-days: 7
+      - name: Upload what the flows saw
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-flows
+          path: ${{ runner.temp }}/ios-flows
+          retention-days: 7
+          if-no-files-found: ignore
       # What ios-release-inputs looks for. Only a push to main leaves one, as only main's entries are found by every
       # branch; an entry already there (a run started again) is not saved twice.
       - name: Note that these files' build started

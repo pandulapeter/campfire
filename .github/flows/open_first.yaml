@@ -1,0 +1,16 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# A song file the platform handed over (opened with the app, or shared to it) is open as a preview, nothing written
+# yet. The runner hands over a second one next, while this one is open (open_second.yaml).
+appId: com.pandulapeter.campfire
+---
+- extendedWaitUntil:
+    visible: "Preview: not in your library yet"
+    timeout: 60000
+- assertVisible: "A New Song"

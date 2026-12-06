@@ -1,0 +1,38 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# The first launch, through every page of the onboarding, then a second start, where the onboarding must be gone: one
+# fix of 2026-12-04 brought it back at every start. Run on an app with no data (the runner clears it first).
+appId: com.pandulapeter.campfire
+---
+- launchApp:
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Welcome to Campfire!"
+    timeout: 120000
+# Each page is a question of its own, and how many there are depends on the platform; bounded all the same.
+- repeat:
+    times: 8
+    while:
+      notVisible: "Start playing"
+    commands:
+      - tapOn: "Next"
+- tapOn: "Start playing"
+- extendedWaitUntil:
+    visible: "House of the Rising Sun"
+    timeout: 60000
+- stopApp
+- launchApp:
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "House of the Rising Sun"
+    timeout: 120000
+- assertNotVisible: "Welcome to Campfire!"
+- assertNotVisible: "What's new.*"
