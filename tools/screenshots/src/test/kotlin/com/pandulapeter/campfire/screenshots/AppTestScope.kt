@@ -68,11 +68,14 @@ internal class AppTestScope(
     private val picks: TestPicks,
     private val locale: AppLocale,
     keyboardHeight: MutableState<Dp>,
-    private val windowSize: MutableState<IntSize>,
+    private val windowSizeState: MutableState<IntSize>,
     private val backInput: DirectNavigationEventInput,
 ) : ComposeUiTest by test {
 
     var keyboardHeight by keyboardHeight
+
+    /** The window's size as the app reads it, in dp (the scene's density is one), which [resizeWindow] changes. */
+    val windowSize: IntSize get() = windowSizeState.value
 
     /** What the file picker hands over at its next pick, `runAppTest`'s `pickedFiles` until a test changes it. */
     var pickedFiles: List<ImportedFile>
@@ -152,8 +155,8 @@ internal class AppTestScope(
      */
     @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
     fun resizeWindow(width: Dp, height: Dp) {
-        windowSize.value = IntSize(width.value.roundToInt(), height.value.roundToInt())
-        test.scene.size = windowSize.value
+        windowSizeState.value = IntSize(width.value.roundToInt(), height.value.roundToInt())
+        test.scene.size = windowSizeState.value
     }
 
     val songsFolder get() = File(library, "songs")

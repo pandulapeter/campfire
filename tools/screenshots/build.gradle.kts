@@ -120,6 +120,15 @@ tasks.test {
     timeout = Duration.ofMinutes(20)
     systemProperty("java.awt.headless", "true")
     systemProperty("campfire.screenshots.versionName", project.property("campfire.versionName").toString())
+    val walkSeed = project.property("campfire.randomWalk.seed").toString()
+    val walkSteps = project.property("campfire.randomWalk.steps").toString()
+    systemProperty("campfire.randomWalk.seed", walkSeed)
+    systemProperty("campfire.randomWalk.steps", walkSteps)
+    // Before the tests rather than in them: a walk stopped by the task's timeout still leaves its seed in the log.
+    doFirst { logger.lifecycle("The random walk starts from seed $walkSeed and takes $walkSteps steps.") }
+    // The walk's watchdog names a step that never becomes idle on standard error, which reaches the console at once, even
+    // when the timeout ends the test JVM before any report is written. No other UI test writes there.
+    testLogging { events(org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_ERROR) }
     // The app keeps its data in %APPDATA% on Windows, outside the temporary home each start gets; empty, it falls back to the home.
     environment("APPDATA", "")
 }

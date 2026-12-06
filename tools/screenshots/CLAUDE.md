@@ -57,8 +57,7 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   images (`Compositions.kt`). The texts are `documentation/store-listings/screenshot-texts/<language>.md`. `--frame
   readme` composes the README's banners straight into `documentation/screenshots` as WebP and the website's link
   preview into the renders folder.
-- **The banners** (`Banners.kt`) are two sets, `store-banners` and `readme-banners`, so that each skill renders only
-  its own.
+- **The banners** (`Banners.kt`) are two sets, `store-banners` and `readme-banners`, one per skill.
 - **The shots** are `shots` in `Shot.kt`, each with a `drive` block that brings the app to its state through
   `CampfireViewModel`; keep their rules there so a retake is the same picture. Headlines and chips are drawn by the
   framing, never into the renders.
@@ -70,27 +69,27 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
 ## Benchmark
 
 `./gradlew :tools:screenshots:benchmark` (Windows: `gradlew.bat`), `--args="--suite library|transitions|all"` (`all`
-by default), is run by the owner only: the numbers are the machine's, comparable only with its own earlier runs, and are
-printed with `Locale.ROOT`. `-Pcampfire.benchmark.jvmArgs="…"` adds JVM options (another collector) to a run.
+by default), is the owner's only: its numbers are the machine's, comparable only with its own earlier runs, printed with
+`Locale.ROOT`. `-Pcampfire.benchmark.jvmArgs="…"` adds JVM options (another collector) to a run.
 
 The **library suite** (`Benchmark.kt`; `--runs <n> --songs <n>`, by default 3 and 3,000) times a large library: the
 start until the songs list shows its first song, a long song until its first line is drawn, a PDF of 60 songs from
 opening the export screen until the picker gets it, and a zip of the library imported into an empty one (until the
 review, until listed), plus the first start's resident set and the peak heap. The library is made up from a seed
-(`BenchmarkLibrary.kt`). Each figure is taken cold (a fresh process) and then as the median of warm runs, each in an app
-started anew. Sync is not measured, since its fake provider is `:data:sync:implementation`'s test code.
+(`BenchmarkLibrary.kt`). Each figure is taken cold (a fresh process), then as the median of warm runs in new apps. Sync
+is not measured (its fake is `:data:sync:implementation`'s test code).
 
 The **transitions suite** (`TransitionBenchmark.kt`; `--runs` 10, `--hz` 60, `--width 2400 --height 1500 --density 1.5`)
-times every frame of the app's transitions, over the committed `library/` (real cards' covers, labels, and tags cost what
-the generated one's cannot), as the Windows app in one `ImageComposeScene`. A frame (`PhasedFrame.kt`) is compose
-(`performFrame`), layout (`measureAndLayout`), and draw (recorded into a Skia picture, never rasterized), with the main
-thread's bytes allocated and GC pause time (pause beans only), then a pause of `1000 / hz` ms whose overrun is "between"
-(the app's coroutines on Main). The phases are private fields of `ImageComposeScene`: re-check after every Compose update
-(a failed lookup times `render` whole and says so). Scenarios, 50 frames after a trigger sent through the view model:
-`push:` / `pop:` `plain`, `long`, `tabs`, `abc`, `setlist` (a setlist's middle song), and `fresh` (a long song not opened
-before, each pass), `tab:songs>setlists`, `tab:setlists>songs`, `sheet:open`, and `sheet:close`. One app serves the whole
-run: pass 1 is cold, passes 2+ reopen, warm is the median of passes 3+. A frame is over budget when it and its "between"
-pass `1000 / hz` ms. `--csv <path>`, one row per frame, is the only thing either suite writes.
+times every frame of the app's transitions over the committed `library/` (real covers, labels, and tags cost more than
+generated ones), as the Windows app in one `ImageComposeScene`. A frame (`PhasedFrame.kt`) is compose, layout, and draw
+(recorded into a Skia picture, never rasterized), with the main thread's allocations and GC pauses, then a pause of
+`1000 / hz` ms whose overrun is "between" (the app's coroutines on Main). The phases are private fields of
+`ImageComposeScene`: re-check after every Compose update (a failed lookup times `render` whole and says so). Scenarios,
+50 frames after a trigger sent through the view model: `push:` / `pop:` `plain`, `long`, `tabs`, `abc`, `setlist` (a
+setlist's middle song), and `fresh` (a long song not opened before), `tab:songs>setlists`, `tab:setlists>songs`,
+`sheet:open`, and `sheet:close`. One app serves the run: pass 1 is cold, warm is the median of passes 3+. A frame is
+over budget when it and its "between" pass `1000 / hz` ms. `--csv <path>`, one row per frame, is the only thing either
+suite writes.
 
 ## UI tests
 
@@ -100,7 +99,9 @@ model, use cases, repositories, and files in a temporary home — and drives it 
 `SkikoComposeUiTest` at a density of one, so a `TestWindow` is in dp. A right-to-left test runs in Hebrew.
 
 - **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
-  (`restart()`), about five minutes of CI together.
+  (`restart()`), five minutes of CI together.
+- **The random walk** (`RandomWalkTest`) presses, types, goes back, resizes, and restarts from a seed, failing on a
+  crash or dead end; offline (`offlineFakes`), it presses nothing leaving the JVM (`WalkTargets.kt`).
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen

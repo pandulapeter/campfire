@@ -253,7 +253,7 @@ private fun runApp(
                 picks = picks,
                 locale = AppLocale.findByCode(appearance.language.id),
                 keyboardHeight = keyboardHeight,
-                windowSize = windowSize,
+                windowSizeState = windowSize,
                 backInput = backInput,
             ).test()
         }

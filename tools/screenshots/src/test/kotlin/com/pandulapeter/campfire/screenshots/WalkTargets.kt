@@ -1,0 +1,106 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.screenshots
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.log_dialog_copy_address
+import com.pandulapeter.campfire.presentation.resources.page_link_paste
+import com.pandulapeter.campfire.presentation.resources.settings_share_app
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
+import com.pandulapeter.campfire.presentation.resources.songs_paste_from_clipboard
+import com.pandulapeter.campfire.presentation.resources.tuner_open_settings
+import com.pandulapeter.campfire.presentation.resources.tuner_open_sound_settings
+
+/**
+ * The controls the random walk never presses, as their labels read in every language the walk may switch to:
+ * - reading the clipboard (Paste a song, a page link's Paste) asks AWT's system clipboard, which a headless JVM refuses;
+ * - writing it (sharing the app where nothing can share, copying the log's address) goes through the same clipboard;
+ * - the tuner's way to the system's settings runs `open` or `rundll32` for real on a Mac or Windows;
+ * - a song scrolling by itself awaits a frame forever, so the test never becomes idle again (`AutoScrollTest` drives it).
+ *
+ * A control missed here fails its step with a `HeadlessException`: a harness failure, fixed here, never in the app.
+ */
+internal fun avoidedLabels(): Set<String> {
+    val resources = listOf(
+        Res.string.songs_paste_from_clipboard,
+        Res.string.page_link_paste,
+        Res.string.settings_share_app,
+        Res.string.log_dialog_copy_address,
+        Res.string.tuner_open_settings,
+        Res.string.tuner_open_sound_settings,
+        Res.string.song_details_auto_scroll_play,
+    )
+    return AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMapTo(mutableSetOf()) { language ->
+        val locale = AppLocale.findByCode(language.id)
+        resources.map { LocalizedStrings.get(it, locale) }
+    }
+}
+
+/**
+ * What the walk may press on the screen as it is, in the semantics tree's order so that a seed picks the same node on
+ * the same screen: an enabled control that clicks or takes text, labelled by none of [avoided] and naming none of
+ * [avoidedNames] (an attachment is opened by the system's own app), whose centre is in the window and above the keyboard
+ * (a pager builds its next page out of sight, and a finger there would press the keyboard). Where a dialog or a popup
+ * holds one, only those: a finger elsewhere reaches the scrim. Where none does (a tooltip), the screen's.
+ */
+internal fun AppTestScope.walkTargets(avoided: Set<String>, avoidedNames: Set<String>, extra: SemanticsMatcher? = null): List<SemanticsNode> {
+    val pressable = SemanticsMatcher("pressable") { node ->
+        (SemanticsActions.OnClick in node.config || SemanticsActions.SetText in node.config) &&
+            SemanticsProperties.Disabled !in node.config &&
+            node.labels().none { label -> label in avoided || avoidedNames.any { label.contains(it) } } &&
+            isReachable(node)
+    }.let { if (extra == null) it else it and extra }
+    val inLayer = onAllNodes(pressable and hasAnyAncestor(isDialog() or isPopup())).fetchSemanticsNodes()
+    return inLayer.ifEmpty { onAllNodes(pressable).fetchSemanticsNodes() }
+}
+
+/** The controls that scroll whose centre is in the window, a dialog's or a popup's first, as [walkTargets] picks. */
+internal fun AppTestScope.scrollTargets(): List<SemanticsNode> {
+    val scrolls = SemanticsMatcher("scrolls") { SemanticsActions.ScrollBy in it.config && isReachable(it) }
+    val inLayer = onAllNodes(scrolls and hasAnyAncestor(isDialog() or isPopup())).fetchSemanticsNodes()
+    return inLayer.ifEmpty { onAllNodes(scrolls).fetchSemanticsNodes() }
+}
+
+/** The node whose [SemanticsNode.id] is [id], for pressing what was picked, or finding that it has gone. */
+internal fun nodeWithId(id: Int) = SemanticsMatcher("node $id") { it.id == id }
+
+/** Everything [node] is read out as: its text, its content description, and its click's label. */
+internal fun SemanticsNode.labels(): List<String> = listOfNotNull(
+    config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text },
+    config.getOrNull(SemanticsProperties.EditableText)?.text,
+    config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" "),
+    config.getOrNull(SemanticsActions.OnClick)?.label,
+)
+
+/** How the walk's trail names [node]: what it reads as, and its role where it has one. */
+internal fun SemanticsNode.walkName(): String {
+    val label = labels().firstOrNull { it.isNotBlank() }?.replace('\n', ' ')?.take(MAX_LABEL_LENGTH)
+    val role = config.getOrNull(SemanticsProperties.Role)
+    return listOfNotNull(label?.let { "\"$it\"" }, role?.let { "($it)" }).joinToString(" ").ifEmpty { "a node without a label" }
+}
+
+private fun AppTestScope.isReachable(node: SemanticsNode): Boolean {
+    val center = node.boundsInWindow.center
+    val bottom = windowSize.height - keyboardHeight.value
+    return center.x >= 0 && center.y >= 0 && center.x < windowSize.width && center.y < bottom
+}
+
+private const val MAX_LABEL_LENGTH = 40

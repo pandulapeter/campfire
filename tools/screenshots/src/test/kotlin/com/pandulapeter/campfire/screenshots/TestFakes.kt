@@ -9,15 +9,29 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import com.pandulapeter.campfire.data.model.catalogue.CatalogueSearchResults
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtQuery
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtResult
 import com.pandulapeter.campfire.data.model.catalogue.CoverArtSearchResults
+import com.pandulapeter.campfire.data.model.catalogue.SongCreditsState
+import com.pandulapeter.campfire.data.model.catalogue.SongDetailsCandidate
+import com.pandulapeter.campfire.data.model.catalogue.SongDetailsQuery
+import com.pandulapeter.campfire.data.model.importing.ImportDownload
+import com.pandulapeter.campfire.data.model.importing.LoadedPage
+import com.pandulapeter.campfire.data.model.share.CreateShareResult
+import com.pandulapeter.campfire.data.model.share.Share
+import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.repository.api.CoverArtRepository
+import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
+import com.pandulapeter.campfire.data.repository.api.PageRepository
+import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
+import com.pandulapeter.campfire.data.repository.api.SongDetailsRepository
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -34,6 +48,62 @@ internal val testFakes = module {
  */
 internal val disconnectedSyncFakes = module {
     single<SyncRepository> { DisconnectedSyncRepository() }
+}
+
+/**
+ * Everything else that would reach outside, for a test that may open any of it: the random walk. Not part of [testFakes],
+ * since `runAppTest` lets a test open a song details lookup for real.
+ */
+internal val offlineFakes = module {
+    single<SongDetailsRepository> { OfflineSongDetailsRepository() }
+    single<ImportDownloadRepository> { OfflineImportDownloadRepository() }
+    single<PageRepository> { OfflinePageRepository() }
+    single<SharedLinksRepository> { OfflineSharedLinksRepository() }
+}
+
+/** The song details lookup as a device without a network sees it: every catalogue has answered with nothing. */
+private class OfflineSongDetailsRepository : SongDetailsRepository {
+    override fun searchSongDetails(query: SongDetailsQuery) = flowOf(
+        CatalogueSearchResults<SongDetailsCandidate>(candidates = emptyList(), pending = emptySet(), busy = emptySet(), failed = emptySet()),
+    )
+
+    override fun loadSongCredits(candidate: SongDetailsCandidate) = flowOf<SongCreditsState>(SongCreditsState.Unavailable)
+}
+
+/** An import's and a picture's download, which never reaches its address. */
+private class OfflineImportDownloadRepository : ImportDownloadRepository {
+    override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) = ImportDownload.Unreachable
+
+    override suspend fun downloadPicture(url: String, maxSizeBytes: Long) = ImportDownload.Unreachable
+}
+
+/** Pages from links as a platform without a web view has them: none is ever read. */
+private class OfflinePageRepository : PageRepository {
+    override val canLoadPages = false
+
+    override suspend fun load(address: String): LoadedPage = LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE)
+}
+
+/** Shared links with no Dropbox behind them: nothing is shared, and sharing is refused as not connected. */
+private class OfflineSharedLinksRepository : SharedLinksRepository {
+    override val shares = flowOf(emptyList<Share>())
+
+    override val hasPendingStops = flowOf(false)
+
+    override suspend fun refresh(): SharingFailure? = null
+
+    override suspend fun share(kind: SharedLinkKind, fileName: String, title: String): CreateShareResult =
+        CreateShareResult.Failed(SharingFailure.NOT_CONNECTED)
+
+    override suspend fun stopSharing(shareId: String): SharingFailure? = null
+
+    override suspend fun followRename(kind: SharedLinkKind, fileName: String, newFileName: String) = Unit
+
+    override suspend fun stopSharingDeleted(kind: SharedLinkKind, fileName: String) = Unit
+
+    override suspend fun stopSharingEverything() = Unit
+
+    override suspend fun stopSharingEverythingNow(): SharingFailure? = null
 }
 
 /**
