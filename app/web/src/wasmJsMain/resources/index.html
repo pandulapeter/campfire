@@ -1258,7 +1258,8 @@
         /**
          * build.json, past the HTTP cache and the host's with an address of its own, or null. navigator.onLine is not
          * asked: it says yes on a network that leads nowhere, which is what the time limit is for. The first ask of a
-         * UTC day goes to daily/build.json (deploymentPath), whose day is stored only once it has been answered.
+         * UTC day goes to daily/build.json (deploymentPath), whose day is stored once any answer has arrived, an error's too,
+         * since the website counted it all the same.
          */
         function askDeployment() {
             var controller = new AbortController();
@@ -1270,14 +1271,13 @@
             var address = new URL(path, folder);
             address.searchParams.set('launch', now.toString(36) + Math.random().toString(36).slice(2));
             return versionedFetch(address.href, { cache: 'no-store', signal: controller.signal }).then(function (response) {
+                if (path !== 'build.json') {
+                    rememberDailyDay(window.campfireLaunch.utcDay(now));
+                }
                 return response.ok ? response.json() : null;
             }).then(function (value) {
                 clearTimeout(timer);
-                var answer = window.campfireLaunch.parseAnswer(value);
-                if (answer && path !== 'build.json') {
-                    rememberDailyDay(window.campfireLaunch.utcDay(now));
-                }
-                return answer;
+                return window.campfireLaunch.parseAnswer(value);
             }, function () {
                 clearTimeout(timer);
                 return null;
