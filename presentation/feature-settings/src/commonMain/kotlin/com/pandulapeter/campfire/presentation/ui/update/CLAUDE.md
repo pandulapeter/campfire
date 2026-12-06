@@ -60,7 +60,8 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
   (`start_android_release_build.sh`, `run_android_flows.sh`, the Baseline Profile generator); iOS: the launch argument
   `-CampfireNoUpdateCheck YES` (`start_ios_release_build.sh`, `run_ios_flows.sh`); both in the Maestro flows'
   `launchApp` arguments (`.github/flows`); desktop: `CAMPFIRE_NO_UPDATE_CHECK=1` in the environment
-  (`start_release_build.sh`). A new script that starts a release build passes it too. `tools/screenshots` (UI tests,
+  (`start_release_build.sh`). The screen tour's start is offline whatever its launch says (`loadOfflineDefinitions`).
+  A new script that starts a release build passes it too. `tools/screenshots` (UI tests,
   flow tests, the random walk, renders, the benchmark, the promo video's footage) never reaches the remote source: its
   `fakes` bind an `UpdateCheckRepository` that answers nothing.
 - A version newer than the running one (numeric, part by part, `isNewerVersion`) and than the one last dismissed

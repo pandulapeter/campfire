@@ -27,12 +27,15 @@ import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
+import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.repository.api.CoverArtRepository
 import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
 import com.pandulapeter.campfire.data.repository.api.PageRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.data.repository.api.SongDetailsRepository
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
+import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.koin.dsl.module
@@ -50,13 +53,14 @@ val disconnectedSyncDefinitions = module {
 
 /**
  * The rest of what reaches outside, as a device without a network has it: the song details lookup, downloads, pages
- * from links, and shared links.
+ * from links, shared links, and the update check, which the website would otherwise count as a device.
  */
 val offlineDefinitions = module {
     single<SongDetailsRepository> { OfflineSongDetailsRepository() }
     single<ImportDownloadRepository> { OfflineImportDownloadRepository() }
     single<PageRepository> { OfflinePageRepository() }
     single<SharedLinksRepository> { OfflineSharedLinksRepository() }
+    single<UpdateCheckRepository> { OfflineUpdateCheckRepository() }
 }
 
 /**
@@ -91,6 +95,11 @@ private class OfflinePageRepository : PageRepository {
     override val canLoadPages = false
 
     override suspend fun load(address: String): LoadedPage = LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE)
+}
+
+/** The update check's request, which never reaches the website. */
+private class OfflineUpdateCheckRepository : UpdateCheckRepository {
+    override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String) = LatestVersionAnswer.Unreachable
 }
 
 /** Shared links with no Dropbox behind them: nothing is shared, and sharing is refused as not connected. */
