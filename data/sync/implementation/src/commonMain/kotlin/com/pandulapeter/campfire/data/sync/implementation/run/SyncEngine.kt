@@ -193,7 +193,8 @@ internal class SyncEngine(
                 imageReferences = localListing.imageReferences,
                 referencing = references.keys,
             )
-            val plan = planned.operations
+            // Before the deletion guard counts them, so that a listing that was wrong raises no question either.
+            val plan = planned.operations.withoutDeletionsTheFolderDenies(provider = provider, index = planningIndex, logger = logger)
             if (planned.holdsDeletionsBack) asksForFollowUp = true
             logger.log("Sync: pass ${pass + 1}, ${remote.size} files in the folder and ${local.size} here: ${plan.describedForLog()}")
             // Which is what most runs find, so nothing below this costs anything on an ordinary launch.

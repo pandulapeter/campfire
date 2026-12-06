@@ -40,7 +40,8 @@ import kotlin.time.Instant
  * do: songs and setlists created, edited, renamed, and deleted, under names that differ only by case or Unicode form
  * too; runs on any device, some of them stopped, failed, or raced part way by a save or by another device's run. Every
  * step checks what sync promises at all times, and the end lets every device sync until nothing moves and checks that
- * they all hold one library. Odd seeds stand a service with exact names in for Dropbox. Each device's file system
+ * they all hold one library. Odd seeds stand a service with exact names in for Dropbox, and every other pair of seeds a
+ * provider that confirms an absence before the engine acts on it (`SyncFolder.stillHolds`), as Drive's must. Each device's file system
  * compares names as one of the platforms' does ([PLATFORMS]), so one library meets case-sensitive and case-insensitive,
  * composing and decomposing devices at once. Items are shared and stopped too, setlists naming songs of the pool, and
  * the shared links checked ([SimulatedSharing]);
@@ -68,7 +69,8 @@ import kotlin.time.Instant
 internal class SyncSimulation(private val seed: Int, private val steps: Int) {
 
     private val random = Random(seed)
-    private val cloud = FakeSyncProvider(ignoresCase = seed % 2 == 0, resolvesListedNames = seed % 2 != 0)
+    private val confirmsAbsences = seed / 2 % 2 != 0
+    private val cloud = FakeSyncProvider(ignoresCase = seed % 2 == 0, resolvesListedNames = seed % 2 != 0, confirmsAbsences = confirmsAbsences)
 
     /** The true time, a minute later at every step; no device's clock tells it. */
     private var worldTime = TEST_NOW
@@ -365,10 +367,11 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
             faultCountdown = 1 + random.nextInt(5)
         }
         deletesInPieces = random.nextInt(3) == 0
-        // Never with the app killed in the same run: a listing that leaves out a file the folder holds deletes it here,
-        // and an index written before that deletion (the throttled writer's) makes the next run delete it from the
-        // folder as this device's own deletion, the version with it. A known limit, `run/CLAUDE.md`.
-        val listingFault = if (fault == Fault.KILLED) null else when (random.nextInt(LISTING_FAULT_ODDS)) {
+        // With the app killed in the same run only where the provider confirms absences: otherwise a listing that leaves
+        // out a file the folder holds deletes it here, and an index written before that deletion (the throttled
+        // writer's) makes the next run delete it from the folder as this device's own deletion, the version with it. The
+        // known limit of a provider whose listings are whole, `run/CLAUDE.md`.
+        val listingFault = if (fault == Fault.KILLED && !confirmsAbsences) null else when (random.nextInt(LISTING_FAULT_ODDS)) {
             0 -> FakeSyncProvider.ListingFault.Partial { random.nextInt(3) == 0 } to ", the first listing partial"
             1 -> (1 + random.nextInt(4)).let {
                 FakeSyncProvider.ListingFault.Stale(writesAgo = it, notBefore = seenWrites[device] ?: 0) to ", the first listing $it writes behind"

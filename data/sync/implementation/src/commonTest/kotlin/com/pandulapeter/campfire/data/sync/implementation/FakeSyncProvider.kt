@@ -52,7 +52,9 @@ import kotlinx.coroutines.flow.first
  * [onForgetStoredCredentials] runs before they are, which is where a test makes that fail. [onCompleteAuthorization] is
  * what finishing an authorization does, which is where a test stores credentials and then gives up or fails. [id] is
  * Dropbox's unless a test stands a second provider beside it.
- * [listingFault] makes the next listing partial or stale, as a service's may be.
+ * [listingFault] makes the next listing partial or stale, as a service's may be. [confirmsAbsences] makes it a provider
+ * that answers [stillHolds] truthfully, as one whose listings may be wrong must; without it the default answers none.
+ * [stillHoldsCalls] is what each such question asked.
  * Every write and deletion goes into a feed of changes, read with [awaitChanges] and [changesSince] from the position a
  * listing's cursor names, and [writeElsewhere] and [deleteElsewhere] are another device's changes reaching the folder.
  */
@@ -64,6 +66,7 @@ internal class FakeSyncProvider(
     private val account: SyncAccount? = null,
     private val ignoresCase: Boolean = false,
     private val resolvesListedNames: Boolean = false,
+    private val confirmsAbsences: Boolean = false,
     override val id: SyncProviderId = SyncProviderId.DROPBOX,
 ) : SyncProvider {
 
@@ -297,6 +300,14 @@ internal class FakeSyncProvider(
     val deletedFiles = mutableMapOf<SyncKey, ByteArray>()
 
     val restoreRequests = mutableListOf<SyncKey>()
+
+    val stillHoldsCalls = mutableListOf<List<RemoteDeletion>>()
+
+    override suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> {
+        stillHoldsCalls += files
+        if (!confirmsAbsences) return emptySet()
+        return files.filterTo(mutableSetOf()) { stored(SyncKey(kind = it.kind, name = it.name)) in this.files }
+    }
 
     override suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean {
         val key = SyncKey(kind = kind, name = name)

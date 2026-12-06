@@ -65,13 +65,15 @@
   since is a `Conflict`, so an edit uploaded over another device's deletion simply wins; a listing taken right after
   another client's upload, rename, or deletion shows it; a batch deletion is not atomic (~4 files/s), and a listing
   taken meanwhile is a consistent snapshot of any fraction of it.
-- **A listing that is wrong** (partial, or older than the folder), which Dropbox's never was (measured): a file it
-  leaves out reads as a deletion in the folder and is deleted here, within the guard, and the next run brings it back
-  from the folder, nothing lost. **Known limit**: where the app is killed in that run and the index the throttled
-  writer last saved predates the deletion, the next run reads it as this device's own and deletes the folder's copy,
-  the version with it. A provider whose listings may be wrong (the planned Google Drive one) needs that closed first,
-  by saving the index without those entries before deleting, or by asking the folder about each file before deleting
-  it here. `SyncSimulation` never kills a run whose listing it falsified.
+- **A listing that is wrong** (partial, or older than the folder), which Dropbox's never was (measured): before the
+  deletion guard counts, every deletion here is asked of the folder by the revision the index knows
+  (`SyncFolder.stillHolds`, `AbsenceCheck.kt`), and what it still holds leaves the plan, its index entry kept, so a
+  wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. Dropbox answers none without a
+  request, so there a file it leaves out is deleted here, within the guard, and the next run brings it back from the
+  folder. **Known limit, for a provider whose listings are whole**: where the app is killed in that run and the index
+  the throttled writer last saved predates the deletion, the next run reads it as this device's own and deletes the
+  folder's copy, the version with it. `SyncSimulation` kills a run whose listing it falsified only with a provider
+  that confirms absences.
   - A listing older than what this device last read or wrote is outside the contract (`SyncFolder.list`): one still
     naming a file deleted since makes a local file of the same bytes look in step, so it is never uploaded, and the
     next run deletes it here. The simulation's stale listings go back no further than the device's last run.

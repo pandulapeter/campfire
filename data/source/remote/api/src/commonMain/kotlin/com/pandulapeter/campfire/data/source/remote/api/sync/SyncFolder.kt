@@ -51,7 +51,8 @@ interface SyncFolder {
      * and refuses to download what is over its collection's limit, so a provider does neither.
      *
      * A listing is whole, and never older than what this device last read or wrote through the folder: the engine
-     * reads a file missing from it as a deletion, and one it still names as there.
+     * reads a file missing from it as a deletion, and one it still names as there. A service that cannot promise the
+     * first answers [stillHolds], which the engine asks before acting on an absence here.
      */
     suspend fun list(): RemoteListing
 
@@ -89,7 +90,7 @@ interface SyncFolder {
     /**
      * The hash of [bytes] in the same format as [RemoteFile.contentHash], or null where the provider offers none.
      *
-     * Every service hashes differently - Dropbox over 4 MB blocks, Drive with MD5 - so the comparison has to happen
+     * Every service hashes differently - Dropbox over 4 MB blocks, Drive with plain SHA-256 - so the comparison has to happen
      * inside the provider. It only ever saves a transfer: two sides that hash the same are already in step, and a
      * provider that answers null simply transfers the file.
      */
@@ -138,6 +139,20 @@ interface SyncFolder {
      * none of its songs named them, then named again by a song that a version knowing nothing of them edited back.
      */
     suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean
+
+    /**
+     * Which of [files] the folder holds now, asked of each file rather than read from a listing: the engine asks before
+     * it deletes here a file the last [list] left out, each with the revision this device last knew of it, and keeps any
+     * file answered until a later listing settles it. A file answered is in the folder now, in that revision or a later
+     * one (for a service whose edits make new files, in the file that replaced it); one not answered is gone, as far as
+     * the service can tell.
+     *
+     * A service whose listings are whole, as [list] asks, answers none without a request, as this default does. One whose
+     * listings may leave a file out (an eventually consistent search, a paging fault) must answer, or a run that lists
+     * wrongly deletes the file here, and one killed before its index is saved then deletes the folder's copy too, as this
+     * device's own deletion. Throws what the other calls throw.
+     */
+    suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = emptySet()
 
     // Documents
 

@@ -1,0 +1,124 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.sync.implementation.run
+
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
+import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
+import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
+import com.pandulapeter.campfire.data.sync.implementation.librarySongs
+import com.pandulapeter.campfire.data.sync.implementation.song
+import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
+import com.pandulapeter.campfire.data.sync.implementation.synchronize
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/**
+ * A listing that leaves out a file the folder holds, and the question the engine asks the folder before it deletes such
+ * a file here ([SyncFolder.stillHolds]).
+ */
+class SyncEngineAbsenceTest {
+
+    @Test
+    fun `a listing that leaves out a file the folder holds deletes nothing here`() = runTest {
+        val library = librarySongs(10)
+        val local = FakeLibraryFileLocalSource(files = library)
+        val provider = FakeSyncProvider(files = library, confirmsAbsences = true)
+        provider.listingFault = FakeSyncProvider.ListingFault.Partial { it == song(3).path }
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
+
+        assertEquals(library.keys, local.files.keys)
+        assertEquals(library.keys, provider.files.keys)
+        assertEquals(0, result.summary.deletedLocally)
+        assertEquals(listOf(listOf(RemoteDeletion(LibraryCollections.SONGS, song(3).name, expectedRevision = "r1"))), provider.stillHoldsCalls)
+        assertEquals(syncedIndexOf(library).entries, result.index.entries)
+    }
+
+    @Test
+    fun `a listing that leaves out a whole collection asks nothing and deletes nothing here`() = runTest {
+        val library = librarySongs(10)
+        val local = FakeLibraryFileLocalSource(files = library)
+        val provider = FakeSyncProvider(files = library, confirmsAbsences = true)
+        provider.listingFault = FakeSyncProvider.ListingFault.Partial { it.startsWith("${LibraryCollections.SONGS.id}/") }
+
+        val result = synchronize(local, provider, syncedIndexOf(library))
+
+        assertIs<SyncEngine.Result.Completed>(result)
+        assertEquals(library.keys, local.files.keys)
+        assertEquals(library.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `a file the folder confirms gone is still deleted here`() = runTest {
+        val library = librarySongs(10)
+        val local = FakeLibraryFileLocalSource(files = library)
+        val provider = FakeSyncProvider(files = library - song(3), confirmsAbsences = true)
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
+
+        assertEquals(1, result.summary.deletedLocally)
+        assertEquals(library.keys - song(3), local.files.keys)
+    }
+
+    @Test
+    fun `a provider whose listings are whole is never asked and its listing decides`() = runTest {
+        val library = librarySongs(10)
+        val local = FakeLibraryFileLocalSource(files = library)
+        val provider = FakeSyncProvider(files = library)
+        provider.listingFault = FakeSyncProvider.ListingFault.Partial { it == song(3).path }
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
+
+        // The default answers none without a request: what the engine did before it asked at all.
+        assertEquals(1, result.summary.deletedLocally)
+        assertEquals(library.keys - song(3), local.files.keys)
+    }
+
+    @Test
+    fun `a run with nothing to delete here asks the folder nothing`() = runTest {
+        val library = librarySongs(3)
+        val provider = FakeSyncProvider(files = library, confirmsAbsences = true)
+
+        synchronize(FakeLibraryFileLocalSource(files = library), provider, syncedIndexOf(library))
+
+        assertTrue(provider.stillHoldsCalls.isEmpty())
+    }
+
+    @Test
+    fun `a question the folder fails to answer keeps every file here`() = runTest {
+        val library = librarySongs(10)
+        val local = FakeLibraryFileLocalSource(files = library)
+        val provider = object : SyncFolder by FakeSyncProvider(files = library - song(3)) {
+            override suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = error("Refused")
+        }
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
+
+        assertEquals(0, result.summary.deletedLocally)
+        assertEquals(library.keys, local.files.keys)
+    }
+
+    @Test
+    fun `a folder that cannot be reached when asked ends the run`() = runTest {
+        val library = librarySongs(10)
+        val provider = object : SyncFolder by FakeSyncProvider(files = library - song(3)) {
+            override suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = throw SyncNetworkException("Offline")
+        }
+
+        assertFailsWith<SyncNetworkException> { synchronize(FakeLibraryFileLocalSource(files = library), provider, syncedIndexOf(library)) }
+    }
+}
