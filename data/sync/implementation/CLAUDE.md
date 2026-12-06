@@ -30,7 +30,8 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
   stays `SyncLibraryRefresher`'s. → `LibrarySyncObserver` (the song, setlist, and image repositories).
 - **Run steps** (`scheduling/SyncRunStep` in `SyncRunSteps`): what the app keeps in the folder beside the library, run
   in order after the files inside the run lock, failures reported by id in `SyncSummary.failedSteps`, forgotten with
-  the index. → `shared/SharedCopyStep`; ids in `LibrarySyncSteps`.
+  the index. → `shared/SharedCopyStep`; ids in `LibrarySyncSteps`. The engine's own step, first, is
+  `connection/LibraryMovedNotes` (another device's move).
 - **Folder document** (`merge/`, not a step: the index keeps its base): one JSON document three-way merged by
   `MergedFolderDocument` through a `MergedFolderDocumentCodec`. → `preferences/SyncedPreferencesCodec`.
 - **Constructor values**: `imageWritesGate` (`ImageRepository.withImagesKept`), the planted demo hash (a lambda over

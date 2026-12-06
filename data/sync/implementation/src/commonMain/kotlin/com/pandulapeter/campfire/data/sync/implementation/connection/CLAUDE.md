@@ -42,3 +42,16 @@
   completing regardless of caller cancellation; the service is told afterwards, in the background, with the token
   captured before the credentials were forgotten. A new authorization cancels a revocation still going. A run writes its
   outcome only into a state still `Connected`.
+
+## The moved library note (`library-moved.json`)
+
+- Written only by a disconnect the user calls a move (`LibraryMove.leaveNote`), before the credentials go, bounded to
+  15 s, over whatever note is there; the disconnect goes ahead either way and answers whether it was written. A plain
+  Disconnect writes nothing: only the user knows the library is going elsewhere, and a note left on every disconnect
+  would tell the other devices of a move that never happened.
+- Read by `LibraryMovedNotes`, a run step (its timing, the feed's reading of its document, and forgetting with the
+  index), downloaded only when the listing names an unread revision. Its `movedAt` is the moving device's clock and only
+  shown as a day; nothing is decided by it. Undecodable, or of another `version`, it is no note.
+- Dismissing ("Keep syncing here") is per connection: the note's id in the index (`dismissedLibraryMovedNote`), so it
+  goes with a disconnect or another account, and a later move's new id shows again. Written under the run lock, the
+  notice hidden at once.

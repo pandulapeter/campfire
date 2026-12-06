@@ -31,9 +31,10 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
   started that authorization.
 - `disconnect` forgets the credentials at once and answers the revocation for the caller to run in the background;
   `forgetStoredCredentials` only drops local storage.
-- `downloadDocument` / `uploadDocument`: folder-level documents by name (`preferences.json`, `shared-links.json`), never
-  among `list`'s files; same conflict rule as `upload`; one too large throws `SyncDocumentTooLargeException` with its
-  revision.
+- `downloadDocument` / `uploadDocument`: folder-level documents by name (`preferences.json`, `shared-links.json`,
+  `library-moved.json`), never among `list`'s files; same conflict rule as `upload`; one too large throws
+  `SyncDocumentTooLargeException` with its revision. `list` names every top-level document's revision in
+  `documentRevisions`, whatever its name: a document is read only when listed, and an older app ignores a name it lacks.
 - Only `SyncRunEndingException`s (authorization, network, storage full — the last only from uploads) end a run; anything
   else is one file's problem. `SyncScopeMissingException` (a connection made before a permission was asked for) is
   deliberately neither run-ending nor an authorization failure, since the files still sync; only connecting again fixes

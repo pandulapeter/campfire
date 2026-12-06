@@ -200,6 +200,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - A shared link is a copy in the user's own Dropbox, kept current by sync, ended only by an explicit action:
   `data/sync/implementation/shared`, `ui/screens/export`.
 - Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.
+- Only Disconnect's "Move to another service" (offered once a build has two services) leaves a note for the devices
+  still on the old folder, which show it until dismissed for that connection: `data/sync/implementation/connection`.
 
 ## Tests
 

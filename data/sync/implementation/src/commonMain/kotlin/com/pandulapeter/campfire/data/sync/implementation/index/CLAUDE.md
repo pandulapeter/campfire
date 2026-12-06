@@ -21,3 +21,5 @@
 - `syncedPreferencesRevision` is the folder's revision of the folder document (`merge/`) holding exactly
   `syncedPreferences` (the keys keep Campfire's names, being stored); only a completed settle writes it, every other write leaves it null, so the next run downloads.
 - An `isRunInProgress` marker found at `restore` is reported as interrupted and stops the launch run.
+- `dismissedLibraryMovedNote` is not the engine's: `of` leaves it out, and `SyncRunner` carries it from the index the run
+  started from into every write of the run (`keptIn`), so a dismissal made during a run waits for the run lock.

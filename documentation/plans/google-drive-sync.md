@@ -281,7 +281,8 @@ and `redirect` is not nullable, which Android's native path (no redirect) must c
 ### D3. The folders
 
 - **Layout**: a visible `Campfire` folder in My Drive holding `songs/`, `setlists/`, `files/` (one per
-  `SyncCollection`, named by its `id`), `shared/`, and the documents `preferences.json` and `shared-links.json`. Every
+  `SyncCollection`, named by its `id`), `shared/`, and the documents `preferences.json`, `shared-links.json`, and
+  `library-moved.json` (any other a later version writes: documents are read by name, only when listed). Every
   folder carries `appProperties.campfire = library | <collection id> | shared`, so it is found by that, renamed or
   moved or not. Files are created with an explicit `mimeType` (`text/plain` for documents and songs,
   `application/octet-stream` otherwise) and never a Google Workspace type, so nothing is converted.
@@ -333,8 +334,9 @@ succeed**, so the engine never sees two files under one key; repairs are best ef
      trash the rest. The engine checks a picture's bytes against its name on every transfer and replaces a damaged one
      from an intact side.
    - **Folder documents and shared copies**: the oldest is listed; repair: trash the rest.
-5. The listing carries the documents' revisions (`documentRevisions`, or the engine downloads `preferences.json` every
-   run), the shared copies apart (`sharedFiles`), and the hash: `sha256Checksum`, null where Drive gives none (it only
+5. The listing carries the revisions of every document at the library folder's top, whatever its name
+   (`documentRevisions`: `preferences.json`, `shared-links.json`, and `library-moved.json`, which is read only when
+   listed; without them the engine downloads `preferences.json` every run), the shared copies apart (`sharedFiles`), and the hash: `sha256Checksum`, null where Drive gives none (it only
    costs a transfer). `contentHashOf` is the plain SHA-256 of `:data:model` (`SyncFolder`'s KDoc says so already). A hash of another format than the listing's would re-upload every picture and shared copy every run:
    one test pins the two together.
 6. The name → id map of this listing is kept for the calls below; a name it lacks is looked up by listing its folder.
@@ -479,16 +481,19 @@ Nothing to add if every gate passes: both providers do everything, and the UI ne
   onboarding page and the export's Link tab offer Connect only while disconnected). The "connect again" paths
   (Library's shared links, the Link tab's lost permission) already use the account's provider.
 - **Switching** is Disconnect, then Connect; no Switch action. The Disconnect confirmation gains, while shares exist,
-  the choice to stop sharing everything first (the old provider's links otherwise work on, frozen, and cannot be
-  stopped from the app once the mirror is forgotten; it extends today's `hasPendingStops` note), and a line that other
-  devices stay on the old service until switched too: nothing can detect that split, so saying it is the defence.
+  the choice to stop sharing everything first (the old provider's links otherwise work on, frozen, until the same
+  account is connected again to manage them, as the confirmation already says; it extends today's `hasPendingStops`
+  note). **The split between devices is built**: once a build offers two providers, the confirmation's "Move to
+  another service" disconnects after leaving `library-moved.json` in the old folder, and every device still syncing
+  with that folder shows a notice in Settings until "Keep syncing here" (`data/sync/implementation/connection`); the
+  reading side ships in every build, so no line about it is needed in the dialog.
 - **Joining a folder that already holds songs** is a new device joining (E2's test).
 - **Strings**: 16 keys name Dropbox in each of the 15 languages (`settings_sync_connect_dropbox`,
   `settings_sync_connection_failed_authorization`, `settings_sync_reconnect_failed`,
   `settings_library_delete_confirmation_sync`, `settings_sharing_stale`, `onboarding_sync_message`, and the ten
   `share_*` failures). The name is inflected inside sentences (Polish "w Dropboksie"), so no `%1$s` in a sentence:
   each such key gets a Google Drive twin, chosen by the provider; the onboarding message, shown before a choice, is
-  reworded to name both. New: the two additions to the Disconnect confirmation and O2's line. Translate all 15 in the
+  reworded to name both. New: the stop-sharing addition to the Disconnect confirmation and O2's line (the move's strings are in). Translate all 15 in the
   same change (the `code-style` skill's rules for `strings.xml`).
 - **UI tests** (`tools/screenshots`): the picker with two providers and with one, `ConnectionFailed` offering its own,
   and `SharedLinksTest`'s Connect assertion updated. `Fakes.kt` and `OfflineDefinitions.kt` list `DROPBOX` alone.

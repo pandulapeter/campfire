@@ -52,8 +52,8 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - A `verticalScroll`, not a lazy list: **every row is first composed in its current state**; rows that come and go use
   `AnimatedSettingsRow`, which keeps the last value while leaving. Controls that don't fit a row's end are a
   `SettingsSubsection`.
-- A pending sync deletion question puts a dot on the Library tab instead of opening it, read through a derived state so
-  per-file progress doesn't recompose the screen.
+- A pending sync deletion question or another device's move notice puts a dot on the Library tab instead of opening it,
+  read through a derived state so per-file progress doesn't recompose the screen.
 
 ## Navigation and scroll
 
@@ -78,6 +78,10 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   (on the web it never does).
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
+- Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The
+  Disconnect confirmation offers "Move to another service" only where the build has a second service, so a build with
+  one shows the dialog it always did; the notice shows in every build, since a device that cannot connect the new
+  service must still be told.
 
 ## About
 
