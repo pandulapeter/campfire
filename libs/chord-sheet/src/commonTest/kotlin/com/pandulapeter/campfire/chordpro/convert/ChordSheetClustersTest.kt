@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Chord rows over lyrics in every script, read by the columns a monospace display gives the lyric's clusters. */
 class ChordSheetClustersTest {
@@ -68,6 +70,15 @@ class ChordSheetClustersTest {
         assertEquals("[C]Hi 👨‍👩‍👧 [G]there", convert("C     G\nHi 👨‍👩‍👧 there"))
         assertEquals("[C]Hi 👍🏽 [G]there", convert("C     G\nHi 👍🏽 there"))
         assertEquals("[C]🇭🇺🇷🇴 [G]szia", convert("C     G\n🇭🇺🇷🇴 szia"))
+    }
+
+    @Test
+    fun `a joiner after a Latin letter or a space is left out - one after a letter of a joining script stays`() {
+        assertEquals("[Am]Hello [G]my friend", convert("Am\u200c   G\u200d\nHello my friend"))
+        assertFalse('\u200c' in convert("C        G\nHello beau\u200ctiful world"))
+        assertEquals("[C]\u0915\u094d\u200d\u0937 \u0924\u094d\u0930 [G]\u091c\u094d\u091e", convert("C     G\n\u0915\u094d\u200d\u0937 \u0924\u094d\u0930 \u091c\u094d\u091e"))
+        val persian = "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"
+        assertTrue(persian in convert("C        G\n$persian \u062a\u0648 \u0631\u0627"))
     }
 
     @Test

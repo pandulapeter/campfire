@@ -88,17 +88,24 @@ internal class ChordSheetBidiAnchors private constructor(
         }
 
         /**
-         * The characters of [span] as the converter renders them: [keep] turns each into what it renders, nothing for
-         * padding, and [rendered] is the text that came of them, which no longer maps onto them where it is not as long. A
-         * span with no pieces is placed as the converter places it, [width] a character.
+         * The characters of [span] as the converter renders them: [keep] turns each, between the characters before and
+         * after it in the span's text (or its pieces' texts in order, which spell it), into what it renders, nothing for
+         * padding, so that a joiner is judged by the neighbours the whole span's cleaning saw; [rendered] is the text that
+         * came of them, which no longer maps onto them where it is not as long. A span with no pieces is placed as the
+         * converter places it, [width] a character.
          */
-        fun span(span: ChordSheet.Span, keep: (Char) -> String, rendered: String, width: Double) {
+        fun span(span: ChordSheet.Span, keep: (character: Char, before: Char?, after: Char?) -> String, rendered: String, width: Double) {
             var count = 0
-            fun add(character: Char, start: Double, end: Double) = repeat(keep(character).length) {
-                left += start
-                right += end
-                classes += classOf(character)
-                count++
+            val characters = if (span.pieces.isEmpty()) span.text else span.pieces.joinToString("") { it.text }
+            var index = 0
+            fun add(character: Char, start: Double, end: Double) {
+                repeat(keep(character, characters.getOrNull(index - 1), characters.getOrNull(index + 1)).length) {
+                    left += start
+                    right += end
+                    classes += classOf(character)
+                    count++
+                }
+                index++
             }
             if (span.pieces.isEmpty()) {
                 span.text.forEach { character -> (span.start + count * width).let { add(character, it, it + width) } }

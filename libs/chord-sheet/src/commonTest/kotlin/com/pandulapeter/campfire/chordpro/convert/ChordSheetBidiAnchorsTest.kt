@@ -40,7 +40,7 @@ class ChordSheetBidiAnchorsTest {
     private fun lookup(vararg glyphs: ChordSheet.Span): ChordSheetBidiAnchors.Lookup {
         val text = glyphs.joinToString("") { it.text }
         val anchors = ChordSheetBidiAnchors.Builder().apply {
-            span(ChordSheet.Span(text, glyphs.minOf { it.start }, glyphs.maxOf { it.end }, size = 10.0, pieces = glyphs.toList()), { it.toString() }, text, 0.0)
+            span(ChordSheet.Span(text, glyphs.minOf { it.start }, glyphs.maxOf { it.end }, size = 10.0, pieces = glyphs.toList()), { c, _, _ -> c.toString() }, text, 0.0)
         }.build()
         return checkNotNull(anchors).lookup(text.length, tolerance = 10.0, isCharacterColumns = false)
     }

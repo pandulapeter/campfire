@@ -251,7 +251,7 @@ public object ChordSheetConverter {
             // A span written in reading order over glyphs drawn otherwise has its characters where its glyphs are.
             val drawn = ChordSheetBidiAnchors.starts(span, value)
             value.forEachIndexed { index, c -> text.append(c); positions.add(drawn?.get(index) ?: (span.start + columns[index] * width)) }
-            bidi?.span(span, { clean(it.toString()) }, value, ((span.end - span.start) / value.length).coerceAtLeast(0.01))
+            bidi?.span(span, { c, before, after -> clean(c, before, after) }, value, ((span.end - span.start) / value.length).coerceAtLeast(0.01))
             previous = span
         }
         val result = text.toString().trimEnd()
