@@ -54,10 +54,11 @@ class PdfTextExtractorTest {
             "BT 50 700 Td " + "/F1 10 Tf ".repeat(100_000) + "(hi) Tj ET",
             "/Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 0 /Widths [${"600 ".repeat(widths)}]",
         )
-        assertEquals("hi", PdfTextExtractor.extract(document(90_000)).pages.single().lines.single().spans.joinToString("") { it.text })
+        assertEquals("hi", PdfTextExtractor.extract(document(9_000)).pages.single().lines.single().spans.joinToString("") { it.text })
         // The font is read once, so sixteen times its widths add only their own reading to the hundred thousand
-        // selections; a selection reading them again grows with them.
-        assertTakesTimeCapped(wholeSize = 90_000, inputOf = ::document) { PdfTextExtractor.extract(it) }
+        // selections; a selection reading them again grows with them. The widths stay few enough that reading them
+        // once is small beside the selections, so the bound measures the selections rather than the widths' own reading.
+        assertTakesTimeCapped(wholeSize = 9_000, inputOf = ::document) { PdfTextExtractor.extract(it) }
     }
 
     @Test
