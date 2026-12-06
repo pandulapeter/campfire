@@ -98,7 +98,7 @@ Rendila tua
 • Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino, olandese e greco, da cambiare dentro l'app
 
 Le tue canzoni sono tue
-La tua libreria è una cartella di normali file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, non richiede un account e non raccoglie dati: niente statistiche, niente tracciamento, niente pubblicità. Va online solo per ciò che le chiedi: per sincronizzare e condividere tramite il tuo Dropbox, senza nessun server in mezzo, per aprire un link condiviso, per scaricare copertine, dati delle canzoni e le immagini a cui rimandano le canzoni, e per leggere sul tuo dispositivo la pagina web di cui incolli il link. Puoi esportare tutto in qualsiasi momento.
+La tua libreria è una cartella di normali file di testo ChordPro sul tuo dispositivo. Campfire funziona offline, non richiede un account e non raccoglie nulla di personale: niente pubblicità, niente tracciamento. Va online solo per un controllo anonimo giornaliero degli aggiornamenti e per ciò che le chiedi: per sincronizzare e condividere tramite il tuo Dropbox, senza nessun server in mezzo, per aprire un link condiviso, per scaricare copertine, dati delle canzoni e le immagini a cui rimandano le canzoni, e per leggere sul tuo dispositivo la pagina web di cui incolli il link. Puoi esportare tutto in qualsiasi momento.
 
 Campfire è open source con licenza Mozilla Public License 2.0.
 ```

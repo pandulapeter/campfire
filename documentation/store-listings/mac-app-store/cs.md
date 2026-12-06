@@ -88,7 +88,7 @@ Po tvém
 • Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština a řečtina, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
-Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá žádná data: žádná analytika, sledování ani reklamy. Na internet se připojí jen na tvou žádost a pro obrázky písní. Všechno můžeš kdykoli exportovat.
+Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Online jde jen na žádost, pro obrázky písní a k anonymní denní kontrole aktualizací. Všechno můžeš kdykoli exportovat.
 
 Campfire je open source pod licencí Mozilla Public License 2.0.
 ```

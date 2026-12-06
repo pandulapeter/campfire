@@ -98,7 +98,7 @@ Po twojemu
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki i grecki, do przełączenia w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych: żadnej analityki, śledzenia ani reklam. Łączy się z internetem tylko wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboxa, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
+Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera niczego osobistego: żadnych reklam ani śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboxa, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
 
 Campfire jest open source na licencji Mozilla Public License 2.0.
 ```

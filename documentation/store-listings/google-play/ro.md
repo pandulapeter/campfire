@@ -89,9 +89,9 @@ Pe gustul tău
 • Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză și greacă, de ales din aplicație
 
 Cântecele tale sunt ale tale
-Biblioteca ta e un folder cu fișiere text ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează date: fără statistici, urmărire sau reclame. Iese pe internet doar la cererea ta și pentru imaginile cântecelor. Poți exporta totul oricând.
+Biblioteca ta e un folder cu fișiere ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează nimic personal: fără reclame sau urmărire. Iese online doar când ceri, pentru imaginile cântecelor și zilnic, anonim, după actualizări. Poți exporta totul.
 
-Disponibil și pe iPhone, iPad, Mac, Windows, Linux și web: https://campfire-songbook.com
+Și pe iPhone, iPad, Mac, Windows, Linux și web: https://campfire-songbook.com
 
 Campfire e open source, sub Mozilla Public License 2.0: https://github.com/pandulapeter/campfire
 ```

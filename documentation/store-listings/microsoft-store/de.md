@@ -98,7 +98,7 @@ Mach sie zu deiner
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch und Griechisch, in der App umschaltbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Songangaben und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
+Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Songangaben und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
 
 Campfire ist Open Source unter der Mozilla Public License 2.0.
 ```

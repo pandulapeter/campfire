@@ -99,7 +99,7 @@ Import, export, partage et synchro
 • Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais et grec, au choix dans l'app
 
 Tes chansons t'appartiennent
-Ta bibliothèque : un dossier de simples fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte aucune donnée : ni statistiques, ni pistage, ni pub. Il ne va en ligne qu'à ta demande et pour les images de tes chansons. Tout s'exporte à tout moment.
+Ta bibliothèque : un dossier de fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte rien de personnel : ni pub, ni pistage. Il ne va en ligne qu'à ta demande, pour les images des chansons et, chaque jour, anonymement, pour les mises à jour. Tout s'exporte.
 
 Open source, sous Mozilla Public License 2.0.
 ```

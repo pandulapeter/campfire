@@ -87,7 +87,7 @@ Make it yours
 • English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, Ukrainian, Dutch, and Greek, switchable inside the app
 
 Your songs are yours
-Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects no data: no analytics, no tracking, and no ads. It goes online only when you ask and to fetch your songs' pictures. You can export everything at any time.
+Your library is a folder of ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only when you ask, for your songs' pictures, and for an anonymous daily update check. You can export everything.
 
 Also on iPhone, iPad, Mac, Windows, Linux, and the web: https://campfire-songbook.com
 

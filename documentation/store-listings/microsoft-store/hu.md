@@ -98,7 +98,7 @@ Szabd magadra
 • Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland és görög nyelv, az appon belül váltható
 
 A dalaid a tieid
-A könyvtárad egy mappa az eszközödön, tele közönséges ChordPro-szövegfájlokkal. A Campfire offline is működik, nem kell hozzá fiók, és nem gyűjt adatokat: nincs analitika, követés és hirdetés. Csak akkor megy online, ha kéred: szinkronizáláshoz és megosztáshoz a saját Dropboxodon át, köztes szerver nélkül, megosztott link megnyitásához, borítóképek, daladatok és a dalokban linkelt képek letöltéséhez, és hogy az eszközödön beolvassa a weboldalt, amelynek a linkjét beilleszted. Bármikor mindent exportálhatsz.
+A könyvtárad egy mappa az eszközödön, tele közönséges ChordPro-szövegfájlokkal. A Campfire offline is működik, nem kell hozzá fiók, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak naponta egyszer megy online, hogy névtelenül frissítést keressen, és akkor, ha kéred: szinkronizáláshoz és megosztáshoz a saját Dropboxodon át, köztes szerver nélkül, megosztott link megnyitásához, borítóképek, daladatok és a dalokban linkelt képek letöltéséhez, és hogy az eszközödön beolvassa a weboldalt, amelynek a linkjét beilleszted. Bármikor mindent exportálhatsz.
 
 A Campfire nyílt forráskódú, a Mozilla Public License 2.0 alatt.
 ```

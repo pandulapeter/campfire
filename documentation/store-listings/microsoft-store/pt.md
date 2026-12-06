@@ -99,7 +99,7 @@ Do seu jeito
 • Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês e grego, alternáveis dentro do app
 
 Suas músicas são suas
-Sua biblioteca é uma pasta de arquivos de texto ChordPro comuns no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta dados: sem análises, sem rastreamento e sem anúncios. Ele só se conecta para o que você pede: sincronizar e compartilhar pelo seu próprio Dropbox, sem nenhum servidor no meio, abrir um link compartilhado, buscar capas, detalhes das músicas e as imagens vinculadas nas músicas, e ler no seu dispositivo a página da web cujo link você cola. Você pode exportar tudo a qualquer momento.
+Sua biblioteca é uma pasta de arquivos de texto ChordPro comuns no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta nada pessoal: sem anúncios e sem rastreamento. Ele só se conecta para uma verificação diária e anônima de atualizações e para o que você pede: sincronizar e compartilhar pelo seu próprio Dropbox, sem nenhum servidor no meio, abrir um link compartilhado, buscar capas, detalhes das músicas e as imagens vinculadas nas músicas, e ler no seu dispositivo a página da web cujo link você cola. Você pode exportar tudo a qualquer momento.
 
 O Campfire é de código aberto, sob a Mozilla Public License 2.0.
 ```

@@ -89,7 +89,7 @@ Ganz nach deinem Geschmack
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch und Griechisch, in der App wählbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner normaler ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt keine Daten: keine Analysen, kein Tracking, keine Werbung. Online geht es nur auf Wunsch und für die Bilder deiner Songs. Du kannst jederzeit alles exportieren.
+Deine Bibliothek ist ein Ordner mit ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur auf Wunsch, für Songbilder und zur anonymen täglichen Update-Suche. Du kannst alles exportieren.
 
 Auch für iPhone, iPad, Mac, Windows, Linux und im Web: https://campfire-songbook.com
 

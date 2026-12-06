@@ -98,7 +98,7 @@ A tu manera
 • En inglés, húngaro, rumano, alemán, español, francés, italiano, hebreo, portugués, polaco, checo, eslovaco, ucraniano, neerlandés y griego, a elegir dentro de la app
 
 Tus canciones son tuyas
-Tu biblioteca es una carpeta de archivos de texto ChordPro corrientes en tu dispositivo. Campfire funciona sin conexión, no necesita cuenta y no recopila datos: sin analíticas, sin rastreo y sin anuncios. Solo se conecta a internet para lo que le pides: sincronizar y compartir a través de tu propio Dropbox, sin ningún servidor de por medio, abrir un enlace compartido, descargar portadas, datos de canciones y las imágenes que enlazan las canciones, y leer en tu dispositivo la página web cuyo enlace pegas. Puedes exportarlo todo en cualquier momento.
+Tu biblioteca es una carpeta de archivos de texto ChordPro corrientes en tu dispositivo. Campfire funciona sin conexión, no necesita cuenta y no recopila nada personal: sin anuncios y sin rastreo. Solo se conecta a internet para una comprobación diaria y anónima de actualizaciones y para lo que le pides: sincronizar y compartir a través de tu propio Dropbox, sin ningún servidor de por medio, abrir un enlace compartido, descargar portadas, datos de canciones y las imágenes que enlazan las canciones, y leer en tu dispositivo la página web cuyo enlace pegas. Puedes exportarlo todo en cualquier momento.
 
 Campfire es de código abierto, con licencia Mozilla Public License 2.0.
 ```
