@@ -26,6 +26,8 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
+- **A backing track from a song's grid**: a synthesized guitar playing the grid's chords (boom-chuck, waltz, or its strum
+  pattern) on the metronome's clock, the style written in the song file. Plan: [backing-track.md](plans/backing-track.md)
 - **Importing sheet music from MusicXML** (`.musicxml` and `.mxl`, which every notation app exports) as a song with
   its notation and, where the score has lyrics, a chord sheet of its verses; PDF sheet music stays out (it needs OMR).
   Plan: [musicxml-import.md](plans/musicxml-import.md)
