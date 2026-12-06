@@ -7,348 +7,607 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-# Plan 02: Google Drive
+# Google Drive sync
 
-**Status:** second draft, checked against the code and against Google's current documentation on 2026-10-26. The
-groundwork (the former plan 01) landed on 2026-10-26 (5a7253847..f2f6e418a) and ships in v5.1.0 with Dropbox the only
-provider. Nothing of the Drive work below is implemented.
+**Status:** third draft, 2026-12-06, checked against the code at v5.8.3 (139867fda) and against Google's documentation
+as it read that day. Nothing of the Drive work is implemented. The groundwork (provider-neutral credentials, the sync
+seams, `SyncFolder` over collections) is in the code and is described where a step builds on it.
 
-**What the groundwork left in place** (read the code; these are the hooks):
+**Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
+and shared links, on Android, iOS, desktop, and the web.
 
-- The stored credentials name the active provider (`SyncProviders.stored()` / `connected()` / `byId`), and a provider
-  forgets only its own (`SyncCredentialsStore.forget(providerId)`). `SyncProviderId` is a data class with a `DROPBOX`
-  value, so Drive adds a second value beside it. `SyncProviders` is built in the remote module's `Module.kt`, which adds
-  Dropbox only when `DROPBOX_APP_KEY` is non-empty.
-- `auth/OAuthTokens` renews tokens and appends its optional `clientSecret` to renewals only. Each provider builds its
-  own authorization-code form (Dropbox in `DropboxSyncProvider`), so a provider with a secret puts it there too.
-- `network/SyncHttpTransport` retries through a per-provider `SyncHttpErrorMapper` (Dropbox's is
-  `dropbox/DropboxErrors.kt`), which knows refusals beyond renewal, slow-downs, requested waits, and error summaries,
-  nothing more. Storage full and 401 are mapped in `DropboxTransport`'s `ensureSuccessful`; Drive needs the same.
-- `SyncFolder`'s KDoc makes case-insensitive name resolution part of the contract, and its cursors and revisions are
-  opaque strings. `FakeSyncProvider`'s `resolvesListedNames` and a `TwoDeviceSyncTest` case already cover a service
-  with exact names. The shared-copy methods are `uploadSharedFile`, `createSharedLink`, and `deleteSharedFile`. The
-  `contentHashOf` KDoc still says "Drive with MD5"; D4 corrects it.
-- `SharedLinkResult.Created(provider, parts)`. `storedParts()` in `SharedLinksRepositoryImpl.kt` still accepts only
-  Dropbox's two parts; P3 widens it.
-- The redirect is passed in (the sync seams): `auth/OAuthRedirectConfiguration` (scheme, host, desktop port), one
-  instance, Campfire's `CAMPFIRE_OAUTH_REDIRECT` (`campfire` / `oauth`, 53682 because Dropbox matches redirects
-  exactly), which Koin hands to the Android, iOS, and desktop authenticators and the shells' `isSyncRedirect` reads;
-  the web's is `currentPageUrl()`. `SyncAuthenticator.prepareRedirectUri()` still takes no provider, and one
-  configuration serves every provider.
-- Files are addressed by collection (the sync seams): `SyncFolder` takes a `SyncCollection` and a name, and a provider
-  is handed the app's `SyncCollections` and the folder document cap when it is built (Dropbox's in
-  `DropboxConfiguration`, from `syncProviders`), mapping a collection to its folder by `id` (`DropboxEntries`). D4's
-  ids are mapped over the same collections; a `CONTENT_FILE` collection's names are content hashes.
-- The provider core is apart from Dropbox (the sync seams, kept so by `.github/scripts/check_sync_seams.py`):
-  `auth/`, `network/`, and `crypto/` import nothing of `dropbox/` or of the module root, where Campfire's values sit
-  (`CAMPFIRE_OAUTH_REDIRECT`, `USER_AGENT`, the generated `DROPBOX_APP_KEY`). Drive is a package beside `dropbox/` with
-  its own configuration built in `syncProviders`; the user agent is passed to `createHttpClient`, and a provider's
-  content hash sits in its own package (`dropbox/DropboxContentHash.kt`).
-- The UI connects `SyncController.offeredSyncProvider` (the first of `SyncRepository.availableProviders`) or a
-  connected account's own provider; P2's picker replaces the former. `canConnectSync` replaced `canConnectDropbox`.
-  Every Connect label is `settings_sync_connect_dropbox`.
-- **Not solved, for P2:** `SyncCredentialsDocument` holds one provider's tokens, so a second provider's finished token
-  exchange (the provider's `credentialsStore.save(...)`) replaces the first's. Starting or cancelling B keeps A;
-  finishing B loses A. Switching as Disconnect, then Connect, never meets this, but a "connect B while A is connected"
-  flow would.
+**The bar** (owner's ruling, 2026-11-17): no sync option that lacks a Dropbox feature on any platform. So the spikes
+below are gates, not preferences: where one fails, the plan stops and the question goes back to the owner; nothing is
+shipped "without links" or "without the web" on the executing agent's own judgment. The second bar is this plan's own:
+**no path on which a saved version of a song exists nowhere but in a trash or a history.** Every design choice below
+that looks heavier than Dropbox's is there for that.
 
-**Goal:** Google Drive as a second sync provider, the user picking Dropbox or Drive. It covers sync, the synced
-preferences, and shared links. It runs on Android, iOS, and desktop, and on the web if spike S3 allows it.
+## What changed since the second draft
 
-**Verdict:** feasible. Drive differs from Dropbox in three ways the provider absorbs:
+Read this first if you knew the second draft; four of its foundations were wrong.
 
-1. Files are addressed by id, and names can repeat.
-2. There is no compare-and-swap write: v3 files have no ETag, and `files.update` documents no precondition. D4's
-   detect-and-recover is the design, not a fallback.
-3. There is no long poll.
+1. **Drive no longer lets a revision be downloaded unless it was marked Keep Forever** (403
+   `download_restricted_for_revision`). The second draft's "detect and recover" upload fetched the overwritten
+   revision's bytes, so it cannot work. This draft never overwrites: every write of a library file or folder document
+   creates a new file (see "Versions are files").
+2. **Revoking a Google token ends the grant for every client of the project**, so a Disconnect that revokes would
+   disconnect the user's other devices. Disconnect only forgets, on every platform.
+3. **The second draft's delete could destroy an edit** (compare, then trash, with another device's edit landing in
+   between; that device then reads the trashed file as a deletion and deletes its own copy). Solved by the design in 1
+   and a checked trash.
+4. **Folder documents had no design.** "The same as files" would have saved the other device's `shared-links.json` as a
+   numbered copy nothing reads, losing registry entries and preference edits silently.
 
-Sign-in is the biggest change since the first draft. Google's native-app guide (updated 2026-10-16) says custom URI
-scheme redirects are no longer supported, so Android signs in through Google Identity Services, iOS needs checking
-(S2), and only the desktop keeps Dropbox's plain browser flow.
+Also new: the engine asks the folder before deleting locally (E1, the "known limit" of `sync/run/CLAUDE.md` closed);
+duplicates are judged by the folded name; `restoreDeleted`, `hasSharedFile`, and `download`'s size bound are designed;
+the code facts are corrected (16 string keys in 15 languages, a `files` collection, per-build redirect schemes, debug
+builds as separate apps); and the test strategy runs the engine's own simulation over the real provider.
 
-Steps D1–D8 are the Drive provider itself. P1–P5 are the product work around it: the picker, switching, the link
-format, build, and docs.
+## Decisions for the owner
 
-## Spikes first (one to two days, throwaway code, before anything below)
+Each has a recommendation; none blocks the spikes. Answer before the phase named.
 
-| # | Question | Why it matters |
+| # | Decision | Recommendation | Needed by |
+|---|---|---|---|
+| O1 | **The web build needs the Web client's secret in its bundle** (S3). Google's token endpoint refuses a code exchange without one for Web clients, PKCE or not, and its own guidance wants a backend. The only sanctioned backend-less model gives one-hour tokens renewed through a popup on a tap, which is not sync. | Embed it, as the desktop's is embedded. A stolen secret completes exchanges only for codes sent to the registered redirects, and PKCE still binds the code to the tab that asked. If S3 shows Google refusing even that, Drive has no web build, which the bar forbids: stop and decide. | Phase 2 |
+| O2 | **`drive.file` sees only what Campfire made.** A file the user drops into the Campfire folder through Drive's website or Drive for desktop is invisible to the app, and a song edited there by an editor that saves through a rename (a new file, the old one trashed) disappears from Campfire on every device (it stays in Drive). Dropbox's app folder takes outside files and edits. The alternative is the full `drive` scope, a restricted scope with a yearly paid security assessment. | Accept, and say it in the support page and beside the Connect button's description: the folder in Drive is Campfire's own, a backup to look at, not a place to add or edit songs. | Phase 3 |
+| O3 | **Android without Google Play services has no Drive** (Google ended custom-scheme redirects for Android clients; Identity Services is the only path). The provider is not offered there. | Accept: the same devices have no Play Store either. | Phase 2 |
+| O4 | **Every edit leaves the replaced version in Drive's trash** for 30 days (Google empties it), since a version is a file. The trash of a busy user shows many `artist-title.cho` entries. | Accept: it is the safety net Dropbox's history is, and songs are a few kilobytes. Deleting for good instead would save the clutter and lose the net. | Phase 2 |
+| O5 | **Change latency**: Drive has no long poll without a server, so another device's change arrives within 30 s in front, not at once. | Accept. | Phase 2 |
+
+## Owner steps (nobody else can do these; start now, verification takes days)
+
+1. A Google Cloud project "Campfire": Drive API enabled; OAuth consent screen External, audience **In production**
+   (Testing kills refresh tokens after 7 days); scope `drive.file` **only** (no `openid`, `email`, `profile`:
+   `about.get` gives the account under `drive.file`, and a single scope leaves no checkbox to untick on the consent
+   page). `drive.file` is non-sensitive: no user cap, no warning page, no demo video.
+2. Brand verification, or the consent page shows no app name: the domain verified in Search Console, a homepage on
+   `campfire-songbook.com` describing the app and linking the privacy policy, the policy naming Google Drive and
+   carrying the Limited Use sentence of the Google API Services User Data Policy.
+3. OAuth clients in that project (one grant covers all of them; a client unused for six months is deleted by Google
+   after an e-mail, and a secret is shown once, so store it at creation):
+   - **iOS**, bundle `com.pandulapeter.campfire`. The debug app uses the same client: the callback scheme is the
+     session's, registered nowhere.
+   - **Desktop app**, with its secret.
+   - **Android**, twice: `com.pandulapeter.campfire` with the SHA-1 of the certificate installed builds carry (check
+     Play Console → App integrity; the release is an APK signed with the release keystore), and
+     `com.pandulapeter.campfire.debug` with the committed debug keystore's. Identity Services matches by package and
+     certificate; no id is put in the app.
+   - **Web application**, with its secret; redirect URIs `https://campfire-songbook.com/app/` and
+     `http://localhost:8080/`, and the same two as JavaScript origins.
+4. A **second project, "Campfire Links"**, Drive API enabled, holding only an API key restricted to the Drive API.
+   Shared-link downloads spend this project's quota, so a link that goes viral or is abused cannot take sync down (S4
+   confirms a key of another project reads the file). An API key takes one kind of application restriction, and there
+   is none for desktop apps, so the apps' key has the API restriction only; a second key restricted to the
+   `campfire-songbook.com` referrer may serve the web build.
+5. The values into `local.properties` and the repository's Actions secrets (D1 names them), and a test Google account
+   signed in on the Android emulator and in the Chrome the agent drives.
+
+## Drive, as documented on 2026-12-06
+
+What the design rests on. **C** = Google's documentation says so; **R** = reported or probed, not documented; **U** =
+unknown, measured by a spike before it is relied on.
+
+| Fact | |
+|---|---|
+| v3 has no ETag, `If-Match`, or any precondition on `files.update`; `version` cannot be one. | C |
+| A non-head revision downloads only if marked Keep Forever (≤ 200 a file); otherwise 403. | C |
+| `headRevisionId` and the checksums change with content only; rename, sharing, and `appProperties` do not move them. | C |
+| `sha256Checksum` is "if available"; a few files lack it. Whether the upload's answer already carries it. | C / U |
+| `files.generateIds` (≤ 1,000 a call); a create repeating a used id answers 409 and makes nothing. | C |
+| `files.list`: `pageSize` ≤ 1,000; `incompleteSearch`; `appProperties has {…}` and `'<id>' in parents` queries. | C |
+| `files.list` right after a write: no promise. An `or` of two parents has returned nothing (rclone works around it). | U / R |
+| `changes.list` takes `drive.file`; page tokens do not expire; a trash is a change with `file.trashed`, `removed` is deletion or lost access. Whether it shows only the app's files, and how soon. | C / U |
+| No push without a server (`changes.watch` needs a webhook, Workspace Events needs Pub/Sub). | C |
+| Uploads: `multipart` ≤ 5 MB with metadata, `resumable` above; both answer CORS. | C / R |
+| Trash is emptied after 30 days; `files.delete` is permanent; only the owner trashes. | C |
+| Quota: 325,000 units a minute per user, 1,000,000 per project; get 5, list and `changes.list` 100, create/update/delete 50, download 200. 403 `userRateLimitExceeded`, 403 or 429 `rateLimitExceeded`, and 5xx ask for backoff. The free tier is never billed. | C |
+| A grant belongs to the project: one client's consent covers the others. `drive.file` files are very likely the project's too. | C / U |
+| iOS clients: reversed-client-id redirect, no secret, a refresh token always. | C |
+| Android clients: no custom scheme, no loopback; `AuthorizationClient.authorize()` (`play-services-auth` 22.0.0) answers a one-hour token silently once granted, from a `Context`, or a `PendingIntent` to show. Exchanging its server code on the device is against Google's policy. | C |
+| Desktop clients: loopback on any port; the secret is "optional" in the docs and required in practice. | C / R |
+| Web clients: the code exchange needs the secret; the token endpoint answers CORS. | R |
+| Revocation ends every scope for every client of the project. The revoke endpoint answers CORS though the docs deny it. | C / R |
+| Refresh tokens: 100 per account per client (the oldest dies silently), dead after six months unused. | C |
+| Anonymous `files/<id>?alt=media&key=` for an `anyone` file works and answers CORS; `permissions.create(anyone)` repeated answers the same `anyoneWithLink`. | R |
+| A Workspace admin can block Drive apps (`domainPolicy` 403) or public links (400 `invalidSharingRequest`). | C |
+
+## The design in one page
+
+Drive differs from Dropbox in four ways, and the provider absorbs all four so that the engine's rules hold unchanged.
+
+1. **Files have ids, and names repeat.** The provider resolves names in `list`, by the folded name
+   (`LibraryFiles.identityKey`), and the engine never sees two files under one key.
+2. **No compare-and-swap.** So nothing is ever overwritten: **versions are files**.
+3. **Listings make no promise.** So no absence is acted on unconfirmed (E1), and the provider overlays its own recent
+   writes.
+4. **No long poll.** A 30 s poll of the change feed while in front.
+
+### Versions are files
+
+- A library file or folder document, once created, is never written again by Campfire. An edit **creates a new file**
+  under the same name, marked `appProperties.replaces = <old id>`, and then **trashes the old one** in one metadata
+  call that also marks it `supersededBy = <new id>`.
+- The revision the engine stores is `<fileId>:<headRevisionId>`: opaque to the engine, and it carries the id, so an
+  upload, a deletion, and E1's question address exactly the version the device knew, whatever the name maps to now. The
+  head is in it because a writer outside Campfire may still change a file in place.
+- **At every instant every version is a live file or a trashed one that a newer live file replaced.** A crash between
+  the create and the trash leaves two live files, the newer naming the older, and any device's next `list` finishes the
+  trash.
+- **Two devices writing at once make two live files under one name**, both replacing the same one. `list` keeps both:
+  the older keeps the name, the other is renamed to the engine's next numbered copy. That is the outcome of the
+  engine's own conflict, reached without a lock.
+- **A deletion racing an edit cannot destroy the edit**: the edit is another file. The deleter trashes the version it
+  knew; the new one stands, and the deleter's next run downloads it (an edit beats a deletion).
+- **Shared copies are the one exception**: a link is the file's id, so a copy is updated in place (`files.update`). A
+  clobber there is harmless, since every device builds the same copy from the same library.
+
+## Phase 0: spikes
+
+Throwaway scripts in the scratchpad (Python or curl against the REST API, tokens from a loopback consent with the
+desktop client; the owner clicks the consent). Never committed. **Under `drive.file` a script can touch nothing in the
+account but what it made**, so the owner's own account is safe to use; delete the spike's folder afterwards. Record
+each answer in this file's table above (U → measured, with the date) before Phase 1.
+
+| # | Question | Decides | Gate |
+|---|---|---|---|
+| S1 | A file created through the desktop client: is it in `files.list` and `changes.list` for the iOS, web, and Android clients of the project? Does the feed show only the app's files? Does `about.get(fields=user)` answer under `drive.file` alone? | Whether Drive works across platforms at all. | **Stop if no.** |
+| S2 | iOS: code + PKCE through `ASWebAuthenticationSession` with `com.googleusercontent.apps.<id>:/oauth2redirect`, no SDK, from both bundle ids: a refresh token? | D2's iOS path (documented; this confirms the debug app too). | Stop if no. |
+| S3 | Web: code + PKCE with the Web client and its secret, exchanged and renewed by `fetch` from `http://localhost:8080`: accepted, with CORS, `access_type=offline` and `prompt=consent` giving a refresh token every time? And without the secret? | O1. | Owner (O1). |
+| S4 | Anonymous `GET https://www.googleapis.com/drive/v3/files/<id>?alt=media&key=<key of the Links project>` for an `anyone`/`reader` file of the main project: the bytes, from `fetch` on another origin and from curl; no `resourceKey` on a new file; 404 at once after `files.delete`; the same permission from a repeated `permissions.create`; the answer for a 24 MiB zip (no interstitial). | D6, P3. | **Stop if no.** |
+| S5 | Android (emulator, debug app): `authorize()` from the application `Context` with no activity in front, after the grant: silent? With two Google accounts on the device, does `setAccount` pin the one connected? What comes back after the user removes the grant in their Google account, and on an image without Play services? | D2's Android path. | Stop if silent renewal fails. |
+| S6 | Consistency, 200 trials each, a second client asking right after the first writes: a single-parent `files.list` after a create, a trash, a rename, and a move; the `appProperties` folder query after a create; `changes.list` after each. How stale, how often, for how long? | The overlay's window (D4), the folder lookup (D3), E1's worth. Nothing gates: the design assumes the worst. | Measure. |
+| S7 | The calls the design leans on: `files.update(trashed=true, fields=headRevisionId,…)` answers the head; a create with a used id is 409; a create into a trashed folder; an update of a trashed file; `files.update` of content answering `headRevisionId` and `sha256Checksum`; a multipart create answering `sha256Checksum`. | D4's request shapes. | Adjust D4. |
+| S8 | Revoke one refresh token: does a second device's token die? | D2's Disconnect (documented yes). | Confirms "never revoke". |
+| S9 | Rate: 3,000 small creates at the engine's six transfers at once, then 3,000 trashes: which refusals, what sustained rate, how long? | The error mapper, D4's pace, whether a first upload of a large library is bearable (compare Dropbox's). | Measure. |
+
+## Phase 1: the engine, before any Drive code
+
+Both steps are engine work with Dropbox still the only provider, landed and tested on their own.
+
+### E1. Ask before deleting here
+
+The limit `sync/run/CLAUDE.md` names: a file the listing leaves out is deleted here; killed before the index is saved,
+the next run reads that as this device's own deletion and deletes the folder's copy. The same doc's deletion guard lets
+a short listing through while under half the documents are missing. Close both, as that doc proposes:
+
+- `SyncFolder.stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion>`, defaulting to none without a request ("a
+  service whose listings are whole", Dropbox's). The KDoc carries the contract: asked about files the last listing
+  left out, by the revision the caller last knew; a file answered is in the folder now.
+- The engine calls it once per pass with every local deletion the plan holds (documents and content files), **before
+  the deletion guard counts** and before anything is deleted. What is answered leaves the plan for this pass and is
+  logged by count (a breadcrumb, no names); the next run's listing settles it. So a wrong listing raises no question
+  and deletes nothing.
+- `FakeSyncProvider` answers it truthfully when asked to (`confirmsAbsences`), and `SyncSimulation` then **does** kill
+  runs whose listing it falsified, with that provider: the exclusion at `SyncSimulation.kt` (partial listing never with
+  `KILLED`) stays only for the provider that does not confirm. `run/CLAUDE.md`'s "Known limit" is rewritten to say
+  which providers it remains for (those whose listings are whole).
+- Tests: a `SyncEngine` case (a listing leaving out a file the folder holds deletes nothing and asks nothing; one
+  leaving out a whole collection likewise), and the simulation by hand with many seeds, as its CLAUDE.md asks.
+
+### E2. One provider at a time, made explicit
+
+Already true in the code, relied on below, and worth a test each where there is none:
+
+- The index key is `<providerId>:<account id>` (`index/SyncAccountKey.kt`), and an index of another key is ignored and
+  reset, the mirror and journal with it. A `TwoDeviceSyncTest` case: a device that switched providers joins a folder
+  already holding its songs, and ends with one of each (hashes equal, nothing copied).
+- `SyncCredentialsDocument` holds one provider's tokens, so finishing provider B's authorization replaces A's. The UI
+  never offers B while A's credentials are stored (P2), and a `SyncConnectionManagerProvidersTest` case pins that a
+  `ConnectionFailed` account's reconnect is asked of its own provider.
+
+## Phase 2: the provider (`:data:source:remote:implementation`, package `googleDrive/`)
+
+A package beside `dropbox/`, over the provider core (`auth/`, `network/`, `crypto/`), which stays free of it
+(`check_sync_seams.py`). Small files, one concern each, as `dropbox/` is laid out. `SyncProviderId.GOOGLE_DRIVE =
+SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
+
+### D1. Build keys
+
+- Properties, each defaulting to empty in `gradle.properties`: `campfire.googleDrive.iosClientId`,
+  `.desktopClientId`, `.desktopClientSecret`, `.webClientId`, `.webClientSecret`, `.apiKey`, and `.webApiKey` (empty
+  means the web uses `.apiKey`). Android needs none.
+- `generateRemoteConfiguration` writes into `commonMain` today, which would put the desktop's and the web's secrets
+  into every platform's binary. Generate the Drive client per platform instead (a second generated file in each
+  platform source set, behind one `expect`), so a binary carries only its own client; the API key is common.
+- **Write the secrets and the keys encoded** (not as their literal text) in the generated source, and decode at use:
+  the web bundle and the website are in public repositories, where secret scanners match the literal forms and report
+  them to Google. They are public by design; the encoding only keeps a scanner from "revoking a leak".
+- The provider joins `SyncProviders` only where its platform's values are present (and, on Android, where Play
+  services answer), as Dropbox joins by its key. A fork or a debug build without them looks as today.
+- CI: the seven `publish-*.yml` workflows map the new secrets through `env:` and `write_local_properties.py`; they are
+  not added to `require_secrets.py` until the release that turns Drive on (P4), so releases before it build without.
+
+### D2. Sign-in
+
+**The seam first.** `SyncAuthenticator.prepareRedirectUri()` takes no provider, and each authenticator is built with
+one `OAuthRedirectConfiguration` (`SyncRedirectScheme.redirect`: `campfire` or `campfire-debug`, host `oauth`, port
+53682, all Dropbox's registrations). Give the authenticator the provider's own redirect: the connection manager knows
+the provider (`SyncConnectionManager.connect`), and each provider's configuration names its redirect per platform:
+
+| Platform | Dropbox (unchanged) | Google Drive |
 |---|---|---|
-| S1 | With `drive.file`, does a file created through one client type (say desktop) show up for another client type (iOS) in the same Cloud project, both in `files.list` and in `changes.list`? Does the feed show only Campfire's files? | If not, a second device can't see the library folder, and Drive is dead for multi-platform use. Google documents neither answer. |
-| S2 | iOS: does a plain code + PKCE flow through `ASWebAuthenticationSession`, with the iOS client's reversed-client-id redirect and no Google SDK, still complete with a refresh token? | Google's iOS guide still uses that redirect, through its SDK; the native-app guide now rules custom schemes out. Decides whether iOS keeps Dropbox's code path or needs the GoogleSignIn SDK behind D2's `NativeAuthorizer`. |
-| S3 | Web: does `oauth2.googleapis.com/token` accept code + PKCE from a Web-application client without `client_secret`? If not, is an embedded secret acceptable? | Google marks the secret optional but documents no PKCE for web clients, and reports conflict. Decides whether the web build offers Drive. |
-| S4 | Does an anonymous `fetch` from `https://campfire-songbook.com` of `https://www.googleapis.com/drive/v3/files/<id>?alt=media&key=<key>` for an `anyone`/`reader` file return the bytes, with no `resourceKey` needed, and a 404 once the file is deleted? Does a second `permissions.create(anyone, reader)` on the same file answer the same permission? | CORS headers on `www.googleapis.com` are confirmed; the anonymous download itself is common practice but undocumented. Decides whether shared links open on the web and on the landing page, and D6's one-link-per-copy. |
-| S5 | Android: does Identity Services' `AuthorizationClient.authorize` answer silently, with no resolution to show, from the background sync run once granted? How does it fail on a device without Google Play services? | Shapes D2's Android path, the only one left. |
+| iOS | `campfire://oauth` | `com.googleusercontent.apps.<id>:/oauth2redirect`, as the session's `callbackURLScheme`; nothing in `Info.plist` |
+| Desktop | `http://127.0.0.1:53682` | `http://127.0.0.1:<any free port>` (the listener already reports `socket.localPort`; port 0) |
+| Web | the page's address | the page's address |
+| Android | `campfire[-debug]://oauth` | none: no browser, no redirect |
 
-Dropped since the first draft: an `If-Match` spike (v3 has no conditional write to find) and Android custom schemes
-(withdrawn).
+- **iOS, desktop, web**: Dropbox's code path. The authorization URL carries `scope=…/auth/drive.file`,
+  `access_type=offline`, `prompt=consent` (without it a Web client's second consent brings no refresh token), the
+  state, and the PKCE challenge. The exchange and `OAuthTokens`' renewals carry the secret on desktop and web, none on
+  iOS. **Check the `scope` the token answer names**: without `drive.file` in it the connection fails with a message,
+  never stored.
+- **Android**: Identity Services' `AuthorizationClient` (`play-services-auth`, credited as the root `CLAUDE.md`'s Build
+  section says, transitive artifacts included).
+  - The flow has no redirect, no code, and no refresh token, and `SyncConnectionManager.connect` is built around all
+    three (`buildAuthorizationRequest` → pending → `authorize` → `completePendingAuthorization` parsing `code` and
+    `state`). Add the native path as a variant of that flow, not beside it: the provider's authorization request says
+    "ask the platform" instead of naming a URL, the Android authenticator answers it by running `authorize()` (showing
+    its `PendingIntent` through the activity when there is a resolution), and the provider completes by asking the
+    account. Connecting, backing out, Cancel, and "another account resets the index" then run through the code and the
+    tests they have. Read `connection/CLAUDE.md` first; every state it lists must hold for this path.
+  - The consent comes back as an activity result. The authenticator holds only the application `Context` today; the
+    shell hands results in as it hands the redirect in (`onSyncRedirectReceived`). After process death during the
+    consent nothing is restored: the user taps Connect again, and it is silent, the grant standing. Say so in
+    `app/android/CLAUDE.md`.
+  - Tokens: the provider core gets a token source the transport asks (today always `OAuthTokens`): the refresh-token
+    one, and Android's, which calls `authorize()` with the connected account pinned (`setAccount`) for a token when the
+    last is within a few minutes of its hour or was refused (`clearToken` first, then once more, as the 401 rule for
+    every provider says). A run outlasting the hour renews in the middle, inside the provider.
+  - A renewal that answers a resolution during a run (the grant gone, the account removed) is
+    `SyncAuthorizationException`: `ConnectionFailed`, the index kept, Connect showing the consent. Nothing else maps to
+    it: Play services busy or updating is `SyncNetworkException`, retried.
+  - `isConnected` / `storedAccount` rest on the stored account for this path, not on a refresh token.
+- **Account**: `about.get(fields=user(permissionId,displayName,emailAddress))`; `permissionId` is the account id.
+- **Disconnect forgets and never revokes** (S8): the credentials go, the token cache is cleared on Android
+  (`clearToken`, never `revokeAccess`), and `disconnect()` answers no revocation. The Disconnect confirmation need not
+  say so; the support page does (remove Campfire under the Google account's third-party access to end it everywhere).
+- **Stored**: the credentials document gains a defaulted `extras: Map<String, String>` (D3's folder ids, Android's
+  account). A stored-format change: an `upgrade-<last tag>` fixture written by a worktree at that tag and a test
+  reading it, as `data/CLAUDE.md` rules and `SyncCredentialsUpgradeFrom550Test` shows.
+- Tests: the authorization URL's parameters; the exchange with and without a secret; the scope check; any-port
+  loopback (`DesktopSyncAuthenticatorTest`); the native path through `SyncConnectionManager` with a fake authenticator
+  (connect, back out, cancel, another account); disconnect sending no request.
 
-## The provider (`:data:source:remote:implementation/googleDrive/`)
+### D3. The folders
 
-### D1. Cloud project and build keys
+- **Layout**: a visible `Campfire` folder in My Drive holding `songs/`, `setlists/`, `files/` (one per
+  `SyncCollection`, named by its `id`), `shared/`, and the documents `preferences.json` and `shared-links.json`. Every
+  folder carries `appProperties.campfire = library | <collection id> | shared`, so it is found by that, renamed or
+  moved or not. Files are created with an explicit `mimeType` (`text/plain` for documents and songs,
+  `application/octet-stream` otherwise) and never a Google Workspace type, so nothing is converted.
+- **Finding them**, at the start of every `list`:
+  1. The ids in the credentials' `extras`, each confirmed by `files.get` (by id: not a search). A trashed or missing
+     folder is not there.
+  2. The search `appProperties has { key='campfire' and value='library' } and trashed = false` and, per library found,
+     one single-parent listing of its folders (never an `or` of parents).
+  3. The folders are the union of 1 and 2. None at all: create the library and its folders, and store the ids.
+- **Several folders for one role are one folder.** Two devices connecting together, or a search that lagged, make
+  duplicates. The provider reads the union of all of them, writes into the oldest (`createdTime`, then id), and tidies:
+  it moves the others' children into the oldest (`addParents` / `removeParents`, idempotent, ids unchanged) and trashes
+  a duplicate only once it is empty **and a day old**, so a device still writing into it under an id it resolved before
+  the merge is still read. Names doubled by a merge are D4's duplicates.
+- **A library trashed by the user in Drive** is no library: a new one is made, the listing is empty, E1 finds every
+  indexed file gone, and the deletion guard asks, as it does when Dropbox's folder is deleted. Restored later, it is a
+  duplicate and merges.
+- Not supported, and said in the support page: sharing the folder with another person, moving it to a shared drive,
+  adding files to it by hand (O2).
 
-- One Google Cloud project, "Campfire". OAuth consent screen: External, **In production** (in Testing, refresh tokens
-  die after 7 days).
-- Scopes: `drive.file` only, plus `openid email profile`. All non-sensitive: no sensitive-scope review, no CASA
-  assessment, no 100-user cap. Brand verification is still needed: a homepage on campfire-songbook.com that describes
-  the app and links the privacy policy, the policy on the same domain and linked identically from the consent screen,
-  and the domain verified in Search Console.
-- Clients:
-  - **iOS:** reversed-client-id redirect, no secret (S2).
-  - **Desktop app:** loopback on any free port, Google's recommended path. The secret is marked optional, but
-    exchanges without it are reported to fail, and Google says desktop apps can't keep it confidential, so it ships in
-    the build.
-  - **Android:** package name + SHA-1 of the release key and of the debug keystore; used by Identity Services, no
-    redirect.
-  - **Web application:** if S3 allows it. Redirects `https://campfire-songbook.com/app/` and `http://localhost:8080/`.
-  - **API key**, restricted to the Drive API, for shared-link downloads (D6).
-- Build properties: `campfire.googleDrive.iosClientId`, `.desktopClientId`, `.desktopClientSecret`, `.androidClientId`,
-  `.webClientId`, and `.apiKey`, each defaulting to empty in `../../gradle.properties`.
-  - `generateRemoteConfiguration` (`../../data/source/remote/implementation/build.gradle.kts`) writes them beside
-    `DROPBOX_APP_KEY`.
-  - The provider is left out of `SyncProviders` on a platform whose key is empty, as Dropbox is today.
-- Token lifetimes to know: a refresh token unused for six months dies, and an account holds 100 per client (the oldest
-  goes silently). Both end in a 401 the provider turns into `SyncAuthorizationException`, so reconnecting is the answer.
+### D4. Files: the `SyncFolder` contract
 
-### D2. Sign-in per platform
+One pure function does the thinking, and it is where the tests go: `DriveListing` takes everything the folders hold
+(id, name, parent role, head, checksum, size, created, `replaces`, `supersededBy`) and answers the listing the engine
+sees plus the repairs to make. The provider applies its answer to the listing **whether or not the repairs then
+succeed**, so the engine never sees two files under one key; repairs are best effort and repeat next run.
 
-- **Redirects per provider first.** Change `SyncAuthenticator.prepareRedirectUri()` to `prepareRedirectUri(provider)`,
-  with each provider's redirect (an `OAuthRedirectConfiguration` grown to say what follows) naming:
-  - the custom scheme for iOS (the session's `callbackURLScheme`; Android's Drive path has no redirect at all);
-  - whether the desktop loopback may take any free port (Google allows it; Dropbox needs 53682);
-  - the web redirect.
+**`list`**
 
-  `DesktopSyncAuthenticatorTest` gains an any-port case. `../../app/android/src/main/AndroidManifest.xml` keeps only
-  Dropbox's scheme, and `../../app/ios/CLAUDE.md` says `ASWebAuthenticationSession` needs no `CFBundleURLTypes` entry,
-  so `Info.plist` likely stays as it is; S2 confirms.
-- **iOS:** code + PKCE through `ASWebAuthenticationSession`, with the reversed client id as the callback scheme.
-  Refresh tokens stay in the Keychain, as today. If S2 fails: the GoogleSignIn iOS SDK (added to the Xcode project,
-  credited) behind the `NativeAuthorizer` below, keeping its own refresh token in the Keychain.
-- **Desktop:** code + PKCE on a free loopback port, with the bundled secret in the provider's code-exchange form and in
-  `OAuthTokens`'s renewals.
-- **Android:** Identity Services `AuthorizationClient` (`play-services-auth`, current: Credential Manager is sign-in,
-  this is scopes), behind a new optional `NativeAuthorizer` the Android platform supplies:
-  - it gives a one-hour access token and no refresh token without a backend, so the provider asks for a new token
-    whenever the old one expires (silent once granted: the result has no resolution to show);
-  - only the account is stored;
-  - it needs Google Play services, so the provider is hidden on devices without them;
-  - it adds `play-services-auth`, which has to be credited (root `../../CLAUDE.md`, "Build").
-- **Web**, decided by S3: an embedded Web-client secret with the normal code flow, or no Drive on the web. A secret in
-  a wasm bundle isn't confidential, but a stolen one only completes exchanges for codes issued to the registered
-  redirects. The token-only model (hourly popups, no background renewal) isn't worth building.
-- **Account:** `about.get(fields=user)`: `permissionId` as the account id (it never changes), plus `displayName` and
-  `emailAddress`.
-- **Disconnect:** `POST oauth2.googleapis.com/revoke?token=<refresh token>` (`revokeAccess()` on Android). Google's
-  docs say the endpoint has no CORS; a probe shows it does. On the web send it as a `no-cors` request, so the answer
-  doesn't matter.
+1. The change cursor first (`changes.getStartPageToken`), so nothing between it and the listing is missed; what it
+   repeats the watcher already tells from its own writes.
+2. The folders (D3), then every folder's children, in parallel, each a single-parent paged query
+   (`'<id>' in parents and trashed = false`, `pageSize=1000`, only the fields above). A page that fails, or one flagged
+   `incompleteSearch`, fails the listing as `SyncNetworkException`. Never a partial answer.
+3. **This device's own recent writes, laid over it** (in memory, ten minutes; S6 sets the time): a file this process
+   created or renamed that the listing lacks or shows stale is added from its `files.get`; one it trashed is dropped.
+   This is the read-your-writes `SyncFolder.list` promises ("never older than what this device last read or wrote"),
+   which Drive's listing does not.
+4. `DriveListing`'s rules, per folded name (`LibraryFiles.identityKey`) within a role:
+   - **Superseded**: a live file another live file names in `replaces`, itself without `supersededBy` → not listed;
+     repair: finish its trash. (With `supersededBy` it was restored from the trash by the user: a duplicate, below.)
+   - **Same bytes** (equal checksum and size): the oldest is listed; repair: trash the rest. A retried create and two
+     devices importing one song end here.
+   - **Different bytes, a document collection**: the oldest keeps the name; each other is listed under the next
+     numbered name free among the folded names of the role, numbered as the engine numbers a conflict copy (the same
+     function, moved to where both can reach it if need be); repair: rename it so. Deterministic, so two devices
+     repairing at once agree.
+   - **Different bytes, a `CONTENT_FILE` collection** (named by content, never renamed): the oldest is listed; repair:
+     trash the rest. The engine checks a picture's bytes against its name on every transfer and replaces a damaged one
+     from an intact side.
+   - **Folder documents and shared copies**: the oldest is listed; repair: trash the rest.
+5. The listing carries the documents' revisions (`documentRevisions`, or the engine downloads `preferences.json` every
+   run), the shared copies apart (`sharedFiles`), and the hash: `sha256Checksum`, null where Drive gives none (it only
+   costs a transfer). `contentHashOf` is the plain SHA-256 of `:data:model`; fix `SyncFolder`'s KDoc, which says "Drive
+   with MD5". A hash of another format than the listing's would re-upload every picture and shared copy every run:
+   one test pins the two together.
+6. The name → id map of this listing is kept for the calls below; a name it lacks is looked up by listing its folder.
+   **No request ever puts a name into a `q`** (apostrophes and backslashes would need escaping); names are matched
+   here.
 
-### D3. Finding the folder
+**`upload(kind, name, bytes, expectedRevision)`**
 
-`drive.file` sees only what Campfire created, which gives the same privacy as Dropbox's app folder, but there is no app
-folder to find by path.
+- Ids come from `files.generateIds` (a batch kept in memory), so a create resent after a timeout answers 409, read as
+  "created": no retry makes a second file. Up to 5 MB `multipart`, above it `resumable` (attachments reach 50 MiB).
+- **Expecting none**: a live file under the folded name (the map, confirmed by `files.get`) is a `Conflict`. Otherwise
+  create. Two devices creating at once is a duplicate, `list`'s to resolve.
+- **Expecting `<id>:<head>`**:
+  1. `files.get` of that id. Gone, or trashed without `supersededBy` (deleted by a device): create, replacing nothing,
+     as Dropbox writes an update over a deleted file. Trashed with `supersededBy`, another head, or another name than
+     asked (renamed as a duplicate): `Conflict`.
+  2. Create the new file, `replaces = <id>`.
+  3. Trash the old one and mark it `supersededBy`, asking for its head in the answer. A head that is no longer the
+     expected one means a writer outside Campfire changed it in between: untrash it at once (the mark stays, so `list`
+     reads it as a duplicate and keeps both). Whatever step 3 does, the answer is `Written`: the new file exists, and
+     `list` finishes or resolves the rest.
+- `SyncNetworkException` wherever the outcome is unknown, any other exception only where nothing was written, as the
+  contract's KDoc requires (`ConflictResolver` takes back its copy on that word).
+- `storageQuotaExceeded` is `SyncRemoteStorageFullException`, from uploads only.
 
-- **Layout:** a visible `Campfire` folder in My Drive, holding `songs/`, `setlists/`, `shared/`, `preferences.json`,
-  and `shared-links.json`. Each folder is marked with `appProperties.campfire = "library" | "songs" | …`, so it is
-  found by property, even after the user renames or moves it.
-- **Lookup:** `files.list(q = "appProperties has { key='campfire' and value='library' } and trashed = false")`.
-- **Caching the ids:** keep them in a new defaulted `extras: Map<String, String>` on `SyncCredentialsDocument`; every
-  field of it is defaulted and unknown keys are ignored, so a document written by an older version keeps loading. Look
-  them up again on any 404.
-- **Two libraries at once:** two devices connecting at the same moment can each create a library folder. When `list`
-  finds more than one, it keeps the oldest by `createdTime` (the same answer on every device), moves the other
-  folders' children into it (`files.update addParents/removeParents`), and trashes the empty folders. It is
-  idempotent, so every device may try it.
-- Sharing the `Campfire` folder with another person or moving it to a shared drive isn't supported; the support page
-  says so.
+**`download(kind, name, maxSize)`**: the id from the map; `files.get` for size, head, and checksum; over `maxSize`
+is that file's failure before any body is asked; then `alt=media`, read no further than the declared size
+(`network/BoundedDownload`'s rules), and checked against size and checksum: a mismatch (changed in between) is read
+once more, then that file's failure. A file found trashed and `supersededBy` is followed to its replacement (five
+steps at most). The revision answered is the one fetched.
 
-### D4. Files: the `SyncFolder` contract on ids
+**`delete(deletions)`**: per file, one call: trash by the id in the expected revision, asking for the head in the
+answer. Gone or already trashed is deleted. A head that moved: untrash, and count it deleted, as the contract says
+(left where it is, the next run sees it changed). A few at once, as fast as S9 shows Drive takes them; Drive's batch
+endpoint is an option only if that is too slow for the stretch other devices see a folder half deleted.
 
-- **`list`:** one `files.list` per subfolder, `fields=files(id,name,headRevisionId,sha256Checksum,size,createdTime)`,
-  paged.
-  - Names are resolved **case-insensitively** through a name→id map (`SyncFolder`'s contract).
-  - **Duplicate names** (two devices creating the same new song at once): keep the oldest by `createdTime` under the
-    name, and rename the others on the service to the next free numbered name, as `FileNames.kt` numbers them. The
-    next run then sees them as new files on every device, the same result as the engine's conflict copies, and
-    nothing is hidden.
-- **Revision:** `headRevisionId` (content only, so sharing permissions don't count as a change).
-- **Hash:** Drive's `contentHashOf` is plain SHA-256, matching `sha256Checksum` (filled for content stored in Drive).
-  Dropbox's stays its block hash. Fix the `SyncFolder` KDoc that says Drive uses MD5.
-- **`download`:** metadata, then `alt=media`. Check the bytes against `sha256Checksum`; on a mismatch (the file changed
-  between the two requests), read again once, then fail that file. Return the revision whose hash matched.
-- **`upload`: detect and recover**, since there is no conditional write:
-  1. Read `headRevisionId` and answer `Conflict` if it isn't the expected one.
-  2. Upload (`files.update`, `uploadType=media`).
-  3. List the file's revisions. If the revision before ours isn't the expected one, another device wrote between 1
-     and 2: fetch that revision's bytes (`revisions.get alt=media`) and save them as a new numbered file beside it.
+**`stillHolds(files)`** (E1): `files.get` by the id in each revision; held when live and under a folder of its role,
+**or trashed and `supersededBy` a file that is** (an edit whose new file the listing does not show yet: the song is
+there, in its next version, and must not be deleted here meanwhile).
+Dropbox's `hasSharedFile` reasoning applies: **`hasSharedFile` is overridden** too, by a listing of `shared/` alone
+plus the copy's `files.get`, never the default (a copy missing from a listing would mark its share dead for good).
 
-  Both versions survive, as the engine promises. The recovery reads the previous revision in the same run; Drive's
-  retention (binary revisions typically 30 days, purging possible past 100, the head never purged) is only a margin.
-- **Creating** a new file has no precondition. A race produces a duplicate name, which `list` resolves.
-- **`delete`:** compare `headRevisionId`, then trash (`trashed=true`; the contract allows a trash). If an edit landed in
-  between, the editing device's next run puts the file back, because an edit beats a deletion.
-- **Batch deletes:** sequential, with a little parallelism. Measure with a 300-song library. The quota (projects
-  created since 2026-05-01) is 325,000 units per user per minute: `files.list` 100, `files.update` 50, `files.get` 5,
-  a download 200. Trashing 300 songs is 15,000 units.
-- **Folder documents** (`downloadDocument` / `uploadDocument`): the same as files, by name in the library folder.
-- **Errors:** `SyncHttpTransport` with a Drive `SyncHttpErrorMapper` handles `userRateLimitExceeded` / 429 (a
-  slow-down) and the 401 renewal. A Drive `ensureSuccessful`, like `DropboxTransport`'s, maps the rest:
-  - `storageQuotaExceeded` → `SyncRemoteStorageFullException`;
-  - a refusal after renewal → `SyncAuthorizationException`;
-  - `insufficientFilePermissions` → that file fails.
+**`restoreDeleted(kind, name)`**: the role's trashed children (single-parent, `trashed = true`), matched by folded
+name here, the newest untrashed. Any refusal is "not restored".
+
+**Folder documents** (`downloadDocument` / `uploadDocument`): versions are files here too, and since a duplicate
+cannot be numbered, the upload ends by **looking again**: after the create and the trash it lists the library's
+documents, and if a live file of that name older than its own is there (another device wrote at the same moment), it
+trashes its own and answers `Conflict`, which is what the registry's and the preferences' retry loops are written for.
+Where the listing lags and both stand, the next read keeps the oldest: the loser's edit is lost (see Accepted edges).
+A document over the cap throws `SyncDocumentTooLargeException` with its revision before the body.
+
+**Errors** (`SyncHttpTransport` with a Drive `SyncHttpErrorMapper`, and a Drive `ensureSuccessful` like the top-level
+one in `dropbox/DropboxTransport.kt`): 403 `userRateLimitExceeded` and `rateLimitExceeded`, 429, and 5xx slow down and
+retry (a first sync **will** be limited and must not fail for it); 401 renews once, then is a refusal; 403
+`domainPolicy` is a refusal (`SyncAuthorizationException`); `insufficientFilePermissions`, `appNotAuthorizedToFile`,
+and an abuse flag fail that file; an undecodable answer is the network. `SyncScopeMissingException` is never thrown:
+one scope covers sync and links. Per-call bounds in the browser as `DropboxTransport`'s companion sets them.
 
 ### D5. Watching for changes
 
-- **Cursor:** at the end of `list`, `changes.getStartPageToken`.
-- **`awaitChanges`:** polls `changes.list(pageToken, fields=newStartPageToken,changes(fileId,removed,file(parents)))`
-  every 30 s, for up to 4 minutes, while the app is in front. It answers `true` at the first change inside the library
-  folders. Under `drive.file`, the feed should only show Campfire's own files (S1 confirms). Two requests a minute in
-  front cost nothing against the quota. The contract's KDoc describes a held request, but a poll that answers `false`
-  after a few minutes meets it. Drive's event subscriptions (GA since 2026-05) need Pub/Sub, a server, so they're out.
-- **`changesSince`:** maps the changed ids back to names through the last listing; an unknown id means "list again".
-- A change to `shared-links.json` alone is reported like Dropbox's, so `SyncRemoteWatcher` keeps refreshing the mirror
-  without a run.
+- `awaitChanges(cursor)`: `changes.list` from the token every 30 s for four minutes, cancellable between polls;
+  `true` at the first change that is not a shared copy's, `false` at the end. A poll that cannot reach the service is
+  `SyncNetworkException` (the watcher's backoff is built on when it comes). Two list calls a minute in front are 200
+  units of 325,000.
+- `changesSince(cursor)`: `changes(fileId, removed, file(name, parents, trashed, headRevisionId, sha256Checksum, size,
+  appProperties))`, mapped by parent role: a live file as a file with its `<id>:<head>` revision (without the head
+  every own write looks foreign and costs a run), a trashed one as a deletion, a library document by its name, and
+  **nothing under `shared/`, ever**.
+  - **An edit is a new file and a trash of the old under one name: report the file and drop the deletion**, or every
+    own edit reads as another device's deletion and starts a run on every device in front.
+  - `removed` (no file in the answer): an id the last listing knew as a shared copy is ignored, one it knew as a
+    library file is that file's deletion, and an unknown one throws, which the watcher answers with a run.
+- A change to `shared-links.json` alone is reported as a document, so `SyncRemoteWatcher` refreshes the mirror without
+  a run, as with Dropbox.
 
 ### D6. Shared links
 
-- **The copy:** `uploadSharedFile` writes `shared/<shareId>.zip` like a library file.
-- **The link:** `createSharedLink` calls `permissions.create(type=anyone, role=reader)`. If S4 shows a repeat answers
-  the same permission, a copy keeps one link by itself; otherwise `permissions.list` first. The link is the file id:
-  `SharedLinkResult.Created` (already provider-neutral) carries the Drive provider and `[fileId]`.
+- **The copy**: `shared/<shareId>.zip`, created like a library file (generated id), then **updated in place** by
+  `files.update` after a `files.get` shows the expected head (else `Conflict`, which the engine drops). A copy that is
+  gone answers `Conflict`, never a new file: a new id would be served by no link.
+- **The link**: `permissions.create(type=anyone, role=reader)` on the copy; `SharedLinkResult.Created(GOOGLE_DRIVE,
+  [fileId])`. Called once per share by the engine; a repeat answers the same permission (S4).
+- **Stopping**: `files.delete` (permanent, so the link dies at once, S4); 404 is success.
 - **Download address**, built in `:data:model` from the validated id, never taken from a link:
-  `https://www.googleapis.com/drive/v3/files/<fileId>?alt=media&key=<API key>`, if S4 confirms it.
-  - The key is public by nature. It can only be restricted to the Drive API, since the apps download with it too and
-    have no referrer; a second, referrer-restricted key for the website and the web build is an option once S4 is in.
-  - Every download spends the project's quota (200 units) and its 1 TB per day egress allowance before charges apply.
-    Watch the quota page after release and set a billing alert.
-  - The `drive.usercontent.google.com` address has no CORS, so don't use it.
-- **Refusals:**
-  - a Workspace domain that forbids `anyone` links (400 `invalidSharingRequest` / `publishOutNotPermitted`) →
-    `NotPublic`;
-  - an admin who blocks `drive.file` apps entirely makes the connection itself fail, with Google's message;
-  - a copy Google flags as abusive can't be downloaded anonymously (`acknowledgeAbuse` is the owner's), so the import
-    reports the copy missing, as for a deleted one.
-- **Stopping:** `deleteSharedFile` calls `files.delete` (permanent, not trash), so the link dies at once; a 404 counts
-  as success.
-- **If S4 fails:** Drive ships without links (P1's capability flag), and the Link tab says links need Dropbox.
+  `https://www.googleapis.com/drive/v3/files/<fileId>?alt=media&key=<the Links project's key>`. The
+  `drive.usercontent.google.com` and `drive.google.com/uc` addresses have no CORS or show an interstitial; never those.
+- **Refusals**: a Workspace domain that forbids public links (400 `invalidSharingRequest`) is `NotPublic`; a copy
+  flagged as abusive cannot be downloaded anonymously, and the import reports it gone, as a deleted one.
+- `deleteStoppedCopies` rests on Dropbox writing an update over a deleted copy as a new file (`SharedCopyDeletion.kt`,
+  "measured on Dropbox"). On Drive that upload is a `Conflict` and writes nothing, so the second deletion finds
+  nothing: harmless; say so in that KDoc and in `shared/CLAUDE.md`.
 
 ### D7. Tests
 
-- Pure parts in `commonTest`, against Ktor `MockEngine` answers taken from real responses:
-  - duplicate-name resolution;
-  - folder merging;
-  - detect-and-recover, with a write between steps 1 and 2;
-  - the change feed's id→name mapping;
-  - the error mapping, both the mapper's and `ensureSuccessful`'s.
-- **Live test:** the sync live-testing recipe adapted to a test Google account, never the owner's real Drive without a
-  snapshot.
+The order of worth, highest first. A test is behaviour, not a mirror of the code.
 
-### D8. Provider docs
+1. **`FakeDrive`**: an in-memory Drive behind Ktor's `MockEngine`, in the remote module's tests: files with ids,
+   parents, names that repeat, heads, checksums, trash, `appProperties`, generated ids with the 409, the change feed,
+   permissions, the errors above, and **knobs for what Drive may do**: a listing that lags by N writes or drops a
+   file, a search that misses a new folder, a request that lands but times out, a pause between any two requests of one
+   call for another device's write. Answers shaped from S7's real ones.
+2. **The engine's own tests over the real provider on `FakeDrive`**: `TwoDeviceSyncTest`'s cases and `SyncSimulation`
+   (devices, kills, offline, listing faults) driving `GoogleDriveSyncProvider` instead of `FakeSyncProvider`, the
+   simulation's promises unchanged: no saved version lost, every device converging, a shared link following renames
+   and stopping only on a stop. This is the test that decides whether Drive ships. Both suites take their provider as
+   a parameter after this; where the module rule (only `:app:*` see implementations) forbids the sync module's tests
+   the remote implementation, move the shared harness to a test fixture both reach rather than adding an exception to
+   the build logic. Run the simulation by hand with far more seeds before Phase 4.
+3. **`DriveListing`**, exhaustively (pure): every rule of D4's step 4, chains of `replaces`, a restored file, three
+   concurrent versions, duplicates differing only by case or Unicode form, a numbered name already taken, two devices'
+   repairs agreeing.
+4. **Each call against `FakeDrive` with a write injected between its requests**: upload (every branch of step 1, the
+   untrash of step 3, a create resent), delete (the head moved), documents (the losing writer answers `Conflict` and
+   leaves one file), download (changed in between; superseded in between), `restoreDeleted`, `stillHolds`,
+   `hasSharedFile`, the folder merge (a child added to the duplicate after the merge is still listed).
+5. The change feed's mapping, the error mapper, the token sources, and D2's list.
+6. A guard against quadratic work in `DriveListing` over a 3,000-file listing (`assertTakesTimeInProportion`).
 
-- `../../data/source/remote/implementation/CLAUDE.md`: a Google Drive section like the Dropbox one (folder lookup,
-  duplicates, detect-and-recover, the feed, links, auth per platform).
+### D8. Docs, in the same changes
 
-## The product around it
+`data/source/remote/implementation/CLAUDE.md` (a Google Drive section: versions are files, the folders, the overlay,
+the feed, links, sign-in per platform, never revoke; the provider-core section's redirects), `remote/api/CLAUDE.md`
+(`stillHolds`, redirects per provider, the native authorization), `sync/run/CLAUDE.md` (the known limit), and
+`shared/CLAUDE.md`. Only what the code cannot say.
+
+## Phase 3: the product
 
 ### P1. Capabilities
 
-- `SyncProviderCapabilities` on `SyncConnection`: whether the provider makes shared links, and its display name.
-- The UI reads it instead of comparing ids.
-- A provider that can't work on the running platform (a missing key, Play services absent on Android, the web if S3
-  fails) isn't added to `SyncProviders` there.
+Nothing to add if every gate passes: both providers do everything, and the UI needs only the provider's display name
+("Dropbox", "Google Drive": product names, not translated). No capability flags are built for cases the bar forbids.
 
-### P2. Picker and switching
+### P2. Picker, switching, and strings
 
-- **Picker:** where a single Connect button is today (the Settings sync section while disconnected or after a failed
-  connection, the onboarding sync page, and the export Link tab; Library's shared links show only while connected), show
-  one button per provider in `SyncProviders`: "Connect Dropbox" and "Connect Google Drive". With one provider in the build
-  (forks, debug builds without keys) it looks as today. No sheet; it isn't a text input, and two buttons fit. The
-  "connect again" paths (Library's shared links and the Link tab asking for a lost permission) use the account's own
-  provider and need no picker.
-- **Switching** is Disconnect, then connect the other; there is no separate Switch action. The Disconnect confirmation
-  gains:
-  - while shares exist, a choice to **stop sharing everything first**. Links made in the old provider otherwise keep
-    working, frozen, and can't be stopped from the app once the mirror is forgotten. This extends today's
-    `hasPendingStops` note;
-  - a line saying other devices stay on the old provider until they are switched too. Nothing can detect that split
-    across services, so saying it is the only defence.
-- **Joining a provider that already holds songs** works like a new device joining today: on a conflict, the cloud's
-  version keeps the name, and this device's becomes the ` (2)` copy. Add a `TwoDeviceSyncTest` case for "device
-  switched providers, folder already populated".
-- **Strings:** 17 keys in each of `values[-hu]/strings.xml` name Dropbox, from `settings_sync_connect_dropbox` to the
-  `share_*` failures and the shared links section's descriptions (Settings → Library). Turn the generic ones into `%1$s` strings with the provider's
-  display name, and keep the facts that differ per service as per-provider strings:
-  - the folder: today "your Dropbox folder" (`settings_library_delete_confirmation_sync`) or "the cloud folder"; Drive's
-    is "the Campfire folder in your Google Drive";
-  - the link permission.
-- **Links without the capability:** the Link tab and Library's shared links explain it instead of offering a dead Connect.
+- **Where Connect is offered** (`SyncController.offeredSyncProvider`, today the first provider): the Sync section of
+  Settings → Library while `Disconnected` (`DisconnectedSyncSettings`), the onboarding sync page (`SyncStep`), and the
+  export's Link tab (`ExportActionButton`, `LinkAction.CONNECT`). Each shows one button per provider of the build, with
+  the design system's own button, in the order Dropbox, Google Drive; with one provider it looks as today. No sheet.
+  Google's branding rules apply to a button naming Drive: its name in full, no altered logo.
+- **`ConnectionFailed` offers only its own provider** (`ConnectionFailed.providerId`; `SyncSettings.kt` passes
+  `offeredSyncProvider` there today, which is wrong the day there are two) and Disconnect. The "connect again" paths
+  (Library's shared links, the Link tab's lost permission) already use the account's provider.
+- **Switching** is Disconnect, then Connect; no Switch action. The Disconnect confirmation gains, while shares exist,
+  the choice to stop sharing everything first (the old provider's links otherwise work on, frozen, and cannot be
+  stopped from the app once the mirror is forgotten; it extends today's `hasPendingStops` note), and a line that other
+  devices stay on the old service until switched too: nothing can detect that split, so saying it is the defence.
+- **Joining a folder that already holds songs** is a new device joining (E2's test).
+- **Strings**: 16 keys name Dropbox in each of the 15 languages (`settings_sync_connect_dropbox`,
+  `settings_sync_connection_failed_authorization`, `settings_sync_reconnect_failed`,
+  `settings_library_delete_confirmation_sync`, `settings_sharing_stale`, `onboarding_sync_message`, and the ten
+  `share_*` failures). The name is inflected inside sentences (Polish "w Dropboksie"), so no `%1$s` in a sentence:
+  each such key gets a Google Drive twin, chosen by the provider; the onboarding message, shown before a choice, is
+  reworded to name both. New: the two additions to the Disconnect confirmation and O2's line. Translate all 15 in the
+  same change (the `code-style` skill's rules for `strings.xml`).
+- **UI tests** (`tools/screenshots`): the picker with two providers and with one, `ConnectionFailed` offering its own,
+  and `SharedLinksTest`'s Connect assertion updated. `Fakes.kt` and `OfflineDefinitions.kt` list `DROPBOX` alone.
+- Breadcrumbs for every new action and dead end (kinds, never content).
 
 ### P3. Share links v2
 
-Today's v1 payload is `1.<kind>.<shareId>.<fileId>.<rlkey>.<title>` (`ShareLinks.kt`, `VERSION = 1`), and the
-download address is Dropbox's alone.
+v1 is `1.<kind>.<shareId>.<fileId>.<rlkey>.<title>` (`ShareLinks.kt`), and `SharedLink.downloadUrl` in `:data:model`
+is Dropbox's address alone.
 
-- **Dropbox keeps writing v1**, so every released app keeps opening Dropbox links. Drive writes v2:
-  `2.gdrive.<kind>.<shareId>.<fileId>.<title>`, with the file id grammar `[A-Za-z0-9_-]{20,64}`. It matches the
-  newer-version grammar released apps already have, so the `https://…/s/#`, `/app/#`, and `campfire://s/` forms get
-  "update Campfire" (`SharedLink.FromNewerVersion`), the right message. A bare v2 payload pasted into a released app is
-  silently not a link (`SharedLinkText.kt` drops `FromNewerVersion` for text starting with a digit); links are never
-  shared bare, so accept it.
-- `SharedLink.Readable` gains `provider`. `downloadUrl` is built per provider, never taken from the link;
-  `DropboxSharedLinkAddress.kt` gets a Drive sibling, and `ShareLinks.create(kind, shareId, fileId, rlkey, title)` with
-  its caller in `SharedLinksMappers.kt` take the provider's parts instead.
-- `shared-links.json` entries (`SharedLinksEntry`) gain defaulted `provider` and `parts`, listed in
-  `SharedLinksFormat.ENTRY_KEYS`. Dropbox entries keep `fileId` / `rlkey`, so older builds on a Dropbox account read the
-  list as before (an unknown field already round-trips). A registry lives in one cloud folder, so it never mixes
-  providers.
-- `ImportRequest.sharedLinkFileId` becomes provider-qualified for Drive (`gdrive:<id>`); Dropbox keys stay a bare
-  `fileId`, so remembered imports still match.
-- **Opening a Drive link needs no Drive account and no connection**, on every platform, whatever the user's own
-  provider.
-- **The website's `/s/` landing page** (`CampfireWebsite/s/index.html`) gets the v2 regex and the Drive download
-  builder in the same release.
-- The QR code needs no check: `QrCode.encode` picks the smallest version that fits, and v2 is never longer than v1 (it
-  drops `.<rlkey>` and adds `gdrive.`).
-- Tests: `ShareLinksTest` (v1 unchanged, v2 Drive, crafted parts refused), `SharedLinksFormatTest`, and
+- **Dropbox keeps writing v1**, so every released app keeps opening Dropbox links. Drive writes
+  `2.gdrive.<kind>.<shareId>.<fileId>.<title>`, the file id by `[A-Za-z0-9_-]{20,64}`. Released apps read it as
+  `FromNewerVersion` in every address form and say "update Campfire", the right message (checked against today's
+  grammar); a bare v2 payload pasted into one is silently no link, and links are never shared bare.
+- `SharedLink.Readable` gains the provider, and `downloadUrl` is built per provider from validated parts.
+  `ShareLinks.create` and its caller in `SharedLinksMappers.kt` take the provider's parts; `storedParts()` in
+  `SharedLinksRepositoryImpl.kt` accepts Drive's one part beside Dropbox's two. (`dropbox/DropboxSharedLinkAddress.kt`
+  parses Dropbox's answer and has no Drive sibling: Drive's answer is the id.)
+- `shared-links.json` entries (`SharedLinksEntry`) gain defaulted `provider` and `parts`, in
+  `SharedLinksFormat.ENTRY_KEYS`; Dropbox entries keep `fileId` / `rlkey`, so older builds on a Dropbox account read
+  them as before. A registry lives in one service's folder, so it never mixes providers; an older build on a Drive
+  account cannot exist. A stored-format change: fixture and test.
+- **What remembers an import by the link's file id** becomes provider-qualified for Drive (`gdrive:<id>`), Dropbox's
+  staying bare so remembered imports still match: `ImportRequest.sharedLinkFileId`, `SharedLinkPart.fileId`,
+  `UserPreferences.sharedLinkImports` (stored), and `Get`/`RememberSharedLinkImportUseCaseImpl`.
+- **Opening a Drive link needs no Google account and no connection**, on every platform, whatever the user's own
+  provider. The import's download has no host list and a 60 s stall limit, so nothing else changes there; on the web it
+  is a CORS `fetch` (S4).
+- **The website's `/s/` page** (`../CampfireWebsite/s/index.html`) hand-copies the grammar and only links to the
+  download (it fetches nothing): the v2 pattern and Drive's address, in the same release, or a Drive link there says
+  "newer version" for ever.
+- Tests: `ShareLinksTest` (v1 unchanged, v2, crafted parts refused), `SharedLinksFormatTest`, the upgrade fixture,
   `RememberSharedLinkImportUseCaseImplTest`.
 
-### P4. CI and release
+### P4. Release
 
-- `.github/workflows/publish-*.yml` require `DROPBOX_APP_KEY` through `require_secrets.py` and write it with
-  `write_local_properties.py`: keep it required, and pass the Google keys as secrets when present. A release without
-  them simply lacks Drive.
-- The Mac App Store build already has `com.apple.security.network.server` (`app/desktop/app-store.entitlements`, for
-  the Dropbox listener and the single-instance socket), so an any-port loopback needs nothing more. Its justification
-  in `documentation/store-listings/mac-app-store/en.md` names the Dropbox redirect; P5 rewords it.
+- `require_secrets.py` gains the Drive secrets in the release that turns it on, so no store build ships half
+  configured.
+- The Mac App Store build already holds `com.apple.security.network.server` (`app/desktop/app-store.entitlements`); an
+  any-port loopback needs nothing more. Its justification text and the comment beside it name the Dropbox redirect:
+  reword both.
 
-### P5. Docs and listings
+### P5. Docs and listings, in the release that turns it on
 
-- Root `../../CLAUDE.md` privacy section: `www.googleapis.com`, `oauth2.googleapis.com`, and shared-link downloads from
-  `www.googleapis.com` beside `dl.dropboxusercontent.com`.
-- Root `../../CLAUDE.md` product rules: a user picks one provider.
-- `../../data/source/remote/api/CLAUDE.md` (capabilities, redirect specs) and `../../app/ios/CLAUDE.md` /
-  `../../app/web/CLAUDE.md` where they name Dropbox's redirects; the KDoc in `SharedLink.kt` ("shared from someone's
-  Dropbox").
-- The store listings (`documentation/store-listings/*`, including the Mac App Store entitlement text), the website's
-  privacy and support pages, and the README.
+- Root `CLAUDE.md`: the privacy list (`www.googleapis.com`, `oauth2.googleapis.com`, `accounts.google.com`; Android's
+  token from Play services; link downloads from `www.googleapis.com` beside `dl.dropboxusercontent.com`) and a product
+  rule (one provider at a time; the Drive folder is Campfire's own).
+- `app/android/CLAUDE.md`, `app/ios/CLAUDE.md`, `app/web/CLAUDE.md`, `.github/CLAUDE.md` where they name Dropbox's
+  redirects and secrets; `SharedLink.kt`'s KDoc; the CORS remark in `HttpClientFactory.wasmJs.kt`.
+- The store listings in every language (`documentation/store-listings`: descriptions, `screenshot-texts`, the App
+  Store review notes, the Mac entitlement texts), the README, and the website (index, support, privacy, `llms.txt`, in
+  every language): what Drive is given (one scope, only Campfire's own files), O2's line, and how to end the
+  connection everywhere.
+- `OpenSourceComponents.kt`, the licenses, and `THIRD_PARTY_SOFTWARE.md` for `play-services-auth` and what it brings.
 
-## Order
+## Phase 4: live verification, then the release
 
-1. Spikes S1–S5. Stop if S1 fails (see Risks).
-2. D1–D5 with the provider hidden behind an empty key in release builds, over the sync seams (landed for 5.5.1:
-   `SyncFolder` over collections, the redirect passed in), which D2 and D4 build on.
-3. P1, P2, and D6 + P3 together with the website.
-4. P4 and P5 in the release that turns it on.
+Done by the executing agent, not left as a list for the owner. Against the owner's account or the test account (the
+app can touch only its own folder); the consent clicks are the owner's.
 
-## Risks
+- **The live recipe of the Dropbox tests, on Drive**: two desktop homes and the REST API as a third device. Run the
+  cases the design exists for and read the folder afterwards through the API: both devices creating one name at once;
+  both editing one song at once; an edit against a deletion, both orders; a process killed between an upload's create
+  and its trash; a share made on two devices at once; 300 songs deleted on one while the other syncs; a first upload of
+  3,000 songs (time it against Dropbox's); the library folder renamed, then trashed, then restored in Drive.
+- **Sign-in on each platform once**: Android emulator (debug app, then with a second Google account on the device),
+  iOS simulator, desktop, and the web on `localhost:8080`, each ending in a completed run; then a token left to expire
+  (an hour) and a run after it; then the grant removed in the Google account and the app's answer.
+- **A Drive link opened** on each platform by a device connected to Dropbox and by one connected to nothing, and from
+  the website's page.
+- The release: `prepare-release` as ever. The provider ships dark in any release before it (no keys, so no button), so
+  Phases 1 and 2 can land on `main` as they are done.
+- After the release the owner watches two pages for a week: the Links project's quota and the main project's error
+  rate. Nothing in the app reports either.
 
-- **S1 fails** (a `drive.file` grant tied to one client type): Drive can't be offered across platforms. Fallback:
-  `drive.appdata`, which gives sync only (a hidden folder, no shared links). That's a much weaker product, probably not
-  worth shipping.
-- **S2 fails:** iOS takes on the GoogleSignIn SDK, a dependency in the Xcode project.
-- **Android without Play services** has no Drive.
-- **Lost updates** if detect-and-recover has a bug: test it more heavily than any other part.
-- **A wrong listing** (one missing files, or one older than what the device last saw): `SyncFolder.list` promises
-  neither happens, and Dropbox kept that promise when measured. Drive's `files.list` makes no such promise, and a
-  partial listing followed by a killed run can lose a version (`sync/run/CLAUDE.md`'s known limit). Close that limit
-  before D4 ships, and give the simulation's partial and stale listing faults Drive's rates.
-- **API key quota and egress abuse** through shared-link downloads.
-- **Google policy changes:** custom schemes went in 2026; installed-app secrets or API-key downloads could follow.
+## Order and working rules
+
+1. Owner steps 1–5 (in parallel with Phase 1; nothing in Phase 1 needs Google).
+2. Phase 1 (E1, E2), landed.
+3. Phase 0's spikes as soon as the project exists; the table updated; gates and O1–O5 answered.
+4. Phase 2 in the order D1, `FakeDrive` with `DriveListing`, D3, D4, D5, D7's engine suites green, D2, D6.
+5. Phase 3 (P3 with the website), then Phase 4.
+
+- One worktree, a commit per step that compiles, landed on `main` as the `commit-messages` skill says; the `code-style`
+  skill before any source. The nearest `CLAUDE.md` before changing code in a package.
+- **Stop and ask** where a gate fails, where a measured fact contradicts a row marked C or R that the design leans on,
+  or where a step seems to need an engine rule changed beyond E1. Do not design around it alone.
+- Delete this plan and its roadmap entry when Phase 4 is done.
+
+## What can go wrong, and what answers it
+
+| Failure | Answer | Proven by |
+|---|---|---|
+| Two devices write one song at once | Two files; `list` keeps both, one numbered | Simulation; D7.4 |
+| A device edits while another deletes | The edit is another file and stands | `TwoDeviceSyncTest` on `FakeDrive` |
+| Killed between create and trash | Next `list` finishes the trash (`replaces`) | D7.4 |
+| A create resent after a timeout | Generated id answers 409 | D7.4 |
+| Listing leaves a file out | E1: confirmed by id before any local deletion; no question asked | E1's tests; simulation with kills |
+| Listing misses this device's own write | The overlay | D7.4 |
+| Listing leaves out a whole collection, or the folder search misses | E1 holds every deletion; a duplicate library merges | D7.4 |
+| Two devices connect to an empty Drive at once | Union of duplicate folders, merged; nothing trashed for a day | D7.4 |
+| Two files differing only by case or Unicode form | Duplicates by folded name | D7.3 |
+| Two devices write `shared-links.json` at once | The later writer looks again, withdraws, and retries | D7.4 |
+| A share marked dead by a wrong listing | `hasSharedFile` asks the copy alone | D7.4 |
+| A copy recreated under a new id, its link dead | Copies are only updated in place; gone is `Conflict` | D7.4 |
+| Own edits waking every device | The feed reports the file and drops the paired deletion; revisions carry the head | D7.5 |
+| Rate limits failing a first sync | 403 limits mapped to slow-downs | D7.5; S9; Phase 4 |
+| Disconnect logging out the other devices | Never revoke | D2's test; S8 |
+| Android token expiring mid-run or in the background | Renewed inside the provider from the `Context` | D7.5; Phase 4 |
+| The user unticking the permission | One scope, and the answer's scope checked | D2's test |
+| A link flood exhausting sync's quota | The key lives in its own project | S4 |
+| Secret scanners reporting the public keys | Encoded in the generated source | D1 |
+| A name with an apostrophe breaking a query | No name is ever in a `q` | By construction; a test with such a name |
+| Provider A's index read against B | The index key names the provider | E2 |
+
+## Accepted edges
+
+Known, rare, and left: each is a moment's race on top of a listing that lagged, and none loses a saved song.
+
+- Two devices writing a folder document within the same second **while the listing lags**: both stand until the next
+  read keeps the older. A preference set on the losing device is merged again from its own values next run; a
+  **share** registered by the losing device loses its entry, leaving a working link the app does not show, which Stop
+  sharing everything removes.
+- A song deleted on one device and imported again with the same bytes on another, within the listing's lag: the
+  import can look in step with the deleted file and is deleted at the next run. Its bytes are in Drive's trash.
+- A writer outside Campfire changing a file in place in the instant between an upload's check and its trash, and the
+  app killed before the untrash: that outside edit is in the trash until restored by hand.
+- Which of two concurrent versions keeps the name is Drive's creation order, not the engine's rule (this device's
+  edit keeps the name). Both are kept either way.
+- Drive's trash shows every replaced version for 30 days (O4), and a restored one comes back as a numbered copy.

@@ -12,8 +12,8 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- **Update check rollout**: the owner's steps after 5.8.2's release: the live versions run, the App Store's and Play's
-  privacy forms, and the dashboard's first update check numbers. Plan: [update-check.md](plans/update-check.md)
+- **Google Drive sync**, as a second provider beside Dropbox. The groundwork landed for v5.1.0; spikes S1–S5 are next.
+  Plan: [google-drive-sync.md](plans/google-drive-sync.md)
 - **Page model retrained with Indian songs**: the full recipe, both models gated over two seeds each (about 43 hours on
   the GPU), shipped only if Ultimate Guitar and every language hold up and the Indian pages crop well.
   Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
@@ -26,8 +26,6 @@ What's planned for Campfire, grouped by area.
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
-- **Google Drive sync**, as a second provider beside Dropbox. The groundwork landed for v5.1.0; spikes S1–S5 are next.
-  Plan: [google-drive-sync.md](plans/google-drive-sync.md)
 
 ## Long-term
 
