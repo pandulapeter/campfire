@@ -93,14 +93,12 @@ class LiveVersionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             latest = Path(folder)
             changed = live_versions.write_if_changed(latest, {"ios": "5.8.1", "web": "5.8.2"}, ["5.8.0", "5.8.1"])
-            self.assertEqual(
-                ["versions.json", "ios/5.8.0.json", "ios/5.8.1.json", "web/5.8.0.json", "web/5.8.1.json"], changed,
-            )
+            self.assertEqual(["versions.json", "ios/5.8.0.json", "ios/5.8.1.json"], changed)
             self.assertEqual({"version": "5.8.1"}, json.loads((latest / "ios" / "5.8.0.json").read_text()))
-            self.assertEqual({"version": "5.8.2"}, json.loads((latest / "web" / "5.8.0.json").read_text()))
+            self.assertFalse((latest / "web").exists())
             # A channel not read this time still answers under a version released since, with its kept entry.
             changed = live_versions.write_if_changed(latest, {"ios": None}, ["5.8.0", "5.8.1", "5.8.2"])
-            self.assertEqual(["ios/5.8.2.json", "web/5.8.2.json"], changed)
+            self.assertEqual(["ios/5.8.2.json"], changed)
             changed = live_versions.write_if_changed(latest, {"ios": "5.8.2"}, ["5.8.0", "5.8.1", "5.8.2"])
             self.assertEqual(["versions.json", "ios/5.8.0.json", "ios/5.8.1.json", "ios/5.8.2.json"], changed)
 

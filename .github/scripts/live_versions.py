@@ -11,7 +11,8 @@ The version every distribution channel serves right now, written into the websit
 
 - versions.json, {"android": {"version": "5.8.1"}, "ios": {...}, "macos": {...}, "windows": {...}, "linux": {...},
   "web": {...}}, which only the website's download buttons request;
-- <platform>/<versionName>.json for every platform and every released version since FIRST_ANSWERED (the
+- <platform>/<versionName>.json for every platform but the web (whose own build.json check is its update check) and
+  every released version since FIRST_ANSWERED (the
   repository's tags), each holding the platform's entry, which only the apps' update check requests: an app asks under
   its own version, so the stats dashboard counts launches by platform and version from the paths alone.
 
@@ -46,6 +47,8 @@ from store_http import request_json
 PLATFORMS = ["android", "ios", "macos", "windows", "linux", "web"]
 # The channels `ask` reads: all of them.
 ASKED = PLATFORMS
+# The platforms whose apps request an answer file; the web app checks its own build.json instead.
+ANSWERED = [platform for platform in PLATFORMS if platform != "web"]
 VERSION = re.compile(r"\d+(?:\.\d+)+")
 # The oldest release whose version gets an answer file.
 FIRST_ANSWERED = (5, 0, 0)
@@ -123,7 +126,7 @@ def answer_files(content, released):
     """Each per-version answer file's path under latest/ and its text: every asked platform's entry under every version."""
     return {
         f"{platform}/{version}.json": json.dumps(entry, ensure_ascii=False) + "\n"
-        for platform, entry in content.items() if platform in ASKED
+        for platform, entry in content.items() if platform in ANSWERED
         for version in released
     }
 

@@ -182,9 +182,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
   (https://campfire-songbook.com/app/), a folder that holds only the distribution.
 - **`live-versions.yml`** (hourly, as far as GitHub keeps to it, and by hand) writes every entry of
-  `latest/versions.json`, and `latest/<platform>/<versionName>.json` (the platform's entry) for every platform, the web
-  too, and every tag from 5.0.0 on. **Requests stay apart**: the website only ever requests `versions.json`, the apps
-  only their own `<platform>/<versionName>.json`, so the stats dashboard counts launches from those paths alone. Each
+  `latest/versions.json`, and `latest/<platform>/<versionName>.json` (the platform's entry) for every platform but the
+  web (whose own `app/build.json` check is its update check) and every tag from 5.0.0 on. **Requests stay apart**: the website only ever requests `versions.json`, the apps
+  only their own `<platform>/<versionName>.json`, so the stats dashboard counts daily active devices from those paths alone (the web's from `app/daily/build.json`). Each
   entry is what its channel serves now (`live_versions.py`): App Store Connect's `READY_FOR_SALE` version per platform, Play production's
   `completed` release (a staged rollout counts once completed; the edit is deleted, never committed), the Microsoft
   Store's last published package (5.8.1.0 written 5.8.1; in the `microsoft-store` environment, whose lack of protection
