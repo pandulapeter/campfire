@@ -801,26 +801,26 @@ function readPage() {
         const lyric = text.replace(/\u00A0/g, ' ').trimEnd();
         if (!chords.length) return [lyric];
         if (!lyric.trim()) return [chords.map((chord) => chord.name).join(' ')];
+        // A unit is a grapheme cluster, its columns as the other readers count them (columnOf), or one whitespace character.
         const units = [];
         const unitOf = [];
-        for (let index = 0; index < lyric.length; index++) {
-            const character = lyric[index];
-            const next = lyric[index + 1];
-            if (/\s/.test(character)) units.push(' ');
-            else if (/[\uD800-\uDBFF]/.test(character) && next && /[\uDC00-\uDFFF]/.test(next)) { units.push(character + next); unitOf[index] = units.length - 1; index++; }
-            else if (units.length && units[units.length - 1] !== ' ' && /\p{M}/u.test(character)) units[units.length - 1] += character;
-            else units.push(character);
-            unitOf[index] = units.length - 1;
+        let offset = 0;
+        for (const cluster of clustersOf(lyric)) {
+            if (/^\s+$/.test(cluster)) for (let at = 0; at < cluster.length; at++) { unitOf[offset++] = units.length; units.push(' '); }
+            else { for (let at = 0; at < cluster.length; at++) unitOf[offset++] = units.length; units.push(cluster); }
         }
+        const widths = units.map((unit) => (unit === ' ' ? 1 : clusterWidth(unit)));
+        const total = widths.reduce((sum, width) => sum + width, 0);
         const column = [];
-        drawnOrder(bidiLevels(units, true)).forEach((unit, position) => { column[unit] = position - units.length; });
+        let drawnColumn = -total;
+        for (const unit of drawnOrder(bidiLevels(units, true))) { column[unit] = drawnColumn; drawnColumn += widths[unit]; }
         const placed = [];
         const past = [];
         for (const chord of chords) {
             if (chord.at >= lyric.length) { past.push(chord.name); continue; }
             const unit = unitOf[chord.at];
             const latin = /[\p{L}\p{Nd}]/u.test(units[unit][0]) && !isRightToLeftLetter(units[unit][0]);
-            let start = latin ? column[unit] : column[unit] + 1 - chord.name.length;
+            let start = latin ? column[unit] : column[unit] + widths[unit] - chord.name.length;
             for (;;) {
                 const overlapped = placed.filter((other) => start < other.start + other.name.length + 1 && other.start < start + chord.name.length + 1);
                 if (!overlapped.length) break;
@@ -828,15 +828,15 @@ function readPage() {
             }
             placed.push({start: start, name: chord.name});
         }
-        let end = Math.min(-units.length, ...placed.map((chord) => chord.start)) - 3 + 1;
+        let end = Math.min(-total, ...placed.map((chord) => chord.start)) - 3 + 1;
         for (const name of past) {
             placed.push({start: end - name.length, name: name});
             end -= name.length + 1;
         }
-        const width = Math.max(units.length, ...placed.map((chord) => -chord.start)) + 1;
+        const width = Math.max(total, ...placed.map((chord) => -chord.start)) + 1;
         const row = new Array(width).fill(' ');
         for (const chord of placed) for (let index = 0; index < chord.name.length; index++) row[width + chord.start + index] = chord.name[index];
-        return [row.join(''), lyric + ' '.repeat(width - units.length)];
+        return [row.join(''), lyric + ' '.repeat(width - total)];
     }
 
 }

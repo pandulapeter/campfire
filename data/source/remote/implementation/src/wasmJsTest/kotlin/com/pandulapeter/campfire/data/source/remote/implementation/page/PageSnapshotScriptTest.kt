@@ -69,6 +69,29 @@ class PageSnapshotScriptTest {
         assertTrue("\nABCDEFGHIJ" in text, text)
     }
 
+    @Test
+    fun `a stacked chord row read from the right counts its columns by grapheme clusters`() {
+        // The joiner after the second letter is no column of its own, as the chord sheet's reading counts it.
+        val word = "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645"
+        val text = snapshotTextOf(
+            """
+            <style>
+                .run { display: flex; flex-wrap: wrap; }
+                .chunk { display: flex; flex-direction: column; align-items: flex-start; margin-left: 0.4em; }
+                .name { direction: ltr; }
+            </style>
+            <div class="run" dir="rtl">
+                <div class="chunk"><span class="name">Am</span><span>$word</span></div>
+                <div class="chunk"><span class="name">G</span><span>تو</span></div>
+                <div class="chunk"><span class="name">C</span><span>را</span></div>
+            </div>
+            <p dir="rtl">$word</p>
+            """.trimIndent(),
+        )
+
+        assertTrue("  C  G      Am\n$word \u062A\u0648 \u0631\u0627 " in text, text)
+    }
+
     /** A chord as such pages set it, each of its name's [parts] in an element of its own (a root, then its quality). */
     private fun chord(vararg parts: String) =
         "<span class=\"anchor\"><span class=\"stack\">" + parts.joinToString("") { "<span class=\"name\">$it</span>" } + "</span></span>"
