@@ -26,4 +26,8 @@ internal enum class KeyChipLine {
 
     /** No first line: a song with a capo and no key, whose capo is the chip's only line. */
     NONE,
+    ;
+
+    /** Whether this line, with the capo or alone, is the chip's only one, drawn as one crossfading text. */
+    val isSingleLine get() = this == LABEL_ALONE || this == NONE
 }

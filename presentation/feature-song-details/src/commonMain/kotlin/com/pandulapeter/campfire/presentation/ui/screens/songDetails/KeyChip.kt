@@ -66,10 +66,11 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * otherwise. Two short lines rather than one long one, so that the chip takes as little of the title's room as it can: a
  * phone's bar holds the title, the chip, the star, and the overflow button side by side. As tall as a stepper ([STEPPER_HEIGHT]), more at a large system text size. The whole of
  * it opens the Playing sheet ([onClick]), none in read only mode, whose chip only reads and so drops its outline too,
- * fading it. A song with no key that the chip still opens the sheet for reads "Key" alone, muted. Where the key names
+ * fading it. A song with neither a key nor a capo that the chip still opens the sheet for reads "Key" alone, muted. Where the key names
  * the shapes fingered above a capo ([KeyChipText.namesShapes]) the words name the shapes instead ("Em shapes"), since the title's
  * subtitle then names the key that sounds and two keys for one song would leave the reader to guess which is which. A
- * new key or label crossfades, and the capo's line grows in and shrinks away.
+ * new key or label crossfades, and the capo's line grows in and shrinks away. Where no key is named the chip is one line,
+ * "Key" or else the capo in the key's size, crossfading with the two lines as the outline resizes between them.
  */
 @Composable
 internal fun KeyChip(
@@ -97,55 +98,74 @@ internal fun KeyChip(
             text.transpositionOnChip?.let { stringResource(Res.string.song_details_dock_transposition, it) },
             capoDescription.takeUnless { text.namesShapes },
         ).joinToString(", ")
-        Column(
+        AnimatedContent(
             modifier = Modifier
                 .clearAndSetSemantics { contentDescription = description }
                 .padding(horizontal = KEY_CHIP_PADDING),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            val keyLine = text.keyLine
-            // Over shapes the capo comes first, read as the chord chart's heading ("Capo 2, Em shapes"); over a key it
-            // is the key's footnote. Two slots rather than one moved, so that a change of chord names glides it across.
-            CapoLine(isVisible = text.capo != null && text.namesShapes, capo = lastCapo.value, isAlone = keyLine == KeyChipLine.NONE, isAbove = true)
-            when (keyLine) {
-                KeyChipLine.LABELLED_KEY -> KeyLine(
-                    // The template as it is written, its words placed around the key by the language.
-                    label = keyLabelOf(textResource(if (text.namesShapes) Res.string.song_details_dock_shapes_short else Res.string.song_details_dock_key_short)),
-                    key = text.key.orEmpty(),
-                    transposition = text.transpositionOnChip,
-                )
-                KeyChipLine.LABELLED_SEMITONES -> KeyLine(
-                    label = keyLabelOf(keyLabel),
-                    // Isolated, or a sentence read from the right would draw "+2" as "2+".
-                    key = text.key.orEmpty().isolatedLeftToRight(),
-                    transposition = null,
-                )
-                // A song whose key is not known is still named for what the chip opens, rather than "Playing", which
-                // read as a state.
-                KeyChipLine.LABEL_ALONE -> Text(
-                    text = keyLabel,
+            targetState = text,
+            // A chip of one line ("Key", "Capo 2") and one of a key line and its capo are drawn apart, crossfading as the
+            // outline resizes between them: in one column the key line came and went at once and the lone capo changed
+            // its size at once, so the outline jumped.
+            contentKey = { it.keyLine.isSingleLine },
+            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
+            contentAlignment = Alignment.Center,
+        ) { shown ->
+            if (shown.keyLine.isSingleLine) {
+                CrossfadingText(
+                    text = shown.capo?.let { stringResource(Res.string.song_details_capo_short, it) } ?: keyLabel,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
                 )
-                KeyChipLine.NONE -> Unit
+            } else {
+                KeyAndCapoLines(
+                    text = shown,
+                    capo = shown.capo ?: lastCapo.value,
+                    keyLabel = keyLabel,
+                )
             }
-            CapoLine(isVisible = text.capo != null && !text.namesShapes, capo = lastCapo.value, isAlone = keyLine == KeyChipLine.NONE, isAbove = false)
         }
     }
 }
 
+/** [KeyChip]'s two lines: the key's, and the capo's over or under it wherever it is not zero. */
+@Composable
+private fun KeyAndCapoLines(
+    text: KeyChipText,
+    capo: Int,
+    keyLabel: String,
+) = Column(
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    // Over shapes the capo comes first, read as the chord chart's heading ("Capo 2, Em shapes"); over a key it is the
+    // key's footnote. Two slots rather than one moved, so that a change of chord names glides it across.
+    CapoLine(isVisible = text.capo != null && text.namesShapes, capo = capo, isAbove = true)
+    when (text.keyLine) {
+        KeyChipLine.LABELLED_KEY -> KeyLine(
+            // The template as it is written, its words placed around the key by the language.
+            label = keyLabelOf(textResource(if (text.namesShapes) Res.string.song_details_dock_shapes_short else Res.string.song_details_dock_key_short)),
+            key = text.key.orEmpty(),
+            transposition = text.transpositionOnChip,
+        )
+        KeyChipLine.LABELLED_SEMITONES -> KeyLine(
+            label = keyLabelOf(keyLabel),
+            // Isolated, or a sentence read from the right would draw "+2" as "2+".
+            key = text.key.orEmpty().isolatedLeftToRight(),
+            transposition = null,
+        )
+        KeyChipLine.LABEL_ALONE, KeyChipLine.NONE -> Unit
+    }
+    CapoLine(isVisible = text.capo != null && !text.namesShapes, capo = capo, isAbove = false)
+}
+
 /**
- * [KeyChip]'s capo line, growing in from and shrinking towards the key line it sits [isAbove] or under, in the key's own
- * size where it is the chip's only line ([isAlone]: read only mode's song with a capo and no key). Unclipped, fading as its
- * room opens or closes, rather than cut through by its slot's edge.
+ * [KeyChip]'s capo line, growing in from and shrinking towards the key line it sits [isAbove] or under. Unclipped, fading
+ * as its room opens or closes, rather than cut through by its slot's edge.
  */
 @Composable
 private fun CapoLine(
     isVisible: Boolean,
     capo: Int,
-    isAlone: Boolean,
     isAbove: Boolean,
 ) = AnimatedVisibility(
     visible = isVisible,
@@ -154,7 +174,7 @@ private fun CapoLine(
 ) {
     Text(
         text = stringResource(Res.string.song_details_capo_short, capo),
-        style = if (isAlone) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
     )
