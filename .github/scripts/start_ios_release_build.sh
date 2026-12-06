@@ -192,5 +192,7 @@ done
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
 # An exception the app caught and logged is a failure too, as the desktop's start counts one (start_release_build.sh).
 grep -q "Exception" "$LOG" && fail "the whole run (the log names an exception)"
+# Every process but the tour's was marked as automated; the rotated half, the older one, first.
+cat "$LOG.1" "$LOG" 2> /dev/null | python3 "$(dirname "$0")/marked_launches.py" --at-least 2 || fail "the update check's mark (above)"
 rm -f "$MARKER"
 echo "The iOS release build started and followed every link."

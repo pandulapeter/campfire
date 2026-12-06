@@ -16,7 +16,8 @@
 #
 #     bash .github/scripts/start_android_release_build.sh APK
 
-# Every start is marked as automated, so that the update check sends nothing from a machine (ui/update/CLAUDE.md).
+# Every start is marked as automated, so that the update check sends nothing from a machine (ui/update/CLAUDE.md), which
+# marked_launches.py checks of every process in the log but the tour's.
 NO_UPDATE_CHECK="--ez com.pandulapeter.campfire.NO_UPDATE_CHECK true"
 
 APK="$1"
@@ -49,6 +50,9 @@ open_link() {
 adb uninstall "$PACKAGE" > /dev/null 2>&1 || true
 adb install "$APK" || exit 1
 adb logcat -b crash -c
+# The main buffer has to hold every process's lines from its start to the check: by PID, one whose first start line and
+# mark scrolled out while a later activity's start line is still there would fail it.
+adb logcat -G 16M || exit 1
 
 adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 check "the first launch" 15
@@ -66,6 +70,8 @@ check "a second launch" 10
 # Every screen, dialog, and menu, which the app tours by itself when the shell's debug.campfire.screen_tour property
 # says so (ScreenTour), offline, and ends with: waited for by its line in the log, bounded, never for a fixed time.
 adb shell am force-stop "$PACKAGE"
+# Every process so far was marked as automated; checked before the clear below erases them.
+adb logcat -d -v threadtime -s System.out | python3 "$(dirname "$0")/marked_launches.py" --by-pid --at-least 2 || exit 1
 adb logcat -c
 adb shell setprop debug.campfire.screen_tour true
 # -W: without it am returns before the process exists. Right after a force-stop it may still return first (the 5.8.2
@@ -101,4 +107,6 @@ adb shell am force-stop "$PACKAGE"
 open_link "song/$SONG"
 open_link paste
 open_link new
+# After the tour's clear, the only process left to check is the one the last links started.
+adb logcat -d -v threadtime -s System.out | python3 "$(dirname "$0")/marked_launches.py" --by-pid --at-least 1 || exit 1
 echo "The Android release build started and followed every link."

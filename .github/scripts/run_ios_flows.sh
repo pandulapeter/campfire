@@ -95,5 +95,8 @@ flow open_second "$FLOWS/open_second.yaml"
 
 flow editor "$FLOWS/editor.yaml"
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1 || true
+# Every process the flows started was marked as automated (ui/update/CLAUDE.md), Maestro's through its launch arguments.
+cat "$DATA/Library/Caches/campfire.log.1" "$DATA/Library/Caches/campfire.log" 2> /dev/null |
+  python3 "$(dirname "$0")/marked_launches.py" --at-least 2 || fail "the update check's mark (above)"
 rm -f "$MARKER"
 echo "The iOS release build passed every flow."

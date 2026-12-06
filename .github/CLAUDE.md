@@ -161,8 +161,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   (`.github/flows`), which find what they press by what the app tells screen readers; `run_android_flows.sh` and
   `run_ios_flows.sh` clear or reinstall the app and hand the files over between flows as the platform does (a VIEW
   intent naming a MediaStore document; an "Open with" launch, `-CampfireOpenLink`, then a share left in the App Group's
-  `ShareInbox` with its Darwin notification), every launch marked as automated as the start checks' are. Maestro is a pinned release checked against its SHA-256
-  (`install_maestro.sh`), its analytics off. Its web driver reads only the DOM, never Compose's canvas, so the web's
+  `ShareInbox` with its Darwin notification), every launch marked as automated as the start checks' are, which both
+  platforms' scripts check of every process in the app's log at their end (`marked_launches.py`). Maestro is a pinned
+  release checked against its SHA-256 (`install_maestro.sh`), its analytics off. Its web driver reads only the DOM, never Compose's canvas, so the web's
   flows are `run_web_flows.mjs`, over the DevTools protocol: Compose's accessibility mirror (`#cmp_a11y_root`), touches,
   keys, and a file drop. Android's run on the emulator started again (a step of its own). A wait is for a condition,
   bounded, never a time, and a failure prints the screen and uploads what it saw. The flows find English texts, so a

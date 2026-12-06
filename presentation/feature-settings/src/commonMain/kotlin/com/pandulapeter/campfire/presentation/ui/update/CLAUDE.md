@@ -61,7 +61,10 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
   `-CampfireNoUpdateCheck YES` (`start_ios_release_build.sh`, `run_ios_flows.sh`); both in the Maestro flows'
   `launchApp` arguments (`.github/flows`); desktop: `CAMPFIRE_NO_UPDATE_CHECK=1` in the environment
   (`start_release_build.sh`). The screen tour's start is offline whatever its launch says (`loadOfflineDefinitions`).
-  A new script that starts a release build passes it too. `tools/screenshots` (UI tests,
+  A new script that starts a release build passes it too. The Android and iOS scripts check at their end that every
+  process they started but the tour's logged `Update check: off for this launch` (`marked_launches.py`), so a script or
+  flow added later is held to it too; that line is printed once the app composes, so a script waits for that before
+  ending a launch. `tools/screenshots` (UI tests,
   flow tests, the random walk, renders, the benchmark, the promo video's footage) never reaches the remote source: its
   `fakes` bind an `UpdateCheckRepository` that answers nothing.
 - The version an answer names is stored (`UpdateCheck.latestVersion`), so every launch can offer it, a launch on a day
