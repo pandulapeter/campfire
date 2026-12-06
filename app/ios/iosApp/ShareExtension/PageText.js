@@ -419,13 +419,13 @@ function readPage() {
     }
 
     // As Graphemes counts a cluster: as wide as its letters and spacing marks (a vowel sign drawn beside its consonant one,
-    // as typed chord sheets count it; a mark drawn over or under a letter, a joiner, a Hangul vowel or final jamo, Thai
-    // and Lao's am none, an East Asian wide character two), an emoji two where drawn as one, and a mark with no letter
-    // before it one.
+    // as typed chord sheets count it, and Thai and Lao's am one; a mark drawn over or under a letter, a joiner, and a
+    // Hangul vowel or final jamo none, and an East Asian wide character two), an emoji two where drawn as one, and a mark
+    // with no letter before it one.
     function clusterWidth(cluster) {
         const wide = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
         if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) return /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wide.test(cluster) ? 2 : 1;
-        const none = /[\p{Mn}\p{Me}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F\u0E33\u0EB3]/u;
+        const none = /[\p{Mn}\p{Me}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F]/u;
         let letters = 0;
         for (const character of cluster) letters += wide.test(character) ? 2 : none.test(character) ? 0 : 1;
         return letters || (/^\p{M}/u.test(cluster) ? 1 : 0);

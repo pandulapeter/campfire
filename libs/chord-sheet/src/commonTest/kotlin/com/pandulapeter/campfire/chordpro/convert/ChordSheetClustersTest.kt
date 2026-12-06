@@ -47,9 +47,10 @@ class ChordSheetClustersTest {
     }
 
     @Test
-    fun `Thai tone marks and vowels above take no column`() {
+    fun `Thai tone marks and vowels above take no column - sara am takes one`() {
         assertEquals("[C]รักเธอ[G]หมดใจ", convert("C    G\nรักเธอหมดใจ"))
-        assertEquals("[C]น้ำใจ[G]ของเธอ", convert("C  G\nน้ำใจของเธอ"))
+        assertEquals("[C]น้ำใจ[G]ของเธอ", convert("C   G\nน้ำใจของเธอ"))
+        assertEquals("[C]น้ำ[G]ตา[Am]ไหลริน[F]ทุกคืน", convert("C G Am   F\nน้ำตาไหลรินทุกคืน"))
     }
 
     @Test

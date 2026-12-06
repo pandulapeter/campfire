@@ -92,6 +92,23 @@ class PageSnapshotScriptTest {
         assertTrue("  C  G      Am\n$word \u062A\u0648 \u0631\u0627 " in text, text)
     }
 
+    @Test
+    fun `Thai sara am takes a column of a chord row raised over its lyric`() {
+        // No chord over the sara am's syllable: one there would push the next to the same column by the gap between chords.
+        val (water, eye, flow) = listOf("\u0E19\u0E49\u0E33", "\u0E15\u0E32", "\u0E44\u0E2B\u0E25")
+        val text = snapshotTextOf(
+            """
+            <style>
+                .line { display: block; padding-top: 1.2em; }
+                .up { position: relative; top: -1.2em; }
+            </style>
+            <div><span class="line">$water<span class="up">G</span>$eye<span class="up">Am</span>$flow</span></div>
+            """.trimIndent(),
+        )
+
+        assertTrue(text.lines().any { it.trimEnd() == "  G Am" }, text)
+    }
+
     /** A chord as such pages set it, each of its name's [parts] in an element of its own (a root, then its quality). */
     private fun chord(vararg parts: String) =
         "<span class=\"anchor\"><span class=\"stack\">" + parts.joinToString("") { "<span class=\"name\">$it</span>" } + "</span></span>"

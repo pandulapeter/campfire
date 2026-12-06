@@ -119,6 +119,11 @@ class ChordProChordLinesAboveTest {
         assertEquals("\u0928\u092E[G]\u0938\u094D\u0924\u0947", ChordProChordLinesAbove.merged("  [G]\n\u0928\u092E\u0938\u094D\u0924\u0947"))
         assertEquals("\u6211[G]\u7231\u4F60", ChordProChordLinesAbove.merged("  [G]\n\u6211\u7231\u4F60"))
         assertEquals("\u0E23\u0E31\u0E01[G]\u0E40\u0E18\u0E2D", ChordProChordLinesAbove.merged(" [G]\n\u0E23\u0E31\u0E01\u0E40\u0E18\u0E2D"))
+        // Thai's sara am is a spacing vowel a monospace display draws in a column of its own.
+        assertEquals(
+            "\u0E19\u0E49\u0E33\u0E43\u0E08[G]\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D",
+            ChordProChordLinesAbove.merged("   [G]\n\u0E19\u0E49\u0E33\u0E43\u0E08\u0E02\u0E2D\u0E07\u0E40\u0E18\u0E2D"),
+        )
     }
 
     @Test

@@ -27,9 +27,9 @@ import com.pandulapeter.campfire.chordpro.text.GraphemeProperties.Kind
  * mark (an Indic vowel sign drawn beside its consonant, general category Mc) takes one, as `wcwidth` gives it: chord rows
  * typed over Devanagari, Bengali, Malayalam, and Telugu lyrics land on a word's first letter more often counted so than
  * with it taking none or with every code point taking one, and a column that gives the vowel sign none lands the chords
- * of a long line ever further right of where they were typed. The answers need no Unicode tables of the platform: the
- * properties are derived from [Char.category] and listed ranges ([GraphemeProperties]), which common code can read on
- * every target.
+ * of a long line ever further right of where they were typed. Thai and Lao's am takes one too, as `wcwidth` gives it. The
+ * answers need no Unicode tables of the platform: the properties are derived from [Char.category] and listed ranges
+ * ([GraphemeProperties]), which common code can read on every target.
  */
 public object Graphemes {
 
@@ -165,7 +165,8 @@ public object Graphemes {
             width += when {
                 isWide -> 2
                 kind == Kind.OTHER || kind == Kind.L || kind == Kind.LV || kind == Kind.LVT -> 1
-                kind == Kind.SPACING_MARK && codePoint.toChar().category == CharCategory.COMBINING_SPACING_MARK -> 1
+                // Thai and Lao's am (Lo, kept in its consonant's cluster) is drawn as a spacing vowel too.
+                kind == Kind.SPACING_MARK -> 1
                 else -> 0
             }
             index += charCount(codePoint)
