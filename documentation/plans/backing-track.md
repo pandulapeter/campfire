@@ -7,124 +7,214 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-# Plan: a backing track played from a song's grid
+# Plan: backing tracks
 
-**Status:** not started; step 1 is a spike on the sound. Asked for in
-[issue #15](https://github.com/pandulapeter/campfire/issues/15): a simple guitar playing a grid's chords in a boom-chuck
-pattern, to practice leads over it or to take over the rhythm part. `ui/` is the `com.pandulapeter.campfire.presentation.ui`
-package, in whichever `:presentation` module holds it, as in the root `CLAUDE.md`.
+**Status:** not started; step 1 is a spike on the sound and the file format. Asked for in
+[issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
+planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
+`com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
+`CLAUDE.md`.
 
 ## Decisions
 
+### What plays
+
 - **Only a grid plays.** A chord over a lyric says where it changes, not how long it lasts, and a backing that changes a
-  bar early is worse than none. A `{start_of_grid}` says it bar by bar, so a grid is the only thing with a play button;
-  nothing is ever guessed from the lyrics. The editor helps write one (step 6).
+  bar early is worse than none. A `{start_of_grid}` says it bar by bar, so the grid is the one source of the chords;
+  nothing is ever guessed from the lyrics. The editor and the Backing screen help write one.
+- **A style is data, never code.** A style is a few **tracks**, each an instrument playing a **pattern** of steps per
+  bar. A melodic pattern names chord roles (root, third, fifth, seventh, octave, the whole chord, the chord held), which
+  the arranger turns into notes for whatever chord the grid names; a drum pattern names hits. Boom-chuck, a waltz, a rock
+  beat, a ballad, and a worship pad are the same mechanism with different data, and the built-in styles are written in
+  the same format a user writes, so customizing adds no second path.
+- **Synthesized, never MIDI or samples.** No platform-neutral MIDI synthesizer exists (the web has none; iOS would need a
+  SoundFont), and samples bring a download, a license, and a size. Pure Kotlin voices, seeded and deterministic like
+  `ClickSynthesizer`, keep the README's claim that every sound is synthesized in Kotlin. v1 voices:
+  - **Guitar**: a plucked string (Karplus–Strong), strummed across a real guitar voicing.
+  - **Bass**: a filtered pluck.
+  - **Pad**: detuned oscillators, a slow attack, a low-pass filter.
+  - **Drums**: kick, snare, closed and open hi-hat, rim, and clap, synthesized; a drum machine, not a played kit.
+  - One shared **reverb** (Freeverb-style) on the mix; a pad without one sounds cheap.
+  - What synthesis does badly (acoustic piano, strings, a played drum kit) is never offered.
+- **It must not sound mechanical**: chords move to the nearest inversion at each change (voice leading), and every hit
+  gets a small seeded variation in time and loudness (humanizing), the same every run so tests can checksum it.
 - **One clock with the metronome.** The backing is a layer of the metronome engine's session, not a second player: one
-  sample-accurate clock, one audio output, one media session. Clicks and guitar are voices on it, so they cannot drift.
-  - A grid started while the click plays comes in on beat one of the next bar (`update(fromNextBar = true)`).
-  - The click started while a grid plays only unmutes the clicks on the running clock.
-  - The click's play / stop toggles the clicks, a grid's toggles the backing; the engine stops when both are off. The
-    media session's stop stops both.
-  - One tempo and time signature, the song's with its existing overrides (setlist, library, the Tempo sheet). While a
+  sample-accurate clock, one audio output, one media session. Clicks and instruments are voices on it, so they cannot
+  drift.
+  - A backing started while the click plays comes in on beat one of the next bar (`update(fromNextBar = true)`).
+  - The click started while a backing plays only unmutes the clicks on the running clock.
+  - Each control toggles its own layer; the engine stops when both are off. The media session's stop stops both.
+  - One tempo and time signature: the song's with its existing overrides (setlist, library, the Tempo sheet). While a
     backing plays, the click follows the grid's stretch of the song (its `{tempo}` and `{time}`), not the page being
     read, so paging to the melody's tab changes nothing heard.
-- **The lifecycle is the click's** (`ui/metronome`): a backing never outlives its screen, and the four rules that stop a
-  click stop it too.
-- **Synthesized, never MIDI or samples.** No platform-neutral MIDI synthesizer exists (the web has none; iOS would need a
-  SoundFont). A plucked string (Karplus–Strong) is a few dozen lines of pure Kotlin, seeded and deterministic like
-  `ClickSynthesizer`, needs no license or credit, and keeps the README's claim that every sound is synthesized in Kotlin.
-- **Always a guitar**, whatever the player's instrument: boom-chuck is the guitar's part in the band. Voiced from the
-  guitar's standard-tuning shapes (the song's `{define}`, then the player's pick, then the app's first, as `ui/chords`
-  orders them), else a close voicing of the chord's tones. It sounds what the song sounds: transposition applied, and
-  the capo raising the pitch unless Capo keeps the key is on (`ui/playing`).
-- **The style is written in the file**, since it is part of the arrangement and should travel and sync like `{time}`:
-  `{x_campfire_backing: <style>}` in the header (ChordPro leaves `x_` directives to applications; other apps ignore it).
-  v1 styles:
-  - `boom-chuck`: bass on 1 (and 3 in 4/4), chuck on the others; the bass alternates root and fifth bar by bar, a slash
-    chord's bass note taking the root's place.
-  - `waltz`: bass on 1, chuck on 2 and 3, alternating the same way.
-  - `strum`: the grid's own strum row (`|S`, `GridStrums`), down, up, and muted strokes as written, over the bass.
-  - No directive: `waltz` in 3/4 and 6/8, `strum` where the grid has a strum row, `boom-chuck` otherwise.
-- **Per device, never in the file:** the backing's volume, and muting the bass or the chuck (the cheap answer to "I play
-  the bass runs myself"). In the Metronome Playback section, so the tab and the Preferences' Metronome page show it.
-- **A Features switch, "Backing track"**, removes the play buttons and the style field; it only hides. Performance mode
-  keeps the play buttons (playing writes nothing) and hides the style field, as it hides the Tempo sheet.
-- **Loops**: the grid in playing order (repeats, voltas, `%` and `%%` expanded), after a one-bar count-in of clicks even
-  with the clicks off, until stopped. The bar being heard is lit in the grid.
-- **Not in v1:** drums, fills and bass runs, swing, tempo ramps, other instruments, and playing lyric sections.
+- **Loops**: the grid in playing order (repeats, voltas, `%`, and `%%` expanded) after a one-bar count-in of clicks, even
+  with the clicks off, until stopped. The bar being heard is lit.
+- **It sounds what the song sounds**: transposition applied, and the capo raising the pitch unless Capo keeps the key is
+  on (`ui/playing`). Guitar tracks are voiced from the guitar's standard-tuning shapes (the song's `{define}`, then the
+  player's pick, then the app's first, as `ui/chords` orders them), else a close voicing of the chord's tones; the
+  player's own instrument never changes the backing.
+
+### Where it is stored: ChordPro, always
+
+- **Everything that describes the music is in the song file**, so it travels, syncs, exports, and goes into a shared
+  link with the song, like `{time}`. Nothing of it is a preference.
+- **A style used as it ships is named**: `{x_campfire_backing: <id>}` in the header. Built-in ids are stored values:
+  never renamed.
+- **A style of the song's own is an environment** in the file, and the directive then names it:
+
+  ```
+  {x_campfire_backing: Driving rock}
+  {start_of_x_campfire_backing: name="Driving rock"}
+  kick:   x . . . x . x .
+  snare:  . . x . . . x .
+  hat:    x x x x x x x x
+  bass:   R . . R 5 . R .
+  guitar: . . X . . . X .
+  pad:    ~
+  {end_of_x_campfire_backing}
+  ```
+
+  One line per track: its name (the instrument, or `name instrument` where two tracks share one), then the steps of a
+  bar, `|` between the bars of a longer pattern. The exact tokens (`.` rest, `x` / `X` hit / accent, `R 3 5 7 8` chord
+  roles, `-` hold, `~` the chord held for the bar, `strum` to follow the grid's own `|S` row) are fixed in step 2 with
+  their tests; the shape is what this plan decides. Room is left for a part (`part="chorus"`) and a fill, which are not
+  v1.
+- ChordPro leaves `x_` directives and environments to applications. Campfire draws neither in the song view or the PDF
+  (it is the player's data, like `{define}`'s numbers); the editor shows it as text, highlighted.
+- **Reusing a style copies it.** Picking a custom style for a song writes its environment into that song, so a song never
+  depends on another file to sound right, and a shared song plays the same on another device. The styles offered are the
+  built-ins and every distinct style environment found in the library (read with the song summaries), each named with the
+  song it came from.
+- **Per device, never in the file:** volume per instrument kind and mutes (the cheap answer to "I play the bass part
+  myself"), in a Backing section beside the metronome's Playback section, on the tab and in the Preferences.
+
+### Where it is played: embedded, and a screen of its own
+
+Like the metronome: a full version inside song details that uses the song's settings, and a main screen where people do
+whatever they like.
+
+- **In a song** (song details and the editor's preview, never the PDF): a play / stop on each grid with chords, playing
+  the song's style (automatic where the song names none: a waltz in 3/4 and 6/8, the strum row where the grid has one, a
+  plain strum otherwise); starting one stops another. A key toggles the backing of the first grid on the page, declared
+  in the `KeyShortcut` table, so a pedal reaches it. Its mixer is the dock's tempo chip's sheet, one more section.
+  Nothing here edits the style: **Edit backing** opens the Backing screen on the song.
+- **The Backing screen** (`:presentation:feature-backing`, a main screen beside the Metronome): a progression of bars
+  (tap a bar to pick its chord, add, remove, repeat), the tempo, time signature, and key, a style picker, a mixer of the
+  style's tracks (instrument, volume, mute), play / stop, and the click. Its working state is a ChordPro text (a header,
+  a grid, and the style's environment), kept on the device like the editor's draft, so it survives a restart and is
+  never synced until saved.
+  - Opened from the main menu, it starts from its last state and writes nothing; **Save as song** makes a song of it
+    (asking for a title), which then opens in song details.
+  - Opened on a song (Edit backing), it edits that song's backing only: **Save** writes the grid and the style back into
+    the file, and leaving with changes asks save / discard / cancel, as the editor does. Nothing but Save writes.
+  - A song with several grids picks which one it edits.
+- **Customizing a pattern**: v1 edits a style's text in the editor (the format is meant to be written by hand). The
+  step-grid editor on the Backing screen is step 9, a feature of its own.
+
+### Switches and the rest
+
+- **A Features switch, "Backing tracks"**, removes the Backing screen, the play buttons, Edit backing, and the mixer; it
+  only hides. With every main screen off, Settings is the root as today (`ui/navigation`).
+- Performance mode keeps the play buttons (playing writes nothing) and hides Edit backing and Save.
+- **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
+  Backing screen is a third screen allowed to play.
+- **Not in v1:** an electric piano and further instruments, parts and fills by section, swing, tempo ramps, and the
+  step-grid editor.
 
 ## Where it hooks in today
 
 - Grids: `GridToken` (`:libs:chordpro`'s `model/ChordProLine.kt`) and the strum rows (`syntax/GridStrums.kt`);
   `ui/songLayout/GridBars.kt` (`:presentation:song-view`) already reads a line into `GridBar`s with beats, holds, and
   repeats, internal to the layout.
+- Delegated environments (`abc`, `ly`, `svg`) as `ChordProLine.Verbatim` runs: the model for the backing environment.
 - The engine: `Metronome` / `MetronomePattern` (`:libs:metronome:api`), `ClickMixer` and `ClickSynthesizer`
-  (`:libs:metronome:implementation`); the web output schedules each click on the `AudioContext` clock.
+  (`:libs:metronome:implementation`); the web output schedules each sound on the `AudioContext` clock.
 - What a click plays for: `ui/metronome/MetronomeContext.kt` (`:presentation:music`), tested; the song's click lives in
-  its dock (`ui/screens/songDetails/dock`).
-- The editor's Grid button and `GridEdits.kt` (`ui/screens/songEditor/toolbar`); About the song's form for the style.
+  its dock (`ui/screens/songDetails/dock`); the Metronome tab is `:presentation:feature-metronome`, the template for the
+  Backing screen's place in the navigation.
+- The editor's Grid button and `GridEdits.kt` (`ui/screens/songEditor/toolbar`); its draft (`ui/state/editor`), the
+  template for the Backing screen's.
 - Feature switches: `UserPreferences` and `FeatureSwitches.kt`, with `isTunerEnabled` as the template.
 
 ## Steps
 
-### 1. Spike: the sound
+### 1. Spike: the sound and the format
 
-- A plucked-string voice and a damped chuck rendered on the desktop, then on the Galaxy S9's speaker, an iPhone's, and
-  laptop speakers: how many harmonics a bass string needs on a phone (the tuner's `ToneSynthesizer` met the same
-  problem), and how long a voice rings before it is cut.
-- The web output: each hit rendered to a buffer and scheduled on the `AudioContext` like a click; check a 2 s buffer per
-  hit at 240 bpm stays inside the 100 ms lookahead's budget.
-- CPU on the S9 and in a wasm tab with the screen off (the output must not underrun).
+- The four voices and the reverb rendered on the desktop, then on the Galaxy S9's speaker, an iPhone's, and laptop
+  speakers: how many harmonics a bass needs on a phone (the tuner's `ToneSynthesizer` met the same problem), how long a
+  voice rings, how the pad and the reverb sound at phone volume.
+- The web output: each hit rendered to a buffer and scheduled on the `AudioContext` like a click, a pad's long notes
+  included, within the 100 ms lookahead.
+- CPU with every track playing at 200 bpm, on the S9 and in a wasm tab with the screen off (no underrun).
+- The format in other apps: what the ChordPro reference implementation and the apps Campfire imports from do with an
+  unknown `x_` environment (skip it, or print it as text); if one prints it, note it here.
 
-The spike ends in a note added here: the voice's parameters, render cost, and the speakers it was judged on.
+The spike ends in a note added here: the voices' parameters, render cost, the speakers they were judged on, and the
+format verdict.
 
-### 2. The playing order (`:libs:chordpro`, `explicitApi`)
+### 2. The format (`:libs:chordpro`, `explicitApi`)
 
+- The style model and its reader: the environment, the directive, the tokens, two-bar patterns; total, as the parser is
+  (an unreadable step is a rest, an unknown instrument a muted track). And its writer, for the Backing screen's Save,
+  which round-trips a style read from a file byte for byte when unchanged.
 - `ChordProGridPlayback`: a grid run into the bars in the order they are heard, each a list of (chord, beats), with
-  repeats, voltas, `%`, `%%`, multi-chord cells (`C~G`), and holds; a strum row's strokes attached to the bars above.
-  `GridBars` in song-view moves onto it where it can, so the drawing and the playing never disagree.
-- The header reads `{x_campfire_backing}` (the parser is total: an unknown style is no style).
-- Tests: every bar-line kind, nested voltas, a grid with no chords (nothing to play), a 3/4 grid, a strum row.
+  repeats, voltas, `%`, `%%`, multi-chord cells (`C~G`), and holds, a strum row's strokes attached to the bars above.
+  `GridBars` in song-view moves onto it where it can, so drawing and playing never disagree.
+- The summary reads the style names a song defines (for the picker).
+- Tests: every token, every bar-line kind, nested voltas, a grid with no chords (nothing to play), a 3/4 grid, a strum
+  row, writer round trips.
 
 ### 3. The engine (`:libs:metronome`)
 
-- `MetronomePattern` gains an `accompaniment`: bars of hits (tick offset, notes as MIDI numbers, kind, level), looped,
+- `MetronomePattern` gains an `accompaniment`: tracks of hits (tick offset, MIDI notes, duration, level, voice), looped,
   plus whether the clicks sound. The API stays app-agnostic: no chord, grid, or style reaches it.
-- `PluckSynthesizer` (step 1's voice), seeded, with a golden checksum test as `ClickSynthesizer` has; the mixer gives the
-  same samples however the stream is chunked. `canSound` / `hasUnmutedBeat` count the accompaniment, so a backing with
-  the clicks muted is not stopped as silence.
-- `beats` carries the accompaniment's bar index, for the lit bar.
-- Tests on virtual time: starting a backing mid-click lands on the next bar, toggling either layer leaves the other
-  untouched, a tempo change applies from the next beat to both.
+- The voices, the reverb, and the mixer, seeded, with golden checksum tests as `ClickSynthesizer` has; the same samples
+  however the stream is chunked. `canSound` / `hasUnmutedBeat` count the accompaniment, so a backing with the clicks
+  muted is not stopped as silence. `beats` carries the accompaniment's bar index, for the lit bar.
+- Tests on virtual time: a backing started mid-click lands on the next bar; toggling either layer leaves the other alone;
+  a tempo change applies to both from the next beat.
 
 ### 4. The arranger (`:presentation:music`, `ui/backing`, pure)
 
-- Playing order + style + time signature + voicings + transposition and capo → the accompaniment.
-- Tests: boom-chuck in 2/4 and 4/4, waltz, a strum row, root–fifth alternation, a slash chord's bass, a chord with no
-  guitar shape, a capo with and without Capo keeps the key.
+- Playing order + style + time signature + voicings + transposition and capo → the accompaniment; voice leading and
+  humanizing here.
+- Tests: each role on major, minor, seventh, and slash chords, a pattern longer than the grid, voice leading across a
+  progression, a capo with and without Capo keeps the key, the same input giving the same hits.
 
-### 5. The controller (`:presentation:state` and `ui/metronome`)
+### 5. The built-in styles
 
-- Backing state beside the click's in `MetronomeContext`: which grid, whether the clicks sound; the four stop rules;
-  following the grid's stretch while it plays.
-- The preferences (volume, the two mutes) and the Features switch; breadcrumbs for start, stop, and why it stopped
-  (kinds only).
+- Written in the format as files in `composeResources/files`, read by the same reader: boom-chuck, waltz, strum, folk,
+  pop, rock, ballad, and worship pad. Each judged by ear on the spike's speakers; a test reads every one without a
+  problem.
 
-### 6. The UI
+### 6. The controller (`:presentation:state` and `ui/metronome`)
 
-- A play / stop button on each grid with chords, in the song view (song details and the editor's preview, never the
-  PDF); starting one stops another. The heard bar lit, animated.
-- A key to toggle the backing of the first grid on the page, declared in the `KeyShortcut` table, so a pedal or keyboard
-  reaches it (pedal-only reading).
-- About the song: a Backing field (Automatic, Boom-chuck, Waltz, Strum pattern) writing the directive.
-- The editor's Grid menu: **Chart from chords**, the section at the caret as a grid of one bar per chord change, for the
-  user to correct. Derived from the song's own chords, not invented, so it keeps the Shortcuts' "scaffolding, not music"
-  rule.
-- Strings in every language; the root `CLAUDE.md`'s product rules gain a line, the packages their `CLAUDE.md`s.
+- Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
+  stop rules, following the grid's stretch while it plays.
+- The per-device mixer preferences and the Features switch; breadcrumbs for start, stop, why it stopped, and which style
+  kind (built-in or custom, never a name).
+
+### 7. In a song
+
+- The grid's play button, the lit bar (animated), the key, the dock sheet's mixer section, Edit backing.
 - A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
   bar; the Features switch takes it away.
 
-### 7. Later, if asked
+### 8. The Backing screen
 
-- Drums: a light synthesized kit (kick, snare or brushes on 2 and 4, hi-hat), same synthesizer, its own mute.
-- A bass-only voice, swing, and a tempo ramp for practice.
+- `:presentation:feature-backing`, its navigation entry and icon, its draft, the progression, style picker, mixer, Save
+  as song, Save to a song with the unsaved-changes question. Within the pinned-height budget at 360 × 640 dp.
+- The editor: the backing environment in the Shortcuts' Grid menu (a built-in's text to start from) and the directives
+  reference; **Chart from chords**, the section at the caret as a grid of one bar per chord change for the user to
+  correct (derived from the song's own chords, so it keeps the Shortcuts' "scaffolding, not music" rule).
+- Strings in every language; the root `CLAUDE.md`'s product rules gain their lines, the packages their `CLAUDE.md`s.
+- UI tests: Save as song writes a file the song view plays the same; Edit backing and Discard leave the file unchanged.
+
+### 9. The step-grid editor
+
+- On the Backing screen: a row per track, a cell per step, tap to cycle (rest, hit, accent; for melodic tracks the role),
+  add or remove a track, choose its instrument, one or two bars. It edits the style's text, so the file stays the truth.
+
+### 10. Later, if asked
+
+- An electric piano (FM), more drum sounds, parts and fills by section, swing, a tempo ramp for practice.
