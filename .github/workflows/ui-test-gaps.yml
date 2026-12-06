@@ -37,6 +37,8 @@ concurrency:
 jobs:
   fill:
     name: Fill the gaps
+    # What it adds is pushed onto main, so a run dispatched from another branch would push that branch's commits there.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
