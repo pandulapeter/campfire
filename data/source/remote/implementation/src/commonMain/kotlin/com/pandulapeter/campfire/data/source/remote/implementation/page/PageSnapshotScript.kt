@@ -30,9 +30,14 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * does (or ends just before it), on the same line of the same block (a word ending a line the page wrapped is level with
  * the word before it, and not over the next line's first one; a `<br>` or a kept
  * line break between them is another line, which is how a chord row over its lyric in a `<pre>` or a block of its own
- * stays as it is). Where the page has two or more, each line holding them is written as a chord row, every chord at
- * the column of the character it was drawn over, above the line's words, which is the shape the import reads a
- * chord sheet in. A ruby's reading and a `<pre>`'s text are never taken for one.
+ * stays as it is). A chord in a box positioned absolutely inside an inline one (a zero-width anchor in the word, as
+ * Tamil and Czech songbooks set it) stands in that inline box's line, is one chord whatever elements its name
+ * is set in (a root and its quality apart), and is read set inline where the anchor is, since
+ * `innerText` would set the box on a line of its own. Where the page has two or more, each line holding them is written
+ * as a chord row, every chord at the column of the character it was drawn over, above the line's words, which is the
+ * shape the import reads a chord sheet in: columns counted as `:libs:chordpro`'s `Graphemes` counts a monospace
+ * display's (`columnOf`), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
+ * and a `<pre>`'s text are never taken for one.
  *
  * A page that sets each word or syllable as a block or a flex item of its own, a chord stacked over one in a box of its
  * own (lecarnetdenotes.com), reaches `innerText` a chunk a line. A chord's name whose middle sits above the top of the
@@ -72,10 +77,14 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
     }
     const sentinels = [];
+    const lifted = [];
     try {
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
-        const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
+        // A box set apart from the flow inside an inline one (a chord in an absolutely positioned box over a zero-width
+        // anchor in the word) stands where that inline box is, in its line.
+        const isLifted = (element) => element.parentElement !== null && isInline(element.parentElement) && getComputedStyle(element).position === 'absolute';
+        const block = (element) => { let at = element; while (at.parentElement && (isInline(at) || isLifted(at))) at = at.parentElement; return at; };
         const beside = (element, back) => {
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
             walker.currentNode = back ? element : (element.lastChild || element);
@@ -217,8 +226,18 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         };
         const raised = [];
         const stacked = new Map();
-        for (const element of document.body ? document.body.querySelectorAll('*') : []) {
-            if (element.childElementCount || element.closest('pre, ruby, script, style, noscript, textarea')) continue;
+        // A lifted box is one chord whatever it holds, a name set in two elements (a root and its quality) included.
+        const liftedOf = (element) => {
+            let found = null;
+            for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) found = at;
+            return found;
+        };
+        const seen = new Set();
+        for (const leaf of document.body ? document.body.querySelectorAll('*') : []) {
+            if (leaf.childElementCount || leaf.closest('pre, ruby, script, style, noscript, textarea')) continue;
+            const element = liftedOf(leaf) || leaf;
+            if (seen.has(element)) continue;
+            seen.add(element);
             const name = element.textContent.trim();
             const match = name.length <= 12 && chord.exec(name);
             if (!match || match[0] !== name) continue;
@@ -266,8 +285,16 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             rows[i].element.appendChild(close);
             sentinels.push(open, close);
         }
+        // innerText sets a box drawn out of the flow on a line of its own, cutting the word around a lifted chord: for the
+        // read alone, that box is set inline where its anchor is.
         if (chords >= 2) {
             for (const element of inline) {
+                for (let at = element, owner = block(element); at && at !== owner; at = at.parentElement) {
+                    if (!isLifted(at)) continue;
+                    lifted.push({element: at, style: at.getAttribute('style')});
+                    at.style.setProperty('position', 'static', 'important');
+                    at.style.setProperty('display', 'inline', 'important');
+                }
                 const open = document.createTextNode('\uE000');
                 const close = document.createTextNode('\uE001');
                 element.insertBefore(open, element.firstChild);
@@ -279,6 +306,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         // music font's glyphs). A character reference the page prints as text (a site escaping its text twice) is read as
         // the character it names. Where each part read from its drawing ends up is kept for its marks.
         const inner = document.body ? document.body.innerText : '';
+        restore(lifted);
         const spans = [];
         let read = '';
         let last = 0;
@@ -312,7 +340,8 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
                 const name = part.trim();
                 if (!name) return;
                 placed.push({at: words.length, name: name});
-                chords = chords.padEnd(chords.length && chords.length >= words.length ? chords.length + 1 : words.length) + name;
+                const column = columnOf(words);
+                chords = chords.padEnd(chords.length && chords.length >= column ? chords.length + 1 : column) + name;
             });
             if (rtl) {
                 const rows = rightToLeftRows(words, placed);
@@ -332,7 +361,43 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         return JSON.stringify({text: text, title: document.title || '', address: location.href, marks: marks});
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
+        restore(lifted);
         shown.remove();
+    }
+
+    function restore(lifted) {
+        for (const at of lifted.splice(0)) if (at.style === null) at.element.removeAttribute('style'); else at.element.setAttribute('style', at.style);
+    }
+
+    // The columns a monospace display gives a text, as :libs:chordpro's Graphemes counts them, which the chord sheet's
+    // reading of a chord row over its lyric goes by: a cluster as wide as its letters (a mark, a joiner, a Hangul vowel or
+    // final jamo, Thai and Lao's am none, an East Asian wide character two), an emoji two where drawn as one, and a mark
+    // with no letter before it one. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and
+    // joined characters after it.
+    function columnOf(text) {
+        const wide = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
+        const none = /[\p{M}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F\u0E33\u0EB3]/u;
+        let clusters;
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            clusters = Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(text), (part) => part.segment);
+        } else {
+            clusters = [];
+            for (const character of text) {
+                const last = clusters.length ? clusters[clusters.length - 1] : '';
+                if (last && (/[\p{M}\u200C\u200D\uFE0F\u{1F3FB}-\u{1F3FF}]/u.test(character) || last.endsWith('\u200D'))) clusters[clusters.length - 1] += character; else clusters.push(character);
+            }
+        }
+        let width = 0;
+        for (const cluster of clusters) {
+            if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) {
+                width += /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wide.test(cluster) ? 2 : 1;
+                continue;
+            }
+            let letters = 0;
+            for (const character of cluster) letters += wide.test(character) ? 2 : none.test(character) ? 0 : 1;
+            width += letters || (/^\p{M}/u.test(cluster) ? 1 : 0);
+        }
+        return width;
     }
 
     function decodeReferences(text) {
