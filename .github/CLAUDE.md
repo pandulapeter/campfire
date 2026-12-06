@@ -134,6 +134,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   a minute apart, then two) when its output names a failed download: Maven Central answers the runners' shared
   addresses with 429 now and then, which Gradle does not retry. The runs again read Google's mirror of it
   instead. Any other failure ends the step at once.
+- **The jobs that start a release build are bounded** (`timeout-minutes`, about twice their longest run), and the steps
+  that drive the app more tightly, so that a hang fails the step and its screen is still uploaded (a job that times out
+  is cancelled, its `if: failure()` steps skipped); raise a bound when a job's usual time grows, rather than removing it.
 - `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
   links the framework the store gets.
 - Claude Code, on the Anthropic credits: `fix-issues.yml` (by hand) lands the plans in `documentation/issues/` in the
@@ -190,7 +193,7 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   so each step waits (bounded) for what it expects, every link for the app's "App link opened" line, and a failure
   prints the simulator's own log of the app.
 - **`ios-release` is left out where it could only repeat itself**: Kotlin/Native's release link is not cacheable and
-  takes the runner some three quarters of an hour (ten minutes on an M4 Pro), more than twice any other job of a push.
+  takes the runner about an hour (ten minutes on an M4 Pro), more than twice any other job of a push.
   `ios-release-inputs` (Linux) hashes every file that may reach the iOS app or the check
   (`ios_release_inputs.py`: everything but what it names as never read, so a new folder counts until named there),
   and a push to `main` whose build started leaves a cache entry of a few bytes, `ios-release-started@<hash>`. A push or a pull

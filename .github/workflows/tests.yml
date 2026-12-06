@@ -206,6 +206,7 @@ jobs:
     name: Compile every platform
     if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -276,6 +277,7 @@ jobs:
     name: Start the Android release build
     if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -308,6 +310,7 @@ jobs:
           done
           exit 1
       - name: Start the release build on an emulator
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -320,6 +323,7 @@ jobs:
       # The first launch and a second start, two song files opened with the app, and a song typed in the editor, as a
       # user takes them in the first minutes (run_android_flows.sh), on the same emulator started again.
       - name: Drive the release build through its flows on an emulator
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -560,6 +564,7 @@ jobs:
     needs: ios-release-inputs
     if: ${{ !cancelled() && inputs.part != 'others' && needs.ios-release-inputs.outputs.unchanged != 'true' }}
     runs-on: xcode-27
+    timeout-minutes: 180
     env: &ios-release-env
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps: &ios-release
@@ -585,12 +590,14 @@ jobs:
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
       - name: Start the release build on the simulator
+        timeout-minutes: 40
         run: bash .github/scripts/start_ios_release_build.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app"
       - name: Install Maestro
         run: bash .github/scripts/install_maestro.sh
       # The first launch and a second start, a song file opened with the app and another shared to it, and a song typed
       # in the editor, as a user takes them in the first minutes (run_ios_flows.sh), on the simulator the start booted.
       - name: Drive the release build through its flows on the simulator
+        timeout-minutes: 30
         run: >-
           bash .github/scripts/run_ios_flows.sh "$RUNNER_TEMP/ios-build/Release-iphonesimulator/Campfire.app" ""
           "$RUNNER_TEMP/ios-flows"
@@ -639,6 +646,7 @@ jobs:
     needs: [ ios-release-inputs, ios-release-unacquired ]
     if: ${{ !cancelled() && needs.ios-release-unacquired.outputs.retry == 'true' }}
     runs-on: xcode-27
+    timeout-minutes: 180
     env: *ios-release-env
     steps: *ios-release
 
@@ -659,6 +667,7 @@ jobs:
     needs: [ ios-release-inputs, ios-release-again-unacquired ]
     if: ${{ !cancelled() && needs.ios-release-again-unacquired.outputs.retry == 'true' }}
     runs-on: xcode-27
+    timeout-minutes: 180
     env: *ios-release-env
     steps: *ios-release
 
@@ -804,6 +813,7 @@ jobs:
     needs: test-macos
     if: ${{ !cancelled() && inputs.part != 'others' }}
     runs-on: macos-latest
+    timeout-minutes: 60
     steps: &desktop-release-macos
       - name: Check out repository
         uses: actions/checkout@v7
@@ -862,6 +872,7 @@ jobs:
     needs: desktop-release-macos-unacquired
     if: ${{ !cancelled() && needs.desktop-release-macos-unacquired.outputs.retry == 'true' }}
     runs-on: macos-latest
+    timeout-minutes: 60
     steps: *desktop-release-macos
 
   desktop-release-macos-again-unacquired:
@@ -881,6 +892,7 @@ jobs:
     needs: desktop-release-macos-again-unacquired
     if: ${{ !cancelled() && needs.desktop-release-macos-again-unacquired.outputs.retry == 'true' }}
     runs-on: macos-latest
+    timeout-minutes: 60
     steps: *desktop-release-macos
 
   # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things
@@ -890,6 +902,7 @@ jobs:
     name: Start the Windows desktop release build
     if: ${{ inputs.part != 'apple' }}
     runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
         # Git Bash, so the steps read as publish-windows.yml's do.
@@ -944,6 +957,7 @@ jobs:
     name: Start the Linux arm64 desktop release build
     if: ${{ inputs.part != 'apple' }}
     runs-on: ubuntu-22.04-arm
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
