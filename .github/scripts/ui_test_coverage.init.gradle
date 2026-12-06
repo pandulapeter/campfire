@@ -1,0 +1,37 @@
+// This file is part of Campfire.
+// Copyright (c) Pandula Péter 2017-2026.
+// https://github.com/pandulapeter/campfire
+//
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+// If a copy of the MPL was not distributed with this file, You can obtain one at
+// https://mozilla.org/MPL/2.0/.
+
+// Which lines of the shared UI the UI tests run, for cover-changes.yml only: JaCoCo is put on :tools:screenshots' tests
+// from here rather than from the build, so no other build carries its agent. `uiTestCoverage` writes the XML report
+// uncovered_changes.py reads, of the :presentation modules' classes alone (what the UI tests are there to reach).
+allprojects { project ->
+    if (project.path != ':tools:screenshots') return
+    // After the build script, which is what makes the test task.
+    project.afterEvaluate {
+        project.apply plugin: 'jacoco'
+        project.tasks.named('test') { test ->
+            // The app's own classes only: instrumenting Compose and Skiko as well would slow every frame of every test.
+            test.jacoco.includes = ['com.pandulapeter.campfire.*']
+        }
+        project.tasks.register('uiTestCoverage', JacocoReport) { report ->
+            def test = project.tasks.named('test')
+            report.dependsOn(test)
+            report.executionData(test.map { it.jacoco.destinationFile })
+            def presentation = project.rootProject.file('presentation')
+            def presentationJars = project.configurations.getByName('testRuntimeClasspath').filter {
+                it.toPath().startsWith(presentation.toPath()) && it.name.endsWith('.jar')
+            }
+            report.classDirectories.setFrom(project.provider { presentationJars.files.collect { project.zipTree(it) } })
+            report.reports {
+                xml.required = true
+                html.required = false
+                csv.required = false
+            }
+        }
+    }
+}
