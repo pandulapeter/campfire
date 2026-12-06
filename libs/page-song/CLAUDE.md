@@ -29,7 +29,8 @@ weights' bytes to `PageSong`, which only answers line indices and never changes 
   fixtures regenerated (`export.py --fixtures`, then copied into `src/desktopTest/resources`). Lengths are code points
   as Python counts them, `\s` is Python's `str.isspace`, `\b` and `\w` are Unicode, and ignore-case is Python's simple
   case folding; the patterns are written so every engine (JVM, Kotlin/Native, the browser's) reads them alike, and
-  `LineFeaturesTest` runs them on each. Past the BMP, only CJK ideographs count as letters.
+  `LineFeaturesTest` runs them on each. Past the BMP, only CJK ideographs count as letters; within it, a mark (a
+  Devanagari or Tamil vowel sign) counts as one too, a variation selector not.
 - **Weights format**: `tools/page-model/export.py`'s docstring and `write`/`tensors`: a count of models, each one
   `PageModelWeights`, read by `PageModelWeights.of`, which refuses another magic, version, model count outside 1 to 8,
   feature or label count, or size. `PageSong` runs every model and scores a line by the mean of their softmax, as

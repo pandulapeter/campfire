@@ -127,7 +127,8 @@ FIXTURE_PAGE = [
     "site.community", "visit example.com.", "example.comé", "HTTP://EXAMPLE", "A|--2--2--0--2--|", "D#|-------5h7p5--|",
     "|-0-0-0-0-0-0-|", "e|0 1 2 3 4 5 6 7|", "Ve\u200brse 1", "G\u00a0\u00a0D", "\u3000Chorus", "G\u2003Am", "\u001fG D",
     "\U00020000\U00020001 CJK", "\U0001f3f4\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f flag", "\u00ad",
-    "   ", "\t\tG\tD",
+    "   ", "\t\tG\tD", "तुम ही हो, अब तुम ही हो", "நீ தானே என் பொன்வசந்தம்", "আমার সোনার বাংলা", "ਵਾਹਿਗੁਰੂ ਜੀ",
+    "മലയാളം പാട്ട്", "\u2764\ufe0f like",
 ]
 FIXTURE_PAGE_MARKS = {
     0: {"link": 1, "newBlock": 1, "landmark": 1, "size": 0.88, "bold": 0, "italic": 0, "monospace": 0, "heading": 0},

@@ -36,6 +36,12 @@ class LineFeaturesTest {
         assertEquals(2 / 4f, features[7])
     }
 
+    @Test
+    fun `a vowel sign counts as a letter but a variation selector does not`() {
+        assertEquals(16 / 23f, lineFeaturesOf(PageLine("तुम ही हो, अब तुम ही हो"), PageLineSource.PAGE)[7])
+        assertEquals(4 / 7f, lineFeaturesOf(PageLine("\u2764\uFE0F like"), PageLineSource.PAGE)[7])
+    }
+
     /** Each line, then the trainer's answers in the order the test reads them: chord row, tab, heading, labelled, address. */
     private val rows = listOf(
         "Home  Songs  Artists  Log in" to ".....",
@@ -110,5 +116,11 @@ class LineFeaturesTest {
         "\u00AD" to ".....",
         "   " to ".....",
         "\u0009\u0009G\u0009D" to "X....",
+        "तुम ही हो, अब तुम ही हो" to ".....",
+        "நீ தானே என் பொன்வசந்தம்" to ".....",
+        "আমার সোনার বাংলা" to ".....",
+        "ਵਾਹਿਗੁਰੂ ਜੀ" to ".....",
+        "മലയാളം പാട്ട്" to ".....",
+        "\u2764\uFE0F like" to ".....",
     )
 }

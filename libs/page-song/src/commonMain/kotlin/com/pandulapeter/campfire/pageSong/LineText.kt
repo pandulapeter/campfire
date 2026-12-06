@@ -92,6 +92,15 @@ internal fun isLetter(codePoint: Int) = when {
     else -> codePoint in 0x20000..0x323AF
 }
 
+/**
+ * `lines.py`'s `is_letter`: a letter, or a mark of the BMP written with one (a Devanagari, Tamil, or Bengali vowel sign
+ * or virama), but no variation selector, which follows an emoji.
+ */
+internal fun isLetterOrMark(codePoint: Int) = isLetter(codePoint) ||
+    codePoint < SUPPLEMENTARY &&
+    codePoint !in 0xFE00..0xFE0F &&
+    codePoint.toChar().category.let { it == CharCategory.NON_SPACING_MARK || it == CharCategory.COMBINING_SPACING_MARK }
+
 /** Python's `\w`: a letter, a number of any kind, or an underscore. */
 internal fun isWordCharacter(codePoint: Int) = when {
     codePoint == '_'.code -> true

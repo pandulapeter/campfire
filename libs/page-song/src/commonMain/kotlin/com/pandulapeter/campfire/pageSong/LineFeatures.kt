@@ -26,7 +26,7 @@ internal fun lineFeaturesOf(line: PageLine, source: PageLineSource): FloatArray 
     while (end > start && isSpace(codePoints[end - 1])) end--
     val stripped = LineText(codePoints.copyOfRange(start, end))
     val length = stripped.codePoints.size
-    val letters = stripped.codePoints.count(::isLetter)
+    val letters = stripped.codePoints.count(::isLetterOrMark)
     val values = doubleArrayOf(
         flag(source == PageLineSource.DOCUMENT),
         flag(length == 0),

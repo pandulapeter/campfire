@@ -45,6 +45,17 @@ def visible(text):
     return "".join(character for character in text if unicodedata.category(character) != "Cf")
 
 
+def is_letter(character):
+    """
+    A letter, or a mark written with one: Devanagari's, Tamil's, Bengali's vowel signs and viramas are marks, and a
+    lyric in those scripts would otherwise read as half symbols. Only the BMP's marks, and no variation selector, which
+    follows an emoji rather than a letter.
+    """
+    if character.isalpha():
+        return True
+    return unicodedata.category(character) in ("Mn", "Mc") and character < "\U00010000" and not "\ufe00" <= character <= "\ufe0f"
+
+
 def normalized(text):
     """
     A line's words for matching across sources: NFC, lowercase, punctuation and spacing folded. A combining mark stays
@@ -117,7 +128,7 @@ def features(line, source):
     """
     text = visible(line["text"])
     stripped = text.strip()
-    letters = sum(1 for c in stripped if c.isalpha())
+    letters = sum(1 for c in stripped if is_letter(c))
     values = [
         1.0 if source == "document" else 0.0,
         1.0 if not stripped else 0.0,
