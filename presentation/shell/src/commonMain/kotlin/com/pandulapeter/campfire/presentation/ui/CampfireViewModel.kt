@@ -27,17 +27,14 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.SongFilter
-import com.pandulapeter.campfire.domain.api.sync.CancelSyncConnectionUseCase
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.ClearCoverArtCacheUseCase
-import com.pandulapeter.campfire.domain.api.sync.ConnectSyncProviderUseCase
 import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
-import com.pandulapeter.campfire.domain.api.sync.DisconnectSyncProviderUseCase
 import com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetSharedLinksUseCase
@@ -46,7 +43,6 @@ import com.pandulapeter.campfire.domain.api.sharing.StopSharingEverythingUseCase
 import com.pandulapeter.campfire.domain.api.sharing.StopSharingUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.EditSongsUseCase
-import com.pandulapeter.campfire.domain.api.sync.ForgetSyncConnectionUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtCacheSizeUseCase
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
@@ -58,7 +54,6 @@ import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.LoadSongCreditsUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
-import com.pandulapeter.campfire.domain.api.sync.RestoreSyncUseCase
 import com.pandulapeter.campfire.domain.api.setlists.SaveSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.SaveSongContentUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.SearchCoverArtUseCase
@@ -125,6 +120,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelC
 import com.pandulapeter.campfire.presentation.ui.chords.ChordToolStates
 import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOfText
 import kotlinx.coroutines.Dispatchers
+import com.pandulapeter.campfire.presentation.ui.sync.SyncConnectionUseCases
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -162,12 +158,8 @@ class CampfireViewModel(
     saveSongContent: SaveSongContentUseCase,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val setChordProTag: SetChordProTagUseCase,
-    private val connectSyncProvider: ConnectSyncProviderUseCase,
-    disconnectSyncProvider: DisconnectSyncProviderUseCase,
-    cancelSyncConnection: CancelSyncConnectionUseCase,
-    forgetSyncConnection: ForgetSyncConnectionUseCase,
+    syncConnectionUseCases: SyncConnectionUseCases,
     cancelSynchronization: CancelSynchronizationUseCase,
-    restoreSync: RestoreSyncUseCase,
     synchronizeLibrary: SynchronizeLibraryUseCase,
     synchronizeOnReturn: SynchronizeOnReturnUseCase,
     watchRemoteChanges: WatchRemoteChangesUseCase,
@@ -327,11 +319,7 @@ class CampfireViewModel(
         messageSink = messageSink,
         getSyncState = getSyncState,
         getSyncProviders = getSyncProviders,
-        connectSyncProvider = connectSyncProvider,
-        disconnectSyncProvider = disconnectSyncProvider,
-        cancelSyncConnection = cancelSyncConnection,
-        forgetSyncConnection = forgetSyncConnection,
-        restoreSync = restoreSync,
+        connectionUseCases = syncConnectionUseCases,
         synchronizeLibrary = synchronizeLibrary,
         synchronizeOnReturn = synchronizeOnReturn,
         watchRemoteChanges = watchRemoteChanges,

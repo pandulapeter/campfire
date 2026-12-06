@@ -13,14 +13,9 @@ import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
-import com.pandulapeter.campfire.domain.api.sync.CancelSyncConnectionUseCase
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
-import com.pandulapeter.campfire.domain.api.sync.ConnectSyncProviderUseCase
-import com.pandulapeter.campfire.domain.api.sync.DisconnectSyncProviderUseCase
-import com.pandulapeter.campfire.domain.api.sync.ForgetSyncConnectionUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncProvidersUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
-import com.pandulapeter.campfire.domain.api.sync.RestoreSyncUseCase
 import com.pandulapeter.campfire.domain.api.sync.SynchronizeLibraryUseCase
 import com.pandulapeter.campfire.domain.api.sync.SynchronizeOnReturnUseCase
 import com.pandulapeter.campfire.domain.api.sync.WatchRemoteChangesUseCase
@@ -42,11 +37,7 @@ class SyncController(
     private val messageSink: MessageSink,
     private val getSyncState: GetSyncStateUseCase,
     getSyncProviders: GetSyncProvidersUseCase,
-    private val connectSyncProvider: ConnectSyncProviderUseCase,
-    private val disconnectSyncProvider: DisconnectSyncProviderUseCase,
-    private val cancelSyncConnection: CancelSyncConnectionUseCase,
-    private val forgetSyncConnection: ForgetSyncConnectionUseCase,
-    private val restoreSync: RestoreSyncUseCase,
+    private val connectionUseCases: SyncConnectionUseCases,
     private val synchronizeLibrary: SynchronizeLibraryUseCase,
     private val synchronizeOnReturn: SynchronizeOnReturnUseCase,
     private val watchRemoteChanges: WatchRemoteChangesUseCase,
@@ -92,7 +83,7 @@ class SyncController(
         // failed connection. This is for the exception that one day is not: it must cost a message, not the app.
         syncConnectionJob = messageSink.launchLibraryChange("connect sync") {
             val stateBefore = getSyncState().first()
-            val isConnected = connectSyncProvider.invoke(providerId, completionPage)
+            val isConnected = connectionUseCases.connectSyncProvider.invoke(providerId, completionPage)
             // The answer is false for a Cancel too, and a reconnect that failed must not look like one: the screen
             // would simply show the account again, as if nothing had been tried.
             if (isFailedReconnect(stateBefore, isConnected, getSyncState().first(), isConnectionCancelled)) {
@@ -114,7 +105,7 @@ class SyncController(
             // Joined first, so that the clean up of an attempt that is being given up on cannot land on the next
             // one: until it is over this job is the active one, and connectSyncProvider() refuses to start another.
             connection?.cancelAndJoin()
-            cancelSyncConnection.invoke()
+            connectionUseCases.cancelSyncConnection.invoke()
         }
     }
 
@@ -123,7 +114,7 @@ class SyncController(
 
     fun disconnectSyncProvider() {
         if (disconnectJob?.isActive == true) return
-        disconnectJob = messageSink.launchLibraryChange("disconnect sync") { disconnectSyncProvider.invoke() }
+        disconnectJob = messageSink.launchLibraryChange("disconnect sync") { connectionUseCases.disconnectSyncProvider.invoke() }
     }
 
     /**
@@ -159,8 +150,8 @@ class SyncController(
             // account nobody connected here, and its first run would upload the demo library into the user's
             // folder. In this coroutine rather than beside it, because it is the one thing that must happen
             // before restore() reads those credentials.
-            if (isFirstLaunch.await()) forgetSyncConnection()
-            restoreSync(onReturnedFromAuthorization = onConsentAnswered)
+            if (isFirstLaunch.await()) connectionUseCases.forgetSyncConnection()
+            connectionUseCases.restoreSync(onReturnedFromAuthorization = onConsentAnswered)
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
