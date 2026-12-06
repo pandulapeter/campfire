@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -178,6 +179,29 @@ class ChordPaddingTest {
         )
         val padded = line.padded(chordWidth = 100f, paragraphDirection = WritingDirection.RIGHT_TO_LEFT)
         assertEquals("Hello\u200E\u00A0", padded.text.substring(padded.formatting.single().start, padded.formatting.single().end))
+    }
+
+    @Test
+    fun `padding goes only between syllables of any script and leaves each one whole`() {
+        listOf(
+            "नमस[G]्ते दुनि[D]या",
+            "म[C]हारा[G]ष्ट्र",
+            "ಕನ[A]್ನಡ",
+            "น้[Am]ำใจ",
+            "Vie[F]̣̂t",
+            "Hi 👨‍[D]👩‍👧 there",
+            "我[C]爱[G]你",
+        ).forEach { file ->
+            val line = ChordProParser.parse(file).blocks.filterIsInstance<ChordProBlock.Section>().single().lines.single() as ChordProLine.Lyrics
+            val padded = line.padded()
+            // Spaces, padding, and break opportunities left out, what comes before each chord is a run of whole clusters.
+            fun letters(text: String) = text.filterNot { it == ' ' || it == ' ' || it == '​' }
+            padded.chords.forEach { chord ->
+                val before = letters(padded.text.substring(0, chord.position))
+                assertTrue(letters(line.text).startsWith(before), file)
+                assertTrue(Graphemes.isBoundary(letters(line.text), before.length), "$file: ${chord.name}")
+            }
+        }
     }
 
     @Test

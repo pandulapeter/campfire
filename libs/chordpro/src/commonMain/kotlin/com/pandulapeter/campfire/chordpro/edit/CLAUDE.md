@@ -29,9 +29,9 @@
 - `ChordProChordLinesAbove` sets a line of bracketed chords into the lyric under it only where its spacing places them
   (indented, or two chords two spaces apart): an unindented `[Am] [G]` is an instrumental bar. A chord goes before the
   character its name starts over, or before the word whose first letter its bracket stands over. Columns are the
-  field's: a tab is one, an emoji two, a combining mark none. A chord is never inserted inside a markup tag, a character
-  reference, a surrogate pair, or between a letter and its marks (`ChordProLyricColumns`); one before a word goes before
-  the tags that open it.
+  field's: a tab is one, a cluster its letters' (`Graphemes`: a mark none, a wide character or an emoji two). A chord is
+  never inserted inside a markup tag, a character reference, or a cluster (`ChordProLyricColumns`); one before a word
+  goes before the tags that open it.
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.

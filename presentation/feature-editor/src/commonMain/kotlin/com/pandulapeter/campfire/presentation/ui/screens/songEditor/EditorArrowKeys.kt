@@ -23,6 +23,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.edit.ChordProLineDirections
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * Moves the caret with Left and Right by the direction of the line it is on rather than the song's, [songDirection].
@@ -64,25 +65,9 @@ internal fun arrowKeySelection(text: CharSequence, selection: TextRange, isForwa
     else -> TextRange(if (isForward) nextGraphemeOffset(text, selection.end) else previousGraphemeOffset(text, selection.end))
 }
 
-/** The offset one grapheme after [offset]: a surrogate pair and a line break of two characters whole, marks with their letter. */
-internal fun nextGraphemeOffset(text: CharSequence, offset: Int): Int {
-    if (offset >= text.length) return text.length
-    var next = offset + 1
-    if (next < text.length && (text[offset].isHighSurrogate() && text[next].isLowSurrogate() || text[offset] == '\r' && text[next] == '\n')) next++
-    while (next < text.length && text[next].isCombiningMark()) next++
-    return next
-}
+/** The offset one grapheme after [offset]: a cluster ([Graphemes]: a letter with its marks, a conjunct, an emoji) and CR LF whole. */
+internal fun nextGraphemeOffset(text: CharSequence, offset: Int): Int = if (offset >= text.length) text.length else Graphemes.clusterEnd(text, offset)
 
 /** The offset one grapheme before [offset], by the rule of [nextGraphemeOffset]. */
-internal fun previousGraphemeOffset(text: CharSequence, offset: Int): Int {
-    if (offset <= 0) return 0
-    var previous = offset.coerceAtMost(text.length) - 1
-    while (previous > 0 && text[previous].isCombiningMark()) previous--
-    if (previous > 0 && (text[previous].isLowSurrogate() && text[previous - 1].isHighSurrogate() || text[previous] == '\n' && text[previous - 1] == '\r')) previous--
-    return previous
-}
-
-/** Whether this is a mark drawn on the letter before it (a Hebrew point), which a caret never stops before. */
-private fun Char.isCombiningMark() = category == CharCategory.NON_SPACING_MARK ||
-    category == CharCategory.ENCLOSING_MARK ||
-    category == CharCategory.COMBINING_SPACING_MARK
+internal fun previousGraphemeOffset(text: CharSequence, offset: Int): Int =
+    if (offset <= 0) 0 else Graphemes.clusterStart(text, offset.coerceAtMost(text.length) - 1)

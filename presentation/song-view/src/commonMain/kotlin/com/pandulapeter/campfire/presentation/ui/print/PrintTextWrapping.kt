@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.print
 
+import com.pandulapeter.campfire.chordpro.text.Graphemes
+
 /** Preserve every character (including spaces used as chord anchors), splitting at words where there is room. */
 internal fun wrapPrintText(text: String, width: Float, measure: (String) -> Float): List<String> {
     if (text.isEmpty()) return listOf("")
@@ -46,45 +48,11 @@ internal fun wrapPrintText(text: String, width: Float, measure: (String) -> Floa
             }
             // A cut inside a grapheme cluster would print a mark, a modifier or half a flag on its own, so it moves back to
             // the start of the cluster, or past its end where the cluster is all the fragment has.
-            while (end - start > 1 && text.splitsClusterAt(end)) end--
-            while (text.splitsClusterAt(end)) end++
+            val clusterStart = Graphemes.clusterStart(text, end)
+            end = if (clusterStart > start) clusterStart else Graphemes.clusterEnd(text, start)
         }
         result += text.substring(start, end)
         start = end
     }
     return result
 }
-
-/** Whether a cut between `index - 1` and `index` would separate a character from what is drawn as one with it. */
-private fun String.splitsClusterAt(index: Int): Boolean {
-    if (index <= 0 || index >= length) return false
-    val char = this[index]
-    if (char.isLowSurrogate() || char == '\u200D' || char == '\uFE0E' || char == '\uFE0F' || this[index - 1] == '\u200D') return true
-    if (char.category in COMBINING_CATEGORIES) return true
-    val codePoint = codePointAt(index)
-    if (codePoint in SKIN_TONE_MODIFIERS) return true
-    // Regional indicators pair up into flags from the start of their run, so a cut after an odd number of them is inside one.
-    if (codePoint !in REGIONAL_INDICATORS) return false
-    var count = 0
-    var position = index
-    while (position >= 2 && codePointAt(position - 2) in REGIONAL_INDICATORS) {
-        count++
-        position -= 2
-    }
-    return count % 2 == 1
-}
-
-private fun String.codePointAt(index: Int): Int =
-    if (this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()) {
-        0x10000 + ((this[index].code - 0xD800) shl 10) + (this[index + 1].code - 0xDC00)
-    } else {
-        this[index].code
-    }
-
-private val COMBINING_CATEGORIES = setOf(
-    CharCategory.NON_SPACING_MARK,
-    CharCategory.ENCLOSING_MARK,
-    CharCategory.COMBINING_SPACING_MARK,
-)
-private val SKIN_TONE_MODIFIERS = 0x1F3FB..0x1F3FF
-private val REGIONAL_INDICATORS = 0x1F1E6..0x1F1FF

@@ -25,9 +25,9 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
  * its chords stand two spaces apart or more. `[Am] [G]` above a verse is how an instrumental bar is written, and stays.
  * The lyric under it is a line of words with no chord of its own, outside a tab, a grid, and a delegated environment.
  *
- * Columns are the editor field's: a tab is one, an emoji two, a combining mark none. A chord is never inserted inside a
- * markup tag, a character reference, a surrogate pair, or between a letter and its marks ([ChordProLyricColumns]); one
- * before a word goes before the tags that open it.
+ * Columns are the editor field's: a tab is one, a cluster as many as its letters (a mark none, a wide character or an
+ * emoji two). A chord is never inserted inside a markup tag, a character reference, or a cluster: between a letter and
+ * its marks, inside a conjunct or an emoji ([ChordProLyricColumns]); one before a word goes before the tags that open it.
  */
 public object ChordProChordLinesAbove {
 

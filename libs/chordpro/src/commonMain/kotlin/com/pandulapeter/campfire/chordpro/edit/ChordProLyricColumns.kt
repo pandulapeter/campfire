@@ -11,12 +11,14 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * A lyric cut into the pieces a chord may stand before, each with the columns the editor's monospace field draws it in:
- * a markup tag or a character reference is drawn raw, a column per character; an emoji (a surrogate pair) takes about
- * two cells of a colour emoji font; a combining mark is drawn on its letter with no advance; a tab is drawn as one space.
- * Only a piece's start is a place to insert a chord, so none is ever split.
+ * a markup tag or a character reference is drawn raw, a column per character; any other piece is a cluster
+ * ([Graphemes]: a letter with its marks, a conjunct, an emoji sequence) in the columns it takes, a mark none and a wide
+ * character or an emoji two; a tab is drawn as one space. Only a piece's start is a place to insert a chord, so none is
+ * ever split.
  */
 internal object ChordProLyricColumns {
 
@@ -47,12 +49,13 @@ internal object ChordProLyricColumns {
                     kind = if (!tag.isClosing && !tag.isSelfClosing) Kind.OPENING_TAG else Kind.OTHER_TAG,
                 )
                 entity != null -> add(end = index + entity.second, width = entity.second, kind = Kind.TEXT)
-                character.isHighSurrogate() && lyric.getOrNull(index + 1)?.isLowSurrogate() == true -> add(end = index + 2, width = 2, kind = Kind.TEXT)
                 character.isWhitespace() -> add(end = index + 1, width = 1, kind = Kind.SPACE)
                 else -> {
-                    var end = index + 1
-                    while (end < lyric.length && lyric[end].isMark()) end++
-                    add(end = end, width = 1, kind = Kind.TEXT)
+                    // A cluster ends before a tag or a reference, which the field draws as written.
+                    var end = Graphemes.clusterEnd(lyric, index)
+                    val inner = (index + 1 until end).firstOrNull { lyric[it] == '<' || lyric[it] == '&' }
+                    if (inner != null) end = inner
+                    add(end = end, width = Graphemes.clusterWidth(lyric, index, end), kind = Kind.TEXT)
                 }
             }
         }
@@ -71,6 +74,4 @@ internal object ChordProLyricColumns {
         while (chosen > 0 && atoms[chosen - 1].kind == Kind.OPENING_TAG) chosen--
         return atoms[chosen].start
     }
-
-    private fun Char.isMark() = category == CharCategory.NON_SPACING_MARK || category == CharCategory.ENCLOSING_MARK
 }

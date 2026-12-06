@@ -30,7 +30,13 @@ import com.pandulapeter.campfire.chordpro.text.GraphemeProperties.Kind
 public object Graphemes {
 
     /** Where the cluster that starts at [start] of [text] ends. [start] is taken as a boundary. */
-    public fun clusterEnd(text: CharSequence, start: Int): Int {
+    public fun clusterEnd(text: CharSequence, start: Int): Int = clusterEnd(text, start, limit = text.length)
+
+    /**
+     * [clusterEnd], read no further than [limit]: a cluster reaching past it ends there. Enough for whoever asks only
+     * whether a cluster reaches past an index, and bounded where a hostile line is one cluster of thousands of marks.
+     */
+    private fun clusterEnd(text: CharSequence, start: Int, limit: Int): Int {
         if (start >= text.length) return text.length
         // A printable ASCII character is a cluster of its own unless a mark or a joiner follows it, all of which come later.
         if (text[start].code in PRINTABLE_ASCII && (start + 1 == text.length || text[start + 1].code < FIRST_COMBINING_MARK)) return start + 1
@@ -45,7 +51,7 @@ public object Graphemes {
         var isAfterPictographicJoiner = false
         var isInConjunct = GraphemeProperties.isConjunctConsonant(codePoint)
         var hasLinker = false
-        while (index < text.length) {
+        while (index < limit) {
             val nextCodePoint = codePointAt(text, index)
             val next = GraphemeProperties.kindOf(nextCodePoint)
             val isConsonant = GraphemeProperties.isConjunctConsonant(nextCodePoint)
@@ -98,7 +104,7 @@ public object Graphemes {
             if (text[start].isWhitespace()) break
         }
         while (true) {
-            val end = clusterEnd(text, start)
+            val end = clusterEnd(text, start, limit = index + 1)
             if (end > index) return start
             start = end
         }
