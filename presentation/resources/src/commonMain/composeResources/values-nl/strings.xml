@@ -539,6 +539,8 @@
     <string name="settings_picture_links_description">Download de afbeeldingen die een geïmporteerd nummer met een webadres noemt, en bewaar een kopie bij het nummer</string>
     <string name="settings_page_links">Pagina\'s uit links</string>
     <string name="settings_page_links_description">Lees op dit apparaat de pagina waar een gedeelde of geplakte link naar verwijst, en haal het nummer eruit</string>
+    <string name="settings_update_check">Controleren op updates</string>
+    <string name="settings_update_check_description">Vraag één keer per dag aan campfire-songbook.com of er een nieuwere versie is, en stuur daarbij alleen het platform en de versie mee</string>
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
     <string name="settings_group_song_page">Lezen</string>
     <string name="preferences_page_song">Nummer</string>
@@ -1434,6 +1436,8 @@
     <string name="app_update_update">Updaten</string>
     <string name="app_update_continue_offline">Offline doorgaan</string>
     <string name="app_update_later">Later</string>
+    <string name="app_update_new_version">Campfire %1$s is uit</string>
+    <string name="app_update_new_version_hint">Je kunt de nieuwere versie downloaden op de plek waar je Campfire vandaan hebt.</string>
     <string name="app_update_downloaded">Update gedownload</string>
     <string name="app_update_downloaded_hint">Campfire moet opnieuw opstarten om de installatie af te ronden.</string>
     <string name="app_update_restart">Opnieuw opstarten</string>

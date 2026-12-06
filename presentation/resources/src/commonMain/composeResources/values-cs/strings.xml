@@ -576,6 +576,8 @@
     <string name="settings_picture_links_description">Stahovat obrázky, které importovaná píseň uvádí webovou adresou, a ukládat jejich kopii v písni</string>
     <string name="settings_page_links">Stránky z odkazů</string>
     <string name="settings_page_links_description">Načítat na tomto zařízení stránku, na kterou vede sdílený nebo vložený odkaz, a brát z ní píseň</string>
+    <string name="settings_update_check">Kontrola aktualizací</string>
+    <string name="settings_update_check_description">Jednou denně se ptát campfire-songbook.com, zda vyšla novější verze, a posílat přitom jen platformu a verzi</string>
     <string name="settings_attachments_description">Přikládat k písním soubory, například PDF s notami nebo nahrávku, a otevírat je přímo z písně</string>
     <string name="settings_group_song_page">Čtení</string>
     <string name="preferences_page_song">Píseň</string>
@@ -1481,6 +1483,8 @@
     <string name="app_update_update">Aktualizovat</string>
     <string name="app_update_continue_offline">Pokračovat offline</string>
     <string name="app_update_later">Později</string>
+    <string name="app_update_new_version">Vyšel Campfire %1$s</string>
+    <string name="app_update_new_version_hint">Novější verzi si můžeš stáhnout tam, odkud máš Campfire.</string>
     <string name="app_update_downloaded">Aktualizace stažena</string>
     <string name="app_update_downloaded_hint">Campfire se musí restartovat, aby dokončil instalaci.</string>
     <string name="app_update_restart">Restartovat</string>

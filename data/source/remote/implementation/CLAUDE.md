@@ -128,6 +128,12 @@ tells by its bytes. A streamed import has no total bound, only a stall limit; th
 cannot hold the repository's download slots. On the web a host without CORS headers is `Unreachable`, which the UI
 cannot tell from no answer.
 
+## Update check (`update/`)
+
+- `LatestVersionRemoteSourceImpl`: one GET of the path `latestVersionUrl` builds (the only place it is built), the
+  client's defaults only, bounded at 10 s; anything but a 2xx whose body is a small object with a `version` is null,
+  logged by its kind. How often it is asked is `CheckForUpdateUseCase`'s.
+
 ## Catalogues
 
 - Any transport `Throwable` → `CatalogueSearchException`. Queries, ranking, and artwork addresses are in

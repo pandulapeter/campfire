@@ -28,10 +28,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -44,6 +47,8 @@ import com.pandulapeter.campfire.presentation.resources.app_update_continue_offl
 import com.pandulapeter.campfire.presentation.resources.app_update_downloaded
 import com.pandulapeter.campfire.presentation.resources.app_update_downloaded_hint
 import com.pandulapeter.campfire.presentation.resources.app_update_later
+import com.pandulapeter.campfire.presentation.resources.app_update_new_version
+import com.pandulapeter.campfire.presentation.resources.app_update_new_version_hint
 import com.pandulapeter.campfire.presentation.resources.app_update_required
 import com.pandulapeter.campfire.presentation.resources.app_update_required_hint
 import com.pandulapeter.campfire.presentation.resources.app_update_restart
@@ -51,12 +56,13 @@ import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.resources.ic_update
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalIsCoveredByRequiredUpdate
+import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Wraps the app in whatever the store has to say about a newer build of it, which on three of the four platforms is
- * nothing at all (see `AppUpdateState`).
+ * Wraps the app in whatever the store has to say about a newer build of it, which only Play ever says (see
+ * `AppUpdateState`), and in the update check's own prompt where the store has nothing to say (`isUpdatePromptAllowed`).
  *
  * The blocking screen is drawn *over* the app rather than in place of it, so that the app behind it is never torn
  * down and rebuilt: a required update is answered by leaving for the Play Store and coming back, and the library
@@ -76,10 +82,13 @@ fun AppUpdateGate(
     hasUnsavedEditorChangesFlow: StateFlow<Boolean>,
     isSyncingFlow: StateFlow<Boolean>,
     metronomePlaybackFlow: StateFlow<MetronomePlayback>,
+    updateChecker: UpdateChecker,
+    openUrl: (String) -> Unit,
     content: @Composable () -> Unit,
 ) {
     val isAppOnScreen by isAppOnScreenFlow.collectAsStateWithLifecycle()
     val controller = rememberAppUpdateController(isAppOnScreen = isAppOnScreen)
+    CheckForUpdateInForeground(isAppOnScreen = isAppOnScreen, updateChecker = updateChecker)
     val state = controller.state
     val hasUnsavedEditorChanges by hasUnsavedEditorChangesFlow.collectAsStateWithLifecycle()
     val isSyncing by isSyncingFlow.collectAsStateWithLifecycle()
@@ -142,9 +151,42 @@ fun AppUpdateGate(
             )
         }
 
+        // The update check's own prompt, where the store has nothing to say: over no editor holding unsaved text.
+        AppUpdateState.NotAvailable -> if (!hasUnsavedEditorChanges && isUpdatePromptAllowed(appBuild, controller.hasStoreCheckFailed)) {
+            NewVersionPrompt(updateChecker = updateChecker, openUrl = openUrl)
+        }
+
         // A download in progress is the store's own business to report, and it does so in the notification drawer.
-        AppUpdateState.NotAvailable, AppUpdateState.Required, AppUpdateState.Downloading -> Unit
+        AppUpdateState.Required, AppUpdateState.Downloading -> Unit
     }
+}
+
+/**
+ * Asks [updateChecker] to check as the app comes on screen and whenever it returns to the foreground, so that an app
+ * left open across midnight (UTC) still checks the next day; whether a request is owed is the checker's to decide.
+ */
+@Composable
+private fun CheckForUpdateInForeground(isAppOnScreen: Boolean, updateChecker: UpdateChecker) {
+    val isAppOnScreenNow by rememberUpdatedState(isAppOnScreen)
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { if (isAppOnScreenNow) updateChecker.check() }
+    LaunchedEffect(isAppOnScreen) { if (isAppOnScreen) updateChecker.check() }
+}
+
+/** The update check's prompt for a newer version, in the flexible update's dialog: Update opens the store's page. */
+@Composable
+private fun NewVersionPrompt(updateChecker: UpdateChecker, openUrl: (String) -> Unit) {
+    val version = updateChecker.offeredVersion.collectAsStateWithLifecycle().value ?: return
+    val url = updatePageUrl(appBuild) ?: return
+    AppUpdateDialog(
+        title = stringResource(Res.string.app_update_new_version, version),
+        text = stringResource(Res.string.app_update_new_version_hint),
+        confirmLabel = stringResource(Res.string.app_update_update),
+        onConfirm = {
+            updateChecker.onUpdateOpened()
+            openUrl(url)
+        },
+        onDismiss = updateChecker::dismiss,
+    )
 }
 
 /**

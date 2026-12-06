@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.PresentationFoundationModule
 import com.pandulapeter.campfire.presentation.ui.PresentationModule
 import com.pandulapeter.campfire.presentation.ui.screens.export.PresentationExportModule
 import com.pandulapeter.campfire.presentation.ui.state.PresentationStateModule
+import com.pandulapeter.campfire.presentation.ui.update.PresentationSettingsModule
 import com.pandulapeter.campfire.tuner.implementation.TunerModule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,7 @@ import org.koin.plugin.module.dsl.startKoin
         PresentationExportModule::class,
         PresentationFoundationModule::class,
         PresentationModule::class,
+        PresentationSettingsModule::class,
         PresentationStateModule::class,
         TunerModule::class,
     ],

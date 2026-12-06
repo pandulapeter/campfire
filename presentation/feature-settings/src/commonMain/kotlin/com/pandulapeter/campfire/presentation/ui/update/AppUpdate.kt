@@ -15,11 +15,9 @@ import androidx.compose.runtime.Stable
 /**
  * What the store the app came from has to say about a newer build of it.
  *
- * Only the Android build ever leaves [NotAvailable]: Play is the one store of the four with an API for this. The App
- * Store has no equivalent - the only way to ask it would be to poll Apple's public lookup endpoint for the published
- * version number, which would make it the second thing in the app that talks to the network, and iOS updates apps by
- * itself anyway. The desktop installers and the web build answer to no store at all, and the web one is a page that
- * is downloaded again every time it is opened.
+ * Only the Android build ever leaves [NotAvailable]: Play is the one store of the four with an API for this. The other
+ * builds learn of a newer version from the update check (`UpdateChecker`), which asks the website rather than a store,
+ * and the web build is a page that switches to a new build by itself.
  */
 internal enum class AppUpdateState {
 
@@ -83,6 +81,13 @@ internal interface AppUpdateController {
     fun installUpdate()
 
     /**
+     * Whether the store's last check answered with an error, which Play does for every build it did not install (debug,
+     * sideloaded): only then does the update check's own prompt show on Android (`isUpdatePromptAllowed`). False where
+     * there is no store to ask.
+     */
+    val hasStoreCheckFailed: Boolean
+
+    /**
      * Leaves the app, which is what back means on the screen a [AppUpdateState.Required] update puts in the way:
      * the app is still composed behind it, so a back gesture allowed through would navigate one the user cannot see.
      */
@@ -105,6 +110,8 @@ internal object NoAppUpdates : AppUpdateController {
     override fun continueOffline() = Unit
 
     override fun installUpdate() = Unit
+
+    override val hasStoreCheckFailed = false
 
     override fun closeApp() = Unit
 }

@@ -579,6 +579,8 @@
     <string name="settings_picture_links_description">הורדת התמונות ששיר מיובא מציין בכתובת אינטרנט, ושמירת עותק שלהן בשיר</string>
     <string name="settings_page_links">דפים מקישורים</string>
     <string name="settings_page_links_description">קריאת הדף שאליו מוביל קישור ששותף או הודבק במכשיר הזה, ולקיחת השיר ממנו</string>
+    <string name="settings_update_check">בדיקת עדכונים</string>
+    <string name="settings_update_check_description">בדיקה פעם ביום מול campfire-songbook.com אם יצאה גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד</string>
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="preferences_page_song">שיר</string>
@@ -1485,6 +1487,8 @@
     <string name="app_update_update">עדכון</string>
     <string name="app_update_continue_offline">המשך במצב לא מקוון</string>
     <string name="app_update_later">אחר כך</string>
+    <string name="app_update_new_version">Campfire %1$s יצא</string>
+    <string name="app_update_new_version_hint">אפשר להוריד את הגרסה החדשה מהמקום שממנו הגיע Campfire.</string>
     <string name="app_update_downloaded">העדכון הורד</string>
     <string name="app_update_downloaded_hint">Campfire צריך להפעיל את עצמו מחדש כדי להשלים את ההתקנה.</string>
     <string name="app_update_restart">הפעלה מחדש</string>

@@ -227,6 +227,8 @@ class PreferencesController(
 
     fun setPageLinkLoadingEnabled(value: Boolean) = changeUserPreferences { copy(isPageLinkLoadingEnabled = value) }
 
+    fun setUpdateCheckEnabled(value: Boolean) = changeUserPreferences { copy(isUpdateCheckEnabled = value) }
+
     fun setAttachmentsEnabled(value: Boolean) = changeUserPreferences { copy(isAttachmentsEnabled = value) }
 
     fun setSectionNumberingEnabled(value: Boolean) = changeUserPreferences { copy(shouldNumberSections = value) }

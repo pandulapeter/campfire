@@ -580,6 +580,8 @@
     <string name="settings_picture_links_description">Descarcă imaginile pe care un cântec importat le indică printr-o adresă web, păstrând o copie în cântec</string>
     <string name="settings_page_links">Pagini din linkuri</string>
     <string name="settings_page_links_description">Citește pe acest dispozitiv pagina spre care duce un link partajat sau lipit și preia cântecul din ea</string>
+    <string name="settings_update_check">Verificare actualizări</string>
+    <string name="settings_update_check_description">Întreabă o dată pe zi campfire-songbook.com dacă a apărut o versiune mai nouă, trimițând doar platforma și versiunea</string>
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="preferences_page_song">Cântec</string>
@@ -1488,6 +1490,8 @@
     <string name="app_update_update">Actualizează</string>
     <string name="app_update_continue_offline">Continuă offline</string>
     <string name="app_update_later">Mai târziu</string>
+    <string name="app_update_new_version">A apărut Campfire %1$s</string>
+    <string name="app_update_new_version_hint">Poți descărca versiunea mai nouă de unde ai luat Campfire.</string>
     <string name="app_update_downloaded">Actualizare descărcată</string>
     <string name="app_update_downloaded_hint">Campfire trebuie să repornească pentru a termina instalarea.</string>
     <string name="app_update_restart">Repornește</string>

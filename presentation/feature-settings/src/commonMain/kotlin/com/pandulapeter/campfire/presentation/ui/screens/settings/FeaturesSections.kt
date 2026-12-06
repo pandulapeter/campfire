@@ -32,6 +32,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_group_screens
 import com.pandulapeter.campfire.presentation.resources.settings_metronome_description
 import com.pandulapeter.campfire.presentation.resources.settings_page_links
 import com.pandulapeter.campfire.presentation.resources.settings_page_links_description
+import com.pandulapeter.campfire.presentation.resources.settings_update_check
+import com.pandulapeter.campfire.presentation.resources.settings_update_check_description
 import com.pandulapeter.campfire.presentation.resources.settings_picture_links
 import com.pandulapeter.campfire.presentation.resources.settings_picture_links_description
 import com.pandulapeter.campfire.presentation.resources.settings_random_picks_description
@@ -52,6 +54,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
+import com.pandulapeter.campfire.presentation.ui.platform.appBuild
+import com.pandulapeter.campfire.presentation.ui.update.updatePlatformOf
 
 /**
  * The parts of the app a reader can do without, each a switch that takes it out of every screen it is on, so that a
@@ -169,7 +173,7 @@ private fun OnlineSection(
     userPreferences: UserPreferences?,
     isPageLoadingSupported: Boolean,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_online)) {
-    // All of them are about songs, so they are disabled while the songs are off, the way the setlists are.
+    // All but the update check are about songs, so they are disabled while the songs are off, the way the setlists are.
     val areSongsEnabled = userPreferences?.areSongsEnabled != false
     // Off, nothing is asked of either catalogue for a song's details: the button in the Edit song details form is gone.
     SwitchListItem(
@@ -205,6 +209,16 @@ private fun OnlineSection(
             isChecked = userPreferences?.isPageLinkLoadingEnabled == true,
             isEnabled = areSongsEnabled,
             onCheckedChange = preferencesController::setPageLinkLoadingEnabled,
+        )
+    }
+    // Off, the app never asks the website for the newest version, so no request of it is counted; Play's own update
+    // offers on Android are Play's, and stay. A build that sends no update check (the web's) has nothing to switch.
+    if (updatePlatformOf(appBuild) != null) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_update_check),
+            description = stringResource(Res.string.settings_update_check_description),
+            isChecked = userPreferences?.isUpdateCheckEnabled == true,
+            onCheckedChange = preferencesController::setUpdateCheckEnabled,
         )
     }
 }

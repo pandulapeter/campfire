@@ -580,6 +580,8 @@
     <string name="settings_picture_links_description">Завантажувати зображення, які імпортована пісня вказує вебадресою, і зберігати їхню копію в пісні</string>
     <string name="settings_page_links">Сторінки за посиланнями</string>
     <string name="settings_page_links_description">Читати на цьому пристрої сторінку, на яку веде надіслане чи вставлене посилання, і брати з неї пісню</string>
+    <string name="settings_update_check">Перевірка оновлень</string>
+    <string name="settings_update_check_description">Раз на день питати campfire-songbook.com, чи вийшла новіша версія, надсилаючи лише платформу й версію</string>
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_group_song_page">Читання</string>
     <string name="preferences_page_song">Пісня</string>
@@ -1488,6 +1490,8 @@
     <string name="app_update_update">Оновити</string>
     <string name="app_update_continue_offline">Продовжити офлайн</string>
     <string name="app_update_later">Пізніше</string>
+    <string name="app_update_new_version">Вийшов Campfire %1$s</string>
+    <string name="app_update_new_version_hint">Новішу версію можна завантажити там, звідки встановлено Campfire.</string>
     <string name="app_update_downloaded">Оновлення завантажено</string>
     <string name="app_update_downloaded_hint">Щоб завершити встановлення, Campfire потрібно перезапустити.</string>
     <string name="app_update_restart">Перезапустити</string>

@@ -138,6 +138,9 @@ private class AndroidAppUpdateController(
 
     override val state get() = visibleAppUpdateState(realState, isWaitingForConnection)
 
+    override var hasStoreCheckFailed by mutableStateOf(false)
+        private set
+
     override val canContinueOffline get() = realState == AppUpdateState.Required && !isWaitingForConnection && !networkWatcher.isOnline
 
     init {
@@ -153,10 +156,15 @@ private class AndroidAppUpdateController(
         appUpdateManager.appUpdateInfo
             .addOnSuccessListener(::onAppUpdateInfoReceived)
             // A failed check is the normal answer for a build Play did not install, and there is nothing the user
-            // could do about a real failure either: the app simply stays the version it is. A state carried over
+            // could do about a real failure either; such a build hears of a newer version from the update check's own
+            // prompt instead, which hasStoreCheckFailed lets show. A state carried over
             // from the previous activity is only believed until Play has been asked, though, and one it has not
             // confirmed is not left standing - above all not a blocking screen whose button needs Play's answer.
-            .addOnFailureListener { if (!isReleased && availableUpdate == null) realState = AppUpdateState.NotAvailable }
+            .addOnFailureListener {
+                if (isReleased) return@addOnFailureListener
+                hasStoreCheckFailed = true
+                if (availableUpdate == null) realState = AppUpdateState.NotAvailable
+            }
     }
 
     fun onUpdateFlowResult(isSuccessful: Boolean) {
@@ -244,6 +252,7 @@ private class AndroidAppUpdateController(
     private fun onAppUpdateInfoReceived(appUpdateInfo: AppUpdateInfo) {
         if (isReleased) return
         availableUpdate = appUpdateInfo
+        hasStoreCheckFailed = false
         // Play can answer offline from what it knows on the device, which must not put the blocking screen back
         // before a connection could have changed anything; an answer given online decides again.
         isWaitingForConnection = isStillWaitingForConnection(isWaitingForConnection, isOnline = networkWatcher.isOnline)

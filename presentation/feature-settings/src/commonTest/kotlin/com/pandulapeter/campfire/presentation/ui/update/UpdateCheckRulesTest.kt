@@ -1,0 +1,85 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.update
+
+import com.pandulapeter.campfire.data.model.update.UpdatePlatform
+import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class UpdateCheckRulesTest {
+
+    @Test
+    fun `versions are compared part by part as numbers`() {
+        assertTrue(isNewerVersion("5.8.3", "5.8.2"))
+        assertTrue(isNewerVersion("5.10.0", "5.9.2"))
+        assertTrue(isNewerVersion("6.0", "5.99.99"))
+        assertTrue(isNewerVersion("5.8.2.1", "5.8.2"))
+        assertFalse(isNewerVersion("5.8.2", "5.8.2"))
+        assertFalse(isNewerVersion("5.8.2.0", "5.8.2"))
+        assertFalse(isNewerVersion("5.8.1", "5.8.2"))
+        assertFalse(isNewerVersion("5.9.0", "5.10.0"))
+    }
+
+    @Test
+    fun `a version nobody can read is never newer`() {
+        assertFalse(isNewerVersion("latest", "5.8.2"))
+        assertFalse(isNewerVersion("", "5.8.2"))
+        assertFalse(isNewerVersion("5..9", "5.8.2"))
+        assertTrue(isNewerVersion("5.9.0-beta", "5.8.2"))
+    }
+
+    @Test
+    fun `only a version newer than the running one is offered`() {
+        assertEquals("5.8.3", offeredUpdateVersion(latest = "5.8.3", current = "5.8.2", dismissed = null))
+        assertNull(offeredUpdateVersion(latest = "5.8.2", current = "5.8.2", dismissed = null))
+        assertNull(offeredUpdateVersion(latest = null, current = "5.8.2", dismissed = null))
+    }
+
+    @Test
+    fun `a dismissed version is never offered again but a newer one is`() {
+        assertNull(offeredUpdateVersion(latest = "5.8.3", current = "5.8.2", dismissed = "5.8.3"))
+        assertNull(offeredUpdateVersion(latest = "5.8.3", current = "5.8.2", dismissed = "5.9.0"))
+        assertEquals("5.8.4", offeredUpdateVersion(latest = "5.8.4", current = "5.8.2", dismissed = "5.8.3"))
+    }
+
+    @Test
+    fun `Android shows the prompt only where Play’s own check failed`() {
+        assertFalse(isUpdatePromptAllowed(AppBuild.ANDROID, hasStoreCheckFailed = false))
+        assertTrue(isUpdatePromptAllowed(AppBuild.ANDROID, hasStoreCheckFailed = true))
+    }
+
+    @Test
+    fun `the other native builds show the prompt and the web never does`() {
+        listOf(AppBuild.IOS, AppBuild.MACOS, AppBuild.WINDOWS, AppBuild.LINUX).forEach { build ->
+            assertTrue(isUpdatePromptAllowed(build, hasStoreCheckFailed = false))
+        }
+        assertFalse(isUpdatePromptAllowed(AppBuild.WEB, hasStoreCheckFailed = true))
+    }
+
+    @Test
+    fun `Update opens the build’s own store and the GitHub release on Linux`() {
+        assertEquals("https://apps.apple.com/app/id6815160850", updatePageUrl(AppBuild.IOS))
+        assertEquals("https://apps.apple.com/app/id6815160850", updatePageUrl(AppBuild.MACOS))
+        assertEquals("https://apps.microsoft.com/detail/9MSR62F288M1", updatePageUrl(AppBuild.WINDOWS))
+        assertEquals("https://github.com/pandulapeter/campfire/releases/latest", updatePageUrl(AppBuild.LINUX))
+        assertEquals("https://play.google.com/store/apps/details?id=com.pandulapeter.campfire", updatePageUrl(AppBuild.ANDROID))
+    }
+
+    @Test
+    fun `every native build names its platform and the web sends nothing`() {
+        assertEquals(UpdatePlatform.IOS, updatePlatformOf(AppBuild.IOS))
+        assertEquals(UpdatePlatform.LINUX, updatePlatformOf(AppBuild.LINUX))
+        assertNull(updatePlatformOf(AppBuild.WEB))
+    }
+}

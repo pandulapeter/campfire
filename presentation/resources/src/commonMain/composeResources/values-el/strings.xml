@@ -539,6 +539,8 @@
     <string name="settings_picture_links_description">Κατεβάζει τις εικόνες που ένα εισαγόμενο τραγούδι αναφέρει με διεύθυνση ιστού, κρατώντας αντίγραφο στο τραγούδι</string>
     <string name="settings_page_links">Σελίδες από συνδέσμους</string>
     <string name="settings_page_links_description">Διαβάζει σε αυτή τη συσκευή τη σελίδα στην οποία οδηγεί ένας σύνδεσμος που κοινοποίησες ή επικόλλησες και παίρνει το τραγούδι από αυτή</string>
+    <string name="settings_update_check">Έλεγχος ενημερώσεων</string>
+    <string name="settings_update_check_description">Ρωτά μία φορά την ημέρα το campfire-songbook.com αν κυκλοφόρησε νεότερη έκδοση, στέλνοντας μόνο την πλατφόρμα και την έκδοση</string>
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="preferences_page_song">Τραγούδι</string>
@@ -1434,6 +1436,8 @@
     <string name="app_update_update">Ενημέρωση</string>
     <string name="app_update_continue_offline">Συνέχεια εκτός σύνδεσης</string>
     <string name="app_update_later">Αργότερα</string>
+    <string name="app_update_new_version">Κυκλοφόρησε το Campfire %1$s</string>
+    <string name="app_update_new_version_hint">Μπορείς να κατεβάσεις τη νεότερη έκδοση από εκεί όπου πήρες το Campfire.</string>
     <string name="app_update_downloaded">Η ενημέρωση κατέβηκε</string>
     <string name="app_update_downloaded_hint">Το Campfire πρέπει να επανεκκινηθεί για να ολοκληρωθεί η εγκατάσταση.</string>
     <string name="app_update_restart">Επανεκκίνηση</string>

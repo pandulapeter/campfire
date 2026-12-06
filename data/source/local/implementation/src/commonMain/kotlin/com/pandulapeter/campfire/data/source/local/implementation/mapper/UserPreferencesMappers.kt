@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.RandomPicksSeed
 import com.pandulapeter.campfire.data.model.preferences.SongOpens
+import com.pandulapeter.campfire.data.model.preferences.UpdateCheck
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.song.Song
@@ -52,6 +53,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     isSongDetailsLookupEnabled = isSongDetailsLookupEnabled,
     isPictureLinkDownloadEnabled = isPictureLinkDownloadEnabled,
     isPageLinkLoadingEnabled = isPageLinkLoadingEnabled,
+    isUpdateCheckEnabled = isUpdateCheckEnabled,
     isAttachmentsEnabled = isAttachmentsEnabled,
     shouldNumberSections = shouldNumberSections,
     songLayout = SongLayout.entries.firstOrNull { it.id == songLayout } ?: SongLayout.PAGES,
@@ -99,6 +101,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     sharedLinkImports = sharedLinkImports.filterKeys { it.isNotBlank() }.mapValues { (_, paths) -> paths.filter { it.isNotBlank() } }.filterValues { it.isNotEmpty() },
     songOpens = SongOpens(count = songOpenCount.coerceAtLeast(0), dayCount = songOpenDayCount.coerceAtLeast(0), lastEpochDay = lastSongOpenEpochDay),
     isSpreadTheWordShown = isSpreadTheWordShown,
+    updateCheck = UpdateCheck(lastEpochDay = lastUpdateCheckEpochDay, dismissedVersion = dismissedUpdateVersion?.takeIf { it.isNotBlank() }),
 )
 
 internal fun UserPreferences.toDocument() = UserPreferencesDocument(
@@ -125,6 +128,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isSongDetailsLookupEnabled = isSongDetailsLookupEnabled,
     isPictureLinkDownloadEnabled = isPictureLinkDownloadEnabled,
     isPageLinkLoadingEnabled = isPageLinkLoadingEnabled,
+    isUpdateCheckEnabled = isUpdateCheckEnabled,
     isAttachmentsEnabled = isAttachmentsEnabled,
     shouldNumberSections = shouldNumberSections,
     songLayout = songLayout.id,
@@ -171,6 +175,8 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     songOpenDayCount = songOpens.dayCount,
     lastSongOpenEpochDay = songOpens.lastEpochDay,
     isSpreadTheWordShown = isSpreadTheWordShown,
+    lastUpdateCheckEpochDay = updateCheck.lastEpochDay,
+    dismissedUpdateVersion = updateCheck.dismissedVersion,
 )
 
 internal fun PrintSettingsDocument.toModel() = PrintSettings(

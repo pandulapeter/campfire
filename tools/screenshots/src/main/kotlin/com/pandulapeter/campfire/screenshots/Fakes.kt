@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.model.sync.SyncSummary
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
+import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
+import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
@@ -49,6 +51,12 @@ internal val fakes = module {
     single<SyncRepository> { ConnectedSyncRepository() }
     single<Metronome> { SilentMetronome() }
     single<Tuner> { ScriptedTuner() }
+    single<UpdateCheckRepository> { SilentUpdateCheckRepository() }
+}
+
+/** The update check, which a run must never send: the website would count every start of the app as a device. */
+private class SilentUpdateCheckRepository : UpdateCheckRepository {
+    override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): String? = null
 }
 
 /**

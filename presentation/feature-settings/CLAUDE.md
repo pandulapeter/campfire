@@ -11,9 +11,10 @@
 
 Settings (`ui/screens/settings`: its tabs, the Features, Library, and About pages, the Preferences tabs drawn from
 `:presentation:music`'s pages), the About dialogs and the open source licenses (`ui/dialogs/about`), the keyboard
-shortcuts sheet (`ui/dialogs/shortcuts`), and the update gate (`ui/update`, Play's in-app update flow on Android).
-Each package's rules are in its own `CLAUDE.md`. The export screen Settings opens is the export feature's, reached
-through two function fields of `SettingsHolders`.
+shortcuts sheet (`ui/dialogs/shortcuts`), and the update gate (`ui/update`: Play's in-app update flow on Android, and
+the daily update check of every native build, whose `UpdateChecker` is this module's one Koin definition,
+`PresentationSettingsModule`). Each package's rules are in its own `CLAUDE.md`. The export screen Settings opens is
+the export feature's, reached through two function fields of `SettingsHolders`.
 
 - `update/AppUpdate.android.kt` lives here rather than in `:app:android` because a composable can get the activity, a
   result launcher, and the lifecycle itself.

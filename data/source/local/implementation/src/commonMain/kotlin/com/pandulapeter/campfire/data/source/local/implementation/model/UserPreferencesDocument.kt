@@ -49,6 +49,7 @@ internal data class UserPreferencesDocument(
     val isSongDetailsLookupEnabled: Boolean = true,
     val isPictureLinkDownloadEnabled: Boolean = true,
     val isPageLinkLoadingEnabled: Boolean = true,
+    val isUpdateCheckEnabled: Boolean = true,
     val isAttachmentsEnabled: Boolean = true,
     val shouldNumberSections: Boolean = true,
     val songLayout: String = "",
@@ -101,6 +102,8 @@ internal data class UserPreferencesDocument(
     val songOpenDayCount: Int = 0,
     val lastSongOpenEpochDay: Long? = null,
     val isSpreadTheWordShown: Boolean = false,
+    val lastUpdateCheckEpochDay: Long? = null,
+    val dismissedUpdateVersion: String? = null,
 )
 
 @Serializable

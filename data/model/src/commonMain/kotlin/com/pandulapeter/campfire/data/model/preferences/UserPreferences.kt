@@ -113,6 +113,8 @@ data class UserPreferences(
      * where no page can be read.
      */
     val isPageLinkLoadingEnabled: Boolean = true,
+    /** Whether the app asks the website once a day for the newest version of its platform. Off, nothing is asked. */
+    val isUpdateCheckEnabled: Boolean = true,
     /**
      * Whether songs show and take attachments: the About the song sheet's Attachments group and the editor's Attach
      * button. Off only hides them; the files a song names are still kept, synced, exported, and imported.
@@ -311,6 +313,8 @@ data class UserPreferences(
     val songOpens: SongOpens = SongOpens(),
     /** Whether the request to spread the word has appeared on this device, which it does once. Never exported or synced. */
     val isSpreadTheWordShown: Boolean = false,
+    /** What the update check remembers on this device, see [UpdateCheck]. Never exported or synced. */
+    val updateCheck: UpdateCheck = UpdateCheck(),
 ) {
 
     companion object {

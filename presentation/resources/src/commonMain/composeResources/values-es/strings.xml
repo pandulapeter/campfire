@@ -539,6 +539,8 @@
     <string name="settings_picture_links_description">Descarga las imágenes que una canción importada indica con una dirección web y guarda una copia en la canción</string>
     <string name="settings_page_links">Páginas desde enlaces</string>
     <string name="settings_page_links_description">Lee en este dispositivo la página a la que lleva un enlace compartido o pegado y toma la canción de ella</string>
+    <string name="settings_update_check">Buscar actualizaciones</string>
+    <string name="settings_update_check_description">Pregunta una vez al día a campfire-songbook.com si hay una versión más nueva, enviando solo la plataforma y la versión</string>
     <string name="settings_attachments_description">Adjunta archivos a las canciones, como un PDF de la partitura o una grabación, y los abre desde la canción</string>
     <string name="settings_group_song_page">Lectura</string>
     <string name="preferences_page_song">Canción</string>
@@ -1434,6 +1436,8 @@
     <string name="app_update_update">Actualizar</string>
     <string name="app_update_continue_offline">Continuar sin conexión</string>
     <string name="app_update_later">Más tarde</string>
+    <string name="app_update_new_version">Ya está aquí Campfire %1$s</string>
+    <string name="app_update_new_version_hint">Puedes descargar la nueva versión desde donde conseguiste Campfire.</string>
     <string name="app_update_downloaded">Actualización descargada</string>
     <string name="app_update_downloaded_hint">Campfire tiene que reiniciarse para terminar de instalarla.</string>
     <string name="app_update_restart">Reiniciar</string>

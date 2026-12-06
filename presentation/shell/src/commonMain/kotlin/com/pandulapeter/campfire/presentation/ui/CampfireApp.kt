@@ -169,16 +169,7 @@ fun CampfireApp(
                 modifier = Modifier
                     .fillMaxSize()
                     .appKeyboardShortcuts(viewModel)
-                    // In the initial pass and never consumed, so that the press still does whatever it does underneath:
-                    // a tap or the start of a scroll elsewhere is what tells a stepper's field that typing is over.
-                    .pointerInput(overlayState) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                if (event.type == PointerEventType.Press) event.changes.forEach { overlayState.onPointerPressed(it.position) }
-                            }
-                        }
-                    },
+                    .notingPointerPresses(overlayState),
             ) {
                 CountTextInputSessions(overlayState) {
                     // Nothing is composed until the preferences have been read: they decide the palette and the language,
@@ -198,6 +189,8 @@ fun CampfireApp(
                                 hasUnsavedEditorChangesFlow = viewModel.editorSession.hasUnsavedEditorChanges,
                                 isSyncingFlow = viewModel.syncController.isSyncing,
                                 metronomePlaybackFlow = viewModel.metronomeController.metronomePlayback,
+                                updateChecker = koinInject(),
+                                openUrl = urlOpener,
                             ) {
                                 CampfireContent(viewModel = viewModel, urlOpener = urlOpener)
                             }
@@ -216,6 +209,19 @@ fun CampfireApp(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Tells [overlayState] of every press, in the initial pass and never consumed, so that the press still does whatever it
+ * does underneath: a tap or the start of a scroll elsewhere is what tells a stepper's field that typing is over.
+ */
+private fun Modifier.notingPointerPresses(overlayState: OverlayState) = pointerInput(overlayState) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type == PointerEventType.Press) event.changes.forEach { overlayState.onPointerPressed(it.position) }
         }
     }
 }

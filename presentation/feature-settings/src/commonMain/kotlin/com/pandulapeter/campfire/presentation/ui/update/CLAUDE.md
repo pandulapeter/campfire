@@ -34,6 +34,27 @@ Android only; the gate wraps the whole app inside `CampfireApp`, so it uses the 
 - Play is first asked once the app is on screen (`LaunchState.isAppOnScreen`), so a cold start does not bind its service
   under the splash; a recreated activity asks on resume.
 - A build Play did not install (debug, sideloaded) answers every check with an error: test from an internal track.
-- **No other platform has this.** iOS has no API; polling Apple's lookup endpoint would be a second request the app
-  makes on its own, and iOS updates apps itself. Desktop and the web answer to no store; the web switches to a new build
-  itself (`app/web`).
+- Play's update flows are Android's alone: iOS has no API, and desktop and the web answer to no store.
+
+## The update check
+
+Every native build (Android, iOS and iPadOS, macOS, Windows, Linux) learns from the website whether a newer version
+is out (`UpdateChecker`, one per process, built in `PresentationSettingsModule`; the rule in `CheckForUpdateUseCase`).
+The web build sends none and has no switch: it asks its own deployment which build is current, the first launch of a
+UTC day under `daily/build.json`, and switches to a new build by itself (`app/web`).
+
+- **At most one request per installation and UTC calendar day**, counted by the website as one active device: asked as
+  the app comes on screen (`LaunchState.isAppOnScreen`) and on every return to the foreground (`ON_START`), sent only
+  while `UpdateCheck.lastEpochDay` is not today (UTC). An answer stores the day, a failure (404, timeout, an answer that
+  does not parse) does not and is a breadcrumb only; never retried by itself, never two in flight.
+- `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json` (`latestVersionUrl`, the one place the path
+  is built), the client's defaults only; `{"version": "…"}`, other keys ignored.
+- Never from a debug build (`isDebugBuild`), and not while Settings → Features → Update check
+  (`isUpdateCheckEnabled`, device-local) is off; off also hides a prompt already found.
+- A version newer than the running one (numeric, part by part, `isNewerVersion`) and than the one last dismissed
+  (`UpdateCheck.dismissedVersion`) is offered in the flexible update's dialog, "Campfire 5.8.3 is out": Update opens
+  the build's store (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux,
+  Play), Later or a tap outside dismisses that version for good. Not over an editor holding unsaved text.
+- **Android keeps Play's flows**: the prompt shows there only once Play's check answered with an error
+  (`hasStoreCheckFailed`, a build Play did not install), so one update is never offered twice
+  (`isUpdatePromptAllowed`).
