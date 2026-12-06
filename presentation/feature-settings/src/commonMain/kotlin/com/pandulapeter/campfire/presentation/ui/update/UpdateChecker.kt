@@ -46,6 +46,7 @@ class UpdateChecker(
     private val todayEpochDay: () -> Long,
 ) {
     private var job: Job? = null
+    private var isOffForThisRun = false
 
     /** The version this process's last answer named, until it is opened or dismissed. */
     private val latestVersion = MutableStateFlow<String?>(null)
@@ -62,9 +63,22 @@ class UpdateChecker(
         }
     }.stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** Asks for the newest version unless a request is in flight, the build is a debug one, or the rules say no. */
+    /**
+     * Nothing is sent for the rest of the process: its launch was marked as automated
+     * ([isLaunchMarkedWithoutUpdateCheck]), and a later launch of an activity without the mark is still that run.
+     */
+    fun turnOffForThisRun() {
+        if (isOffForThisRun) return
+        println("Update check: off for this launch")
+        isOffForThisRun = true
+    }
+
+    /**
+     * Asks for the newest version unless a request is in flight, the build is a debug one, the launch was marked as
+     * automated, or the rules say no.
+     */
     fun check() {
-        if (job?.isActive == true) return
+        if (isOffForThisRun || job?.isActive == true) return
         val platform = platform() ?: return
         job = scope.launch {
             when (val outcome = checkForUpdate(platform = platform, versionName = versionName, todayEpochDay = todayEpochDay())) {

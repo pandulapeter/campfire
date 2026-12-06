@@ -67,6 +67,8 @@ APP_LOG="$DATA/campfire.log"
 PREFERENCES="$DATA/preferences/preferences.json"
 # Git Bash turns an argument that looks like a path into a Windows one, which a link may be taken for.
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+# Every start is marked as automated, so that the update check sends nothing from a machine (ui/update/CLAUDE.md).
+export CAMPFIRE_NO_UPDATE_CHECK=1
 
 if [ "$WINDOWS" = true ]; then
   IMAGE=$(basename "$LAUNCHER")

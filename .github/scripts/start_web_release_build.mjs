@@ -11,9 +11,9 @@
 // Starts the web distribution in headless Chrome, for tests.yml. Binaryen's optimizer and the dead code elimination of
 // the production build change what runs, and what they break fails only in a browser, so the distribution is served
 // under /app/ from localhost (a secure context, as the site's https is: OPFS, the Web Lock, and the service worker need
-// one) and loaded as a first visit, then again at the address of every screen the Android check's app links open
-// (start_android_release_build.sh: the app links are the web's addresses), in the "?/" form the site's 404.html
-// redirects a screen address to. Each load has to take the loading screen away within its time, which the page does
+// one; a local origin also never asks the daily build.json the website counts) and loaded as a first visit, then again
+// at the address of every screen the Android check's app links open (start_android_release_build.sh: the app links are
+// the web's addresses), in the "?/" form the site's 404.html redirects a screen address to. Each load has to take the loading screen away within its time, which the page does
 // only once the app drew its first frames, keep its address, and throw nothing: an uncaught error, a rejected promise,
 // or a Wasm trap, which Chrome reports as uncaught too, an error on the console, or an exception the app printed fails
 // it.

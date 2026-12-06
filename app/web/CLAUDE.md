@@ -94,8 +94,9 @@ failed update, starts the kept build. Downloads give up after 15 s without data,
 - **The first ask of each UTC day per browser profile goes to `daily/build.json`** (`deploymentPath`, the same file under
   an address of its own, written beside `build.json`), so the website's request counts tell browsers from launches; the
   day is stored (`campfire-daily-day` in local storage) only once that ask is answered. Nothing else differs, and the
-  Settings → Features "Update check" switch does not apply here: this check is how the web build updates itself. Never
-  on the development server, which has no build manifest and asks nothing.
+  Settings → Features "Update check" switch is not shown here: this check is how the web build updates itself. Only a
+  page whose origin is exactly `https://campfire-songbook.com` asks it, so the development server, a test's local
+  server (`start_web_release_build.mjs`), or a copy hosted elsewhere is never counted.
 - **Storing the page last is the commit**: a kept build = kept page + every file its map names, so an interrupted update
   leaves the previous build whole.
 - Each file is checked against its full SHA-256, fetched with `cache: 'no-cache'` (Pages ignores the query string, so a

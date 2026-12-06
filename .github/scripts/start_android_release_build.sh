@@ -16,6 +16,9 @@
 #
 #     bash .github/scripts/start_android_release_build.sh APK
 
+# Every start is marked as automated, so that the update check sends nothing from a machine (ui/update/CLAUDE.md).
+NO_UPDATE_CHECK="--ez com.pandulapeter.campfire.NO_UPDATE_CHECK true"
+
 APK="$1"
 PACKAGE=com.pandulapeter.campfire
 ACTIVITY="$PACKAGE/.CampfireMainActivity"
@@ -39,7 +42,7 @@ check() {
 }
 
 open_link() {
-  adb shell am start -a android.intent.action.VIEW -d "campfire://$1" "$PACKAGE" > /dev/null 2>&1 || exit 1
+  adb shell am start -a android.intent.action.VIEW -d "campfire://$1" $NO_UPDATE_CHECK "$PACKAGE" > /dev/null 2>&1 || exit 1
   check "campfire://$1"
 }
 
@@ -47,7 +50,7 @@ adb uninstall "$PACKAGE" > /dev/null 2>&1 || true
 adb install "$APK" || exit 1
 adb logcat -b crash -c
 
-adb shell am start -n "$ACTIVITY" > /dev/null || exit 1
+adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 check "the first launch" 15
 adb shell input keyevent KEYCODE_BACK
 check "leaving the onboarding"
@@ -57,7 +60,7 @@ for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlis
 done
 
 adb shell am force-stop "$PACKAGE"
-adb shell am start -n "$ACTIVITY" > /dev/null || exit 1
+adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 check "a second launch" 10
 
 # Last, since the editor they open keeps its text over a restart and refuses every link after it.

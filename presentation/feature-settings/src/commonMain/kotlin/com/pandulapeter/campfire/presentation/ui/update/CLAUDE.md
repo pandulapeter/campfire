@@ -50,7 +50,15 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
 - `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json` (`latestVersionUrl`, the one place the path
   is built), the client's defaults only; `{"version": "…"}`, other keys ignored.
 - Never from a debug build (`isDebugBuild`), and not while Settings → Features → Update check
-  (`isUpdateCheckEnabled`, device-local) is off; off also hides a prompt already found.
+  (`isUpdateCheckEnabled`, device-local, absent on the web) is off; off also hides a prompt already found.
+- **Automation is never counted**, release builds included: every script that starts the app marks its launches, which
+  turns the check off for the rest of that process (`isLaunchMarkedWithoutUpdateCheck`,
+  `UpdateChecker.turnOffForThisRun`). Android: the intent extra `--ez com.pandulapeter.campfire.NO_UPDATE_CHECK true`
+  (`start_android_release_build.sh`, the Baseline Profile generator); iOS: the launch argument `-CampfireNoUpdateCheck
+  YES` (`start_ios_release_build.sh`); desktop: `CAMPFIRE_NO_UPDATE_CHECK=1` in the environment
+  (`start_release_build.sh`). A new script that starts a release build passes it too. `tools/screenshots` (UI tests,
+  flow tests, the random walk, renders, the benchmark, the promo video's footage) never reaches the remote source: its
+  `fakes` bind an `UpdateCheckRepository` that answers nothing.
 - A version newer than the running one (numeric, part by part, `isNewerVersion`) and than the one last dismissed
   (`UpdateCheck.dismissedVersion`) is offered in the flexible update's dialog, "Campfire 5.8.3 is out": Update opens
   the build's store (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux,

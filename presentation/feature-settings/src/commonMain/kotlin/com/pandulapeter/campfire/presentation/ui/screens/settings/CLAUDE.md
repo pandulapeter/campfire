@@ -119,5 +119,6 @@ Features (Settings → Features):
   pictures its songs name by address; From a link and a missing picture's Download stay. **Pages from links**
   (`isPageLinkLoadingEnabled`, only where the platform can read a page, `CanLoadPagesUseCase`): a shared or pasted
   page's address read once on the device (`ui/state/importing`); off, the links-only snackbar.
-- **Update check** (`isUpdateCheckEnabled`, the Online group's last row, never disabled with the songs off, absent where
-  the build sends no check, the web's): the daily request for the newest version and its prompt (`ui/update`).
+- **Update check** (`isUpdateCheckEnabled`, the Online group's last row, never disabled with the songs off): the daily
+  request for the newest version and its prompt (`ui/update`). Not on the web at all (`hasUpdateCheckSwitch`): its
+  own daily `build.json` check is how it updates itself, so nothing switches it off.

@@ -167,6 +167,9 @@ fun AppUpdateGate(
  */
 @Composable
 private fun CheckForUpdateInForeground(isAppOnScreen: Boolean, updateChecker: UpdateChecker) {
+    // In the composition rather than an effect, so that it is in place before either check below can run; turning the
+    // check off is idempotent, so composing again does no harm.
+    if (isLaunchMarkedWithoutUpdateCheck()) updateChecker.turnOffForThisRun()
     val isAppOnScreenNow by rememberUpdatedState(isAppOnScreen)
     LifecycleEventEffect(Lifecycle.Event.ON_START) { if (isAppOnScreenNow) updateChecker.check() }
     LaunchedEffect(isAppOnScreen) { if (isAppOnScreen) updateChecker.check() }

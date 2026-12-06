@@ -100,10 +100,15 @@
              * The address build.json is asked under, relative to the folder: daily/build.json, the same file under an
              * address of its own, until an ask of it has been answered on the UTC day of [now] ([lastDailyDay], what
              * the last answered one stored), then build.json. The website counts the first as one browser using the
-             * app that day, apart from its launches; neither carries anything else.
+             * app that day, apart from its launches; neither carries anything else. Only the website's own [origin]
+             * ever asks it, so that a development server, a test's local server, or a copy hosted elsewhere is never
+             * counted.
              */
-            function deploymentPath(lastDailyDay, now) {
-                return lastDailyDay === String(utcDay(now)) ? 'build.json' : 'daily/build.json';
+            function deploymentPath(lastDailyDay, now, origin) {
+                if (origin !== 'https://campfire-songbook.com' || lastDailyDay === String(utcDay(now))) {
+                    return 'build.json';
+                }
+                return 'daily/build.json';
             }
 
             /** The UTC calendar day of [millis], in days since 1970-01-01, which daily/build.json is asked once in. */
@@ -1261,7 +1266,7 @@
                 controller.abort();
             }, ANSWER_TIMEOUT);
             var now = Date.now();
-            var path = window.campfireLaunch.deploymentPath(readDailyDay(), now);
+            var path = window.campfireLaunch.deploymentPath(readDailyDay(), now, window.location.origin);
             var address = new URL(path, folder);
             address.searchParams.set('launch', now.toString(36) + Math.random().toString(36).slice(2));
             return versionedFetch(address.href, { cache: 'no-store', signal: controller.signal }).then(function (response) {

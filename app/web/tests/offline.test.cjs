@@ -166,17 +166,26 @@ test('only a build\'s own answer is taken from build.json', () => {
 
 const DAY = 20428;
 const MILLIS_PER_DAY = 86400000;
+const SITE = 'https://campfire-songbook.com';
+
+test('only the website\'s own origin ever asks the daily copy, so no local or test server is counted', () => {
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY, 'http://localhost:8080'), 'build.json');
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY, 'http://127.0.0.1:41234'), 'build.json');
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY, 'https://www.campfire-songbook.com'), 'build.json');
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY, 'https://pandulapeter.github.io'), 'build.json');
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY, 'null'), 'build.json');
+});
 
 test('the first ask of each UTC day goes to the daily copy of build.json', () => {
-    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY), 'daily/build.json');
-    assert.equal(launch.deploymentPath(String(DAY - 1), DAY * MILLIS_PER_DAY + 5), 'daily/build.json');
-    assert.equal(launch.deploymentPath('not a day', DAY * MILLIS_PER_DAY), 'daily/build.json');
+    assert.equal(launch.deploymentPath(null, DAY * MILLIS_PER_DAY, SITE), 'daily/build.json');
+    assert.equal(launch.deploymentPath(String(DAY - 1), DAY * MILLIS_PER_DAY + 5, SITE), 'daily/build.json');
+    assert.equal(launch.deploymentPath('not a day', DAY * MILLIS_PER_DAY, SITE), 'daily/build.json');
 });
 
 test('once the daily copy has answered that UTC day every other ask goes to build.json', () => {
-    assert.equal(launch.deploymentPath(String(DAY), DAY * MILLIS_PER_DAY), 'build.json');
-    assert.equal(launch.deploymentPath(String(DAY), (DAY + 1) * MILLIS_PER_DAY - 1), 'build.json');
-    assert.equal(launch.deploymentPath(String(DAY), (DAY + 1) * MILLIS_PER_DAY), 'daily/build.json');
+    assert.equal(launch.deploymentPath(String(DAY), DAY * MILLIS_PER_DAY, SITE), 'build.json');
+    assert.equal(launch.deploymentPath(String(DAY), (DAY + 1) * MILLIS_PER_DAY - 1, SITE), 'build.json');
+    assert.equal(launch.deploymentPath(String(DAY), (DAY + 1) * MILLIS_PER_DAY, SITE), 'daily/build.json');
 });
 
 test('the UTC day is counted from 1970-01-01 whatever the time zone', () => {

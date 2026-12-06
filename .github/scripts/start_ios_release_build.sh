@@ -30,6 +30,8 @@
 APP="$1"
 DEVICE="$2"
 BUNDLE_ID=com.pandulapeter.campfire
+# Every launch below is marked as automated (-CampfireNoUpdateCheck YES), so that the update check sends nothing from a
+# machine (ui/update/CLAUDE.md).
 SONG=traditional_american-house_of_the_rising_sun
 SETLIST_SONG=getting_started/traditional_american-home_on_the_range_my_western_home
 if [ ! -d "$APP" ]; then
@@ -134,7 +136,7 @@ open_link() {
   terminate "campfire://$1"
   rm -f "$DRAFT"
   before=$(log_count "App link opened")
-  xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireOpenLink "campfire://$1" > /dev/null || fail "campfire://$1 (not launched)"
+  xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES -CampfireOpenLink "campfire://$1" > /dev/null || fail "campfire://$1 (not launched)"
   for _ in $(seq 120); do
     [ "$(log_count "App link opened")" -gt "$before" ] && break
     [ -e "$DATA/Library/Caches/campfire.crash" ] && fail "campfire://$1 (an exception nobody caught)"
@@ -146,7 +148,7 @@ open_link() {
   check "campfire://$1"
 }
 
-xcrun simctl launch "$DEVICE" "$BUNDLE_ID" > /dev/null || exit 1
+xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES > /dev/null || exit 1
 for _ in $(seq 60); do
   ls "$DATA/Documents/library/songs/"*.cho > /dev/null 2>&1 && [ -f "$PREFERENCES" ] && break
   [ -n "$(pid)" ] || break
@@ -169,7 +171,7 @@ with open(sys.argv[1], "w", encoding="utf-8") as file:
     json.dump(preferences, file)
 PYTHON
 STARTS=$(log_count " started$")
-xcrun simctl launch "$DEVICE" "$BUNDLE_ID" > /dev/null || exit 1
+xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES > /dev/null || exit 1
 wait_for '[ "$(log_count " started$")" -gt "$STARTS" ]' 120 || fail "a second launch (it never started)"
 check "a second launch" 10
 

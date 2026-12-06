@@ -84,6 +84,18 @@ class UpdateCheckerTest {
     }
 
     @Test
+    fun `a launch marked as automated never checks for the rest of the process`() = runTest {
+        val checker = backgroundScope.checker()
+        checker.turnOffForThisRun()
+        checker.check()
+        runCurrent()
+        checker.check()
+        runCurrent()
+
+        assertEquals(0, requestCount)
+    }
+
+    @Test
     fun `a dismissed version is remembered and is not offered by the next answer`() = runTest {
         val checker = backgroundScope.checker()
         checker.check()

@@ -57,7 +57,7 @@ class BaselineProfileGenerator {
         includeInStartupProfile = false,
     ) {
         pressHome()
-        startActivityAndWait()
+        startMarkedAsAutomated()
         // A fresh installation is a first run, which plants the demo library and opens the onboarding over it, walked
         // page by page so that every page is in the profile. The collection runs this block several times without
         // clearing the app's data, so only the first one sees it, and the rest wait for its Skip once.
@@ -150,10 +150,10 @@ class BaselineProfileGenerator {
         includeInStartupProfile = true,
     ) {
         pressHome()
-        startActivityAndWait()
+        startMarkedAsAutomated()
         // Only there if the walk was skipped, and then dismissed rather than walked, since it is no part of a cold start.
         waitFor(By.text("Skip"))?.click()
-        // The first frame is all startActivityAndWait waits for; the library read, its indexing and the cards' first
+        // The first frame is all startMarkedAsAutomated waits for; the library read, its indexing and the cards' first
         // composition come after it, and are as much a part of the start up.
         waitFor(By.textContains("Rising Sun"))
     }
@@ -196,3 +196,11 @@ class BaselineProfileGenerator {
 private const val PACKAGE_NAME = "com.pandulapeter.campfire"
 private const val STEP_TIMEOUT = 5_000L
 private const val TEXT_FIELD_CLASS = "android.widget.EditText"
+
+/**
+ * Starts the app as `startActivityAndWait` does, marked as automated, so that the update check sends nothing from the
+ * device the profile is collected on (`ui/update/CLAUDE.md`).
+ */
+private fun MacrobenchmarkScope.startMarkedAsAutomated() = startActivityAndWait { intent ->
+    intent.putExtra("com.pandulapeter.campfire.NO_UPDATE_CHECK", true)
+}

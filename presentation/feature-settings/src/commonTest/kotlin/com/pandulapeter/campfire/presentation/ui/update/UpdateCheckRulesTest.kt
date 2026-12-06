@@ -82,4 +82,12 @@ class UpdateCheckRulesTest {
         assertEquals(UpdatePlatform.LINUX, updatePlatformOf(AppBuild.LINUX))
         assertNull(updatePlatformOf(AppBuild.WEB))
     }
+
+    @Test
+    fun `the Update check switch is offered by every native build and never on the web`() {
+        listOf(AppBuild.ANDROID, AppBuild.IOS, AppBuild.MACOS, AppBuild.WINDOWS, AppBuild.LINUX).forEach { build ->
+            assertTrue(hasUpdateCheckSwitch(build))
+        }
+        assertFalse(hasUpdateCheckSwitch(AppBuild.WEB))
+    }
 }

@@ -35,7 +35,9 @@ screen (`LaunchState.isAppOnScreen`), from `:data:source:remote:implementation` 
   Cloudflare names the country). **No identifier, no device model, no OS version, no settings, nothing of the library.**
 - The answer is the platform's entry, `{"version": "5.9.0"}`. A failure, a timeout, or an answer that
   does not parse is silence: no retry, no message, a breadcrumb.
-- Debug builds send nothing (they are apps of their own and would count the owner).
+- Debug builds send nothing (they are apps of their own and would count the owner), and neither does a launch a
+  script marks as automated, release builds included (`ui/update/CLAUDE.md`); the web asks its daily copy only from
+  the website's own origin.
 - **A Settings → Features switch in the Online group, "Update check"**, on by default, removes the request, as the other
   Online switches remove theirs.
 

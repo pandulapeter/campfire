@@ -13,10 +13,10 @@ import androidx.compose.runtime.Composable
 
 /**
  * Apple ships nothing like Play's in-app updates: there is no API that tells an app a newer build is on the store,
- * and `SKStoreProductViewController` only shows a product page once something already knows to open one. The one
- * way to find out is to ask Apple's public lookup endpoint for the published version and compare it, and that would
- * put a second thing in the app that reaches the network - see the root CLAUDE.md's privacy section, whose short
- * list is worth more than the hint would be. iOS also updates apps by itself unless the user turns that off.
+ * and `SKStoreProductViewController` only shows a product page once something already knows to open one. A newer
+ * version is found by the update check instead ([UpdateChecker]), which asks the website rather than Apple, so that no
+ * second address is added to the root CLAUDE.md's privacy section. iOS also updates apps by itself unless the user
+ * turns that off.
  */
 @Composable
 internal actual fun rememberAppUpdateController(isAppOnScreen: Boolean): AppUpdateController = NoAppUpdates

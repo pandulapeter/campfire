@@ -75,4 +75,10 @@ internal fun updatePlatformOf(build: AppBuild): UpdatePlatform? = when (build) {
     AppBuild.WEB -> null
 }
 
+/**
+ * Whether Settings → Features offers the Update check switch: only where the build sends the check. Never on the web,
+ * whose own daily `build.json` check is how it updates itself and is not optional.
+ */
+internal fun hasUpdateCheckSwitch(build: AppBuild) = updatePlatformOf(build) != null
+
 private const val LINUX_RELEASE_URL = "https://github.com/pandulapeter/campfire/releases/latest"

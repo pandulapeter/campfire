@@ -47,5 +47,6 @@ Install the release APK; `adb shell am broadcast -a androidx.profileinstaller.ac
 com.pandulapeter.campfire/androidx.profileinstaller.ProfileInstallReceiver`; wait ~10 s (it reports `result=0` either
 way, and a `force-stop` before the write loses it); `adb shell cmd package compile -f -m speed-profile
 com.pandulapeter.campfire`; then average `TotalTime` of `adb shell am start -W -n
-com.pandulapeter.campfire/.CampfireMainActivity` over several force-stopped starts, ignoring the first (it plants the
-demo library).
+com.pandulapeter.campfire/.CampfireMainActivity --ez com.pandulapeter.campfire.NO_UPDATE_CHECK true` over several
+force-stopped starts, ignoring the first (it plants the demo library). The extra, which the generator's starts carry
+too, keeps the update check from counting the device (`ui/update/CLAUDE.md`).

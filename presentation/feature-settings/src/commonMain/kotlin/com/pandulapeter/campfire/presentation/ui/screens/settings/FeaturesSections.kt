@@ -55,7 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
-import com.pandulapeter.campfire.presentation.ui.update.updatePlatformOf
+import com.pandulapeter.campfire.presentation.ui.update.hasUpdateCheckSwitch
 
 /**
  * The parts of the app a reader can do without, each a switch that takes it out of every screen it is on, so that a
@@ -212,8 +212,8 @@ private fun OnlineSection(
         )
     }
     // Off, the app never asks the website for the newest version, so no request of it is counted; Play's own update
-    // offers on Android are Play's, and stay. A build that sends no update check (the web's) has nothing to switch.
-    if (updatePlatformOf(appBuild) != null) {
+    // offers on Android are Play's, and stay. The web's own check is how it updates itself, so it has nothing to switch.
+    if (hasUpdateCheckSwitch(appBuild)) {
         SwitchListItem(
             title = stringResource(Res.string.settings_update_check),
             description = stringResource(Res.string.settings_update_check_description),
