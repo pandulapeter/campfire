@@ -64,7 +64,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   sets its rows left to right, so its spaces stay where they were typed. In such character columns a chord hangs
   from its letter's edge to within a quarter of a column, so one over the spaces between two words stays between them.
 - A document is cut into songs by `ChordSheetSongSplit` (by a title type that stands out, else by a contents page,
-  `ChordSheetIndexTitles`); a cover in a type of its own does not stop it. Song-counting numbers are left out of titles,
+  `ChordSheetIndexTitles`); a cover in a type of its own does not stop it. A type that stands out only from small print
+  around the song (a consent box), as often a lyric under a chord row of its size as anything else, opens no song past a
+  page's first line. Song-counting numbers are left out of titles,
   and a chordless part, half of whose lines start or end with another song's title, naming two at least, is the
   contents, no song.
 - **Then each song is cropped** by the page model's scores of the whole document's lines (`pageScores`, read through

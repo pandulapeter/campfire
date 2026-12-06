@@ -132,21 +132,35 @@ internal object ChordSheetSongSplit {
         } ?: first
     }
 
-    /** The page leads, and where the type stands out by its size the lines anywhere on a page, that open a song. */
+    /**
+     * The page leads, and where the type stands out by its size the lines anywhere on a page, that open a song. A type
+     * that as often sets a lyric under a chord row of its size as anything else is the song's own, standing out only from
+     * the rest of the page (a sheet printed beside or under a box of small print): it opens no song past a page's lead.
+     */
     private fun typedOpenings(pages: List<List<Line>>, leads: List<Lead?>, reference: Lead, profile: ChordSheetProfile): List<Lead> {
         val anywhere = reference.line.line.isHeading || profile.isLarger(size(reference.line.line))
-        return pages.indices.flatMap { pageIndex ->
-            val lead = leads[pageIndex] ?: return@flatMap emptyList()
+        val firsts = mutableListOf<Lead>()
+        val candidates = mutableListOf<Pair<Place, Boolean>>()
+        pages.indices.forEach { pageIndex ->
+            val lead = leads[pageIndex] ?: return@forEach
             val page = pages[pageIndex]
-            val first = listOfNotNull(lead.takeIf { opensSong(it, reference, profile) })
-            if (!anywhere) return@flatMap first
-            first + page.indices.filter { it > lead.place.line }.mapNotNull { lineIndex ->
+            if (opensSong(lead, reference, profile)) firsts += lead
+            if (!anywhere) return@forEach
+            page.indices.filter { it > lead.place.line }.forEach { lineIndex ->
                 val line = page[lineIndex]
                 val place = Place(pageIndex, lineIndex)
-                if (line.isTitleShaped && isSameType(line.line, reference.line.line) && !isWrapped(pages, place, reference)) lead(pages, place) else null
+                if (line.isTitleShaped && isSameType(line.line, reference.line.line) && !isWrapped(pages, place, reference)) {
+                    candidates += place to isUnderChordRow(page, lineIndex)
+                }
             }
         }
+        if (candidates.count { it.second } * 2 >= candidates.size) return firsts
+        return (firsts + candidates.map { lead(pages, it.first) }).sortedWith(compareBy({ it.place.page }, { it.place.line }))
     }
+
+    /** Whether the line at [index] of [page] is sung under the chord row right above it, set in its size, bold or not. */
+    private fun isUnderChordRow(page: List<Line>, index: Int) = page.getOrNull(index - 1)
+        ?.let { it.isChordRow && ChordSheetProfile.isSameSize(size(it.line), size(page[index].line)) } == true
 
     /** Whether the line at [place] goes on with a title wrapped by its column, which it does in the title's type. */
     private fun isWrapped(pages: List<List<Line>>, place: Place, reference: Lead) =
