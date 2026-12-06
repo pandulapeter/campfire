@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.remote.api.sync.PendingAuthorization
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.sync.implementation.FakePendingAuthorizationStore
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncAuthenticator
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
@@ -50,7 +51,12 @@ import kotlin.test.assertTrue
 class SyncConnectionManagerProvidersTest {
 
     private val dropbox = FakeSyncProvider(files = mapOf(song(1) to "One".encodeToByteArray()), account = TEST_ACCOUNT)
-    private val other = FakeSyncProvider(files = mapOf(song(2) to "Two".encodeToByteArray()), account = OTHER_ACCOUNT, id = OTHER)
+    private val other = FakeSyncProvider(
+        files = mapOf(song(2) to "Two".encodeToByteArray()),
+        account = OTHER_ACCOUNT,
+        id = OTHER,
+        redirect = OTHER_REDIRECT,
+    )
 
     @Test
     fun `credentials of the other provider never make Dropbox look connected`() = runTest {
@@ -170,6 +176,18 @@ class SyncConnectionManagerProvidersTest {
     }
 
     @Test
+    fun `the consent page is opened with the redirect of the provider being connected`() = runTest {
+        val authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled())
+        val repository = syncRepository(provider = dropbox, otherProvider = other, authenticator = authenticator)
+
+        repository.connect(OTHER, TEST_COMPLETION_PAGE)
+        repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE)
+
+        assertEquals(listOf(OTHER_REDIRECT, dropbox.redirect), authenticator.preparedRedirects)
+        assertEquals(listOf(OTHER_REDIRECT, dropbox.redirect), authenticator.authorizedRedirects)
+    }
+
+    @Test
     fun `an answer for a provider the build does not have is dropped and the connection restored`() = runTest {
         val logger = RecordingLogger()
         val store = FakePendingAuthorizationStore().apply {
@@ -193,6 +211,9 @@ class SyncConnectionManagerProvidersTest {
 
     private companion object {
         val OTHER = SyncProviderId("test-other")
+
+        /** Registered with the other service, and like nothing of Dropbox's: a scheme and host of its own, any port. */
+        val OTHER_REDIRECT = OAuthRedirectConfiguration(scheme = "other", host = "signin", desktopPort = 0)
 
         val OTHER_ACCOUNT = SyncAccount(providerId = OTHER, id = "other:1", displayName = "Someone else", email = null)
     }

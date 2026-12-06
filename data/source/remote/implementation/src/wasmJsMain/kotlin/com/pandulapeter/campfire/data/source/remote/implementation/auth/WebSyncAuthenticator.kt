@@ -12,6 +12,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.auth
 
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import org.koin.core.annotation.Single
 import kotlin.js.ExperimentalWasmJsInterop
@@ -28,13 +29,14 @@ internal class WebSyncAuthenticator : SyncAuthenticator {
     /**
      * The page itself, without any query or fragment, and as the folder it is served from: the exact string registered
      * with the provider, which matches redirect URIs character for character. `…/app/index.html` is the same page
-     * as `…/app/`, but not the same redirect URI.
+     * as `…/app/`, but not the same redirect URI. The provider's [redirect] has no part in it, whichever provider.
      */
-    override suspend fun prepareRedirectUri() = currentPageUrl()
+    override suspend fun prepareRedirectUri(redirect: OAuthRedirectConfiguration) = currentPageUrl()
 
-    /** The page is ignored: the service redirects back to the app itself, which is the page. */
+    /** The redirect and the page are ignored: the service redirects back to the app itself, which is the page. */
     override suspend fun authorize(
         authorizationUrl: String,
+        redirect: OAuthRedirectConfiguration,
         completionPage: AuthorizationCompletionPage,
     ): SyncAuthenticator.AuthorizationOutcome {
         navigateTo(authorizationUrl)

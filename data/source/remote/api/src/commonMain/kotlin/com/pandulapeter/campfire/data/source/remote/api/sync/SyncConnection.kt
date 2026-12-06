@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.api.sync
 
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 
@@ -24,6 +25,12 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthori
 interface SyncConnection {
 
     val id: SyncProviderId
+
+    /**
+     * Where this provider's consent page sends the user back to, as registered with its service. The connection hands
+     * it to the platform's [SyncAuthenticator] for every authorization, so that no platform assumes one provider's.
+     */
+    val redirect: OAuthRedirectConfiguration
 
     /** True once there are credentials to work with, whether or not they still work. */
     suspend fun isConnected(): Boolean

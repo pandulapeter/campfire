@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.auth
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.model.sync.SystemBrowser
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import java.io.BufferedReader
@@ -35,8 +36,9 @@ import kotlinx.coroutines.withContext
  *
  * Loopback only, and only while the browser is open: nothing outside the machine can reach it.
  *
- * The app listens on [OAuthRedirectConfiguration.desktopPort]; tests pass 0 and are given a free one, so they never compete
- * for the registered port with each other or with a running app.
+ * It listens on the port of the provider being connected ([OAuthRedirectConfiguration.desktopPort]), or on a free one
+ * where that is 0 - as tests ask, so they never compete for a registered port with each other or with a running app -
+ * and the redirect URI names the port it was given.
  */
 internal class LoopbackRedirectListener(
     /**
@@ -46,7 +48,6 @@ internal class LoopbackRedirectListener(
      */
     private val systemBrowser: SystemBrowser,
     private val logger: Logger,
-    private val port: Int,
 ) : SyncAuthenticator {
 
     private var serverSocket: ServerSocket? = null
@@ -55,18 +56,19 @@ internal class LoopbackRedirectListener(
     @Volatile
     private var connection: Socket? = null
 
-    override suspend fun prepareRedirectUri(): String = withContext(Dispatchers.IO) {
+    override suspend fun prepareRedirectUri(redirect: OAuthRedirectConfiguration): String = withContext(Dispatchers.IO) {
         // A socket left over from an abandoned attempt would hold the port this one needs.
         closeSocket()
         // A browser opens its connections side by side, so more than one can be waiting before the first is accepted.
         // A full backlog is refused outright on Windows, where Linux and macOS let the browser try again later.
-        val socket = ServerSocket(port, BACKLOG, InetAddress.getByName(LOOPBACK_ADDRESS)).apply { soTimeout = TIMEOUT_MILLIS }
+        val socket = ServerSocket(redirect.desktopPort, BACKLOG, InetAddress.getByName(LOOPBACK_ADDRESS)).apply { soTimeout = TIMEOUT_MILLIS }
         serverSocket = socket
         loopbackRedirectUri(socket.localPort)
     }
 
     override suspend fun authorize(
         authorizationUrl: String,
+        redirect: OAuthRedirectConfiguration,
         completionPage: AuthorizationCompletionPage,
     ): SyncAuthenticator.AuthorizationOutcome = coroutineScope {
         val socket = serverSocket ?: return@coroutineScope SyncAuthenticator.AuthorizationOutcome.Cancelled(

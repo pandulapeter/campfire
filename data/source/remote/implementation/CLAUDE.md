@@ -30,7 +30,9 @@
   `USER_AGENT`, and the generated `RemoteConfiguration.kt` (`DROPBOX_APP_KEY`, `CAMPFIRE_VERSION`).
 - **A provider without credentials in the build is left out of `SyncProviders`**, so Settings says sync is not
   configured instead of offering a dead button. `DataRemoteSourceModule.syncProviders` hands Dropbox a
-  `DropboxConfiguration`: `campfire.dropbox.appKey`, the collections, and the folder document cap.
+  `DropboxConfiguration` (`campfireDropboxConfiguration`): `campfire.dropbox.appKey`, the redirect on the build's
+  `SyncRedirectScheme`, the collections, and the folder document cap. The provider exposes its redirect, and the
+  connection hands it to the platform's authenticator, which owns none.
 - Dropbox app setup: *scoped access*, **App folder**; scopes files.content.read, files.content.write, account_info.read,
   sharing.read, and sharing.write. The authorization URL names no scopes, so a token granted before a scope was ticked
   lacks it (`missing_scope`, below). Redirect URIs `campfire://oauth` (Android, iOS), `campfire-debug://oauth` (Android's debug build, whose
@@ -107,9 +109,10 @@ Shared by every provider; service specifics come from its `SyncHttpErrorMapper`.
   - **Android**: the user's own browser, never a WebView (the address bar must be visible). The redirect arrives through
     `onSyncRedirectReceived`; dismissal is inferred from the app returning to the front after a short grace period.
     After process death the redirect waits for `consumePendingRedirect`.
-  - **Desktop**: a loopback server on the configured port for one authorization; if the browser never opens, the
-    attempt ends at once. `accept` ignores cancellation and interrupts, so cancelling closes the socket from a sibling
-    coroutine (`LoopbackRedirectListenerTest`; getting it wrong holds the port for five minutes).
+  - **Desktop**: a loopback server on the provider's port (0: one the system picks, which the URI names) for one
+    authorization; if the browser never opens, the attempt ends at once. `accept` ignores cancellation and interrupts,
+    so cancelling closes the socket from a sibling coroutine (`LoopbackRedirectListenerTest`; getting it wrong holds the
+    port for five minutes).
   - **Web**: navigates away (`Redirected`), the PKCE verifier written to OPFS first; the answer is read from the query
     string at the next start and removed from the address bar so a reload cannot replay the code.
     `error=access_denied` is a refusal. The redirect URI is the `<base>` folder (not the address bar), ending in `/`,

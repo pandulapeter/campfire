@@ -14,10 +14,9 @@ import com.pandulapeter.campfire.data.model.sync.SystemBrowser
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
 import org.koin.core.annotation.Single
 
-/** The desktop's authenticator: a [LoopbackRedirectListener] on the port registered with the service. */
+/** The desktop's authenticator: a [LoopbackRedirectListener] on the port the provider registered with its service. */
 @Single
 internal class DesktopSyncAuthenticator(
     systemBrowser: SystemBrowser,
     logger: Logger,
-    redirect: OAuthRedirectConfiguration,
-) : SyncAuthenticator by LoopbackRedirectListener(systemBrowser = systemBrowser, logger = logger, port = redirect.desktopPort)
+) : SyncAuthenticator by LoopbackRedirectListener(systemBrowser = systemBrowser, logger = logger)

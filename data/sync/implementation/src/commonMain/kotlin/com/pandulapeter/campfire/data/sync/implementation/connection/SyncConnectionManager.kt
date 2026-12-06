@@ -252,12 +252,17 @@ internal class SyncConnectionManager(
         stateHolder.update { SyncState.Connecting(providerId) }
         return try {
             revocations.cancelAll()
-            val redirectUri = authenticator.prepareRedirectUri()
+            // The provider's own redirect, as registered with its service: the platform has none of its own.
+            val redirectUri = authenticator.prepareRedirectUri(provider.redirect)
             val request = provider.buildAuthorizationRequest(redirectUri)
             // Written down before the browser is opened: on the web the app stops existing at the next line, and
             // the verifier still has to be there when it starts again.
             pendingAuthorizationStore.savePendingAuthorization(providerId, request)
-            when (val outcome = authenticator.authorize(request.authorizationUrl, completionPage)) {
+            when (val outcome = authenticator.authorize(
+                authorizationUrl = request.authorizationUrl,
+                redirect = provider.redirect,
+                completionPage = completionPage,
+            )) {
                 is SyncAuthenticator.AuthorizationOutcome.Received -> completePendingAuthorization(outcome.redirectUri)
                 // The app is on its way to the consent page; whatever it says arrives at the next start up.
                 SyncAuthenticator.AuthorizationOutcome.Redirected -> false

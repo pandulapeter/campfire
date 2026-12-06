@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
@@ -36,6 +37,8 @@ import java.util.IdentityHashMap
 internal class InMemorySyncProvider : SyncProvider {
 
     override val id = SyncProviderId.DROPBOX
+
+    override val redirect = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682)
 
     private val files = mutableMapOf<Pair<SyncCollection, String>, Pair<ByteArray, String>>()
     private val documents = mutableMapOf<String, Pair<ByteArray, String>>()

@@ -17,6 +17,7 @@ import android.net.Uri
 import android.os.Bundle
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -46,13 +47,19 @@ internal class AndroidSyncAuthenticator(
     // shared module can see.
     @Provided private val context: Context,
     private val logger: Logger,
-    private val redirect: OAuthRedirectConfiguration,
 ) : SyncAuthenticator {
 
-    override suspend fun prepareRedirectUri() = redirect.uri
+    override suspend fun prepareRedirectUri(redirect: OAuthRedirectConfiguration) = redirect.uri
 
-    /** The page is ignored: the browser closes itself, so nothing of the app's is ever rendered in it. */
-    override suspend fun authorize(authorizationUrl: String, completionPage: AuthorizationCompletionPage): SyncAuthenticator.AuthorizationOutcome = coroutineScope {
+    /**
+     * The redirect and the page are ignored: the answer comes back through the activity whatever its scheme, and the
+     * browser closes itself, so nothing of the app's is ever rendered in it.
+     */
+    override suspend fun authorize(
+        authorizationUrl: String,
+        redirect: OAuthRedirectConfiguration,
+        completionPage: AuthorizationCompletionPage,
+    ): SyncAuthenticator.AuthorizationOutcome = coroutineScope {
         discardStaleRedirects()
         val application = context as? Application
         val hasReturned = CompletableDeferred<Unit>()
@@ -62,11 +69,11 @@ internal class AndroidSyncAuthenticator(
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-            val redirect = async { redirects.receive() }
+            val received = async { redirects.receive() }
             val abandoned = async { if (application == null) awaitCancellation() else awaitAbandoned(hasReturned) }
             try {
                 select {
-                    redirect.onAwait { SyncAuthenticator.AuthorizationOutcome.Received(it) }
+                    received.onAwait { SyncAuthenticator.AuthorizationOutcome.Received(it) }
                     abandoned.onAwait {
                         logger.log("The browser was closed before the service answered.")
                         // The user backing out, which is not a failure to explain, see Cancelled.
@@ -74,7 +81,7 @@ internal class AndroidSyncAuthenticator(
                     }
                 }
             } finally {
-                redirect.cancel()
+                received.cancel()
                 abandoned.cancel()
             }
         } catch (exception: CancellationException) {

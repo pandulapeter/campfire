@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncDocumentTooLargeException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
@@ -51,7 +52,7 @@ import kotlinx.coroutines.flow.first
  * answers once it has cleared them, which the caller runs in the background; [hasForgottenCredentials] says whether they were dropped without one, which does not run it, and
  * [onForgetStoredCredentials] runs before they are, which is where a test makes that fail. [onCompleteAuthorization] is
  * what finishing an authorization does, which is where a test stores credentials and then gives up or fails. [id] is
- * Dropbox's unless a test stands a second provider beside it.
+ * Dropbox's unless a test stands a second provider beside it, and [redirect] is the one registered with its service.
  * [listingFault] makes the next listing partial or stale, as a service's may be. [confirmsAbsences] makes it a provider
  * that answers [stillHolds] truthfully, as one whose listings may be wrong must; without it the default answers none.
  * [stillHoldsCalls] is what each such question asked.
@@ -68,6 +69,7 @@ internal class FakeSyncProvider(
     private val resolvesListedNames: Boolean = false,
     private val confirmsAbsences: Boolean = false,
     override val id: SyncProviderId = SyncProviderId.DROPBOX,
+    override val redirect: OAuthRedirectConfiguration = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
 ) : SyncProvider {
 
     /** The provider's own map from a folded name to the spelling the folder holds, for [resolvesListedNames]. */

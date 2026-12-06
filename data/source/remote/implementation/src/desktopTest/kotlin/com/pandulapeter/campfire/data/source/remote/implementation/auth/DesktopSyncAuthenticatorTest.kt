@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.auth
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import java.net.ServerSocket
 import java.net.Socket
 import kotlinx.coroutines.runBlocking
@@ -18,21 +19,18 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The desktop listens on the port its configuration names, whichever app or service it is configured for. */
+/** The desktop listens on the port the provider's redirect names, whichever app or service it is configured for. */
 class DesktopSyncAuthenticatorTest {
 
     @Test
-    fun `listens on the configured port`() = runBlocking {
+    fun `listens on the port the provider’s redirect names`() = runBlocking {
         val port = ServerSocket(0).use { it.localPort }
-        val authenticator = DesktopSyncAuthenticator(
-            systemBrowser = { false },
-            logger = Logger.Standard,
-            redirect = OAuthRedirectConfiguration(scheme = "notes", host = "signin", desktopPort = port),
-        )
-        assertEquals(expected = "http://127.0.0.1:$port", actual = authenticator.prepareRedirectUri())
+        val redirect = OAuthRedirectConfiguration(scheme = "notes", host = "signin", desktopPort = port)
+        val authenticator = DesktopSyncAuthenticator(systemBrowser = { false }, logger = Logger.Standard)
+        assertEquals(expected = "http://127.0.0.1:$port", actual = authenticator.prepareRedirectUri(redirect))
         assertTrue(runCatching { Socket("127.0.0.1", port).close() }.isSuccess, "Nothing listens on the configured port.")
         // A browser that cannot be opened ends the authorization at once, which releases the port.
-        authenticator.authorize("https://example.com/authorize", AuthorizationCompletionPage(title = "Done", message = "Close this tab."))
+        authenticator.authorize("https://example.com/authorize", redirect, AuthorizationCompletionPage(title = "Done", message = "Close this tab."))
         Unit
     }
 }

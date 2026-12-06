@@ -10,17 +10,20 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 
 import com.pandulapeter.campfire.data.model.library.SyncCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 
 /**
  * What the app registered with Dropbox and keeps in its app folder, which [DropboxSyncProvider] is built with.
  *
  * @param appKey The registered app's key, a public client identifier (PKCE, no client secret), named in the
  *   authorization URL and every token request.
+ * @param redirect The redirect URIs registered with the app, which every authorization sends the user back to.
  * @param collections The library's collections, a folder of the app folder each, named by its id.
  * @param maxDocumentSize The largest folder document downloaded, refused above it with its revision.
  */
 internal data class DropboxConfiguration(
     val appKey: String,
+    val redirect: OAuthRedirectConfiguration,
     val collections: SyncCollections,
     val maxDocumentSize: Long,
 )

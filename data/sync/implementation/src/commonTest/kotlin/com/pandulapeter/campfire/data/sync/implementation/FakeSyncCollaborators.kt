@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.PendingAuthorizatio
 import com.pandulapeter.campfire.data.source.remote.api.sync.PendingAuthorizationStore
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -117,7 +118,8 @@ internal class FakeSyncIndexLocalSource(
  * A platform whose consent page answers with [outcome] every time. Without an outcome, being asked for consent at all
  * is a mistake of the test. [onAuthorize] runs before the page answers, which is where a test keeps the user on it.
  * [pendingRedirect] is the consent page's answer that reached an app which was not running - the web's ordinary
- * case - handed over once, the way a platform consumes it.
+ * case - handed over once, the way a platform consumes it. [preparedRedirects] and [authorizedRedirects] are the
+ * redirects the platform was handed, in order, which is how a test sees whose redirect a consent page was opened with.
  */
 internal class FakeSyncAuthenticator(
     private val outcome: SyncAuthenticator.AuthorizationOutcome? = null,
@@ -125,12 +127,21 @@ internal class FakeSyncAuthenticator(
     private var pendingRedirect: String? = null,
 ) : SyncAuthenticator {
 
-    override suspend fun prepareRedirectUri(): String? = null
+    val preparedRedirects = mutableListOf<OAuthRedirectConfiguration>()
+
+    val authorizedRedirects = mutableListOf<OAuthRedirectConfiguration>()
+
+    override suspend fun prepareRedirectUri(redirect: OAuthRedirectConfiguration): String? {
+        preparedRedirects += redirect
+        return null
+    }
 
     override suspend fun authorize(
         authorizationUrl: String,
+        redirect: OAuthRedirectConfiguration,
         completionPage: AuthorizationCompletionPage,
     ): SyncAuthenticator.AuthorizationOutcome {
+        authorizedRedirects += redirect
         onAuthorize()
         return outcome ?: throw UnsupportedOperationException()
     }

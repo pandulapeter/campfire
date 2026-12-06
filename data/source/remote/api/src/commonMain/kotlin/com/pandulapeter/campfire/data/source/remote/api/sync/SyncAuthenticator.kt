@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.api.sync
 
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 
 /**
  * How a platform gets the user through the service's consent page and back.
@@ -27,17 +28,26 @@ interface SyncAuthenticator {
      * copy-a-code flow instead.
      *
      * Separate from [authorize] because the redirect URI has to be part of the authorization URL, and on the desktop
-     * it is not known until a socket has been opened to receive it.
+     * it is not known until a socket has been opened to receive it: on the port [redirect] names, or on one the
+     * operating system picks where that is 0, and the URI answered names the port actually listened on.
+     *
+     * @param redirect The redirect of the provider being connected ([SyncConnection.redirect]), the same one
+     *   [authorize] is handed next.
      */
-    suspend fun prepareRedirectUri(): String?
+    suspend fun prepareRedirectUri(redirect: OAuthRedirectConfiguration): String?
 
     /**
      * Opens [authorizationUrl] and waits for the service to send the user back, where the platform can wait.
      *
+     * @param redirect The provider's redirect, the one [prepareRedirectUri] was handed.
      * @param completionPage What to tell the user once the service has redirected. Only the desktop shows anything:
      *   it answers the browser itself and has to put words on that page. Everywhere else the browser closes.
      */
-    suspend fun authorize(authorizationUrl: String, completionPage: AuthorizationCompletionPage): AuthorizationOutcome
+    suspend fun authorize(
+        authorizationUrl: String,
+        redirect: OAuthRedirectConfiguration,
+        completionPage: AuthorizationCompletionPage,
+    ): AuthorizationOutcome
 
     /**
      * A redirect this platform received while the app was not running, consumed exactly once. The web's ordinary case,

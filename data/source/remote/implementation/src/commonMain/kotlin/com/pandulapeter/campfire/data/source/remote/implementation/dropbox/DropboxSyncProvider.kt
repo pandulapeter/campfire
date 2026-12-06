@@ -72,6 +72,8 @@ internal class DropboxSyncProvider(
 
     override val id = SyncProviderId.DROPBOX
 
+    override val redirect = configuration.redirect
+
     private val tokens = OAuthTokens(
         httpClientHolder = httpClientHolder,
         credentialsStore = credentialsStore,

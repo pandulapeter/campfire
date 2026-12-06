@@ -13,7 +13,9 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SystemBrowser
-import com.pandulapeter.campfire.data.source.remote.implementation.CAMPFIRE_OAUTH_REDIRECT
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
+import com.pandulapeter.campfire.data.source.remote.implementation.SyncRedirectScheme
+import com.pandulapeter.campfire.data.source.remote.implementation.campfireDropboxConfiguration
 import java.io.PrintWriter
 import java.net.Socket
 import java.net.SocketException
@@ -42,15 +44,17 @@ import kotlin.test.assertTrue
 class LoopbackRedirectListenerTest {
 
     @Test
-    fun `the app listens on the address registered with the service`() {
-        assertEquals(expected = "http://127.0.0.1:53682", actual = loopbackRedirectUri(CAMPFIRE_OAUTH_REDIRECT.desktopPort))
+    fun `campfire listens for dropbox on the address registered with it`() {
+        val redirect = campfireDropboxConfiguration(appKey = "test-app-key", scheme = SyncRedirectScheme.Default).redirect
+        assertEquals(expected = "http://127.0.0.1:53682", actual = loopbackRedirectUri(redirect.desktopPort))
     }
 
     @Test
-    fun `prepares a loopback redirect uri on the port it listens on`() = runBlocking {
+    fun `a redirect on port 0 names the port the system picked`() = runBlocking {
         val authenticator = listener(systemBrowser = { true })
-        val port = authenticator.prepareRedirectUri().port()
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
         try {
+            assertTrue(port > 0, "The redirect URI names port $port rather than the one listened on.")
             assertEquals(expected = loopbackRedirectUri(port), actual = "http://127.0.0.1:$port")
             assertTrue(isPortOpen(port), "The socket the service redirects to is not listening.")
         } finally {
@@ -62,8 +66,8 @@ class LoopbackRedirectListenerTest {
     @Test
     fun `cancelling the authorization releases the port`() = runBlocking {
         val authenticator = listener(systemBrowser = { true })
-        val port = authenticator.prepareRedirectUri().port()
-        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", COMPLETION_PAGE) }
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
+        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", ANY_PORT, COMPLETION_PAGE) }
         // `accept` has to actually be blocking, which is the state the cancellation has to reach.
         awaitAccept(isBlocking = true)
         assertTrue(isPortOpen(port), "The socket should still be listening while the authorization waits.")
@@ -81,8 +85,8 @@ class LoopbackRedirectListenerTest {
     @Test
     fun `a redirect delivered to the socket is returned`() = runBlocking {
         val authenticator = listener(systemBrowser = { true })
-        val port = authenticator.prepareRedirectUri().port()
-        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", COMPLETION_PAGE) }
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
+        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", ANY_PORT, COMPLETION_PAGE) }
         awaitAccept(isBlocking = true)
         Socket("127.0.0.1", port).use { socket ->
             PrintWriter(socket.getOutputStream(), true).apply {
@@ -109,8 +113,8 @@ class LoopbackRedirectListenerTest {
     @Test
     fun `a connection that sends nothing does not keep the redirect from being read`() = runBlocking {
         val authenticator = listener(systemBrowser = { true })
-        val port = authenticator.prepareRedirectUri().port()
-        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", COMPLETION_PAGE) }
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
+        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", ANY_PORT, COMPLETION_PAGE) }
         awaitAccept(isBlocking = true)
         val idle = Socket("127.0.0.1", port)
         // Taken off the backlog before the redirect connects, the way the browser's speculative connection comes first.
@@ -139,8 +143,8 @@ class LoopbackRedirectListenerTest {
     @Test
     fun `a connection that is reset does not end the authorization`() = runBlocking {
         val authenticator = listener(systemBrowser = { true })
-        val port = authenticator.prepareRedirectUri().port()
-        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", COMPLETION_PAGE) }
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
+        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", ANY_PORT, COMPLETION_PAGE) }
         awaitAccept(isBlocking = true)
         Socket("127.0.0.1", port).use { it.setSoLinger(true, 0) }
         Socket("127.0.0.1", port).use { socket ->
@@ -165,9 +169,9 @@ class LoopbackRedirectListenerTest {
     @Test
     fun `a redirect is returned even when the browser leaves before the page is written`() = runBlocking {
         val authenticator = listener(systemBrowser = { true })
-        val port = authenticator.prepareRedirectUri().port()
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
         val largePage = COMPLETION_PAGE.copy(message = "Bezárhatod ezt a lapot. ".repeat(200_000))
-        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", largePage) }
+        val authorization = async(start = CoroutineStart.UNDISPATCHED) { authenticator.authorize("https://example.com/authorize", ANY_PORT, largePage) }
         awaitAccept(isBlocking = true)
         Socket("127.0.0.1", port).use { socket ->
             PrintWriter(socket.getOutputStream(), true).apply {
@@ -188,8 +192,8 @@ class LoopbackRedirectListenerTest {
     @Test
     fun `an authorization whose browser could not be opened ends at once`() = runBlocking {
         val authenticator = listener(systemBrowser = { false })
-        val port = authenticator.prepareRedirectUri().port()
-        val outcome = withTimeout(5_000) { authenticator.authorize("https://example.com/authorize", COMPLETION_PAGE) }
+        val port = authenticator.prepareRedirectUri(ANY_PORT).port()
+        val outcome = withTimeout(5_000) { authenticator.authorize("https://example.com/authorize", ANY_PORT, COMPLETION_PAGE) }
         assertIs<SyncAuthenticator.AuthorizationOutcome.Cancelled>(outcome)
         assertNotNull(outcome.message, "A browser that could not be opened is a failure, not the user backing out.")
         withTimeout(5_000) { while (isPortOpen(port)) delay(50) }
@@ -223,7 +227,6 @@ class LoopbackRedirectListenerTest {
     private fun listener(systemBrowser: SystemBrowser) = LoopbackRedirectListener(
         systemBrowser = systemBrowser,
         logger = Logger.Standard,
-        port = 0,
     )
 
     private fun String.port() = substringAfterLast(':').toInt()
@@ -231,7 +234,7 @@ class LoopbackRedirectListenerTest {
     /** Only needed by the test that never starts an authorization, since [LoopbackRedirectListener.authorize] closes its own socket. */
     private suspend fun LoopbackRedirectListener.close(port: Int) {
         val authorization = kotlinx.coroutines.CoroutineScope(kotlin.coroutines.EmptyCoroutineContext)
-            .async(start = CoroutineStart.UNDISPATCHED) { authorize("https://example.com/authorize", COMPLETION_PAGE) }
+            .async(start = CoroutineStart.UNDISPATCHED) { authorize("https://example.com/authorize", ANY_PORT, COMPLETION_PAGE) }
         awaitAccept(isBlocking = true)
         authorization.cancel()
         withTimeout(5_000) {
@@ -242,6 +245,9 @@ class LoopbackRedirectListenerTest {
     }
 
     private companion object {
+        /** A redirect on port 0, so that the system picks a free port and no test holds a registered one. */
+        val ANY_PORT = OAuthRedirectConfiguration(scheme = "notes", host = "signin", desktopPort = 0)
+
         /** In Hungarian on purpose: the page is rendered from what it is handed, not from anything built in. */
         val COMPLETION_PAGE = AuthorizationCompletionPage(
             title = "Vissza a Campfire-höz",

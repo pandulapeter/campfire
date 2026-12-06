@@ -12,6 +12,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.auth
 
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.coroutines.Dispatchers
@@ -42,20 +43,23 @@ import kotlin.coroutines.resume
  * somebody already signed in to the service is not asked to sign in again.
  */
 @Single
-internal class IosSyncAuthenticator(
-    private val redirect: OAuthRedirectConfiguration,
-) : SyncAuthenticator {
+internal class IosSyncAuthenticator : SyncAuthenticator {
 
     private val presentationContextProvider = PresentationAnchorProvider()
 
-    override suspend fun prepareRedirectUri() = redirect.uri
+    override suspend fun prepareRedirectUri(redirect: OAuthRedirectConfiguration) = redirect.uri
 
     /**
      * The session has to be created and started on the main thread, and the completion handler comes back on it.
      * Cancelling the coroutine (the "Cancel" row in Settings) dismisses the sheet through `invokeOnCancellation`. The
-     * page is ignored: the browser closes itself, so nothing of the app's is ever rendered in it.
+     * page is ignored: the browser closes itself, so nothing of the app's is ever rendered in it. The session is called
+     * back on [redirect]'s scheme, the provider's own.
      */
-    override suspend fun authorize(authorizationUrl: String, completionPage: AuthorizationCompletionPage): SyncAuthenticator.AuthorizationOutcome =
+    override suspend fun authorize(
+        authorizationUrl: String,
+        redirect: OAuthRedirectConfiguration,
+        completionPage: AuthorizationCompletionPage,
+    ): SyncAuthenticator.AuthorizationOutcome =
         withContext(Dispatchers.Main) {
             suspendCancellableCoroutine { continuation ->
                 val url = NSURL.URLWithString(authorizationUrl)
@@ -71,10 +75,10 @@ internal class IosSyncAuthenticator(
                 ) { callbackUrl, error ->
                     if (!hasFinished) {
                         hasFinished = true
-                        val redirect = callbackUrl?.absoluteString
+                        val answer = callbackUrl?.absoluteString
                         continuation.resume(
                             when {
-                                redirect != null -> SyncAuthenticator.AuthorizationOutcome.Received(redirect)
+                                answer != null -> SyncAuthenticator.AuthorizationOutcome.Received(answer)
                                 // The user tapped Cancel on the alert or on the sheet, which needs no explaining, see Cancelled.
                                 error != null && error.domain == ASWebAuthenticationSessionErrorDomain &&
                                     error.code == ASWebAuthenticationSessionErrorCodeCanceledLogin -> SyncAuthenticator.AuthorizationOutcome.Cancelled()

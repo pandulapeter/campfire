@@ -10,13 +10,10 @@
 package com.pandulapeter.campfire.data.source.remote.implementation
 
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.CoverArtSearchRemoteSources
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.SongDetailsSearchRemoteSources
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
-import com.pandulapeter.campfire.data.source.remote.implementation.auth.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
-import com.pandulapeter.campfire.data.source.remote.implementation.dropbox.DropboxConfiguration
 import com.pandulapeter.campfire.data.source.remote.implementation.dropbox.DropboxSyncProvider
 import com.pandulapeter.campfire.data.source.remote.implementation.iTunes.ITunesRemoteSource
 import com.pandulapeter.campfire.data.source.remote.implementation.musicBrainz.MusicBrainzRemoteSource
@@ -42,25 +39,21 @@ object DataRemoteSourceModule {
     )
 
     /**
-     * Campfire's redirect, which the platforms' authenticators are built with (see [CAMPFIRE_OAUTH_REDIRECT]), on the
-     * scheme of the build the shell says it is.
-     */
-    @Single
-    internal fun oAuthRedirectConfiguration(@Provided scheme: SyncRedirectScheme): OAuthRedirectConfiguration = scheme.redirect
-
-    /**
      * A list rather than a single binding: adding a provider is adding one line here, and nothing above this module
      * learns that there is more than one. Sync itself picks the one the stored credentials name.
      *
      * A provider the build has no credentials for is left out entirely rather than offered and then failing: the
      * settings screen shows what is in this list, so an unconfigured build says so instead of inviting the user to
      * press a button that cannot work.
+     *
+     * @param scheme The scheme of the build the shell says it is, which Dropbox's redirect is called back on.
      */
     @Single
     internal fun syncProviders(
         httpClientHolder: HttpClientHolder,
         credentialsStore: SyncCredentialsStore,
         logger: Logger,
+        @Provided scheme: SyncRedirectScheme,
     ): SyncProviders = SyncProviders(
         all = buildList {
             if (DROPBOX_APP_KEY.isNotEmpty()) {
@@ -68,11 +61,7 @@ object DataRemoteSourceModule {
                     DropboxSyncProvider(
                         httpClientHolder = httpClientHolder,
                         credentialsStore = credentialsStore,
-                        configuration = DropboxConfiguration(
-                            appKey = DROPBOX_APP_KEY,
-                            collections = LibraryCollections.all,
-                            maxDocumentSize = LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE,
-                        ),
+                        configuration = campfireDropboxConfiguration(appKey = DROPBOX_APP_KEY, scheme = scheme),
                         logger = logger,
                     ),
                 )

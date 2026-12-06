@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.local.api.SyncCredentialsLocalSource
+import com.pandulapeter.campfire.data.source.remote.implementation.CAMPFIRE_OAUTH_REDIRECT
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.StoredSyncCredentials
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.connectedCredentials
@@ -52,6 +53,7 @@ internal fun dropboxProvider(
     credentialsStore = SyncCredentialsStore(storage, Logger.Standard),
     configuration = DropboxConfiguration(
         appKey = "test-app-key",
+        redirect = CAMPFIRE_OAUTH_REDIRECT,
         collections = LibraryCollections.all,
         maxDocumentSize = MAXIMUM_DOCUMENT_SIZE,
     ),
