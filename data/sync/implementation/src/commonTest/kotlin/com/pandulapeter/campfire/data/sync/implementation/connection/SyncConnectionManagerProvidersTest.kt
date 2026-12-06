@@ -188,6 +188,27 @@ class SyncConnectionManagerProvidersTest {
     }
 
     @Test
+    fun `a failed connection is connected again through its own provider rather than the first`() = runTest {
+        val refused = FakeSyncProvider(id = OTHER, redirect = OTHER_REDIRECT).apply { onCompleteAuthorization = { OTHER_ACCOUNT } }
+        val authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Received(TEST_REDIRECT))
+        val repository = syncRepository(
+            provider = dropbox,
+            otherProvider = refused,
+            authenticator = authenticator,
+            storedProviderId = { OTHER },
+        )
+        repository.restore {}
+        val failed = assertIs<SyncState.ConnectionFailed>(repository.syncState.value)
+
+        assertTrue(repository.connect(failed.providerId, TEST_COMPLETION_PAGE))
+
+        assertEquals(listOf(OTHER_REDIRECT), authenticator.preparedRedirects)
+        assertEquals(OTHER_ACCOUNT, assertIs<SyncState.Connected>(repository.syncState.value).account)
+        assertTrue(dropbox.connected)
+        assertFalse(dropbox.hasForgottenCredentials)
+    }
+
+    @Test
     fun `an answer for a provider the build does not have is dropped and the connection restored`() = runTest {
         val logger = RecordingLogger()
         val store = FakePendingAuthorizationStore().apply {
