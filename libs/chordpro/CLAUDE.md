@@ -50,7 +50,7 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   their words counted so, more often than with it taking none or with one column a code point. The parser sets a chord
   written inside a cluster before it, so no chord of the model cuts a syllable.
 - **`language/` is the one answer about languages and scripts** for every module: `LanguageCodes.current` (`iw` read as
-  `he`), `isStrongRtl`, `BidiOrder`, and `writingDirectionOf`. `ChordProSong.textDirection` is a song's one direction:
+  `he`), `isStrongRtl`, `isEuropeanAlphabet`, `BidiOrder`, and `writingDirectionOf`. `ChordProSong.textDirection` is a song's one direction:
   right to left where every language it declares is in `RightToLeftLanguages` (which the `add-language` skill's
   `language.py` reads), else by a vote of its lyrics' strong letters, a tie left to right.
 

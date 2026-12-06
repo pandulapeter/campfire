@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.tokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter.isChordLine
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
+import com.pandulapeter.campfire.chordpro.language.isEuropeanAlphabet
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.text.Graphemes
@@ -182,10 +183,11 @@ internal object ChordSheetChordPlacement {
             }
             val after = firstIndex(suffixMin.size) { suffixMin[it] > x }
             var at = (after - 1).coerceAtLeast(0)
-            // A wide glyph (a syllable of an Indic script, a conjunct) is hung from by eye, and a chord over its last stretch
-            // is the next one's: that far into a narrow Latin letter, a chord is still over it.
+            // A wide glyph of a script written in syllables (an Indic syllable, a conjunct, a CJK character) is hung from by
+            // eye, and a chord over its last stretch is the next one's. A Latin, Greek, or Cyrillic letter never is, though
+            // proportional type draws many of them over half an em wide: a chord that far into one is still over it.
             val glyph = if (after in 1..positions.lastIndex) positions[after] - positions[after - 1] else 0.0
-            val isWide = glyph >= em * WIDE_GLYPH
+            val isWide = glyph >= em * WIDE_GLYPH && isOfWideSyllables(lyrics.text, after - 1)
             var isOnNextGlyph = false
             positions.getOrNull(after)?.takeIf { it - x <= (if (isWide) glyph * GLYPH_END else rounding) && isDrawnStart(drawnStarts, it) }?.let {
                 at = after
@@ -398,6 +400,16 @@ internal object ChordSheetChordPlacement {
     private fun isDrawnStart(starts: List<Double>, position: Double) =
         starts.getOrNull(firstIndex(starts.size) { starts[it] >= position - 0.001 })?.let { it <= position + 0.001 } == true
 
+    /** Whether the cluster of [text] at [index] is of a script written in syllables a glyph each, which no European alphabet is. */
+    private fun isOfWideSyllables(text: String, index: Int): Boolean {
+        if (index !in text.indices) return false
+        val start = Graphemes.clusterStart(text, index)
+        val high = text[start]
+        val low = text.getOrNull(start + 1)
+        val codePoint = if (high.isHighSurrogate() && low != null && low.isLowSurrogate()) 0x10000 + ((high.code - 0xD800) shl 10) + (low.code - 0xDC00) else high.code
+        return !isEuropeanAlphabet(codePoint)
+    }
+
     /** The first true element of a monotone predicate, or the size when none matches. */
     internal inline fun firstIndex(size: Int, matches: (Int) -> Boolean): Int {
         var low = 0
@@ -415,7 +427,10 @@ internal object ChordSheetChordPlacement {
     /** How far before its end a wide glyph's chord is the next glyph's, as a share of its width. */
     private const val GLYPH_END = 0.3
 
-    /** How wide a glyph is wide, as a share of the lyric's type size: an Indic syllable is, a Latin `n` is not. */
+    /**
+     * How wide a glyph of a script written in syllables is wide, as a share of the lyric's type size: an Indic syllable or
+     * a CJK character is, a lone vowel or a punctuation mark of those scripts is not.
+     */
     private const val WIDE_GLYPH = 0.5
 
     /** How far past a run of no-break spaces a chord may start and still be the one it pads for, as a share of the lyric's type size. */

@@ -97,6 +97,40 @@ class ChordSheetChordPlacementTest {
         val latinChord = ChordSheet.Line(listOf(ChordSheet.Span("C", latin.spans[8].start - 2.0, latin.spans[8].start + 6.0, SIZE, isBold = true)))
         val latinResult = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(latinChord, latin)))), guessesTitle = false).single()
         assertTrue("Clement[C]ine" in latinResult, latinResult)
+
+        // A CJK character is an em wide, a syllable a glyph as an Indic one is.
+        val cjk = "我爱你中国".mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 14.0, index * 14.0 + 14.0, 14.0) }
+        val cjkChords = ChordSheet.Line(listOf(ChordSheet.Span("C", 11.0, 19.0, 14.0), ChordSheet.Span("G", 40.0, 48.0, 14.0)))
+        val cjkResult = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(cjkChords, ChordSheet.Line(cjk))))), guessesTitle = false).single()
+        assertTrue("我[C]爱你[G]中国" in cjkResult, cjkResult)
+    }
+
+    @Test
+    fun `a chord over the last stretch of a European letter drawn as wide as half an em stays on it`() {
+        mapOf(
+            4.2 to "[Am]Hold on to me tonight [G]",
+            9.8 to "H[Am]old on to me tonight [G]",
+            15.4 to "Ho[Am]ld on to me tonight [G]",
+            29.4 to "Hold [Am]on to me tonight [G]",
+            43.4 to "Hold on [Am]to me tonight [G]",
+            70.7 to "Hold on to me [Am]tonight [G]",
+            76.3 to "Hold on to me t[Am]onight [G]",
+        ).forEach { (x, expected) -> assertEquals(expected, overWideLetters("Hold on to me tonight", x)) }
+        assertTrue(overWideLetters("Привет мой друг", 4.2).startsWith("[Am]Привет "))
+        assertTrue(overWideLetters("გამარჯობა მეგობარო", 4.2).startsWith("[Am]გამარჯობა "))
+    }
+
+    /** [text] drawn a glyph a span as a PDF lays it out, every letter 0.556 em wide (Helvetica's `o`), with `Am` at [x]. */
+    private fun overWideLetters(text: String, x: Double): String {
+        var end = 0.0
+        val lyric = ChordSheet.Line(
+            text.map { c ->
+                val width = if (c == ' ') 2.78 else 5.56
+                ChordSheet.Span(c.toString(), end, end + width, 10.0).also { end += width }
+            },
+        )
+        val chords = ChordSheet.Line(listOf(ChordSheet.Span("Am", x, x + 12, 10.0), ChordSheet.Span("G", end + 20, end + 26, 10.0)))
+        return ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(chords, lyric)))), guessesTitle = false).single().trim()
     }
 
     /** [text] drawn glyph by glyph in a proportional type, whose glyphs' edges a layout rounds, [gaps] left before the glyphs they name. */
