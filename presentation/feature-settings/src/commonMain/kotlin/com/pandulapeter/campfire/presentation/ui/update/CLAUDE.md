@@ -66,6 +66,7 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
   (`UpdateCheck.dismissedVersion`) is offered in the flexible update's dialog, "Campfire 5.8.3 is out": Update opens
   the build's store (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux,
   Play), Later or a tap outside dismisses that version for good. Not over an editor holding unsaved text.
-- **Android keeps Play's flows**: the prompt shows there only once Play's check answered with an error
-  (`hasStoreCheckFailed`, a build Play did not install), so one update is never offered twice
-  (`isUpdatePromptAllowed`).
+- **Android keeps Play's flows**: the prompt shows there only once Play's check failed saying it cannot update this
+  installation (`hasStoreCheckFailed`: not owned, no Play or no in-app updates, install unavailable;
+  `isPlayUnableToUpdate`), so one update is never offered twice (`isUpdatePromptAllowed`). A passing failure (no
+  connection, Play busy, an internal error) leaves it as it was.

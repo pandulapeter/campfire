@@ -33,9 +33,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallException
 import com.google.android.play.core.install.InstallState
 import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 
@@ -157,12 +159,16 @@ private class AndroidAppUpdateController(
             .addOnSuccessListener(::onAppUpdateInfoReceived)
             // A failed check is the normal answer for a build Play did not install, and there is nothing the user
             // could do about a real failure either; such a build hears of a newer version from the update check's own
-            // prompt instead, which hasStoreCheckFailed lets show. A state carried over
-            // from the previous activity is only believed until Play has been asked, though, and one it has not
-            // confirmed is not left standing - above all not a blocking screen whose button needs Play's answer.
-            .addOnFailureListener {
+            // prompt instead, which hasStoreCheckFailed lets show - but only for a failure saying Play cannot update
+            // this installation at all, since a passing one (no connection, Play busy) comes on a build Play does
+            // update, whose own dialog would offer the same version. A state carried over from the previous activity
+            // is only believed until Play has been asked, though, and one it has not confirmed is not left standing -
+            // above all not a blocking screen whose button needs Play's answer.
+            .addOnFailureListener { exception ->
                 if (isReleased) return@addOnFailureListener
-                hasStoreCheckFailed = true
+                val failure = playCheckFailureOf(exception)
+                println("Play update check: failed ($failure)")
+                if (isPlayUnableToUpdate(failure)) hasStoreCheckFailed = true
                 if (availableUpdate == null) realState = AppUpdateState.NotAvailable
             }
     }
@@ -282,6 +288,14 @@ private class AndroidAppUpdateController(
 
             else -> Unit
         }
+    }
+
+    /** Play's failure in the terms of [isPlayUnableToUpdate], which holds the policy. */
+    private fun playCheckFailureOf(exception: Exception) = when ((exception as? InstallException)?.errorCode) {
+        InstallErrorCode.ERROR_APP_NOT_OWNED -> PlayCheckFailure.APP_NOT_OWNED
+        InstallErrorCode.ERROR_API_NOT_AVAILABLE, InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND -> PlayCheckFailure.PLAY_NOT_AVAILABLE
+        InstallErrorCode.ERROR_INSTALL_UNAVAILABLE -> PlayCheckFailure.INSTALL_UNAVAILABLE
+        else -> PlayCheckFailure.OTHER
     }
 
     /** Play's answer in the terms of [playUpdateStateOf], which holds the policy. */

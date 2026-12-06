@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.update
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class PlayUpdatePolicyTest {
 
@@ -86,4 +88,12 @@ class PlayUpdatePolicyTest {
         listOf(PlayInstallStatus.PENDING, PlayInstallStatus.DOWNLOADING).forEach { status ->
             (0..3).forEach { assertEquals(AppUpdateState.Downloading, stateOf(it, isUpdateAvailable = false, installStatus = status, isPostponed = true)) }
         }
+
+    @Test
+    fun `only a failure saying Play cannot update this installation lets the website prompt show`() {
+        assertTrue(isPlayUnableToUpdate(PlayCheckFailure.APP_NOT_OWNED))
+        assertTrue(isPlayUnableToUpdate(PlayCheckFailure.PLAY_NOT_AVAILABLE))
+        assertTrue(isPlayUnableToUpdate(PlayCheckFailure.INSTALL_UNAVAILABLE))
+        assertFalse(isPlayUnableToUpdate(PlayCheckFailure.OTHER))
+    }
 }

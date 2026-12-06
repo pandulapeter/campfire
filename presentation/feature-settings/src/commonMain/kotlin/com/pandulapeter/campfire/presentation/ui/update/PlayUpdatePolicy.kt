@@ -17,6 +17,28 @@ internal enum class PlayInstallStatus {
     OTHER,
 }
 
+/** Why Play's check failed, as far as [isPlayUnableToUpdate] tells the reasons apart (its `InstallErrorCode`). */
+internal enum class PlayCheckFailure {
+    /** `ERROR_APP_NOT_OWNED`: the build was not installed from Play (a debug or sideloaded APK). */
+    APP_NOT_OWNED,
+
+    /** `ERROR_API_NOT_AVAILABLE` or `ERROR_PLAY_STORE_NOT_FOUND`: no Play Store, or one without in-app updates. */
+    PLAY_NOT_AVAILABLE,
+
+    /** `ERROR_INSTALL_UNAVAILABLE`: Play will not install anything for this user or device. */
+    INSTALL_UNAVAILABLE,
+
+    /** Anything else: no connection, Play busy or signed out, an internal error, a failure that is not Play's code. */
+    OTHER,
+}
+
+/**
+ * Whether [failure] means Play cannot update this installation at all, which is what lets the update check's own
+ * prompt show on Android. A failure that may pass (no connection, Play busy, an internal error) must not: the build is
+ * one Play updates, and Play's own flexible dialog would then offer the same update a second time.
+ */
+internal fun isPlayUnableToUpdate(failure: PlayCheckFailure) = failure != PlayCheckFailure.OTHER
+
 /**
  * What Play's answer about an update means for the app. [priority] is Play's 0-5 `updatePriority`, which is set per
  * release in the Play Console and is the only place this policy is decided: 0-1 is left to Play's own schedule, 2-3 is
