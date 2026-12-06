@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.update
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -38,9 +39,9 @@ internal class UpdatePromptFlowTest {
     private val answeringRepository = module {
         single<UpdateCheckRepository> {
             object : UpdateCheckRepository {
-                override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): String {
+                override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): LatestVersionAnswer {
                     requests += platform to versionName
-                    return NEWER_VERSION
+                    return LatestVersionAnswer.Version(NEWER_VERSION)
                 }
             }
         }
