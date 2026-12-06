@@ -6,8 +6,9 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# Builds the web distribution and copies it over app/ in the website's repository. Called by publish-all.yml for
-# every release; dispatched by hand to publish a release's tag again, or this branch with no tag given.
+# Builds the web distribution and copies it over app/ in the website's repository, writing its version into the web's
+# entry of latest/versions.json (live-versions.yml writes the others). Called by publish-all.yml for every release;
+# dispatched by hand to publish a release's tag again, or this branch with no tag given.
 
 name: 'Publish web'
 
@@ -89,29 +90,40 @@ jobs:
           ref: ${{ env.WEBSITE_BRANCH }}
           ssh-key: ${{ secrets.CAMPFIRE_WEBSITE_DEPLOY_KEY }}
           path: website
-      - name: Copy the distribution into the website
+      - name: Check the distribution
         run: |
-          DISTRIBUTION=app/web/build/dist/wasmJs/productionExecutable
-          if [ ! -f "$DISTRIBUTION/index.html" ]; then
-            echo "The web distribution is missing from $DISTRIBUTION" >&2
+          if [ ! -f app/web/build/dist/wasmJs/productionExecutable/index.html ]; then
+            echo "The web distribution is missing from app/web/build/dist/wasmJs/productionExecutable" >&2
             exit 1
           fi
-          mkdir -p "website/$WEBSITE_SUBDIRECTORY"
-          rsync --archive --delete "$DISTRIBUTION/" "website/$WEBSITE_SUBDIRECTORY/"
-          echo "Copied $(find "$DISTRIBUTION" -type f | wc -l | tr -d ' ') files into $WEBSITE_SUBDIRECTORY/"
+      # The web's entry of latest/versions.json is written here, as the build is deployed, rather than by
+      # live-versions.yml, which no API could tell. A refused push (live-versions.yml got there first, which may have
+      # changed latest/versions.json too) is done again on the website's newest commit.
       - name: Commit and push to the website
         working-directory: website
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
         run: |
+          DISTRIBUTION=../app/web/build/dist/wasmJs/productionExecutable
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --all "$WEBSITE_SUBDIRECTORY"
-          if git diff --cached --quiet; then
-            echo "The published web app is already up to date, nothing to push."
-            exit 0
-          fi
-          git status --short "$WEBSITE_SUBDIRECTORY"
-          git commit --message "Update Campfire web app."
-          git push origin "$WEBSITE_BRANCH"
+          for attempt in 1 2 3; do
+            mkdir -p "$WEBSITE_SUBDIRECTORY"
+            rsync --archive --delete "$DISTRIBUTION/" "$WEBSITE_SUBDIRECTORY/"
+            python3 ../.github/scripts/live_versions.py set web "$VERSION_NAME" latest
+            git add --all "$WEBSITE_SUBDIRECTORY" latest/versions.json
+            if git diff --cached --quiet; then
+              echo "The published web app is already up to date, nothing to push."
+              exit 0
+            fi
+            git status --short -- ":(exclude)$WEBSITE_SUBDIRECTORY"
+            echo "$(git diff --cached --name-only -- "$WEBSITE_SUBDIRECTORY" | wc -l | tr -d ' ') files changed in $WEBSITE_SUBDIRECTORY/"
+            git commit --quiet --message "Update Campfire web app to $VERSION_NAME."
+            git push origin "$WEBSITE_BRANCH" && exit 0
+            git fetch origin "$WEBSITE_BRANCH"
+            git reset --hard "origin/$WEBSITE_BRANCH"
+          done
+          exit 1
       - name: Clean up credentials
         if: always()
         run: rm -f local.properties

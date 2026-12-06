@@ -1,0 +1,239 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+"""
+The version every distribution channel serves right now, written into the website's latest/ folder:
+
+- versions.json, {"android": {"version": "5.8.1"}, "ios": {...}, "macos": {...}, "windows": {...}, "linux": {...},
+  "web": {...}}, which only the website's download buttons request;
+- <platform>/<versionName>.json for every platform but the web and every released version since FIRST_ANSWERED (the
+  repository's tags), each holding the platform's entry, which only the apps' update check requests: an app asks under
+  its own version, so the stats dashboard counts launches by platform and version from the paths alone.
+
+    live_versions.py ask <answers.json> <bundle identifier> <package name> <package identity name> <repository>
+    live_versions.py apply <answers.json> <latest folder> <file of tags, one a line>
+    live_versions.py set <platform> <version> <latest folder>
+
+`ask` asks each channel what it serves and writes the answers, a version or null where the channel could not be read,
+with an error for each null; it exits 1 when any is null, after writing them all. `apply` writes the answers into the
+folder, keeping the entry of every channel that was not read (never removed, never guessed), and touches no file whose
+content stays the same. `set` writes one channel's version into versions.json, as publish-web.yml does for the web, the
+one channel no API is asked about: the version is the one it has just deployed.
+
+- iOS and macOS: App Store Connect's version of the platform that is READY_FOR_SALE (app_store_signing.py's key and
+  environment). Not the public iTunes lookup, which answers one version for both.
+- Android: the `completed` release of Play's production track, in an edit deleted afterwards and never committed
+  (play_store_release.py's service account). A staged rollout's `inProgress` release is not yet every user's, so it
+  counts only once it is completed.
+- Windows: the package of the Microsoft Store's last published submission (microsoft_store_submission.py's OIDC
+  sign-in, hence the microsoft-store environment), its 4-part version written as the app's versionName (5.8.1.0 is
+  5.8.1).
+- Linux: the tag of GitHub's latest release (GITHUB_TOKEN), which carries the Linux packages.
+"""
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from store_http import request_json
+
+PLATFORMS = ["android", "ios", "macos", "windows", "linux", "web"]
+# The channels `ask` reads; the web's version is written by publish-web.yml as it deploys.
+ASKED = ["android", "ios", "macos", "windows", "linux"]
+VERSION = re.compile(r"\d+(?:\.\d+)+")
+# The oldest release whose version gets an answer file.
+FIRST_ANSWERED = (5, 0, 0)
+
+
+def version_key(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+def app_store_live_version(versions):
+    """The versionString of the version on sale among App Store Connect's appStoreVersions of one platform, or None."""
+    on_sale = [item["attributes"]["versionString"] for item in versions
+               if item["attributes"].get("appStoreState") == "READY_FOR_SALE"]
+    return max(on_sale, key=version_key, default=None)
+
+
+def play_live_version(track):
+    """
+    The versionName of the production track's completed release, or None. Its name is play_store_release.py's
+    "5.8.1 (67)", or Play's own "67 (5.8.1)" for one made in the console, so the first dotted number in it is taken.
+    """
+    names = [release.get("name", "") for release in track.get("releases", []) if release.get("status") == "completed"]
+    found = [match.group() for match in (VERSION.search(name) for name in names) if match]
+    return max(found, key=version_key, default=None)
+
+
+def version_name(package_version):
+    """A Windows package's 4-part version as the app's versionName: the fourth part is always 0 (msixPackageVersion)."""
+    return ".".join(package_version.split(".")[:3])
+
+
+def windows_live_version(submission):
+    """The versionName of the highest package in a Microsoft Store submission, or None."""
+    versions = [package["version"] for package in submission.get("applicationPackages", [])
+                if package.get("version") and package.get("fileStatus") != "PendingDelete"]
+    return version_name(max(versions, key=version_key)) if versions else None
+
+
+def linux_live_version(release):
+    """The version a GitHub release's tag names (5.8.1, or v5.8.1), or None."""
+    match = VERSION.fullmatch(release.get("tag_name", "").removeprefix("v"))
+    return match.group() if match else None
+
+
+def merged(previous, answers):
+    """
+    versions.json's content with the answers in it: a channel answered None, or not asked, keeps its previous entry, and
+    an entry's other fields stay as they were. The platforms come in PLATFORMS' order, any other key after them.
+    """
+    result = {key: dict(value) for key, value in previous.items()}
+    for platform, version in answers.items():
+        if version is not None:
+            result.setdefault(platform, {})["version"] = version
+    ordered = {platform: result[platform] for platform in PLATFORMS if platform in result}
+    ordered.update({key: value for key, value in result.items() if key not in ordered})
+    return ordered
+
+
+def serialized(content):
+    """One platform a line, tab-indented as the website's own files are."""
+    lines = [f"\t{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}" for key, value in content.items()]
+    return "{\n" + ",\n".join(lines) + "\n}\n" if lines else "{}\n"
+
+
+def released_versions(tags):
+    """The versions the tags name, from FIRST_ANSWERED on, oldest first."""
+    versions = {tag.strip().removeprefix("v") for tag in tags}
+    return sorted(
+        (version for version in versions if VERSION.fullmatch(version) and version_key(version) >= FIRST_ANSWERED),
+        key=version_key,
+    )
+
+
+def answer_files(content, released):
+    """Each per-version answer file's path under latest/ and its text: every asked platform's entry under every version."""
+    return {
+        f"{platform}/{version}.json": json.dumps(entry, ensure_ascii=False) + "\n"
+        for platform, entry in content.items() if platform in ASKED
+        for version in released
+    }
+
+
+def write_text_if_changed(path, text):
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def write_if_changed(folder, answers, released=()):
+    """
+    Writes the answers into versions.json in folder (a missing file counts as empty) and, for the released versions, the
+    answer files; returns the paths it changed, relative to folder.
+    """
+    path = Path(folder) / "versions.json"
+    content = merged(json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}, answers)
+    files = {"versions.json": serialized(content), **answer_files(content, released)}
+    return [name for name, text in files.items() if write_text_if_changed(Path(folder) / name, text)]
+
+
+def report(changed):
+    print(f"Wrote {', '.join(changed)}." if changed else "Every file is already up to date.")
+
+
+def ask_app_store(bundle_identifier):
+    # Imported here so that the other channels' failures to sign in never stop this one, and the tests need no keys.
+    import app_store_signing
+    apps = app_store_signing.request("GET", f"/apps?filter[bundleId]={bundle_identifier}")["data"]
+    app = next(item for item in apps if item["attributes"]["bundleId"] == bundle_identifier)
+    return {
+        platform: app_store_live_version(app_store_signing.request(
+            "GET", f"/apps/{app['id']}/appStoreVersions?filter[platform]={store_platform}&limit=50"
+            "&fields[appStoreVersions]=versionString,appStoreState",
+        )["data"])
+        for platform, store_platform in [("ios", "IOS"), ("macos", "MAC_OS")]
+    }
+
+
+def ask_play(package_name):
+    import play_store_release
+    edit = play_store_release.request("POST", f"/{package_name}/edits", {})["id"]
+    try:
+        return play_live_version(play_store_release.request("GET", f"/{package_name}/edits/{edit}/tracks/production") or {})
+    finally:
+        # An edit that is never committed expires by itself, and another edit's commit (a release) invalidates it, so a
+        # failed deletion costs nothing and must not cost the answer.
+        try:
+            play_store_release.request("DELETE", f"/{package_name}/edits/{edit}")
+        except SystemExit:
+            print(f"::warning::Could not delete Play edit {edit}; it expires by itself.", file=sys.stderr)
+
+
+def ask_microsoft_store(identity_name):
+    import microsoft_store_submission
+    app = microsoft_store_submission.find_app(identity_name)
+    published = app.get("lastPublishedApplicationSubmission")
+    if not published:
+        return None
+    return windows_live_version(microsoft_store_submission.request(
+        "GET", f"/applications/{app['id']}/submissions/{published['id']}"))
+
+
+def ask_github(repository):
+    token = os.environ["GITHUB_TOKEN"]
+    return linux_live_version(request_json("GET", f"https://api.github.com/repos/{repository}/releases/latest", lambda: token))
+
+
+def ask(bundle_identifier, package_name, identity_name, repository):
+    """Every asked channel's version, None where it could not be read; the reasons are printed as errors."""
+    questions = [
+        (["ios", "macos"], lambda: ask_app_store(bundle_identifier)),
+        (["android"], lambda: {"android": ask_play(package_name)}),
+        (["windows"], lambda: {"windows": ask_microsoft_store(identity_name)}),
+        (["linux"], lambda: {"linux": ask_github(repository)}),
+    ]
+    answers = {}
+    for platforms, question in questions:
+        try:
+            answers.update(question())
+        # store_http.fail() exits, which here ends only this channel's question.
+        except (SystemExit, Exception) as error:
+            print(f"::error::Could not ask {' and '.join(platforms)}: {type(error).__name__} {error}", file=sys.stderr)
+            answers.update({platform: None for platform in platforms})
+    for platform in ASKED:
+        if answers.get(platform) is None:
+            print(f"::error::No live version of {platform}; its previous entry is kept.", file=sys.stderr)
+        else:
+            print(f"{platform}: {answers[platform]}")
+    return answers
+
+
+def main(arguments):
+    command, rest = (arguments[0], arguments[1:]) if arguments else (None, [])
+    if command == "ask" and len(rest) == 5:
+        answers = ask(*rest[1:])
+        Path(rest[0]).write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
+        return 1 if any(answers.get(platform) is None for platform in ASKED) else 0
+    if command == "apply" and len(rest) == 3:
+        answers = json.loads(Path(rest[0]).read_text(encoding="utf-8"))
+        report(write_if_changed(rest[1], answers, released_versions(Path(rest[2]).read_text(encoding="utf-8").split())))
+        return 0
+    if command == "set" and len(rest) == 3 and rest[0] in PLATFORMS and VERSION.fullmatch(rest[1]):
+        report(write_if_changed(rest[2], {rest[0]: rest[1]}))
+        return 0
+    sys.exit(__doc__.strip().split("\n\n")[1].strip())
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

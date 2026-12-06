@@ -9,7 +9,8 @@
 -->
 # Plan: the update check
 
-**Status:** not started. Every native build learns once per launch whether a newer version is out for its platform, and
+**Status:** spikes and the files done (`live-versions.yml`, `.github/CLAUDE.md`); the request, the message, and the
+counting not started. Every native build learns once per launch whether a newer version is out for its platform, and
 says so; the same request is counted, by country, platform, and version, as Campfire's only usage statistic of its own.
 
 ## Why
@@ -23,37 +24,36 @@ naming exactly what the request carries. Nothing else is ever added to it.
 
 ## The request
 
-`GET https://campfire-songbook.com/latest/<platform>.json?from=<versionName>`, once per launch, after the app is on
+`GET https://campfire-songbook.com/latest/<platform>/<versionName>.json`, once per launch, after the app is on
 screen (`LaunchState.isAppOnScreen`), from `:data:source:remote:implementation` like every other request.
 
 - `<platform>`: `android`, `ios`, `macos`, `windows`, `linux`. The web build keeps its own `build.json`, unchanged.
-- It carries the platform (the path), the version (the query), and what any request carries (the address, from which
+- It carries the platform and the version (both in the path), and what any request carries (the address, from which
   Cloudflare names the country). **No identifier, no device model, no OS version, no settings, nothing of the library.**
-- The answer is `{"version": "5.9.0", "url": "<the store page or the release>"}`. A failure, a timeout, or an answer that
+- The answer is the platform's entry, `{"version": "5.9.0"}`. A failure, a timeout, or an answer that
   does not parse is silence: no retry, no message, a breadcrumb.
 - Debug builds send nothing (they are apps of their own and would count the owner).
 - **A Settings → Features switch in the Online group, "Update check"**, on by default, removes the request, as the other
   Online switches remove theirs.
 
-## The files
+## The files (done)
 
-Static files on the website (GitHub Pages behind Cloudflare: no Worker, no server), one per platform, so each says the
-version its own channel serves **now**: the App Store's review and Play's staged rollout mean one release goes live on
-each platform on a different day, and a message for a version the store does not have yet would send people to nothing.
+Static files on the website (GitHub Pages behind Cloudflare: no Worker, no server), saying per platform the version its
+own channel serves **now**: the App Store's review and Play's staged rollout mean one release goes live on each platform
+on a different day, and a message for a version the store does not have yet would send people to nothing.
 
-- Written by a scheduled workflow in this repository (hourly), which asks each channel what it serves: the iTunes lookup
-  endpoint for iOS and macOS, the Play Developer API's production track, the Microsoft Store's submission API, GitHub's
-  latest release for Linux. It commits to `campfire-website` only when a file changes, with the token `publish-web.yml`
-  already uses.
-- **Spike first:** whether each channel's live version can be read with keys CI already has (`.github/CLAUDE.md` lists
-  them). A channel that cannot be read is written by its publish workflow instead, at the end of the run, accepting a
-  message a day early.
+- `latest/versions.json` (`{"android": {"version": "5.8.1"}, "ios": …, "macos": …, "windows": …, "linux": …, "web": …}`)
+  is written by `live-versions.yml` (hourly), which asks each channel with keys CI already has; the web's entry by
+  `publish-web.yml` as it deploys (`.github/CLAUDE.md`). A channel that cannot be read keeps its entry.
+- The same workflow writes `latest/<platform>/<versionName>.json`, the platform's entry, for every platform but the web
+  and every tag from 5.0.0 on, so a build asks under its own version. Only `latest/` is written; the website's download
+  buttons fetch `versions.json` at runtime and show the same versions.
 
 ## The message
 
 - A newer version than the running one (by `versionName`, compared numerically) shows a dismissible banner, once per
-  version: "Campfire 5.9.0 is out", with Update opening the answer's `url` (the store page, or the GitHub release on
-  Linux). Dismissed, that version is never mentioned again; the next one is.
+  version: "Campfire 5.9.0 is out", with Update opening the platform's store page (the GitHub release on Linux), which
+  the app names itself. Dismissed, that version is never mentioned again; the next one is.
 - **Android keeps Play's in-app updates** (`ui/update`); the banner is shown there only when Play's check answered with
   an error (a build Play did not install), so one update is never offered twice. iOS, macOS, and Windows open their
   store's page; the App Store allows that.
@@ -62,10 +62,12 @@ each platform on a different day, and a message for a version the store does not
 ## Counting
 
 The stats repository (`~/Projects/CampfireStats`) already reads Cloudflare's `httpRequestsAdaptiveGroups` for the web
-app's path; it reads `/latest/*` the same way, grouped by `clientCountryName`, the path, and the query.
+app's path; it reads `/latest/<platform>/*` the same way, grouped by `clientCountryName` and `clientRequestPath`, which
+names both the platform and the version. (Cloudflare's docs do not confirm `clientRequestQuery` there, hence the version
+in the path.)
 
-- **Spike first:** that the free plan returns `clientRequestQuery` as a dimension. If not, the version moves into the
-  path (`/latest/<platform>/<version>.json`, every live version's file written by the workflow above).
+- **Requests stay apart**: the website only ever requests `/latest/versions.json`, the apps only ever
+  `/latest/<platform>/<versionName>.json`, so the dashboard counts only the per-platform paths and never a page view.
 - Counts are launches, not people, and sampled ("some days are estimates", as the web's already are). The dashboard
   gains launches per day by platform, by country, and by version, for every platform.
 
@@ -80,8 +82,8 @@ app's path; it reads `/latest/*` the same way, grouped by `clientCountryName`, t
 
 ## Steps
 
-1. Spikes: the channels' live versions, and Cloudflare's query dimension.
-2. The workflow and the files on the website, before any build asks for them.
+1. ~~Spikes: the channels' live versions, and Cloudflare's query dimension.~~ Done.
+2. ~~The workflow and the files on the website, before any build asks for them.~~ Done.
 3. The request, the switch, and the banner, with tests of the comparison, the once-per-version rule, and the Android
    rule.
 4. The stats repository's reading and dashboard rows.

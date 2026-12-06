@@ -1,0 +1,101 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Asks every distribution channel which version it serves right now and writes the answers into latest/ of the website's
+# repository (.github/scripts/live_versions.py): versions.json, which only the website's download buttons request, and
+# latest/<platform>/<versionName>.json for every released version, which only the apps' update check requests. The
+# web's entry is publish-web.yml's, written as it deploys. A channel that cannot be read keeps its entry and turns
+# the run red after the others are written. Commits only when something changed. Hourly, as far as GitHub keeps to a
+# schedule (runs come late, or never); dispatch it by hand to write the versions at once.
+
+name: 'Live versions'
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # The Microsoft Store is signed in to with the job's OIDC token, as publish-windows.yml does.
+  id-token: write
+
+# Never two at once. Not publish-web.yml's campfire-website group: a scheduled run waiting there would cancel a release's
+# job waiting there too (a group holds one waiting job). Instead every commit to the website takes a refused push again.
+concurrency:
+  group: live-versions
+  cancel-in-progress: false
+
+jobs:
+  versions:
+    name: Write the live versions
+    runs-on: ubuntu-latest
+    # The subject the Entra application's federated credential trusts names this environment, which has no protection
+    # rules, so a scheduled run on main may use it.
+    environment: microsoft-store
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Ask every channel
+        id: ask
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          MICROSOFT_STORE_TENANT_ID: ${{ secrets.MICROSOFT_STORE_TENANT_ID }}
+          MICROSOFT_STORE_CLIENT_ID: ${{ secrets.MICROSOFT_STORE_CLIENT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH")
+          unset ASC_PRIVATE_KEY
+          IDENTITY=$(sed -n 's/^campfire\.windows\.identityName=//p' gradle.properties | tr -d '\r')
+          python3 .github/scripts/live_versions.py ask "$RUNNER_TEMP/answers.json" com.pandulapeter.campfire \
+            com.pandulapeter.campfire "$IDENTITY" "$GITHUB_REPOSITORY" || echo "failed=true" >> "$GITHUB_OUTPUT"
+      - name: Check out the website repository
+        uses: actions/checkout@v7
+        with:
+          repository: pandulapeter/campfire-website
+          ref: main
+          ssh-key: ${{ secrets.CAMPFIRE_WEBSITE_DEPLOY_KEY }}
+          path: website
+      # Every released version gets an answer file, under which a build of it asks.
+      - name: List the released versions
+        run: git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' > "$RUNNER_TEMP/tags.txt"
+      # Only latest/ is written: the website's pages read versions.json themselves, so stamp.py has nothing to do. Written
+      # again onto the website's newest commit when a push is refused (publish-web.yml or a release's screenshots got
+      # there first), rather than rebased: publish-web.yml changes latest/versions.json too.
+      - name: Commit and push to the website
+        working-directory: website
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            python3 ../.github/scripts/live_versions.py apply "$RUNNER_TEMP/answers.json" latest "$RUNNER_TEMP/tags.txt"
+            git add --all latest
+            if git diff --cached --quiet; then
+              echo "The live versions are already up to date, nothing to push."
+              exit 0
+            fi
+            git status --short
+            git diff --cached -- latest/versions.json
+            git commit --quiet --message "Update the live versions of the apps."
+            git push origin main && exit 0
+            git fetch origin main
+            git reset --hard origin/main
+          done
+          exit 1
+      - name: Fail where a channel could not be read
+        if: ${{ steps.ask.outputs.failed == 'true' }}
+        run: |
+          echo "::error::A channel could not be read (its error is in the step \"Ask every channel\"); its previous version was kept." >&2
+          exit 1
+      - name: Clean up credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

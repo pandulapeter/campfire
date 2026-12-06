@@ -291,7 +291,12 @@ jobs:
           fi
           git status --short
           git commit --message "Update the screenshots to $VERSION."
-          git push origin main
+          # live-versions.yml, outside this group, may have pushed first; it changes only latest/, which this never does.
+          for attempt in 1 2 3; do
+            git push origin main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
 
   # The README's banners, committed to main after the render succeeded. Main may have moved since the tag, so a refused
   # push is rebased and tried again; only documentation/ changes, which never conflicts and starts no test run.

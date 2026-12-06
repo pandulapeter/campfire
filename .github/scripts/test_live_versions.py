@@ -1,0 +1,125 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import live_versions
+
+
+def app_store_versions(*listed):
+    return [{"attributes": {"versionString": version, "appStoreState": state}} for version, state in listed]
+
+
+class LiveVersionsTest(unittest.TestCase):
+
+    def test_the_app_store_version_on_sale_is_live_not_one_waiting_for_review_or_release(self):
+        versions = app_store_versions(("5.8.2", "WAITING_FOR_REVIEW"), ("5.8.1", "READY_FOR_SALE"),
+                                      ("5.8.0", "REPLACED_WITH_NEW_VERSION"), ("5.9.0", "PENDING_DEVELOPER_RELEASE"))
+        self.assertEqual("5.8.1", live_versions.app_store_live_version(versions))
+        self.assertIsNone(live_versions.app_store_live_version(app_store_versions(("1.0.0", "PREPARE_FOR_SUBMISSION"))))
+
+    def test_play_counts_a_staged_rollout_only_once_it_is_completed(self):
+        track = {"releases": [
+            {"name": "5.8.2 (68)", "status": "inProgress", "userFraction": 0.2},
+            {"name": "5.8.1 (67)", "status": "completed"},
+        ]}
+        self.assertEqual("5.8.1", live_versions.play_live_version(track))
+        self.assertIsNone(live_versions.play_live_version({"releases": [{"name": "1.0.0 (1)", "status": "draft"}]}))
+        self.assertIsNone(live_versions.play_live_version({}))
+
+    def test_play_reads_the_version_from_a_release_named_in_the_console(self):
+        self.assertEqual("5.8.1", live_versions.play_live_version({"releases": [{"name": "67 (5.8.1)", "status": "completed"}]}))
+
+    def test_a_windows_package_version_is_written_as_the_version_name(self):
+        submission = {"applicationPackages": [
+            {"version": "5.8.0.0", "fileStatus": "PendingDelete"}, {"version": "5.8.1.0", "fileStatus": "Uploaded"},
+        ]}
+        self.assertEqual("5.8.1", live_versions.windows_live_version(submission))
+        self.assertEqual("5.10.0", live_versions.version_name("5.10.0.0"))
+        self.assertIsNone(live_versions.windows_live_version({"applicationPackages": []}))
+
+    def test_the_linux_version_is_the_latest_release_tag(self):
+        self.assertEqual("5.8.1", live_versions.linux_live_version({"tag_name": "5.8.1"}))
+        self.assertEqual("5.8.1", live_versions.linux_live_version({"tag_name": "v5.8.1"}))
+        self.assertIsNone(live_versions.linux_live_version({"tag_name": "nightly"}))
+
+    def test_versions_compare_numerically(self):
+        track = {"releases": [{"name": "5.9.0", "status": "completed"}, {"name": "5.10.0", "status": "completed"}]}
+        self.assertEqual("5.10.0", live_versions.play_live_version(track))
+
+    def test_a_channel_not_read_keeps_its_previous_entry(self):
+        previous = {"web": {"version": "5.8.1"}, "android": {"version": "5.8.0"}, "ios": {"version": "5.8.0"}}
+        result = live_versions.merged(previous, {"android": "5.8.1", "ios": None, "linux": "5.8.1"})
+        self.assertEqual(
+            {"android": {"version": "5.8.1"}, "ios": {"version": "5.8.0"}, "linux": {"version": "5.8.1"},
+             "web": {"version": "5.8.1"}},
+            result,
+        )
+        self.assertEqual(["android", "ios", "linux", "web"], list(result))
+
+    def test_a_channel_never_read_is_not_guessed(self):
+        self.assertEqual({}, live_versions.merged({}, {"windows": None}))
+
+    def test_an_entry_keeps_its_other_fields(self):
+        result = live_versions.merged({"ios": {"version": "1.0.0", "url": "https://example.com"}}, {"ios": "1.1.0"})
+        self.assertEqual({"ios": {"version": "1.1.0", "url": "https://example.com"}}, result)
+
+    def test_the_files_are_written_only_when_something_changed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            latest = Path(folder) / "latest"
+            path = latest / "versions.json"
+            self.assertEqual(["versions.json"], live_versions.write_if_changed(latest, {"linux": "5.8.1"}))
+            self.assertEqual({"linux": {"version": "5.8.1"}}, json.loads(path.read_text()))
+            written = path.stat().st_mtime_ns
+            self.assertEqual([], live_versions.write_if_changed(latest, {"linux": "5.8.1", "android": None}))
+            self.assertEqual(written, path.stat().st_mtime_ns)
+            self.assertEqual(["versions.json"], live_versions.write_if_changed(latest, {"web": "5.8.2"}))
+            self.assertEqual({"linux": {"version": "5.8.1"}, "web": {"version": "5.8.2"}}, json.loads(path.read_text()))
+
+    def test_released_versions_are_the_tags_from_five_on(self):
+        tags = ["4.9.9", "5.0.0", "v5.10.0", "5.2.1", "ui-tests-covered", "5.2.1"]
+        self.assertEqual(["5.0.0", "5.2.1", "5.10.0"], live_versions.released_versions(tags))
+
+    def test_every_released_version_of_every_asked_platform_gets_the_platforms_answer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            latest = Path(folder)
+            changed = live_versions.write_if_changed(latest, {"ios": "5.8.1", "web": "5.8.2"}, ["5.8.0", "5.8.1"])
+            self.assertEqual(["versions.json", "ios/5.8.0.json", "ios/5.8.1.json"], changed)
+            self.assertEqual({"version": "5.8.1"}, json.loads((latest / "ios" / "5.8.0.json").read_text()))
+            self.assertFalse((latest / "web").exists())
+            # A channel not read this time still answers under a version released since, with its kept entry.
+            changed = live_versions.write_if_changed(latest, {"ios": None}, ["5.8.0", "5.8.1", "5.8.2"])
+            self.assertEqual(["ios/5.8.2.json"], changed)
+            changed = live_versions.write_if_changed(latest, {"ios": "5.8.2"}, ["5.8.0", "5.8.1", "5.8.2"])
+            self.assertEqual(["versions.json", "ios/5.8.0.json", "ios/5.8.1.json", "ios/5.8.2.json"], changed)
+
+    def test_one_channel_failing_ends_red_after_the_others_were_asked(self):
+        def fail():
+            raise SystemExit(1)
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.1", "macos": "5.8.1"}), \
+                mock.patch.object(live_versions, "ask_play", side_effect=fail), \
+                mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.1"), \
+                mock.patch.object(live_versions, "ask_github", return_value=None), \
+                mock.patch("builtins.print"):
+            answers = Path(folder) / "answers.json"
+            status = live_versions.main(["ask", str(answers), "bundle", "package", "identity", "owner/repository"])
+            self.assertEqual(1, status)
+            self.assertEqual(
+                {"ios": "5.8.1", "macos": "5.8.1", "android": None, "windows": "5.8.1", "linux": None},
+                json.loads(answers.read_text()),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
