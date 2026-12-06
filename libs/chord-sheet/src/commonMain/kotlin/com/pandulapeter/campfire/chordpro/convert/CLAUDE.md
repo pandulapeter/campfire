@@ -29,7 +29,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   row or a blank line after it. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
 - **Columns are a monospace display's** (`ChordSheetColumns`): a cluster (`Graphemes`) takes its letters' columns, a
   mark none, a wide character or an emoji two, and a span's characters are placed by them; a chord pointing into a
-  cluster is set before it. `clean` keeps the joiners (emoji sequences, half forms, Persian).
+  cluster is set before it. `clean` keeps the joiners (emoji sequences, half forms, Persian). A chord drawn over the last
+  30% of a glyph half an em wide or more (an Indic syllable) is the next glyph's, as the eye reads it; over a narrower
+  one only a rounding before the next glyph is.
 - A row's columns are read only in text laid out in characters: a row of three or more chords typed one space apart
   over a much longer lyric lost them on copy and is written above its lyric, not into it.
 - **A chord row that opens with a bar line is a grid**, over a lyric too: its chords are counted by bars (and beats),

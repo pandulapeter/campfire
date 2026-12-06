@@ -162,7 +162,8 @@ internal object ChordSheetChordPlacement {
         // chord meant for a glyph may start a hair before it, which is still the glyph and never the end of the one before.
         // Only a glyph drawn where its own span starts is placed that exactly; one spaced evenly through a longer span is
         // an estimate the rounding would only push further off.
-        val rounding = (lyrics.source.spans.firstOrNull { it.text.isNotBlank() }?.size ?: 1.0) * GLYPH_ROUNDING
+        val em = lyrics.source.spans.firstOrNull { it.text.isNotBlank() }?.size ?: 1.0
+        val rounding = em * GLYPH_ROUNDING
         val drawnStarts = lyrics.source.spans.map { it.start }.sorted()
         var isAttachedAtEnd = false
         // Bar lines and repeat counts mean nothing over a lyric, but "no chord" says where the playing stops.
@@ -175,7 +176,15 @@ internal object ChordSheetChordPlacement {
             }
             val after = firstIndex(suffixMin.size) { suffixMin[it] > x }
             var at = (after - 1).coerceAtLeast(0)
-            positions.getOrNull(after)?.takeIf { it - x <= rounding && isDrawnStart(drawnStarts, it) }?.let { at = after }
+            // A wide glyph (a syllable of an Indic script, a conjunct) is hung from by eye, and a chord over its last stretch
+            // is the next one's: that far into a narrow Latin letter, a chord is still over it.
+            val glyph = if (after in 1..positions.lastIndex) positions[after] - positions[after - 1] else 0.0
+            val isWide = glyph >= em * WIDE_GLYPH
+            var isOnNextGlyph = false
+            positions.getOrNull(after)?.takeIf { it - x <= (if (isWide) glyph * GLYPH_END else rounding) && isDrawnStart(drawnStarts, it) }?.let {
+                at = after
+                isOnNextGlyph = isWide && it - x > rounding
+            }
             // A row holding right-to-left text runs both ways, so its chords are set where they stand rather than in the
             // order they are read off the chord row, which is left to right.
             val bidi = bidiLookup?.indexOf(chordStart = x, chordEnd = chordEnds.of(word))
@@ -187,7 +196,7 @@ internal object ChordSheetChordPlacement {
                 if (x >= rightEdge - 0.01) {
                     at = lyrics.text.length
                     if (lyricsEnd != null && isOverEndPadding(lyrics.source.spans, lyricsEnd, x)) isAttachedAtEnd = true
-                } else {
+                } else if (!isOnNextGlyph) {
                     val nearest = if (isMonotone) {
                         val right = firstIndex(starts.size) { positions[starts[it]] >= x }
                         val left = if (right > 0) firstIndex(starts.size) { positions[starts[it]] >= positions[starts[right - 1]] } else -1
@@ -396,6 +405,12 @@ internal object ChordSheetChordPlacement {
 
     /** How far before a glyph's start a chord still stands on it, as a share of the lyric's type size: far less than any glyph is wide. */
     private const val GLYPH_ROUNDING = 0.01
+
+    /** How far before its end a wide glyph's chord is the next glyph's, as a share of its width. */
+    private const val GLYPH_END = 0.3
+
+    /** How wide a glyph is wide, as a share of the lyric's type size: an Indic syllable is, a Latin `n` is not. */
+    private const val WIDE_GLYPH = 0.5
 
     /** How far past a run of no-break spaces a chord may start and still be the one it pads for, as a share of the lyric's type size. */
     private const val PADDED_CHORD = 0.25

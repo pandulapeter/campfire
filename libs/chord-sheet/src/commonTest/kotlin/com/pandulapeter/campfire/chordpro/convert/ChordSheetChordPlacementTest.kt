@@ -52,6 +52,32 @@ class ChordSheetChordPlacementTest {
         assertTrue("[C]Ma [G]nem [Em]hat rám a [C]józan[C/B]ság sza[Am]va." in result, result)
     }
 
+    @Test
+    fun `a chord over the last stretch of a wide syllable is sung on the next one - over a narrow letter’s it is not`() {
+        // Each syllable (a consonant with its vowel sign, a conjunct) a glyph of its own, as wide as two Latin letters.
+        val syllables = listOf("ना", "म", " ", "प्या", "र")
+        var x = 40.0
+        val lyricLine = ChordSheet.Line(
+            syllables.map { syllable ->
+                val width = if (syllable == " ") 3.37 else 12.0
+                ChordSheet.Span(syllable, x, x + width, SIZE).also { x += width }
+            },
+        )
+        val starts = lyricLine.spans.map { it.start }
+        // Two points before the next syllable's start: past the end of the one under it by a sixth of its width.
+        val chordLine = ChordSheet.Line(
+            listOf(ChordSheet.Span("C", starts[1] - 2.0, starts[1] + 6.0, SIZE, isBold = true), ChordSheet.Span("G", starts[4] - 2.0, starts[4] + 6.0, SIZE, isBold = true)),
+        )
+        val result = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(chordLine, lyricLine)))), guessesTitle = false).single()
+        assertTrue("ना[C]म प्या[G]र" in result, result)
+
+        // The same two points before a letter are more than half of an `i`, which they are still over.
+        val latin = glyphs("Clementine")
+        val latinChord = ChordSheet.Line(listOf(ChordSheet.Span("C", latin.spans[8].start - 2.0, latin.spans[8].start + 6.0, SIZE, isBold = true)))
+        val latinResult = ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(listOf(latinChord, latin)))), guessesTitle = false).single()
+        assertTrue("Clement[C]ine" in latinResult, latinResult)
+    }
+
     /** [text] drawn glyph by glyph in a proportional type, whose glyphs' edges a layout rounds, [gaps] left before the glyphs they name. */
     private fun glyphs(text: String, gaps: Map<Int, Double> = emptyMap()): ChordSheet.Line {
         var x = 40.0
