@@ -180,10 +180,30 @@ check "a second launch" 10
 terminate "a second launch"
 TOURS=$(log_count "Screen tour \(passed\|failed\)")
 xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireScreenTour YES > /dev/null || fail "the screen tour (not launched)"
-wait_for '[ "$(log_count "Screen tour \(passed\|failed\)")" -gt "$TOURS" ] || [ -e "$DATA/Library/Caches/campfire.crash" ]' 600 ||
-  fail "the screen tour (no word in ten minutes)"
+# The process is waited for first, bounded by the clock (each pid() takes a second or more): right after the last one
+# ended, its absence would say nothing.
+TOUR_START=$SECONDS
+until [ -n "$(pid)" ] || [ "$(log_count "Screen tour \(passed\|failed\)")" -gt "$TOURS" ]; do
+  [ $((SECONDS - TOUR_START)) -lt 60 ] || fail "the screen tour (no process in a minute)"
+  sleep 1
+done
+# Then its word, or its end: a native crash or a process the system ended leaves no campfire.crash, only its absence,
+# believed when asked again a few seconds later, since a slow runner's simctl spawn can name nothing for a live app.
+while [ "$(log_count "Screen tour \(passed\|failed\)")" -le "$TOURS" ]; do
+  [ -e "$DATA/Library/Caches/campfire.crash" ] && break
+  # The tour ends its process right after its word, which may have come after the count above: counted once more below.
+  if [ -z "$(pid)" ]; then
+    sleep 3
+    [ -z "$(pid)" ] && break
+  fi
+  [ $((SECONDS - TOUR_START)) -lt 600 ] || fail "the screen tour (no word in ten minutes)"
+  sleep 1
+done
 [ "$(log_count "Screen tour failed")" -gt 0 ] && fail "the screen tour ($(grep -m 1 "Screen tour failed" "$LOG"))"
 [ -e "$DATA/Library/Caches/campfire.crash" ] && fail "the screen tour (an exception nobody caught)"
+[ -n "$(find "$REPORTS" -name 'Campfire*' -newer "$MARKER" 2> /dev/null)" ] && fail "the screen tour (a crash report)"
+[ "$(log_count "Screen tour passed")" -gt "$TOURS" ] ||
+  fail "the screen tour (the process ended without a word, or before its word left the log's pipe)"
 echo "Survived: the screen tour."
 
 for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlist/$SETLIST_SONG" "song/$SONG/edit" paste new; do
