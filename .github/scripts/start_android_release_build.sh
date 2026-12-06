@@ -68,14 +68,12 @@ check "a second launch" 10
 adb shell am force-stop "$PACKAGE"
 adb logcat -c
 adb shell setprop debug.campfire.screen_tour true
-# -W: without it am returns before the process exists, and the first pidof below can find none and end the wait.
-# am answers 0 even where it started nothing, and a start right after a force-stop has been seen to start nothing (twice
-# in the 5.8.2 release, 0.4 s with no process, no crash, and no word): a start that leaves no process is tried again.
-for _ in 1 2 3; do
-  START=$(adb shell am start -W -n "$ACTIVITY" 2>&1) || exit 1
+# -W: without it am returns before the process exists. Right after a force-stop it may still return first (the 5.8.2
+# release: started, but not there yet when asked), so the process is waited for, bounded, before its absence counts.
+START=$(adb shell am start -W -n "$ACTIVITY" 2>&1) || exit 1
+for _ in $(seq 30); do
   adb shell pidof "$PACKAGE" > /dev/null && break
-  echo "::warning::The screen tour's start left no process: $START"
-  sleep 5
+  sleep 1
 done
 for _ in $(seq 600); do
   TOUR=$(adb logcat -d -s System.out | grep -m 1 -e "Screen tour passed" -e "Screen tour failed")
