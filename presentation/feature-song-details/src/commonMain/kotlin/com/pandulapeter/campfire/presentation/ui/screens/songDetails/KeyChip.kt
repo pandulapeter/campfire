@@ -19,6 +19,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -98,30 +99,36 @@ internal fun KeyChip(
             text.transpositionOnChip?.let { stringResource(Res.string.song_details_dock_transposition, it) },
             capoDescription.takeUnless { text.namesShapes },
         ).joinToString(", ")
-        AnimatedContent(
+        // The box takes the pill's least height and centres the lines in it: given that height themselves, they were
+        // laid out from its top.
+        Box(
             modifier = Modifier
                 .clearAndSetSemantics { contentDescription = description }
                 .padding(horizontal = KEY_CHIP_PADDING),
-            targetState = text,
-            // A chip of one line ("Key", "Capo 2") and one of a key line and its capo are drawn apart, crossfading as the
-            // outline resizes between them: in one column the key line came and went at once and the lone capo changed
-            // its size at once, so the outline jumped.
-            contentKey = { it.keyLine.isSingleLine },
-            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
             contentAlignment = Alignment.Center,
-        ) { shown ->
-            if (shown.keyLine.isSingleLine) {
-                CrossfadingText(
-                    text = shown.capo?.let { stringResource(Res.string.song_details_capo_short, it) } ?: keyLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                KeyAndCapoLines(
-                    text = shown,
-                    capo = shown.capo ?: lastCapo.value,
-                    keyLabel = keyLabel,
-                )
+        ) {
+            AnimatedContent(
+                targetState = text,
+                // A chip of one line ("Key", "Capo 2") and one of a key line and its capo are drawn apart, crossfading as the
+                // outline resizes between them: in one column the key line came and went at once and the lone capo changed
+                // its size at once, so the outline jumped.
+                contentKey = { it.keyLine.isSingleLine },
+                transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
+                contentAlignment = Alignment.Center,
+            ) { shown ->
+                if (shown.keyLine.isSingleLine) {
+                    CrossfadingText(
+                        text = shown.capo?.let { stringResource(Res.string.song_details_capo_short, it) } ?: keyLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    KeyAndCapoLines(
+                        text = shown,
+                        capo = shown.capo ?: lastCapo.value,
+                        keyLabel = keyLabel,
+                    )
+                }
             }
         }
     }
