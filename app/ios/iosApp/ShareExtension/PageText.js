@@ -333,34 +333,38 @@ function readPage() {
     }
 
     // The columns a monospace display gives a text, as :libs:chordpro's Graphemes counts them, which the chord sheet's
-    // reading of a chord row over its lyric goes by: a cluster as wide as its letters (a mark, a joiner, a Hangul vowel or
-    // final jamo, Thai and Lao's am none, an East Asian wide character two), an emoji two where drawn as one, and a mark
-    // with no letter before it one. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and
-    // joined characters after it.
+    // reading of a chord row over its lyric goes by.
     function columnOf(text) {
-        const wide = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
-        const none = /[\p{M}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F\u0E33\u0EB3]/u;
-        let clusters;
-        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-            clusters = Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(text), (part) => part.segment);
-        } else {
-            clusters = [];
-            for (const character of text) {
-                const last = clusters.length ? clusters[clusters.length - 1] : '';
-                if (last && (/[\p{M}\u200C\u200D\uFE0F\u{1F3FB}-\u{1F3FF}]/u.test(character) || last.endsWith('\u200D'))) clusters[clusters.length - 1] += character; else clusters.push(character);
-            }
-        }
         let width = 0;
-        for (const cluster of clusters) {
-            if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) {
-                width += /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wide.test(cluster) ? 2 : 1;
-                continue;
-            }
-            let letters = 0;
-            for (const character of cluster) letters += wide.test(character) ? 2 : none.test(character) ? 0 : 1;
-            width += letters || (/^\p{M}/u.test(cluster) ? 1 : 0);
-        }
+        for (const cluster of clustersOf(text)) width += clusterWidth(cluster);
         return width;
+    }
+
+    // A text's grapheme clusters. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and joined
+    // characters after it.
+    function clustersOf(text) {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            return Array.from(new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(text), (part) => part.segment);
+        }
+        const clusters = [];
+        for (const character of text) {
+            const last = clusters.length ? clusters[clusters.length - 1] : '';
+            if (last && (/[\p{M}\u200C\u200D\uFE0F\u{1F3FB}-\u{1F3FF}]/u.test(character) || last.endsWith('\u200D'))) clusters[clusters.length - 1] += character; else clusters.push(character);
+        }
+        return clusters;
+    }
+
+    // As Graphemes counts a cluster: as wide as its letters and spacing marks (a vowel sign drawn beside its consonant one,
+    // as typed chord sheets count it; a mark drawn over or under a letter, a joiner, a Hangul vowel or final jamo, Thai
+    // and Lao's am none, an East Asian wide character two), an emoji two where drawn as one, and a mark with no letter
+    // before it one.
+    function clusterWidth(cluster) {
+        const wide = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
+        if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) return /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wide.test(cluster) ? 2 : 1;
+        const none = /[\p{Mn}\p{Me}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F\u0E33\u0EB3]/u;
+        let letters = 0;
+        for (const character of cluster) letters += wide.test(character) ? 2 : none.test(character) ? 0 : 1;
+        return letters || (/^\p{M}/u.test(cluster) ? 1 : 0);
     }
 
     function decodeReferences(text) {

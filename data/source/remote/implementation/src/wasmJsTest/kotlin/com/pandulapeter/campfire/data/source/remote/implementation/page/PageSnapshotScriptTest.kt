@@ -37,8 +37,8 @@ class PageSnapshotScriptTest {
             """.trimIndent(),
         )
 
-        assertTrue("D         G\nஆச்சர்யமே! அதிசயமே\n" in text, text)
-        assertTrue("     Em   A\nयीशु मसीह तेरा नाम" in text, text)
+        assertTrue("D           G\nஆச்சர்யமே! அதிசயமே\n" in text, text)
+        assertTrue("       Em    A\nयीशु मसीह तेरा नाम" in text, text)
     }
 
     @Test

@@ -21,9 +21,13 @@ import com.pandulapeter.campfire.chordpro.text.GraphemeProperties.Kind
  * is joined to, a flag of two regional indicators, a surrogate pair, and CR LF. A chord set inside one would cut it in
  * two: the text would be shaped as two runs, a mark drawn on a dotted circle, the chord over the wrong place.
  *
- * A cluster is as wide as its letters: a mark, a joiner, a variation selector, and a jamo that only adds to a syllable
- * take no column, an East Asian wide or fullwidth character takes two, an emoji two, anything else one; a mark with no
- * letter before it is drawn on a circle of its own, one column. The answers need no Unicode tables of the platform: the
+ * A cluster is as wide as its letters and spacing marks: a mark drawn over or under a letter, a joiner, a variation
+ * selector, and a jamo that only adds to a syllable take no column, an East Asian wide or fullwidth character takes two,
+ * an emoji two, anything else one; a mark with no letter before it is drawn on a circle of its own, one column. A spacing
+ * mark (an Indic vowel sign drawn beside its consonant, general category Mc) takes one, as `wcwidth` gives it: chord rows
+ * typed over Devanagari, Bengali, Malayalam, and Telugu lyrics land on a word's first letter more often counted so than
+ * with it taking none or with every code point taking one, and a column that gives the vowel sign none lands the chords
+ * of a long line ever further right of where they were typed. The answers need no Unicode tables of the platform: the
  * properties are derived from [Char.category] and listed ranges ([GraphemeProperties]), which common code can read on
  * every target.
  */
@@ -161,6 +165,7 @@ public object Graphemes {
             width += when {
                 isWide -> 2
                 kind == Kind.OTHER || kind == Kind.L || kind == Kind.LV || kind == Kind.LVT -> 1
+                kind == Kind.SPACING_MARK && codePoint.toChar().category == CharCategory.COMBINING_SPACING_MARK -> 1
                 else -> 0
             }
             index += charCount(codePoint)

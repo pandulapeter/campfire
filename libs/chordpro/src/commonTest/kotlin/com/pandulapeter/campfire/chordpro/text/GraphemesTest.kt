@@ -90,9 +90,10 @@ class GraphemesTest {
     }
 
     @Test
-    fun `marks take no column while wide characters and emoji take two`() {
+    fun `marks over or under a letter take no column while a vowel sign beside it takes one and wide characters and emoji two`() {
         assertEquals(4, Graphemes.width("नमस्ते"))
-        assertEquals(6, Graphemes.width("महाराष्ट्र"))
+        assertEquals(8, Graphemes.width("महाराष्ट्र"))
+        assertEquals(4, Graphemes.width("தமிழ்"))
         assertEquals(1, Graphemes.width("น้ำ"))
         assertEquals(4, Graphemes.width("שָׁלוֹם"))
         assertEquals(4, Graphemes.width("你好"))

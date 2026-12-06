@@ -21,27 +21,27 @@ class ChordSheetClustersTest {
     private fun convert(text: String) = ChordSheetConverter.convert(ChordSheet.ofPlainText(text), guessesTitle = false).single().trimEnd()
 
     @Test
-    fun `a vowel sign takes no column of a Hindi lyric`() {
-        assertEquals("[C]तुम [G]ही [Am]हो", convert("C  G Am\nतुम ही हो"))
+    fun `a vowel sign drawn beside its consonant takes a column of a Hindi lyric and one over or under it none`() {
+        assertEquals("[C]तुम [G]ही [Am]हो", convert("C  G  Am\nतुम ही हो"))
     }
 
     @Test
     fun `a conjunct takes a column a consonant and is never cut by a chord`() {
-        assertEquals("[C]नमस्ते [G]दुनि[D]या", convert("C    G D\nनमस्ते दुनिया"))
+        assertEquals("[C]नमस्ते [G]दुनि[D]या", convert("C    G  D\nनमस्ते दुनिया"))
         // Over the conjunct's second consonant, the chord is the syllable's.
         assertEquals("[C]नम[G]स्ते दुनिया", convert("C  G\nनमस्ते दुनिया"))
-        assertEquals("[C]महारा[G]ष्ट्र", convert("C   G\nमहाराष्ट्र"))
         assertEquals("[C]महारा[G]ष्ट्र", convert("C    G\nमहाराष्ट्र"))
+        assertEquals("[C]महारा[G]ष्ट्र", convert("C      G\nमहाराष्ट्र"))
     }
 
     @Test
     fun `the other Indic scripts are read by their syllables`() {
-        assertEquals("[C]আমার [G]সোনার [D]বাংলা", convert("C   G   D\nআমার সোনার বাংলা"))
-        assertEquals("[C]ਤੂੰ [G]ਮੇਰਾ [D]ਪ੍ਰੀਤ", convert("C G  D\nਤੂੰ ਮੇਰਾ ਪ੍ਰੀਤ"))
-        assertEquals("[C]எந்தன் [G]காத[D]லே", convert("C    G D\nஎந்தன் காதலே"))
+        assertEquals("[C]আমার [G]সোনার [D]বাংলা", convert("C    G     D\nআমার সোনার বাংলা"))
+        assertEquals("[C]ਤੂੰ [G]ਮੇਰਾ [D]ਪ੍ਰੀਤ", convert("C G   D\nਤੂੰ ਮੇਰਾ ਪ੍ਰੀਤ"))
+        assertEquals("[C]எந்தன் [G]காத[D]லே", convert("C    G  D\nஎந்தன் காதலே"))
         assertEquals("[C]నీవే [G]నా [D]ప్రా[A]ణం", convert("C  G D A\nనీవే నా ప్రాణం"))
         assertEquals("[C]ನನ್ನ [G]ಜೀವ", convert("C   G\nನನ್ನ ಜೀವ"))
-        assertEquals("[C]എന്റെ [G]മന[D]സ്സിൽ", convert("C   G D\nഎന്റെ മനസ്സിൽ"))
+        assertEquals("[C]എന്റെ [G]മന[D]സ്സിൽ", convert("C    G D\nഎന്റെ മനസ്സിൽ"))
     }
 
     @Test
