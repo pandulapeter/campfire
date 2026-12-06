@@ -1572,6 +1572,7 @@
     <string name="settings_sync_reconnect_failed">Dropbox konnte nicht erneut verbunden werden. Die bisherige Verbindung funktioniert weiterhin.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Zu einem anderen Dienst umziehen</string>
+    <string name="settings_sync_disconnect_move_hint">Wenn du diese Bibliothek zu einem anderen Dienst umziehst, wähle Umziehen: Deine anderen Geräte, die hier noch synchronisieren, werden gebeten, ebenfalls zu wechseln.</string>
     <string name="settings_sync_library_moved">Ein anderes Gerät hat diese Bibliothek am %1$s zu einem anderen Sync-Dienst umgezogen. Um weiter mit ihm zu synchronisieren, trenne die Verbindung hier und verbinde diesen Dienst.</string>
     <string name="settings_sync_library_moved_keep">Hier weiter synchronisieren</string>
     <string name="settings_sync_move_note_failed">Deine anderen Geräte konnten nicht über den Umzug informiert werden. Trenne auf jedem die Verbindung und verbinde dort den neuen Dienst.</string>

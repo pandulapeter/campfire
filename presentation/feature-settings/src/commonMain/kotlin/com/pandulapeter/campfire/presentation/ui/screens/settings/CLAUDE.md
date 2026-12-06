@@ -79,7 +79,8 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 - Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The
-  Disconnect confirmation offers "Move to another service" only where the build has a second service, so a build with
+  Disconnect confirmation offers "Move to another service", and a sentence saying what it does, only where the build
+  has a second service, so a build with
   one shows the dialog it always did; the notice shows in every build, since a device that cannot connect the new
   service must still be told.
 

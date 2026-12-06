@@ -1572,6 +1572,7 @@
     <string name="settings_sync_reconnect_failed">Kan Dropbox niet opnieuw verbinden. Je huidige verbinding werkt nog.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Verhuizen naar een andere dienst</string>
+    <string name="settings_sync_disconnect_move_hint">Verhuis je deze bibliotheek naar een andere dienst, kies dan Verhuizen: je andere apparaten die hier nog synchroniseren, krijgen te horen dat ze ook moeten overstappen.</string>
     <string name="settings_sync_library_moved">Een ander apparaat heeft deze bibliotheek op %1$s verhuisd naar een andere synchronisatiedienst. Om ermee te blijven synchroniseren, verbreek je hier de verbinding en verbind je die dienst.</string>
     <string name="settings_sync_library_moved_keep">Hier blijven synchroniseren</string>
     <string name="settings_sync_move_note_failed">Je andere apparaten konden niet over de verhuizing worden ingelicht. Verbreek op elk ervan de verbinding en verbind daar de nieuwe dienst.</string>

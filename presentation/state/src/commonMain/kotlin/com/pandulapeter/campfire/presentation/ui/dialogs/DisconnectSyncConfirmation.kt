@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_move_hint
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_pending_stops
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_shared_links
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move
@@ -51,7 +52,8 @@ fun DisconnectSyncConfirmation(
             " " + stringResource(Res.string.settings_sync_disconnect_pending_stops)
         } else {
             ""
-        },
+        } +
+        if (syncController.isMoveOffered) " " + stringResource(Res.string.settings_sync_disconnect_move_hint) else "",
     confirmLabel = stringResource(Res.string.settings_sync_disconnect),
     onDismiss = onDismiss,
     onConfirm = {

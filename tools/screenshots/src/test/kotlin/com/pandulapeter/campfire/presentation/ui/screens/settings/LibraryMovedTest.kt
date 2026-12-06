@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_move_hint
 import com.pandulapeter.campfire.presentation.resources.settings_sync_library_moved
 import com.pandulapeter.campfire.presentation.resources.settings_sync_library_moved_keep
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move
@@ -63,12 +64,13 @@ internal class LibraryMovedTest {
     }
 
     @Test
-    fun `with a second service the disconnect confirmation offers to move, which disconnects to move`() {
+    fun `with a second service the disconnect confirmation explains and offers moving, which disconnects to move`() {
         val repository = TwoProviderSyncRepository(notice = null)
         runAppTest(window = WIDE_WINDOW, extraFakes = listOf(module { single<SyncRepository> { repository } })) {
             openLibraryTab()
             onNode(hasText(movedNoticeStart(), substring = true)).assertDoesNotExist()
             openDisconnectConfirmation()
+            onNode(hasText(string(Res.string.settings_sync_disconnect_move_hint), substring = true)).assertExists()
 
             tap(hasText(string(Res.string.settings_sync_move)) and hasClickAction())
 
@@ -84,6 +86,7 @@ internal class LibraryMovedTest {
 
         onNode(hasText(string(Res.string.cancel)) and hasClickAction()).assertExists()
         onNode(hasText(string(Res.string.settings_sync_move))).assertDoesNotExist()
+        onNode(hasText(string(Res.string.settings_sync_disconnect_move_hint), substring = true)).assertDoesNotExist()
     }
 
     private fun AppTestScope.openLibraryTab() {

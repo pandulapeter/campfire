@@ -1624,6 +1624,7 @@
     <string name="settings_sync_reconnect_failed">Dropbox se nepodařilo znovu připojit. Původní připojení stále funguje.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Přesunout do jiné služby</string>
+    <string name="settings_sync_disconnect_move_hint">Pokud tuto knihovnu přesouváš do jiné služby, zvol Přesunout: ostatní zařízení, která se tu ještě synchronizují, dostanou zprávu, aby přešla taky.</string>
     <string name="settings_sync_library_moved">Jiné zařízení přesunulo tuto knihovnu do jiné synchronizační služby dne %1$s. Pokud s ním chceš dál synchronizovat, odpoj se tady a připoj tu službu.</string>
     <string name="settings_sync_library_moved_keep">Synchronizovat dál tady</string>
     <string name="settings_sync_move_note_failed">Ostatní zařízení se o přesunu nepodařilo informovat. Na každém z nich se odpoj a připoj novou službu.</string>
