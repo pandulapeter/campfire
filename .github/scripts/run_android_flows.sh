@@ -69,7 +69,8 @@ publish() {
 }
 
 open_file() {
-  adb shell am start -a android.intent.action.VIEW -d "$1" --grant-read-uri-permission -n "$ACTIVITY" > /dev/null || \
+  adb shell am start -a android.intent.action.VIEW -d "$1" --grant-read-uri-permission \
+    --ez com.pandulapeter.campfire.NO_UPDATE_CHECK true -n "$ACTIVITY" > /dev/null || \
     fail "opening $1"
 }
 

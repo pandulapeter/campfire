@@ -44,6 +44,9 @@ appId: com.pandulapeter.campfire
 - launchApp:
     permissions:
       all: unset
+    arguments:
+      com.pandulapeter.campfire.NO_UPDATE_CHECK: true
+      CampfireNoUpdateCheck: "YES"
 - extendedWaitUntil:
     visible: "Typed Song"
     timeout: 120000

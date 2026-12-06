@@ -13,6 +13,9 @@ appId: com.pandulapeter.campfire
 - launchApp:
     permissions:
       all: unset
+    arguments:
+      com.pandulapeter.campfire.NO_UPDATE_CHECK: true
+      CampfireNoUpdateCheck: "YES"
 - extendedWaitUntil:
     visible: "Welcome to Campfire!"
     timeout: 120000
@@ -31,6 +34,9 @@ appId: com.pandulapeter.campfire
 - launchApp:
     permissions:
       all: unset
+    arguments:
+      com.pandulapeter.campfire.NO_UPDATE_CHECK: true
+      CampfireNoUpdateCheck: "YES"
 - extendedWaitUntil:
     visible: "House of the Rising Sun"
     timeout: 120000

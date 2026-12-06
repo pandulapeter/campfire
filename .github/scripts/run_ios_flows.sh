@@ -79,7 +79,7 @@ flow first_launch "$FLOWS/first_launch.yaml"
 mkdir -p "$DATA/Documents/Inbox"
 cp "$FIXTURES/$FIRST_SONG" "$DATA/Documents/Inbox/" || exit 1
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" > /dev/null 2>&1
-xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireOpenLink "file://$DATA/Documents/Inbox/$FIRST_SONG" > /dev/null || \
+xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES -CampfireOpenLink "file://$DATA/Documents/Inbox/$FIRST_SONG" > /dev/null || \
   fail "opening $FIRST_SONG (not launched)"
 flow open_first "$FLOWS/open_first.yaml"
 
