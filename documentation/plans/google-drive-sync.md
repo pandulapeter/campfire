@@ -11,7 +11,8 @@
 
 **Status:** third draft, 2026-12-06, checked against the code at v5.8.3 (139867fda) and against Google's documentation
 as it read that day. Nothing of the Drive work is implemented. The groundwork (provider-neutral credentials, the sync
-seams, `SyncFolder` over collections) is in the code and is described where a step builds on it.
+seams, `SyncFolder` over collections) is in the code and is described where a step builds on it. **Done since:**
+Phase 1 (E1, E2) and D2's seam (each provider's own redirect), 2026-12-06; the steps say what is left of them.
 
 **Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
 and shared links, on Android, iOS, desktop, and the web.
@@ -167,6 +168,10 @@ Both steps are engine work with Dropbox still the only provider, landed and test
 
 ### E1. Ask before deleting here
 
+**Done** (2026-12-06): `SyncFolder.stillHolds`, the engine's `run/AbsenceCheck.kt`, `SyncEngineAbsenceTest`, and the
+simulation killing falsified runs on every other pair of seeds (30,000 seeds by hand). What follows is the design as
+built.
+
 The limit `sync/run/CLAUDE.md` names: a file the listing leaves out is deleted here; killed before the index is saved,
 the next run reads that as this device's own deletion and deletes the folder's copy. The same doc's deletion guard lets
 a short listing through while under half the documents are missing. Close both, as that doc proposes:
@@ -186,6 +191,9 @@ a short listing through while under half the documents are missing. Close both, 
   leaving out a whole collection likewise), and the simulation by hand with many seeds, as its CLAUDE.md asks.
 
 ### E2. One provider at a time, made explicit
+
+**Done** (2026-12-06): both tests below, and the fix they called for in the UI: Settings' Connect on a
+`ConnectionFailed` account now uses its own provider (`providerToConnect`), so P2's bullet on it is done too.
 
 Already true in the code, relied on below, and worth a test each where there is none:
 
@@ -220,10 +228,11 @@ SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
 
 ### D2. Sign-in
 
-**The seam first.** `SyncAuthenticator.prepareRedirectUri()` takes no provider, and each authenticator is built with
-one `OAuthRedirectConfiguration` (`SyncRedirectScheme.redirect`: `campfire` or `campfire-debug`, host `oauth`, port
-53682, all Dropbox's registrations). Give the authenticator the provider's own redirect: the connection manager knows
-the provider (`SyncConnectionManager.connect`), and each provider's configuration names its redirect per platform:
+**The seam: done** (2026-12-06). `SyncConnection.redirect` (`OAuthRedirectConfiguration`, now in the api) is the
+provider's own, handed to `prepareRedirectUri` and `authorize` by `SyncConnectionManager.connect`; no authenticator
+holds one, and a `desktopPort` of 0 listens on a port the system picks, named in the URI. Two gaps for Drive: `uri` is
+always `scheme://host`, which cannot say iOS's `com.googleusercontent.apps.<id>:/oauth2redirect` (extend it with a path),
+and `redirect` is not nullable, which Android's native path (no redirect) must change. The redirects per platform:
 
 | Platform | Dropbox (unchanged) | Google Drive |
 |---|---|---|
@@ -326,8 +335,7 @@ succeed**, so the engine never sees two files under one key; repairs are best ef
    - **Folder documents and shared copies**: the oldest is listed; repair: trash the rest.
 5. The listing carries the documents' revisions (`documentRevisions`, or the engine downloads `preferences.json` every
    run), the shared copies apart (`sharedFiles`), and the hash: `sha256Checksum`, null where Drive gives none (it only
-   costs a transfer). `contentHashOf` is the plain SHA-256 of `:data:model`; fix `SyncFolder`'s KDoc, which says "Drive
-   with MD5". A hash of another format than the listing's would re-upload every picture and shared copy every run:
+   costs a transfer). `contentHashOf` is the plain SHA-256 of `:data:model` (`SyncFolder`'s KDoc says so already). A hash of another format than the listing's would re-upload every picture and shared copy every run:
    one test pins the two together.
 6. The name → id map of this listing is kept for the calls below; a name it lacks is looked up by listing its folder.
    **No request ever puts a name into a `q`** (apostrophes and backslashes would need escaping); names are matched
@@ -467,8 +475,8 @@ Nothing to add if every gate passes: both providers do everything, and the UI ne
   export's Link tab (`ExportActionButton`, `LinkAction.CONNECT`). Each shows one button per provider of the build, with
   the design system's own button, in the order Dropbox, Google Drive; with one provider it looks as today. No sheet.
   Google's branding rules apply to a button naming Drive: its name in full, no altered logo.
-- **`ConnectionFailed` offers only its own provider** (`ConnectionFailed.providerId`; `SyncSettings.kt` passes
-  `offeredSyncProvider` there today, which is wrong the day there are two) and Disconnect. The "connect again" paths
+- **`ConnectionFailed` offers only its own provider** and Disconnect (done in Settings, `providerToConnect`; the
+  onboarding page and the export's Link tab offer Connect only while disconnected). The "connect again" paths
   (Library's shared links, the Link tab's lost permission) already use the account's provider.
 - **Switching** is Disconnect, then Connect; no Switch action. The Disconnect confirmation gains, while shares exist,
   the choice to stop sharing everything first (the old provider's links otherwise work on, frozen, and cannot be
