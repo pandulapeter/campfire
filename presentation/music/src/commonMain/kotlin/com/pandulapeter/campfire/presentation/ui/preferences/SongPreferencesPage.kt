@@ -55,8 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked, and whether a step leaving a song in a setlist waits for the next one; then whether a reader sees the chords at
- * all (how they are drawn and written is the Chords page's) and how the song's sections are named; then what the dock
+ * they are picked; then whether a reader sees the chords at all (how they are drawn and written is the Chords page's), how
+ * the song's sections are named, and last whether a step leaving a song in a setlist waits for the next one; then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
  * is set to is still what the songs will open with once that is back; a row whose Feature is off is hidden instead.
@@ -70,7 +70,7 @@ fun SongPreferencesPage(
     DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
 }
 
-/** How a song is laid out and turned, whether its chords are shown, and how its sections are named. */
+/** How a song is laid out and turned, whether its chords are shown, how its sections are named, and whether a setlist waits. */
 @Composable
 private fun SongPageSection(
     userPreferences: UserPreferences?,
@@ -109,15 +109,6 @@ private fun SongPageSection(
             )
         }
     }
-    // Every layout steps on to the next song of a setlist, so the switch stays whichever is picked.
-    AnimatedSettingsRow(isVisible = isNextSongConfirmationSwitchShown(userPreferences)) {
-        SwitchListItem(
-            title = stringResource(Res.string.settings_confirm_next_song),
-            description = stringResource(Res.string.settings_confirm_next_song_description),
-            isChecked = userPreferences?.shouldConfirmNextSong != false,
-            onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
-        )
-    }
     val areChordsEnabled = userPreferences?.areChordsEnabled != false
     SwitchListItem(
         title = stringResource(Res.string.settings_show_chords),
@@ -131,6 +122,15 @@ private fun SongPageSection(
         isChecked = userPreferences?.shouldNumberSections == true,
         onCheckedChange = preferencesController::setSectionNumberingEnabled,
     )
+    // Every layout steps on to the next song of a setlist, so the switch stays whichever is picked.
+    AnimatedSettingsRow(isVisible = isNextSongConfirmationSwitchShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_confirm_next_song),
+            description = stringResource(Res.string.settings_confirm_next_song_description),
+            isChecked = userPreferences?.shouldConfirmNextSong != false,
+            onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
+        )
+    }
 }
 
 /**
