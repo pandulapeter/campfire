@@ -194,7 +194,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 
 ## `PrivacyInfo.xcprivacy`
 
-No tracking or collected data; required-reason APIs: file timestamps (C617.1 for the library and skia/ICU `stat`;
+No tracking; one collected data type, Product Interaction (the update check: not linked, no tracking, Analytics and
+App Functionality), which must match the App Store's App Privacy label. The share extension's and the widgets' own
+manifests collect nothing (they send no request; Xcode's privacy report merges every bundle's). Required-reason APIs: file timestamps (C617.1 for the library and skia/ICU `stat`;
 3B52.1 for picked files), boot time (`mach_absolute_time`, 35F9.1), and disk space (the import staging's free space,
 E174.1). The framework is static, so Compose's, skiko's,
 and the Kotlin runtime's calls are the app's to declare. After updating any of them, run `nm -u` on a Release

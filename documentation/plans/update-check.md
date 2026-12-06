@@ -32,7 +32,8 @@ The listings and the App Store review notes go out with the release by themselve
 
 4. **App Store Connect → Campfire → App Privacy** (one label for iPhone, iPad, and Mac): Data Not Collected becomes
    **Usage Data → Product Interaction**: not linked to the user's identity, not used for tracking, purposes Analytics
-   and App Functionality. Publish it (no new version needed).
+   and App Functionality. Publish it (no new version needed). The app's `PrivacyInfo.xcprivacy` declares the same
+   (`NSPrivacyCollectedDataTypeProductInteraction`), shipped with the build.
 5. **Play Console → App content → Data safety**: data is collected: **App activity → App interactions**, not shared,
    encrypted in transit, purposes Analytics and App functionality, optional (Settings → Features → Update check). No
    account, so no deletion request applies. Submit it.

@@ -11,15 +11,32 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Nothing is tracked and nothing is collected, and no server of Campfire's is involved in anything: the only
-	     things that leave the device are sync, to a folder of the user's own, the cover images a song's own file
-	     names, and the cover searches the user asks MusicBrainz and the iTunes Search API for. -->
+	<!-- Nothing is tracked. The one thing collected is the update check: once a day, unless switched off in Settings,
+	     the app asks the website which version is current, naming the platform and the running version, which the
+	     website counts as one active device (Usage Data, Product Interaction: not linked to the user, used for
+	     analytics and to offer the update). Sync goes to a folder of the user's own, and the cover images and searches
+	     go to the addresses a song names and to MusicBrainz and the iTunes Search API, none of them Campfire's. This
+	     matches the App Store's App Privacy label; change both together. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
 	<!--
 	     What the linked binary references from Apple's list of required-reason APIs, and nothing else: the Kotlin
 	     code reads NSFileModificationDate for the files of the library, and skia and ICU call stat and fstat on
