@@ -541,6 +541,7 @@
     <string name="settings_page_links_description">A megosztott vagy beillesztett link oldalának beolvasása ezen az eszközön, és a dal kiemelése belőle</string>
     <string name="settings_update_check">Frissítések keresése</string>
     <string name="settings_update_check_description">Naponta egyszer rákérdez a campfire-songbook.com-on, hogy megjelent-e újabb verzió, és csak a platformot és a verziót küldi el</string>
+    <string name="settings_update_check_description_android">Naponta rákérdez a campfire-songbook.com-on az újabb verzióra, csak a platformot és a verziót küldve; a Google Play saját frissítései továbbra is megjelennek</string>
     <string name="settings_attachments_description">Fájlok csatolása a dalokhoz, például a kotta PDF-je vagy egy felvétel, és megnyitásuk a dalból</string>
     <string name="settings_group_song_page">Olvasás</string>
     <string name="preferences_page_song">Dal</string>

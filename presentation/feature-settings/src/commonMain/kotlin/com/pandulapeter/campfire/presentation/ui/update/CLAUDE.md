@@ -52,7 +52,8 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
 - `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json` (`latestVersionUrl`, the one place the path
   is built), the client's defaults only; `{"version": "…"}`, other keys ignored.
 - Never from a debug build (`isDebugBuild`), and not while Settings → Features → Update check
-  (`isUpdateCheckEnabled`, device-local, absent on the web) is off; off also hides a prompt already found.
+  (`isUpdateCheckEnabled`, device-local, absent on the web) is off; off also hides a prompt already found. Android's
+  description of the switch adds that Google Play's own offers stay, as they do.
 - **Automation is never counted**, release builds included: every script that starts the app marks its launches, which
   turns the check off for the rest of that process (`isLaunchMarkedWithoutUpdateCheck`,
   `UpdateChecker.turnOffForThisRun`). Android: the intent extra `--ez com.pandulapeter.campfire.NO_UPDATE_CHECK true`

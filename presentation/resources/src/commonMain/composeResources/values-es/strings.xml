@@ -541,6 +541,7 @@
     <string name="settings_page_links_description">Lee en este dispositivo la página a la que lleva un enlace compartido o pegado y toma la canción de ella</string>
     <string name="settings_update_check">Buscar actualizaciones</string>
     <string name="settings_update_check_description">Pregunta una vez al día a campfire-songbook.com si hay una versión más nueva, enviando solo la plataforma y la versión</string>
+    <string name="settings_update_check_description_android">Pregunta a diario a campfire-songbook.com por una versión más nueva, enviando solo la plataforma y la versión; Google Play sigue ofreciendo sus propias actualizaciones</string>
     <string name="settings_attachments_description">Adjunta archivos a las canciones, como un PDF de la partitura o una grabación, y los abre desde la canción</string>
     <string name="settings_group_song_page">Lectura</string>
     <string name="preferences_page_song">Canción</string>

@@ -581,6 +581,7 @@
     <string name="settings_page_links_description">קריאת הדף שאליו מוביל קישור ששותף או הודבק במכשיר הזה, ולקיחת השיר ממנו</string>
     <string name="settings_update_check">בדיקת עדכונים</string>
     <string name="settings_update_check_description">בדיקה פעם ביום מול campfire-songbook.com אם יצאה גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד</string>
+    <string name="settings_update_check_description_android">בדיקה יומית מול campfire-songbook.com אם יש גרסה חדשה יותר, בשליחת הפלטפורמה והגרסה בלבד; Google Play ממשיך להציע את העדכונים שלו</string>
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="preferences_page_song">שיר</string>

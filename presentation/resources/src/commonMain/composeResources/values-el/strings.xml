@@ -541,6 +541,7 @@
     <string name="settings_page_links_description">Διαβάζει σε αυτή τη συσκευή τη σελίδα στην οποία οδηγεί ένας σύνδεσμος που κοινοποίησες ή επικόλλησες και παίρνει το τραγούδι από αυτή</string>
     <string name="settings_update_check">Έλεγχος ενημερώσεων</string>
     <string name="settings_update_check_description">Ρωτά μία φορά την ημέρα το campfire-songbook.com αν κυκλοφόρησε νεότερη έκδοση, στέλνοντας μόνο την πλατφόρμα και την έκδοση</string>
+    <string name="settings_update_check_description_android">Ρωτά καθημερινά το campfire-songbook.com για νεότερη έκδοση, στέλνοντας μόνο την πλατφόρμα και την έκδοση· το Google Play εξακολουθεί να προσφέρει τις δικές του ενημερώσεις</string>
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="preferences_page_song">Τραγούδι</string>

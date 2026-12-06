@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_page_links
 import com.pandulapeter.campfire.presentation.resources.settings_page_links_description
 import com.pandulapeter.campfire.presentation.resources.settings_update_check
 import com.pandulapeter.campfire.presentation.resources.settings_update_check_description
+import com.pandulapeter.campfire.presentation.resources.settings_update_check_description_android
 import com.pandulapeter.campfire.presentation.resources.settings_picture_links
 import com.pandulapeter.campfire.presentation.resources.settings_picture_links_description
 import com.pandulapeter.campfire.presentation.resources.settings_random_picks_description
@@ -49,6 +50,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_tuner_descripti
 import com.pandulapeter.campfire.presentation.resources.tuner
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
+import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
 import com.pandulapeter.campfire.presentation.ui.components.WarningCard
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
@@ -212,11 +214,18 @@ private fun OnlineSection(
         )
     }
     // Off, the app never asks the website for the newest version, so no request of it is counted; Play's own update
-    // offers on Android are Play's, and stay. The web's own check is how it updates itself, so it has nothing to switch.
+    // offers on Android are Play's, and stay, which Android's description says so that the switch is not taken for
+    // turning them off. The web's own check is how it updates itself, so it has nothing to switch.
     if (hasUpdateCheckSwitch(appBuild)) {
         SwitchListItem(
             title = stringResource(Res.string.settings_update_check),
-            description = stringResource(Res.string.settings_update_check_description),
+            description = stringResource(
+                if (appBuild == AppBuild.ANDROID) {
+                    Res.string.settings_update_check_description_android
+                } else {
+                    Res.string.settings_update_check_description
+                },
+            ),
             isChecked = userPreferences?.isUpdateCheckEnabled == true,
             onCheckedChange = preferencesController::setUpdateCheckEnabled,
         )

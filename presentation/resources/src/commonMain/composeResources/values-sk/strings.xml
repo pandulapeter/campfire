@@ -579,6 +579,7 @@
     <string name="settings_page_links_description">Načíta v tomto zariadení stránku, na ktorú vedie zdieľaný alebo vložený odkaz, a vezme z nej pieseň</string>
     <string name="settings_update_check">Kontrola aktualizácií</string>
     <string name="settings_update_check_description">Raz denne sa opýta campfire-songbook.com, či vyšla novšia verzia, a pošle pritom iba platformu a verziu</string>
+    <string name="settings_update_check_description_android">Denne sa opýta campfire-songbook.com na novšiu verziu a pošle pritom iba platformu a verziu; Google Play naďalej ponúka vlastné aktualizácie</string>
     <string name="settings_attachments_description">Prikladá k piesňam súbory, napríklad PDF s notami alebo nahrávku, a otvára ich priamo z piesne</string>
     <string name="settings_group_song_page">Čítanie</string>
     <string name="preferences_page_song">Pieseň</string>
