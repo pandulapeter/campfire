@@ -44,6 +44,14 @@ class ChordProDefinitionsTest {
     }
 
     @Test
+    fun `a shape written by ChordPro’s chord sheet converter is read with its hyphens muted and its base fret 0 as the first`() {
+        assertEquals(
+            ChordDefinition("C/E", ChordInstrument.GUITAR, ChordVoicing.Fretted(listOf(null, null, 3, 0, 1, 0))),
+            definitions("{define C/E base-fret 0 frets - - 3 0 1 0}").single(),
+        )
+    }
+
+    @Test
     fun `an open banjo drone is drawn muted where its note is not the chord’s and nothing else is changed`() {
         val d = definitions("{define: D frets 0 4 2 3 4}").single()
         assertEquals(listOf<Int?>(null, 4, 2, 3, 4), (ChordProDefinitions.sounding(d).voicing as ChordVoicing.Fretted).frets)
@@ -108,7 +116,7 @@ class ChordProDefinitionsTest {
             "G frets 3 2 x two 0 3",
             "G frets",
             "G frets 3 2 0 0 0 3 fingers 1 2 3",
-            "G base-fret 0 frets 3 2 0 0 0 3",
+            "G base-fret -1 frets 3 2 0 0 0 3",
             "G keys a b",
             "G frets 3 2 0 0 0 25",
             "G frets 3 2 0 0 0 99999999",

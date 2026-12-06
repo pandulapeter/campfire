@@ -376,7 +376,9 @@ public object ChordProDefinitions {
             // describing a shape that is no longer there.
             if (keyword in valueKeywords && !given.add(keyword)) return Reading.Invalid
             when (keyword) {
-                BASE_FRET -> baseFret = arguments().singleOrNull()?.toIntOrNull()?.takeIf { it in 1..ChordVoicings.MAX_FRET } ?: return Reading.Invalid
+                // ChordPro's own chord sheet converter wrote `base-fret 0` for a shape at the nut, meaning the first fret.
+                BASE_FRET -> baseFret = arguments().singleOrNull()?.toIntOrNull()?.takeIf { it in 0..ChordVoicings.MAX_FRET }?.coerceAtLeast(1)
+                    ?: return Reading.Invalid
                 FRETS -> frets = arguments().takeIf { it.isNotEmpty() }?.map { word ->
                     if (word in mutedFrets) null else word.toIntOrNull()?.takeIf { it in 0..ChordVoicings.MAX_FRET } ?: return Reading.Invalid
                 } ?: return Reading.Invalid
@@ -464,7 +466,8 @@ public object ChordProDefinitions {
     private const val COPY_ALL = "copyall"
     private val valueKeywords = setOf(BASE_FRET, FRETS, FINGERS, KEYS)
     private val keywords = baseFretKeywords + setOf(FRETS, FINGERS, KEYS, COPY, COPY_ALL, "display", "format", "diagram")
-    private val mutedFrets = setOf("x", "X", "N", "-1")
+    /** The specification's spellings of a muted string, and the `-` ChordPro's own chord sheet converter wrote for one. */
+    private val mutedFrets = setOf("x", "X", "N", "-1", "-")
     private val selectorInstruments = mapOf(
         "guitar" to ChordInstrument.GUITAR,
         "ukulele" to ChordInstrument.UKULELE,
