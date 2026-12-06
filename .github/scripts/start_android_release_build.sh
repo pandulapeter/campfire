@@ -69,11 +69,22 @@ adb shell am force-stop "$PACKAGE"
 adb logcat -c
 adb shell setprop debug.campfire.screen_tour true
 # -W: without it am returns before the process exists, and the first pidof below can find none and end the wait.
-adb shell am start -W -n "$ACTIVITY" > /dev/null || exit 1
+# am answers 0 even where it started nothing, and a start right after a force-stop has been seen to start nothing (twice
+# in the 5.8.2 release, 0.4 s with no process, no crash, and no word): a start that leaves no process is tried again.
+for _ in 1 2 3; do
+  START=$(adb shell am start -W -n "$ACTIVITY" 2>&1) || exit 1
+  adb shell pidof "$PACKAGE" > /dev/null && break
+  echo "::warning::The screen tour's start left no process: $START"
+  sleep 5
+done
 for _ in $(seq 600); do
   TOUR=$(adb logcat -d -s System.out | grep -m 1 -e "Screen tour passed" -e "Screen tour failed")
   [ -n "$TOUR" ] && break
-  adb shell pidof "$PACKAGE" > /dev/null || break
+  if ! adb shell pidof "$PACKAGE" > /dev/null; then
+    # The tour ends the process right after its word, which may have come after the read above.
+    TOUR=$(adb logcat -d -s System.out | grep -m 1 -e "Screen tour passed" -e "Screen tour failed")
+    break
+  fi
   sleep 1
 done
 adb shell setprop debug.campfire.screen_tour false
@@ -81,6 +92,7 @@ CRASHES=$(adb logcat -b crash -d)
 if [ -n "$CRASHES" ] || ! echo "$TOUR" | grep -q "Screen tour passed"; then
   echo "::error::The Android release build's screen tour did not pass: ${TOUR:-no word in ten minutes, or the process ended}."
   echo "$CRASHES"
+  echo "The tour's start: $START"
   adb logcat -d -s System.out | tail -n 100
   exit 1
 fi
