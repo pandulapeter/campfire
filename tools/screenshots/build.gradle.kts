@@ -10,6 +10,7 @@
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Duration
+import kotlin.random.Random
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -115,13 +116,17 @@ val downloadFonts = tasks.register("downloadFonts") {
 
 tasks.test {
     useJUnitPlatform()
-    // The whole suite takes a few minutes. A screen that never stops animating keeps the test clock from ever idling, and
-    // without a bound it holds CI's runner for hours rather than failing with the reports uploaded.
-    timeout = Duration.ofMinutes(20)
+    // tests.yml's nightly run walks far, from a seed of its own: a push walks the fixed seed's few seconds, which can never
+    // fail for a path nobody changed. The nightly seed is named in the log before the tests start.
+    val isNightly = providers.environmentVariable("GITHUB_EVENT_NAME").orNull == "schedule"
+    // The whole suite takes a few minutes (the nightly walk about nine more). A screen that never stops animating keeps the
+    // test clock from ever idling, and without a bound it holds CI's runner for hours rather than failing with the reports
+    // uploaded.
+    timeout = Duration.ofMinutes(if (isNightly) 30 else 20)
     systemProperty("java.awt.headless", "true")
     systemProperty("campfire.screenshots.versionName", project.property("campfire.versionName").toString())
-    val walkSeed = project.property("campfire.randomWalk.seed").toString()
-    val walkSteps = project.property("campfire.randomWalk.steps").toString()
+    val walkSeed = if (isNightly) Random.nextInt(1, Int.MAX_VALUE).toString() else project.property("campfire.randomWalk.seed").toString()
+    val walkSteps = project.property(if (isNightly) "campfire.randomWalk.nightlySteps" else "campfire.randomWalk.steps").toString()
     systemProperty("campfire.randomWalk.seed", walkSeed)
     systemProperty("campfire.randomWalk.steps", walkSteps)
     // Before the tests rather than in them: a walk stopped by the task's timeout still leaves its seed in the log.

@@ -9,8 +9,8 @@
 -->
 # Plan: automated tests of whole flows
 
-**Status:** steps 1 and 2 done (`restart()` in `runAppTest`, and the ten flows as `*FlowTest` classes in the packages of the
-screens they drive); steps 3 and 4 still to do. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
+**Status:** steps 1, 2, and 4 done (`restart()` in `runAppTest`, the ten flows as `*FlowTest` classes in the packages of the
+screens they drive, and `RandomWalkTest`, short on every push and long from a fresh seed every night); step 3 still to do. The goal is that a bug anyone meets in the first ten minutes with the app fails a build instead.
 
 ## Why
 
@@ -38,7 +38,8 @@ Each is worth having without the next.
    No flow may wait for a fixed time.
 4. **A random walk, nightly.** A UI test that taps, types, goes back, resizes, and changes the language at random from a seed it prints, failing on an
    exception or a screen with nothing to press. The review's ran 11,800 steps without a crash, so it guards against new ones. A failing seed becomes a
-   flow of step 2.
+   flow of step 2. A nightly seed is replayed with `-Pcampfire.randomWalk.seed=<seed> -Pcampfire.randomWalk.steps=<steps>`, and the walk
+   presses nothing that leaves the JVM.
 
 ## Rules
 

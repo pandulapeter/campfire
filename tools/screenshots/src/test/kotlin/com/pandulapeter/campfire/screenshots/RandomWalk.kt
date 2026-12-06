@@ -26,6 +26,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import kotlin.random.Random
 
 /**
@@ -218,13 +219,16 @@ private fun AppTestScope.back(random: Random) = when {
 
 /**
  * Lets the app's own work finish before a target is picked, so that the tree a seed picks from does not depend on how
- * fast the IO threads were: `waitForIdle` waits for Compose only. A field no longer focused takes the keyboard down, as
- * a platform's would.
+ * fast the IO threads were: `waitForIdle` waits for Compose only. An import has finished its work once nothing is
+ * queued, or once its screen waits for the user (a review, a failure, a summary), which keeps its batch counted until
+ * the user ends it. A field no longer focused takes the keyboard down, as a platform's would.
  */
 private fun AppTestScope.settle() {
     waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) {
         val importController = viewModel.importController
-        !importController.isImporting.value && importController.queuedImportCount.value == 0
+        val report = viewModel.importReportState.report
+        val isWaitingForUser = report is ImportReport.Review || report is ImportReport.Failed || report is ImportReport.Finished
+        (importController.queuedImportCount.value == 0 || isWaitingForUser) && !importController.isImporting.value
     }
     waitForIdle()
     if (keyboardHeight > 0.dp && onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isEmpty()) {

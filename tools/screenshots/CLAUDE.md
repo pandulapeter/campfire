@@ -100,8 +100,8 @@ model, use cases, repositories, and files in a temporary home — and drives it 
 
 - **Flows** (`*FlowTest`, in the package of the screen each drives) are one user's session, restarted midway
   (`restart()`), five minutes of CI together.
-- **The random walk** (`RandomWalkTest`) presses, types, goes back, resizes, and restarts from a seed, failing on a
-  crash or dead end; offline (`offlineFakes`), it presses nothing leaving the JVM (`WalkTargets.kt`).
+- **The random walk** (`RandomWalkTest`) acts at random from a seed (nightly, one the log names, `nightlySteps` long),
+  failing on a crash or dead end; offline (`offlineFakes`), inside the JVM (`WalkTargets.kt`).
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen
