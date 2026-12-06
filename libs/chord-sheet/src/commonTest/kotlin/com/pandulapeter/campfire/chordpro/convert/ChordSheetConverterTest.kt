@@ -276,6 +276,16 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a first line ending in a colon labels the page rather than titling the song`() {
+        val result = convert(
+            "Various Positions:\nHallelujah\n\nwritten by Leonard Cohen\n\nIntro: C.. ...|G.. ...|\n\n" +
+                "          C                 Am\nNow I've heard there was a secret chord",
+        )
+        assertFalse(result.contains("{title: Various Positions:}"), result)
+        assertFalse(result.contains("{artist: Hallelujah}"), result)
+    }
+
+    @Test
     fun `a header labelled with semicolons names the song and its album and the year its credit ends in and each once`() {
         assertEquals(
             "{artist: Someone}\n{title: Hello}\n{album: Best of}\n{year: 1972}\n\n[Am]Hello [C]world\n",

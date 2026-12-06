@@ -179,7 +179,8 @@ internal object SongHeader {
     /**
      * The title of a text with no type to tell it by: a first line that the song's structure follows closely, after
      * its credit and the metadata lines the page heads the song with, either straight away or after a blank line. A
-     * line that opens with markup, a summary of the chords used, or a bare "Chords" is the page's furniture instead.
+     * line that opens with markup, a summary of the chords used, a bare "Chords", or a label ending in a colon (an
+     * album's name over its songs, `Various Positions:`) is the page's furniture instead.
      */
     private fun plainTitle(
         lines: List<Rendered>,
@@ -190,7 +191,7 @@ internal object SongHeader {
         val trailing = mutableListOf<String>()
         val omitted = mutableSetOf<Int>()
         val text = lines[first].text.trim()
-        if (text.startsWith('[') || text.startsWith('{') || isChordSummary(text) || text.lowercase() in pageWords) return noTitle
+        if (text.startsWith('[') || text.startsWith('{') || text.endsWith(':') || isChordSummary(text) || text.lowercase() in pageWords) return noTitle
         val (name, named) = ChordSheetTitles.split(text)
         val credit = lines.getOrNull(first + 1)?.let { creditName(it.text.trim()) }
         val creditAt = (first + 1).takeIf {
