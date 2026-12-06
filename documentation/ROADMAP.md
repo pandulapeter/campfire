@@ -20,6 +20,9 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Update check**: every native build asks once per launch whether a newer version is out for its platform and says
+  so, and those requests, by country, platform, and version, are counted as Campfire's only usage statistic.
+  Plan: [update-check.md](plans/update-check.md)
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
