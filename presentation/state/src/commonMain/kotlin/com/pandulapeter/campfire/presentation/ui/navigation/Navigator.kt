@@ -64,7 +64,6 @@ class Navigator(
     private val endSongSelection: () -> Unit,
     private val onTransitionEnded: () -> Unit,
 ) {
-
     /** Written into [savedStateStore] on every change, see [persistBackStack], and read back from it here. */
     val backStack: SnapshotStateList<CampfireDestination> = mutableStateListOf<CampfireDestination>().apply {
         // The import screen shows what an import running in this process is doing or did, and a preview the songs of an
@@ -92,7 +91,8 @@ class Navigator(
     var navigationGeneration by mutableIntStateOf(0)
         private set
 
-    private var isNavigationTransitionRunning = false
+    var isNavigationTransitionRunning = false
+        private set
 
     /**
      * Where each of these top level screens is scrolled to - the settings screen once per tab, since each of its
@@ -170,7 +170,7 @@ class Navigator(
     private val _scrollToTopRequests = MutableSharedFlow<ScrollToTopRequest>(extraBufferCapacity = 1)
     val scrollToTopRequests = _scrollToTopRequests.asSharedFlow()
 
-    /** Reported by the UI whenever the state of the navigation transition changes, see [navigationGeneration]. */
+    /** The UI's report of [isNavigationTransitionRunning] whenever it changes, see [navigationGeneration]. */
     fun setNavigationTransitionRunning(isRunning: Boolean) {
         val hasTransitionEnded = isNavigationTransitionRunning && !isRunning
         isNavigationTransitionRunning = isRunning

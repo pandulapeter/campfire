@@ -58,7 +58,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
   takes one from the connection options at launch and `performActionFor` while running, and hands it to `openUrl`, which
   queues any other `campfire://` link as an app link. A launch argument (`-CampfireOpenLink <url>`) is handed to
   `openUrl` too: CI's start of the release build opens its links so (`.github/scripts/start_ios_release_build.sh`),
-  as the simulator's `simctl openurl` waits on an "Open in" confirmation.
+  as the simulator's `simctl openurl` waits on an "Open in" confirmation. `-CampfireScreenTour YES` has
+  `CampfireViewController` return the screen tour's controller instead (`ScreenTourStart.kt`, `ScreenTour`), which ends
+  the process when done.
 - Files from AirDrop, Mail, or Messages are copies in `Documents/Inbox`, deleted after reading — only there, since a
   file opened in place is the user's original. Originals are read through an `NSFileCoordinator`, which downloads an
   iCloud file and waits for a writer.

@@ -63,6 +63,12 @@ fun OverflowMenu(
     // comes back if that screen ever goes, see LocalIsCoveredByRequiredUpdate.
     val overlayState = LocalOverlayState.current
     val isShown = state.isExpanded && !LocalIsCoveredByRequiredUpdate.current
+    LocalMenuTour.current?.let { menuTour ->
+        DisposableEffect(menuTour, state) {
+            menuTour.add(state)
+            onDispose { menuTour.remove(state) }
+        }
+    }
     if (isShown) {
         // Counted for as long as the menu is up, and given back by whatever takes it away - a choice, a click
         // outside it, or the row it hangs from leaving the list.

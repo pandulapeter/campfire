@@ -63,6 +63,28 @@ adb shell am force-stop "$PACKAGE"
 adb shell am start -n "$ACTIVITY" $NO_UPDATE_CHECK > /dev/null || exit 1
 check "a second launch" 10
 
+# Every screen, dialog, and menu, which the app tours by itself when the shell's debug.campfire.screen_tour property
+# says so (ScreenTour), offline, and ends with: waited for by its line in the log, bounded, never for a fixed time.
+adb shell am force-stop "$PACKAGE"
+adb logcat -c
+adb shell setprop debug.campfire.screen_tour true
+adb shell am start -n "$ACTIVITY" > /dev/null || exit 1
+for _ in $(seq 600); do
+  TOUR=$(adb logcat -d -s System.out | grep -m 1 -e "Screen tour passed" -e "Screen tour failed")
+  [ -n "$TOUR" ] && break
+  adb shell pidof "$PACKAGE" > /dev/null || break
+  sleep 1
+done
+adb shell setprop debug.campfire.screen_tour false
+CRASHES=$(adb logcat -b crash -d)
+if [ -n "$CRASHES" ] || ! echo "$TOUR" | grep -q "Screen tour passed"; then
+  echo "::error::The Android release build's screen tour did not pass: ${TOUR:-no word in ten minutes, or the process ended}."
+  echo "$CRASHES"
+  adb logcat -d -s System.out | tail -n 100
+  exit 1
+fi
+echo "Survived: the screen tour."
+
 # Last, since the editor they open keeps its text over a restart and refuses every link after it.
 adb shell am force-stop "$PACKAGE"
 open_link "song/$SONG"

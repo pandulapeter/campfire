@@ -9,8 +9,9 @@
 -->
 # Plan: automated tests of whole flows
 
-**Status:** steps 1, 2, and 4 done (`restart()` in `runAppTest`, the ten flows as `*FlowTest` classes in the packages of the
-screens they drive, and `RandomWalkTest`, long from a fresh seed on every push to main); steps 3 and 5 still to do. The goal is that a bug anyone meets in the
+**Status:** steps 1, 2, 4, and 5 done (`restart()` in `runAppTest`, the ten flows as `*FlowTest` classes in the packages of the
+screens they drive, `RandomWalkTest`, long from a fresh seed on every push to main, and `ScreenTour`, in `ScreenTourTest` and in every
+release build's start check); step 3 still to do. The goal is that a bug anyone meets in the
 first ten minutes with the app fails a build instead.
 
 **Every test runs on every push to main.** Releases come often, so there is no nightly run, nor any test kept for one: a test too slow
@@ -44,9 +45,11 @@ Each is worth having without the next.
    exception or a screen with nothing to press. The review's ran 11,800 steps without a crash, so it guards against new ones. A failing seed becomes a
    flow of step 2. A push's seed, which its log names, is replayed with `-Pcampfire.randomWalk.seed=<seed> -Pcampfire.randomWalk.steps=<steps>`, and the walk
    presses nothing that leaves the JVM.
-5. **Every screen and dialog, in every release build, on every push.** The tour is listed from the code, never by hand: every
+5. **Every screen, dialog, and menu, in every release build, on every push.** The tour is listed from the code, never by hand: every
    `CampfireDestination` and every `DialogType`, so that a new one is toured without anybody adding it. Each is opened, covered by another
    screen and uncovered, and its saved state written and restored, since a screen that only opens passes where coming back to it crashes.
+   At every stop each menu composed there is opened and drawn (every menu and dropdown is an `OverflowMenu`, which registers itself with
+   the tour), since a popup measures its content apart from the screen.
    It runs twice:
    - **In the UI tests**, on the debug desktop build with the others, which catches what breaks in every build (the tag color popup's
      unbounded measurement, 2026-12-05).

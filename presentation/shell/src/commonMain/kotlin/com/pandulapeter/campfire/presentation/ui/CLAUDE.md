@@ -31,3 +31,17 @@ The view model facade and the composition root. The view model's holders are `:p
   anywhere.** `isLoading` latches off after the first completed read.
 - **Nothing is composed until preferences are read** (`arePreferencesLoaded`; read, not read successfully; only ever
   turns on), else the first frame shows the wrong palette and language.
+
+## `ScreenTour`
+
+- **Every screen, dialog, and menu, opened by the app itself** (`ScreenTourDriver`), for `ScreenTourTest` and for
+  every release build's start check (the scripts in `.github/scripts`, each through its platform's `ScreenTourStart.kt`,
+  an early branch only those scripts' argument takes; offline through `:app:di`'s `loadOfflineDefinitions`). Its stops
+  (`ScreenTourStops.kt`) are one of every top-level screen and every `DialogType`, each with what it needs; the tour
+  fails before it starts on a `CampfireDestination` the sealed class's descriptor names and no stop holds.
+- Each stop is opened, covered and uncovered (a screen), and recreated: the app leaves the composition and comes back
+  under one `SaveableStateHolder`, as an activity's recreation runs every saver. Every menu composed at the stop is then
+  opened through `LocalMenuTour` and waited for until its popup has been drawn.
+- It writes nothing: the import reviewed under its import stops is dropped as the tour leaves.
+- Its lines are `Screen tour started.`, `Screen tour passed: …`, and `Screen tour failed at <stop>: <reason>`, which the
+  scripts wait for; every wait is a number of settled frames within a bound, never a fixed time.

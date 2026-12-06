@@ -69,6 +69,7 @@ class CampfireMainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (isScreenTourRequested()) return startScreenTour()
         // Never the default automatic styles: on Android 10 and later they ask the system to keep the navigation bar
         // readable, which draws a scrim under a three-button bar, and this first call's styles are the ones replayed on
         // every configuration change. The system's theme decides until the app's own is known (CampfireAndroidApp).

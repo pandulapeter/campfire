@@ -30,9 +30,11 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.presentation.ui.CampfireDesktopApp
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
+import com.pandulapeter.campfire.presentation.ui.ScreenTour
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.handlePreviewKeyEvent
 import com.pandulapeter.campfire.presentation.ui.resetEscapeKey
@@ -62,11 +64,14 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
+    // The tour's argument is never a file or a link to hand over, so it leaves nothing for either.
+    val isScreenTour = args.toList() == listOf(SCREEN_TOUR_ARGUMENT)
+    val arguments = if (isScreenTour) emptyList() else args.toList()
     configureBeforeToolkit()
     val activations = Channel<Unit>(Channel.CONFLATED)
     val isFirstInstance = claimSingleInstance(
         dataDirectory = desktopDataDirectory(),
-        arguments = args.toList().withAbsolutePaths(),
+        arguments = arguments.withAbsolutePaths(),
         onActivated = { arguments ->
             openLaunchArguments(arguments)
             activations.trySend(Unit)
@@ -96,8 +101,9 @@ fun main(args: Array<String>) {
             ?.let { System.setProperty("com.dokar.quickjs.library.path", it) }
     }
     OpenedFiles.listenForSystemRequests()
-    openLaunchArguments(args.toList())
+    openLaunchArguments(arguments)
     startCampfireDependencyGraph()
+    if (isScreenTour) loadOfflineDefinitions()
     application {
         val windowState = rememberWindowState(size = INITIAL_WINDOW_SIZE)
         // The view model is created inside the window (which owns the ViewModelStore), but the key handler needs it here.
@@ -155,13 +161,20 @@ fun main(args: Array<String>) {
                 SideEffect { viewModel.value = currentViewModel }
                 TrainingRunEffect(viewModel = currentViewModel, exit = exit)
                 titleBar?.let { TitleBarAppearance(window = window, titleBar = it, viewModel = currentViewModel) }
-                CampfireDesktopApp(
-                    viewModel = currentViewModel,
-                    filesToImport = OpenedFiles.files,
-                    shareLinks = SharedLinks.links,
-                    appLinks = OpenedAppLinks.links,
-                    onBackgroundColorChanged = { color -> window.setUndrawnAreaColor(Color(color.toArgb())) },
-                )
+                val app = @Composable {
+                    CampfireDesktopApp(
+                        viewModel = currentViewModel,
+                        filesToImport = OpenedFiles.files,
+                        shareLinks = SharedLinks.links,
+                        appLinks = OpenedAppLinks.links,
+                        onBackgroundColorChanged = { color -> window.setUndrawnAreaColor(Color(color.toArgb())) },
+                    )
+                }
+                if (isScreenTour) {
+                    ScreenTour(viewModel = currentViewModel, onFinished = { exitProcess(if (it.failure == null) 0 else 1) }, app = app)
+                } else {
+                    app()
+                }
             }
         }
     }
@@ -258,6 +271,12 @@ private fun WindowInputEffects(
  */
 private val MINIMUM_CONTENT_SIZE = DpSize(480.dp, 480.dp)
 private val INITIAL_WINDOW_SIZE = DpSize(800.dp, 600.dp)
+
+/**
+ * The one argument that has the app tour every screen (`ScreenTour`) offline and end with the tour, which only
+ * `.github/scripts/start_release_build.sh` passes: the system hands the app files and `campfire://` links, never this.
+ */
+private const val SCREEN_TOUR_ARGUMENT = "--campfire-screen-tour"
 
 /**
  * What the window shows wherever the app has not been drawn yet - the edge a fast resize uncovers before the next frame

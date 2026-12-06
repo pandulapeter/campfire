@@ -151,6 +151,10 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   `ActionCallback`, which Glance calls by reflection. `compile` loads the web
   distribution in headless Chrome at the address of every screen those links open (`start_web_release_build.mjs`),
   and the desktop checks follow the same links, so the demo's names are in all three scripts.
+- **Every release build's start check also has it tour itself** (`ScreenTour`, `presentation/shell`'s `ui/CLAUDE.md`):
+  desktop with `--campfire-screen-tour`, Android with `setprop debug.campfire.screen_tour true`, iOS with
+  `-CampfireScreenTour YES`, the web with a global set through DevTools. Each script waits, bounded, for the tour's
+  "passed" or "failed" line, before its last links (the editor's draft they leave refuses later starts).
 - `tests.yml`'s `test-android` runs every module's common tests on an API 34 emulator (`connectedAndroidDeviceTest`,
   unqualified). `check_regexes.py` stays: it reads every expression in seconds, a device only those a test builds.
 - `tests.yml`'s `test-web` runs every module's common tests on Kotlin/Wasm in headless Chrome (`wasmJsBrowserTest`,

@@ -90,6 +90,7 @@ fun CampfireViewController(
     readPlacedWidgetKinds: ((List<String>?) -> Unit) -> Unit,
 ): UIViewController {
     startProcess()
+    if (isScreenTourRequested()) return screenTourViewController()
     turnOffSmartPunctuation()
     if (processContinuedImportTasks == null) processContinuedImportTasks = continuedImportTasks
     importKeeper

@@ -58,7 +58,9 @@ only.
 - The app's own links (`campfire://tuner`, `campfire://song/<file>`: `ui/navigation`'s `AppLinks`) take the same
   scheme and ways (`OpenedAppLinks`, `openLink`) and open as on Android and iOS (`AppLinksEffect`), but
   `campfire://paste` is ignored, since any web page could send it. The release start check walks the app through them
-  (`.github/scripts/start_release_build.sh`).
+  (`.github/scripts/start_release_build.sh`), and so does the screen tour (`ScreenTour`), which `--campfire-screen-tour`
+  as the only argument starts instead of the app's own content, offline, ending the process when done; it is taken out
+  before the single-instance hand-over, so it never reaches another instance as a file or a link.
 - Sync authorization: the browser tab can't be closed by script, so the window comes forward once the sync state
   leaves `Connecting` (the rest: `data/source/remote/implementation/CLAUDE.md`).
 

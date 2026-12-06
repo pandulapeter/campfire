@@ -175,6 +175,17 @@ xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES > /dev/nul
 wait_for '[ "$(log_count " started$")" -gt "$STARTS" ]' 120 || fail "a second launch (it never started)"
 check "a second launch" 10
 
+# Every screen, dialog, and menu, which the app tours by itself when launched with -CampfireScreenTour (ScreenTour),
+# offline, and ends with: waited for by its line in the log, bounded, never for a fixed time.
+terminate "a second launch"
+TOURS=$(log_count "Screen tour \(passed\|failed\)")
+xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireScreenTour YES > /dev/null || fail "the screen tour (not launched)"
+wait_for '[ "$(log_count "Screen tour \(passed\|failed\)")" -gt "$TOURS" ] || [ -e "$DATA/Library/Caches/campfire.crash" ]' 600 ||
+  fail "the screen tour (no word in ten minutes)"
+[ "$(log_count "Screen tour failed")" -gt 0 ] && fail "the screen tour ($(grep -m 1 "Screen tour failed" "$LOG"))"
+[ -e "$DATA/Library/Caches/campfire.crash" ] && fail "the screen tour (an exception nobody caught)"
+echo "Survived: the screen tour."
+
 for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlist/$SETLIST_SONG" "song/$SONG/edit" paste new; do
   open_link "$LINK"
 done

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.presentation.ui.CampfireWebApp
 import com.pandulapeter.campfire.presentation.ui.platform.installProcessLog
@@ -21,7 +22,9 @@ import com.pandulapeter.campfire.presentation.ui.platform.installProcessLog
 fun main() {
     installProcessLog()
     startCampfireDependencyGraph()
+    val isScreenTour = isScreenTourRequested()
+    if (isScreenTour) loadOfflineDefinitions()
     ComposeViewport(viewportContainerId = "app") {
-        CampfireWebApp()
+        if (isScreenTour) ScreenTourApp() else CampfireWebApp()
     }
 }

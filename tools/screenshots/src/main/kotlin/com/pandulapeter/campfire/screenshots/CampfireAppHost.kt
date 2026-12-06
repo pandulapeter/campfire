@@ -146,7 +146,8 @@ internal class CampfireAppHost(
      * the window owners the view model is created from are provided. The view model is created (and handed to
      * [onViewModel]) as soon as this is composed, but the app is composed only once [isPrepared], so a state a screen
      * reads as it is first composed can be set before. [keyboardHeight] is the on-screen keyboard's, reported to the app
-     * as the platform would while it is up.
+     * as the platform would while it is up. [wrapApp] composes the app, inside the owners, where a test wraps it (the
+     * screen tour).
      */
     @OptIn(InternalComposeUiApi::class)
     @Composable
@@ -156,6 +157,7 @@ internal class CampfireAppHost(
         keyboardHeight: Dp,
         onViewModel: (CampfireViewModel) -> Unit,
         onAppReady: () -> Unit,
+        wrapApp: @Composable (viewModel: CampfireViewModel, app: @Composable () -> Unit) -> Unit = { _, app -> app() },
     ) = CompositionLocalProvider(
         LocalViewModelStoreOwner provides owner,
         LocalLifecycleOwner provides owner,
@@ -166,11 +168,13 @@ internal class CampfireAppHost(
         val viewModel = koinViewModel<CampfireViewModel>()
         SideEffect { onViewModel(viewModel) }
         if (isPrepared) {
-            CampfireApp(
-                viewModel = viewModel,
-                urlOpener = {},
-                onAppReady = onAppReady,
-            )
+            wrapApp(viewModel) {
+                CampfireApp(
+                    viewModel = viewModel,
+                    urlOpener = {},
+                    onAppReady = onAppReady,
+                )
+            }
         }
     }
 }

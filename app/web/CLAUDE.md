@@ -33,6 +33,10 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   progress and stop between them; `OpfsTake.kt`). Tested by
   `node --test app/web/tests/opfs-writer.test.cjs`.
 
+- **The screen tour** (`ScreenTourStart.kt`, `ScreenTour`) is composed instead of the app when
+  `globalThis.campfireScreenTour` is true, which only `start_web_release_build.mjs` sets (through DevTools, before the
+  page's scripts); a page cannot end itself, so the script reads the tour's console line.
+
 ## `index.html`
 
 - The loading screen's progress bar is **determinate** (the binaries are tens of MB): without a kept build, an inline

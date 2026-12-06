@@ -45,6 +45,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.AppLocale
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
+import com.pandulapeter.campfire.presentation.ui.ScreenTour
+import com.pandulapeter.campfire.presentation.ui.ScreenTourResult
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.archiveReceiver
@@ -113,6 +115,9 @@ internal data class TestAppearance(
  * [appearance]'s language.
  *
  * A picked archive is received into the staging folder, as the platforms' intake receives one, and unpacked from there.
+ *
+ * With [onScreenTourFinished] the app is composed inside `ScreenTour`, which tours it as soon as it starts and tells
+ * this what it came to.
  */
 @OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class, InternalTestApi::class)
 internal fun runAppTest(
@@ -133,6 +138,7 @@ internal fun runAppTest(
     platform: ImpersonatedPlatform = ImpersonatedPlatform.ANDROID,
     libraryFiles: Map<String, ByteArray> = emptyMap(),
     extraFakes: List<Module> = emptyList(),
+    onScreenTourFinished: ((ScreenTourResult) -> Unit)? = null,
     test: suspend AppTestScope.() -> Unit,
 ) {
     if (isFirstRun) {
@@ -154,6 +160,7 @@ internal fun runAppTest(
             pickedPhotos = pickedPhotos,
             appearance = appearance,
             fakes = (if (isSyncConnected) listOf(testFakes) else listOf(testFakes, disconnectedSyncFakes)) + extraFakes,
+            onScreenTourFinished = onScreenTourFinished,
             writeData = { dataDirectory ->
                 if (!isFirstRun) writeLibrary(dataDirectory, songs, setlists, fontScale, songLayout, pageTurn, appearance, isCoverArtEnabled, extraPreferences)
                 preferenceFiles.forEach { (name, text) -> File(dataDirectory, "preferences/" + name).writeText(text) }
@@ -174,6 +181,7 @@ private fun runApp(
     pickedPhotos: List<ImportedFile>?,
     appearance: TestAppearance,
     fakes: List<Module>,
+    onScreenTourFinished: ((ScreenTourResult) -> Unit)?,
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
 ) = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
@@ -222,6 +230,9 @@ private fun runApp(
                                 keyboardHeight = keyboardHeight.value,
                                 onViewModel = { viewModel = it },
                                 onAppReady = { isAppReady = true },
+                                wrapApp = { viewModel, app ->
+                                    if (onScreenTourFinished == null) app() else ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                },
                             )
                         }
                     }

@@ -44,11 +44,10 @@ kotlin {
                 implementation(project(":libs:tuner:api"))
                 implementation(libs.koin.compose.viewmodel)
                 implementation(libs.koin.core.viewmodel)
+                // The back stack serializer the desktop's warm-up runs once before the first song is opened, and the
+                // screen tour's check that it holds every destination by its serial name.
+                implementation(libs.kotlin.serialization.json)
             }
-        }
-        desktopMain.dependencies {
-            // The back stack serializer the warm-up runs once before the first song is opened.
-            implementation(libs.kotlin.serialization.json)
         }
         androidMain.dependencies {
             // Edge-to-edge system bar styling, done by the Android shell in ui/CampfireAndroidApp.kt.

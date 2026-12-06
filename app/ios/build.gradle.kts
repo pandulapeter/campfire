@@ -34,6 +34,8 @@ kotlin {
             implementation(project(":presentation:shell"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
+            // The screen tour's view model, shared by the tour and the app it drives (ScreenTourStart.kt).
+            implementation(libs.koin.compose.viewmodel)
         }
     }
 }

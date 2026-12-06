@@ -28,6 +28,10 @@
   `build.gradle.kts`) from a file before `setContent`, so a redirect that started a killed process is waiting for the
   view model (the rest of sign-in: `data/source/remote/implementation/CLAUDE.md`).
 
+- **The screen tour** (`ScreenTourStart.kt`, `ScreenTour`) replaces the start when the system property
+  `debug.campfire.screen_tour` is `true`, which only the shell sets (`start_android_release_build.sh`), and ends the
+  process when done. One line in `onCreate`, before anything of the normal start.
+
 ## Manifest intent filters
 
 - **The activity declares no intent filter of its own**: since Android 15 an explicit intent from another app (Android

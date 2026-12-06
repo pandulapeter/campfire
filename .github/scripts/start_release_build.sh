@@ -203,6 +203,21 @@ for LINK in setlists metronome tuner chords scales settings "song/$SONG" "setlis
   open_link "$LINK"
 done
 
+# Every screen, dialog, and menu, which the app tours by itself when started with the one argument nothing but this
+# script passes (ScreenTour), offline, and ends with: waited for by its line in the log, bounded, never for a fixed time.
+stop
+launch --campfire-screen-tour
+PID=$HANDOVER
+for _ in $(seq 600); do
+  grep -q -e "Screen tour passed" -e "Screen tour failed" "$APP_LOG" 2> /dev/null && break
+  is_running || break
+  sleep 1
+done
+grep "Screen tour failed" "$APP_LOG" && fail "The release build's screen tour failed."
+grep "Screen tour passed" "$APP_LOG" || fail "The release build's screen tour did not finish in ten minutes, or ended without a word."
+stop
+check_log "the screen tour"
+
 # Last, since the editor it opens keeps its text over a restart and refuses every link after it.
 stop
 BEFORE=$(opened_links)

@@ -16,6 +16,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":libs:abc:implementation"))
+            implementation(project(":data:model"))
+            implementation(project(":data:repository:api"))
             implementation(project(":data:repository:implementation"))
             implementation(project(":data:source:local:implementation"))
             implementation(project(":data:source:remote:implementation"))

@@ -32,6 +32,7 @@ import { delimiter, extname, join, normalize, sep } from 'node:path';
 
 const LOAD_TIMEOUT = 120_000;
 const SETTLE = 5_000;
+const SCREEN_TOUR_TIMEOUT = 600_000;
 const TYPES = {
     '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm',
     '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ttf': 'font/ttf',
@@ -107,6 +108,7 @@ chrome.on('exit', (code) => finish(1, `Chrome exited (${code}) before the check 
 let nextId = 0;
 const pending = new Map();
 const thrown = [];
+let screenTour = null;
 let loadEvents = 0;
 let buffer = '';
 chrome.stdio[4].on('data', (chunk) => {
@@ -126,7 +128,9 @@ chrome.stdio[4].on('data', (chunk) => {
         } else if (message.method === 'Runtime.consoleAPICalled') {
             // What the app prints is the console's (println), and the desktop's check fails on an exception it logs.
             const text = message.params.args.map((argument) => argument.value ?? argument.description ?? '').join(' ');
-            if (message.params.type === 'error' || message.params.type === 'assert' || text.includes('Exception')) {
+            if (/Screen tour (passed|failed)/.test(text)) {
+                screenTour = text;
+            } else if (message.params.type === 'error' || message.params.type === 'assert' || text.includes('Exception')) {
                 thrown.push(`console.${message.params.type}: ${text}`);
             }
         }
@@ -217,7 +221,22 @@ try {
     ]) {
         await load(`?/${address}`, `/app/${expectedPath}`);
     }
+    // Every screen, dialog, and menu, which the app tours by itself, offline, when a global says so before its scripts
+    // run (ScreenTour), which nothing but this protocol can set: waited for by its line, bounded, never for a fixed time.
+    await page('Page.addScriptToEvaluateOnNewDocument', { source: 'globalThis.campfireScreenTour = true;' });
+    await load('', '/app/songs');
+    const tourStartedAt = Date.now();
+    while (screenTour === null && !thrown.length && Date.now() - tourStartedAt < SCREEN_TOUR_TIMEOUT) {
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+    }
+    if (thrown.length) {
+        finish(1, `The web release build threw during the screen tour: ${thrown.join('\n')}`);
+    }
+    if (!screenTour?.includes('Screen tour passed')) {
+        finish(1, `The web release build's screen tour did not pass: ${screenTour ?? `no word in ${SCREEN_TOUR_TIMEOUT / 1000} s`}.`);
+    }
+    console.log(screenTour);
 } catch (error) {
     finish(1, `Chrome could not be driven: ${error.message}`);
 }
-finish(0, 'The web release build started and drew every address.');
+finish(0, 'The web release build started, drew every address, and toured every screen.');

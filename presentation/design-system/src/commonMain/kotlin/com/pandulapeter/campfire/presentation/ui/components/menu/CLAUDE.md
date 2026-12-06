@@ -28,3 +28,6 @@
   so no closed menu resolves insets and a resize recomposes nothing. It is also no taller than the larger side of its
   button (`anchoredMenuHeightPx`), where it scrolls: Material centres one that fits neither side over the button itself
   (a short window with the keyboard up), and Android never places a popup again for the keyboard alone.
+- **Every menu and dropdown is an `OverflowMenu`** (no other `DropdownMenu`), since each one registers itself with
+  `LocalMenuTour` while composed, which is how the screen tour (`ScreenTour`) finds every menu to open. Provided only by
+  the tour; null otherwise.

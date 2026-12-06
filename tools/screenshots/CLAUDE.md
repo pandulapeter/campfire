@@ -102,6 +102,9 @@ model, use cases, repositories, and files in a temporary home — and drives it 
   (`restart()`), five minutes of CI together.
 - **The random walk** (`RandomWalkTest`) acts at random from a seed (on a push to main and in a release's run, one the log names, `longSteps` long),
   failing on a crash or dead end; offline (`offlineFakes`), inside the JVM (`WalkTargets.kt`).
+- **The screen tour** (`ScreenTourTest`) runs `:presentation:shell`'s `ScreenTour`, the one every release build's start
+  check runs too (`runAppTest`'s `onScreenTourFinished`, through `CampfireAppHost.Content`'s `wrapApp`), and checks
+  that it reached every `DialogType` the JVM lists.
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen
