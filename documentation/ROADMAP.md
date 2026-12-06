@@ -12,9 +12,12 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
+- Improve the appearance of the key card when the key cannot be displayed
+- **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
+  clock; built-in styles and custom ones, stored in the song's ChordPro file; played inside a song and on a Backing
+  screen of its own. Plan: [backing-track.md](plans/backing-track.md)
 - **Automated tests of whole flows**: the app used as a person would, restarted on the same data, on every push, and its most important
   flows on the real platforms every night. Plan: [flow-tests.md](plans/flow-tests.md)
-- Improve the appearance of the key card when the key cannot be displayed
 
 ## Short-term
 
@@ -26,9 +29,6 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
-- **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
-  clock; built-in styles and custom ones, stored in the song's ChordPro file; played inside a song and on a Backing
-  screen of its own. Plan: [backing-track.md](plans/backing-track.md)
 - **Importing sheet music from MusicXML** (`.musicxml` and `.mxl`, which every notation app exports) as a song with
   its notation and, where the score has lyrics, a chord sheet of its verses; PDF sheet music stays out (it needs OMR).
   Plan: [musicxml-import.md](plans/musicxml-import.md)
