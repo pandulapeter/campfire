@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.chordpro.syntax.MetadataBuilder
 import com.pandulapeter.campfire.chordpro.syntax.SectionBuilder
 import com.pandulapeter.campfire.chordpro.syntax.TimingChanges
 import com.pandulapeter.campfire.chordpro.syntax.Transposition
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * Turns ChordPro text into a [ChordProSong].
@@ -395,7 +396,13 @@ public object ChordProParser {
         text.append(rawLine, consumedUntil, rawLine.length)
         // Chords first, so that a tag written inside a chord's brackets formats neither the chord nor the lyrics.
         val stripped = ChordProMarkup.strip(text.toString())
-        val placedChords = if (stripped.text.length == text.length) chords else chords.map { it.copy(position = stripped.offsetOf(it.position)) }
+        val strippedChords = if (stripped.text.length == text.length) chords else chords.map { it.copy(position = stripped.offsetOf(it.position)) }
+        // A chord written inside a cluster (`स[G]्ते`, between a consonant and its virama) belongs to the syllable it cuts,
+        // so it stands before it: drawn where it was written, the syllable would be shaped as two runs.
+        val placedChords = strippedChords.map { chord ->
+            val start = Graphemes.clusterStart(stripped.text, chord.position)
+            if (start == chord.position) chord else chord.copy(position = start)
+        }
         val marks = ChordProRowMarks.marksOf(stripped.text, placedChords.map { it.position })
         if (marks.isNullOrEmpty()) return ChordProLine.Lyrics(text = stripped.text, chords = placedChords, formatting = stripped.formatting)
         // The marks leave blanks of their own length behind, so that every chord's offset still names the column it was
