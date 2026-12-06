@@ -36,11 +36,12 @@ function readPage() {
     try {
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
+        const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
         // A box set apart from the flow inside an inline one (a chord in an absolutely positioned box over a zero-width
         // anchor in the word) stands where that inline box is, in its line.
         const isLifted = (element) => element.parentElement !== null && isInline(element.parentElement) && getComputedStyle(element).position === 'absolute';
-        const block = (element) => { let at = element; while (at.parentElement && (isInline(at) || isLifted(at))) at = at.parentElement; return at; };
-        const beside = (element, back) => {
+        const flowBlock = (element) => { let at = element; while (at.parentElement && (isInline(at) || isLifted(at))) at = at.parentElement; return at; };
+        const beside = (element, back, blockOf) => {
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
             walker.currentNode = back ? element : (element.lastChild || element);
             for (let node = back ? walker.previousNode() : walker.nextNode(); node; node = back ? walker.previousNode() : walker.nextNode()) {
@@ -50,7 +51,7 @@ function readPage() {
                 const at = back ? text.trimEnd().length - 1 : text.length - text.trimStart().length;
                 if (at < 0 || at >= text.length) { if (text.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace)) return null; continue; }
                 const between = back ? text.slice(at + 1) : text.slice(0, at);
-                if (block(node.parentElement) !== block(element) || (between.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace))) return null;
+                if (blockOf(node.parentElement) !== blockOf(element) || (between.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace))) return null;
                 const range = document.createRange();
                 range.setStart(node, at);
                 range.setEnd(node, at + 1);
@@ -182,39 +183,46 @@ function readPage() {
         const raised = [];
         const stacked = new Map();
         // A lifted box is one chord whatever it holds, a name set in two elements (a root and its quality) included.
-        const liftedOf = (element) => {
-            let found = null;
-            for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) found = at;
-            return found;
-        };
-        const seen = new Set();
-        for (const leaf of document.body ? document.body.querySelectorAll('*') : []) {
-            if (leaf.childElementCount || leaf.closest('pre, ruby, script, style, noscript, textarea')) continue;
-            const element = liftedOf(leaf) || leaf;
-            if (seen.has(element)) continue;
-            seen.add(element);
+        const lifts = new Set();
+        const chordBox = (element) => {
             const name = element.textContent.trim();
             const match = name.length <= 12 && chord.exec(name);
-            if (!match || match[0] !== name) continue;
+            if (!match || match[0] !== name) return null;
             const glyphs = document.createRange();
             glyphs.selectNodeContents(element);
             const box = glyphs.getBoundingClientRect();
-            if (!box.height) continue;
-            const isOver = (line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
-            const after = beside(element, false);
-            const before = beside(element, true);
-            const isAt = (line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
-            if ((isOver(after) && isOver(before)) || (isOver(after) && isAt(after, false)) || (isOver(before) && isAt(before, true))) { raised.push(element); continue; }
+            return box.height ? box : null;
+        };
+        const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
+        const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
+        const isRaised = (element, box, blockOf) => {
+            const after = beside(element, false, blockOf);
+            const before = beside(element, true, blockOf);
+            return (isOver(box, after) && isOver(box, before)) || (isOver(box, after) && isAt(box, after, false)) || (isOver(box, before) && isAt(box, before, true));
+        };
+        for (const element of document.body ? document.body.querySelectorAll('*') : []) {
+            if (element.childElementCount || element.closest('pre, ruby, script, style, noscript, textarea')) continue;
+            for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
+            const box = chordBox(element);
+            if (!box) continue;
+            if (isRaised(element, box, block)) { raised.push(element); continue; }
             const under = below(element);
-            if (!under || block(under.node.parentElement) === block(element) || !isOver(under.box)) continue;
+            if (!under || block(under.node.parentElement) === block(element) || !isOver(box, under.box)) continue;
             // A chunk read from the right starts at its right edge; a chord centred over a chunk of one line stands over it
             // wherever the chunk starts.
             const chunk = document.createRange();
             chunk.selectNodeContents(under.node);
             const chunkBox = chunk.getClientRects().length === 1 ? chunk.getBoundingClientRect() : null;
-            const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(under.box, false);
+            const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(box, under.box, false);
             if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(element, under.box.bottom - box.top);
         }
+        // A chord in a lifted box is raised in the line of its anchor, unless the run of stacked chunks it stands in is
+        // written again below (which leaves out what it holds).
+        lifts.forEach((element) => {
+            for (const other of raised) if (element.contains(other)) return;
+            const box = chordBox(element);
+            if (box && isRaised(element, box, flowBlock)) raised.push(element);
+        });
         // A chord stacked over a chunk that is a block or a flex item of its own reaches innerText a chunk a line. The run of
         // such chunks it stands in is written again from what is drawn: the chunks of one visual line joined in their order,
         // a space where a gap is drawn between two, each chord before the chunk under it. A part of the page read again from
@@ -244,7 +252,7 @@ function readPage() {
         // read alone, that box is set inline where its anchor is.
         if (chords >= 2) {
             for (const element of inline) {
-                for (let at = element, owner = block(element); at && at !== owner; at = at.parentElement) {
+                for (let at = element, owner = flowBlock(element); at && at !== owner; at = at.parentElement) {
                     if (!isLifted(at)) continue;
                     lifted.push({element: at, style: at.getAttribute('style')});
                     at.style.setProperty('position', 'static', 'important');
