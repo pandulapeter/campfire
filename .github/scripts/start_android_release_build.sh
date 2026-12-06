@@ -68,7 +68,8 @@ check "a second launch" 10
 adb shell am force-stop "$PACKAGE"
 adb logcat -c
 adb shell setprop debug.campfire.screen_tour true
-adb shell am start -n "$ACTIVITY" > /dev/null || exit 1
+# -W: without it am returns before the process exists, and the first pidof below can find none and end the wait.
+adb shell am start -W -n "$ACTIVITY" > /dev/null || exit 1
 for _ in $(seq 600); do
   TOUR=$(adb logcat -d -s System.out | grep -m 1 -e "Screen tour passed" -e "Screen tour failed")
   [ -n "$TOUR" ] && break
