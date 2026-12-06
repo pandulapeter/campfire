@@ -131,10 +131,8 @@ https://campfire-songbook.com/
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
-New in 5.8.1:
-• The app is also in Greek: Settings → General → Language.
-• Import files, in the New button's menu on the Songs screen, also takes a song's pictures and attachments as separate files, picked together with the ChordPro file that names them.
-• A song whose attachment is missing shows a warning beside its title; tapping the title opens About the song, where the file can be added or removed.
+New in 5.8.2:
+• Settings → Song → Confirm the next song (also in a song's menu → Preferences, which opens on its Song page; shown while Setlists are on): switched off, a step past the end of a song opened from a setlist goes straight to the next song instead of first naming it in the bar at the bottom.
 
 The microphone is used only by the Tuner tab (and the tuner sheet opened from a song), and is asked for only when the user taps the button on that page. It is listened to only while that page is on screen; nothing it hears is recorded, kept, or sent anywhere.
 
