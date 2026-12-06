@@ -6,8 +6,8 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# Builds the web distribution and copies it over app/ in the website's repository, writing its version into the web's
-# entry of latest/versions.json (live-versions.yml writes the others). Called by publish-all.yml for every release;
+# Builds the web distribution and copies it over app/ in the website's repository (live-versions.yml writes the web's
+# entry of latest/, from the GitHub release). Called by publish-all.yml for every release;
 # dispatched by hand to publish a release's tag again, or this branch with no tag given.
 
 name: 'Publish web'
@@ -96,9 +96,7 @@ jobs:
             echo "The web distribution is missing from app/web/build/dist/wasmJs/productionExecutable" >&2
             exit 1
           fi
-      # The web's entry of latest/versions.json is written here, as the build is deployed, rather than by
-      # live-versions.yml, which no API could tell. A refused push (live-versions.yml got there first, which may have
-      # changed latest/versions.json too) is done again on the website's newest commit.
+      # A refused push (live-versions.yml got there first) is done again on the website's newest commit.
       - name: Commit and push to the website
         working-directory: website
         env:
@@ -110,8 +108,7 @@ jobs:
           for attempt in 1 2 3; do
             mkdir -p "$WEBSITE_SUBDIRECTORY"
             rsync --archive --delete "$DISTRIBUTION/" "$WEBSITE_SUBDIRECTORY/"
-            python3 ../.github/scripts/live_versions.py set web "$VERSION_NAME" latest
-            git add --all "$WEBSITE_SUBDIRECTORY" latest/versions.json
+            git add --all "$WEBSITE_SUBDIRECTORY"
             if git diff --cached --quiet; then
               echo "The published web app is already up to date, nothing to push."
               exit 0

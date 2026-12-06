@@ -180,16 +180,15 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   decides, never what a push changed: a run cancelled by a newer push left no entry. `prune-caches.yml` leaves the
   entries alone; GitHub drops one nothing read for a week, after which the job runs once more.
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
-  (https://campfire-songbook.com/app/), a folder that holds only the distribution, and writes the version it deployed
-  as the `web` entry of the website's `latest/versions.json`.
-- **`live-versions.yml`** (hourly, as far as GitHub keeps to it, and by hand) writes every other entry of
-  `latest/versions.json`, and `latest/<platform>/<versionName>.json` (the platform's entry) for every platform but the
-  web and every tag from 5.0.0 on. **Requests stay apart**: the website only ever requests `versions.json`, the apps
+  (https://campfire-songbook.com/app/), a folder that holds only the distribution.
+- **`live-versions.yml`** (hourly, as far as GitHub keeps to it, and by hand) writes every entry of
+  `latest/versions.json`, and `latest/<platform>/<versionName>.json` (the platform's entry) for every platform, the web
+  too, and every tag from 5.0.0 on. **Requests stay apart**: the website only ever requests `versions.json`, the apps
   only their own `<platform>/<versionName>.json`, so the stats dashboard counts launches from those paths alone. Each
   entry is what its channel serves now (`live_versions.py`): App Store Connect's `READY_FOR_SALE` version per platform, Play production's
   `completed` release (a staged rollout counts once completed; the edit is deleted, never committed), the Microsoft
   Store's last published package (5.8.1.0 written 5.8.1; in the `microsoft-store` environment, whose lack of protection
-  rules lets a scheduled run use it), and GitHub's latest release for Linux. A channel that cannot be read keeps its
+  rules lets a scheduled run use it), and GitHub's latest release for Linux and the web. A channel that cannot be read keeps its
   entry and the run ends red after writing the rest. Only `latest/` is written (the pages fetch `versions.json`
   themselves, so no `stamp.py`), and committed only when a file changed.
   Its own concurrency group, not `campfire-website` (where a scheduled run waiting would cancel a release's waiting

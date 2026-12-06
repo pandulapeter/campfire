@@ -11,19 +11,17 @@ The version every distribution channel serves right now, written into the websit
 
 - versions.json, {"android": {"version": "5.8.1"}, "ios": {...}, "macos": {...}, "windows": {...}, "linux": {...},
   "web": {...}}, which only the website's download buttons request;
-- <platform>/<versionName>.json for every platform but the web and every released version since FIRST_ANSWERED (the
+- <platform>/<versionName>.json for every platform and every released version since FIRST_ANSWERED (the
   repository's tags), each holding the platform's entry, which only the apps' update check requests: an app asks under
   its own version, so the stats dashboard counts launches by platform and version from the paths alone.
 
     live_versions.py ask <answers.json> <bundle identifier> <package name> <package identity name> <repository>
     live_versions.py apply <answers.json> <latest folder> <file of tags, one a line>
-    live_versions.py set <platform> <version> <latest folder>
 
 `ask` asks each channel what it serves and writes the answers, a version or null where the channel could not be read,
 with an error for each null; it exits 1 when any is null, after writing them all. `apply` writes the answers into the
 folder, keeping the entry of every channel that was not read (never removed, never guessed), and touches no file whose
-content stays the same. `set` writes one channel's version into versions.json, as publish-web.yml does for the web, the
-one channel no API is asked about: the version is the one it has just deployed.
+content stays the same.
 
 - iOS and macOS: App Store Connect's version of the platform that is READY_FOR_SALE (app_store_signing.py's key and
   environment). Not the public iTunes lookup, which answers one version for both.
@@ -33,7 +31,8 @@ one channel no API is asked about: the version is the one it has just deployed.
 - Windows: the package of the Microsoft Store's last published submission (microsoft_store_submission.py's OIDC
   sign-in, hence the microsoft-store environment), its 4-part version written as the app's versionName (5.8.1.0 is
   5.8.1).
-- Linux: the tag of GitHub's latest release (GITHUB_TOKEN), which carries the Linux packages.
+- Linux and the web: the tag of GitHub's latest release (GITHUB_TOKEN); every release carries the Linux packages and
+  publishes the web app.
 """
 
 import json
@@ -45,8 +44,8 @@ from pathlib import Path
 from store_http import request_json
 
 PLATFORMS = ["android", "ios", "macos", "windows", "linux", "web"]
-# The channels `ask` reads; the web's version is written by publish-web.yml as it deploys.
-ASKED = ["android", "ios", "macos", "windows", "linux"]
+# The channels `ask` reads: all of them.
+ASKED = PLATFORMS
 VERSION = re.compile(r"\d+(?:\.\d+)+")
 # The oldest release whose version gets an answer file.
 FIRST_ANSWERED = (5, 0, 0)
@@ -201,7 +200,8 @@ def ask(bundle_identifier, package_name, identity_name, repository):
         (["ios", "macos"], lambda: ask_app_store(bundle_identifier)),
         (["android"], lambda: {"android": ask_play(package_name)}),
         (["windows"], lambda: {"windows": ask_microsoft_store(identity_name)}),
-        (["linux"], lambda: {"linux": ask_github(repository)}),
+        # The web app is published with every GitHub release, as the Linux packages are.
+        (["linux", "web"], lambda: dict.fromkeys(["linux", "web"], ask_github(repository))),
     ]
     answers = {}
     for platforms, question in questions:
@@ -228,9 +228,6 @@ def main(arguments):
     if command == "apply" and len(rest) == 3:
         answers = json.loads(Path(rest[0]).read_text(encoding="utf-8"))
         report(write_if_changed(rest[1], answers, released_versions(Path(rest[2]).read_text(encoding="utf-8").split())))
-        return 0
-    if command == "set" and len(rest) == 3 and rest[0] in PLATFORMS and VERSION.fullmatch(rest[1]):
-        report(write_if_changed(rest[2], {rest[0]: rest[1]}))
         return 0
     sys.exit(__doc__.strip().split("\n\n")[1].strip())
 
