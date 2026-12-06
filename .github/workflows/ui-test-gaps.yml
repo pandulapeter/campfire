@@ -6,15 +6,16 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# Writes the UI tests that the shared UI's changes since the last run lack: no test runs here as a gate. Every push's
-# tests.yml runs what this adds from then on. The UI tests are run under JaCoCo (ui_test_coverage.init.gradle), and
-# uncovered_changes.py lists the changed lines, and the callers of the changed declarations, that no test ran. Only
-# when that list is not empty does Claude Code write flows reaching them, as a user would. A test that shows the app
-# wrong comes with its fix, or is reported, and the run then fails, which is what notifies the owner. The changes are
-# counted from the tag `ui-tests-covered`, moved to the commit each run covered (from the last release before the first
-# run). Daily, and by hand.
+# Writes the UI tests the shared UI lacks, across the whole app: no test runs here as a gate. Every push's tests.yml
+# runs what this adds from then on. The UI tests are run under JaCoCo (ui_test_coverage.init.gradle), and
+# ui_test_gaps.py lists what no test ran: first what changed since the last run (the changed lines and the callers of
+# the changed declarations), then a slice of the older gaps, a different one each run, so that the whole app comes up in
+# turn. Claude Code writes flows reaching them, as a user would. A test that shows the app wrong comes with its fix, or
+# is reported, and the run then fails, which is what notifies the owner. The changes are counted from the tag
+# `ui-tests-covered`, moved to the commit each run measured (from the last release before the first run). Once a day,
+# not on every push, since it adds tests rather than checking one (the one scheduled job of the tests), and by hand.
 
-name: 'Cover changes with UI tests'
+name: 'Fill the gaps of the UI tests'
 
 on:
   schedule:
@@ -23,23 +24,23 @@ on:
     inputs:
       budget:
         description: 'The most the run may spend on the Anthropic API, in US dollars'
-        default: '3'
+        default: '5'
 
 permissions:
   contents: write
   actions: write
 
 concurrency:
-  group: cover-changes
+  group: ui-test-gaps
   cancel-in-progress: false
 
 jobs:
-  cover:
-    name: Cover the changes
+  fill:
+    name: Fill the gaps
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      BUDGET: ${{ inputs.budget || '3' }}
+      BUDGET: ${{ inputs.budget || '5' }}
       MARK: ui-tests-covered
     steps:
       - name: Check out repository
@@ -50,24 +51,15 @@ jobs:
           # steps that push.
           persist-credentials: false
       - name: Find the changes since the last run
-        id: range
         run: |
           echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           base="$(git rev-parse --verify --quiet "refs/tags/$MARK" || git describe --tags --abbrev=0 --match '[0-9]*')"
           echo "BASE=$base" >> "$GITHUB_ENV"
-          if git diff --quiet "$base" HEAD -- presentation; then
-            echo "The shared UI is unchanged since $base."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
       - name: Set up JDK 21 and Gradle
-        if: ${{ steps.range.outputs.changed == 'true' }}
         uses: ./.github/actions/setup-jdk
       # Failing tests still leave their coverage: tests.yml is what reports them.
       - name: Run the UI tests under coverage
         id: coverage
-        if: ${{ steps.range.outputs.changed == 'true' }}
         run: |
           bash .github/scripts/gradlew_retrying.sh :tools:screenshots:test :tools:screenshots:uiTestCoverage \
             -I "$PWD/.github/scripts/ui_test_coverage.init.gradle" --no-configuration-cache --continue || true
@@ -76,12 +68,13 @@ jobs:
             echo "::error::The UI tests left no coverage report."
             exit 1
           fi
-          python3 .github/scripts/uncovered_changes.py --base "$BASE" --report "$report" > "$RUNNER_TEMP/uncovered.md"
+          python3 .github/scripts/ui_test_gaps.py --base "$BASE" --report "$report" --offset "$GITHUB_RUN_NUMBER" \
+            > "$RUNNER_TEMP/uncovered.md"
           if [ -s "$RUNNER_TEMP/uncovered.md" ]; then
             cat "$RUNNER_TEMP/uncovered.md" >> "$GITHUB_STEP_SUMMARY"
             echo "uncovered=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Every change since $BASE is run by a UI test." >> "$GITHUB_STEP_SUMMARY"
+            echo "Every line of the shared UI is run by a UI test." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Set up git and the pre-commit hook
         if: ${{ steps.coverage.outputs.uncovered == 'true' }}
@@ -100,11 +93,13 @@ jobs:
           UNCOVERED: ${{ runner.temp }}/uncovered.md
         run: |
           cat > "$RUNNER_TEMP/prompt.md" <<'PROMPT'
-          The shared UI changed between $BASE and HEAD (`git log $BASE..HEAD`), and the file named by the UNCOVERED
-          environment variable lists the places of those changes that no UI test runs: changed lines, and the places
-          that call a changed declaration. A change checked only where it was made breaks elsewhere unseen (a component
-          shown in a popup that measures it differently, on another screen, in another state), so these places are
-          where a bug hides until a user meets it. Make the UI tests reach them.
+          The file named by the UNCOVERED environment variable lists places of the shared UI that no UI test runs.
+          First what changed between $BASE and HEAD (`git log $BASE..HEAD`): changed lines, and the places that call a
+          changed declaration. A change checked only where it was made breaks elsewhere unseen (a component shown in a
+          popup that measures it differently, on another screen, in another state). Then older gaps: a slice of the
+          files of the whole app with lines no test runs, a different slice each day. These places are where a bug
+          hides until a user meets it. Make the UI tests reach them, the changes first, then as many of the older gaps
+          as the budget allows.
 
           - Read `tools/screenshots/CLAUDE.md` first, then the `*FlowTest` of the screen each place is on. Reach each
             place as a user would, from the app's start (`runAppTest`), and assert what the user sees there or what
@@ -114,6 +109,8 @@ jobs:
           - Group the places by what a user does to get there; one place reached covers the others on its way. Skip what
             the desktop JVM cannot reach (another platform's source set, a real account, the microphone, the network)
             and a line that is only a log or a guard against what cannot happen; name each skipped group in the report.
+          - An older gap is listed by its line ranges: read the file to see what a user does there, and reach the
+            behaviour a user would notice (a menu opened, a choice saved, an error shown), not every line.
           - Where a commit of the range fixed a bug (its message starts with "Fix"), prove the step guards it: revert
             the fix's production lines, see the step fail, and restore them.
           - A step that fails because the app is wrong is a bug found. Fix it in the same commit as its test when the
@@ -125,7 +122,7 @@ jobs:
           - There is no memory directory here; skip memory reads and writes.
           - Hard cap: $BUDGET US dollars for this whole run (enforced by --max-budget-usd; past it the run stops
             mid-work). Work alone in this checkout: no worktrees, no subagents. Commit each test as soon as it passes,
-            so a run cut short keeps it; take the groups with the most places first.
+            so a run cut short keeps it; take the changes first, then the groups with the most places.
           - You run in print mode: ending your turn ends the run. Never end it before the report is written.
           - Gradle: one build at a time; run only the test classes you touch
             (`./gradlew :tools:screenshots:test --tests '*XFlowTest'`).
@@ -147,18 +144,18 @@ jobs:
             --max-budget-usd "$BUDGET" \
             --output-format stream-json \
             --verbose \
-            | tee "$RUNNER_TEMP/cover.jsonl" \
+            | tee "$RUNNER_TEMP/gaps.jsonl" \
             | jq -r --unbuffered 'select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text' || true
           jq -Rne '[inputs | fromjson? | select(.type == "result")] | last | . != null and .is_error != true' \
-            "$RUNNER_TEMP/cover.jsonl" > /dev/null \
+            "$RUNNER_TEMP/gaps.jsonl" > /dev/null \
             || { echo "::error::Claude Code ended without a successful result; see the transcript."; exit 1; }
       - name: Keep the transcript, the list, and the report
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: cover-changes
+          name: ui-test-gaps
           path: |
-            ${{ runner.temp }}/cover.jsonl
+            ${{ runner.temp }}/gaps.jsonl
             ${{ runner.temp }}/uncovered.md
             ${{ runner.temp }}/summary.md
           if-no-files-found: ignore
@@ -169,7 +166,6 @@ jobs:
         if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
-          CHANGED: ${{ steps.range.outputs.changed }}
           MEASURED: ${{ steps.coverage.outcome }}
         run: |
           if [ -s "$RUNNER_TEMP/summary.md" ]; then
@@ -180,15 +176,15 @@ jobs:
             if git push origin HEAD:main; then
               gh workflow run tests.yml --ref main
             else
-              branch="cover-changes-${{ github.run_id }}"
+              branch="ui-test-gaps-${{ github.run_id }}"
               git push origin "HEAD:refs/heads/$branch"
               echo "::warning::main moved during the run; the tests are on $branch instead."
               gh workflow run tests.yml --ref "$branch"
             fi
           fi
           # Moved only once the range was measured: a run whose tests left no report counts the same changes next time.
-          # The places a run cut short left behind are listed again only where a later change touches them.
-          if [ "$CHANGED" = "true" ] && [ "$MEASURED" != "success" ]; then
+          # A change a run cut short left behind comes up again with the older gaps.
+          if [ "$MEASURED" != "success" ]; then
             exit 0
           fi
           git tag --force "$MARK" "$START"

@@ -6,9 +6,9 @@
 // If a copy of the MPL was not distributed with this file, You can obtain one at
 // https://mozilla.org/MPL/2.0/.
 
-// Which lines of the shared UI the UI tests run, for cover-changes.yml only: JaCoCo is put on :tools:screenshots' tests
+// Which lines of the shared UI the UI tests run, for ui-test-gaps.yml only: JaCoCo is put on :tools:screenshots' tests
 // from here rather than from the build, so no other build carries its agent. `uiTestCoverage` writes the XML report
-// uncovered_changes.py reads, of the :presentation modules' classes alone (what the UI tests are there to reach).
+// ui_test_gaps.py reads, of the :presentation modules' classes alone (what the UI tests are there to reach).
 allprojects { project ->
     if (project.path != ':tools:screenshots') return
     // After the build script, which is what makes the test task.

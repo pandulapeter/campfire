@@ -137,9 +137,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
   links the framework the store gets.
 - Claude Code, on the Anthropic credits: `fix-issues.yml` (by hand) lands the plans in `documentation/issues/` in the
-  README's merge order (or `EXECUTION.md`'s), skipping one needing iOS or `.github/workflows/`; `cover-changes.yml`
-  (daily) writes UI tests reaching what changed in `presentation` since the tag `ui-tests-covered` that none runs
-  (`uncovered_changes.py`). Each pushes main (a branch if main moved) and dispatches `tests.yml`.
+  README's merge order (or `EXECUTION.md`'s), skipping one needing iOS or `.github/workflows/`; `ui-test-gaps.yml`
+  (daily) writes UI tests for `presentation` code none runs (`ui_test_gaps.py`): what changed since the tag
+  `ui-tests-covered` first, then a different slice of the older gaps each run. Each pushes main (a branch if main moved) and dispatches `tests.yml`.
 - The desktop's web view helper is compiled only for the machine Gradle runs on, so `tests.yml` compiles each
   operating system's on its own runner (Linux in `compile` and `desktop-release-linux-arm64`, macOS in `compile-ios`
   and `desktop-release-macos`, Windows in `test-windows` and `desktop-release-windows`). `CI` makes a missing toolchain

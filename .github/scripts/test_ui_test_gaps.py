@@ -10,7 +10,7 @@ import os
 import tempfile
 import unittest
 
-from uncovered_changes import callers, changed_lines, coverage, markdown, uncovered
+from ui_test_gaps import callers, changed_lines, coverage, markdown, older_gaps, unrun_ranges, uncovered
 
 CHOICE = "presentation/design-system/src/commonMain/kotlin/com/campfire/controls/ColorChoice.kt"
 BUTTON = "presentation/state/src/commonMain/kotlin/com/campfire/labels/TagColorButton.kt"
@@ -61,7 +61,7 @@ def report(lines):
     return file.name
 
 
-class UncoveredChangesTest(unittest.TestCase):
+class UiTestGapsTest(unittest.TestCase):
 
     def test_a_diff_counts_only_the_main_sources_of_the_presentation_modules(self):
         diff = "\n".join([
@@ -93,9 +93,22 @@ class UncoveredChangesTest(unittest.TestCase):
         sources = {SHEET: "while (Swatch < end) {}\nval row = Swatch<Int>()\nSwatch { }"}
         self.assertEqual([2, 3], [number for _, number, _ in callers(sources, {"Swatch"})])
 
+    def test_lines_without_code_between_two_unrun_lines_do_not_split_their_range(self):
+        self.assertEqual([(3, 7), (10, 10)], unrun_ranges({3: False, 7: False, 8: True, 10: False}))
+
+    def test_older_gaps_go_round_the_files_a_slice_a_run_leaving_out_those_already_listed(self):
+        files = [f"presentation/state/src/commonMain/kotlin/com/campfire/F{index}.kt" for index in range(5)]
+        sources = dict.fromkeys(files + ["presentation/state/src/desktopMain/kotlin/com/campfire/D.kt"], "")
+        lines_run = {f"com/campfire/F{index}.kt": {1: False, 2: True} for index in range(5)}
+        lines_run["com/campfire/D.kt"] = {1: False}
+        lines_run["com/campfire/F2.kt"] = {1: True}
+        gaps = [[path[-5:] for path, _, _ in older_gaps(lines_run, sources, {files[0]}, offset, 2)] for offset in range(3)]
+        self.assertEqual([["F1.kt", "F3.kt"], ["F4.kt", "F1.kt"], ["F3.kt", "F4.kt"]], gaps)
+
     def test_nothing_is_written_when_every_place_ran(self):
-        self.assertEqual("", markdown([], []))
-        self.assertIn("TagColorButton.kt:5", markdown([], [(BUTTON, 5, "ColorChoice()")]))
+        self.assertEqual("", markdown([], [], [], (10, 10)))
+        self.assertIn("TagColorButton.kt:5", markdown([], [(BUTTON, 5, "ColorChoice()")], [], (10, 9)))
+        self.assertIn("1–4, 9", markdown([], [], [(SHEET, 5, [(1, 4), (9, 9)])], (10, 5)))
 
 
 if __name__ == "__main__":
