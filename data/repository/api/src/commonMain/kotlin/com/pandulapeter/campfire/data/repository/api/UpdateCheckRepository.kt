@@ -9,11 +9,15 @@
  */
 package com.pandulapeter.campfire.data.repository.api
 
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 
 /** The update check's request (`LatestVersionRemoteSource`): how often it is made is `CheckForUpdateUseCase`'s rule. */
 interface UpdateCheckRepository {
 
-    /** The version [platform]'s channel serves now, or null for no answer; only a cancellation is thrown. */
-    suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): String?
+    /**
+     * The version [platform]'s channel serves now, [LatestVersionAnswer.NoVersion] for an answer naming none, and
+     * [LatestVersionAnswer.Unreachable] when no answer arrived; only a cancellation is thrown.
+     */
+    suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): LatestVersionAnswer
 }

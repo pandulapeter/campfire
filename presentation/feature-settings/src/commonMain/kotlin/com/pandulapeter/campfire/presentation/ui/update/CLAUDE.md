@@ -45,8 +45,10 @@ UTC day under `daily/build.json`, and switches to a new build by itself (`app/we
 
 - **At most one request per installation and UTC calendar day**, counted by the website as one active device: asked as
   the app comes on screen (`LaunchState.isAppOnScreen`) and on every return to the foreground (`ON_START`), sent only
-  while `UpdateCheck.lastEpochDay` is not today (UTC). An answer stores the day, a failure (404, timeout, an answer that
-  does not parse) does not and is a breadcrumb only; never retried by itself, never two in flight.
+  while `UpdateCheck.lastEpochDay` is not today (UTC). Any answer stores the day, one naming no version too (a 404 for a
+  version before its `latest/` file exists, a 5xx, a body that does not parse), since the website counted it; only a
+  request no answer reached (a transport failure, a timeout) does not, and the next foreground asks again. Each case is
+  a breadcrumb of its own; never retried by itself, never two in flight.
 - `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json` (`latestVersionUrl`, the one place the path
   is built), the client's defaults only; `{"version": "…"}`, other keys ignored.
 - Never from a debug build (`isDebugBuild`), and not while Settings → Features → Update check

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.update
 
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
 import com.pandulapeter.campfire.domain.api.update.UpdateCheckOutcome
@@ -24,11 +25,11 @@ class CheckForUpdateUseCaseImplTest {
 
     private var preferences = TEST_PREFERENCES
     private val requests = mutableListOf<Pair<UpdatePlatform, String>>()
-    private var answer: String? = "5.8.3"
+    private var answer: LatestVersionAnswer = LatestVersionAnswer.Version("5.8.3")
 
     private val useCase = CheckForUpdateUseCaseImpl(
         updateCheckRepository = object : UpdateCheckRepository {
-            override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): String? {
+            override suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): LatestVersionAnswer {
                 requests += platform to versionName
                 return answer
             }
@@ -61,14 +62,24 @@ class CheckForUpdateUseCaseImplTest {
     }
 
     @Test
-    fun `a failed request does not store the day so the next check asks again`() = runTest {
-        answer = null
+    fun `a request no answer reached does not store the day so the next check asks again`() = runTest {
+        answer = LatestVersionAnswer.Unreachable
         assertEquals(UpdateCheckOutcome.Unanswered, useCase(UpdatePlatform.WINDOWS, "5.8.2", todayEpochDay = DAY))
         assertNull(preferences.updateCheck.lastEpochDay)
 
-        answer = "5.8.3"
+        answer = LatestVersionAnswer.Version("5.8.3")
         assertEquals(UpdateCheckOutcome.Answered("5.8.3"), useCase(UpdatePlatform.WINDOWS, "5.8.2", todayEpochDay = DAY))
         assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun `an answer naming no version stores the day so that day asks nothing more`() = runTest {
+        answer = LatestVersionAnswer.NoVersion
+        assertEquals(UpdateCheckOutcome.NoVersion, useCase(UpdatePlatform.IOS, "5.8.4", todayEpochDay = DAY))
+        assertEquals(UpdateCheckOutcome.CheckedToday, useCase(UpdatePlatform.IOS, "5.8.4", todayEpochDay = DAY))
+
+        assertEquals(1, requests.size)
+        assertEquals(DAY, preferences.updateCheck.lastEpochDay)
     }
 
     @Test

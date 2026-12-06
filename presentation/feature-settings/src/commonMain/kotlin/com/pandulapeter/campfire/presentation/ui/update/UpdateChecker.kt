@@ -84,6 +84,7 @@ class UpdateChecker(
             when (val outcome = checkForUpdate(platform = platform, versionName = versionName, todayEpochDay = todayEpochDay())) {
                 UpdateCheckOutcome.SwitchedOff, UpdateCheckOutcome.CheckedToday -> Unit
                 UpdateCheckOutcome.Unanswered -> println("Update check: no answer")
+                UpdateCheckOutcome.NoVersion -> println("Update check: answered without a version")
                 is UpdateCheckOutcome.Answered -> {
                     val isNewer = isNewerVersion(outcome.version, versionName)
                     println(if (isNewer) "Update check: a newer version is out" else "Update check: up to date")

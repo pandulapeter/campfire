@@ -131,8 +131,9 @@ cannot tell from no answer.
 ## Update check (`update/`)
 
 - `LatestVersionRemoteSourceImpl`: one GET of the path `latestVersionUrl` builds (the only place it is built), the
-  client's defaults only, bounded at 10 s; anything but a 2xx whose body is a small object with a `version` is null,
-  logged by its kind. How often it is asked is `CheckForUpdateUseCase`'s.
+  client's defaults only, bounded at 10 s; any other answer than a 2xx whose body is a small object with a `version` is
+  `NoVersion`, and only a request no answer reached is `Unreachable` (the day is stored for all but that), each logged
+  by its kind. How often it is asked is `CheckForUpdateUseCase`'s.
 
 ## Catalogues
 

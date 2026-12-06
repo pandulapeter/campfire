@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.remote.api
 
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 
 /**
@@ -19,8 +20,10 @@ import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 interface LatestVersionRemoteSource {
 
     /**
-     * The version named in the answer, or null for no answer: a refusal (a version the website has no file for), a
-     * failure, a timeout, or a body that does not parse. Never retried; only a cancellation is thrown.
+     * The version named in the answer; [LatestVersionAnswer.NoVersion] for any answer that names none (a refusal, as for
+     * a version the website has no file for yet, an error status, or a body that does not parse), and
+     * [LatestVersionAnswer.Unreachable] only when no answer arrived at all (a transport failure or a timeout), since the
+     * website has counted every request it answered. Never retried; only a cancellation is thrown.
      */
-    suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): String?
+    suspend fun loadLatestVersion(platform: UpdatePlatform, versionName: String): LatestVersionAnswer
 }

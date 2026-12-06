@@ -30,14 +30,14 @@ internal fun latestVersionUrl(platform: UpdatePlatform, versionName: String) =
 internal fun latestVersionOf(body: String): String? {
     if (body.length > MAX_ANSWER_LENGTH || !JsonBounds.isWithin(body, maxTokens = MAX_ANSWER_TOKENS)) return null
     return try {
-        json.decodeFromString<LatestVersionAnswer>(body).version.trim().takeIf { it.isNotEmpty() }
+        json.decodeFromString<LatestVersionFile>(body).version.trim().takeIf { it.isNotEmpty() }
     } catch (exception: IllegalArgumentException) {
         null
     }
 }
 
 @Serializable
-private class LatestVersionAnswer(val version: String)
+private class LatestVersionFile(val version: String)
 
 private val json = Json { ignoreUnknownKeys = true }
 

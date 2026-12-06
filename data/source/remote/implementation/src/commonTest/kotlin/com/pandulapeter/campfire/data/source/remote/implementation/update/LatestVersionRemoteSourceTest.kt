@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.update
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.source.remote.implementation.USER_AGENT
 import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
@@ -41,7 +42,7 @@ class LatestVersionRemoteSourceTest {
             respond("""{"version": "5.8.3"}""", HttpStatusCode.OK)
         }.loadLatestVersion(UpdatePlatform.MACOS, "5.8.2")
 
-        assertEquals("5.8.3", version)
+        assertEquals(LatestVersionAnswer.Version("5.8.3"), version)
         assertEquals("https://campfire-songbook.com/latest/macos/5.8.2.json", requests.single().url.toString())
         assertEquals("", requests.single().url.encodedQuery)
     }
@@ -60,14 +61,32 @@ class LatestVersionRemoteSourceTest {
     }
 
     @Test
-    fun `a refusal and a transport failure are no answer`() = runTest {
-        assertNull(source { _ -> respond("Not found", HttpStatusCode.NotFound) }.loadLatestVersion(UpdatePlatform.LINUX, "5.8.2"))
-        assertNull(source { _ -> throw IllegalStateException("No route to host") }.loadLatestVersion(UpdatePlatform.LINUX, "5.8.2"))
+    fun `a refusal an error and an unreadable body are answers naming no version`() = runTest {
+        assertEquals(
+            LatestVersionAnswer.NoVersion,
+            source { _ -> respond("Not found", HttpStatusCode.NotFound) }.loadLatestVersion(UpdatePlatform.LINUX, "5.8.4"),
+        )
+        assertEquals(
+            LatestVersionAnswer.NoVersion,
+            source { _ -> respond("Bad gateway", HttpStatusCode.BadGateway) }.loadLatestVersion(UpdatePlatform.LINUX, "5.8.4"),
+        )
+        assertEquals(
+            LatestVersionAnswer.NoVersion,
+            source { _ -> respond("<html>Sign in to the network</html>", HttpStatusCode.OK) }.loadLatestVersion(UpdatePlatform.LINUX, "5.8.4"),
+        )
+    }
+
+    @Test
+    fun `a transport failure is no answer`() = runTest {
+        assertEquals(
+            LatestVersionAnswer.Unreachable,
+            source { _ -> throw IllegalStateException("No route to host") }.loadLatestVersion(UpdatePlatform.LINUX, "5.8.2"),
+        )
     }
 
     @Test
     fun `an answer that never arrives is given up on within seconds`() = runTest {
-        assertNull(source { _ -> awaitCancellation() }.loadLatestVersion(UpdatePlatform.WINDOWS, "5.8.2"))
+        assertEquals(LatestVersionAnswer.Unreachable, source { _ -> awaitCancellation() }.loadLatestVersion(UpdatePlatform.WINDOWS, "5.8.2"))
         assertTrue(currentTime <= 10_000L)
     }
 

@@ -16,8 +16,9 @@ import com.pandulapeter.campfire.data.model.update.UpdatePlatform
  * calendar day per installation**, since the website counts each request as one active device that day.
  *
  * Nothing is asked while `UserPreferences.isUpdateCheckEnabled` is off, or once the stored day
- * (`UpdateCheck.lastEpochDay`) is [todayEpochDay]; an answer stores it, a failure does not, so the next return to the
- * app asks again. The caller keeps more than one from being in flight and keeps debug builds from calling at all.
+ * (`UpdateCheck.lastEpochDay`) is [todayEpochDay]. Any answer stores it, one naming no version too (the website has
+ * counted the request all the same); only a request no answer reached does not, so the next return to the app asks
+ * again. The caller keeps more than one from being in flight and keeps debug builds from calling at all.
  */
 interface CheckForUpdateUseCase {
 
@@ -34,8 +35,11 @@ sealed interface UpdateCheckOutcome {
     /** Today's request has had its answer already: nothing was asked. */
     data object CheckedToday : UpdateCheckOutcome
 
-    /** Asked, and nothing came of it; the day is not stored. */
+    /** Asked, and no answer arrived (a transport failure or a timeout); the day is not stored. */
     data object Unanswered : UpdateCheckOutcome
+
+    /** Asked, and the answer named no version (a refusal, an error, or an unreadable body); the day is stored. */
+    data object NoVersion : UpdateCheckOutcome
 
     /** Asked, and [version] is what the platform's channel serves now. */
     data class Answered(val version: String) : UpdateCheckOutcome

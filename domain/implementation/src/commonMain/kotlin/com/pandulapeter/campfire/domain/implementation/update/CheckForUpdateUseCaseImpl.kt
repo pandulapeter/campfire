@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.update
 
+import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
@@ -29,11 +30,17 @@ internal class CheckForUpdateUseCaseImpl(
         val preferences = userPreferencesRepository.loadUserPreferencesIfNeeded()
         if (preferences?.isUpdateCheckEnabled != true) return UpdateCheckOutcome.SwitchedOff
         if (preferences.updateCheck.lastEpochDay == todayEpochDay) return UpdateCheckOutcome.CheckedToday
-        val version = updateCheckRepository.loadLatestVersion(platform, versionName) ?: return UpdateCheckOutcome.Unanswered
-        // The request has been counted, so the day is stored even if the caller has gone meanwhile.
+        val answer = updateCheckRepository.loadLatestVersion(platform, versionName)
+        if (answer == LatestVersionAnswer.Unreachable) return UpdateCheckOutcome.Unanswered
+        // Any answer means the website has counted the request, so the day is stored even for one naming no version (a
+        // version before its file exists would otherwise ask on every return to the app), and even if the caller has
+        // gone meanwhile.
         withContext(NonCancellable) {
             userPreferencesRepository.updateUserPreferences { it.copy(updateCheck = it.updateCheck.copy(lastEpochDay = todayEpochDay)) }
         }
-        return UpdateCheckOutcome.Answered(version)
+        return when (answer) {
+            is LatestVersionAnswer.Version -> UpdateCheckOutcome.Answered(answer.version)
+            LatestVersionAnswer.NoVersion, LatestVersionAnswer.Unreachable -> UpdateCheckOutcome.NoVersion
+        }
     }
 }
