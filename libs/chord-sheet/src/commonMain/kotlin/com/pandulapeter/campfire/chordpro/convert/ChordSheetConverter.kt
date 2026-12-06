@@ -231,7 +231,10 @@ public object ChordSheetConverter {
         for (span in line.spans) {
             val value = normalize(clean(span.text))
             if (value.isEmpty()) continue
-            val width = ((span.end - span.start) / value.length).coerceAtLeast(0.01)
+            // A span is as wide as the columns its clusters take, a mark none and a wide character two, so a lyric whose
+            // syllables are several characters each has every character drawn where its syllable starts.
+            val columns = ChordSheetColumns.offsetsOf(value)
+            val width = ((span.end - span.start) / columns[value.length].coerceAtLeast(1)).coerceAtLeast(0.01)
             previous?.let { before ->
                 val gap = span.start - before.end
                 // The font size keeps letter spacing out of it: a PDF positions every glyph on its own, and a narrow
@@ -247,8 +250,8 @@ public object ChordSheetConverter {
             }
             // A span written in reading order over glyphs drawn otherwise has its characters where its glyphs are.
             val drawn = ChordSheetBidiAnchors.starts(span, value)
-            value.forEachIndexed { index, c -> text.append(c); positions.add(drawn?.get(index) ?: (span.start + index * width)) }
-            bidi?.span(span, { clean(it.toString()) }, value, width)
+            value.forEachIndexed { index, c -> text.append(c); positions.add(drawn?.get(index) ?: (span.start + columns[index] * width)) }
+            bidi?.span(span, { clean(it.toString()) }, value, ((span.end - span.start) / value.length).coerceAtLeast(0.01))
             previous = span
         }
         val result = text.toString().trimEnd()

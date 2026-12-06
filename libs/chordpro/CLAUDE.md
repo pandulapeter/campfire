@@ -44,6 +44,9 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   collection mutated afterwards. It says what a thing is, never how it looks. `ComposeStabilityListTest` fails until a
   new public class of `model/` or `scales/` is listed there, and on a listed name no class has.
 - The caller supplies NFC normalization and tag folding; this module has none.
+- **`text/Graphemes` is every module's answer to what one character is** (UAX #29 extended grapheme clusters, Kannada
+  and Gurmukhi viramas joining conjuncts too) and how many columns it takes; never count a `Char` as either. The parser
+  sets a chord written inside a cluster before it, so no chord of the model cuts a syllable.
 - **`language/` is the one answer about languages and scripts** for every module: `LanguageCodes.current` (`iw` read as
   `he`), `isStrongRtl`, `BidiOrder`, and `writingDirectionOf`. `ChordProSong.textDirection` is a song's one direction:
   right to left where every language it declares is in `RightToLeftLanguages` (which the `add-language` skill's

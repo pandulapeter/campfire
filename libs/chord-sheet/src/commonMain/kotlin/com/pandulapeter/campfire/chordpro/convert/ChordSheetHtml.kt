@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.convert
 
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * The chord sheet in an HTML fragment a browser copied, for a page whose plain text loses where its chords stand: one
@@ -45,11 +46,16 @@ public object ChordSheetHtml {
 
     /** The chord row (where the line has chords) and the lyric, each chord moved right only to keep a space after the last. */
     private fun rendered(line: ChordSheetHtmlReader.Line): List<String> {
-        val lyric = line.text.toString().replace('\u00a0', ' ').trimEnd()
+        val text = line.text.toString().replace('\u00a0', ' ')
+        val lyric = text.trimEnd()
         if (line.chords.isEmpty()) return listOf(lyric)
         val row = StringBuilder()
+        // The row is read back by the columns a monospace display gives the lyric's clusters, so a chord stands at the
+        // column of the cluster its character is in: after a conjunct or an emoji, the row has fewer columns than chars.
+        val offsets = ChordSheetColumns.offsetsOf(text)
         line.chords.forEach { (index, chord) ->
-            val column = if (row.isEmpty()) index else maxOf(index, row.length + 1)
+            val at = if (index < text.length) offsets[Graphemes.clusterStart(text, index)] else offsets[text.length] + index - text.length
+            val column = if (row.isEmpty()) at else maxOf(at, row.length + 1)
             while (row.length < column) row.append(' ')
             row.append(chord)
         }

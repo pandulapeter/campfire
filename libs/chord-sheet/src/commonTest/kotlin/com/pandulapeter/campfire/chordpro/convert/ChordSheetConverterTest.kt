@@ -417,9 +417,12 @@ class ChordSheetConverterTest {
 
     @Test
     fun `chords never split supplementary characters`() {
-        assertEquals("[C]Hel😀[G]lo wor\n", convert("C   G\nHel😀lo wor"))
+        // An emoji takes two columns, and a chord over either is the emoji's.
+        assertEquals("[C]Hel[G]😀lo wor\n", convert("C   G\nHel😀lo wor"))
+        assertEquals("[C]Hel😀[G]lo wor\n", convert("C    G\nHel😀lo wor"))
         assertEquals("[Am]x😀[G]hello\n", convert("Am G\nx😀hello"))
-        assertEquals("[C]😀hello😀[G]\n", convert("C       G\n😀hello😀"))
+        assertEquals("[C]😀hello[G]😀\n", convert("C       G\n😀hello😀"))
+        assertEquals("[C]😀hello😀 [G]\n", convert("C        G\n😀hello😀"))
         for (text in listOf("C   G\nHel😀lo wor", "C G\n😀hello😀", "C      G\n😀hello😀")) {
             val result = convert(text)
             for (index in result.indices) {
@@ -431,7 +434,8 @@ class ChordSheetConverterTest {
 
     @Test
     fun `extracted controls cannot hide chords but direction marks survive`() {
-        assertEquals("[C]Hello [G]world x\n", convert("\u202eC   G\nHello world\u0007 x"))
+        // The override takes no column of a display, so G stands over the space before "world".
+        assertEquals("[C]Hello [G]world x\n", convert("\u202eC    G\nHello world\u0007 x"))
         assertEquals("Hello   world next\n", convert("Hello\tworld\u00a0next"))
         assertEquals("שלום\u200f!\u200e\u061c\n", convert("שלום\u200f!\u200e\u061c"))
         assertEquals("Hello world\n", convert("\u0000Hello\u007f \u202aworld\u202c\u2066\u2069"))

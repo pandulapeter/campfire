@@ -9,40 +9,57 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-/**
- * The columns of a line of a chord sheet as a display sets them in characters, one string each: a character a column, a
- * surrogate pair one, a letter's marks in its column (a display draws them over it, unless they follow a space), and any
- * whitespace one space. Both right-to-left readers count by it, so that a chord stands over the same syllable whether
- * the sheet came as plain text or as a page's boxes.
- */
+import com.pandulapeter.campfire.chordpro.text.Graphemes
+
+/** How a display that sets text in characters gives the characters of a line of a chord sheet their columns. */
 internal object ChordSheetColumns {
 
     /**
-     * The columns of [line]: with [expandsTabs], a tab as the spaces up to the next stop of eight, as a plain-text
-     * display sets it. [columnOf], where given, is filled with the column each character of [line] is in.
+     * The units of [line] a right-to-left display sets in a column each, one string each: a cluster ([Graphemes]: a
+     * letter with its marks, a conjunct, an emoji with what joins it), a mark after a space one of its own (a display draws
+     * it on a circle there), and any whitespace one space; with [expandsTabs], a tab as the spaces up to the next stop of
+     * eight, as a plain-text display sets it. Both right-to-left readers count by it, so that a chord stands over the same
+     * syllable whether the sheet came as plain text or as a page's boxes. [columnOf], where given, is filled with the unit
+     * each character of [line] is in.
      */
     fun of(line: String, expandsTabs: Boolean, columnOf: IntArray? = null): List<String> {
         val units = mutableListOf<String>()
         var index = 0
         while (index < line.length) {
             val character = line[index]
-            val next = line.getOrNull(index + 1)
-            when {
-                expandsTabs && character == '\t' -> repeat(8 - units.size % 8) { units += " " }
-                character.isWhitespace() || character == '\u00a0' -> units += " "
-                character.isHighSurrogate() && next != null && next.isLowSurrogate() -> {
-                    units += "$character$next"
-                    columnOf?.set(index, units.lastIndex)
-                    index++
+            val end = when {
+                expandsTabs && character == '\t' -> {
+                    repeat(8 - units.size % 8) { units += " " }
+                    index + 1
                 }
-                units.isNotEmpty() && units.last() != " " && character.isMark() -> units[units.lastIndex] += character
-                else -> units += character.toString()
+                character.isWhitespace() || character == ' ' -> {
+                    units += " "
+                    index + 1
+                }
+                else -> Graphemes.clusterEnd(line, index).also { units += line.substring(index, it) }
             }
-            columnOf?.set(index, units.lastIndex)
-            index++
+            if (columnOf != null) for (at in index until end) columnOf[at] = units.lastIndex
+            index = end
         }
         return units
     }
 
-    private fun Char.isMark() = category == CharCategory.NON_SPACING_MARK || category == CharCategory.ENCLOSING_MARK
+    /**
+     * The column of a monospace display each character of [text] is drawn from, every character of a cluster from the
+     * cluster's first ([Graphemes.width]: a mark none of its own, a wide character or an emoji two), and as the last
+     * element the columns of the whole text.
+     */
+    fun offsetsOf(text: String): IntArray {
+        val offsets = IntArray(text.length + 1)
+        var index = 0
+        var column = 0
+        while (index < text.length) {
+            val end = Graphemes.clusterEnd(text, index)
+            for (at in index until end) offsets[at] = column
+            column += Graphemes.clusterWidth(text, index, end)
+            index = end
+        }
+        offsets[text.length] = column
+        return offsets
+    }
 }

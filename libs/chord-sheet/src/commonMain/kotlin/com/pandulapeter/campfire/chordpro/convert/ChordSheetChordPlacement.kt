@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetText.clean
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.chordpro.text.replaceInOnePass
 import kotlin.math.abs
@@ -55,7 +56,7 @@ internal object ChordSheetChordPlacement {
      * above the lyric instead; two chords over a short line may well be meant where they stand.
      */
     internal fun isUnaligned(row: Rendered, tokens: List<Token>, lyric: Rendered) = isCharacterColumns(row) && !isPositioned(tokens) &&
-        tokens.count { rowChord(it.text) } >= 3 && lyric.text.trim().length > row.text.trim().length * 2
+        tokens.count { rowChord(it.text) } >= 3 && Graphemes.width(lyric.text.trim()) > row.text.trim().length * 2
 
     internal fun inline(line: Rendered, convertParentheses: Boolean): String {
         // Escape prose first, then insert only the chord tokens the classifier accepted.
@@ -98,7 +99,7 @@ internal object ChordSheetChordPlacement {
             var cursor = 0
             for ((start, end, value) in replacements.sortedBy { it.first }) {
                 // A replacement overlapping the one before it would rewrite text that is already a chord, so it is dropped.
-                if (start < cursor || end > text.length || splitsSurrogate(text, start) || splitsSurrogate(text, end)) continue
+                if (start < cursor || end > text.length || !Graphemes.isBoundary(text, start) || !Graphemes.isBoundary(text, end)) continue
                 append(text, cursor, start)
                 append("[$value]")
                 cursor = end
@@ -150,6 +151,13 @@ internal object ChordSheetChordPlacement {
         val bidiTolerance = lyrics.source.spans.firstOrNull { it.pieces.isNotEmpty() }?.size ?: 1.0
         val bidiLookup = lyrics.bidi?.lookup(lyrics.text.length, bidiTolerance, isCharacterColumns(lyrics))
         val chordEnds by lazy(LazyThreadSafetyMode.NONE) { ChordRowEnds(chords) }
+        // Where the lyric's last cluster ends: as many columns of its span past where it starts as it takes, a wide one two.
+        val rightEdge by lazy(LazyThreadSafetyMode.NONE) {
+            val span = lyrics.source.spans.lastOrNull()
+            val columnWidth = span?.let { (it.end - it.start) / Graphemes.width(it.text).coerceAtLeast(1) } ?: 1.0
+            val last = Graphemes.clusterStart(lyrics.text, lyrics.text.length - 1)
+            lyrics.positions[last] + columnWidth * Graphemes.clusterWidth(lyrics.text, last, lyrics.text.length).coerceAtLeast(1)
+        }
         // A layout that measures a chord's offset apart from drawing the lyric's glyphs rounds the two differently, so a
         // chord meant for a glyph may start a hair before it, which is still the glyph and never the end of the one before.
         // Only a glyph drawn where its own span starts is placed that exactly; one spaced evenly through a longer span is
@@ -176,8 +184,7 @@ internal object ChordSheetChordPlacement {
                 if (bidi == lyrics.text.length) isAttachedAtEnd = true
             } else if (lyrics.positions.isEmpty()) at = 0
             else {
-                val lastWidth = lyrics.source.spans.lastOrNull()?.let { (it.end - it.start) / it.text.length.coerceAtLeast(1) } ?: 1.0
-                if (x >= lyrics.positions.last() + lastWidth - 0.01) {
+                if (x >= rightEdge - 0.01) {
                     at = lyrics.text.length
                     if (lyricsEnd != null && isOverEndPadding(lyrics.source.spans, lyricsEnd, x)) isAttachedAtEnd = true
                 } else {
@@ -195,7 +202,7 @@ internal object ChordSheetChordPlacement {
                         val span = if (spansSorted) {
                             spans.getOrNull(firstIndex(spans.size) { prefixMaxEnd[it] > position })?.takeIf { it.start <= position }
                         } else spans.firstOrNull { position >= it.start && position < it.end }
-                        val width = span?.let { (it.end - it.start) / it.text.length.coerceAtLeast(1) } ?: 1.0
+                        val width = span?.let { (it.end - it.start) / Graphemes.width(it.text).coerceAtLeast(1) } ?: 1.0
                         if (abs(lyrics.positions[start] - x) <= width * 1.05 || lyrics.text.getOrNull(at) == ' ' && start == at + 1) at = start
                     }
                 }
@@ -211,7 +218,9 @@ internal object ChordSheetChordPlacement {
             val isReadFromTheRight = lyrics.text.getOrNull(at)?.let { it.isLetterOrDigit() && !isStrongRtl(it.code) } != true
             if (bidi != null && isReadFromTheRight) atSameIndex.add(0, chord) else atSameIndex += chord
         }
-        var escaped = ChordProLiteralText.escape(withoutBidiPadding(lyrics, insertions, chordLefts))
+        val unpadded = withoutBidiPadding(lyrics, insertions, chordLefts)
+        snapToClusters(unpadded, insertions)
+        var escaped = ChordProLiteralText.escape(unpadded)
         // A lyric printed a few columns in from the chord over it starts where that chord does, which is all its indent
         // says; written as it is, it would be sung after a pause of spaces. Two chords or more in the indent are played
         // before the words, so it is kept where they would otherwise run together.
@@ -223,15 +232,10 @@ internal object ChordSheetChordPlacement {
             escaped = escaped.substring(indent)
         }
         val merged = buildString {
-            var carried: List<String> = emptyList()
             for (index in 0..escaped.length) {
-                val due = insertions[index].orEmpty()
-                if (splitsSurrogate(escaped, index)) carried = due
-                else (carried + due).takeIf { it.isNotEmpty() }?.let { values ->
-                    // A chord carried past a final emoji belongs to it, so only a chord beyond the lyrics is set apart.
-                    if (index == escaped.length && carried.isEmpty() && isNotEmpty() && last() != ' ' && !isAttachedAtEnd) append(' ')
+                insertions[index]?.takeIf { it.isNotEmpty() }?.let { values ->
+                    if (index == escaped.length && isNotEmpty() && last() != ' ' && !isAttachedAtEnd) append(' ')
                     append(values.joinToString(if (index == escaped.length) " " else ""))
-                    carried = emptyList()
                 }
                 if (index < escaped.length) append(escaped[index])
             }
@@ -239,6 +243,19 @@ internal object ChordSheetChordPlacement {
         // Inline conversion uses different offsets after insertion; convert those tokens in the merged string.
         val converted = if (convertParentheses) parentheses.replaceInOnePass(merged) { if (chord(it.groupValues[1])) "[${ascii(it.groupValues[1])}]" else it.value } else merged
         return converted + row?.annotation?.let { " " + ChordProLiteralText.escape(it) }.orEmpty()
+    }
+
+    /**
+     * [insertions] into [text] moved off the inside of a cluster ([Graphemes]), where a chord would cut a syllable from
+     * its marks, a conjunct in two, or an emoji apart: a chord over any column of a cluster, the second of a wide
+     * character's two too, is sung on that cluster, so it goes before it, after the chords set there already.
+     */
+    private fun snapToClusters(text: String, insertions: MutableMap<Int, MutableList<String>>) {
+        val inside = insertions.keys.filter { it in 1 until text.length && !Graphemes.isBoundary(text, it) }.sorted()
+        for (at in inside) {
+            val moved = insertions.remove(at) ?: continue
+            insertions.getOrPut(Graphemes.clusterStart(text, at)) { ArrayDeque() } += moved
+        }
     }
 
     /**
@@ -365,10 +382,6 @@ internal object ChordSheetChordPlacement {
     /** Whether [position] is where a span of [starts] (sorted) begins, which only a glyph drawn on its own is exactly. */
     private fun isDrawnStart(starts: List<Double>, position: Double) =
         starts.getOrNull(firstIndex(starts.size) { starts[it] >= position - 0.001 })?.let { it <= position + 0.001 } == true
-
-    /** An insertion or replacement must leave a supplementary character whole. */
-    private fun splitsSurrogate(text: String, index: Int) = index > 0 && index < text.length &&
-        text[index - 1].isHighSurrogate() && text[index].isLowSurrogate()
 
     /** The first true element of a monotone predicate, or the size when none matches. */
     internal inline fun firstIndex(size: Int, matches: (Int) -> Boolean): Int {

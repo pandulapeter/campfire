@@ -27,6 +27,9 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
   unknown name, where a README or a licence must stay skipped rather than become prose.
 - A heading word that is also sung (`Hook`, `Tag`, `Coro`, `R`) is one only in brackets, with a colon, or with a chord
   row or a blank line after it. A pre-chorus is the editor's `pre-chorus`, never a site's bridge.
+- **Columns are a monospace display's** (`ChordSheetColumns`): a cluster (`Graphemes`) takes its letters' columns, a
+  mark none, a wide character or an emoji two, and a span's characters are placed by them; a chord pointing into a
+  cluster is set before it. `clean` keeps the joiners (emoji sequences, half forms, Persian).
 - A row's columns are read only in text laid out in characters: a row of three or more chords typed one space apart
   over a much longer lyric lost them on copy and is written above its lyric, not into it.
 - **A chord row that opens with a bar line is a grid**, over a lyric too: its chords are counted by bars (and beats),

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.language.BidiOrder
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * A plain text laid out in character columns, as it shows in a monospace display.
@@ -77,14 +78,22 @@ internal object ChordSheetPlainText {
             if (run.isNotEmpty()) spans += ChordSheet.Span(run.toString(), start.toDouble(), column.toDouble(), isMonospace = true)
             run = StringBuilder()
         }
-        for (character in line) {
+        // A cluster takes the columns a monospace display gives it, so that the chords over a lyric whose syllables are
+        // several characters (a conjunct, a vowel sign, a decomposed accent, an emoji) or two columns wide (CJK) stand
+        // over the syllables they were typed over.
+        var index = 0
+        while (index < line.length) {
+            val character = line[index]
             if (character.isWhitespace() || character == ' ') {
                 flush()
                 column = if (character == '\t') (column / 8 + 1) * 8 else column + 1
+                index++
             } else {
+                val end = Graphemes.clusterEnd(line, index)
                 if (run.isEmpty()) start = column
-                run.append(character)
-                column++
+                run.append(line, index, end)
+                column += Graphemes.clusterWidth(line, index, end)
+                index = end
             }
         }
         flush()

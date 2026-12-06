@@ -11,9 +11,14 @@ package com.pandulapeter.campfire.chordpro.convert
 
 /** The text a sheet's lines are cleaned to and the values the converter writes from it. */
 internal object ChordSheetText {
+    /**
+     * [text] without the invisible characters a copy or an extraction leaves in it, its ligatures spelled out, and its
+     * spaces plain. The joiners stay: a zero-width joiner holds an emoji sequence together and asks for an Indic half form,
+     * and a non-joiner keeps a Persian word's letters apart, which taken out would change the word drawn.
+     */
     internal fun clean(text: String): String = buildString {
         for (c in text) when (c) {
-            '\u00ad', '\u200b', '\u200c', '\u200d', '\u2060', '\ufeff', '\u007f', in '\u202a'..'\u202e', in '\u2066'..'\u2069' -> Unit
+            '\u00ad', '\u200b', '\u2060', '\ufeff', '\u007f', in '\u202a'..'\u202e', in '\u2066'..'\u2069' -> Unit
             '\ufb00' -> append("ff")
             '\ufb01' -> append("fi")
             '\ufb02' -> append("fl")

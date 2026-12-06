@@ -32,6 +32,8 @@ public object Graphemes {
     /** Where the cluster that starts at [start] of [text] ends. [start] is taken as a boundary. */
     public fun clusterEnd(text: CharSequence, start: Int): Int {
         if (start >= text.length) return text.length
+        // A printable ASCII character is a cluster of its own unless a mark or a joiner follows it, all of which come later.
+        if (text[start].code in PRINTABLE_ASCII && (start + 1 == text.length || text[start + 1].code < FIRST_COMBINING_MARK)) return start + 1
         var index = start
         val codePoint = codePointAt(text, index)
         var kind = GraphemeProperties.kindOf(codePoint)
@@ -130,6 +132,7 @@ public object Graphemes {
 
     /** The columns of the one cluster of [text] from [start] until [end]. */
     public fun clusterWidth(text: CharSequence, start: Int, end: Int): Int {
+        if (end == start + 1 && text[start].code in PRINTABLE_ASCII) return 1
         var width = 0
         var isEmoji = false
         var isEmojiPresentation = false
@@ -180,6 +183,8 @@ public object Graphemes {
 
     /** How far back [clusterStart] looks for whitespace: longer than any cluster a song holds. */
     private const val LOOKBACK = 256
+
+    private val PRINTABLE_ASCII = 0x20..0x7E
 
     /** U+0300, the first combining mark: no character before it extends a cluster. */
     private const val FIRST_COMBINING_MARK = 0x0300
