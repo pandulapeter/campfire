@@ -62,7 +62,11 @@ internal class KeyChipTextTest {
 
     @Test
     fun `a song with no key whose chip opens the sheet reads the Key label alone`() =
-        assertEquals(KeyChipLine.LABEL_ALONE, KeyChipText(key = null, capo = 2, opensPlaying = true).keyLine)
+        assertEquals(KeyChipLine.LABEL_ALONE, KeyChipText(key = null, capo = null, opensPlaying = true).keyLine)
+
+    @Test
+    fun `a song with a capo and no key whose chip opens the sheet has only its capo line`() =
+        assertEquals(KeyChipLine.NONE, KeyChipText(key = null, capo = 2, opensPlaying = true).keyLine)
 
     @Test
     fun `read only a song with a capo and no key has only its capo line`() =

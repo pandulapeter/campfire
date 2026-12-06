@@ -21,9 +21,9 @@ internal enum class KeyChipLine {
      */
     LABELLED_SEMITONES,
 
-    /** The label alone, muted at the key's size: a song with no key whose chip opens the Playing sheet. */
+    /** The label alone, muted at the key's size: a song with neither a key nor a capo whose chip opens the Playing sheet. */
     LABEL_ALONE,
 
-    /** No first line: read only mode's song with a capo and no key, whose capo is the chip's only line. */
+    /** No first line: a song with a capo and no key, whose capo is the chip's only line. */
     NONE,
 }

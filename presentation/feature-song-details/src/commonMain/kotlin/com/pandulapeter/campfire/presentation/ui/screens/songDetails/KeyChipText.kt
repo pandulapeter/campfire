@@ -43,14 +43,14 @@ internal data class KeyChipText(
 
     /**
      * What the chip's first line is: the words naming [key] (the shapes' where [namesShapes]) around it; the label alone where
-     * the chip opens the sheet for a song with no key, so that it still names what it opens, never the label twice; else
-     * none, the capo alone.
+     * the chip opens the sheet for a song with neither a key nor a capo, so that it still names what it opens, never the
+     * label twice; else none, the capo alone (a lone "Key" over it named nothing).
      */
     val keyLine
         get() = when {
             key != null && isSemitones -> KeyChipLine.LABELLED_SEMITONES
             key != null -> KeyChipLine.LABELLED_KEY
-            opensPlaying -> KeyChipLine.LABEL_ALONE
+            opensPlaying && capo == null -> KeyChipLine.LABEL_ALONE
             else -> KeyChipLine.NONE
         }
 }

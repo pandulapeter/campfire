@@ -12,7 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- Improve the appearance of the key card when the key cannot be displayed
 - **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
   clock; built-in styles and custom ones, stored in the song's ChordPro file; played inside a song and on a Backing
   screen of its own. Plan: [backing-track.md](plans/backing-track.md)
