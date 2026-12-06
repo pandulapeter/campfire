@@ -1572,7 +1572,7 @@
     <string name="settings_sync_reconnect_failed">Nem sikerült újra csatlakoztatni a Dropboxot. A meglévő kapcsolat továbbra is működik.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Áthelyezés másik szolgáltatásba</string>
-    <string name="settings_sync_disconnect_move_hint">Ha ezt a könyvtárat másik szolgáltatásba viszed át, válaszd az Áthelyezést: az itt szinkronizáló többi eszközöd is értesítést kap, hogy váltson.</string>
+    <string name="settings_sync_disconnect_move_hint">Ha ezt a könyvtárat másik szolgáltatásba viszed át, válaszd az „Áthelyezés másik szolgáltatásba” lehetőséget: az itt szinkronizáló többi eszközöd is értesítést kap, hogy váltson.</string>
     <string name="settings_sync_library_moved">Egy másik eszköz áthelyezte ezt a könyvtárat egy másik szinkronizáló szolgáltatásba (%1$s). Ha vele együtt szeretnél szinkronizálni, válaszd le itt, és csatlakoztasd azt a szolgáltatást.</string>
     <string name="settings_sync_library_moved_keep">Szinkronizálás itt marad</string>
     <string name="settings_sync_move_note_failed">Nem sikerült értesíteni a többi eszközödet az áthelyezésről. Mindegyiken válaszd le a fiókot, és csatlakoztasd az új szolgáltatást.</string>

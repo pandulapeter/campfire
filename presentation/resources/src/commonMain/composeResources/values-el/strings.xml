@@ -1573,7 +1573,7 @@
     <string name="settings_sync_reconnect_failed">Η νέα σύνδεση με το Dropbox απέτυχε. Η σύνδεση που είχες λειτουργεί ακόμη.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Μεταφορά σε άλλη υπηρεσία</string>
-    <string name="settings_sync_disconnect_move_hint">Αν μεταφέρεις αυτή τη βιβλιοθήκη σε άλλη υπηρεσία, επίλεξε Μεταφορά: οι άλλες συσκευές σου που συγχρονίζονται ακόμη εδώ θα ενημερωθούν να αλλάξουν κι αυτές.</string>
+    <string name="settings_sync_disconnect_move_hint">Αν μεταφέρεις αυτή τη βιβλιοθήκη σε άλλη υπηρεσία, επίλεξε «Μεταφορά σε άλλη υπηρεσία»: οι άλλες συσκευές σου που συγχρονίζονται ακόμη εδώ θα ενημερωθούν να αλλάξουν κι αυτές.</string>
     <string name="settings_sync_library_moved">Μια άλλη συσκευή μετέφερε αυτή τη βιβλιοθήκη σε άλλη υπηρεσία συγχρονισμού στις %1$s. Για να συνεχίσεις τον συγχρονισμό μαζί της, αποσυνδέσου εδώ και σύνδεσε εκείνη την υπηρεσία.</string>
     <string name="settings_sync_library_moved_keep">Συνέχιση συγχρονισμού εδώ</string>
     <string name="settings_sync_move_note_failed">Δεν ήταν δυνατό να ενημερωθούν οι άλλες συσκευές σου για τη μεταφορά. Αποσύνδεσε την καθεμία και σύνδεσε εκεί τη νέα υπηρεσία.</string>

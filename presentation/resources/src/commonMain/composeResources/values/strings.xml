@@ -1573,7 +1573,7 @@
     <string name="settings_sync_reconnect_failed">Couldn't connect Dropbox again. The connection you had still works.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Move to another service</string>
-    <string name="settings_sync_disconnect_move_hint">If you are switching this library to another service, choose Move: your other devices still syncing here are told to switch too.</string>
+    <string name="settings_sync_disconnect_move_hint">If you are switching this library to another service, choose Move to another service: your other devices still syncing here are told to switch too.</string>
     <string name="settings_sync_library_moved">Another device moved this library to a different sync service on %1$s. To keep syncing with it, disconnect here and connect that service.</string>
     <string name="settings_sync_library_moved_keep">Keep syncing here</string>
     <string name="settings_sync_move_note_failed">Your other devices couldn\'t be told about the move. Disconnect each of them and connect the new service there.</string>

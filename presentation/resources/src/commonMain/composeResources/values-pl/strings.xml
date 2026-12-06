@@ -1619,7 +1619,7 @@
     <string name="settings_sync_reconnect_failed">Nie udało się ponownie połączyć z Dropbox. Dotychczasowe połączenie nadal działa.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Przenieś do innej usługi</string>
-    <string name="settings_sync_disconnect_move_hint">Jeśli przenosisz tę bibliotekę do innej usługi, wybierz Przenieś: Twoje pozostałe urządzenia, które nadal synchronizują się tutaj, dostaną informację, żeby też się przenieść.</string>
+    <string name="settings_sync_disconnect_move_hint">Jeśli przenosisz tę bibliotekę do innej usługi, wybierz Przenieś do innej usługi: Twoje pozostałe urządzenia, które nadal synchronizują się tutaj, dostaną informację, żeby też się przenieść.</string>
     <string name="settings_sync_library_moved">Inne urządzenie przeniosło tę bibliotekę do innej usługi synchronizacji dnia %1$s. Aby dalej synchronizować z nim, rozłącz tutaj i połącz tamtą usługę.</string>
     <string name="settings_sync_library_moved_keep">Synchronizuj dalej tutaj</string>
     <string name="settings_sync_move_note_failed">Nie udało się powiadomić Twoich pozostałych urządzeń o przeniesieniu. Rozłącz każde z nich i połącz na nim nową usługę.</string>

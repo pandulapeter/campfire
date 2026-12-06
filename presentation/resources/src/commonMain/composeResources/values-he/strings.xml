@@ -1629,7 +1629,7 @@
     <string name="settings_sync_reconnect_failed">לא ניתן היה לחבר מחדש את Dropbox. החיבור הקודם עדיין עובד.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">העברה לשירות אחר</string>
-    <string name="settings_sync_disconnect_move_hint">אם אתם מעבירים את הספרייה הזו לשירות אחר, בחרו העברה: המכשירים האחרים שלכם שעדיין מסתנכרנים כאן יקבלו הודעה לעבור גם הם.</string>
+    <string name="settings_sync_disconnect_move_hint">אם אתם מעבירים את הספרייה הזו לשירות אחר, בחרו “העברה לשירות אחר”: המכשירים האחרים שלכם שעדיין מסתנכרנים כאן יקבלו הודעה לעבור גם הם.</string>
     <string name="settings_sync_library_moved">מכשיר אחר העביר את הספרייה הזו לשירות סנכרון אחר ב־%1$s. כדי להמשיך לסנכרן איתו, נתקו כאן וחברו את השירות ההוא.</string>
     <string name="settings_sync_library_moved_keep">המשך סנכרון כאן</string>
     <string name="settings_sync_move_note_failed">לא ניתן היה לעדכן את המכשירים האחרים שלכם על ההעברה. נתקו כל אחד מהם וחברו בו את השירות החדש.</string>

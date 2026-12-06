@@ -1632,7 +1632,7 @@
     <string name="settings_sync_reconnect_failed">Dropbox nu a putut fi reconectat. Conexiunea pe care o aveai funcționează în continuare.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Mută la alt serviciu</string>
-    <string name="settings_sync_disconnect_move_hint">Dacă muți această bibliotecă la alt serviciu, alege Mută: celelalte dispozitive care se sincronizează aici sunt anunțate să treacă și ele.</string>
+    <string name="settings_sync_disconnect_move_hint">Dacă muți această bibliotecă la alt serviciu, alege Mută la alt serviciu: celelalte dispozitive care se sincronizează aici sunt anunțate să treacă și ele.</string>
     <string name="settings_sync_library_moved">Un alt dispozitiv a mutat această bibliotecă la alt serviciu de sincronizare pe %1$s. Ca să sincronizezi în continuare cu el, deconectează-te aici și conectează acel serviciu.</string>
     <string name="settings_sync_library_moved_keep">Continuă sincronizarea aici</string>
     <string name="settings_sync_move_note_failed">Celelalte dispozitive ale tale nu au putut fi anunțate despre mutare. Deconectează-le pe fiecare și conectează acolo noul serviciu.</string>

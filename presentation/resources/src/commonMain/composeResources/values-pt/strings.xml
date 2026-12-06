@@ -1574,7 +1574,7 @@
     <string name="settings_sync_reconnect_failed">Não foi possível conectar o Dropbox de novo. A conexão que você tinha continua funcionando.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Mudar para outro serviço</string>
-    <string name="settings_sync_disconnect_move_hint">Se você está mudando esta biblioteca para outro serviço, escolha Mudar: seus outros dispositivos que ainda sincronizam aqui serão avisados para mudar também.</string>
+    <string name="settings_sync_disconnect_move_hint">Se você está mudando esta biblioteca para outro serviço, escolha Mudar para outro serviço: seus outros dispositivos que ainda sincronizam aqui serão avisados para mudar também.</string>
     <string name="settings_sync_library_moved">Outro dispositivo mudou esta biblioteca para outro serviço de sincronização em %1$s. Para continuar sincronizando com ele, desconecte aqui e conecte esse serviço.</string>
     <string name="settings_sync_library_moved_keep">Continuar sincronizando aqui</string>
     <string name="settings_sync_move_note_failed">Não foi possível avisar seus outros dispositivos sobre a mudança. Desconecte cada um deles e conecte o novo serviço lá.</string>

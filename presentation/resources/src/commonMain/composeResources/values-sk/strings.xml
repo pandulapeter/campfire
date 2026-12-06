@@ -1629,7 +1629,7 @@
     <string name="settings_sync_reconnect_failed">Dropbox sa nepodarilo znova pripojiť. Pôvodné pripojenie stále funguje.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Presunúť do inej služby</string>
-    <string name="settings_sync_disconnect_move_hint">Ak túto knižnicu presúvaš do inej služby, zvoľ Presunúť: ostatné zariadenia, ktoré sa tu ešte synchronizujú, dostanú správu, aby prešli tiež.</string>
+    <string name="settings_sync_disconnect_move_hint">Ak túto knižnicu presúvaš do inej služby, zvoľ Presunúť do inej služby: ostatné zariadenia, ktoré sa tu ešte synchronizujú, dostanú správu, aby prešli tiež.</string>
     <string name="settings_sync_library_moved">Iné zariadenie presunulo túto knižnicu do inej synchronizačnej služby dňa %1$s. Ak s ním chceš ďalej synchronizovať, odpoj sa tu a pripoj tú službu.</string>
     <string name="settings_sync_library_moved_keep">Synchronizovať ďalej tu</string>
     <string name="settings_sync_move_note_failed">Ostatné zariadenia sa o presune nepodarilo informovať. Na každom z nich sa odpoj a pripoj novú službu.</string>
