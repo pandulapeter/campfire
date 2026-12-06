@@ -50,11 +50,16 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
     /** The shares a user pressed a stop for, whatever it answered, which is what else may stop them. */
     private val stoppedByUser = mutableSetOf<String>()
 
-    /** The shares a stop is under way for, and those a stop answered it stopped, with how many stops had answered then. */
-    private val stopping = mutableSetOf<String>()
+    /**
+     * The shares a stop is under way for, once per stop, and those a stop answered it stopped, with how many stops had
+     * answered then. Stops on two devices overlap (one pressed while a run's upload waits, another while a request of that
+     * stop's waits), so a stop that ends takes away only its own claims: one of Stop sharing everything's still under way
+     * deletes every copy its own reads of the listing and the list find, a share made after the other stop ended included.
+     */
+    private val stopping = mutableListOf<String>()
     private val stopped = mutableMapOf<String, Int>()
     private var stopsAnswered = 0
-    private var isStoppingEverything = false
+    private var stopsOfEverythingUnderWay = 0
 
     /** Each run under way or last made: when it started, counted in stops answered, and whether its listing was falsified. */
     private val runs = mutableMapOf<Device, Run>()
@@ -99,13 +104,13 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
         stopping += shareIds
         // What it meets is deleted whatever was uploaded before, a leftover included.
         shareIds.forEach(leftovers::remove)
-        isStoppingEverything = true
+        stopsOfEverythingUnderWay++
         val failure = try {
             device.sharing(cloud).stopSharingEverythingNow()
         } finally {
-            isStoppingEverything = false
+            stopsOfEverythingUnderWay--
         }
-        stopping -= shareIds.toSet()
+        shareIds.forEach(stopping::remove)
         if (failure == null) {
             stopsAnswered++
             shareIds.filter(::isUnlisted).forEach { stopped[it] = stopsAnswered }
@@ -135,7 +140,7 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
     /** [device]'s run, or a sharing action outside one where null, wrote the copy [shareId]. */
     fun onCopyWritten(shareId: String, device: Device?) {
         // A share made while Stop sharing everything is under way, which that stop may meet, as the app's may.
-        if (isStoppingEverything && shareId !in namesOf && shareId !in stopping) stoppedByUser += shareId
+        if (stopsOfEverythingUnderWay > 0 && shareId !in namesOf && shareId !in stopping) stoppedByUser += shareId
         if (shareId !in stopping && shareId !in stopped) return
         val run = device?.let(runs::get)?.takeIf { it.isUnderWay }
             ?: throw AssertionError("The copy of the stopped share $shareId was uploaded again outside any run")
