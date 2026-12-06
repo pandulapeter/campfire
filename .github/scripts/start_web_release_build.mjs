@@ -223,9 +223,10 @@ try {
     }
     // Every screen, dialog, and menu, which the app tours by itself, offline, when a global says so before its scripts
     // run (ScreenTour), which nothing but this protocol can set: waited for by its line, bounded, never for a fixed time.
+    // Not load(), since the tour leaves the address it was opened at before load() would look at it.
     await page('Page.addScriptToEvaluateOnNewDocument', { source: 'globalThis.campfireScreenTour = true;' });
-    await load('', '/app/songs');
     const tourStartedAt = Date.now();
+    await page('Page.navigate', { url: `${origin}/app/` });
     while (screenTour === null && !thrown.length && Date.now() - tourStartedAt < SCREEN_TOUR_TIMEOUT) {
         await new Promise((resolve) => setTimeout(resolve, 1_000));
     }
