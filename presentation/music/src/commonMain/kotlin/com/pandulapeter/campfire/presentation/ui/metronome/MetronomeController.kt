@@ -24,7 +24,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -97,6 +99,14 @@ class MetronomeController(
 
     /** Whether the Backing tracks feature is on, which the mixer's section is drawn for (`FeatureSwitches`). */
     val areBackingTracksEnabled = userPreferences.map { FeatureSwitches.of(it).areBackingTracksEnabled }.asState(scope, true)
+
+    /** What the Backing screen plays and edits, kept on the device, see `ui/backing`. */
+    val backingDraft = BackingDraft(
+        scope = scope,
+        userPreferences = userPreferences,
+        preference = pendingWrites.preference<String> { copy(backingDraft = it) },
+        readBuiltInStyle = BuiltInBackingStyles::read,
+    )
 
     /** The backing track, a layer of the click's engine beside the clicks, see `ui/backing`. */
     val backingPlayer = BackingPlayer(

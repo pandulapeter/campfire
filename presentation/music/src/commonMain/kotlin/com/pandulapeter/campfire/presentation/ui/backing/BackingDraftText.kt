@@ -1,0 +1,63 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
+import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+
+/**
+ * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), one grid, and the style it plays as a
+ * copy of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block under it), read and written through
+ * `:libs:chordpro` alone, so that the screen and `backingLoopOf` read the same text the same way.
+ */
+object BackingDraftText {
+
+    /**
+     * The progression every draft starts from: four bars of 4/4, which the chord lane is to edit once it is built. Until
+     * then it is the grid of every draft, see [withStyle].
+     */
+    const val STARTING_GRID = "| G . . . | C . . . | D . . . | G . . . |"
+
+    /** A draft of the [STARTING_GRID] at [bpm] in 4/4, playing [style] as its own copy where there is one. */
+    fun of(bpm: Int, style: BackingStyle?): String {
+        val text = "{tempo: $bpm}\n{time: ${TimeSignature.COMMON_TIME}}\n\n{start_of_grid}\n$STARTING_GRID\n{end_of_grid}\n"
+        return if (style == null) text else ChordProBacking.withStyle(ChordProBacking.withStyleName(text, style.name), style)
+    }
+
+    /**
+     * [text] playing a copy of [style] instead of its own: written anew at its tempo, since a style of another name is
+     * a block beside the old one to `withStyle`, and taking a style out is a writer still to come. The grid is the
+     * [STARTING_GRID] whatever [text] holds, which is all a draft can hold while the chord lane is not built.
+     */
+    fun withStyle(text: String, style: BackingStyle) = of(bpm = tempoOf(text), style = style)
+
+    /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */
+    fun withEditedStyle(text: String, style: BackingStyle) = ChordProBacking.withStyle(text, style)
+
+    /** [text] at [bpm], its header's `{tempo}` rewritten where it stands. */
+    fun withTempo(text: String, bpm: Int) = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TEMPO to bpm.toString()))
+
+    /** The tempo [text]'s grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
+    fun tempoOf(text: String) = MetronomePattern.coerceBpm(gridOf(text)?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM)
+
+    /** The time signature [text]'s grid plays in, as `backingLoopOf` reads it: 4/4 where it names none. */
+    fun timeSignatureOf(text: String) = gridOf(text)?.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
+
+    /** The style [text] defines and names, normalized as it is read; null where it plays a built-in by id or none. */
+    fun styleOf(text: String): BackingStyle? = ChordProBacking.styleNameOf(ChordProParser.parse(text).metadata)?.let { ChordProBacking.styleIn(text, it) }
+
+    private fun gridOf(text: String) = ChordProGrids.gridsOf(ChordProParser.parse(text)).firstOrNull()
+}
