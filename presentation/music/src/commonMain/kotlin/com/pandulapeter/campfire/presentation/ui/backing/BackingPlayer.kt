@@ -72,10 +72,19 @@ class BackingPlayer(
 
     private val _isClickSounding = MutableStateFlow(false)
 
+    /**
+     * Whether the player wants the clicks under a backing started from silence: the Backing screen's toggle, kept from one
+     * backing to the next for the session and set while none plays, so the click is chosen before Play as well as during.
+     */
+    private var isClickChosen = false
+
     /** Whether the loop on the engine came in over a click already playing, which then outlives the backing's stop. */
     private var hasJoinedClick = false
 
-    /** Whether the clicks sound under the backing that plays, the click's own layer; meaningless while none does. */
+    /**
+     * Whether the clicks sound under the backing that plays, the click's own layer; while none does, whether they will
+     * under the next one started from silence (one joining a playing click sounds it whatever was chosen).
+     */
     val isClickSounding = _isClickSounding.asStateFlow()
 
     private val _heardBeat = MutableStateFlow<MetronomeBeat?>(null)
@@ -152,12 +161,16 @@ class BackingPlayer(
         }
     }
 
-    /** Sounds or silences the clicks under the backing on the running clock, the backing playing on. */
+    /**
+     * Sounds or silences the clicks under the backing on the running clock, the backing playing on; while none is on the
+     * engine, chooses whether they will sound under the next one.
+     */
     fun toggleClick() {
-        val loop = _loop.value ?: return
         val isClickSounding = !_isClickSounding.value
         _isClickSounding.value = isClickSounding
+        isClickChosen = isClickSounding
         println(if (isClickSounding) "Backing click sounded" else "Backing click silenced")
+        val loop = _loop.value ?: return
         metronome.update(clickPattern().withBacking(loop, isClickSounding), fromNextBar = false)
     }
 
@@ -174,7 +187,7 @@ class BackingPlayer(
     private fun end() {
         _isPlaying.value = false
         _loop.value = null
-        _isClickSounding.value = false
+        _isClickSounding.value = isClickChosen
         hasJoinedClick = false
         _heardBeat.value = null
         requests.value = null
@@ -207,14 +220,15 @@ class BackingPlayer(
         // silence the engine counts in the bars the player asked for, with the clicks heard for those bars alone.
         val isJoiningClick = metronome.playback.value is MetronomePlayback.Playing
         val countInBars = if (isJoiningClick) 0 else countInBars()
-        _isClickSounding.value = isJoiningClick
+        val isClickSounding = isJoiningClick || isClickChosen
+        _isClickSounding.value = isClickSounding
         hasJoinedClick = isJoiningClick
         _loop.value = loop
         println(
             "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.timeSignature}, ${loop.accompaniment.bars} bars, " +
                 if (isJoiningClick) "joining the click" else "$countInBars bars counted in",
         )
-        val pattern = clickPattern().withBacking(loop, isJoiningClick, countInBars = countInBars)
+        val pattern = clickPattern().withBacking(loop, isClickSounding, countInBars = countInBars)
         if (isJoiningClick) metronome.update(pattern, fromNextBar = true) else metronome.start(pattern)
     }
 

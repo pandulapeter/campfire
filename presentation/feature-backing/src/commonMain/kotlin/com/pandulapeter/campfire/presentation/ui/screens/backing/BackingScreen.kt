@@ -100,7 +100,6 @@ fun BackingScreen(
             modifier = Modifier.padding(top = NEW_ITEM_BUTTON_TOP_INSET),
             bpm = bpm,
             isPlaying = isPlaying,
-            isClickToggleEnabled = loop != null,
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
             canUndo = canUndo,

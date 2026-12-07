@@ -80,8 +80,8 @@ import org.jetbrains.compose.resources.painterResource
  * Where the row cannot hold the whole tempo pill beside them (a phone's narrowest width), the tempo gives up its minus
  * and plus, keeping its value to type and Tap, as measured from what the row has left, not by a breakpoint.
  *
- * @param isClickToggleEnabled Whether a backing is on the engine, the only time its clicks are this button's to sound:
- *   a click started alone here would count the Metronome tab's tempo rather than the draft's, so none is offered.
+ * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
+ *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
  * @param clickBeat Where the click's mark is in the beat: it swings and pulses with the clicks heard, still while they
  *   are silent.
  */
@@ -90,7 +90,6 @@ internal fun BackingControls(
     modifier: Modifier = Modifier,
     bpm: Int,
     isPlaying: Boolean,
-    isClickToggleEnabled: Boolean,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     canUndo: Boolean,
@@ -131,7 +130,6 @@ internal fun BackingControls(
             canRedo = canRedo,
             onUndo = onUndo,
             onRedo = onRedo,
-            isClickEnabled = isClickToggleEnabled,
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
             onClickToggled = onClickToggled,
@@ -156,7 +154,6 @@ private fun BackingPill(
     canRedo: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    isClickEnabled: Boolean,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     onClickToggled: () -> Unit,
@@ -172,7 +169,6 @@ private fun BackingPill(
     HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
     HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
     ClickToggle(
-        isEnabled = isClickEnabled,
         isSounding = isClickSounding,
         beat = clickBeat,
         onToggled = onClickToggled,
@@ -213,7 +209,6 @@ private fun HistoryButton(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ClickToggle(
-    isEnabled: Boolean,
     isSounding: Boolean,
     beat: MetronomeIconBeat,
     onToggled: () -> Unit,
@@ -221,19 +216,14 @@ private fun ClickToggle(
     val label = stringResource(if (isSounding) Res.string.backing_click_silence else Res.string.backing_click_sound)
     val quietColor = LocalContentColor.current
     val tint by animateColorAsState(
-        targetValue = when {
-            !isEnabled -> quietColor.copy(alpha = DISABLED_CLICK_ALPHA)
-            isSounding -> MaterialTheme.colorScheme.primary
-            else -> quietColor
-        },
+        targetValue = if (isSounding) MaterialTheme.colorScheme.primary else quietColor,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
     PillIconButton(
         modifier = Modifier
             .overlappingAction()
-            .semantics { toggleableState = ToggleableState(isSounding && isEnabled) },
+            .semantics { toggleableState = ToggleableState(isSounding) },
         tooltip = label,
-        enabled = isEnabled,
         onClick = onToggled,
     ) {
         MetronomeIcon(beat = beat, contentDescription = label, tint = tint)
@@ -266,6 +256,3 @@ private fun PlayStopButton(
         }
     }
 }
-
-/** How opaque a disabled icon is drawn, as Material's icon buttons draw theirs. */
-private const val DISABLED_CLICK_ALPHA = 0.38f
