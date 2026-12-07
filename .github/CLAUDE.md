@@ -212,7 +212,8 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
   `completed` release (a staged rollout counts once completed; the edit is deleted, never committed), the Microsoft
   Store's last published package (5.8.1.0 written 5.8.1; in the `microsoft-store` environment, whose lack of protection
   rules lets a scheduled run use it), and GitHub's latest release for the web and, once the `.deb` of both architectures is attached (no error before), Linux. A channel that cannot be read keeps its
-  entry and the run ends red after writing the rest. Only `latest/` is written (the pages fetch `versions.json`
+  entry and the run ends red after writing the rest. While every entry already names GitHub's latest release (no store
+  can be ahead of it), only GitHub is asked, so between releases a store's outage cannot turn a run red. Only `latest/` is written (the pages fetch `versions.json`
   themselves, so no `stamp.py`), and committed only when a file changed.
   Its own concurrency group, not `campfire-website` (where a scheduled run waiting would cancel a release's waiting
   job), so every job pushing to the website takes a refused push again: this one and `publish-web.yml` redo their

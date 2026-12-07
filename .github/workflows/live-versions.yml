@@ -10,8 +10,10 @@
 # repository (.github/scripts/live_versions.py): versions.json, which only the website's download buttons request, and
 # latest/<platform>/<versionName>.json for every released version, which only the apps' update check requests. The
 # web's entry, like Linux's, is the latest GitHub release's. A channel that cannot be read keeps its entry and turns
-# the run red after the others are written. Commits only when something changed. Hourly, as far as GitHub keeps to a
-# schedule (runs come late, or never); dispatch it by hand to write the versions at once.
+# the run red after the others are written. While every entry already names GitHub's latest release, no store is asked
+# (none can be ahead of it), so between releases a store's outage cannot turn a run red. Commits only when something
+# changed. Hourly, as far as GitHub keeps to a schedule (runs come late, or never); dispatch it by hand to write the
+# versions at once.
 
 name: 'Live versions'
 
@@ -41,6 +43,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+      - name: Check out the website repository
+        uses: actions/checkout@v7
+        with:
+          repository: pandulapeter/campfire-website
+          ref: main
+          ssh-key: ${{ secrets.CAMPFIRE_WEBSITE_DEPLOY_KEY }}
+          path: website
+      # Only GitHub is asked while every entry of the website's versions.json already names its latest release.
       - name: Ask every channel
         id: ask
         env:
@@ -56,15 +66,8 @@ jobs:
           (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH")
           unset ASC_PRIVATE_KEY
           IDENTITY=$(sed -n 's/^campfire\.windows\.identityName=//p' gradle.properties | tr -d '\r')
-          python3 .github/scripts/live_versions.py ask "$RUNNER_TEMP/answers.json" com.pandulapeter.campfire \
+          python3 .github/scripts/live_versions.py ask "$RUNNER_TEMP/answers.json" website/latest/versions.json com.pandulapeter.campfire \
             com.pandulapeter.campfire "$IDENTITY" "$GITHUB_REPOSITORY" || echo "failed=true" >> "$GITHUB_OUTPUT"
-      - name: Check out the website repository
-        uses: actions/checkout@v7
-        with:
-          repository: pandulapeter/campfire-website
-          ref: main
-          ssh-key: ${{ secrets.CAMPFIRE_WEBSITE_DEPLOY_KEY }}
-          path: website
       # Every released version gets an answer file, under which a build of it asks.
       - name: List the released versions
         run: git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' > "$RUNNER_TEMP/tags.txt"

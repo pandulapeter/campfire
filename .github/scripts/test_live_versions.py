@@ -68,7 +68,7 @@ class LiveVersionsTest(unittest.TestCase):
                 mock.patch.dict(os.environ, {"GITHUB_TOKEN": "token"}), \
                 mock.patch("builtins.print"):
             answers = Path(folder) / "answers.json"
-            status = live_versions.main(["ask", str(answers), "bundle", "package", "identity", "owner/repository"])
+            status = live_versions.main(["ask", str(answers), str(Path(folder) / "versions.json"), "bundle", "package", "identity", "owner/repository"])
             self.assertEqual(0, status)
             self.assertNotIn("linux", json.loads(answers.read_text()))
 
@@ -133,12 +133,44 @@ class LiveVersionsTest(unittest.TestCase):
                 mock.patch.object(live_versions, "ask_github", return_value={"linux": None, "web": None}), \
                 mock.patch("builtins.print"):
             answers = Path(folder) / "answers.json"
-            status = live_versions.main(["ask", str(answers), "bundle", "package", "identity", "owner/repository"])
+            status = live_versions.main(["ask", str(answers), str(Path(folder) / "versions.json"), "bundle", "package", "identity", "owner/repository"])
             self.assertEqual(1, status)
             self.assertEqual(
                 {"ios": "5.8.1", "macos": "5.8.1", "android": None, "windows": "5.8.1", "linux": None, "web": None},
                 json.loads(answers.read_text()),
             )
+
+    def test_no_store_is_asked_while_every_channel_serves_the_latest_release(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(live_versions, "ask_app_store") as app_store, \
+                mock.patch.object(live_versions, "ask_play") as play, \
+                mock.patch.object(live_versions, "ask_microsoft_store") as microsoft_store, \
+                mock.patch.object(live_versions, "ask_github", return_value={"linux": "5.8.2", "web": "5.8.2"}), \
+                mock.patch("builtins.print"):
+            versions = Path(folder) / "versions.json"
+            versions.write_text(json.dumps({platform: {"version": "5.8.2"} for platform in live_versions.PLATFORMS}))
+            answers = Path(folder) / "answers.json"
+            status = live_versions.main(["ask", str(answers), str(versions), "bundle", "package", "identity", "owner/repository"])
+            self.assertEqual(0, status)
+            self.assertEqual({platform: "5.8.2" for platform in live_versions.ASKED}, json.loads(answers.read_text()))
+            for store in (app_store, play, microsoft_store):
+                store.assert_not_called()
+
+    def test_every_store_is_asked_once_a_channel_is_behind_the_latest_release(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(live_versions, "ask_app_store", return_value={"ios": "5.8.2", "macos": "5.8.2"}), \
+                mock.patch.object(live_versions, "ask_play", return_value="5.8.2"), \
+                mock.patch.object(live_versions, "ask_microsoft_store", return_value="5.8.2"), \
+                mock.patch.object(live_versions, "ask_github", return_value={"linux": "5.8.2", "web": "5.8.2"}), \
+                mock.patch("builtins.print"):
+            versions = Path(folder) / "versions.json"
+            entries = {platform: {"version": "5.8.2"} for platform in live_versions.PLATFORMS}
+            versions.write_text(json.dumps({**entries, "ios": {"version": "5.8.1"}}))
+            answers = Path(folder) / "answers.json"
+            status = live_versions.main(["ask", str(answers), str(versions), "bundle", "package", "identity", "owner/repository"])
+            self.assertEqual(0, status)
+            self.assertEqual({platform: "5.8.2" for platform in live_versions.ASKED}, json.loads(answers.read_text()))
+            live_versions.ask_microsoft_store.assert_called_once()
 
 
 if __name__ == "__main__":

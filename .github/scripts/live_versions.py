@@ -16,11 +16,13 @@ The version every distribution channel serves right now, written into the websit
   repository's tags), each holding the platform's entry, which only the apps' update check requests: an app asks under
   its own version, so the stats dashboard counts launches by platform and version from the paths alone.
 
-    live_versions.py ask <answers.json> <bundle identifier> <package name> <package identity name> <repository>
+    live_versions.py ask <answers.json> <versions.json> <bundle identifier> <package name> <package identity name>
+        <repository>
     live_versions.py apply <answers.json> <latest folder> <file of tags, one a line>
 
-`ask` asks each channel what it serves and writes the answers, a version or null where the channel could not be read,
-with an error for each null; it exits 1 when any is null, after writing them all. `apply` writes the answers into the
+`ask` asks each channel what it serves (only GitHub while versions.json, which may be missing, already names the latest
+release everywhere) and writes the answers, a version or null where the channel could not be read, with an error for
+each null; it exits 1 when any is null, after writing them all. `apply` writes the answers into the
 folder, keeping the entry of every channel that was not read (never removed, never guessed), and touches no file whose
 content stays the same.
 
@@ -211,17 +213,27 @@ def ask_github(repository):
     return github_live_versions(request_json("GET", f"https://api.github.com/repos/{repository}/releases/latest", lambda: token))
 
 
-def ask(bundle_identifier, package_name, identity_name, repository):
+def is_caught_up(previous, release_answers):
+    """
+    Whether every channel's entry in versions.json already names the latest release's version, which no store can be
+    ahead of: then the stores have nothing new to tell until the next release, and are not asked.
+    """
+    latest = release_answers.get("web")
+    return latest is not None and all(previous.get(platform, {}).get("version") == latest for platform in PLATFORMS)
+
+
+def ask(previous, bundle_identifier, package_name, identity_name, repository):
     """
     Every asked channel's version, None where it could not be read (the reasons are printed as errors), and left out
-    where the channel has nothing new to tell yet.
+    where the channel has nothing new to tell yet. GitHub is asked first: while versions.json (previous) is caught up
+    with its latest release, the stores are not asked at all.
     """
     questions = [
+        # The web app is published with every GitHub release, as the Linux packages are.
+        (["linux", "web"], lambda: ask_github(repository)),
         (["ios", "macos"], lambda: ask_app_store(bundle_identifier)),
         (["android"], lambda: {"android": ask_play(package_name)}),
         (["windows"], lambda: {"windows": ask_microsoft_store(identity_name)}),
-        # The web app is published with every GitHub release, as the Linux packages are.
-        (["linux", "web"], lambda: ask_github(repository)),
     ]
     answers = {}
     for platforms, question in questions:
@@ -231,6 +243,9 @@ def ask(bundle_identifier, package_name, identity_name, repository):
         except (SystemExit, Exception) as error:
             print(f"::error::Could not ask {' and '.join(platforms)}: {type(error).__name__} {error}", file=sys.stderr)
             answers.update({platform: None for platform in platforms})
+        if platforms == ["linux", "web"] and is_caught_up(previous, answers):
+            print(f"Every channel already serves {answers['web']}, the latest release; no store is asked.")
+            return {platform: answers["web"] for platform in ASKED}
     for platform in ASKED:
         if platform not in answers:
             print(f"{platform}: waiting for its packages; its previous entry is kept.")
@@ -243,8 +258,10 @@ def ask(bundle_identifier, package_name, identity_name, repository):
 
 def main(arguments):
     command, rest = (arguments[0], arguments[1:]) if arguments else (None, [])
-    if command == "ask" and len(rest) == 5:
-        answers = ask(*rest[1:])
+    if command == "ask" and len(rest) == 6:
+        previous_path = Path(rest[1])
+        previous = json.loads(previous_path.read_text(encoding="utf-8")) if previous_path.exists() else {}
+        answers = ask(previous, *rest[2:])
         Path(rest[0]).write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
         return 1 if any(platform in answers and answers[platform] is None for platform in ASKED) else 0
     if command == "apply" and len(rest) == 3:
