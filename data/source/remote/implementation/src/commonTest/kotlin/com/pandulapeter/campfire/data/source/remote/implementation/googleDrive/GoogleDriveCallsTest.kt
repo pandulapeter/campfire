@@ -156,6 +156,18 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a restore brings back the file a device deleted rather than a newer duplicate trashed as damaged`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.upload(FILES, "ab.jpg", "picture".encodeToByteArray(), expectedRevision = null))
+        val folder = drive.file(DriveRevision.idOf(revision))!!.parents.single()
+        device.delete(listOf(RemoteDeletion(FILES, "ab.jpg", revision)))
+        val damaged = drive.create(name = "ab.jpg", parentId = folder, bytes = "damaged".encodeToByteArray())!!
+        drive.update(damaged.id, trashed = true, appProperties = mapOf("supersededBy" to DriveRevision.idOf(revision)))
+        assertTrue(device.restoreDeleted(FILES, "ab.jpg"))
+        assertEquals(expected = "picture", actual = drive.provider().also { it.list() }.download(FILES, "ab.jpg", maxSize = 100).bytes.decodeToString())
+    }
+
+    @Test
     fun `a restored file keeps the spelling it was deleted under`() = runTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.upload(FILES, "AB.jpg", "picture".encodeToByteArray(), expectedRevision = null))

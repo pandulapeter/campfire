@@ -110,17 +110,18 @@ internal class DriveDeletions(
     }
 
     /**
-     * The newest trashed file of the name in its collection's folders, written again as a new file; any refusal is "not
-     * restored". Never taken out of the trash: that keeps its revision, which a device whose index still holds it (a run
-     * killed before its index was saved) would take for the copy it already has, and never download again. A new file
-     * is a new revision, as a restore is on Dropbox.
+     * The newest trashed file of the name in its collection's folders that a deletion trashed, else the newest of those
+     * trashed as a duplicate or an older version (marked `supersededBy`, which may be a damaged copy), written again as a
+     * new file under its own spelling; any refusal is "not restored". Never taken out of the trash: that keeps its
+     * revision, which a device whose index still holds it (a run killed before its index was saved) would take for the
+     * copy it already has, and never download again. A new file is a new revision, as a restore is on Dropbox.
      */
     suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean = try {
         val role = DriveRole.Collection(kind)
         val library = view.library()
         val newest = library.folderIds(role).flatMap { requests.children(it, trashed = true) }
             .filter { !it.isFolder && it.headRevisionId != null && LibraryFiles.isSameLibraryName(it.name, name) }
-            .maxWithOrNull(DriveFolders.CREATION_ORDER)
+            .maxWithOrNull(compareBy<DriveFileResource> { it.appProperties[DriveRequests.SUPERSEDED_BY] == null }.then(DriveFolders.CREATION_ORDER))
         val media = newest?.let { requests.media(it.id, declaredSize = it.size?.toLongOrNull() ?: 0, maxSize = kind.maxSize) }
         val restored = (media as? DriveRequests.Media.Read)?.let { read ->
             requests.createFile(id = ids.next(), name = newest.name, parentId = library.target(role).id, bytes = read.bytes).toDriveFile()
