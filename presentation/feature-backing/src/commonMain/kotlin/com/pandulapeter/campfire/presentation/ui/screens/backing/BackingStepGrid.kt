@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 
@@ -111,8 +112,9 @@ internal fun BackingStepGrid(
 }
 
 /**
- * The cell being heard, or none while nothing plays or the count-in does. Kept as state only when it changes, so the
- * frame loop recomposes the grid once a step rather than once a frame.
+ * The cell being heard, or none while nothing plays or the count-in does. Woken a step at a time, so the grid recomposes
+ * once a step, and nothing waits on a frame once the beat's last step is lit: a loop asking for every frame would keep
+ * the screen from ever being idle.
  */
 @Composable
 private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>, loop: BackingLoop?): LitStep? {
@@ -129,17 +131,20 @@ private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>
                 return@collectLatest
             }
             val heardAt = withFrameMillis { it }
+            var millisSinceBeat = 0L
             while (true) {
-                val now = withFrameMillis { it }
                 litStep = litStepOf(
                     loopBar = loopBar,
                     beatIndex = beat.beatIndex,
-                    millisSinceBeat = now - heardAt,
+                    millisSinceBeat = millisSinceBeat,
                     bpm = loop.bpm,
                     beats = grid.beats,
                     steps = grid.steps,
                     bars = grid.bars,
                 )
+                // Woken for the next step rather than every frame, and not at all once the beat's last step is lit.
+                delay(millisToNextStepOf(millisSinceBeat, bpm = loop.bpm, beats = grid.beats, steps = grid.steps) ?: break)
+                millisSinceBeat = withFrameMillis { it } - heardAt
             }
         }
     }

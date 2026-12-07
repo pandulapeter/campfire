@@ -9,8 +9,8 @@
 -->
 # :presentation — ui/screens/backing
 
-- **A main screen among the tools**, beside the Metronome (`CampfireDestination.Backing`, route `backing`, Ctrl / Cmd +
-  its number), gone with the Backing tracks switch in Settings → Features. Nothing on it writes into the library: its
+- **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
+  Settings → Features. Nothing on it writes into the library: its
   state is the draft (`ui/backing`'s "The draft"), kept on the device.
 - **Pinned**: the tempo (the song's tempo pill), the click, and play and stop on the New button's spot; then the style,
   time signature, and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for
@@ -40,9 +40,10 @@
   instrument Campfire does not play, or one whose steps do not divide into the resolution.
 - **A tap cycles a cell** (`cycled`): a drum through a hit, an accent, and a rest; another instrument through a rest,
   `R 3 5 7 8`, the whole chord, the held chord, and a hold.
-- **The playhead** is worked out per frame from the last beat heard and the tempo (`litStepOf`), never past the beat's
-  last step; nothing per step comes from the audio thread. None in the count-in. The bar lit is the loop's bar round the
-  longest pattern. The row does not follow the playhead: it would pull away from a bar being edited.
+- **The playhead** is worked out from the last beat heard and the tempo (`litStepOf`), woken a step at a time and idle
+  on the beat's last step (a loop per frame never lets a UI test idle); nothing per step comes from the audio thread.
+  None in the count-in; the bar lit is the loop's bar round the longest pattern. The row never follows it, which would
+  pull it away from a bar being edited.
 
 ## The tracks
 
@@ -70,5 +71,4 @@
   (`C~G`), its chord (`BarChordPicker`: Previous chord, the keys as the Chords tab spells them, its qualities), Repeat
   bar, and Remove while another bar is left. Only what a grid can say: a half never holds; slash chords are kept, not
   offered. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
-- Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held, never the
-  chord.
+- Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held.

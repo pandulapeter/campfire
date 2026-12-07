@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class StepPlayheadTest {
 
@@ -56,5 +57,14 @@ class StepPlayheadTest {
     fun `a row of two bars shares the width with the bar line between them`() {
         assertEquals(40.dp, stepWidthOf(648.dp, steps = 8, bars = 2))
         assertEquals(36.dp, stepWidthOf(288.dp, steps = 8, bars = 2))
+    }
+
+    @Test
+    fun `the playhead wakes for the beat’s next step and not past its last`() {
+        // Eighths at 120: 250 ms a step, two to a beat.
+        assertEquals(250L, millisToNextStepOf(millisSinceBeat = 0, bpm = 120, beats = 4, steps = 8))
+        assertEquals(1L, millisToNextStepOf(millisSinceBeat = 249, bpm = 120, beats = 4, steps = 8))
+        assertNull(millisToNextStepOf(millisSinceBeat = 250, bpm = 120, beats = 4, steps = 8))
+        assertEquals(100L, millisToNextStepOf(millisSinceBeat = 25, bpm = 120, beats = 4, steps = 16))
     }
 }

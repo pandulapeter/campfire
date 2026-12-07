@@ -102,7 +102,7 @@ private fun LaneBar(
 ) {
     val colors = MaterialTheme.colorScheme
     val name = stringResource(Res.string.backing_bar, number)
-    val chords = texts.filter { it.isNotEmpty() }.joinToString(" ")
+    val chords = texts.filter { it.isNotEmpty() && it != HOLD_MARK }.joinToString(" ")
     Row(
         modifier = modifier
             .size(width = LANE_BAR_WIDTH, height = LANE_BAR_HEIGHT)

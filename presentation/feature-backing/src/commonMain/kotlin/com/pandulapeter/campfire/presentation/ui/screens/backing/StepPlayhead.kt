@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.runtime.Immutable
+import kotlin.math.ceil
 import kotlin.math.floor
 
 /** The cell the playhead lights: the grid's bar and the step in it. */
@@ -36,4 +37,18 @@ internal fun litStepOf(
     val stepInBeat = floor(millisSinceBeat.coerceAtLeast(0) / beatMillis * stepsPerBeat).toInt().coerceAtMost(maxOf(0, stepsPerBeat.toInt() - 1))
     val step = floor(beatIndex * stepsPerBeat).toInt() + stepInBeat
     return LitStep(bar = loopBar.mod(maxOf(1, bars)), step = step.coerceIn(0, steps - 1))
+}
+
+/**
+ * How long after [millisSinceBeat] the playhead moves to the beat's next step at [bpm], [steps] to a bar of [beats], or
+ * null where it is on the beat's last step already: it waits there for the next beat heard, so the playhead's timing
+ * asks for nothing once a beat's steps are lit, rather than a frame forever.
+ */
+internal fun millisToNextStepOf(millisSinceBeat: Long, bpm: Int, beats: Int, steps: Int): Long? {
+    val stepsPerBeat = steps.toDouble() / beats
+    val stepMillis = 60_000.0 / bpm / stepsPerBeat
+    val elapsed = millisSinceBeat.coerceAtLeast(0)
+    val stepInBeat = floor(elapsed / stepMillis).toInt()
+    if (stepInBeat >= stepsPerBeat.toInt() - 1) return null
+    return maxOf(1L, ceil((stepInBeat + 1) * stepMillis - elapsed).toLong())
 }

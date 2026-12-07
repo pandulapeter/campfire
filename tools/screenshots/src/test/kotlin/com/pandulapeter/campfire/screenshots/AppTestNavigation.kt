@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
@@ -165,6 +166,12 @@ internal fun AppTestScope.openChords() {
 internal fun AppTestScope.openTuner() {
     tap(hasText(string(Res.string.tools)) and hasClickAction())
     tap(toolButton(string(Res.string.tuner)))
+}
+
+/** Opens the Backing tab of a phone, behind the Tools item of its navigation bar. */
+internal fun AppTestScope.openBacking() {
+    tap(hasText(string(Res.string.tools)) and hasClickAction())
+    tap(toolButton(string(Res.string.backing)))
 }
 
 /** A tool's button among the tools, which shows its name only while selected and is named by its description otherwise. */

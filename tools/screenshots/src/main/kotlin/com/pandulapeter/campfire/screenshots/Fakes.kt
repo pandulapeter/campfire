@@ -113,7 +113,8 @@ private class ConnectedSyncRepository : SyncRepository {
 /**
  * A metronome that plays without a sound: it reports the pattern it was started with as playing, and a beat only when
  * a shot asks for one with [beat], so that the beat a shot shows lit is the one it chose rather than wherever a clock
- * had got to when the frame was taken.
+ * had got to when the frame was taken. It counts its starts and keeps how each update was asked to take effect
+ * ([updatesFromNextBar]), for a test of what reaches the engine.
  */
 internal class SilentMetronome : Metronome {
     private val _playback = MutableStateFlow<MetronomePlayback>(MetronomePlayback.Stopped())
@@ -123,12 +124,25 @@ internal class SilentMetronome : Metronome {
 
     override val beats: SharedFlow<MetronomeBeat> = _beats.asSharedFlow()
 
+    /** How many times the engine was started from silence. */
+    @Volatile
+    var starts = 0
+        private set
+
+    /** Each update of the playing pattern in order, as whether it was to take effect from the next bar. */
+    val updatesFromNextBar: List<Boolean> get() = synchronized(updates) { updates.toList() }
+
+    private val updates = mutableListOf<Boolean>()
+
     override fun start(pattern: MetronomePattern) {
+        starts++
         _playback.value = MetronomePlayback.Playing(pattern)
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) {
-        if (_playback.value is MetronomePlayback.Playing) _playback.value = MetronomePlayback.Playing(pattern)
+        if (_playback.value !is MetronomePlayback.Playing) return
+        synchronized(updates) { updates += fromNextBar }
+        _playback.value = MetronomePlayback.Playing(pattern)
     }
 
     override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
@@ -145,8 +159,11 @@ internal class SilentMetronome : Metronome {
 
     override fun setStartable(isStartable: Boolean) = Unit
 
-    /** Reports the beat at [beatIndex] of the bar as heard, which the beat row and the app bar's mark light up for. */
-    fun beat(beatIndex: Int) {
+    /**
+     * Reports the beat at [beatIndex] of the bar as heard, which the beat row and the app bar's mark light up for, in the
+     * loop's bar [accompanimentBar] where a backing plays.
+     */
+    fun beat(beatIndex: Int, accompanimentBar: Int? = null) {
         val pattern = (_playback.value as? MetronomePlayback.Playing)?.pattern ?: return
         _beats.tryEmit(
             MetronomeBeat(
@@ -154,6 +171,7 @@ internal class SilentMetronome : Metronome {
                 barIndex = 0,
                 level = pattern.beatLevel(beatIndex),
                 isSubdivision = false,
+                accompanimentBar = accompanimentBar,
             ),
         )
     }
