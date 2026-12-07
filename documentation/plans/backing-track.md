@@ -21,7 +21,7 @@ built (step 7): the Backing screen plays a draft of its own, its style edited on
 progression on a chord lane, both written through `:libs:chordpro`'s writers and heard from the next beat, with its
 tempo, time signature, key, and click, its strings in every language and a UI test. The voices and the styles are still
 unjudged by ear: the owner's listening on the groovebox (step 1's, step 5's) is owed. Next: step 8, the groovebox saved,
-before the backing in a song (step 9). No release ships until the feature is whole. Asked for in
+before the backing in a song (step 9), then sections, fills, and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -199,9 +199,10 @@ whatever they like.
 - Performance mode keeps the play buttons (playing writes nothing) and hides Edit backing and Save.
 - **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
   Backing screen is a third screen allowed to play.
-- **Not in v1:** further instruments, parts and fills by section (a groovebox's pattern slots and chaining, which the
-  format's `part` leaves room for), swing, and tempo ramps. An electric piano (FM) is built already, as the keyboard's
-  voice in the sheets (step 1).
+- **Last (step 10), after the backing in a song:** a song's grids played one after another, more drum sounds, parts and
+  fills by section (the groovebox's pattern slots and chaining, which the format's `part` leaves room for), swing, and
+  a tempo ramp for practice. Further instruments are not planned; an electric piano (FM) is built already, as the
+  keyboard's voice in the sheets (step 1).
 
 ## The foundations review
 
@@ -503,12 +504,27 @@ iPhone, and laptop speakers.
 - A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
   bar; the Features switch takes it away.
 
-### 10. Later, if asked
+### 10. Sections, fills, and feel
 
-- A song's grids played one after another (an intro, then the verse's, then the chorus's): the arranger takes bars
-  whichever grid they come from, so only the controller and the song view's play button change.
-- More drum sounds, parts and fills by section (pattern slots and chaining on the groovebox), swing, a tempo ramp for
-  practice. (The electric piano is built.)
+- **A song's grids played one after another** (an intro, then the verse's, then the chorus's): a grid's play button
+  plays on through the grids after it in the song's order, the lit bar following onto each; the arranger takes bars
+  whichever grid they come from, so only the controller and the song view's play button change. A grid of another
+  meter or tempo starts its own loop at its bar line.
+- **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
+  a cowbell, each a new instrument id (a stored value, never renamed) and golden-checksummed.
+- **Parts and fills by section**: a style holds several parts (`part="verse"`, `part="chorus"` on the style line, which
+  the writers already keep) and a one-bar fill per part, played in a part's last bar before another part begins. In a
+  song, a grid's label picks the part of its name (the first part otherwise); on the groovebox, a part is a pattern
+  slot to switch to while it loops (from the next bar), and slots chain into an arrangement. The format for the fill and
+  the chain is decided in this step, its writers and readers tested as step 2's.
+- **Swing**: a style's `swing` (a share of the off-beat's delay, eighths or sixteenths, as the style's resolution
+  says), written in the file since it is the music's; the arranger moves the off-beat steps, humanizing still only
+  later. A control on the groovebox beside the time signature.
+- **A tempo ramp for practice** (per device, never in the file, like the mixer): from a start tempo to the song's, a few
+  bpm every so many loops, on the groovebox and in the song's tempo sheet; it ends at the target and holds.
+- Strings in every language, breadcrumbs, and UI tests: the grids played in order light each grid's bars, a part
+  switched on the groovebox comes in on the next bar, a fill plays before a part changes, and swing moves only the
+  off-beats.
 
 ## Estimate
 
@@ -523,3 +539,5 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
     hours. Fixes after the hand check: 30 to 60 minutes.
 - **The groovebox saved** (step 8): 1 to 1.5 hours more.
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it.
+- **Sections, fills, and feel** (step 10): 3 to 4.5 hours more, parts and fills the most of it (a format decision, the
+  arranger, and the groovebox's slots); the new drums need the owner's listening on top.
