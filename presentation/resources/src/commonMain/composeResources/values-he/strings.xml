@@ -802,6 +802,7 @@
     <string name="backing_pad">פד</string>
     <string name="backing">ליווי</string>
     <string name="backing_style">סגנון</string>
+    <string name="backing_style_none_for_meter">אין סגנון מובנה שנכתב במשקל %1$s.</string>
     <string name="backing_kick">תוף בס</string>
     <string name="backing_snare">תוף סנר</string>
     <string name="backing_open_hat">הייהט פתוח</string>

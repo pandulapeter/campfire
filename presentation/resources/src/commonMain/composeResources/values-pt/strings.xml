@@ -763,6 +763,7 @@
     <string name="backing_pad">Tapete sonoro</string>
     <string name="backing">Bases</string>
     <string name="backing_style">Estilo</string>
+    <string name="backing_style_none_for_meter">Nenhum estilo incluído está escrito em %1$s.</string>
     <string name="backing_kick">Bumbo</string>
     <string name="backing_snare">Caixa</string>
     <string name="backing_open_hat">Chimbal aberto</string>

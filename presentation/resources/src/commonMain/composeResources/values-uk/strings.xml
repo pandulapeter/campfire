@@ -803,6 +803,7 @@
     <string name="backing_pad">Пед</string>
     <string name="backing">Акомпанемент</string>
     <string name="backing_style">Стиль</string>
+    <string name="backing_style_none_for_meter">Жоден вбудований стиль не написаний у розмірі %1$s.</string>
     <string name="backing_kick">Бочка</string>
     <string name="backing_snare">Малий барабан</string>
     <string name="backing_open_hat">Відкритий хай-хет</string>

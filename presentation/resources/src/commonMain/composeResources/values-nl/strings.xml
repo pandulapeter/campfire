@@ -762,6 +762,7 @@
     <string name="backing_pad">Klanktapijt</string>
     <string name="backing">Begeleiding</string>
     <string name="backing_style">Stijl</string>
+    <string name="backing_style_none_for_meter">Geen ingebouwde stijl is in %1$s geschreven.</string>
     <string name="backing_kick">Basdrum</string>
     <string name="backing_snare">Snaredrum</string>
     <string name="backing_open_hat">Open hihat</string>

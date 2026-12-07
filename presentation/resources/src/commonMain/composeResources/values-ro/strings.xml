@@ -803,6 +803,7 @@
     <string name="backing_pad">Covor sonor</string>
     <string name="backing">Acompaniament</string>
     <string name="backing_style">Stil</string>
+    <string name="backing_style_none_for_meter">Niciun stil predefinit nu este scris în %1$s.</string>
     <string name="backing_kick">Toba mare</string>
     <string name="backing_snare">Toba mică</string>
     <string name="backing_open_hat">Hi-hat deschis</string>

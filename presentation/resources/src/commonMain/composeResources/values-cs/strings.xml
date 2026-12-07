@@ -799,6 +799,7 @@
     <string name="backing_pad">Plocha</string>
     <string name="backing">Doprovod</string>
     <string name="backing_style">Styl</string>
+    <string name="backing_style_none_for_meter">Žádný vestavěný styl není napsaný v taktu %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý buben</string>
     <string name="backing_open_hat">Otevřený hi-hat</string>

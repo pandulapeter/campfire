@@ -762,6 +762,7 @@
     <string name="backing_pad">Colchón</string>
     <string name="backing">Bases</string>
     <string name="backing_style">Estilo</string>
+    <string name="backing_style_none_for_meter">Ningún estilo incluido está escrito en %1$s.</string>
     <string name="backing_kick">Bombo</string>
     <string name="backing_snare">Caja</string>
     <string name="backing_open_hat">Charles abierto</string>

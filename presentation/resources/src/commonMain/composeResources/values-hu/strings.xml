@@ -762,6 +762,7 @@
     <string name="backing_pad">Szintipad</string>
     <string name="backing">Kíséret</string>
     <string name="backing_style">Stílus</string>
+    <string name="backing_style_none_for_meter">Nincs %1$s ütemű beépített stílus.</string>
     <string name="backing_kick">Lábdob</string>
     <string name="backing_snare">Pergő</string>
     <string name="backing_open_hat">Nyitott lábcin</string>

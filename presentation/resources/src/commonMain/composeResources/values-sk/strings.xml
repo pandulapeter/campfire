@@ -800,6 +800,7 @@
     <string name="backing_pad">Plocha</string>
     <string name="backing">Sprievod</string>
     <string name="backing_style">Štýl</string>
+    <string name="backing_style_none_for_meter">Žiadny vstavaný štýl nie je napísaný v takte %1$s.</string>
     <string name="backing_kick">Kopák</string>
     <string name="backing_snare">Malý bubon</string>
     <string name="backing_open_hat">Otvorený hi-hat</string>

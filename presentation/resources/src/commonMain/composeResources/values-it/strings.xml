@@ -762,6 +762,7 @@
     <string name="backing_pad">Tappeto</string>
     <string name="backing">Basi</string>
     <string name="backing_style">Stile</string>
+    <string name="backing_style_none_for_meter">Nessuno stile incluso è scritto in %1$s.</string>
     <string name="backing_kick">Cassa</string>
     <string name="backing_snare">Rullante</string>
     <string name="backing_open_hat">Charleston aperto</string>

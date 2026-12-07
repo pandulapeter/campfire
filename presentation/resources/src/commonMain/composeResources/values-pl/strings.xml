@@ -794,6 +794,7 @@
     <string name="backing_pad">Plama</string>
     <string name="backing">Podkład</string>
     <string name="backing_style">Styl</string>
+    <string name="backing_style_none_for_meter">Żaden wbudowany styl nie jest napisany w metrum %1$s.</string>
     <string name="backing_kick">Stopa</string>
     <string name="backing_snare">Werbel</string>
     <string name="backing_open_hat">Otwarty hi-hat</string>

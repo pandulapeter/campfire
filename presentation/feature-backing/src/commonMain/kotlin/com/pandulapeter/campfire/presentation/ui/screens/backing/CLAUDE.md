@@ -38,7 +38,9 @@
   silent, and dimmed and disabled (as a pill's disabled action, keeping its place) while none plays; the color animates.
 - **The style picker** is a dropdown of the built-ins of the grid's meter, each named by its file's English
   `name`; picking one loads a copy, never a link. A built-in is marked only while the draft plays it unchanged
-  (`normalized()`): an edited or refitted copy marks none, and picking that built-in again is the reset.
+  (`normalized()`): an edited or refitted copy marks none, and picking that built-in again is the reset. Where no
+  built-in is of the meter (2/4, 5/4, 12/8), the dropdown says so in a line, once the built-ins are read; none is
+  refitted.
 - **Undo and Redo** (the pill's buttons, the editor's icons and names, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar and no confirmation of a style pick.

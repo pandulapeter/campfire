@@ -762,6 +762,7 @@
     <string name="backing_pad">Ηχητικό χαλί</string>
     <string name="backing">Συνοδεία</string>
     <string name="backing_style">Στυλ</string>
+    <string name="backing_style_none_for_meter">Κανένα ενσωματωμένο στυλ δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_kick">Μπότα</string>
     <string name="backing_snare">Ταμπούρο</string>
     <string name="backing_open_hat">Ανοιχτό hi-hat</string>

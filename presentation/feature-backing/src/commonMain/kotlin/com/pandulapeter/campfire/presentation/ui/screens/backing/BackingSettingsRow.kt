@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.fits
@@ -46,10 +49,10 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * What the draft is played as, in one pinned row: the style, named on a pill whose dropdown offers the built-ins of the
  * grid's meter (a style picked is a copy loaded onto the draft, never a link to the built-in; its name is the file's
- * own, English for now; a built-in is marked only while the draft plays it unchanged); the time signature, on a pill
- * opening the shared picker in a sheet, every pick of one opening passed with it ([TimeSignatureSheetOpening]); and the
- * key, on the editor's text transposition stepper, which moves the grid with it. The style pill gives up its width
- * first.
+ * own, English for now; a built-in is marked only while the draft plays it unchanged; where none is of the meter, a
+ * line in the dropdown says so); the time signature, on a pill opening the shared picker in a sheet, every pick of one
+ * opening passed with it ([TimeSignatureSheetOpening]); and the key, on the editor's text transposition stepper, which
+ * moves the grid with it. The style pill gives up its width first.
  */
 @Composable
 internal fun BackingSettingsRow(
@@ -112,7 +115,8 @@ private fun StylePicker(
     onStylePicked: (BackingStyle) -> Unit,
 ) {
     val title = stringResource(Res.string.backing_style)
-    val builtIns by produceState(emptyList<BackingStyle>()) { value = readBuiltInStyles() }
+    // Null until read, so that the line saying none fits never flashes in a meter that has some.
+    val builtIns by produceState<List<BackingStyle>?>(null) { value = readBuiltInStyles() }
     OverflowMenu(
         modifier = modifier,
         button = { open -> PickerChip(text = style?.name ?: title, onClickLabel = title, onClick = open) },
@@ -122,7 +126,16 @@ private fun StylePicker(
             text = title,
             contentPadding = PaddingValues(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp, bottom = 4.dp),
         )
-        builtIns.filter { it.fits(timeSignature) }.forEach { builtIn ->
+        val fitting = builtIns?.filter { it.fits(timeSignature) }.orEmpty()
+        if (builtIns != null && fitting.isEmpty()) {
+            Text(
+                modifier = Modifier.width(MENU_WIDTH).padding(horizontal = LIST_ITEM_KEYLINE, vertical = 8.dp),
+                text = stringResource(Res.string.backing_style_none_for_meter, timeSignature.toString()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        fitting.forEach { builtIn ->
             RadioListItem(
                 modifier = Modifier.width(MENU_WIDTH),
                 title = builtIn.name,

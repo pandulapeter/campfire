@@ -762,6 +762,7 @@
     <string name="backing_pad">Pad</string>
     <string name="backing">Backing</string>
     <string name="backing_style">Style</string>
+    <string name="backing_style_none_for_meter">No built-in style is written in %1$s.</string>
     <string name="backing_kick">Kick</string>
     <string name="backing_snare">Snare</string>
     <string name="backing_open_hat">Open hi-hat</string>

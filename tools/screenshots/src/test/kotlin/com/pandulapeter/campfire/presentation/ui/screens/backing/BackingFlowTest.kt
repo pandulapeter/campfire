@@ -52,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step
+import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
@@ -336,6 +337,31 @@ internal class BackingFlowTest {
         onNode(hasSetTextAction() and hasContentDescription("BPM", substring = true)).assertExists()
         resizeWindow(width = 600.dp, height = 640.dp)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(decrease).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `the style menu says no built-in fits in two four`() = runAppTest {
+        openBacking()
+        val inSheet = hasAnyAncestor(isDialog())
+        val inMenu = hasAnyAncestor(isPopup())
+        val noneFits = hasText(string(Res.string.backing_style_none_for_meter, "2/4")) and inMenu
+        tap(hasText("4/4") and hasClickAction())
+        tap(hasText("2/4") and hasClickAction() and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(BOOM_CHUCK) and hasClickAction())
+        onNode(noneFits).assertExists()
+        assertTrue(onAllNodes(hasText(FOLK) and inMenu).fetchSemanticsNodes().isEmpty(), "A built-in of another meter is listed.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inMenu).fetchSemanticsNodes().isEmpty() }
+
+        tap(hasText("2/4") and hasClickAction())
+        tap(hasText("4/4") and hasClickAction() and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(BOOM_CHUCK) and hasClickAction())
+        onNode(hasText(FOLK) and inMenu).assertExists()
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_style_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
     }
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */
