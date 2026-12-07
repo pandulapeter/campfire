@@ -94,6 +94,10 @@ internal class DriveCloud(
     override val writes get() = drive.startPageToken
 
     private val devices = mutableMapOf<String, DriveDevice>()
+
+    /** The files a device's deletion trashed, and those the trash's purge deleted for good, by id. */
+    private val trashedByDeletions = mutableSetOf<String>()
+    private val purged = mutableSetOf<String>()
     private val measured = faults?.let { DriveMeasuredFaults(drive, it) }
 
     /**
@@ -144,7 +148,7 @@ internal class DriveCloud(
         drive.update(file.id, bytes = bytes)
     }
 
-    override fun settledProblems() = layout().settledProblems()
+    override fun settledProblems() = layout().settledProblems(deleted = trashedByDeletions, purged = purged)
 
     override fun elapse(duration: Duration) {
         time += duration
@@ -222,7 +226,9 @@ internal class DriveCloud(
         } finally {
             device.deletion = null
         }
-        batch.trashed().forEach(onDeleted)
+        val trashed = batch.trashed()
+        trashedByDeletions += trashed.keys
+        trashed.values.forEach(onDeleted)
         return failures + refused.associateWith { "refused" }
     }
 
@@ -256,7 +262,7 @@ internal class DriveCloud(
 
         fun trashed() = targets.filter { (id, _) ->
             liveWhenAsked[id] == true && drive.file(id).let { it == null || it.trashed && DriveLayout.SUPERSEDED_BY !in it.appProperties }
-        }.values
+        }
     }
 
     private companion object {

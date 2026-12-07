@@ -57,9 +57,27 @@ internal class DriveLayout(private val drive: FakeDrive) {
      * a dead link or a hidden one), no live file is outside the folders a provider reads, and no duplicate folder holds
      * a live file, every one having been moved into the oldest of its role. An empty duplicate is left alone: one is
      * trashed only a day after Drive's newest file, which a simulation's hour never reaches.
+     *
+     * And no version is only in the trash: every file trashed but those a device's deletion trashed ([deleted]) leads,
+     * through the `supersededBy` marks of the versions that replaced it, to a live file or to one a deletion trashed,
+     * never round in a circle, nor to a file gone for good but one the trash's purge took ([purged]).
      */
-    fun settledProblems(): List<String> {
+    fun settledProblems(deleted: Set<String>, purged: Set<String>): List<String> {
         val problems = mutableListOf<String>()
+        all.filter { !it.isFolder && it.trashed }.forEach { file ->
+            val visited = mutableSetOf(file.id)
+            var current: FakeDriveFile = file
+            while (current.trashed && current.id !in deleted) {
+                val next = current.appProperties[SUPERSEDED_BY]
+                when {
+                    next == null -> problems += "${file.name} (${file.id}) is only in the trash"
+                    next in visited -> problems += "${file.name} (${file.id}) is superseded in a circle"
+                    next in purged -> Unit
+                    drive.file(next) == null -> problems += "${file.name} (${file.id}) is superseded by $next, gone for good"
+                }
+                current = next?.takeIf { it !in purged && visited.add(it) }?.let(drive::file) ?: break
+            }
+        }
         val documentFolders = libraries
         val sharedFolders = foldersMarked(SHARED_MARK, inside = libraries)
         val documents = childrenOf(documentFolders, trashed = false).groupBy { LibraryFiles.identityKey(it.name) }
