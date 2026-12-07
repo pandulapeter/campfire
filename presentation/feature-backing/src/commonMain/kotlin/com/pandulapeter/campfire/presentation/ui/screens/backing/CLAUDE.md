@@ -18,7 +18,8 @@
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), which takes it from
   the next beat, the loop keeping its place. A tempo writes `{tempo}`.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), offered only while one plays: a click
-  started alone here would count the Metronome tab's tempo, not the draft's.
+  started alone here would count the Metronome tab's tempo, not the draft's. Its mark swings and pulses with the clicks
+  heard (`rememberMetronomeIconBeat`, the visual beat switch followed), still while they are silent.
 - **The style picker** is a dropdown of the built-ins of the grid's meter (4/4 for now), each named by its file's English
   `name`; picking one loads a copy, never a link.
 

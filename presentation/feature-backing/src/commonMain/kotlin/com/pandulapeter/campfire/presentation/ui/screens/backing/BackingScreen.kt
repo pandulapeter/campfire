@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,9 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTT
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
+import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 
 /**
@@ -51,6 +55,7 @@ fun BackingScreen(
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val loop by player.loop.collectAsStateWithLifecycle()
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
+    val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
     val scrollState = rememberRetainedScrollState(scrollPosition)
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
@@ -81,6 +86,7 @@ fun BackingScreen(
             isPlaying = isPlaying,
             isClickToggleEnabled = loop != null,
             isClickSounding = isClickSounding,
+            clickBeat = clickBeat,
             onBpmChanged = { value -> changeDraft(BackingDraftText.withTempo(draft, MetronomePattern.coerceBpm(value))) },
             onClickToggled = player::toggleClick,
             onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
@@ -114,4 +120,19 @@ fun BackingScreen(
             )
         }
     }
+}
+
+/**
+ * The click toggle's mark, moved by the engine's beats as the Metronome tab's and the dock's are, where the visual beat
+ * is on; only while the clicks sound under the backing, since a silenced click still runs the engine's beats.
+ */
+@Composable
+private fun rememberClickBeat(controller: MetronomeController, isClickSounding: Boolean): MetronomeIconBeat {
+    val metronomeSettings = controller.metronomeSettings.collectAsStateWithLifecycle()
+    val isVisualBeatEnabled by remember(metronomeSettings) { derivedStateOf { metronomeSettings.value.isVisualBeatEnabled } }
+    return rememberMetronomeIconBeat(
+        playback = controller.metronomePlayback,
+        beats = controller.metronomeBeats,
+        isEnabled = isClickSounding && isVisualBeatEnabled,
+    )
 }

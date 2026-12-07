@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +23,6 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -57,6 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
  *
  * @param isClickToggleEnabled Whether a backing is on the engine, the only time its clicks are this button's to sound:
  *   a click started alone here would count the Metronome tab's tempo rather than the draft's, so none is offered.
+ * @param clickBeat Where the click's mark is in the beat: it swings and pulses with the clicks heard, still while they
+ *   are silent.
  */
 @Composable
 internal fun BackingControls(
@@ -65,6 +65,7 @@ internal fun BackingControls(
     isPlaying: Boolean,
     isClickToggleEnabled: Boolean,
     isClickSounding: Boolean,
+    clickBeat: MetronomeIconBeat,
     onBpmChanged: (Int) -> Unit,
     onClickToggled: () -> Unit,
     onPlayStop: () -> Unit,
@@ -93,6 +94,7 @@ internal fun BackingControls(
         ClickToggle(
             isEnabled = isClickToggleEnabled,
             isSounding = isClickSounding,
+            beat = clickBeat,
             onToggled = onClickToggled,
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -107,17 +109,17 @@ internal fun BackingControls(
 private fun ClickToggle(
     isEnabled: Boolean,
     isSounding: Boolean,
+    beat: MetronomeIconBeat,
     onToggled: () -> Unit,
 ) {
     val label = stringResource(if (isSounding) Res.string.backing_click_silence else Res.string.backing_click_sound)
-    val stillBeat = remember { MetronomeIconBeat(swingState = Animatable(0f), pulseState = Animatable(0f)) }
     CampfireTooltip(label = label) {
         FilledTonalIconToggleButton(
             checked = isSounding && isEnabled,
             enabled = isEnabled,
             onCheckedChange = { onToggled() },
         ) {
-            MetronomeIcon(beat = stillBeat, contentDescription = label)
+            MetronomeIcon(beat = beat, contentDescription = label)
         }
     }
 }
