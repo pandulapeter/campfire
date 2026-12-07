@@ -179,6 +179,7 @@ internal class SyncSimulation(
                     roll == 0 -> loseLibrary(device)
                     roll == 1 -> reconnect(device, "disconnects and connects again")
                     roll == 2 -> damageFolderFile()
+                    roll == 3 -> purgeTrash()
                     roll < 50 -> userStep(device)
                     else -> syncStep(scope, device)
                 }
@@ -363,6 +364,21 @@ internal class SyncSimulation(
         log += "the folder's ${key.name} is overwritten outside Campfire"
     }
 
+    /**
+     * The service deleting its trash for good, as Drive does with what has been there for 30 days, which the simulation's
+     * hour stands in for: any time, a run's requests included. What only the trash held a promise of sync's covered
+     * through the folder's history, a picture no device holds, is gone with it, as it is after 30 days.
+     */
+    private fun purgeTrash(during: Boolean = false) {
+        val view = cloud.view()
+        if (view.deleted.isEmpty()) return
+        val held = (devices.flatMap { it.library.files.toList() } + view.files.map { (key, file) -> key to file.bytes })
+            .filter { (key, bytes) -> isIntact(key, bytes) || key.kind.isDocument }.mapTo(mutableSetOf()) { it.first }
+        if (!cloud.purgeTrash()) return
+        lostOutsideSync += view.deleted.map { it.first }.filter { it.kind == LibraryCollections.FILES && it !in held }.map { it.name }
+        log += (if (during) "  meanwhile " else "") + "the folder's trash is emptied"
+    }
+
     private fun Device.namedPictures() = library.files.filterKeys { it.kind == LibraryCollections.SONGS }.values.flatMapTo(mutableSetOf()) { namedIn(it.decodeToString()) }
 
     private suspend fun delete(device: Device, key: SyncKey) {
@@ -475,6 +491,7 @@ internal class SyncSimulation(
 
     /** A request that can suspend. */
     private suspend fun onRequest(request: CloudRequest) {
+        if (random.nextInt(PURGE_ODDS_PER_REQUEST) == 0) purgeTrash(during = true)
         // An answer lost alone matters where the request changed the folder, and the resend meets that change.
         if (fault == Fault.ANSWER_LOST && request.isWrite == false) return
         val due = dueFault(canRunElsewhere = true) ?: return
@@ -817,6 +834,9 @@ internal class SyncSimulation(
 
         /** One step in this many lists partially, and one more stale: rare enough that most runs stay ordinary. */
         const val LISTING_FAULT_ODDS = 16
+
+        /** One request in this many is met by the trash emptied just before it, besides a step in a hundred. */
+        const val PURGE_ODDS_PER_REQUEST = 400
 
         // Escaped, so that no editor or formatter folds the composed and the decomposed spelling into one.
         val SONG_NAMES = listOf(

@@ -110,6 +110,12 @@ internal interface TestCloud {
      */
     fun settledProblems(): List<String> = emptyList()
 
+    /**
+     * The service deleting for good what its history of deleted files holds, as a trash's purge does: false for one whose
+     * history is kept.
+     */
+    fun purgeTrash() = false
+
     /** The service's time and its providers' moving on by [duration], for a service whose providers keep time. */
     fun elapse(duration: Duration) = Unit
 }

@@ -150,6 +150,12 @@ internal class DriveCloud(
 
     override fun settledProblems() = layout().settledProblems(deleted = trashedByDeletions, purged = purged)
 
+    override fun purgeTrash(): Boolean {
+        purged += drive.allFiles().filter { it.trashed }.map { it.id }
+        drive.emptyTrash()
+        return true
+    }
+
     override fun elapse(duration: Duration) {
         time += duration
         drive.elapsed += duration

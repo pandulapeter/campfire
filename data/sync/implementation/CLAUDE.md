@@ -92,10 +92,10 @@ then offline, or a write's lost alone and sent again, a refusal, the process end
 lag and the hidden files of that device's requests alone, on top of what Drive did by itself in the spikes, to every
 device's requests (`DriveMeasuredFaults`): listings still showing a file trashed in the last seconds of Drive's time
 (either way it may show one), the search missing a new folder, files without a checksum (never a picture's or an
-attachment's, whose damage the engine then cannot see). Drive's time and the overlay's move a few seconds a step, a
-minute in one seed in four, outliving the overlay; a device whose process ended may list older than its own writes. No
-sharing action is taken inside a device's own request there: the provider holds a lock across some requests, which the
-action would wait for (`TestCloud.isReentrant`).
+attachment's, whose damage the engine then cannot see), and the trash emptied at any moment, a run's requests included.
+Drive's time and the overlay's move a few seconds a step, a minute in one seed in four, outliving the overlay; a device
+whose process ended may list older than its own writes. No sharing action is taken inside a device's own request there:
+the provider holds a lock across some requests, which the action would wait for (`TestCloud.isReentrant`).
 
 Settled, the Drive is judged by ids too (`DriveLayout.settledProblems`): one live file per folder document and shared
 copy, each share naming its public copy, nothing live outside the folders read or in a duplicate folder, and no version

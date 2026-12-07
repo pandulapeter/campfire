@@ -38,6 +38,37 @@ class GoogleDriveChangeFeedTest {
     }
 
     @Test
+    fun `another device’s edit is reported to a reader as the file with its revision and no deletion`() = runTest {
+        val writer = drive.provider().also { it.list() }
+        val base = written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val reader = drive.provider()
+        val cursor = reader.list().cursor!!
+        val edited = written(writer.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        val changes = reader.changesSince(cursor)
+        assertEquals(expected = listOf("song.cho" to edited), actual = changes.files.map { it.name to it.revision })
+        assertTrue(changes.deletedFiles.isEmpty())
+    }
+
+    @Test
+    fun `two devices making one name at once are reported by the name each wrote and then by the number the listing gives`() = runTest {
+        val reader = drive.provider()
+        val cursor = reader.list().cursor!!
+        val (one, other) = List(2) { drive.provider().also { it.list() } }
+        val first = written(one.upload(SONGS, "song.cho", "first".encodeToByteArray(), expectedRevision = null))
+        val second = written(other.upload(SONGS, "song.cho", "second".encodeToByteArray(), expectedRevision = null))
+        val made = reader.changesSince(cursor)
+        // Revisions no index holds, so the watcher runs the engine, whose listing numbers the later one.
+        assertEquals(expected = setOf("song.cho" to first, "song.cho" to second), actual = made.files.map { it.name to it.revision }.toSet())
+        assertTrue(made.deletedFiles.isEmpty())
+        val listing = reader.list()
+        assertEquals(expected = setOf("song.cho" to first, "song (2).cho" to second), actual = listing.files.map { it.name to it.revision }.toSet())
+        // The repair is a rename, which keeps the revision the run then holds in its index: nothing for the watcher.
+        val renamed = reader.changesSince(listing.cursor!!)
+        assertEquals(expected = listOf("song (2).cho" to second), actual = renamed.files.map { it.name to it.revision })
+        assertTrue(renamed.deletedFiles.isEmpty())
+    }
+
+    @Test
     fun `a deletion is reported by name and a shared copy never`() = runTest {
         val device = drive.provider()
         device.list()
