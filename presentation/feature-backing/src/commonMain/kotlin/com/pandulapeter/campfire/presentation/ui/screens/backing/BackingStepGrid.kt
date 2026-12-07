@@ -103,6 +103,7 @@ internal fun BackingStepGrid(
             }
             StepGridFooter(
                 bars = grid.bars,
+                isAddTrackEnabled = canAddTrack(grid),
                 onTrackAdded = onTrackAdded,
                 onPatternBarsPicked = onPatternBarsPicked,
             )

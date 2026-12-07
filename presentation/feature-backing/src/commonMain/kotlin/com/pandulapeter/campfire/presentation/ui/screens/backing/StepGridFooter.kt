@@ -37,14 +37,16 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Under the step grid's rows, scrolling with them: Add track, a dropdown of the instruments Campfire plays, and the
- * pattern's length, one bar or two, offered only while the style's longest pattern is one of those, since cutting a
- * longer one written by hand down to two would lose bars nobody asked to lose.
+ * Under the step grid's rows, scrolling with them: Add track, a dropdown of the instruments Campfire plays (disabled
+ * once the style holds [MAX_ADDED_TRACKS]), and the pattern's length, one bar or two, offered only while the style's
+ * longest pattern is one of those, since cutting a longer one written by hand down to two would lose bars nobody asked
+ * to lose.
  */
 @Composable
 internal fun StepGridFooter(
     modifier: Modifier = Modifier,
     bars: Int,
+    isAddTrackEnabled: Boolean,
     onTrackAdded: (BackingInstrument) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
 ) = Row(
@@ -55,6 +57,7 @@ internal fun StepGridFooter(
         button = { open ->
             FilledTonalButton(
                 onClick = open,
+                enabled = isAddTrackEnabled,
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             ) {
                 Icon(

@@ -18,6 +18,12 @@ import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 /** The pattern lengths the step grid offers, in bars: a groovebox's pattern is one or two. */
 internal val PATTERN_BAR_COUNTS = listOf(1, 2)
 
+/** The most tracks Add track makes a style hold, all of them still on screen as rows; the format itself has no limit. */
+internal const val MAX_ADDED_TRACKS = 8
+
+/** Whether Add track is offered on [grid]: below [MAX_ADDED_TRACKS], a style written by hand with more still played. */
+internal fun canAddTrack(grid: StepGrid) = grid.tracks.size < MAX_ADDED_TRACKS
+
 /**
  * [style] with a track of [instrument] added after the others, silent until its cells are tapped: [grid]'s bars of
  * rests at its resolution, so that it is drawn and edited like every other row.

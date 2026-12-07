@@ -18,6 +18,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class StepGridTrackEditsTest {
 
@@ -74,5 +76,17 @@ class StepGridTrackEditsTest {
         assertEquals(2, stepGridOf(twoBars).bars)
         assertEquals(style, twoBars.withPatternBars(1))
         assertEquals(style, style.withPatternBars(1))
+    }
+
+    @Test
+    fun `Add track stops at eight tracks while a style written with more still has every one`() {
+        val seven = (4..7).fold(style) { added, _ -> added.withTrackAdded(stepGridOf(added), BackingInstrument.CLAP) }
+        assertTrue(canAddTrack(stepGridOf(seven)))
+        val eight = seven.withTrackAdded(stepGridOf(seven), BackingInstrument.CLAP)
+        assertFalse(canAddTrack(stepGridOf(eight)))
+        val nine = eight.copy(tracks = eight.tracks + eight.tracks.first())
+        val read = BackingDraftText.styleOf(draftWith(nine))!!
+        assertEquals(9, stepGridOf(read).tracks.size)
+        assertFalse(canAddTrack(stepGridOf(read)))
     }
 }
