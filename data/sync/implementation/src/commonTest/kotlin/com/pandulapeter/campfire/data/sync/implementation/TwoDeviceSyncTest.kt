@@ -142,22 +142,37 @@ abstract class TwoDeviceSyncTest {
 
     @Test
     fun `a device that switches to another service joins its folder without copies or deletions`() = cloudTest {
-        val (a, b) = devicesInStep(mapOf(song(9) to "Known to the first service".encodeToByteArray()))
+        assertSwitchJoins(from = cloud, to = otherCloud())
+    }
+
+    @Test
+    fun `a device that switches to this service from another joins its folder without copies or deletions`() = cloudTest {
+        assertSwitchJoins(from = otherCloud(), to = cloud)
+    }
+
+    /**
+     * Two devices in step on [from], then each moving to [to], whose folder they find holding what the first to move
+     * took there: [to] ends with every song once, as [from] and the move left them.
+     */
+    private suspend fun assertSwitchJoins(from: TestCloud, to: TestCloud) {
+        val a = Device(shared() + (song(9) to "Known to the first service".encodeToByteArray()))
+        val b = Device()
+        a.sync(from)
+        b.sync(from)
         // B moved to the other service first, and took the library there; A's index still describes the first folder,
         // where song 9 is, so read against the new folder it would delete song 9 here.
-        val otherCloud = otherCloud()
         b.library.files -= song(9)
         b.library.files[song(4)] = "Only in the other folder".encodeToByteArray()
-        b.sync(otherCloud)
-        a.sync(otherCloud)
-        b.sync(otherCloud)
+        b.sync(to)
+        a.sync(to)
+        b.sync(to)
 
         val expected = sharedContents() + ("song_9.cho" to "Known to the first service") + ("song_4.cho" to "Only in the other folder")
         assertEquals(expected, a.contents, "Device A")
         assertEquals(expected, b.contents, "Device B")
-        assertEquals(expected, otherCloud.contents, "The other folder")
-        assertTrue(otherCloud.view().files.none { "(2)" in it.first.name }, "No conflict copy in the other folder")
-        assertConverges(a, b, otherCloud)
+        assertEquals(expected, to.contents, "The other folder")
+        assertTrue(to.view().files.none { "(2)" in it.first.name }, "No conflict copy in the other folder")
+        assertConverges(a, b, to)
     }
 
     @Test
