@@ -545,6 +545,7 @@
     <string name="settings_attachments_description">Allega file alle canzoni, come un PDF dello spartito o una registrazione, e li apre dalla canzone</string>
     <string name="settings_group_song_page">Lettura</string>
     <string name="preferences_page_song">Canzone</string>
+    <string name="preferences_page_playback">Riproduzione</string>
     <string name="settings_group_diagrams">Diagrammi</string>
     <string name="settings_group_chord_names">Nomi</string>
     <string name="settings_instrument">Strumento</string>
@@ -714,7 +715,7 @@
     <string name="metronome_tempo_slider">Tempo in battiti al minuto</string>
     <string name="metronome_tap_description">Batti il tempo</string>
     <string name="metronome_group_rhythm">Ritmo</string>
-    <string name="metronome_group_playback">Riproduzione</string>
+    <string name="metronome_group_click">Clic</string>
     <string name="metronome_time_signature">Indicazione di tempo</string>
     <string name="metronome_accent_hint">Seleziona un movimento nella battuta qui sopra per accentarlo o silenziarlo.</string>
     <string name="metronome_beats_decrease">Meno movimenti</string>

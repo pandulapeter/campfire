@@ -585,6 +585,7 @@
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="preferences_page_song">שיר</string>
+    <string name="preferences_page_playback">ניגון</string>
     <string name="settings_group_diagrams">דיאגרמות</string>
     <string name="settings_group_chord_names">שמות</string>
     <string name="settings_instrument">כלי נגינה</string>
@@ -754,7 +755,7 @@
     <string name="metronome_tempo_slider">טמפו בפעמות לדקה</string>
     <string name="metronome_tap_description">הקשת הטמפו</string>
     <string name="metronome_group_rhythm">קצב</string>
-    <string name="metronome_group_playback">ניגון</string>
+    <string name="metronome_group_click">קליק</string>
     <string name="metronome_time_signature">משקל</string>
     <string name="metronome_accent_hint">בחרו פעמה בתיבה שלמעלה כדי להדגיש או להשתיק אותה.</string>
     <string name="metronome_beats_decrease">פחות פעמות</string>

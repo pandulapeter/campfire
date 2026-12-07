@@ -17,7 +17,7 @@ class PreferencesPagesTest {
 
     @Test
     fun `song details shows every page - general first`() = assertEquals(
-        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME),
+        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.PLAYBACK),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences()),
     )
 
@@ -39,16 +39,16 @@ class PreferencesPagesTest {
     }
 
     @Test
-    fun `the metronome page goes with the song’s own click taken out of its toolbar`() = assertEquals(
+    fun `the playback page goes with the song’s own click taken out of its toolbar`() = assertEquals(
         listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences().copy(isDockMetronomeEnabled = false)),
     )
 
     @Test
-    fun `the backing screen shows the general and the metronome pages - the metronome switched off or not`() {
+    fun `the backing screen shows the general and the playback pages - the metronome switched off or not`() {
         listOf(testPreferences(), testPreferences().copy(isMetronomeEnabled = false, isDockMetronomeEnabled = false)).forEach { preferences ->
             assertEquals(
-                listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME),
+                listOf(PreferencesPage.GENERAL, PreferencesPage.PLAYBACK),
                 preferencesPages(context = PreferencesContext.BACKING, userPreferences = preferences),
             )
         }

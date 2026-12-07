@@ -13,15 +13,15 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
 
 /**
- * The settings screen's tabs: every one but those that change nothing. The Song and the Metronome tabs go with their
- * features, as their pages leave the Preferences sheet.
+ * The settings screen's tabs: every one but those that change nothing. The Song tab goes with the songs, and the Playback
+ * tab once neither the metronome nor the backing tracks are on, as nothing then plays a click or a backing.
  */
 internal fun settingsTabs(
     userPreferences: UserPreferences?,
 ) = SettingsTab.entries.filter { tab ->
     when (tab) {
         SettingsTab.SONG -> userPreferences?.areSongsEnabled != false
-        SettingsTab.METRONOME -> userPreferences?.isMetronomeEnabled != false
+        SettingsTab.PLAYBACK -> userPreferences?.isMetronomeEnabled != false || userPreferences.areBackingTracksEnabled
         else -> true
     }
 }

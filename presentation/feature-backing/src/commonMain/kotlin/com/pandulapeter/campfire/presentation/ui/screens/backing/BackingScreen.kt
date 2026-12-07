@@ -105,7 +105,7 @@ fun BackingScreen(
             onBpmChanged = { value -> changeDraft(BackingDraftText.withTempo(draft, MetronomePattern.coerceBpm(value))) },
             onClickToggled = player::toggleClick,
             onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
-            onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.METRONOME)) },
+            onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.PLAYBACK)) },
             contentPadding = contentPadding.only(start = true, end = true),
         )
         BackingSettingsRow(

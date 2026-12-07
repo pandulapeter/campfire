@@ -545,6 +545,7 @@
     <string name="settings_attachments_description">Adjunta archivos a las canciones, como un PDF de la partitura o una grabación, y los abre desde la canción</string>
     <string name="settings_group_song_page">Lectura</string>
     <string name="preferences_page_song">Canción</string>
+    <string name="preferences_page_playback">Reproducción</string>
     <string name="settings_group_diagrams">Diagramas</string>
     <string name="settings_group_chord_names">Nombres</string>
     <string name="settings_instrument">Instrumento</string>
@@ -714,7 +715,7 @@
     <string name="metronome_tempo_slider">Tempo en pulsos por minuto</string>
     <string name="metronome_tap_description">Marca el tempo tocando</string>
     <string name="metronome_group_rhythm">Ritmo</string>
-    <string name="metronome_group_playback">Reproducción</string>
+    <string name="metronome_group_click">Clic</string>
     <string name="metronome_time_signature">Compás</string>
     <string name="metronome_accent_hint">Selecciona un pulso del compás de arriba para acentuarlo o silenciarlo.</string>
     <string name="metronome_beats_decrease">Menos pulsos</string>

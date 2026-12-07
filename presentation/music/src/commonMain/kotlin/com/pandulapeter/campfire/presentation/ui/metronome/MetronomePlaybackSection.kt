@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_animate
 import com.pandulapeter.campfire.presentation.resources.metronome_change_timing
 import com.pandulapeter.campfire.presentation.resources.metronome_change_timing_description
-import com.pandulapeter.campfire.presentation.resources.metronome_group_playback
+import com.pandulapeter.campfire.presentation.resources.metronome_group_click
 import com.pandulapeter.campfire.presentation.resources.metronome_sound
 import com.pandulapeter.campfire.presentation.resources.metronome_subdivision
 import com.pandulapeter.campfire.presentation.resources.metronome_subdivision_description
@@ -32,12 +32,12 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
  * How a click reaches the player: what it sounds like, how loud, how many clicks each beat is cut into, where a song's
  * click takes up a new tempo, and whether it is seen and felt. None of this is the Metronome tab's own: it is how every click is played, a song's included (the
  * tempo change only there, since the tab plays one tempo), which is why it is both the tab's second section and the
- * Preferences' Metronome page, drawn the same in both.
+ * first section of the Preferences' Playback page, drawn the same in both.
  */
 @Composable
 fun MetronomePlaybackSection(
     metronomeController: MetronomeController,
-) = SettingsSection(title = stringResource(Res.string.metronome_group_playback)) {
+) = SettingsSection(title = stringResource(Res.string.metronome_group_click)) {
     val settings by metronomeController.metronomeSettings.collectAsStateWithLifecycle()
     SettingsSubsection(title = stringResource(Res.string.metronome_sound)) {
         SoundChoice(

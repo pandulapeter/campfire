@@ -583,6 +583,7 @@
     <string name="settings_attachments_description">Prikladá k piesňam súbory, napríklad PDF s notami alebo nahrávku, a otvára ich priamo z piesne</string>
     <string name="settings_group_song_page">Čítanie</string>
     <string name="preferences_page_song">Pieseň</string>
+    <string name="preferences_page_playback">Prehrávanie</string>
     <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Názvy</string>
     <string name="settings_instrument">Nástroj</string>
@@ -752,7 +753,7 @@
     <string name="metronome_tempo_slider">Tempo v dobách za minútu</string>
     <string name="metronome_tap_description">Vyťukať tempo</string>
     <string name="metronome_group_rhythm">Rytmus</string>
-    <string name="metronome_group_playback">Prehrávanie</string>
+    <string name="metronome_group_click">Klik</string>
     <string name="metronome_time_signature">Takt</string>
     <string name="metronome_accent_hint">Vyber dobu v takte vyššie, ak ju chceš zdôrazniť alebo stlmiť.</string>
     <string name="metronome_beats_decrease">Menej dôb</string>

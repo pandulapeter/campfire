@@ -546,6 +546,7 @@
     <string name="settings_attachments_description">Anexa arquivos às músicas, como um PDF da partitura ou uma gravação, e os abre a partir da música</string>
     <string name="settings_group_song_page">Leitura</string>
     <string name="preferences_page_song">Música</string>
+    <string name="preferences_page_playback">Reprodução</string>
     <string name="settings_group_diagrams">Diagramas</string>
     <string name="settings_group_chord_names">Nomes</string>
     <string name="settings_instrument">Instrumento</string>
@@ -715,7 +716,7 @@
     <string name="metronome_tempo_slider">Andamento em batidas por minuto</string>
     <string name="metronome_tap_description">Marcar o andamento com toques</string>
     <string name="metronome_group_rhythm">Ritmo</string>
-    <string name="metronome_group_playback">Reprodução</string>
+    <string name="metronome_group_click">Clique</string>
     <string name="metronome_time_signature">Fórmula de compasso</string>
     <string name="metronome_accent_hint">Selecione um tempo no compasso acima para acentuá-lo ou silenciá-lo.</string>
     <string name="metronome_beats_decrease">Menos tempos</string>

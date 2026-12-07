@@ -32,7 +32,7 @@ fun PreferencesPageIcon(
     PreferencesPage.SONG -> Icon(painter = painterResource(Res.drawable.ic_songs), contentDescription = null)
     PreferencesPage.CHORDS -> ChordsIcon(isKeyboard = isKeyboard)
     // At rest: a page button is no click to follow.
-    PreferencesPage.METRONOME -> MetronomeIcon(
+    PreferencesPage.PLAYBACK -> MetronomeIcon(
         beat = remember { MetronomeIconBeat(swingState = Animatable(0f), pulseState = Animatable(0f)) },
         contentDescription = null,
     )

@@ -545,6 +545,7 @@
     <string name="settings_attachments_description">Hängt Dateien an Songs an, etwa ein PDF der Noten oder eine Aufnahme, und öffnet sie aus dem Song</string>
     <string name="settings_group_song_page">Lesen</string>
     <string name="preferences_page_song">Song</string>
+    <string name="preferences_page_playback">Wiedergabe</string>
     <string name="settings_group_diagrams">Diagramme</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
@@ -714,7 +715,7 @@
     <string name="metronome_tempo_slider">Tempo in Schlägen pro Minute</string>
     <string name="metronome_tap_description">Tempo eintappen</string>
     <string name="metronome_group_rhythm">Rhythmus</string>
-    <string name="metronome_group_playback">Wiedergabe</string>
+    <string name="metronome_group_click">Klick</string>
     <string name="metronome_time_signature">Taktart</string>
     <string name="metronome_accent_hint">Wähle oben im Takt einen Schlag aus, um ihn zu betonen oder stummzuschalten.</string>
     <string name="metronome_beats_decrease">Weniger Schläge</string>

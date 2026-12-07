@@ -53,7 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.PageWidthLayout
  * on both screens and can be stopped wherever the page has been scrolled to; and under it, scrolling, the rest of what
  * a click is, as rows of a settings page ([SettingsPage]) in two titled sections that a wide window sets side by side,
  * as every settings page does: what is played ([MetronomeBarOptions]) and how it reaches the player
- * ([MetronomePlaybackSection], also the Preferences' Metronome page).
+ * ([MetronomePlaybackSection], also the Preferences' Playback page).
  *
  * The tab always shows and plays its own tempo and time signature: every way onto it clears the back stack, so no song
  * is open behind it, and a click played for a song is stopped with the song long before this screen is shown.

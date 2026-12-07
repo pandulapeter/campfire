@@ -577,6 +577,7 @@
     <string name="settings_attachments_description">Załączaj pliki do piosenek, na przykład PDF z nutami lub nagranie, i otwieraj je z poziomu piosenki</string>
     <string name="settings_group_song_page">Czytanie</string>
     <string name="preferences_page_song">Piosenka</string>
+    <string name="preferences_page_playback">Odtwarzanie</string>
     <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Nazwy</string>
     <string name="settings_instrument">Instrument</string>
@@ -746,7 +747,7 @@
     <string name="metronome_tempo_slider">Tempo w uderzeniach na minutę</string>
     <string name="metronome_tap_description">Wystukaj tempo</string>
     <string name="metronome_group_rhythm">Rytm</string>
-    <string name="metronome_group_playback">Odtwarzanie</string>
+    <string name="metronome_group_click">Klik</string>
     <string name="metronome_time_signature">Metrum</string>
     <string name="metronome_accent_hint">Wybierz uderzenie w takcie powyżej, aby je zaakcentować lub wyciszyć.</string>
     <string name="metronome_beats_decrease">Mniej uderzeń</string>

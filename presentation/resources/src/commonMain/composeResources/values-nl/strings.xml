@@ -545,6 +545,7 @@
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
     <string name="settings_group_song_page">Lezen</string>
     <string name="preferences_page_song">Nummer</string>
+    <string name="preferences_page_playback">Afspelen</string>
     <string name="settings_group_diagrams">Diagrammen</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>
@@ -714,7 +715,7 @@
     <string name="metronome_tempo_slider">Tempo in tellen per minuut</string>
     <string name="metronome_tap_description">Tempo tikken</string>
     <string name="metronome_group_rhythm">Ritme</string>
-    <string name="metronome_group_playback">Afspelen</string>
+    <string name="metronome_group_click">Klik</string>
     <string name="metronome_time_signature">Maatsoort</string>
     <string name="metronome_accent_hint">Selecteer hierboven een tel in de maat om die te accentueren of te dempen.</string>
     <string name="metronome_beats_decrease">Minder tellen</string>

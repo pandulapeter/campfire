@@ -19,26 +19,27 @@ enum class PreferencesPage {
     GENERAL,
     SONG,
     CHORDS,
-    METRONOME,
+    PLAYBACK,
 }
 
 /**
  * Where the Preferences sheet is opened from, which decides the pages it has: only those that change something on that
  * screen, a page that would change nothing there being left out rather than disabled (Settings has a tab for every
- * one). General changes every screen, so it is always there. The Metronome tab opens no sheet, its page being on the
- * tab itself; the Backing screen opens one on it, as its count-in and mix are there and nowhere on the screen.
+ * one). General changes every screen, so it is always there. The Metronome tab opens no sheet, the Playback page's
+ * sections being on the tab itself; the Backing screen opens one on the Playback page, as its count-in and mix are there
+ * and nowhere on the screen.
  */
 enum class PreferencesContext(
     val pages: List<PreferencesPage>,
 ) {
     SONG_DETAILS(PreferencesPage.entries),
     CHORD_TOOLS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
-    BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME)),
+    BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.PLAYBACK)),
 }
 
 /**
  * The pages [context] shows, without the ones whose feature is switched off in Settings → Features: the Song page goes
- * with the songs; the Metronome page, in song details, with the metronome, and with the song's own click taken out of its
+ * with the songs; the Playback page, in song details, with the metronome, and with the song's own click taken out of its
  * toolbar, as song details then plays no click to set up, and on the Backing screen with the backing tracks, that screen
  * going with them. General always stays, and so does the Chords page, since the Chords and the Scales tabs name chords too.
  */
@@ -49,7 +50,7 @@ fun preferencesPages(
     when (page) {
         PreferencesPage.GENERAL, PreferencesPage.CHORDS -> true
         PreferencesPage.SONG -> userPreferences?.areSongsEnabled != false
-        PreferencesPage.METRONOME -> if (context == PreferencesContext.BACKING) {
+        PreferencesPage.PLAYBACK -> if (context == PreferencesContext.BACKING) {
             userPreferences?.areBackingTracksEnabled != false
         } else {
             userPreferences?.isMetronomeEnabled != false && userPreferences?.isDockMetronomeEnabled != false

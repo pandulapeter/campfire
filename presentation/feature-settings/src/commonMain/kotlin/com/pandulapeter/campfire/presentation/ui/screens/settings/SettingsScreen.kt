@@ -240,7 +240,7 @@ private fun SettingsTabContent(
                 preferencesController = holders.preferencesController,
                 showDialog = holders.dialogHost::showDialog,
             )
-            SettingsTab.METRONOME -> {
+            SettingsTab.PLAYBACK -> {
                 MetronomePlaybackSection(metronomeController = holders.metronomeController)
                 BackingSection(metronomeController = holders.metronomeController)
             }

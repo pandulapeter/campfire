@@ -17,11 +17,12 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 
 ## Tab contents
 
-- **General**, **Song**, **Chords**, **Metronome**: the Preferences' pages (`ui/preferences/CLAUDE.md`), each the same
+- **General**, **Song**, **Chords**, **Playback**: the Preferences' pages (`ui/preferences/CLAUDE.md`), each the same
   component and name as in the Preferences sheet, so Settings has one tab row and nothing nested. General
-  (`SettingsTab.HOME`) is what the screen opens on, read only mode its first row. Song and Metronome go with their
-  features (`settingsTabs`, tested); `settings/preferences` and `settings/songs` addresses open General and Song, and
-  `settings/sharing` (the old Sharing tab's) opens Library.
+  (`SettingsTab.HOME`) is what the screen opens on, read only mode its first row. Song goes with the songs, Playback
+  once neither the metronome nor the backing tracks are on (`settingsTabs`, tested); `settings/preferences`,
+  `settings/songs`, and `settings/metronome` addresses open General, Song, and Playback, and `settings/sharing` (the old
+  Sharing tab's) opens Library.
 - Set up Campfire again leads About's Help.
 - **Library**: Sync, Import / export, Shared links, then On this device, last since its rows can't be undone (Import /
   export comes before a shared links list that can grow long). Deleting the library wants `DELETE` typed in every
@@ -113,7 +114,7 @@ Features (Settings → Features):
   The Song page's Dock section takes the song's part alone (`isDockMetronomeEnabled`, device-local), and its Tuner
   (`isDockTunerEnabled`) moves the tuner between the dock's instrument card and the song's menu.
 - **Backing tracks** (`areBackingTracksEnabled`, after Tuner): the Backing screen and the Backing section (count-in and
-  mixer) beside the metronome's Playback section (`ui/backing`'s `BackingSection`).
+  mixer) after the metronome's Click section on the Playback page (`ui/backing`'s `BackingSection`).
 - **Tuner**: its tab and the sheet's entry, song details' (the dock's card, the menu, U), and with them every way to ask
   for the microphone.
 - **Chords** (`isChordLibraryEnabled`): the Chords tab and the scale sheet's chord rows, whatever songs show.

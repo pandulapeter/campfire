@@ -586,6 +586,7 @@
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="preferences_page_song">Cântec</string>
+    <string name="preferences_page_playback">Redare</string>
     <string name="settings_group_diagrams">Diagrame</string>
     <string name="settings_group_chord_names">Nume</string>
     <string name="settings_instrument">Instrument</string>
@@ -755,7 +756,7 @@
     <string name="metronome_tempo_slider">Tempo în bătăi pe minut</string>
     <string name="metronome_tap_description">Bate tempoul</string>
     <string name="metronome_group_rhythm">Ritm</string>
-    <string name="metronome_group_playback">Redare</string>
+    <string name="metronome_group_click">Clic</string>
     <string name="metronome_time_signature">Măsură</string>
     <string name="metronome_accent_hint">Selectează o bătaie din măsura de mai sus ca s-o accentuezi sau s-o amuțești.</string>
     <string name="metronome_beats_decrease">Mai puține bătăi</string>

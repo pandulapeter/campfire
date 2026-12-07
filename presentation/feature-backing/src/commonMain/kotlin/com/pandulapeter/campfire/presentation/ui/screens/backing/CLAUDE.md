@@ -16,7 +16,7 @@
   then the style, time signature, and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for
   every key. The step grid scrolls under them, within the 360 × 640 dp budget.
 - **Preferences** (`ic_tune`, song details' menu entry's icon and name) is a button of the top row, not a menu of one
-  entry: the sheet (`PreferencesContext.BACKING`: General and the Metronome page) opens on the Metronome page, where the
+  entry: the sheet (`PreferencesContext.BACKING`: General and the Playback page) opens on the Playback page, where the
   backing's count-in and mix are; the dialog breadcrumb names it.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft").

@@ -13,14 +13,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.chord_names_title
 import com.pandulapeter.campfire.presentation.resources.chords
@@ -30,7 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_start_playing
 import com.pandulapeter.campfire.presentation.resources.onboarding_welcome_title
-import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.song_layout_title
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song
@@ -39,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.whats_new_title
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.openOnboardingLastPage
+import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.boolean
@@ -78,10 +82,8 @@ internal class FirstLaunchFlowTest {
         onNodeWithText(string(Res.string.whats_new_title, System.getProperty("campfire.screenshots.versionName"))).assertDoesNotExist()
         onNodeWithText(HOME_TITLE, substring = true).assertDoesNotExist()
         assertTrue("songs/$HOME_ON_THE_RANGE" !in libraryFiles())
-        tap(hasText(string(Res.string.settings)) and hasClickAction())
-        // The tab row is not lazy, so a neighbour being there means the Metronome's would be too.
-        onNode(settingsTab(string(Res.string.chords))).assertExists()
-        onNode(settingsTab(string(Res.string.metronome))).assertDoesNotExist()
+        openSettingsTab(string(Res.string.settings_features))
+        onNode(hasText(string(Res.string.metronome)) and isToggleable()).performScrollTo().assertIsOff()
     }
 
     private fun AppTestScope.awaitSongs(title: String) {
@@ -110,6 +112,4 @@ internal class FirstLaunchFlowTest {
         waitUntil(timeoutMillis = SONGS_TIMEOUT_MILLIS) { onAllNodes(delete).fetchSemanticsNodes().isNotEmpty() }
         tap(delete)
     }
-
-    private fun settingsTab(name: String) = hasText(name) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 }

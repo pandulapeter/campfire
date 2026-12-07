@@ -545,6 +545,7 @@
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="preferences_page_song">Τραγούδι</string>
+    <string name="preferences_page_playback">Αναπαραγωγή</string>
     <string name="settings_group_diagrams">Διαγράμματα</string>
     <string name="settings_group_chord_names">Ονόματα</string>
     <string name="settings_instrument">Όργανο</string>
@@ -714,7 +715,7 @@
     <string name="metronome_tempo_slider">Τέμπο σε χτύπους ανά λεπτό</string>
     <string name="metronome_tap_description">Χτύπα το τέμπο</string>
     <string name="metronome_group_rhythm">Ρυθμός</string>
-    <string name="metronome_group_playback">Αναπαραγωγή</string>
+    <string name="metronome_group_click">Κλικ</string>
     <string name="metronome_time_signature">Ένδειξη μέτρου</string>
     <string name="metronome_accent_hint">Επίλεξε έναν χτύπο στο παραπάνω μέτρο για να τον τονίσεις ή να τον βάλεις σε σίγαση.</string>
     <string name="metronome_beats_decrease">Λιγότεροι χτύποι</string>
