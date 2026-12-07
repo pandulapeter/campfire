@@ -52,7 +52,8 @@
   file read; the heads' names, the cells' dropdowns, the locked line, Add bar's tooltip, the footer, menus, and sheets
   keep the app's direction.
 - **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head pinned; a cell is at least 33 dp (a bar of eight whole beside the head at
-  360 dp), the rows scrolling sideways together, never paged. Cells show the style's tokens, an accent `X`, a rest `·`.
+  360 dp), the rows scrolling sideways together, never paged. Cells show the style's tokens, an accent `X`, a rest `·`;
+  a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
 - **One resolution for the whole style** (`gridResolutionOf`): eighths, triplets, or sixteenths of the beat, the coarsest
   the most tracks divide into. A coarser track is spread over it (`spreadBars`: holds after a melodic step, rests after
   a hit) and written back as it was until it is edited; an edit writes that track at the grid's resolution, every other
@@ -74,7 +75,8 @@
   two lines at most, a row growing taller at a large text size. It opens the track's sheet (`BackingTrackSheet`,
   nothing to save): mute, solo, volume, the instrument, and Remove while another track is left.
 - **Mute, solo, and volume are the session's** (`BackingPlayer.trackMix`), never written: the format has no per-track
-  level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded.
+  level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded, and
+  a screen reader hears it muted, soloed, or not heard.
   Picking a style clears the mix; removing a track drops its place, the rest keeping theirs.
 - **The instrument, Add track, and Remove are written** into the style (`StepGridTrackEdits.kt`, tested): a track added
   is a silent row at the grid's resolution, disabled at eight tracks (`canAddTrack`; the screen's limit, not the

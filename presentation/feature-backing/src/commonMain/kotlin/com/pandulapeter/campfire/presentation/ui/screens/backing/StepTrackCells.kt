@@ -38,9 +38,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_step
 import com.pandulapeter.campfire.presentation.resources.backing_track_locked
+import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
@@ -77,6 +78,7 @@ internal fun StepTrackCells(
         return
     }
     val isDrum = track.instrument?.isDrum == true
+    val trackName = trackNameOf(track)
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -85,7 +87,7 @@ internal fun StepTrackCells(
                 CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
                     StepCell(
                         step = step,
-                        number = bar * cells.size + index + 1,
+                        name = textResource(Res.string.backing_track_step, trackName, (bar * cells.size + index + 1).toString()),
                         width = stepWidth,
                         isBeatStart = index % stepsPerBeat == 0,
                         isLit = litStep == LitStep(bar = bar, step = index),
@@ -109,7 +111,7 @@ private fun BarLine() = Box(
 @Composable
 private fun StepCell(
     step: BackingStep,
-    number: Int,
+    name: String,
     width: Dp,
     isBeatStart: Boolean,
     isLit: Boolean,
@@ -128,7 +130,8 @@ private fun StepCell(
                     onLongClick = open.takeIf { isDrum && !isDesktopPlatform },
                 ),
             step = step,
-            number = number,
+            name = name,
+            isDrum = isDrum,
             isBeatStart = isBeatStart,
             isLit = isLit,
         )
@@ -150,7 +153,8 @@ private fun StepCell(
 private fun CellMark(
     modifier: Modifier,
     step: BackingStep,
-    number: Int,
+    name: String,
+    isDrum: Boolean,
     isBeatStart: Boolean,
     isLit: Boolean,
 ) {
@@ -167,8 +171,7 @@ private fun CellMark(
         isSounding -> colors.onPrimaryContainer
         else -> colors.onSurfaceVariant
     }
-    val description = stepDescriptionOf(step)
-    val name = stringResource(Res.string.backing_step, number)
+    val description = stepDescriptionOf(step, isDrum)
     Box(
         modifier = modifier
             .background(color = container, shape = CELL_SHAPE)
@@ -178,7 +181,7 @@ private fun CellMark(
             },
         contentAlignment = Alignment.Center,
     ) {
-        // The mark is the file's token; a screen reader hears the step's number and a word for what it holds instead.
+        // The mark is the file's token; a screen reader hears the track, the step's number, and a word for what it holds instead.
         Text(
             modifier = Modifier.clearAndSetSemantics {},
             text = stepMarkOf(step),

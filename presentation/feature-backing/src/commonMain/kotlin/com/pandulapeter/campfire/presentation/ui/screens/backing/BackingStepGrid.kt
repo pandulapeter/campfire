@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -94,6 +95,7 @@ internal fun BackingStepGrid(
                     grid = grid,
                     stepWidth = stepWidth,
                     litStep = litStep,
+                    level = trackMix.of(track.index),
                     isHeard = trackMix.isHeard(track.index),
                     horizontalScrollState = horizontalScrollState,
                     appDirection = layoutDirection,
@@ -123,6 +125,7 @@ private fun StepGridRow(
     grid: StepGrid,
     stepWidth: Dp,
     litStep: LitStep?,
+    level: BackingTrackLevel,
     isHeard: Boolean,
     horizontalScrollState: ScrollState,
     appDirection: LayoutDirection,
@@ -131,7 +134,7 @@ private fun StepGridRow(
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
-            StepTrackHead(track = track, isHeard = isHeard, onClick = onHeadClicked)
+            StepTrackHead(track = track, level = level, isHeard = isHeard, onClick = onHeadClicked)
         }
         val bars = track.rowOf(grid.bars)
         StepTrackCells(

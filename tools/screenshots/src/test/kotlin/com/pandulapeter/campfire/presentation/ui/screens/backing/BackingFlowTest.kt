@@ -56,20 +56,23 @@ import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
-import com.pandulapeter.campfire.presentation.resources.backing_step
+import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_track_muted
+import com.pandulapeter.campfire.presentation.resources.backing_track_not_heard
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
+import com.pandulapeter.campfire.presentation.resources.backing_track_solo
+import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
+import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
-import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
-import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.preferences_page_playback
 import com.pandulapeter.campfire.presentation.resources.settings_features
@@ -118,7 +121,7 @@ internal class BackingFlowTest {
     @Test
     fun `the Backing screen plays its draft and an edit in the chord lane reaches it from the next beat`() = runAppTest {
         openBacking()
-        val firstStep = hasContentDescription(string(Res.string.backing_step, 2)) and hasClickAction()
+        val firstStep = step(string(Res.string.instrument_bass), 2)
         val thirdBar = laneBar(3)
         val unlitStep = colorOf(firstStep)
         val unlitBar = colorOf(thirdBar)
@@ -151,21 +154,22 @@ internal class BackingFlowTest {
     fun `a melodic cell picks its role from a dropdown and a drum cell toggles a hit with its accent a long press away`() = runAppTest {
         openBacking()
         // The first built-in, Boom-chuck: a bass row, then a guitar row; a kick added is the third.
-        val firstSteps = hasContentDescription(string(Res.string.backing_step, 1)) and hasClickAction()
-        fun stateOfRow(row: Int) = onAllNodes(firstSteps)[row].fetchSemanticsNode().config[SemanticsProperties.StateDescription]
-        onAllNodes(firstSteps)[0].performTouchInput { click() }
+        val bass = step(string(Res.string.instrument_bass), 1)
+        val kick = step(string(Res.string.backing_kick), 1)
+        fun stateOf(step: SemanticsMatcher) = onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        onNode(bass).performTouchInput { click() }
         val third = string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")
         tap(hasText(third) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfRow(0) == "3" }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_step_third) }
 
         tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
         tap(hasText(string(Res.string.backing_kick)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(firstSteps).fetchSemanticsNodes().size == 3 }
-        onAllNodes(firstSteps)[2].apply { performScrollTo() }.performTouchInput { click() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfRow(2) == string(Res.string.metronome_level_normal) }
-        onAllNodes(firstSteps)[2].performTouchInput { longClick() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(kick).fetchSemanticsNodes().isNotEmpty() }
+        onNode(kick).apply { performScrollTo() }.performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == string(Res.string.backing_step_hit) }
+        onNode(kick).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_accent), "X")) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfRow(2) == string(Res.string.metronome_level_accent) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == string(Res.string.backing_step_accent) }
         waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("kick") == true }
     }
 
@@ -305,22 +309,23 @@ internal class BackingFlowTest {
         onNode(hasText(BOOM_CHUCK) and isSelected() and inMenu).assertExists("The built-in played unchanged is not marked.")
         tap(hasText(BOOM_CHUCK) and hasClickAction() and inMenu)
 
-        val firstSteps = hasContentDescription(string(Res.string.backing_step, 1)) and hasClickAction()
-        fun stateOfFirstRow() = onAllNodes(firstSteps)[0].fetchSemanticsNode().config[SemanticsProperties.StateDescription]
-        onAllNodes(firstSteps)[0].performTouchInput { click() }
-        tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == "3" }
+        val bass = step(string(Res.string.instrument_bass), 1)
+        val third = string(Res.string.backing_step_third)
+        fun stateOfFirstRow() = onNode(bass).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        onNode(bass).performTouchInput { click() }
+        tap(hasText(string(Res.string.backing_step_choice, third, "3")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == third }
         tap(hasText(BOOM_CHUCK) and hasClickAction())
         assertTrue(onAllNodes(isSelected() and inMenu).fetchSemanticsNodes().isEmpty(), "An edited style is marked as the built-in.")
         tap(hasText(FOLK) and hasClickAction() and inMenu)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK }
 
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == "3" }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == third }
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK }
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == "3" }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == third }
     }
 
     @Test
@@ -376,7 +381,7 @@ internal class BackingFlowTest {
         extraPreferences = mapOf("backingDraft" to JsonPrimitive(lockedLastDraft())),
     ) {
         openBacking()
-        val firstStep = onAllNodes(hasContentDescription(string(Res.string.backing_step, 1)) and hasClickAction())[0]
+        val firstStep = onAllNodes(isStep(1))[0]
         val leftBefore = firstStep.getBoundsInRoot().left
         firstStep.performTouchInput { swipeLeft() }
         waitForIdle()
@@ -384,18 +389,27 @@ internal class BackingFlowTest {
     }
 
     /** A draft whose style is a kick of two bars of eight steps, then a strummed guitar, which the grid cannot edit. */
-    private fun lockedLastDraft(): String {
-        val style = ChordProBacking.stylesIn(
-            "{x_campfire_style: name=\"Locked last\" time=\"4/4\"}\n" +
-                "{x_campfire_track: kick: x . . . x . . . | x . x . x . . .}\n{x_campfire_track: guitar: strum}",
-        ).single()
-        return BackingDraftText.withStyle(BackingDraftText.of(bpm = 120, style = null), style)
-    }
+    private fun lockedLastDraft() = draftOf(
+        "{x_campfire_style: name=\"Locked last\" time=\"4/4\"}\n" +
+            "{x_campfire_track: kick: x . . . x . . . | x . x . x . . .}\n{x_campfire_track: guitar: strum}",
+    )
+
+    /** A draft whose style is a bass of two bars of eight steps, wider than a phone's grid. */
+    private fun twoBarBassDraft() = draftOf(
+        "{x_campfire_style: name=\"Two bars\" time=\"4/4\"}\n{x_campfire_track: bass: R . . . 5 . . . | R . 3 . 5 . . .}",
+    )
+
+    private fun draftOf(styles: String) =
+        BackingDraftText.withStyle(BackingDraftText.of(bpm = 120, style = null), ChordProBacking.stylesIn(styles).single())
 
     @Test
-    fun `time runs from the left on the Backing screen in Hebrew`() = runAppTest(appearance = TestAppearance(language = AppLanguage.HEBREW)) {
+    fun `time runs from the left on the Backing screen in Hebrew`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        // Longer than a bar of eight, which fits whole beside the heads, so that the rows scroll sideways.
+        extraPreferences = mapOf("backingDraft" to JsonPrimitive(twoBarBassDraft())),
+    ) {
         openBacking()
-        fun step(number: Int) = onAllNodes(hasContentDescription(string(Res.string.backing_step, number)) and hasClickAction())[0]
+        fun step(number: Int) = onAllNodes(isStep(number))[0]
         val head = onAllNodes(isTrackHead())[0].getBoundsInRoot()
         val first = step(1).getBoundsInRoot()
         assertTrue(head.right <= first.left, "A head is not left of its steps.")
@@ -430,6 +444,30 @@ internal class BackingFlowTest {
         assertTrue(head.height >= words.height, "The head cuts its name at a large text size.")
     }
 
+    @Test
+    fun `a muted track’s head says so and a track left out of a solo says it is not heard`() = runAppTest {
+        openBacking()
+        val bass = string(Res.string.instrument_bass)
+        val guitar = string(Res.string.instrument_guitar)
+        val inSheet = hasAnyAncestor(isDialog())
+        fun stateOf(head: String) = onNode(trackHead(head)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        assertEquals(null, stateOf(bass))
+        tap(trackHead(bass))
+        tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_track_muted) }
+
+        tap(trackHead(bass))
+        tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        tap(trackHead(guitar))
+        tap(hasText(string(Res.string.backing_track_solo)) and isToggleable() and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_track_not_heard) }
+        assertEquals(string(Res.string.backing_track_soloed), stateOf(guitar))
+    }
+
     /** The name of the style the stored draft plays, once its write has reached the preferences. */
     private fun AppTestScope.storedStyleName() =
         storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.let(BackingDraftText::styleOf)?.name
@@ -448,6 +486,18 @@ internal class BackingFlowTest {
     private fun AppTestScope.isTrackHead(): SemanticsMatcher {
         val label = string(Res.string.backing_track_settings)
         return SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
+    }
+
+    /** The cell of step [number] on the row of the track named [track]. */
+    private fun AppTestScope.step(track: String, number: Int) =
+        hasContentDescription(text(Res.string.backing_track_step, track, number.toString())) and hasClickAction()
+
+    /** The cells of step [number], one a row, whichever track each is on. */
+    private fun AppTestScope.isStep(number: Int): SemanticsMatcher {
+        val (prefix, suffix) = text(Res.string.backing_track_step, "\u0000", number.toString()).split('\u0000')
+        return SemanticsMatcher("step $number") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith(prefix) && it.endsWith(suffix) }
+        } and hasClickAction()
     }
 
     private fun AppTestScope.laneBar(number: Int) = hasContentDescription(string(Res.string.backing_bar, number)) and hasClickAction()

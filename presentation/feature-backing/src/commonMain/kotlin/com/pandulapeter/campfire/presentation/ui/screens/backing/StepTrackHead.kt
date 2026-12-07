@@ -25,22 +25,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_track_muted
+import com.pandulapeter.campfire.presentation.resources.backing_track_not_heard
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
+import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 
 /**
  * A track's pinned head: its name ([trackNameOf]) in up to two lines, cut short after the second, a row growing taller
- * rather than cutting the first at a large text size, opening the track's sheet (its mute, solo, volume, and instrument). A track the mix silences, muted or left out of a solo, is
- * drawn faded, so what is heard can be read off the grid. Always on the left of its row, its steps running rightwards
- * in every language, so its gap before the steps is on its right.
+ * rather than cutting the first at a large text size, opening the track's sheet (its mute, solo, volume, and
+ * instrument). A track the mix silences, muted or left out of a solo, is drawn faded, so what is heard can be read off
+ * the grid, and a screen reader hears it muted, soloed, or not heard. Always on the left of its row, its steps running
+ * rightwards in every language, so its gap before the steps is on its right.
  */
 @Composable
 internal fun StepTrackHead(
     modifier: Modifier = Modifier,
     track: StepGridTrack,
+    level: BackingTrackLevel,
     isHeard: Boolean,
     onClick: () -> Unit,
 ) {
@@ -48,6 +56,12 @@ internal fun StepTrackHead(
         targetValue = if (isHeard) 1f else SILENT_ALPHA,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
     )
+    val state = when {
+        level.isMuted -> Res.string.backing_track_muted
+        level.isSoloed -> Res.string.backing_track_soloed
+        !isHeard -> Res.string.backing_track_not_heard
+        else -> null
+    }?.let { stringResource(it) }
     Box(
         modifier = modifier
             .width(TRACK_HEAD_WIDTH)
@@ -55,6 +69,7 @@ internal fun StepTrackHead(
             .absolutePadding(right = 4.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(onClickLabel = stringResource(Res.string.backing_track_settings), role = Role.Button, onClick = onClick)
+            .semantics { if (state != null) stateDescription = state }
             .padding(horizontal = 4.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

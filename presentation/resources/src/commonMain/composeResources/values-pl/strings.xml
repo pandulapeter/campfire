@@ -802,8 +802,6 @@
     <string name="backing_clap">Klaśnięcie</string>
     <string name="backing_click_sound">Włącz klik</string>
     <string name="backing_click_silence">Wycisz klik</string>
-    <string name="backing_step">Krok %1$d</string>
-    <string name="backing_rest">pauza</string>
     <string name="backing_hold">trzymane</string>
     <string name="backing_track_locked">nie do edycji tutaj</string>
     <string name="backing_count_in">Odliczanie</string>
@@ -818,6 +816,10 @@
     <string name="backing_track_mute">Wycisz</string>
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_settings">Ustawienia ścieżki</string>
+    <string name="backing_track_step">%1$s, krok %2$s</string>
+    <string name="backing_track_muted">Wyciszona</string>
+    <string name="backing_track_soloed">Solo</string>
+    <string name="backing_track_not_heard">Niesłyszalna, gdy inna ścieżka gra solo</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">

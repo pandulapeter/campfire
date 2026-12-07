@@ -811,8 +811,6 @@
     <string name="backing_clap">Оплески</string>
     <string name="backing_click_sound">Увімкнути клік</string>
     <string name="backing_click_silence">Вимкнути клік</string>
-    <string name="backing_step">Крок %1$d</string>
-    <string name="backing_rest">пауза</string>
     <string name="backing_hold">утримано</string>
     <string name="backing_track_locked">тут не редагується</string>
     <string name="backing_count_in">Відлік</string>
@@ -827,6 +825,10 @@
     <string name="backing_track_mute">Вимкнути звук</string>
     <string name="backing_track_solo">Соло</string>
     <string name="backing_track_settings">Налаштування доріжки</string>
+    <string name="backing_track_step">%1$s, крок %2$s</string>
+    <string name="backing_track_muted">Звук вимкнено</string>
+    <string name="backing_track_soloed">Соло</string>
+    <string name="backing_track_not_heard">Не чути, поки інша доріжка грає соло</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">

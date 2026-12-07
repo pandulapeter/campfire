@@ -770,8 +770,6 @@
     <string name="backing_clap">Klatschen</string>
     <string name="backing_click_sound">Klick einschalten</string>
     <string name="backing_click_silence">Klick stummschalten</string>
-    <string name="backing_step">Schritt %1$d</string>
-    <string name="backing_rest">Pause</string>
     <string name="backing_hold">gehalten</string>
     <string name="backing_track_locked">hier nicht bearbeitbar</string>
     <string name="backing_count_in">Einzähler</string>
@@ -785,6 +783,10 @@
     <string name="backing_track_mute">Stumm</string>
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_settings">Spureinstellungen</string>
+    <string name="backing_track_step">%1$s, Schritt %2$s</string>
+    <string name="backing_track_muted">Stummgeschaltet</string>
+    <string name="backing_track_soloed">Solo</string>
+    <string name="backing_track_not_heard">Nicht zu hören, solange eine andere Spur solo ist</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">

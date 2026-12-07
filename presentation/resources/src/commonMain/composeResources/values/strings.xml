@@ -770,8 +770,6 @@
     <string name="backing_clap">Clap</string>
     <string name="backing_click_sound">Play the click</string>
     <string name="backing_click_silence">Silence the click</string>
-    <string name="backing_step">Step %1$d</string>
-    <string name="backing_rest">rest</string>
     <string name="backing_hold">held</string>
     <string name="backing_track_locked">not editable here</string>
     <string name="backing_count_in">Count-in</string>
@@ -785,6 +783,10 @@
     <string name="backing_track_mute">Mute</string>
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_settings">Track settings</string>
+    <string name="backing_track_step">%1$s, step %2$s</string>
+    <string name="backing_track_muted">Muted</string>
+    <string name="backing_track_soloed">Soloed</string>
+    <string name="backing_track_not_heard">Not heard while another track is soloed</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">

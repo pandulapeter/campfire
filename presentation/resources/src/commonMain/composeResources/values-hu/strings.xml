@@ -770,8 +770,6 @@
     <string name="backing_clap">Taps</string>
     <string name="backing_click_sound">Kattogás bekapcsolása</string>
     <string name="backing_click_silence">Kattogás némítása</string>
-    <string name="backing_step">%1$d. lépés</string>
-    <string name="backing_rest">szünet</string>
     <string name="backing_hold">kitartva</string>
     <string name="backing_track_locked">itt nem szerkeszthető</string>
     <string name="backing_count_in">Beszámolás</string>
@@ -785,6 +783,10 @@
     <string name="backing_track_mute">Némítás</string>
     <string name="backing_track_solo">Szóló</string>
     <string name="backing_track_settings">Sáv beállításai</string>
+    <string name="backing_track_step">%1$s, %2$s. lépés</string>
+    <string name="backing_track_muted">Némítva</string>
+    <string name="backing_track_soloed">Szóló</string>
+    <string name="backing_track_not_heard">Nem hallható, amíg egy másik sáv szólóban szól</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">

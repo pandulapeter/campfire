@@ -810,8 +810,6 @@
     <string name="backing_clap">מחיאת כף</string>
     <string name="backing_click_sound">הפעלת המטרונום</string>
     <string name="backing_click_silence">השתקת המטרונום</string>
-    <string name="backing_step">צעד %1$d</string>
-    <string name="backing_rest">הפסקה</string>
     <string name="backing_hold">מוחזק</string>
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
     <string name="backing_count_in">ספירת כניסה</string>
@@ -826,6 +824,10 @@
     <string name="backing_track_mute">השתקה</string>
     <string name="backing_track_solo">סולו</string>
     <string name="backing_track_settings">הגדרות הערוץ</string>
+    <string name="backing_track_step">%1$s, צעד %2$s</string>
+    <string name="backing_track_muted">מושתק</string>
+    <string name="backing_track_soloed">סולו</string>
+    <string name="backing_track_not_heard">לא נשמע כל עוד ערוץ אחר בסולו</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">

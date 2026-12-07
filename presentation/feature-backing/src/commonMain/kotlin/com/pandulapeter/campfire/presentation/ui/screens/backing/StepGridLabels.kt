@@ -21,7 +21,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_hold
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_open_hat
 import com.pandulapeter.campfire.presentation.resources.backing_pad
-import com.pandulapeter.campfire.presentation.resources.backing_rest
 import com.pandulapeter.campfire.presentation.resources.backing_rim
 import com.pandulapeter.campfire.presentation.resources.backing_snare
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
@@ -40,9 +39,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_named
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
-import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
-import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * What a cell shows: the step's own token from the style line (`x`, `R`, `-`, `~`), since that is what a player who
@@ -62,39 +60,35 @@ internal fun stepMarkOf(step: BackingStep): String = when (step) {
     BackingStep.Sustain -> "~"
 }
 
-/** What a screen reader says a cell holds: a word for a rest, a hit, an accent, or a held step, else its mark. */
+/** What a screen reader says a cell holds: the word its dropdown names its choice by ([stepWordOf]). */
 @Composable
-internal fun stepDescriptionOf(step: BackingStep): String = when (step) {
-    BackingStep.Rest -> stringResource(Res.string.backing_rest)
-    is BackingStep.Hit -> stringResource(if (step.isAccent) Res.string.metronome_level_accent else Res.string.metronome_level_normal)
-    BackingStep.Hold, BackingStep.Sustain -> stringResource(Res.string.backing_hold)
-    is BackingStep.Note -> stepMarkOf(step)
-}
+internal fun stepDescriptionOf(step: BackingStep, isDrum: Boolean): String = stringResource(stepWordOf(step, isDrum))
 
 /**
  * How a cell's dropdown names a choice ([stepChoicesOf]): a word, then the token the cell shows for it, so that the grid
- * reads once the words are learned. A hit is the whole chord on a melodic track.
+ * reads once the words are learned.
  */
 @Composable
-internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String {
-    val name = when (step) {
-        BackingStep.Rest -> Res.string.backing_step_rest
-        is BackingStep.Hit -> when {
-            step.isAccent -> Res.string.backing_step_accent
-            isDrum -> Res.string.backing_step_hit
-            else -> Res.string.backing_step_chord
-        }
-        is BackingStep.Note -> when (step.role) {
-            BackingRole.ROOT -> Res.string.backing_step_root
-            BackingRole.THIRD -> Res.string.backing_step_third
-            BackingRole.FIFTH -> Res.string.backing_step_fifth
-            BackingRole.SEVENTH -> Res.string.backing_step_seventh
-            BackingRole.OCTAVE -> Res.string.backing_step_octave
-        }
-        BackingStep.Sustain -> Res.string.backing_step_held_chord
-        BackingStep.Hold -> Res.string.backing_step_hold
+internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String =
+    stringResource(Res.string.backing_step_choice, stringResource(stepWordOf(step, isDrum)), stepMarkOf(step))
+
+/** The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track. */
+internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step) {
+    BackingStep.Rest -> Res.string.backing_step_rest
+    is BackingStep.Hit -> when {
+        step.isAccent -> Res.string.backing_step_accent
+        isDrum -> Res.string.backing_step_hit
+        else -> Res.string.backing_step_chord
     }
-    return stringResource(Res.string.backing_step_choice, stringResource(name), stepMarkOf(step))
+    is BackingStep.Note -> when (step.role) {
+        BackingRole.ROOT -> Res.string.backing_step_root
+        BackingRole.THIRD -> Res.string.backing_step_third
+        BackingRole.FIFTH -> Res.string.backing_step_fifth
+        BackingRole.SEVENTH -> Res.string.backing_step_seventh
+        BackingRole.OCTAVE -> Res.string.backing_step_octave
+    }
+    BackingStep.Sustain -> Res.string.backing_step_held_chord
+    BackingStep.Hold -> Res.string.backing_step_hold
 }
 
 /**

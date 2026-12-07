@@ -770,8 +770,6 @@
     <string name="backing_clap">Palmas</string>
     <string name="backing_click_sound">Activar el clic</string>
     <string name="backing_click_silence">Silenciar el clic</string>
-    <string name="backing_step">Paso %1$d</string>
-    <string name="backing_rest">silencio</string>
     <string name="backing_hold">sostenido</string>
     <string name="backing_track_locked">no se puede editar aquí</string>
     <string name="backing_count_in">Cuenta previa</string>
@@ -785,6 +783,10 @@
     <string name="backing_track_mute">Silenciar</string>
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_settings">Ajustes de la pista</string>
+    <string name="backing_track_step">%1$s, paso %2$s</string>
+    <string name="backing_track_muted">Silenciada</string>
+    <string name="backing_track_soloed">En solo</string>
+    <string name="backing_track_not_heard">No se oye mientras otra pista está en solo</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">
