@@ -18,8 +18,9 @@ What's planned for Campfire, grouped by area.
   the GPU), shipped only if Ultimate Guitar and every language hold up and the Indian pages crop well.
   Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
 - **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
-  clock; built-in styles and custom ones, stored in the song's ChordPro file; played inside a song and on a Backing
-  screen of its own, a groovebox where a style is built step by step while it loops. Plan: [backing-track.md](plans/backing-track.md)
+  clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
+  environment; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
+  loops, then inside a song. Plan: [backing-track.md](plans/backing-track.md)
 
 ## Short-term
 
