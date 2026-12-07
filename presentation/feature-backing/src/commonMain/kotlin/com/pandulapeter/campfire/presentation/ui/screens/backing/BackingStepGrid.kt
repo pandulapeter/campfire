@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -116,16 +117,16 @@ internal fun BackingStepGrid(
 /**
  * The cell being heard, or none while nothing plays or the count-in does. Woken a step at a time, so the grid recomposes
  * once a step, and nothing waits on a frame once the beat's last step is lit: a loop asking for every frame would keep
- * the screen from ever being idle.
+ * the screen from ever being idle. Only a beat heard restarts the count: every edit makes a new grid and every edit,
+ * mute, or fader a new loop, and one that started over would take its own moment for the beat's, the lit step falling
+ * back to the beat's first; so both are read as they are when a step is worked out.
  */
 @Composable
 private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>, loop: BackingLoop?): LitStep? {
     var litStep by remember { mutableStateOf<LitStep?>(null) }
-    LaunchedEffect(grid, heardBeat, loop) {
-        if (loop == null) {
-            litStep = null
-            return@LaunchedEffect
-        }
+    val currentGrid by rememberUpdatedState(grid)
+    val currentLoop by rememberUpdatedState(loop)
+    LaunchedEffect(heardBeat) {
         heardBeat.collectLatest { beat ->
             val loopBar = beat?.accompanimentBar
             if (beat == null || loopBar == null) {
@@ -135,17 +136,20 @@ private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>
             val heardAt = withFrameMillis { it }
             var millisSinceBeat = 0L
             while (true) {
+                // The player takes its loop away with the beat, so none here is a stop about to arrive.
+                val bpm = currentLoop?.bpm ?: break
+                val played = currentGrid
                 litStep = litStepOf(
                     loopBar = loopBar,
                     beatIndex = beat.beatIndex,
                     millisSinceBeat = millisSinceBeat,
-                    bpm = loop.bpm,
-                    beats = grid.beats,
-                    steps = grid.steps,
-                    bars = grid.bars,
+                    bpm = bpm,
+                    beats = played.beats,
+                    steps = played.steps,
+                    bars = played.bars,
                 )
                 // Woken for the next step rather than every frame, and not at all once the beat's last step is lit.
-                delay(millisToNextStepOf(millisSinceBeat, bpm = loop.bpm, beats = grid.beats, steps = grid.steps) ?: break)
+                delay(millisToNextStepOf(millisSinceBeat, bpm = bpm, beats = played.beats, steps = played.steps) ?: break)
                 millisSinceBeat = withFrameMillis { it } - heardAt
             }
         }
