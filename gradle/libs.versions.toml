@@ -52,7 +52,7 @@ kotlin-serialization = "1.13.0" # https://github.com/Kotlin/kotlinx.serializatio
 #noinspection UnusedVersionCatalogEntry
 ktlint = "1.8.0" # https://github.com/pinterest/ktlint/releases
 ktor = "3.6.2" # https://github.com/ktorio/ktor/releases
-quickjs = "1.1.0" # https://github.com/dokar3/quickjs-kt/releases
+quickjs = "1.1.3" # https://github.com/dokar3/quickjs-kt/releases
 #noinspection NewerVersionAvailable
 skiko = "0.156.1" # Must equal the skiko version Compose brings in: ./gradlew :app:desktop:dependencies --configuration runtimeClasspath | grep skiko
 spotless = "8.12.0" # https://github.com/diffplug/spotless/blob/main/plugin-gradle/CHANGES.md
