@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -31,6 +32,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_bar
+import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step
@@ -38,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
+import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
 import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.resources.metronome_start
@@ -57,6 +60,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
@@ -68,7 +72,8 @@ import kotlin.test.assertTrue
 /**
  * The Backing screen played: its draft reaches the engine and the step and the bar being heard light; a chord picked in
  * the chord lane reaches the playing loop from the next beat, never starting it over, and is kept in the draft through
- * a second start, and the Features switch takes the screen away.
+ * a second start, and the Features switch takes the screen away. The count-in picked in the Settings is the one a
+ * backing from silence asks the engine for, and is kept through a second start.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class BackingFlowTest {
@@ -141,6 +146,26 @@ internal class BackingFlowTest {
         tap(hasText(string(Res.string.tools)) and hasClickAction())
         val backing = string(Res.string.backing)
         assertTrue(onAllNodes((hasText(backing) or hasContentDescription(backing)) and hasClickAction()).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `two bars of count-in picked in the Settings reach a backing started from silence and a second start`() = runAppTest {
+        openSettingsTab(string(Res.string.metronome))
+        val twoBars = hasText(pluralString(Res.plurals.backing_count_in_bars, 2)) and hasClickAction()
+        onNode(twoBars).performScrollTo()
+        tap(twoBars)
+        waitForLibrary { storedPreferences()["backingCountInBars"]?.jsonPrimitive?.int == 2 }
+
+        openBacking()
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment?.countInBars)
+
+        restart()
+        openSettingsTab(string(Res.string.metronome))
+        onNode(twoBars).performScrollTo()
+        onNode(twoBars).assertIsSelected()
     }
 
     @Test
