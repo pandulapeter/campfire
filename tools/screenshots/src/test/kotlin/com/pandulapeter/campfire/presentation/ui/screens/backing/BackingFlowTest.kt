@@ -23,8 +23,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onRoot
@@ -36,7 +38,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -63,6 +68,8 @@ import com.pandulapeter.campfire.presentation.resources.preferences_page_playbac
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
@@ -278,6 +285,63 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `a style picked over an edited one is undone with its tracks and the picker marks the built-in only while it is unchanged`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val inMenu = hasAnyAncestor(isPopup())
+        tap(hasText(BOOM_CHUCK) and hasClickAction())
+        onNode(hasText(BOOM_CHUCK) and isSelected() and inMenu).assertExists("The built-in played unchanged is not marked.")
+        tap(hasText(BOOM_CHUCK) and hasClickAction() and inMenu)
+
+        val firstSteps = hasContentDescription(string(Res.string.backing_step, 1)) and hasClickAction()
+        fun stateOfFirstRow() = onAllNodes(firstSteps)[0].fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        onAllNodes(firstSteps)[0].performTouchInput { click() }
+        tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == "3" }
+        tap(hasText(BOOM_CHUCK) and hasClickAction())
+        assertTrue(onAllNodes(isSelected() and inMenu).fetchSemanticsNodes().isEmpty(), "An edited style is marked as the built-in.")
+        tap(hasText(FOLK) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK }
+
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == "3" }
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK }
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == "3" }
+    }
+
+    @Test
+    fun `Ctrl Z in the typed tempo leaves the draft alone`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val tempoField = hasSetTextAction() and hasContentDescription("BPM", substring = true)
+        tap(tempoField)
+        onNode(tempoField).performTextInput("90")
+        waitForIdle()
+        onNode(tempoField).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        waitForIdle()
+        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{tempo: 90}") == true }
+    }
+
+    @Test
+    fun `the tempo gives up its minus and plus where the row cannot hold them beside the pill`() = runAppTest {
+        openBacking()
+        val decrease = hasContentDescription(string(Res.string.song_details_tempo_decrease))
+        assertTrue(onAllNodes(decrease).fetchSemanticsNodes().isEmpty(), "The tempo keeps its minus at 360 dp.")
+        onNode(hasSetTextAction() and hasContentDescription("BPM", substring = true)).assertExists()
+        resizeWindow(width = 600.dp, height = 640.dp)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(decrease).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** The name of the style the stored draft plays, once its write has reached the preferences. */
+    private fun AppTestScope.storedStyleName() =
+        storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.let(BackingDraftText::styleOf)?.name
+
     /** A draft in C whose bars hold long names, parts, and halves, which a few semitones up lengthen further. */
     private fun longChordsDraft(): String {
         val text = "{key: C}\n{tempo: 120}\n{time: 4/4}\n\n{start_of_grid}\n" +
@@ -306,3 +370,9 @@ internal class BackingFlowTest {
 }
 
 private const val TIMEOUT_MILLIS = 10_000L
+
+/** The first built-in of 4/4, the draft's starting style: a bass row, then a guitar row. */
+private const val BOOM_CHUCK = "Boom-chuck"
+
+/** A built-in of 4/4 whose first row is a guitar. */
+private const val FOLK = "Folk"

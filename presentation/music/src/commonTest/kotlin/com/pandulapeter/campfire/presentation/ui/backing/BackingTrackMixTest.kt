@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -44,4 +47,32 @@ class BackingTrackMixTest {
     fun `a track back at its defaults leaves nothing behind`() {
         assertEquals(BackingTrackMix(), BackingTrackMix().withTrack(4) { copy(isMuted = true) }.withTrack(4) { copy(isMuted = false) })
     }
+
+    @Test
+    fun `a place inserted moves the later tracks’ levels along`() {
+        val mix = BackingTrackMix().withTrack(0) { copy(isMuted = true) }.withTrack(1) { copy(volume = 0.2f) }
+        assertEquals(listOf(0f, 1f, 0.2f), (0..2).map(mix.withTrackInserted(1)::levelOf))
+    }
+
+    @Test
+    fun `an undone track removal gives the next track back its mute`() {
+        val style = style("Rock", "bass", "guitar", "kick")
+        val removed = style.copy(tracks = style.tracks.filterIndexed { index, _ -> index != 1 })
+        // The kick muted after the guitar's removal, in the guitar's old place.
+        val mix = BackingTrackMix().withTrack(1) { copy(isMuted = true) }
+        val undone = mix.alignedTo(before = removed, after = style)
+        assertEquals(listOf(true, true, false), (0..2).map(undone::isHeard))
+    }
+
+    @Test
+    fun `an undone style pick clears the mix`() {
+        val mix = BackingTrackMix().withTrack(0) { copy(isMuted = true) }
+        assertEquals(BackingTrackMix(), mix.alignedTo(before = style("Rock", "bass"), after = style("Folk", "bass")))
+        assertEquals(mix, mix.alignedTo(before = style("Rock", "bass"), after = style("Rock", "guitar")))
+    }
+
+    private fun style(name: String, vararg instruments: String) = BackingStyle(
+        name = name,
+        tracks = instruments.map { BackingTrack(name = null, instrument = it, pattern = BackingPattern.Strum) },
+    )
 }

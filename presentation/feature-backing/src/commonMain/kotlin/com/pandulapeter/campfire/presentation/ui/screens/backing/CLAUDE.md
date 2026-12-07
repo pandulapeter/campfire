@@ -12,9 +12,11 @@
 - **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
   Settings → Features. Nothing on it writes into the library: its
   state is the draft (`ui/backing`'s "The draft"), kept on the device.
-- **Pinned**: the tempo (the song's tempo pill), then at the end the list screens' layout: a `FloatingPill` of the
-  click and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
-  `toggleMetronomeByKey`); then the style, time signature,
+- **Pinned**: the tempo (the song's tempo pill), then at the end the list screens' layout: a `FloatingPill` of Undo,
+  Redo, the click, and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
+  `toggleMetronomeByKey`). Where the row cannot hold the whole tempo pill beside them (360 dp), the tempo gives up its
+  minus and plus, keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`), the
+  buttons sliding in and out on a resize; then the style, time signature,
   and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for every key. The
   step grid scrolls under them, within the 360 × 640 dp budget (the pill is no taller than the play button).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
@@ -35,7 +37,11 @@
   (`rememberMetronomeIconBeat`), silent ones too. On the pill it is primary while sounding, the pill's quiet color while
   silent, and dimmed and disabled (as a pill's disabled action, keeping its place) while none plays; the color animates.
 - **The style picker** is a dropdown of the built-ins of the grid's meter, each named by its file's English
-  `name`; picking one loads a copy, never a link.
+  `name`; picking one loads a copy, never a link. A built-in is marked only while the draft plays it unchanged
+  (`normalized()`): an edited or refitted copy marks none, and picking that built-in again is the reset.
+- **Undo and Redo** (the pill's buttons, the editor's icons and names, each disabled with nothing to do, and Ctrl / Cmd
+  + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
+  (`ui/backing`'s "The draft"), heard from the next beat; no snackbar and no confirmation of a style pick.
 
 ## The step grid
 

@@ -29,6 +29,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
   its volume, kept through a mute. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
   has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
+  An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMix.alignedTo`, through
+  `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
 
 ## The draft
 
@@ -48,6 +50,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **An edit is a function of the current text** (`BackingDraft.update`), read from the waiting value, never from what a
   screen last drew: two edits handled in one frame (two cells, Add bar twice) would otherwise both start from one text,
   and the second would drop the first. An edit that changes nothing writes nothing.
+- **Undo and redo** (`BackingDraft.undo` / `redo`): the last 50 texts before an edit, in memory only (they survive the
+  tabs, not a restart, after which the stored draft starts an empty history). An edit naming the previous one's `merge`
+  is one step with it: the tempo's steps, taps, and typed values, the key's steps, and the picks of one opening of the
+  time signature sheet. An undo or a redo ends a merge; a new edit clears what could be redone.
 
 ## The built-in styles
 

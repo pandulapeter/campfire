@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,10 +41,14 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_click_silence
 import com.pandulapeter.campfire.presentation.resources.backing_click_sound
+import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.ic_undo
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.song_editor_redo
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
@@ -63,13 +68,17 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
+import com.pandulapeter.campfire.presentation.ui.metronome.tempoStepperWidth
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * The Backing screen's pinned row: the draft's tempo on the song's own tempo pill (Tap and a typed number included), then
- * at the window's end what the list screens have there: a floating pill of the click under the backing and the
- * Preferences (with the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has) on the
- * search pill's spot, and play and stop on the New button's, as the Metronome tab's. A tab swap carries both over.
+ * at the window's end what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and
+ * the Preferences (with the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has) on
+ * the search pill's spot, and play and stop on the New button's, as the Metronome tab's. A tab swap carries both over.
+ * Where the row cannot hold the whole tempo pill beside them (a phone's narrowest width), the tempo gives up its minus
+ * and plus, keeping its value to type and Tap, as measured from what the row has left, not by a breakpoint.
  *
  * @param isClickToggleEnabled Whether a backing is on the engine, the only time its clicks are this button's to sound:
  *   a click started alone here would count the Metronome tab's tempo rather than the draft's, so none is offered.
@@ -84,7 +93,11 @@ internal fun BackingControls(
     isClickToggleEnabled: Boolean,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
+    canUndo: Boolean,
+    canRedo: Boolean,
     onBpmChanged: (Int) -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
     onClickToggled: () -> Unit,
     onPlayStop: () -> Unit,
     onPreferencesClicked: () -> Unit,
@@ -101,16 +114,23 @@ internal fun BackingControls(
             .height(NEW_ITEM_BUTTON_SIZE),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TempoStepper(
-            bpm = bpm,
-            // The draft's tempo is nobody's override, as the Metronome tab's is not.
-            isDefault = true,
-            onStep = { delta -> onBpmChanged(bpm + delta) },
-            onSet = onBpmChanged,
-            onReset = null,
-        )
-        Spacer(modifier = Modifier.weight(1f))
+        // Measured after the pill and play, which are laid out first, so the room left decides the tempo's buttons.
+        BoxWithConstraints(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            TempoStepper(
+                bpm = bpm,
+                // The draft's tempo is nobody's override, as the Metronome tab's is not.
+                isDefault = true,
+                onStep = { delta -> onBpmChanged(bpm + delta) },
+                onSet = onBpmChanged,
+                onReset = null,
+                areButtonsShown = maxWidth >= tempoStepperWidth(isResettable = false),
+            )
+        }
         BackingPill(
+            canUndo = canUndo,
+            canRedo = canRedo,
+            onUndo = onUndo,
+            onRedo = onRedo,
             isClickEnabled = isClickToggleEnabled,
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
@@ -126,11 +146,16 @@ internal fun BackingControls(
 }
 
 /**
- * The click and the Preferences on one [FloatingPill], standing where the list screens' search pill does, so that a tab
- * swap morphs one into the other (and into the Tuner's reference pitch), see `SharedTabChrome`.
+ * Undo, Redo, the click, and the Preferences on one [FloatingPill], standing where the list screens' search pill does, so
+ * that a tab swap morphs one into the other (and into the Tuner's reference pitch), see `SharedTabChrome`. Undo and Redo
+ * are the editor's, each disabled while it has nothing to do.
  */
 @Composable
 private fun BackingPill(
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
     isClickEnabled: Boolean,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
@@ -144,6 +169,8 @@ private fun BackingPill(
     ),
     sharedTabChromeZIndex = SEARCH_PILL_Z_INDEX,
 ) {
+    HistoryButton(label = stringResource(Res.string.song_editor_undo), icon = Res.drawable.ic_undo, shortcut = KeyShortcut.UNDO, isEnabled = canUndo, onClick = onUndo)
+    HistoryButton(label = stringResource(Res.string.song_editor_redo), icon = Res.drawable.ic_redo, shortcut = KeyShortcut.REDO, isEnabled = canRedo, onClick = onRedo)
     ClickToggle(
         isEnabled = isClickEnabled,
         isSounding = isClickSounding,
@@ -158,6 +185,24 @@ private fun BackingPill(
     ) {
         Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = label)
     }
+}
+
+/** Undo or Redo on the pill, with its keys in its tooltip. */
+@Composable
+private fun HistoryButton(
+    label: String,
+    icon: DrawableResource,
+    shortcut: KeyShortcut,
+    isEnabled: Boolean,
+    onClick: () -> Unit,
+) = PillIconButton(
+    modifier = Modifier.overlappingAction(),
+    tooltip = label,
+    shortcut = shortcut,
+    enabled = isEnabled,
+    onClick = onClick,
+) {
+    Icon(painter = painterResource(icon), contentDescription = label)
 }
 
 /**

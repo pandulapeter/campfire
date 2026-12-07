@@ -26,7 +26,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.backingLoopOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -223,6 +225,25 @@ class MetronomeController(
             }
             else -> return false
         }
+        return true
+    }
+
+    /** Undoes the Backing screen's last edit, from its button or its keys; answers whether there was one. */
+    fun undoBacking() = moveBacking(move = backingDraft::undo, breadcrumb = "Backing edit undone")
+
+    /** Makes the Backing screen's last undone edit again, from its button or its keys; answers whether there was one. */
+    fun redoBacking() = moveBacking(move = backingDraft::redo, breadcrumb = "Backing edit redone")
+
+    /**
+     * Moves the draft through its history, keeping the session's mix in step with the tracks it then has
+     * ([BackingTrackMix.alignedTo]), and hands it to the player, heard from the next beat as every edit is.
+     */
+    private fun moveBacking(move: () -> String?, breadcrumb: String): Boolean {
+        val before = backingDraft.current
+        val after = move() ?: return false
+        println(breadcrumb)
+        backingPlayer.updateTrackMix { alignedTo(before = before?.let(BackingDraftText::styleOf), after = BackingDraftText.styleOf(after)) }
+        backingPlayer.update(after)
         return true
     }
 

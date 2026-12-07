@@ -36,7 +36,7 @@ The shared building blocks of the screens; subpackages with something to say hav
   (`dialogs/shortcuts`, Ctrl / Cmd + slash or `?`) and the system lists (Android's Meta + /, iOS's Command-hold overlay,
   `systemShortcutGroups`) show them under (Find and the numbers under the main screens, not "Anywhere", since a song or
   the onboarding has neither); a key heard in several of those places is listed in each (`alsoIn`: Find, which names the
-  main screens it searches, `screensSearchedByKey`; Save), worded for each by `descriptionIn`, an exhaustive `when`, so
+  main screens it searches, `screensSearchedByKey`; Save; M, Undo, and Redo, also the Backing screen's), worded for each by `descriptionIn`, an exhaustive `when`, so
   a new entry is described; `rowLead` puts a pair in one row. Keys meaning something else elsewhere (Page Down on a song
   and in the print preview) are an entry each; the root asks only the app-wide ones. Lists show only what works with the
   features on (`ShortcutFeatures`: no song keys with the songs off, nothing whose control read only mode hides, Space's

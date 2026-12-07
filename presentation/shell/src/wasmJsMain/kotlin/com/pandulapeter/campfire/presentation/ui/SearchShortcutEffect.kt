@@ -27,7 +27,8 @@ import kotlin.js.unsafeCast
  * one canvas with none. With the song editor on top, Ctrl / Cmd + F and R are the editor's Find and Find and replace
  * (`editorSearchShortcuts`), and B, I, and U its Bold, Italic, and Underline (`editorFormattingShortcuts`), Y its redo, and
  * F3 its search's steps, so there the browser is kept from its find bar, from reloading the page under the text being
- * typed, from its bookmarks, page info, page source, and history, and the key goes on to Compose. Everywhere else - another screen, a dialog - the key is left alone and
+ * typed, from its bookmarks, page info, page source, and history, and the key goes on to Compose. The Backing screen's
+ * Ctrl / Cmd + Y, its redo while no value is typed, is kept from the history too. Everywhere else - another screen, a dialog - the key is left alone and
  * the browser opens its bar as it always does.
  *
  * It is a listener on the window in the capture phase rather than a key handler inside the composition, for two
@@ -45,10 +46,18 @@ internal fun SearchShortcutEffect(viewModel: CampfireViewModel) = DisposableEffe
             keyEvent.preventDefault()
         } else if (EDITOR_SHORTCUTS.any(keyEvent::isShortcut) && viewModel.navigator.backStack.lastOrNull() is CampfireDestination.SongEditor) {
             keyEvent.preventDefault()
+        } else if (keyEvent.isShortcut(KeyShortcut.REDO_ALTERNATE) && viewModel.isBackingRedoHeard()) {
+            keyEvent.preventDefault()
         }
     }
     window.addEventListener(EVENT_KEY_DOWN, listener, true)
     onDispose { window.removeEventListener(EVENT_KEY_DOWN, listener, true) }
+}
+
+/** Whether the Backing screen is on top with no value typed, where Ctrl / Cmd + Y is its redo (`undoBackingByKey`). */
+private fun CampfireViewModel.isBackingRedoHeard(): Boolean {
+    val overlayState = dialogHost.overlayState
+    return navigator.backStack.lastOrNull() == CampfireDestination.Backing && !overlayState.isValueBeingTyped && !overlayState.isTextBeingTyped
 }
 
 /**

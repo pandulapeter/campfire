@@ -64,11 +64,12 @@ enum class KeyShortcut(
 
     /** Select all of the songs screen's selection mode; without Shift, which is Chrome's tab search. */
     SELECT_ALL(KeyChord.command(Key.A, "A", shift = KeyChord.Shift.ABSENT), ShortcutScope.LISTS),
-    UNDO(KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR),
-    REDO(KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.REQUIRED), ShortcutScope.EDITOR),
+    /** The editor's undo, and on the Backing screen the draft's. */
+    UNDO(KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR, alsoIn = setOf(ShortcutScope.BACKING)),
+    REDO(KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.REQUIRED), ShortcutScope.EDITOR, alsoIn = setOf(ShortcutScope.BACKING)),
 
     /** Redo as Windows and Linux also press it, never named in a hint, since [REDO] is; the sheet lists it beside it. */
-    REDO_ALTERNATE(KeyChord.command(Key.Y, "Y", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR),
+    REDO_ALTERNATE(KeyChord.command(Key.Y, "Y", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR, alsoIn = setOf(ShortcutScope.BACKING)),
 
     /** The editor search's next and previous match, from anywhere in its sheet. */
     FIND_NEXT(KeyChord.plain(Key.F3, "F3", shift = KeyChord.Shift.ABSENT), ShortcutScope.EDITOR),

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
  * The groovebox's mute, solo, and volume of each track of the style it plays, by the track's index: the session's,
@@ -38,6 +39,27 @@ data class BackingTrackMix(val tracks: List<BackingTrackLevel> = emptyList()) {
 
     /** This mix once the track at [index] is taken out of the style, the tracks after it moving up a place. */
     fun withoutTrack(index: Int) = copy(tracks = tracks.filterIndexed { trackIndex, _ -> trackIndex != index })
+
+    /** This mix once a track is put in at [index], heard at full volume, the tracks from it on moving down a place. */
+    fun withTrackInserted(index: Int) = copy(tracks = if (index >= tracks.size) tracks else tracks.take(index) + BackingTrackLevel() + tracks.drop(index))
+
+    /**
+     * This mix kept in step with a draft whose style an undo or a redo turned from [before] into [after], as the edit
+     * itself kept it: another style clears it, as a style picked does; a track more or fewer of the same style puts in or
+     * takes out a place where the two track lists first differ, so an undone removal gives the tracks after it their
+     * mutes back; anything else keeps it.
+     */
+    fun alignedTo(before: BackingStyle?, after: BackingStyle?): BackingTrackMix {
+        if (before?.name != after?.name) return BackingTrackMix()
+        if (before == null || after == null) return this
+        val shared = minOf(before.tracks.size, after.tracks.size)
+        val index = (0 until shared).firstOrNull { before.tracks[it] != after.tracks[it] } ?: shared
+        return when (after.tracks.size - before.tracks.size) {
+            1 -> withTrackInserted(index)
+            -1 -> withoutTrack(index)
+            else -> this
+        }
+    }
 }
 
 /** A track's place in [BackingTrackMix]: its [volume] (0 to 1), kept through a mute, and whether it is muted or soloed. */

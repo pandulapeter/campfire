@@ -12,16 +12,20 @@ package com.pandulapeter.campfire.presentation.ui.components.controls
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -88,6 +92,8 @@ import kotlinx.coroutines.delay
  * divider: the tempo's Tap button, which sets the number the stepper steps rather than a value of its own, and so
  * belongs to this control instead of standing next to it.
  * @param shortcuts The keys that step the value too (decrease, then increase), shown in the buttons' tooltips.
+ * @param areButtonsShown Whether the decrease and increase buttons are there, for a row too narrow to hold them beside
+ *   what it must, where the value is still typed or set by [trailing]: they slide in and out as the row's width changes.
  * @param containerColor The pill's color, transparent where a tab swap carries the pill over and draws it instead
  *   (`drawnContainerColor`); what the pill holds keeps the color it has on the tonal pill either way.
  */
@@ -116,6 +122,7 @@ fun Stepper(
     shortcuts: Pair<KeyShortcut, KeyShortcut>? = null,
     trailing: (@Composable () -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    areButtonsShown: Boolean = true,
 ) {
     // Where the pill is, for the press outside it that ends typing into its value (StepperField).
     val entryBounds = remember { StepperBounds() }
@@ -188,9 +195,9 @@ fun Stepper(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                decreaseButton()
+                StepperButtonSlot(isShown = areButtonsShown, button = decreaseButton)
                 stepperValue()
-                increaseButton()
+                StepperButtonSlot(isShown = areButtonsShown, button = increaseButton)
                 if (trailing != null) {
                     StepperDivider()
                     trailing()
@@ -198,6 +205,16 @@ fun Stepper(
             }
         }
     }
+}
+
+/** One end of a [Stepper], sliding in and out with [isShown] as a resized window's rearranged controls do. */
+@Composable
+private fun RowScope.StepperButtonSlot(isShown: Boolean, button: @Composable () -> Unit) = AnimatedVisibility(
+    visible = isShown,
+    enter = fadeIn() + expandHorizontally(),
+    exit = fadeOut() + shrinkHorizontally(),
+) {
+    button()
 }
 
 /**

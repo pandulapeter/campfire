@@ -158,4 +158,12 @@ class ShortcutListingTest {
         assertEquals(Res.string.shortcut_backing_play, KeyShortcut.METRONOME.descriptionIn(ShortcutScope.BACKING, everything))
         assertEquals(Res.string.shortcut_metronome, KeyShortcut.METRONOME.descriptionIn(ShortcutScope.METRONOME, everything))
     }
+
+    @Test
+    fun `the backing group lists Undo and Redo only with the backing tracks on`() {
+        val backing = listed(AppBuild.WINDOWS).single { it.scope == ShortcutScope.BACKING }
+        val listed = backing.rows.flatMap { it.shortcuts }
+        assertTrue(listOf(KeyShortcut.UNDO, KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE).all { it in listed })
+        assertFalse(ShortcutScope.BACKING in listed(AppBuild.WINDOWS, everything.copy(areBackingTracksEnabled = false)).map { it.scope })
+    }
 }

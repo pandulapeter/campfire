@@ -50,9 +50,17 @@ class AppShortcutsTest {
     @Test
     fun `Ctrl or Cmd and V pastes a song and the shortcuts of the screens are none of the app’s`() {
         assertEquals(AppShortcut.PasteSong, shortcut(Key.V, isCtrlOrMeta = true))
-        listOf(Key.E, Key.R, Key.B, Key.Z, Key.Y).forEach { key -> assertNull(shortcut(key, isCtrlOrMeta = true)) }
+        listOf(Key.E, Key.R, Key.B).forEach { key -> assertNull(shortcut(key, isCtrlOrMeta = true)) }
         assertNull(shortcut(Key.DirectionUp, isCtrlOrMeta = true, isShift = true))
         assertNull(shortcut(Key.F3))
+    }
+
+    @Test
+    fun `Ctrl or Cmd and Z undoes the Backing screen’s draft and with Shift or Y redoes it`() {
+        assertEquals(AppShortcut.UndoBacking, shortcut(Key.Z, isCtrlOrMeta = true))
+        assertEquals(AppShortcut.RedoBacking(KeyShortcut.REDO), shortcut(Key.Z, isCtrlOrMeta = true, isShift = true))
+        assertEquals(AppShortcut.RedoBacking(KeyShortcut.REDO_ALTERNATE), shortcut(Key.Y, isCtrlOrMeta = true))
+        assertNull(shortcut(Key.Z))
     }
 
     @Test

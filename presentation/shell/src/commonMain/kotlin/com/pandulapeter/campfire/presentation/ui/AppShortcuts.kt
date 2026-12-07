@@ -46,6 +46,14 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.TAP_TEMPO
     }
 
+    /** Ctrl / Cmd + Z on the Backing screen, see [undoBackingByKey]. */
+    data object UndoBacking : AppShortcut {
+        override val keyShortcut = KeyShortcut.UNDO
+    }
+
+    /** Ctrl / Cmd + Shift + Z or Y on the Backing screen, see [undoBackingByKey]. */
+    data class RedoBacking(override val keyShortcut: KeyShortcut) : AppShortcut
+
     /** U on song details, see [openTunerByKey]. */
     data object OpenTuner : AppShortcut {
         override val keyShortcut = KeyShortcut.TUNER
@@ -96,6 +104,8 @@ internal fun appShortcutOf(shortcut: KeyShortcut): AppShortcut? = when (shortcut
     KeyShortcut.METRONOME -> AppShortcut.ToggleMetronome
     KeyShortcut.TAP_TEMPO -> AppShortcut.TapTempo
     KeyShortcut.TUNER -> AppShortcut.OpenTuner
+    KeyShortcut.UNDO -> AppShortcut.UndoBacking
+    KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE -> AppShortcut.RedoBacking(shortcut)
     KeyShortcut.PASTE -> AppShortcut.PasteSong
     KeyShortcut.NEW -> AppShortcut.NewItem
     KeyShortcut.SELECT_ALL -> AppShortcut.SelectAllSongs
@@ -114,6 +124,8 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
     AppShortcut.ToggleMetronome -> metronomeController.toggleMetronomeByKey()
     AppShortcut.TapTempo -> metronomeController.tapTempoByKey()
     AppShortcut.OpenTuner -> openTunerByKey()
+    AppShortcut.UndoBacking -> undoBackingByKey(isRedo = false)
+    is AppShortcut.RedoBacking -> undoBackingByKey(isRedo = true)
     AppShortcut.PasteSong -> pastedSongController.isNewSongPasteAvailable.also { isAvailable ->
         if (isAvailable) pastedSongController.newSongFromClipboard(clipboard)
     }
@@ -145,6 +157,18 @@ internal fun CampfireViewModel.openTunerByKey(): Boolean {
     println("Keyboard: tuner")
     openTunerSheet()
     return true
+}
+
+/**
+ * The Backing screen's undo or redo ([isRedo]) of its draft, while the screen is on top with nothing over it and no
+ * value typed: its tempo is typed into a field, which the root hears only what it leaves of, so Ctrl / Cmd + Z there is
+ * the field's own undo whether it takes the key or not. The editor's fields hear their own keys first.
+ */
+internal fun CampfireViewModel.undoBackingByKey(isRedo: Boolean): Boolean {
+    val overlayState = dialogHost.overlayState
+    if (top != CampfireDestination.Backing || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    println(if (isRedo) "Keyboard: backing redo" else "Keyboard: backing undo")
+    return if (isRedo) metronomeController.redoBacking() else metronomeController.undoBacking()
 }
 
 /**

@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.state.DebouncedPreference
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -80,5 +81,61 @@ class BackingDraftTest {
         preferences.value = testPreferences().copy(backingDraft = "stored")
         assertNull(draft.update { it })
         assertNull(preference.pending.value)
+    }
+
+    @Test
+    fun `an undo restores the text before the edit and a redo the one after`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        draft.update { it + "a" }
+        assertEquals("stored", draft.undo())
+        assertEquals("stored", draft.text.value)
+        assertEquals(false, draft.canUndo.value)
+        assertEquals("storeda", draft.redo())
+        assertEquals("storeda", draft.text.value)
+        assertEquals(false, draft.canRedo.value)
+    }
+
+    @Test
+    fun `a new edit clears what could be redone`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        draft.update { it + "a" }
+        draft.undo()
+        draft.update { it + "b" }
+        assertEquals(false, draft.canRedo.value)
+        assertNull(draft.redo())
+        assertEquals("storedb", draft.text.value)
+    }
+
+    @Test
+    fun `tempo steps in a row are undone as one`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        repeat(3) { draft.update(merge = "tempo") { it + "+" } }
+        assertEquals("stored", draft.undo())
+        assertNull(draft.undo())
+    }
+
+    @Test
+    fun `an undo ends a merge so the next tempo step is undone alone`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        draft.update { it + "a" }
+        draft.update(merge = "tempo") { it + "+" }
+        draft.undo()
+        draft.update(merge = "tempo") { it + "-" }
+        assertEquals("storeda", draft.undo())
+        assertEquals("stored", draft.undo())
+    }
+
+    @Test
+    fun `the stack keeps the last fifty edits`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        repeat(BackingDraft.MAX_UNDO_STEPS + 5) { index -> draft.update { "edit $index" } }
+        var undone = 0
+        while (draft.undo() != null) undone++
+        assertEquals(BackingDraft.MAX_UNDO_STEPS, undone)
+        assertEquals("edit 4", draft.text.value)
+    }
+
+    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, preferences, preference, ::read).also {
+        preferences.value = testPreferences().copy(backingDraft = "stored")
     }
 }

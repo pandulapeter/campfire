@@ -59,6 +59,8 @@ import org.jetbrains.compose.resources.painterResource
  * @param onSet Sets a tempo tapped in or typed: the pill ends in a Tap segment, since tapping along with a song sets the
  * very number the stepper steps, so the two are one control rather than a stepper with a loose word of a button beside
  * it; and its value is a field the number is typed into ([StepperEntry]), a tempo being a long way to step to.
+ * @param areButtonsShown Whether its minus and plus are there, see [Stepper]: a row too narrow for them keeps the value,
+ * typed or tapped.
  */
 @Composable
 fun TempoStepper(
@@ -71,6 +73,7 @@ fun TempoStepper(
     onStep: (delta: Int) -> Unit,
     onSet: (bpm: Int) -> Unit,
     onReset: (() -> Unit)?,
+    areButtonsShown: Boolean = true,
 ) = Stepper(
     modifier = modifier,
     value = bpm.toString(),
@@ -93,22 +96,23 @@ fun TempoStepper(
     repeatsOnHold = true,
     entry = StepperEntry(number = bpm, range = MetronomePattern.BPM_RANGE, onEntered = onSet),
     trailing = { TapTempoSegment(fontScale = fontScale, onTempo = onSet) },
+    areButtonsShown = areButtonsShown,
 )
 
 /**
- * How wide [TempoStepper] is laid out unscaled, with its typed entry, its reset, and Tap, before it is drawn: what
- * [Stepper] lays out for it (the two buttons, the value's room at least [STEPPER_VALUE_MIN_WIDTH] wide as `StepperField`
- * keeps it, and the divider) and [TapTempoSegment]'s padding and icon.
+ * How wide [TempoStepper] is laid out unscaled, with its typed entry, its reset where [isResettable], and Tap, before it
+ * is drawn: what [Stepper] lays out for it (the two buttons, the value's room at least [STEPPER_VALUE_MIN_WIDTH] wide as
+ * `StepperField` keeps it, and the divider) and [TapTempoSegment]'s padding and icon.
  */
 @Composable
-fun tempoStepperWidth(): Dp = STEPPER_BUTTON_LENGTH * 2 +
+fun tempoStepperWidth(isResettable: Boolean = true): Dp = STEPPER_BUTTON_LENGTH * 2 +
     maxOf(
         STEPPER_VALUE_MIN_WIDTH,
         stepperValueRoomWidth(
             values = WIDEST_TEMPOS,
             style = stepperValueStyle(fontScale = 1f),
-            isResettable = true,
-            isResetPressable = true,
+            isResettable = isResettable,
+            isResetPressable = isResettable,
             fontScale = 1f,
         ),
     ) + DividerDefaults.Thickness + STEPPER_SEGMENT_PADDING * 2 + STEPPER_ICON_SIZE
