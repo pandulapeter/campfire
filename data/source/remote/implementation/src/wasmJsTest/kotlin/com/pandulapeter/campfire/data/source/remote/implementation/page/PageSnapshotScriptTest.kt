@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
 import com.pandulapeter.campfire.data.source.remote.implementation.assertTakesTimeInProportion
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -198,6 +199,39 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a chord whose name is set in flex items of its own over its chunk is written whole in a chord row`() {
+        val text = snapshotTextOf(
+            """
+            <style>
+                .song-line { line-height: 24px; }
+                .song-line .c, .song-line .t, .song-line .tag { display: inline-block; }
+                .song-line .s { display: flex; }
+                .song-line .s span { display: block; }
+                .song-line .t { height: 24px; }
+                .song-line .tag { margin-left: -2em; }
+            </style>
+            <div style="padding-left: 3em"><div class="song-line"><span> </span><span class="tag">1.&nbsp;</span>${signed("D", "Pán&nbsp;")}${signed("A7", "zastavil se&nbsp;")}<span class="c"><span class="s"></span><span class="t">na&nbsp;</span></span>${signed("D7", "")}</div></div>
+            """.trimIndent(),
+        )
+
+        // The verse's label is drawn to the left of the blank the line starts with, and D7 stands over no chunk.
+        assertTrue("   D   A7             D7\n1. Pán zastavil se na" in text, text)
+    }
+
+    @Test
+    fun `a row of notes in boxes of their own is no chord set in pieces`() {
+        val text = snapshotTextOf(
+            """
+            <style>.notes { display: flex; } .notes span { display: block; width: 1.5em; }</style>
+            <div class="notes"><span>A</span><span>C</span><span>E</span><span>A</span></div>
+            """.trimIndent(),
+        )
+
+        // A chord diagram's strings, each a note's name, read one by one.
+        assertFalse("ACEA" in text, text)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
@@ -221,6 +255,11 @@ class PageSnapshotScriptTest {
         val chord = chords[index]?.let { "<i><span>${it.take(1)}</span><span>${it.drop(1)}</span></i><u>2.</u>" }.orEmpty()
         if (letter == ' ') "<span class=\"cell gap\"><b> </b></span>" else "<span class=\"cell\"><b>$letter</b>$chord</span>"
     }.joinToString("")
+
+    /** A chord over its [chunk], its name's root and quality set in flex items of their own beside invisible marks. */
+    private fun signed(name: String, chunk: String) =
+        "<span class=\"c\"><span class=\"s\"><span>&#8203;</span><span>${name.take(1)}</span><span>${name.drop(1)}</span><span> </span></span>" +
+            "<span class=\"t\">$chunk</span></span>"
 
     /** A chord as such pages set it, each of its name's [parts] in an element of its own (a root, then its quality). */
     private fun chord(vararg parts: String) =

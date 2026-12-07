@@ -73,110 +73,8 @@ function readPage() {
             }
             return null;
         };
-        // The run a stacked chord stands in: its highest ancestor no taller than the chord and its chunk (with room to
-        // spare), or a row of flex items each that short, which may wrap into several visual lines.
-        const rowOf = (element, height) => {
-            const fits = (at) => at.getBoundingClientRect().height <= height * 1.5;
-            const isRun = (at) => {
-                const style = getComputedStyle(at);
-                if (!/flex/.test(style.display) || style.flexDirection.slice(0, 3) !== 'row') return false;
-                for (let i = 0; i < at.children.length; i++) if (!fits(at.children[i])) return false;
-                return true;
-            };
-            let row = element;
-            for (let at = element.parentElement; at && at !== document.body && (fits(at) || isRun(at)); at = at.parentElement) row = at;
-            return row;
-        };
-        // A run's text, its visual lines one under the other, or null where it is not one: a piece drawn neither beside
-        // the last one (further left in a run read from the right) nor under it, or no visual line made of more than one
-        // block (innerText already reads those whole). A run read from the right marks its lines so for the chord rows.
-        // A chord's name the run draws above its line after the chunk it stands over (so not found as stacked) goes before
-        // the character drawn under its middle, marked apart so the page model's marks, which cannot find it where the
-        // page has it, leave it out.
         const lateNodes = new Set();
-        const rowText = (row) => {
-            const rtl = getComputedStyle(row).direction === 'rtl';
-            const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-            let text = '';
-            let pending = '';
-            let line = null;
-            let blocks = [];
-            let joined = false;
-            let pieces = [];
-            const late = (name, middle) => {
-                const range = document.createRange();
-                for (let p = pieces.length - 1; p >= 0; p--) {
-                    const data = pieces[p].node.data;
-                    for (let at = 0; at < data.length; at++) {
-                        range.setStart(pieces[p].node, at);
-                        range.setEnd(pieces[p].node, at + 1);
-                        const box = range.getBoundingClientRect();
-                        if (!box.width || middle < box.left || middle > box.right) continue;
-                        const index = pieces[p].start + data.slice(0, at).replace(/\s+/g, ' ').trimStart().length;
-                        const marker = '\uE005' + name + '\uE001';
-                        text = text.slice(0, index) + marker + text.slice(index);
-                        for (let q = p + 1; q < pieces.length; q++) pieces[q].start += marker.length;
-                        return true;
-                    }
-                }
-                return false;
-            };
-            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                const parent = node.parentElement;
-                if (!parent || parent.closest('script, style, noscript, template')) continue;
-                if (stacked.has(parent)) { pending += '\uE000' + parent.textContent.trim() + '\uE001'; continue; }
-                const range = document.createRange();
-                range.selectNodeContents(node);
-                const box = range.getBoundingClientRect();
-                if (!box.height || !box.width) continue;
-                const style = getComputedStyle(parent);
-                let piece = node.textContent.replace(/\s+/g, ' ');
-                if (style.textTransform === 'uppercase') piece = piece.toUpperCase();
-                if (style.textTransform === 'lowercase') piece = piece.toLowerCase();
-                const blank = !piece.trim();
-                if (!blank && range.getClientRects().length !== 1) return null;
-                const name = piece.trim();
-                const match = line && box.bottom <= line.top + 2 && name.length <= 12 && chord.exec(name);
-                if (match && match[0] === name) {
-                    if (!late(name, (box.left + box.right) / 2)) pending += '\uE005' + name + '\uE001';
-                    lateNodes.add(node);
-                    continue;
-                }
-                let gap = false;
-                const ahead = line && (rtl ? box.right <= line.left + 2 : box.left >= line.right - 2);
-                if (ahead && Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) >= Math.min(line.bottom - line.top, box.height) / 2) {
-                    gap = (rtl ? line.left - box.right : box.left - line.right) > (parseFloat(style.fontSize) || 16) * 0.2;
-                    line.left = box.left;
-                    line.right = box.right;
-                } else if (!line || box.top >= line.bottom - 2) {
-                    if (text.length && text.slice(-1) !== '\n') text += '\n';
-                    line = {top: box.top, bottom: box.bottom, left: box.left, right: box.right};
-                    blocks = [];
-                    pieces = [];
-                } else if (blank) continue; else return null;
-                // Inside a visual line, a space a gap or the piece's own whitespace draws, never two, and the chords standing
-                // over the piece just before its first character.
-                const open = text.length && text.slice(-1) !== '\n' && text.slice(-1) !== ' ';
-                const owner = block(parent);
-                if (blank) {
-                    // A blank chunk under a chord is a place in a row of chords alone.
-                    if (pending && blocks.indexOf(owner) < 0) blocks.push(owner);
-                    if (blocks.length > 1) joined = true;
-                    text += (open ? ' ' : '') + (pending ? pending + ' ' : '');
-                    pending = '';
-                    continue;
-                }
-                text += (open && (gap || piece[0] === ' ') ? ' ' : '') + pending;
-                pieces.push({node: node, start: text.length});
-                text += piece.trimStart();
-                pending = '';
-                if (blocks.indexOf(owner) < 0) blocks.push(owner);
-                if (blocks.length > 1) joined = true;
-            }
-            if (!joined) return null;
-            const written = (text + pending).replace(/ +(?=\n|$)/g, '');
-            return rtl ? written.split('\n').map((line) => line + '\uE004').join('\n') : written;
-        };
+        const rowText = (row) => stackedRunText(row, {block: block, chord: chord, lateNodes: lateNodes, stackedChord: stackedChord, wholeBox: wholeBox, compact: compact, stackedIn: stackedIn});
         const raised = [];
         const stacked = new Map();
         const names = [];
@@ -257,6 +155,23 @@ function readPage() {
             if (sides.some((node) => node && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
             return sides.some((node, back) => node !== null && /\p{L}/u.test(back ? node.textContent.slice(-1) : node.textContent[0]) && getComputedStyle(node.parentElement).color !== color);
         };
+        // A chord's name set in flex items of their own laid out in a row (a root, then its quality, beside invisible marks),
+        // which innerText reads an item a line, stands whole over its chunk in the box holding them. One root, then its
+        // quality and bass: a row of chords' names (a table's, a diagram's notes) is none.
+        const compact = (text) => text.replace(/[\s\p{Cf}]+/gu, '');
+        const single = (text) => isChordName(text) && /^[A-Ha-h][^A-Ha-h]*(?:\/[A-Ha-h][^A-Ha-h]*)?$/.test(text.replace(/maj|min|mi|dim|aug|sus|add|is|es/g, ''));
+        const stackedChord = (element) => {
+            let whole = element;
+            for (let at = element.parentElement; at && !isInline(whole); at = at.parentElement) {
+                const style = getComputedStyle(at);
+                const name = compact(at.textContent);
+                if (style.display !== 'flex' || style.flexDirection.slice(0, 3) !== 'row' || !single(name)) break;
+                whole = at;
+            }
+            return whole;
+        };
+        const wholeBox = (element) => { const glyphs = document.createRange(); glyphs.selectNodeContents(element); return glyphs.getBoundingClientRect(); };
+        const stackedIn = (element, row) => { for (let at = element; at && at !== row.parentElement; at = at.parentElement) if (stacked.has(at)) return at; return null; };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
         const isRaised = (element, box, blockOf) => {
@@ -269,20 +184,22 @@ function readPage() {
             // A <pre>'s chord row over its lyric is written as it is drawn already; only a chord inlaid in its words is not.
             if (element.closest('pre')) { if (isInlaid(element)) inlaid.push(element); continue; }
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
-            const box = chordBox(element);
+            let box = chordBox(element);
             if (!box) { if (isInlaid(element)) inlaid.push(element); continue; }
             names.push(element);
             if (isRaised(element, box, block)) { raised.push(element); continue; }
             if (isInlaid(element)) { inlaid.push(element); continue; }
-            const under = below(element);
-            if (!under || block(under.node.parentElement) === block(element) || !isOver(box, under.box)) continue;
+            const whole = stackedChord(element);
+            const under = below(whole);
+            if (whole !== element) box = wholeBox(whole);
+            if (!under || block(under.node.parentElement) === block(whole) || !isOver(box, under.box)) continue;
             // A chunk read from the right starts at its right edge; a chord centred over a chunk of one line stands over it
             // wherever the chunk starts.
             const chunk = document.createRange();
             chunk.selectNodeContents(under.node);
             const chunkBox = chunk.getClientRects().length === 1 ? chunk.getBoundingClientRect() : null;
             const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(box, under.box, false);
-            if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(element, under.box.bottom - box.top);
+            if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(whole, under.box.bottom - box.top);
         }
         // A name in brackets is a chord set as ChordPro sets it, which the import reads as it is, unless the page inlays
         // its other chords without them.
@@ -372,51 +289,8 @@ function readPage() {
         const lines = read.split('\n');
         const lineMarks = document.body ? marksOf(document.body, read, lateNodes, spans) : [{}];
         if (!sentinels.length) return {text: read, title: document.title || '', address: document.location.href, marks: lineMarks};
-        // A line split into a chord row and its words gives both its marks; the words follow their own chord row in the
-        // same card, so they start no new block.
-        const written = [];
-        const marks = [];
-        for (let i = 0; i < lines.length; i++) {
-            const rtl = lines[i].includes('\uE004');
-            const line = lines[i].replace(/\uE004/g, '');
-            const mark = lineMarks[i];
-            if (!/[\uE000\uE005]/.test(line)) { written.push(line); marks.push(mark); continue; }
-            let words = '';
-            let chords = '';
-            const placed = [];
-            // The words' columns as :libs:chordpro's Graphemes counts them, kept as they grow: their last cluster is segmented
-            // again with each part, which may begin with a mark joining it (a chord set before a vowel sign); none before moves.
-            let wordsColumn = 0;
-            let lastCluster = '';
-            const append = (part) => {
-                const clusters = clustersOf(lastCluster + part);
-                wordsColumn += clusters.reduce((sum, cluster) => sum + clusterWidth(cluster), lastCluster ? -clusterWidth(lastCluster) : 0);
-                lastCluster = clusters.length ? clusters[clusters.length - 1] : '';
-                words += part;
-            };
-            line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
-                if (index % 2 === 0) { append(part); return; }
-                const name = part.trim().replace(/^\[(.+)\]$/, '$1');
-                if (!name) return;
-                placed.push({at: words.length, name: name});
-                chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;
-            });
-            if (rtl) {
-                const rows = rightToLeftRows(words, placed);
-                if (rows.length === 1) { written.push(rows[0]); marks.push(mark); continue; }
-                chords = rows[0];
-                words = rows[1];
-            }
-            if (!words.trim()) { written.push(chords); marks.push(mark); continue; }
-            written.push(chords, rtl ? words : words.trimEnd());
-            if (!chords) { marks.push({}, mark); continue; }
-            const below = {};
-            for (const key in mark) if (Object.prototype.hasOwnProperty.call(mark, key)) below[key] = mark[key];
-            if (below.newBlock) below.newBlock = 0;
-            marks.push(mark, below);
-        }
-        const text = written.join('\n').replace(/[\uE000\uE001\uE004\uE005]/g, '');
-        return {text: text, title: document.title || '', address: document.location.href, marks: marks};
+        const chordRows = chordRowsOf(lines, lineMarks);
+        return {text: chordRows.text, title: document.title || '', address: document.location.href, marks: chordRows.marks};
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
@@ -507,6 +381,181 @@ function readPage() {
             for (const element of modals) if (element.getClientRects().length) modalText += (element.innerText || '').trim().length;
             if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
         }
+    }
+
+    function chordRowsOf(lines, lineMarks) {
+        // A line split into a chord row and its words gives both its marks; the words follow their own chord row in the
+        // same card, so they start no new block.
+        const written = [];
+        const marks = [];
+        for (let i = 0; i < lines.length; i++) {
+            const rtl = lines[i].includes('\uE004');
+            const line = lines[i].replace(/\uE004/g, '');
+            const mark = lineMarks[i];
+            if (!/[\uE000\uE005]/.test(line)) { written.push(line); marks.push(mark); continue; }
+            let words = '';
+            let chords = '';
+            const placed = [];
+            // The words' columns as :libs:chordpro's Graphemes counts them, kept as they grow: their last cluster is segmented
+            // again with each part, which may begin with a mark joining it (a chord set before a vowel sign); none before moves.
+            let wordsColumn = 0;
+            let lastCluster = '';
+            const append = (part) => {
+                const clusters = clustersOf(lastCluster + part);
+                wordsColumn += clusters.reduce((sum, cluster) => sum + clusterWidth(cluster), lastCluster ? -clusterWidth(lastCluster) : 0);
+                lastCluster = clusters.length ? clusters[clusters.length - 1] : '';
+                words += part;
+            };
+            line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
+                if (index % 2 === 0) { append(part); return; }
+                const name = part.trim().replace(/^\[(.+)\]$/, '$1');
+                if (!name) return;
+                placed.push({at: words.length, name: name});
+                chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;
+            });
+            if (rtl) {
+                const rows = rightToLeftRows(words, placed);
+                if (rows.length === 1) { written.push(rows[0]); marks.push(mark); continue; }
+                chords = rows[0];
+                words = rows[1];
+            }
+            if (!words.trim()) { written.push(chords); marks.push(mark); continue; }
+            written.push(chords, rtl ? words : words.trimEnd());
+            if (!chords) { marks.push({}, mark); continue; }
+            const below = {};
+            for (const key in mark) if (Object.prototype.hasOwnProperty.call(mark, key)) below[key] = mark[key];
+            if (below.newBlock) below.newBlock = 0;
+            marks.push(mark, below);
+        }
+        return {text: written.join('\n').replace(/[\uE000\uE001\uE004\uE005]/g, ''), marks: marks};
+    }
+
+    // The run a stacked chord stands in: its highest ancestor no taller than the chord and its chunk (with room to
+    // spare), or a row of flex items each that short, which may wrap into several visual lines.
+    function rowOf(element, height) {
+        const fits = (at) => at.getBoundingClientRect().height <= height * 1.5;
+        const isRun = (at) => {
+            const style = getComputedStyle(at);
+            if (!/flex/.test(style.display) || style.flexDirection.slice(0, 3) !== 'row') return false;
+            for (let i = 0; i < at.children.length; i++) if (!fits(at.children[i])) return false;
+            return true;
+        };
+        let row = element;
+        for (let at = element.parentElement; at && at !== document.body && (fits(at) || isRun(at)); at = at.parentElement) row = at;
+        return row;
+    }
+
+    // A run's text, its visual lines one under the other, or null where it is not one: a piece drawn neither beside
+    // the last one (further left in a run read from the right) nor under it, or no visual line made of more than one
+    // block (innerText already reads those whole). A run read from the right marks its lines so for the chord rows.
+    // A chord's name the run draws above its line after the chunk it stands over (so not found as stacked) goes before
+    // the character drawn under its middle, marked apart so the page model's marks, which cannot find it where the
+    // page has it, leave it out.
+    function stackedRunText(row, run) {
+        const {block, chord, lateNodes, stackedChord, wholeBox, compact, stackedIn} = run;
+        const rtl = getComputedStyle(row).direction === 'rtl';
+        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        let text = '';
+        let pending = '';
+        let line = null;
+        let blocks = [];
+        let joined = false;
+        let pieces = [];
+        let lastChord = null;
+        const late = (name, middle) => {
+            const range = document.createRange();
+            for (let p = pieces.length - 1; p >= 0; p--) {
+                const data = pieces[p].node.data;
+                for (let at = 0; at < data.length; at++) {
+                    range.setStart(pieces[p].node, at);
+                    range.setEnd(pieces[p].node, at + 1);
+                    const box = range.getBoundingClientRect();
+                    if (!box.width || middle < box.left || middle > box.right) continue;
+                    const index = pieces[p].start + data.slice(0, at).replace(/\s+/g, ' ').trimStart().length;
+                    const marker = '\uE005' + name + '\uE001';
+                    text = text.slice(0, index) + marker + text.slice(index);
+                    for (let q = p + 1; q < pieces.length; q++) pieces[q].start += marker.length;
+                    return true;
+                }
+            }
+            return false;
+        };
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const parent = node.parentElement;
+            if (!parent || parent.closest('script, style, noscript, template')) continue;
+            const chordOver = stackedIn(parent, row);
+            if (chordOver) {
+                // A chord's name set in items of its own innerText reads an item a line, whatever the chunks.
+                if (chordOver !== lastChord) pending += '\uE000' + compact(chordOver.textContent) + '\uE001';
+                if (chordOver.childElementCount) joined = true;
+                lastChord = chordOver;
+                continue;
+            }
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const box = range.getBoundingClientRect();
+            if (!box.height || !box.width) continue;
+            const style = getComputedStyle(parent);
+            let piece = node.textContent.replace(/\s+/g, ' ');
+            if (style.textTransform === 'uppercase') piece = piece.toUpperCase();
+            if (style.textTransform === 'lowercase') piece = piece.toLowerCase();
+            const blank = !piece.trim();
+            if (!blank && range.getClientRects().length !== 1) return null;
+            const name = piece.trim();
+            const match = line && box.bottom <= line.top + 2 && name.length <= 12 && chord.exec(name);
+            // A chord whose name is set in items of its own, drawn above the line after the chunk it stands over, or over no
+            // chunk (a chord at the end of the line), goes there whole.
+            const whole = line ? stackedChord(parent) : parent;
+            if (whole !== parent && whole === lastChord) { lateNodes.add(node); continue; }
+            const over = whole !== parent && wholeBox(whole);
+            if (over && (over.top + over.bottom) / 2 <= line.top) {
+                if (!late(compact(whole.textContent), (over.left + over.right) / 2)) pending += '\uE005' + compact(whole.textContent) + '\uE001';
+                lateNodes.add(node);
+                lastChord = whole;
+                joined = true;
+                continue;
+            }
+            if (match && match[0] === name) {
+                if (!late(name, (box.left + box.right) / 2)) pending += '\uE005' + name + '\uE001';
+                lateNodes.add(node);
+                continue;
+            }
+            let gap = false;
+            const ahead = line && (rtl ? box.right <= line.left + 2 : box.left >= line.right - 2);
+            if (ahead && Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) >= Math.min(line.bottom - line.top, box.height) / 2) {
+                gap = (rtl ? line.left - box.right : box.left - line.right) > (parseFloat(style.fontSize) || 16) * 0.2;
+                line.left = box.left;
+                line.right = box.right;
+            } else if (!line || box.top >= line.bottom - 2) {
+                // A blank piece starting a line draws nothing there, and the piece after it may be drawn to its left.
+                if (blank && !pending) continue;
+                if (text.length && text.slice(-1) !== '\n') text += '\n';
+                line = {top: box.top, bottom: box.bottom, left: box.left, right: box.right};
+                blocks = [];
+                pieces = [];
+            } else if (blank) continue; else return null;
+            // Inside a visual line, a space a gap or the piece's own whitespace draws, never two, and the chords standing
+            // over the piece just before its first character.
+            const open = text.length && text.slice(-1) !== '\n' && text.slice(-1) !== ' ';
+            const owner = block(parent);
+            if (blank) {
+                // A blank chunk under a chord is a place in a row of chords alone.
+                if (pending && blocks.indexOf(owner) < 0) blocks.push(owner);
+                if (blocks.length > 1) joined = true;
+                text += (open ? ' ' : '') + (pending ? pending + ' ' : '');
+                pending = '';
+                continue;
+            }
+            text += (open && (gap || piece[0] === ' ') ? ' ' : '') + pending;
+            pieces.push({node: node, start: text.length});
+            text += piece.trimStart();
+            pending = '';
+            if (blocks.indexOf(owner) < 0) blocks.push(owner);
+            if (blocks.length > 1) joined = true;
+        }
+        if (!joined) return null;
+        const written = (text + pending).replace(/ +(?=\n|$)/g, '');
+        return rtl ? written.split('\n').map((line) => line + '\uE004').join('\n') : written;
     }
 
     // A text's grapheme clusters. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and joined
