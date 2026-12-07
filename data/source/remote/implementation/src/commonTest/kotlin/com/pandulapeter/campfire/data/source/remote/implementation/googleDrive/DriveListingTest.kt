@@ -186,6 +186,17 @@ class DriveListingTest {
         read = { DriveListing.resolve(it) },
     )
 
+    @Test
+    fun `many versions of one name are resolved in time proportional to their number`() = assertTakesTimeInProportion(
+        wholeSize = 3_008,
+        inputOf = { size ->
+            mapOf<DriveRole, List<DriveFile>>(
+                SONGS to List(size) { index -> file(id = "id$index", name = "song.cho", time = index.toLong(), bytes = "${index / 2}") },
+            )
+        },
+        read = { DriveListing.resolve(it) },
+    )
+
     private fun resolve(
         songs: List<DriveFile> = emptyList(),
         setlists: List<DriveFile> = emptyList(),

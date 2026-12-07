@@ -58,17 +58,28 @@ internal object DriveListing {
         return groups.keys.sorted().flatMap { key ->
             val group = groups.getValue(key)
             val kept = mutableListOf<DriveFile>()
+            // Equal bytes only where Drive gave a checksum: without one, two files cannot be shown to be one.
+            val keptByBytes = HashMap<Pair<String, Long>, DriveFile>()
             group.forEach { file ->
-                val same = kept.firstOrNull { it.hasSameBytesAs(file) } ?: kept.firstOrNull()?.takeUnless { isNumbered }
-                if (same == null) kept += file else repairs += DriveRepair.Trash(id = file.id, supersededBy = same.id)
+                val bytes = file.sha256Checksum?.let { it to file.size }
+                val same = bytes?.let(keptByBytes::get) ?: kept.firstOrNull()?.takeUnless { isNumbered }
+                if (same == null) {
+                    kept += file
+                    if (bytes != null) keptByBytes[bytes] = file
+                } else {
+                    repairs += DriveRepair.Trash(id = file.id, supersededBy = same.id)
+                }
             }
+            // Every name of a group folds alike, and so do its numbered names: the search for a free number goes on from
+            // where the last one stopped.
+            var number = 2
             kept.mapIndexed { position, file ->
                 if (position == 0) {
                     ListedFile(name = file.name, file = file)
                 } else {
-                    val name = generateSequence(2) { it + 1 }
-                        .map { number -> conflictCopyName(file.name, number) }
-                        .first { LibraryFiles.identityKey(it) !in takenKeys }
+                    var name = conflictCopyName(file.name, number)
+                    while (LibraryFiles.identityKey(name) in takenKeys) name = conflictCopyName(file.name, ++number)
+                    number++
                     takenKeys += LibraryFiles.identityKey(name)
                     repairs += DriveRepair.Rename(id = file.id, name = name)
                     ListedFile(name = name, file = file)
@@ -76,9 +87,6 @@ internal object DriveListing {
             }
         }
     }
-
-    /** Equal only where Drive gave both a checksum: without one, two files cannot be shown to be one. */
-    private fun DriveFile.hasSameBytesAs(other: DriveFile) = sha256Checksum != null && sha256Checksum == other.sha256Checksum && size == other.size
 
     private val CREATION_ORDER = compareBy<DriveFile>({ it.createdTime }, { it.id })
 
