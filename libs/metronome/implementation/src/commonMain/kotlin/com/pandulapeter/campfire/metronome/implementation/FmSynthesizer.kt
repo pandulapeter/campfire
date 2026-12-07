@@ -30,7 +30,7 @@ internal object FmSynthesizer {
      * [durationMillis] and then released over the voice's release, after which the buffer ends.
      */
     fun render(notes: List<Int>, referencePitch: Int, durationMillis: Int, voice: FmVoice, sampleRate: Int): FloatArray {
-        val ringFrames = (durationMillis.coerceAtLeast(0) * sampleRate / 1_000.0).roundToInt()
+        val ringFrames = (durationMillis.coerceAtLeast(0).toLong() * sampleRate / 1_000.0).roundToInt()
         val releaseFrames = (voice.releaseSeconds * sampleRate).roundToInt().coerceAtLeast(1)
         val output = FloatArray(ringFrames + releaseFrames)
         if (notes.isEmpty()) return output

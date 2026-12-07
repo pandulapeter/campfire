@@ -88,7 +88,7 @@ internal class AccompanimentRenderer(private val sampleRate: Int) {
     private fun holdMillisOf(voice: InstrumentVoice, longestMillis: Int) =
         (((longestMillis.coerceAtLeast(1) + 999) / 1_000) * 1_000).coerceAtMost(InstrumentSynthesizer.longestRingMillisOf(voice))
 
-    private fun framesOf(millis: Int) = (millis.coerceAtLeast(0) * sampleRate / 1_000.0).roundToInt()
+    private fun framesOf(millis: Int) = (millis.coerceAtLeast(0).toLong() * sampleRate / 1_000.0).roundToInt()
 
     /**
      * The sounds a hit is played as, each with the share of the hit's gain it keeps: itself, but for a drum hit striking

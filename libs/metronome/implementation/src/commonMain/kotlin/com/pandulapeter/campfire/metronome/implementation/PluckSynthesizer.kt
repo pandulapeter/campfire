@@ -49,7 +49,7 @@ internal object PluckSynthesizer {
         sampleRate: Int,
         partners: List<Int?> = emptyList(),
     ): FloatArray {
-        val ringFrames = (durationMillis.coerceAtLeast(0) * sampleRate / 1_000.0).roundToInt()
+        val ringFrames = (durationMillis.coerceAtLeast(0).toLong() * sampleRate / 1_000.0).roundToInt()
         val releaseFrames = (voice.releaseSeconds * sampleRate).roundToInt().coerceAtLeast(1)
         val output = FloatArray(ringFrames + releaseFrames)
         if (notes.isEmpty()) return output

@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AccompanimentRendererTest {
 
@@ -65,6 +66,13 @@ class AccompanimentRendererTest {
         assertEquals(1, muted.hitsOfBeat(0, 0).size)
         assertEquals(before, muted.sounds.map { it.id }.toSet())
         assertEquals(before, loopWith(1f).sounds.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `a hit held for half a minute at a high sample rate is still damped after it is struck`() {
+        val pattern = MetronomePattern(bpm = 30, accompaniment = Accompaniment(listOf(track(InstrumentVoice.PAD, listOf(52), 30_000)), bars = 1))
+        val hit = AccompanimentRenderer(sampleRate = 96_000).loopOf(pattern)!!.hitsOfBeat(0, 0).single()
+        assertTrue((hit.dampFrames ?: 0) >= 0)
     }
 
     private fun track(voice: InstrumentVoice, notes: List<Int>, durationMillis: Int, level: Float = 1f) =

@@ -39,7 +39,7 @@ internal object ToneSynthesizer {
 
     /** The samples of [notes] (MIDI note numbers) held together at [referencePitch] (A4 in Hz) for [durationMillis]. */
     fun render(notes: List<Int>, referencePitch: Int, durationMillis: Int, sampleRate: Int): FloatArray {
-        val holdFrames = (durationMillis.coerceAtLeast(0) * sampleRate / 1_000.0).roundToInt()
+        val holdFrames = (durationMillis.coerceAtLeast(0).toLong() * sampleRate / 1_000.0).roundToInt()
         val releaseFrames = (RELEASE_SECONDS * sampleRate).roundToInt().coerceAtLeast(1)
         val fadeInFrames = (FADE_IN_SECONDS * sampleRate).coerceAtLeast(1.0)
         val output = FloatArray(holdFrames + releaseFrames)
