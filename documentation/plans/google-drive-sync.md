@@ -12,9 +12,10 @@
 **Status:** third draft, 2026-12-06, checked against Google's documentation as it read that day; each step below says
 what of it is built. **Done** (2026-12-07): Phase 0 (every spike passed), Phase 1 (E1, E2), D1 (but the provider joining
 `SyncProviders`), D3, D4, D5, D6's copies and links (its download address is P3's), D7's `FakeDrive`, `DriveListing`,
-per-call, and engine suites, D2's seam, and a review of all of it ("Review, 2026-12-07" below). The provider is on
-`main`, in no build's `SyncProviders`: nothing of it reaches a user. **Left:** D2 (sign-in on every platform, the token
-sources, the wiring), the simulation by hand with many more seeds, then Phases 3 and 4.
+per-call, and engine suites, D2's seam and its credentials fixture (`upgrade-5.8.2`), every owner step, and a review of
+all of it ("Review, 2026-12-07" below). The provider is on `main`, in no build's `SyncProviders`: nothing of it reaches
+a user. **Left:** D2 (sign-in on every platform, the token sources, the wiring), the restored library's merge the owner
+decided ("Review"), the simulation by hand with many more seeds, then Phases 3 and 4.
 
 **Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
 and shared links, on Android, iOS, desktop, and the web.
@@ -62,7 +63,7 @@ Google refusing the embedded secret.
 
 ## Owner steps (nobody else can do these; start now, verification takes days)
 
-**Done** (2026-12-07), except step 5's Actions secrets. The test accounts are the owner's dedicated testing Google
+**Done** (2026-12-07), step 5's Actions secrets included. The test accounts are the owner's dedicated testing Google
 account (signed in on the `Medium_Phone` emulator) and a Dropbox account of its own: every live sync test, on every
 platform and for both providers, runs on those, never on the owner's own accounts and library (seed them from the demo
 library or a copy of the owner's songs). Project `campfire-517007` ("Campfire"):
@@ -289,8 +290,8 @@ and `redirect` is not nullable, which Android's native path (no redirect) must c
 
 **Built ahead in `GoogleDriveSyncProvider`:** the authorization URL, the exchange with or without a secret, the scope
 check, the account from `about.get` (asked before anything is stored, so no account is ever saved without its id), a
-disconnect that forgets, and `SyncCredentialsDocument.extras`. **Owed for `extras` before the next release, Drive or
-not** (Dropbox's credentials are written with it): the `upgrade-<last tag>` fixture and its test, below. Left: every
+disconnect that forgets, and `SyncCredentialsDocument.extras`, with its fixture (`upgrade-5.8.2`,
+`SyncCredentialsUpgradeFrom582Test`). Left: every
 authenticator path, the redirect's path and nullability, Android's native path, the token sources, the wiring, and
 this step's tests. The redirects per platform:
 
@@ -582,6 +583,10 @@ Nothing to add if every gate passes: both providers do everything, and the UI ne
   export's Link tab (`ExportActionButton`, `LinkAction.CONNECT`). Each shows one button per provider of the build, with
   the design system's own button, in the order Dropbox, Google Drive; with one provider it looks as today. No sheet.
   Google's branding rules apply to a button naming Drive: its name in full, no altered logo.
+- **Onboarding and sharing offer the choice, never Dropbox alone** (owner, 2026-12-07): the onboarding sync page's
+  message, buttons, and any text or picture promoting Dropbox, and the export's Link tab while disconnected (its
+  explanation of what a shared link needs and its Connect), name every service the build offers and let the user pick
+  one there; nothing on either says or implies Dropbox is the way to sync or share.
 - **`ConnectionFailed` offers only its own provider** and Disconnect (done in Settings, `providerToConnect`; the
   onboarding page and the export's Link tab offer Connect only while disconnected). The "connect again" paths
   (Library's shared links, the Link tab's lost permission) already use the account's provider.
@@ -687,13 +692,14 @@ it; runs started on every device by Drive's trash purge and by a stopped copy; a
 about a whole library at once; and smaller contract breaches (spelling, a copy's `Conflict`, validation before any
 request).
 
-**For the owner.** A library the user trashes in Drive and restores weeks later merges as the *older* duplicate, and
+**Decided by the owner** (2026-12-07): the second option, built before Phase 4. A library the user trashes in Drive and restores weeks later merges as the *older* duplicate, and
 the oldest file keeps a name: every song edited since comes back in its old version beside the current one (numbered,
 nothing lost), but `preferences.json` and `shared-links.json` cannot be numbered, so the restored, older ones win and
 the current ones go to the trash (`supersededBy`, restorable): preferences roll back and shares made since leave the
-list, their links working on. Options: keep (rare, and what the user restored); or let the folder document of the
-library this device was writing into win over one from another library folder. Not decided here, since it changes
-which version stands.
+list, their links working on. The options were to keep that (rare, and what the user restored) or to let the folder
+document of the library this device was writing into win over one from another library folder; the owner chose the
+second, so the current preferences and shares stand and the restored ones go to the trash. Songs are unchanged: both
+versions stay, numbered. Built in D3's merge, with a test on `FakeDrive` (trash, edit on, restore, and a run).
 
 **Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
 
