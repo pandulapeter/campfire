@@ -62,16 +62,19 @@ public object ChordProTokens {
      * cells, since a note there (`x2`, `(twice)`) is never a chord name. A left margin is read as cells only when it is
      * made of them, the line's first bar line is a plain `|`, and the right margin holds no label either: a part name
      * is written before a `||` or a `|:` (`A || G7 . |`), and a line with a label on its right has its margins in use.
+     * Where the grid's shape ([margins], [GridShapes]) gives a side a margin, that side is in use whatever it holds: in
+     * `{start_of_grid shape="1+4x2+4"}`, the `A` of `A | C . | G . |` is a label.
      *
      * A row opened by a `|S` is a strum pattern ([GridStrums]).
      */
-    internal fun parseGridTokens(trimmedLine: String): List<GridToken> {
+    internal fun parseGridTokens(trimmedLine: String, margins: GridShapes.Margins? = null): List<GridToken> {
         val words = words(trimmedLine).map { it.value }
         if (words.firstOrNull()?.let(GridStrums::opensRow) == true) return GridStrums.parseRow(words)
         val firstBarIndex = words.indexOfFirst { isBar(it) }
         val lastBarIndex = words.indexOfLast { isBar(it) }
-        val isRightMarginCells = firstBarIndex >= 0 && words.drop(lastBarIndex + 1).all(::isMarginCell)
-        val isLeftMarginCells = isRightMarginCells && words[firstBarIndex] == PLAIN_BAR && words.take(firstBarIndex).all(::isMarginCell)
+        val isRightMarginCells = firstBarIndex >= 0 && (margins?.right ?: 0) == 0 && words.drop(lastBarIndex + 1).all(::isMarginCell)
+        val isLeftMarginCells = isRightMarginCells && (margins?.left ?: 0) == 0 && words[firstBarIndex] == PLAIN_BAR &&
+            words.take(firstBarIndex).all(::isMarginCell)
         return words.mapIndexed { index, word ->
             when {
                 index < firstBarIndex && !isLeftMarginCells -> GridToken.Text(word)

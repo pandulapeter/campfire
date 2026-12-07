@@ -272,6 +272,7 @@ internal object ChordProChordRewriter {
         val writtenLines = ChordProLines.splitLines(text)
         val lines = writtenLines.toMutableList()
         val tabLineIndices = mutableListOf<Int>() // The tab environment being collected: it is rewritten as a whole.
+        var gridMargins: GridShapes.Margins? = null
         ChordProLineScanner.scan(writtenLines).forEach { line ->
             val index = line.index
             val rawLine = line.raw
@@ -284,6 +285,7 @@ internal object ChordProChordRewriter {
                     // selector is read whichever instrument it names, so it is renamed with the rest.
                     if (!line.isDelegated) ChordProDefinitions.selectorOf(directive.name)?.let { lines[index] = rewriteDefinition(rawLine, it) }
                     if (ChordProDirectives.hasSelectorSuffix(directive.name)) return@forEach
+                    if (ChordProEnvironments.startOfEnvironment(directive.name) == GRID) gridMargins = GridShapes.marginsOf(directive.value)
                     if (ChordProEnvironments.startOfEnvironment(directive.name) != null || ChordProEnvironments.endOfEnvironment(directive.name) != null) {
                         lines.rewriteTab(tabLineIndices, rewriteTab)
                     }
@@ -300,7 +302,7 @@ internal object ChordProChordRewriter {
                 }
 
                 environment == TAB -> tabLineIndices += index
-                environment == GRID -> lines[index] = rewriteGridLine(rawLine, line.trimmed, rename)
+                environment == GRID -> lines[index] = rewriteGridLine(rawLine, line.trimmed, gridMargins, rename)
                 environment in ChordProEnvironments.delegateEnvironments -> Unit
                 else -> lines[index] = rewriteLineChords(rawLine, rename)
             }
@@ -413,11 +415,11 @@ internal object ChordProChordRewriter {
         return content.substring(0, leading) + renamed + content.substring(content.trimEnd().length)
     }
 
-    private fun rewriteGridLine(rawLine: String, trimmedLine: String, rename: (String) -> String): String {
+    private fun rewriteGridLine(rawLine: String, trimmedLine: String, margins: GridShapes.Margins?, rename: (String) -> String): String {
         // The ranges and the tokens are zipped by index, which is only safe because both are the same list of words:
         // parseGridTokens reads the line through ChordProTokens.words as well.
         val matches = ChordProTokens.words(trimmedLine)
-        val tokens = ChordProTokens.parseGridTokens(trimmedLine)
+        val tokens = ChordProTokens.parseGridTokens(trimmedLine, margins)
         val body = buildString {
             var consumedUntil = 0
             matches.forEachIndexed { index, match ->

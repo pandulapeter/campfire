@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
+import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.abc.AbcLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
@@ -147,6 +148,7 @@ public object ChordProParser {
         var isGermanNotated = notation == ChordNotation.GERMAN
         val imageSources = mutableSetOf<String>()
         val attachmentSources = mutableSetOf<String>()
+        var gridMargins: GridShapes.Margins? = null
         ChordProLineScanner.read(text).forEach { line ->
             // Read as generously as ChordProImages.referencedSources reads them, which a directive line that is not an
             // image cannot be outside an environment handed to another program, so only those and `#` lines are read again.
@@ -170,6 +172,7 @@ public object ChordProParser {
             val environment = line.environment
             val directive = line.directive
             if (directive != null) {
+                if (ChordProEnvironments.startOfEnvironment(directive.name) == GRID) gridMargins = GridShapes.marginsOf(directive.value)
                 if (!ChordProDirectives.hasSelectorSuffix(directive.name)) {
                     if (directive.name == TRANSPOSE) {
                         transposition.consume(directive.value)
@@ -187,7 +190,7 @@ public object ChordProParser {
             val isLookingForChords = shouldDetectChords && !hasChords
             val isLookingForNotation = !isGermanNotated && mayHoldGermanName(rawLine, environment)
             if (!isLookingForChords && !isLookingForNotation) return@forEach
-            val names = writtenChordNames(rawLine, trimmedLine, environment)
+            val names = writtenChordNames(rawLine, trimmedLine, environment, gridMargins)
             if (isLookingForChords) {
                 // A tab is chords to the transposition as long as it has a staff to move or chord names over it.
                 hasChords = names.isNotEmpty() || (environment == TAB && ChordProTokens.isStaffLine(rawLine))
@@ -221,9 +224,9 @@ public object ChordProParser {
     private fun String.hasGermanLetter() = GERMAN_LETTER in this || GERMAN_LETTER.lowercaseChar() in this
 
     /** The names one line of the body hands to a chord rewrite, by the environment it stands in. */
-    private fun writtenChordNames(rawLine: String, trimmedLine: String, environment: String?) = when (environment) {
+    private fun writtenChordNames(rawLine: String, trimmedLine: String, environment: String?, gridMargins: GridShapes.Margins?) = when (environment) {
         TAB -> ChordProTabTransposer.chordNames(listOf(rawLine))
-        GRID -> ChordProTokens.parseGridTokens(trimmedLine).filterIsInstance<GridToken.Chord>().flatMap { ChordProTokens.cellChords(it.name) }
+        GRID -> ChordProTokens.parseGridTokens(trimmedLine, gridMargins).filterIsInstance<GridToken.Chord>().flatMap { ChordProTokens.cellChords(it.name) }
         in ChordProEnvironments.delegateEnvironments -> emptyList()
         else -> parseLyrics(rawLine).chords.filter { !it.isAnnotation }.map { it.name }
     }
@@ -261,7 +264,11 @@ public object ChordProParser {
             // inside whatever section is running, and a song with a solo written as a line of chords over a tab is
             // one section rather than three.
             lineMode(environment)?.let { mode ->
-                section.openLineMode(mode, ChordProEnvironments.label(directive.value), ChordProEnvironments.selectorOf(name))
+                if (mode == LineMode.GRID) {
+                    section.openLineMode(mode, GridShapes.labelOf(directive.value), gridMargins = GridShapes.marginsOf(directive.value))
+                } else {
+                    section.openLineMode(mode, ChordProEnvironments.label(directive.value), ChordProEnvironments.selectorOf(name))
+                }
                 return
             }
             if (environment.lowercase() in ChordProEnvironments.delegateEnvironments) {

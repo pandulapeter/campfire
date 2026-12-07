@@ -77,6 +77,10 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
 - **A grid row opened by `|S` (or `|s`, without bar lines) is a strum pattern** (`GridStrums`): its strokes are never
   chords, whatever the notation; each stroke is a `GridStroke` (down, up, muted), what it is rather than how it is drawn;
   the song view draws the arrows and reads the words. A grid's bars, as written and as heard, are `grid/`'s.
+- **A grid's shape** (`shape="1+4x2+4"`, or the older `{start_of_grid 1+4x2+4}`, `GridShapes`) makes a side it gives a
+  margin a label, whatever it holds, for every reader of grid lines (parser, summary, text rewrites, highlighting), so
+  it is never drawn, played, or transposed as a bar; a side it gives none, and a grid with no shape, keep
+  `parseGridTokens`' reading of a row without outer bar lines.
 - **A backing style** (`backing/`) is delegated and left out of the song altogether, its directives included.
 - **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
   and Pango spellings) in a lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text,

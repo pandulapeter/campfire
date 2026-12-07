@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -38,6 +39,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEXT_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TRANSPOSE
+import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import com.pandulapeter.campfire.chordpro.syntax.ImageBlocks
 import com.pandulapeter.campfire.chordpro.syntax.MetadataKind
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
@@ -198,6 +200,8 @@ public object ChordProHighlighter {
         var saidOnce = before.saidOnce
         var hasHeaderKey = before.hasHeaderKey
         var abcBlock = before.abcBlock.takeIf { scanned.environment == ABC }
+        val gridStart = scanned.directive?.takeIf { ChordProEnvironments.startOfEnvironment(it.name) == GRID }
+        val gridMargins = if (gridStart != null) GridShapes.marginsOf(gridStart.value) else before.gridMargins.takeIf { scanned.environmentAfter == GRID }
         val index = scanned.index
         val line = scanned.raw
         val directive = scanned.directive
@@ -230,7 +234,7 @@ public object ChordProHighlighter {
             // brackets there are part of the tablature or of the notation, and the viewer leaves them alone too. The
             // other lines of a tab are rows of chord names, whose brackets the transposition renames. A grid has no
             // brackets at all: its cells are chords as they are, and the transposition renames them.
-            scanned.environment == GRID -> tokens += gridChordTokens(line, lineStart)
+            scanned.environment == GRID -> tokens += gridChordTokens(line, lineStart, before.gridMargins)
 
             // An ABC tune is the one delegated environment whose chords the app reads: its chord symbols, which the
             // notation draws over the staff and the import reads into the grid. A `%%begintext` block is free text.
@@ -266,11 +270,11 @@ public object ChordProHighlighter {
         if (scanned.environmentAfter != ABC) abcBlock = null
         return if (
             scanned.environmentAfter == before.environment && saidOnce === before.saidOnce && hasHeaderKey == before.hasHeaderKey &&
-            abcBlock == before.abcBlock
+            abcBlock == before.abcBlock && gridMargins == before.gridMargins
         ) {
             before
         } else {
-            HighlightState(environment = scanned.environmentAfter, saidOnce = saidOnce, hasHeaderKey = hasHeaderKey, abcBlock = abcBlock)
+            HighlightState(environment = scanned.environmentAfter, saidOnce = saidOnce, hasHeaderKey = hasHeaderKey, abcBlock = abcBlock, gridMargins = gridMargins)
         }
     }
 
@@ -367,8 +371,8 @@ public object ChordProHighlighter {
      * plain. The words are counted on the line as it is written rather than trimmed, which is the same words at the
      * offsets the editor needs.
      */
-    private fun gridChordTokens(line: String, lineStart: Int): List<Token> = ChordProTokens.words(line)
-        .zip(ChordProTokens.parseGridTokens(line.trim()))
+    private fun gridChordTokens(line: String, lineStart: Int, margins: GridShapes.Margins?): List<Token> = ChordProTokens.words(line)
+        .zip(ChordProTokens.parseGridTokens(line.trim(), margins))
         .filter { (_, token) -> token is GridToken.Chord }
         .map { (word, _) -> Token(TokenType.CHORD, lineStart + word.range.first, lineStart + word.range.last + 1) }
 

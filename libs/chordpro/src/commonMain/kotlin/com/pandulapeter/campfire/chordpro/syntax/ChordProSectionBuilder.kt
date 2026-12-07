@@ -94,6 +94,9 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
      * the end of the environment reads them ([finishLineMode]).
      */
     private var hasLineModeLine = false
+
+    /** The margins the open grid's shape gives its lines ([GridShapes]), or null where it names none. */
+    private var gridMargins: GridShapes.Margins? = null
     private val lineModeComments = mutableListOf<Int>()
 
     /**
@@ -136,8 +139,9 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
      * running the section's own heading wins, and the environment's label is carried by its lines instead
      * ([ChordProLine.Tab.label], [ChordProLine.Grid.label]), which is where a viewer finds "Riff" for the run.
      */
-    fun openLineMode(mode: LineMode, label: String?, selector: String? = null) {
+    fun openLineMode(mode: LineMode, label: String?, selector: String? = null, gridMargins: GridShapes.Margins? = null) {
         startLineMode(mode, label, selector, delegatedEnvironment = null)
+        this.gridMargins = gridMargins
     }
 
     /**
@@ -166,6 +170,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         lineMode = mode
         lineModeLabel = label
         lineModeSelector = selector.takeIf { mode != LineMode.GRID }
+        gridMargins = null
         this.delegatedEnvironment = delegatedEnvironment
         hasTabLine = false
         hasLineModeLine = false
@@ -335,7 +340,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         lines += when (lineMode) {
             LineMode.TAB -> ChordProLine.Tab(rawLine, continuesEnvironment = hasTabLine, label = lineModeLabel, selector = lineModeSelector)
                 .also { hasTabLine = true }
-            LineMode.GRID -> ChordProLine.Grid(ChordProTokens.parseGridTokens(trimmedLine), label = lineModeLabel)
+            LineMode.GRID -> ChordProLine.Grid(ChordProTokens.parseGridTokens(trimmedLine, gridMargins), label = lineModeLabel)
             LineMode.VERBATIM -> verbatimLine(rawLine)
             null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor)
         }

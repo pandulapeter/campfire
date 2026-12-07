@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.syntax.GridShapes
+
 /**
  * What [ChordProHighlighter.highlight] found in [text]: its [tokens], and what it keeps of every line to read the next
  * version of the text from, so that an edit costs the lines it changed rather than the whole song. It is immutable, so
@@ -44,6 +46,8 @@ internal data class HighlightState(
     val saidOnce: Set<String>,
     val hasHeaderKey: Boolean,
     val abcBlock: String?,
+    /** The margins the shape of the grid open after the line gives its lines, read as the parser reads them. */
+    val gridMargins: GridShapes.Margins? = null,
 ) {
     companion object {
         val START = HighlightState(environment = null, saidOnce = emptySet(), hasHeaderKey = false, abcBlock = null)
