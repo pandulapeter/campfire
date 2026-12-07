@@ -72,6 +72,7 @@ internal class WebAudioOutput : AudioOutput {
     override fun start(isPreview: Boolean, createStream: (sampleRate: Int) -> ClickStream, listener: AudioOutputListener): AudioOutputStart {
         stop()
         installAudio()
+        if (!hasShapingCurve()) SoftClip.webCurve().let { it.forEachIndexed { index, point -> setShapingPoint(index, it.size, point.toDouble()) } }
         if (!openContext()) return AudioOutputStart.Unavailable
         sampleRate = contextSampleRate()
         val stream = createStream(sampleRate)
@@ -340,9 +341,14 @@ private fun openContext(): Boolean = js(
             };
         }
         // A gain of the session's own that everything plays through, so that a stop ramps one node to silence; a fresh
-        // one each session, the previous one's ramp having left it at zero.
+        // one each session, the previous one's ramp having left it at zero. Then the mix's soft knee, after the gain as
+        // the mixer's is after its fades, so that nothing clips at the destination.
         metronome.master = metronome.context.createGain();
-        metronome.master.connect(metronome.context.destination);
+        metronome.shaper = metronome.context.createWaveShaper();
+        metronome.shaper.curve = metronome.shapingCurve;
+        metronome.shaper.oversample = 'none';
+        metronome.master.connect(metronome.shaper);
+        metronome.shaper.connect(metronome.context.destination);
         // The session's context has run once its own resume resolves, after any suspend sent before it, not once its
         // state reads running: that may still be the previous session's, whose stop's suspend lands after it.
         metronome.hasRun = false;
@@ -363,6 +369,8 @@ private fun closeContext(): Unit = js(
         metronome.buffers = {};
         if (metronome.master) metronome.master.disconnect();
         metronome.master = null;
+        if (metronome.shaper) metronome.shaper.disconnect();
+        metronome.shaper = null;
         if (metronome.timer) metronome.timer.postMessage('stop');
         var waiting = metronome.waiting;
         metronome.waiting = null;
@@ -380,6 +388,21 @@ private fun contextTime(): Double = js("window.__campfireMetronome.context.curre
 private fun contextOutputLatency(): Double = js("window.__campfireMetronome.context.outputLatency || 0")
 
 private fun isContextRunning(): Boolean = js("window.__campfireMetronome.context.state === 'running'")
+
+private fun hasShapingCurve(): Boolean = js("!!window.__campfireMetronome.shapingCurve")
+
+/** Sets a point of the curve every session's output is shaped by ([SoftClip.webCurve]), once a page. */
+private fun setShapingPoint(index: Int, size: Int, point: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        if (!metronome.pendingCurve) metronome.pendingCurve = new Float32Array(size);
+        metronome.pendingCurve[index] = point;
+        if (index === size - 1) {
+            metronome.shapingCurve = metronome.pendingCurve;
+            metronome.pendingCurve = null;
+        }
+    }"""
+)
 
 private fun hasSessionRun(): Boolean = js("window.__campfireMetronome.hasRun === true")
 

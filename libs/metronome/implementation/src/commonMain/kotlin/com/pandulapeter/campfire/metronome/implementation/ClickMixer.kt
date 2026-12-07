@@ -117,7 +117,7 @@ internal class ClickMixer(private val sampleRate: Int) {
             if (sound.startFrame + sound.samples.size <= end || sound.endFrame <= end) iterator.remove()
         }
         for (index in 0 until frames) {
-            output[index] = (mixBuffer[index].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
+            output[index] = (SoftClip.of(mixBuffer[index]) * Short.MAX_VALUE).toInt().toShort()
         }
         position = end
     }

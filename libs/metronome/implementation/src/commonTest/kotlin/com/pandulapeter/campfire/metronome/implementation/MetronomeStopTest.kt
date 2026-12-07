@@ -213,7 +213,11 @@ class MetronomeStopTest {
         assertTrue((0 until fadeFrames / 4).maxOf { abs(played[it].toInt()) } > SOUNDING, "Nothing sounded when it was stopped.")
         for (index in 0 until TAIL_FRAMES) {
             val level = (1f - index.toFloat() / fadeFrames).coerceAtLeast(0f)
-            assertTrue(abs(faded[index].toInt()) <= abs(played[index].toInt()) * level + 1, "Frame $index of the fade is louder than its ramp: ${faded[index]} of ${played[index]}.")
+            // The fade is applied before the mix's soft knee, so the ramp is through it: the loudest mix the played
+            // sample can have come from (a sample truncates), faded, then shaped.
+            val mix = SoftClip.inverseOf(((abs(played[index].toInt()) + 1f) / Short.MAX_VALUE).coerceAtMost(MAX_SHAPED))
+            val ramp = SoftClip.of(mix * level) * Short.MAX_VALUE
+            assertTrue(abs(faded[index].toInt()) <= ramp + 1, "Frame $index of the fade is louder than its ramp: ${faded[index]} of ${played[index]}.")
         }
         val largestStep = { samples: ShortArray -> (1 until TAIL_FRAMES).maxOf { abs(samples[it] - samples[it - 1]) } }
         val slopeStep = Short.MAX_VALUE / fadeFrames + 2
@@ -228,5 +232,8 @@ class MetronomeStopTest {
         const val FRAMES_PER_SECOND = FakeAudioOutput.SAMPLE_RATE
         const val TAIL_FRAMES = FRAMES_PER_SECOND / 10
         const val SOUNDING = 300
+
+        /** Just under full scale, which the soft knee never reaches and whose inverse is infinite. */
+        const val MAX_SHAPED = 0.99999f
     }
 }

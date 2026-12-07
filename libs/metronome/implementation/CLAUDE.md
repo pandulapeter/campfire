@@ -88,6 +88,9 @@ virtual time.
   `TimeSource.Monotonic`, so the UI has one beat source. `Refused` (audio taken by a call) ends in `Stopped(reason)`.
 - A preview sounds only while stopped (a preview mixed into a playing click would be a doubled beat), holding the output
   open 1.5 s after the last tap, with preview focus (Android transient duck, iOS playback mixed with others), not playback's.
+- The mix passes a soft knee above 0.8 (`SoftClip`; the web a `WaveShaperNode` of the same curve after the master
+  gain), never a hard clip: a dense backing's accented beats would crackle. Fades are before it, so a fade's bound is
+  through the curve (`MetronomeStopTest`).
 
 ### No stop is a pop
 

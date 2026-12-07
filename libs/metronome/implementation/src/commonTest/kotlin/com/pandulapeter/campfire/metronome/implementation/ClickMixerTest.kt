@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ClickMixerTest {
@@ -170,6 +171,67 @@ class ClickMixerTest {
     )
 
     private fun pluck(note: Int) = PluckSynthesizer.render(listOf(note), referencePitch = 440, durationMillis = 400, voice = PluckVoice.GUITAR, sampleRate = SAMPLE_RATE)
+
+    @Test
+    fun `a dense backing under an accented click never reaches full scale`() {
+        val stream = ClickStream(SAMPLE_RATE, MetronomePattern(bpm = 120, accompaniment = denseRock()))
+        val output = ShortArray(4 * 2 * SAMPLE_RATE)
+        val chunk = ShortArray(960)
+        for (start in output.indices step chunk.size) {
+            stream.renderPcm(chunk, chunk.size)
+            chunk.copyInto(output, start)
+        }
+        val peak = output.maxOf { abs(it.toInt()) }
+        assertTrue(peak > SoftClip.KNEE * Short.MAX_VALUE, "The backing peaks at $peak, too quiet to test the knee.")
+        assertTrue(peak < Short.MAX_VALUE, "The backing reaches full scale.")
+    }
+
+    @Test
+    fun `a mix below the knee passes unchanged`() {
+        (-800..800).map { it / 1_000f }.forEach { sample -> assertEquals(sample, SoftClip.of(sample)) }
+    }
+
+    @Test
+    fun `the web’s shaping curve is the mixer’s soft clip`() {
+        val curve = SoftClip.webCurve()
+        curve.forEachIndexed { index, point ->
+            val sample = -SoftClip.WEB_CURVE_SPAN + 2 * SoftClip.WEB_CURVE_SPAN * index / (curve.size - 1)
+            assertEquals(SoftClip.of(sample), point)
+        }
+        assertEquals(0f, curve[curve.size / 2])
+        assertTrue(curve.all { abs(it) < 1f })
+    }
+
+    /**
+     * Four beats of a rock backing, hand-modelled on the arranger's: kick on one and three, an accented snare on two and
+     * four, eighth hats and bass, strums of six strings on one and three and five on the others, and a pad held a bar.
+     */
+    private fun denseRock(): Accompaniment {
+        val beat = Accompaniment.TICKS_PER_BEAT
+        fun track(vararg hits: Pair<Int, InstrumentHit>) = AccompanimentTrack(hits = hits.map { (tick, hit) -> AccompanimentHit(tick, hit) })
+        fun drum(key: Int, level: Float = 1f) = InstrumentHit(notes = listOf(key), durationMillis = 100, level = level, voice = InstrumentVoice.DRUMS)
+        val eighths = (0 until 8).map { it * beat / 2 }
+        return Accompaniment(
+            tracks = listOf(
+                track(0 to drum(36, level = 0.8f), 2 * beat to drum(36, level = 0.8f)),
+                track(beat to drum(38), 3 * beat to drum(38)),
+                track(*eighths.map { it to drum(42) }.toTypedArray()),
+                track(*eighths.map { it to InstrumentHit(notes = listOf(40), durationMillis = 230, voice = InstrumentVoice.BASS) }.toTypedArray()),
+                track(
+                    *(0 until 4).map { index ->
+                        val isStrong = index % 2 == 0
+                        index * beat to InstrumentHit(
+                            notes = if (isStrong) listOf(40, 47, 52, 56, 59, 64) else listOf(47, 52, 56, 59, 64),
+                            durationMillis = 450,
+                            level = if (isStrong) 1f else 0.8f,
+                        )
+                    }.toTypedArray(),
+                ),
+                track(0 to InstrumentHit(notes = listOf(52, 56, 59), durationMillis = 2_000, voice = InstrumentVoice.PAD)),
+            ),
+            bars = 1,
+        )
+    }
 
     private companion object {
         const val SAMPLE_RATE = 48_000
