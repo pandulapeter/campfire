@@ -17,11 +17,11 @@ review of all three before anything was built on them (the foundations review, b
 grid's reading of a bar, and how the engine renders and keeps its place. The arranger (step 4) turns a grid's bars and a
 style into that accompaniment, and the built-in styles (step 5) are written. The controller (step 6) plays a ChordPro
 text's grid as a layer of the click's engine, with the per-device mixer and the Features switch. The groovebox is
-playable in part (step 7): the Backing screen plays a draft of its own over a fixed four-bar grid, with its tempo, the
-click, a built-in style picked, and a step grid to edit the style with, its strings in every language. Next: the rest
-of step 7 (the chord lane's editing and its grid writer, the three deferred style writers, the track controls, the time
-signature and key, and its UI test) and step 8, before the backing in a song (step 9): the groovebox is
-where the voices and styles are heard and tuned while they loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
+built (step 7): the Backing screen plays a draft of its own, its style edited on a step grid with track controls and its
+progression on a chord lane, both written through `:libs:chordpro`'s writers and heard from the next beat, with its
+tempo, time signature, key, and click, its strings in every language and a UI test. The voices and the styles are still
+unjudged by ear: the owner's listening on the groovebox (step 1's, step 5's) is owed. Next: step 8, the groovebox saved,
+before the backing in a song (step 9). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -329,8 +329,8 @@ held to the next sounding step or the bar's end, `|` between bars, `strum` the g
 `snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `pad`. The directives are metadata nothing draws, kept out of
 `ChordProMetadata.custom` and the summaries. The writer edits the text (`withStyle`, `withStyleName`): a track line is
 matched to its track by its header, one still reading as its track is kept as written, and a style is normalized on its
-way in (`BackingStyle.normalized()`), so writing twice changes nothing. Left for step 7, which needs them: writing a
-changed track order, renaming a style, and removing one (`withStyle` keeps the file's order and finds a style by name). `grid/` holds `ChordProGridBars`, the
+way in (`BackingStyle.normalized()`), so writing twice changes nothing. Step 7 added the writers it needed: a
+changed track order (`withStyle`), a style renamed (`withStyleRenamed`), and one removed (`withoutStyle`). `grid/` holds `ChordProGridBars`, the
 written bars the song view's `GridBars` now draws from, and `ChordProGridPlayback` on the same bars (its playing-order
 rulings, trailing `x3` counts among them, are in `grid/CLAUDE.md`), and `ChordProGrids`, a song's grids. Since the
 foundations review a bar counts cells, not beats; a `shape`'s margin cells are a label, never a bar; a strum bar longer
@@ -445,20 +445,29 @@ counted in or joining), stop, and why the engine ended it.
 The first place a backing is heard, and the test bench for the voices and the styles: step 1's listening and step 5's
 judging happen here, on the S9, an iPhone, and laptop speakers, while it loops.
 
-**Done, in part:** `:presentation:feature-backing`, a main screen among the tools beside the Metronome (route `backing`,
+**Done:** `:presentation:feature-backing`, a main screen among the tools beside the Metronome (route `backing`,
 Ctrl / Cmd + its number, its own icon), gone with the Features switch. Its draft (`BackingDraftText`, `BackingDraft`) is
-`{tempo}`, `{time: 4/4}`, the grid `| G . . . | C . . . | D . . . | G . . . |`, and a style of its own, kept as
-`UserPreferences.backingDraft` (on the device, never synced or in the library; a new data source would have taken a
-constructor parameter the view model has no room for). Pinned: the tempo (the song's tempo pill), the click (the
-backing's own, offered only while it plays, since a click alone there would count the Metronome tab's tempo), and play /
-stop; then the style picker (the 4/4 built-ins, each loaded as a copy, the draft written anew over the starting grid,
-as no writer takes a style out). The step grid: all of a pattern's bars in one sideways row, one resolution (the
-coarsest of eighths, triplets, and sixteenths the most tracks divide into), coarser tracks spread and written back as
-they were until edited, a track that cannot be edited (strum, unknown instrument, steps not dividing) shown so and played as
-written; a tap cycles a cell; the playhead is worked out from `heardBeat` and the tempo. Strings in all fourteen
-languages besides English. Left: the chord lane and the grid writer, the three style writers (track order, rename,
-remove), track add / remove / instrument / mute / solo / volume, the time signature and the key, and the UI test; the
-style names are the files' English ones.
+`{key}`, `{tempo}`, `{time}`, a grid starting as `| G . . . | C . . . | D . . . | G . . . |`, and a style of its own,
+kept as `UserPreferences.backingDraft` (on the device, never synced or in the library; a new data source would have
+taken a constructor parameter the view model has no room for); a draft kept without a `{key}` is in its grid's first
+chord's key, written on its next edit. Pinned: the tempo (the song's tempo pill), the click (the backing's own, offered
+only while it plays, since a click alone there would count the Metronome tab's tempo), and play / stop; then the style
+picker (the built-ins of the grid's meter, each loaded as a copy, the draft's own style taken out with `withoutStyle`),
+the time signature (`{time}` rewritten and the style refitted by beats, `BackingStyle.refitted`), and the key (the
+editor's stepper, moving the grid with `{key}`). The step grid: all of a pattern's bars in one sideways row, one
+resolution (the coarsest of eighths, triplets, and sixteenths the most tracks divide into), coarser tracks spread and
+written back as they were until edited, a track that cannot be edited (strum, unknown instrument, steps not dividing)
+shown so and played as written; a tap cycles a cell; the playhead is worked out from `heardBeat` and the tempo. Track
+controls: a sheet per track with its mute, solo, and volume (the session's, never written) and its instrument, Add
+track, Remove, and a one- or two-bar pattern; the style writers step 2 left (`withStyle` writing a changed track order,
+`withStyleRenamed`, `withoutStyle`). The chord lane: the grid's written bars through the grid writer
+(`ChordProGridWriter`: `barsOf`, `withBar`, `withBarAdded`, `withBarRemoved`), the bar heard lit, a bar's sheet
+dividing it into parts and a part into halves, each part's chord picked from the keys and the Chords tab's qualities,
+Add, Repeat, and Remove bar. Every edit goes into the draft's text and reaches the engine from the next beat, the loop
+keeping its place; a UI test (`BackingFlowTest`) plays the draft, lights the step and the bar, picks a chord, and
+switches the screen off. Strings in all fourteen languages besides English; the style names are the files' English
+ones. Unjudged by ear: the voices and the built-in styles still wait for the owner's listening here, on the S9, an
+iPhone, and laptop speakers.
 
 - `:presentation:feature-backing`, its navigation entry and icon (a main screen beside the Metronome), and its draft:
   the ChordPro text of "Where it is stored", kept on the device, starting from a built-in style over a short grid.
