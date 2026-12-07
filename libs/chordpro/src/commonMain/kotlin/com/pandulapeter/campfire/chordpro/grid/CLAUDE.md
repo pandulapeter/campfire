@@ -58,3 +58,16 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
   `ChordProTransposer.transpose`, which applies the song's `{transpose}`, mid-song ones included), they are the ones
   drawn. The song view reads each run's bars by itself, so a `%%` covering the first bar after a blank line, and the
   common bar length of an empty bar's width, are read per run there and per environment in playing.
+
+## Writing: the chord lane
+
+`ChordProGridWriter` reads (`barsOf`) and edits (`withBar`, `withBarAdded`, `withBarRemoved`) one grid of a text for the
+Backing screen's chord lane; its KDoc and tests pin the details.
+
+- **The lane is the written bars, never the heard ones**, named as `GridPlayedBar` names them, so the bar heard lights
+  its lane bar. Repeats, voltas, counts, `%`, and `%%` stay as written, and an edit inside a repeat changes every pass.
+- **Every other line, and every other character of an edited line, is kept**, as `BackingEdit` keeps them; writing
+  what was read changes no byte, and writing anything twice changes nothing.
+- **A strum row (`|S`) keeps its strokes under their bars**: its bar goes and comes with the chord bar, and cells are
+  spread over the strum bar's count where they divide it (`C G` over four strokes is `C . G .`). A `|s` row is left.
+- The grid's last bar is never removed: a grid with no line would renumber the ones after it.

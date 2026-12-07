@@ -89,7 +89,7 @@ public object ChordProTokens {
     }
 
     /** Whether [word], standing where a margin would, is a cell of the row instead: a beat, a repeat, or a cell of chords. */
-    private fun isMarginCell(word: String) =
+    internal fun isMarginCell(word: String) =
         word == "." || word == "%" || word == "%%" || cellChords(word).all(ChordProChordNames::isChordName)
 
     /** The bar lines of a grid, the repeats and the voltas (`|1`, `:|2`, `:|2>`) included. */
