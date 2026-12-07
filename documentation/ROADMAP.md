@@ -12,7 +12,9 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- **Google Drive sync**, as a second provider beside Dropbox. The groundwork landed for v5.1.0; spikes S1–S5 are next.
+- **Google Drive sync**, as a second provider beside Dropbox. The spikes passed, and the provider's folders, files,
+  change feed, and shared copies are on `main`, offered nowhere yet; sign-in is next, then the picker, the strings, and
+  the new link format.
   Plan: [google-drive-sync.md](plans/google-drive-sync.md)
 - **Page model retrained with Indian songs**: the full recipe, both models gated over two seeds each (about 43 hours on
   the GPU), shipped only if Ultimate Guitar and every language hold up and the Indian pages crop well.

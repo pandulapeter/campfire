@@ -9,10 +9,12 @@
 -->
 # Google Drive sync
 
-**Status:** third draft, 2026-12-06, checked against the code at v5.8.3 (139867fda) and against Google's documentation
-as it read that day. Nothing of the Drive work is implemented. The groundwork (provider-neutral credentials, the sync
-seams, `SyncFolder` over collections) is in the code and is described where a step builds on it. **Done since:**
-Phase 1 (E1, E2) and D2's seam (each provider's own redirect), 2026-12-06; the steps say what is left of them.
+**Status:** third draft, 2026-12-06, checked against Google's documentation as it read that day; each step below says
+what of it is built. **Done** (2026-12-07): Phase 0 (every spike passed), Phase 1 (E1, E2), D1 (but the provider joining
+`SyncProviders`), D3, D4, D5, D6's copies and links (its download address is P3's), D7's `FakeDrive`, `DriveListing`,
+per-call, and engine suites, D2's seam, and a review of all of it ("Review, 2026-12-07" below). The provider is on
+`main`, in no build's `SyncProviders`: nothing of it reaches a user. **Left:** D2 (sign-in on every platform, the token
+sources, the wiring), the simulation by hand with many more seeds, then Phases 3 and 4.
 
 **Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
 and shared links, on Android, iOS, desktop, and the web.
@@ -191,8 +193,8 @@ each answer in this file's table above (U → measured, with the date) before Ph
   same `anyoneWithLink`, 404 at once after `files.delete`, 403 without a key.
 - **S5 passes** (emulator, debug package and key, `play-services-auth` 22.0.0): before consent `authorize()` from the
   application `Context` asks for a resolution; after it, it answers a token silently, also after `clearToken`. The
-  result names no account: pin `setAccount` with the email from `about.get`. Not yet measured: two accounts on a
-  device, the grant removed (the S8 revoke ended it; measure with D2), an image without Play services.
+  result names no account: pin `setAccount` with the email from `about.get`. Not yet measured, left for D2: two accounts
+  on a device, the grant removed (the S8 revoke ended it), an image without Play services.
 - **S6** (200 trials each, a second client reading right after the first writes, six at a time): listings were current
   at once after a create and a rename, and the folder search after a create. After a **trash** the file was still
   listed in 149 of 200 (1–8 s); after a **move** the old parent still listed it in 6 of 200, twice for over 30 s. The
@@ -259,6 +261,10 @@ SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
 
 ### D1. Build keys
 
+**Done** (2026-12-07): the per-platform `generateGoogleDriveKeys*` tasks, `GoogleDriveKeys.kt` (`decodeBuildKey`,
+`isComplete`), and the publish workflows. Left, with D2: the provider joining `SyncProviders` where `isComplete` (and,
+on Android, where Play services answer).
+
 - Properties, each defaulting to empty in `gradle.properties`: `campfire.googleDrive.iosClientId`,
   `.desktopClientId`, `.desktopClientSecret`, `.webClientId`, `.webClientSecret`, `.apiKey`, and `.webApiKey` (empty
   means the web uses `.apiKey`). Android needs none.
@@ -270,7 +276,7 @@ SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
   them to Google. They are public by design; the encoding only keeps a scanner from "revoking a leak".
 - The provider joins `SyncProviders` only where its platform's values are present (and, on Android, where Play
   services answer), as Dropbox joins by its key. A fork or a debug build without them looks as today.
-- CI: the seven `publish-*.yml` workflows map the new secrets through `env:` and `write_local_properties.py`; they are
+- CI: the six `publish-<platform>.yml` workflows (`publish-all.yml` hands its secrets on) map the new secrets through `env:` and `write_local_properties.py`; they are
   not added to `require_secrets.py` until the release that turns Drive on (P4), so releases before it build without.
 
 ### D2. Sign-in
@@ -279,7 +285,14 @@ SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
 provider's own, handed to `prepareRedirectUri` and `authorize` by `SyncConnectionManager.connect`; no authenticator
 holds one, and a `desktopPort` of 0 listens on a port the system picks, named in the URI. Two gaps for Drive: `uri` is
 always `scheme://host`, which cannot say iOS's `com.googleusercontent.apps.<id>:/oauth2redirect` (extend it with a path),
-and `redirect` is not nullable, which Android's native path (no redirect) must change. The redirects per platform:
+and `redirect` is not nullable, which Android's native path (no redirect) must change.
+
+**Built ahead in `GoogleDriveSyncProvider`:** the authorization URL, the exchange with or without a secret, the scope
+check, the account from `about.get` (asked before anything is stored, so no account is ever saved without its id), a
+disconnect that forgets, and `SyncCredentialsDocument.extras`. **Owed for `extras` before the next release, Drive or
+not** (Dropbox's credentials are written with it): the `upgrade-<last tag>` fixture and its test, below. Left: every
+authenticator path, the redirect's path and nullability, Android's native path, the token sources, the wiring, and
+this step's tests. The redirects per platform:
 
 | Platform | Dropbox (unchanged) | Google Drive |
 |---|---|---|
@@ -326,6 +339,8 @@ and `redirect` is not nullable, which Android's native path (no redirect) must c
   (connect, back out, cancel, another account); disconnect sending no request.
 
 ### D3. The folders
+
+**Done** (2026-12-07): `DriveFolders`, tested in `GoogleDriveFoldersTest`.
 
 - **Layout**: a visible `Campfire` folder in My Drive holding `songs/`, `setlists/`, `files/` (one per
   `SyncCollection`, named by its `id`), `shared/`, and the documents `preferences.json`, `shared-links.json`, and
@@ -445,6 +460,8 @@ one scope covers sync and links. Per-call bounds in the browser as `DropboxTrans
 
 ### D5. Watching for changes
 
+**Done** (2026-12-07): `DriveChangeFeed`. A trashed library folder is reported as a document change, so a run follows.
+
 - `awaitChanges(cursor)`: `changes.list` from the token every 30 s for four minutes, cancellable between polls;
   `true` at the first change that is not a shared copy's, `false` at the end. A poll that cannot reach the service is
   `SyncNetworkException` (the watcher's backoff is built on when it comes). Two list calls a minute in front are 200
@@ -461,6 +478,9 @@ one scope covers sync and links. Per-call bounds in the browser as `DropboxTrans
   a run, as with Dropbox.
 
 ### D6. Shared links
+
+**Done** (2026-12-07): `DriveSharing` (the copy, the link, stopping, `NotPublic`). Left for P3: the download address
+and the import's answer to a copy flagged as abusive.
 
 - **The copy**: `shared/<shareId>.zip`, created like a library file (generated id), then **updated in place** by
   `files.update` after a `files.get` shows the expected head (else `Conflict`, which the engine drops). A copy that is
@@ -507,6 +527,10 @@ The order of worth, highest first. A test is behaviour, not a mirror of the code
 6. A guard against quadratic work in `DriveListing` over a 3,000-file listing (`assertTakesTimeInProportion`).
 
 ### D8. Docs, in the same changes
+
+**Done so far:** the Drive package's own `CLAUDE.md` (the module's points to it), `remote/api/CLAUDE.md`'s `stillHolds`
+and redirects, `sync/run/CLAUDE.md`'s known limit, and `shared/CLAUDE.md`'s note on a deleted copy. Left, with D2:
+sign-in per platform and the native authorization.
 
 `data/source/remote/implementation/CLAUDE.md` (a Google Drive section: versions are files, the folders, the overlay,
 the feed, links, sign-in per platform, never revoke; the provider-core section's redirects), `remote/api/CLAUDE.md`
@@ -624,7 +648,8 @@ app can touch only its own folder); the consent clicks are the owner's.
 1. Owner steps 1–5 (in parallel with Phase 1; nothing in Phase 1 needs Google).
 2. Phase 1 (E1, E2), landed.
 3. Phase 0's spikes as soon as the project exists; the table updated; gates and O1–O5 answered.
-4. Phase 2 in the order D1, `FakeDrive` with `DriveListing`, D3, D4, D5, D7's engine suites green, D2, D6.
+4. Phase 2 in the order D1, `FakeDrive` with `DriveListing`, D3, D4, D5, D7's engine suites green, D2, D6: all but D2
+   done (2026-12-07), D6 ahead of it.
 5. Phase 3 (P3 with the website), then Phase 4.
 
 - One worktree, a commit per step that compiles, landed on `main` as the `commit-messages` skill says; the `code-style`
