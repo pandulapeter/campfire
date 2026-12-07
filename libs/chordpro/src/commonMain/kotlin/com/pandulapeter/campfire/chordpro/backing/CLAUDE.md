@@ -40,9 +40,11 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   rewrites the first, and takes out the rest.
 - `{x_campfire_style: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
   line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
-  none and is left alone. A value written as no attributes is the name. `time` is the meter the pattern is written for,
-  as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or unreadable. Any other attribute (a later
-  `part="chorus"`) is kept as written when the line is rewritten, which happens only for a changed meter.
+  none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
+  value that is not all quoted attributes and has no `name` is the name, so `6=8 feel` and `Rock = Pop` stay names.
+  `time` is the meter the pattern is written for, as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or
+  unreadable. Any other attribute (a later `part="chorus"`), and a bare word among them, is kept as written when the
+  line is rewritten, which happens only for a changed meter or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track.
 - Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap` (drums), `bass`,

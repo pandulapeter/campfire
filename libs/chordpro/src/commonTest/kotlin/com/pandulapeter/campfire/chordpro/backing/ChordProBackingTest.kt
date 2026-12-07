@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStep.Hit
 import com.pandulapeter.campfire.chordpro.backing.BackingStep.Hold
 import com.pandulapeter.campfire.chordpro.backing.BackingStep.Note
@@ -61,6 +62,25 @@ class ChordProBackingTest {
     fun `the time attribute is the meter the style is written for and 4 4 where it has none or no readable one`() {
         val styles = ChordProBacking.stylesIn("{x_campfire_style: name=\"A\" time=\"3/4\"}\n{x_campfire_style: name=\"B\"}\n{x_campfire_style: name=\"C\" time=\"x\"}")
         assertEquals(listOf(3 to 4, 4 to 4, 4 to 4), styles.map { it.beats to it.unit })
+    }
+
+    @Test
+    fun `a style line’s attributes are read with bare values and stray words between them`() {
+        listOf("name=Rock time=3/4", "name=\"Rock\" time=3/4", "name=\"Rock\", time=\"3/4\"").forEach { value ->
+            val style = ChordProBacking.styleIn("{x_campfire_style: $value}\n{x_campfire_track: kick: x}", "Rock")
+            assertEquals(3 to 4, style?.let { it.beats to it.unit }, value)
+        }
+    }
+
+    @Test
+    fun `a style line read before bare values reads the same`() {
+        val quoted = ChordProBacking.styleIn("{x_campfire_style: name = \"Rock\" time = \"3/4\"}\n{x_campfire_track: kick: x}", "Rock")
+        assertEquals(3 to 4, quoted?.let { it.beats to it.unit })
+        listOf("6=8 feel", "Rock = Pop", "Driving rock", "time=3/4").forEach { name ->
+            val text = "{x_campfire_backing: $name}\n{x_campfire_style: $name}\n{x_campfire_track: kick: x}"
+            val style = ChordProBacking.styleIn(text, ChordProBacking.styleNameOf(ChordProParser.parse(text).metadata)!!)
+            assertEquals(name to (4 to 4), style?.let { it.name to (it.beats to it.unit) }, name)
+        }
     }
 
     @Test

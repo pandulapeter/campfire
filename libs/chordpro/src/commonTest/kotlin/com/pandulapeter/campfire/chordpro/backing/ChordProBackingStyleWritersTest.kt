@@ -96,6 +96,19 @@ class ChordProBackingStyleWritersTest {
     }
 
     @Test
+    fun `a bare name is renamed in place and other bare attributes are kept as written`() {
+        val bare = "{x_campfire_style: name=Rock time=3/4 part=verse}\n$kick"
+        assertEquals("{x_campfire_style: name=\"Pop\" time=3/4 part=verse}\n$kick", ChordProBacking.withStyleRenamed(bare, "Rock", "Pop"))
+    }
+
+    @Test
+    fun `a changed meter keeps a bare attribute as written`() {
+        val text = "{x_campfire_style: name=Rock part=verse}\n$kick"
+        val style = ChordProBacking.styleIn(text, "Rock")!!
+        assertEquals("{x_campfire_style: name=\"Rock\" time=\"3/4\" part=verse}\n$kick", ChordProBacking.withStyle(text, style.copy(beats = 3)))
+    }
+
+    @Test
     fun `a rename onto a name taken an empty name or an unknown style changes nothing`() {
         listOf("Waltz" to "Rock", "Rock" to "Waltz", "Rock" to " ", "Rock" to "Rock", "Polka" to "Pop").forEach { (name, newName) ->
             assertEquals(song, ChordProBacking.withStyleRenamed(song, name, newName))
