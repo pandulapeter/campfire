@@ -21,6 +21,8 @@ internal class FakeCloud(val provider: FakeSyncProvider = FakeSyncProvider()) : 
 
     override val repeatsNames = false
 
+    override val isReentrant = true
+
     override var onRequest: suspend (CloudRequest) -> Unit = {}
         set(value) {
             field = value

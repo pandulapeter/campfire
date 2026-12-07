@@ -50,6 +50,8 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
 
     override val repeatsNames = true
 
+    override val isReentrant = false
+
     override var onRequest: suspend (CloudRequest) -> Unit = {}
 
     override var onDownload: suspend (SyncKey) -> Unit = {}

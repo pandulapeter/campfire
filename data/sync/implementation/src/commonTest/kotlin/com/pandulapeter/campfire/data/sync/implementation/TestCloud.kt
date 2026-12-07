@@ -35,6 +35,14 @@ internal interface TestCloud {
     val repeatsNames: Boolean
 
     /**
+     * Whether a provider may be called again from inside one of its own requests, as a hook does when a user acts on the
+     * device while its run waits for an answer. Google Drive's holds a lock across some of its requests (the batch of new
+     * ids), which a call made there would wait for while the request waits for the call; the app's own actions never
+     * hold up a run's request like that, so the simulation takes none that calls the provider there.
+     */
+    val isReentrant: Boolean
+
+    /**
      * One device connecting: the stored connection, from which each call of the answer starts a process of the app, with
      * a provider of its own over the same credentials. Connecting again is a disconnect and a new connection.
      */

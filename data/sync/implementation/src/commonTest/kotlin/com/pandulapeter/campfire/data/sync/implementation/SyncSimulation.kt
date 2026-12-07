@@ -178,14 +178,15 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
     private val Device.label get() = "ABC"[devices.indexOf(this)].toString()
 
     /** Changes [device]'s library the way the app does: never two files whose names differ only by case or form. */
-    private suspend fun userStep(device: Device) {
+    private suspend fun userStep(device: Device, isInsideItsRequest: Boolean = false) {
         if (device in lostLibraries) return
         val files = device.library.files
         // Pictures are added and deleted only with the songs naming them: a save stores them, [prune] deletes them.
         val existing = files.keys.filter { it.kind.isDocument }.sortedBy { it.path }
         // Never a sharing action from inside the device's own shared-copy step, which a save during the run may come
-        // from: the app's actions wait for that step, which here would wait for them.
-        val canShare = !device.isSettlingSharedCopies && device !in stopping
+        // from: the app's actions wait for that step, which here would wait for them. Nor, over a provider that is not
+        // reentrant, from inside a request of the device's own.
+        val canShare = !device.isSettlingSharedCopies && device !in stopping && (cloud.isReentrant || !isInsideItsRequest)
         when {
             canShare && existing.isNotEmpty() && random.nextInt(8) == 0 -> existing.random(random).let { key ->
                 log += "${device.label} shares ${key.name}: ${sharing.share(device, key)}"
@@ -534,7 +535,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
                 val device = runningDevice!!.takeIf { it !in lostLibraries } ?: return
                 // Never a picture: nothing in the app writes over one.
                 val local = key?.takeIf { it.kind.isDocument }?.let { device.library.files.keys.firstOrNull { file -> file.isSameFileAs(it) } }
-                if (local != null && random.nextBoolean()) save(device, local) else userStep(device)
+                if (local != null && random.nextBoolean()) save(device, local) else userStep(device, isInsideItsRequest = true)
             }
             Fault.READ_FAILS -> runningDevice!!.library.let { library ->
                 library.onRead = {
