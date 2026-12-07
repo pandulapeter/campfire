@@ -87,6 +87,56 @@ class GoogleDriveFilesTest {
     }
 
     @Test
+    fun `an upload expecting a version renamed since is a conflict and writes nothing`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        drive.update(DriveRevision.idOf(base), name = "renamed.cho")
+        val files = drive.allFiles().size
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = device.upload(SONGS, "song.cho", "mine".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = files, actual = drive.allFiles().size)
+    }
+
+    @Test
+    fun `an upload expecting a version whose content moved just before it is a conflict and writes nothing`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        val id = DriveRevision.idOf(base)
+        drive.beforeRequest = { request ->
+            if (request.method == "GET" && request.fileId == id) {
+                drive.beforeRequest = {}
+                drive.locked { update(id, bytes = "outside".encodeToByteArray()) }
+            }
+        }
+        val files = drive.allFiles().size
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = device.upload(SONGS, "song.cho", "mine".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = files, actual = drive.allFiles().size)
+        assertEquals(expected = listOf("outside"), actual = liveSongs())
+    }
+
+    @Test
+    fun `an upload expecting a version deleted for good writes it again`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        drive.delete(DriveRevision.idOf(base))
+        val again = written(device.upload(SONGS, "song.cho", "edited".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = null, actual = drive.file(DriveRevision.idOf(again))!!.appProperties["replaces"])
+        assertEquals(expected = listOf("edited"), actual = liveSongs())
+    }
+
+    @Test
+    fun `an upload expecting a version deleted since whose name another file now holds is a conflict`() = runTest {
+        val editor = drive.provider().also { it.list() }
+        val other = drive.provider().also { it.list() }
+        val base = written(editor.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        other.list()
+        other.delete(listOf(RemoteDeletion(SONGS, "song.cho", base)))
+        written(other.upload(SONGS, "song.cho", "new".encodeToByteArray(), expectedRevision = null))
+        editor.list()
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = editor.upload(SONGS, "song.cho", "edited".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = listOf("new"), actual = liveSongs())
+    }
+
+    @Test
     fun `an upload expecting no file while one holds the name is a conflict`() = runTest {
         val first = drive.provider().also { it.list() }
         val second = drive.provider().also { it.list() }

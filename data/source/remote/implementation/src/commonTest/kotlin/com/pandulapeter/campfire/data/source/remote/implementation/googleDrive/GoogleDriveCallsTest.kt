@@ -59,6 +59,25 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a download whose version is replaced between its two requests answers the version it read with its revision`() = runTest {
+        val reader = drive.provider().also { it.list() }
+        val writer = drive.provider().also { it.list() }
+        val base = written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        reader.list()
+        writer.list()
+        var edited: String? = null
+        drive.beforeRequest = { request ->
+            if (edited == null && request.parameters["alt"] == "media") {
+                drive.beforeRequest = {}
+                edited = written(writer.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+            }
+        }
+        val downloaded = reader.download(SONGS, "song.cho", maxSize = 100)
+        assertEquals(expected = "v1" to base, actual = downloaded.bytes.decodeToString() to downloaded.revision)
+        assertEquals(expected = listOf("song.cho" to edited), actual = reader.list().files.map { it.name to it.revision })
+    }
+
+    @Test
     fun `a file over the limit is refused before its body`() = runTest {
         val device = drive.provider().also { it.list() }
         written(device.upload(SONGS, "song.cho", ByteArray(200), expectedRevision = null))
@@ -116,6 +135,21 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `the folder still holds a version two edits have replaced since`() = runTest {
+        val asker = drive.provider().also { it.list() }
+        val editor = drive.provider().also { it.list() }
+        val first = written(asker.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        editor.list()
+        val second = written(editor.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = first))
+        written(editor.upload(SONGS, "song.cho", "v3".encodeToByteArray(), expectedRevision = second))
+        val asked = listOf(RemoteDeletion(SONGS, "song.cho", first))
+        assertEquals(expected = asked.toSet(), actual = asker.stillHolds(asked))
+        editor.list()
+        editor.delete(listOf(RemoteDeletion(SONGS, "song.cho", editor.list().files.single().revision)))
+        assertEquals(expected = emptySet(), actual = asker.stillHolds(asked))
+    }
+
+    @Test
     fun `the folder still holds a file in a folder of its collection this device never found`() = runTest {
         val asker = drive.provider().also { it.list() }
         drive.missedBySearch += drive.allFiles().map { it.id }
@@ -165,6 +199,31 @@ class GoogleDriveCallsTest {
         drive.update(damaged.id, trashed = true, appProperties = mapOf("supersededBy" to DriveRevision.idOf(revision)))
         assertTrue(device.restoreDeleted(FILES, "ab.jpg"))
         assertEquals(expected = "picture", actual = drive.provider().also { it.list() }.download(FILES, "ab.jpg", maxSize = 100).bytes.decodeToString())
+    }
+
+    @Test
+    fun `a restore of a song edited twice before its deletion brings back its last version`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val first = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val second = written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = first))
+        val third = written(device.upload(SONGS, "song.cho", "v3".encodeToByteArray(), expectedRevision = second))
+        device.delete(listOf(RemoteDeletion(SONGS, "song.cho", third)))
+        val other = drive.provider().also { it.list() }
+        assertTrue(other.restoreDeleted(SONGS, "song.cho"))
+        assertEquals(expected = "v3", actual = other.also { it.list() }.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
+    }
+
+    @Test
+    fun `a restore of a song deleted twice brings back the later one`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val first = written(device.upload(SONGS, "song.cho", "first".encodeToByteArray(), expectedRevision = null))
+        device.delete(listOf(RemoteDeletion(SONGS, "song.cho", first)))
+        device.list()
+        val second = written(device.upload(SONGS, "song.cho", "second".encodeToByteArray(), expectedRevision = null))
+        device.delete(listOf(RemoteDeletion(SONGS, "song.cho", second)))
+        val other = drive.provider().also { it.list() }
+        assertTrue(other.restoreDeleted(SONGS, "song.cho"))
+        assertEquals(expected = listOf("second"), actual = other.list().files.map { other.download(SONGS, it.name, maxSize = 100).bytes.decodeToString() })
     }
 
     @Test
