@@ -32,3 +32,18 @@ internal val UserPreferences.Instrument.phraseVoice: InstrumentVoice
         UserPreferences.Instrument.KEYBOARD -> InstrumentVoice.ELECTRIC_PIANO
         UserPreferences.Instrument.OTHER -> InstrumentVoice.TONE
     }
+
+/**
+ * How far the scale sheet moves its scale from the octave over middle C on this instrument: an octave down for the
+ * basses, whose own register it is, and for the twelve-string, where the octave lands on the courses with an octave
+ * string (over middle C a first position scale is played on the unison courses alone, and the instrument would sound
+ * like any guitar). The partner an octave up keeps the twelve-string clear on a phone's speaker, and the bass voice's
+ * upper partials the bass.
+ */
+internal val UserPreferences.Instrument.scaleOctaveShift: Int
+    get() = when (this) {
+        UserPreferences.Instrument.BASS,
+        UserPreferences.Instrument.BASS_FIVE_STRING,
+        UserPreferences.Instrument.GUITAR_TWELVE_STRING -> -12
+        else -> 0
+    }

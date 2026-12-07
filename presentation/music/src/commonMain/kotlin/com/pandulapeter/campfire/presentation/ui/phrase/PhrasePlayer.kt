@@ -66,11 +66,15 @@ class PhrasePlayer(
     /** Whether a chord sheet's chord is being played, from [toggleChord] until its last strike is heard. */
     val isChordPlaying = _isChordPlaying.asStateFlow()
 
-    /** Plays [notes] (MIDI note numbers) once up as a scale, or stops them where a scale is still being played. */
-    fun toggleScale(notes: List<Int>) {
+    /**
+     * Plays [scaleNotes] (MIDI note numbers) once up as a scale, moved to the instrument's octave (`scaleOctaveShift`), or
+     * stops them where a scale is still being played.
+     */
+    fun toggleScale(scaleNotes: List<Int>) {
         if (playing == Kind.SCALE) return stop()
         val preferences = userPreferences.value
         val instrument = preferences?.instrument ?: UserPreferences.Instrument.GUITAR
+        val notes = scaleNotes.map { it + instrument.scaleOctaveShift }
         val partners = scalePartnersOf(notes, instrument.courses, preferences?.instrumentTuning)
         val voice = instrument.phraseVoice
         play(Kind.SCALE, voice, scalePhraseOf(notes, partners, voice), cueLeadMillis = SCALE_NOTE_LEAD_MILLIS)

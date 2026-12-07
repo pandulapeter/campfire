@@ -140,6 +140,20 @@ class PhrasePlayerTest {
     }
 
     @Test
+    fun `a bass plays its scale an octave down`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(testPreferences().copy(instrument = UserPreferences.Instrument.BASS))
+        player.toggleScale(listOf(60, 62, 64))
+        assertEquals(listOf(48, 50, 52), metronome.played.single().map { it.hit.notes.single() })
+    }
+
+    @Test
+    fun `a twelve-string plays its scale an octave down and doubled an octave up by its courses`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR_TWELVE_STRING))
+        player.toggleScale(listOf(60, 62, 64))
+        assertEquals(listOf(listOf(60), listOf(62), listOf(64)), metronome.played.single().map { it.hit.partners })
+    }
+
+    @Test
     fun `a twelve-string’s chord is struck on its courses`() = runTest(UnconfinedTestDispatcher()) {
         val player = player(testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR_TWELVE_STRING))
         player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)

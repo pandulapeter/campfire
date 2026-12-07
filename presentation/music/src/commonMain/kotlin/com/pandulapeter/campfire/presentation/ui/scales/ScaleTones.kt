@@ -17,7 +17,8 @@ import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 /**
  * The notes the scale sheet plays [scale] in from [root] (a pitch class, 0 for C), as MIDI note numbers: once up from
  * the root in the octave over middle C and on to the root an octave higher, where every instrument's notes are heard
- * clearly through a phone's speaker, whatever the instrument's own range.
+ * clearly through a phone's speaker; the player moves it an octave down for an instrument that needs it
+ * (`scaleOctaveShift`).
  */
 internal fun scaleToneNotes(scale: Scale, root: Int): List<Int> {
     val start = MIDDLE_C + root.mod(12)
