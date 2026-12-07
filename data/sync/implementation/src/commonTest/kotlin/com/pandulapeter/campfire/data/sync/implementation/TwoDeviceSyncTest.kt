@@ -52,12 +52,6 @@ abstract class TwoDeviceSyncTest {
     /** Another service, which a device moves its library to. */
     internal abstract fun TestScope.otherCloud(): TestCloud
 
-    /**
-     * Whether an edit leaves the folder's file under the spelling of the device that wrote it, as on Google Drive, where
-     * a version is a new file, rather than under the spelling the folder held.
-     */
-    internal open val folderTakesWrittenSpelling = false
-
     private lateinit var cloud: TestCloud
 
     private fun cloudTest(body: suspend TestScope.() -> Unit): TestResult = runTest {
@@ -278,7 +272,7 @@ abstract class TwoDeviceSyncTest {
 
         assertEquals(sharedContents() + ("Hallelujah.cho" to THERE.decodeToString()), a.contents)
         assertEquals(sharedContents() + ("hallelujah.cho" to THERE.decodeToString()), b.contents)
-        assertEquals(if (folderTakesWrittenSpelling) b.contents else a.contents, cloud.contents)
+        assertEquals(a.contents, cloud.contents)
         assertConverges(a, b, cloud)
     }
 
@@ -296,7 +290,7 @@ abstract class TwoDeviceSyncTest {
 
         assertEquals(sharedContents() + ("Hallelujah.cho" to THERE.decodeToString()), a.contents)
         assertEquals(sharedContents() + ("hallelujah.cho" to THERE.decodeToString()), b.contents)
-        assertEquals(if (folderTakesWrittenSpelling) b.contents else a.contents, cloud.contents)
+        assertEquals(a.contents, cloud.contents)
         assertConverges(a, b, cloud)
     }
 
@@ -317,7 +311,7 @@ abstract class TwoDeviceSyncTest {
 
         assertEquals(sharedContents() + ("$composed.cho" to THERE.decodeToString()), a.contents)
         assertEquals(sharedContents() + ("$decomposed.cho" to THERE.decodeToString()), b.contents)
-        assertEquals(if (folderTakesWrittenSpelling) b.contents else a.contents, cloud.contents)
+        assertEquals(a.contents, cloud.contents)
         assertConverges(a, b, cloud)
     }
 
@@ -645,6 +639,4 @@ class GoogleDriveTwoDeviceSyncTest : TwoDeviceSyncTest() {
     override fun TestScope.exactNamesCloud() = newCloud()
 
     override fun TestScope.otherCloud() = FakeCloud()
-
-    override val folderTakesWrittenSpelling = true
 }
