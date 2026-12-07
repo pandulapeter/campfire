@@ -270,7 +270,22 @@ class BackingPlayer(
         }
     }
 
+    /**
+     * The engine outlives the view model (an Android activity destroyed without finishing), so a backing an earlier player
+     * started may still be playing. It cannot be taken over: its text, its track mix, and its style's instruments went with
+     * that player, and left alone it would be heard under a screen showing Play and be dropped by the next click change.
+     * A plain click is left playing.
+     */
+    private fun stopOrphanedBacking() {
+        val playback = metronome.playback.value as? MetronomePlayback.Playing ?: return
+        if ((playback.pendingPattern ?: playback.pattern).accompaniment != null) {
+            println("Backing stopped: left by an earlier view model")
+            metronome.stop()
+        }
+    }
+
     init {
+        stopOrphanedBacking()
         startArranging()
         startFollowingMixer()
         startFollowingEngine()

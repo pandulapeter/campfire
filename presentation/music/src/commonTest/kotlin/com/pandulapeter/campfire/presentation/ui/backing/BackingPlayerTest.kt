@@ -268,6 +268,22 @@ class BackingPlayerTest {
         assertTrue(player.isPlaying.value)
     }
 
+    @Test
+    fun `a player built while the engine plays another player’s backing stops the engine`() = runTest(UnconfinedTestDispatcher()) {
+        player().start(draft("C . . ."))
+        player()
+        assertEquals(1, metronome.stops)
+        assertTrue(metronome.playback.value is MetronomePlayback.Stopped)
+    }
+
+    @Test
+    fun `a player built while a plain click plays leaves it playing`() = runTest(UnconfinedTestDispatcher()) {
+        metronome.start(click)
+        player()
+        assertEquals(0, metronome.stops)
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing)
+    }
+
     private fun TestScope.player(
         preferences: UserPreferences = testPreferences(),
         arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),

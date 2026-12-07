@@ -65,7 +65,7 @@ clock with the metronome" rules:
   rest from the settings.
 - **A new song or stretch takes effect from beat one of the next bar** (from the next beat where the tab's Tempo change
   says so, `MetronomeSettings.isChangeOnNextBar`), anything else from the next beat; a rebuilt view model does not stop
-  a playing click.
+  a playing click, but stops a backing, which it cannot take over.
 - Only the tab's or a song's taps, with the feature on (a song's also with its toolbar's metronome), and those of the
   scale and chord sheets, which play through the engine (`ui/phrase`), may open the web's audio device
   (`Metronome.setStartable`).
