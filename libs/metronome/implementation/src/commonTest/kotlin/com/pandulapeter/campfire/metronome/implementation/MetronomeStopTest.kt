@@ -1,0 +1,232 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.metronome.implementation
+
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentHit
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
+import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import com.pandulapeter.campfire.metronome.api.model.PhraseHit
+import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Every stop ends the sound in a fade, never a step: each test plays the same thing on two engines, stops one, and
+ * compares what both render from there, sample by sample, the way the outputs fed PCM pull it.
+ */
+class MetronomeStopTest {
+
+    private val output = FakeAudioOutput()
+    private val reference = FakeAudioOutput()
+    private val clicks = MetronomePattern(bpm = 120)
+    private val backing = MetronomePattern(
+        bpm = 120,
+        isClickSounding = false,
+        accompaniment = Accompaniment(
+            tracks = listOf(
+                AccompanimentTrack(hits = listOf(AccompanimentHit(tick = 0, hit = InstrumentHit(notes = listOf(48, 55, 64), durationMillis = 1_500, voice = InstrumentVoice.PAD)))),
+                AccompanimentTrack(hits = EIGHTHS.map { AccompanimentHit(tick = it, hit = InstrumentHit(notes = listOf(36, 42), durationMillis = 100, voice = InstrumentVoice.DRUMS)) }),
+            ),
+            bars = 1,
+        ),
+    )
+    private val phrase = listOf(
+        PhraseHit(atMillis = 0, hit = InstrumentHit(notes = listOf(40, 47, 52, 55, 59, 64), durationMillis = 2_000)),
+    )
+
+    /** In the background scope, since the loop that releases what is heard never idles: time is advanced by amounts. */
+    private fun TestScope.engineOn(output: FakeAudioOutput) = MetronomeEngine(
+        output = output,
+        scope = backgroundScope,
+        dispatcher = StandardTestDispatcher(testScheduler),
+        createSilentOutput = { FakeAudioOutput() },
+    )
+
+    @Test
+    fun `a stop in the middle of a click fades it out before the output closes`() = runTest {
+        assertStopsGracefully(playedFrames = FRAMES_PER_SECOND / 100, start = { it.start(clicks) }, stop = { it.stop() })
+    }
+
+    @Test
+    fun `a stop under a backing fades out its pad and drums before the output closes`() = runTest {
+        assertStopsGracefully(playedFrames = FRAMES_PER_SECOND * 3 / 10, start = { it.start(backing) }, stop = { it.stop() })
+    }
+
+    @Test
+    fun `a stop while a released pad’s room still rings fades out the room too`() = runTest {
+        assertStopsGracefully(playedFrames = FRAMES_PER_SECOND * 17 / 10, start = { it.start(backing) }, stop = { it.stop() })
+    }
+
+    @Test
+    fun `a stopped phrase fades out and its session closes on silence`() = runTest {
+        assertStopsGracefully(
+            playedFrames = FRAMES_PER_SECOND / 4,
+            start = { it.play(phrase, referencePitch = 440) },
+            stop = { it.stopPhrase() },
+            isClosed = false,
+        )
+    }
+
+    @Test
+    fun `a session lost to another app while a phrase rings fades out before it closes`() = runTest {
+        assertStopsGracefully(
+            playedFrames = FRAMES_PER_SECOND / 4,
+            start = { it.play(phrase, referencePitch = 440) },
+            stop = { output.listener!!.onLost(MetronomeStopReason.AUDIO_INTERRUPTED) },
+        )
+    }
+
+    @Test
+    fun `a click and its backing stopped by a lost audio focus fade out before the output closes`() = runTest {
+        assertStopsGracefully(
+            playedFrames = FRAMES_PER_SECOND / 3,
+            start = { it.start(backing.copy(isClickSounding = true)) },
+            stop = { output.listener!!.onLost(MetronomeStopReason.AUDIO_INTERRUPTED) },
+        )
+    }
+
+    @Test
+    fun `a failed output is closed at once since nothing can be played on it`() = runTest {
+        val engine = engineOn(output)
+        engine.start(backing)
+        runCurrent()
+        output.listener!!.onLost(MetronomeStopReason.OUTPUT_FAILED)
+        runCurrent()
+        assertEquals(1, output.stopCount)
+        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED), engine.playback.value)
+    }
+
+    @Test
+    fun `an output whose position stops moving is still closed after a moment`() = runTest {
+        val engine = engineOn(output)
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        advanceTimeBy(900)
+        assertEquals(0, output.stopCount)
+        advanceTimeBy(200)
+        assertEquals(1, output.stopCount)
+    }
+
+    @Test
+    fun `a stop is final and the click shows stopped at once while its fade plays`() = runTest {
+        val engine = engineOn(output)
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        runCurrent()
+        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        output.render(FRAMES_PER_SECOND / 10)
+        assertTrue(output.render(FRAMES_PER_SECOND * 2).all { it == 0.toShort() }, "Something sounded after the stop.")
+    }
+
+    @Test
+    fun `a start during a stop’s fade plays the latest pattern once the output has closed`() = runTest {
+        val engine = engineOn(output)
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        engine.start(clicks.copy(bpm = 90))
+        engine.update(clicks.copy(bpm = 100), fromNextBar = false)
+        runCurrent()
+        assertEquals(MetronomePlayback.Playing(clicks.copy(bpm = 100)), engine.playback.value)
+        assertEquals(listOf(false), output.starts)
+        output.playOut()
+        advanceTimeBy(10)
+        assertEquals(1, output.stopCount)
+        assertEquals(listOf(false, false), output.starts)
+        assertEquals(MetronomePlayback.Playing(clicks.copy(bpm = 100)), engine.playback.value)
+    }
+
+    @Test
+    fun `a stop during a start that waits for a fade starts nothing`() = runTest {
+        val engine = engineOn(output)
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        engine.start(clicks)
+        engine.stop()
+        runCurrent()
+        output.playOut()
+        advanceTimeBy(10)
+        assertEquals(listOf(false), output.starts)
+        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+    }
+
+    @Test
+    fun `a phrase asked for during a stop’s fade plays once the output has closed`() = runTest {
+        val engine = engineOn(output)
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        engine.play(phrase, referencePitch = 440)
+        runCurrent()
+        assertEquals(listOf(false), output.starts)
+        output.playOut()
+        advanceTimeBy(10)
+        assertEquals(listOf(false, true), output.starts)
+        assertEquals(PhrasePlayback.Playing(), engine.phrase.value)
+    }
+
+    /**
+     * Plays [start] on both engines for [playedFrames], has [stop] stop one of them, and checks what it renders from
+     * there against the other: the same sound under a ramp to silence over [ClickMixer.FADE_SECONDS], no step larger
+     * than the music's own plus what the ramp's slope adds, then nothing; and the output closed (where [isClosed]) only
+     * once that silence has been heard.
+     */
+    private fun TestScope.assertStopsGracefully(
+        playedFrames: Int,
+        start: (MetronomeEngine) -> Unit,
+        stop: (MetronomeEngine) -> Unit,
+        isClosed: Boolean = true,
+    ) {
+        val engine = engineOn(output)
+        val referenceEngine = engineOn(reference)
+        start(engine)
+        start(referenceEngine)
+        runCurrent()
+        assertTrue(output.render(playedFrames).contentEquals(reference.render(playedFrames)), "The two engines played apart.")
+        stop(engine)
+        runCurrent()
+        val faded = output.render(TAIL_FRAMES)
+        val played = reference.render(TAIL_FRAMES)
+        val fadeFrames = (ClickMixer.FADE_SECONDS * FRAMES_PER_SECOND).toInt()
+        assertTrue((0 until fadeFrames / 4).maxOf { abs(played[it].toInt()) } > SOUNDING, "Nothing sounded when it was stopped.")
+        for (index in 0 until TAIL_FRAMES) {
+            val level = (1f - index.toFloat() / fadeFrames).coerceAtLeast(0f)
+            assertTrue(abs(faded[index].toInt()) <= abs(played[index].toInt()) * level + 1, "Frame $index of the fade is louder than its ramp: ${faded[index]} of ${played[index]}.")
+        }
+        val largestStep = { samples: ShortArray -> (1 until TAIL_FRAMES).maxOf { abs(samples[it] - samples[it - 1]) } }
+        val slopeStep = Short.MAX_VALUE / fadeFrames + 2
+        assertTrue(largestStep(faded) <= largestStep(played) + slopeStep, "The fade stepped by ${largestStep(faded)}.")
+        assertEquals(0, output.stopCount, "The output closed before its fade was heard.")
+        output.heardFrame = Long.MAX_VALUE
+        advanceTimeBy(10)
+        if (isClosed) assertEquals(1, output.stopCount)
+    }
+
+    private companion object {
+        const val FRAMES_PER_SECOND = FakeAudioOutput.SAMPLE_RATE
+        const val TAIL_FRAMES = FRAMES_PER_SECOND / 10
+        const val SOUNDING = 300
+    }
+}

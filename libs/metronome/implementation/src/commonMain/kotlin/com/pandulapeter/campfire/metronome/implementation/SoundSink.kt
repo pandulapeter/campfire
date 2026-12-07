@@ -41,4 +41,10 @@ internal fun interface SoundSink {
 
     /** Fades out the accompaniment from [frame], or the earliest moment the sink can if that is later. */
     fun fadeOutAccompaniment(frame: Long) = Unit
+
+    /**
+     * Fades out everything handed over so far from [frame], or the earliest moment the sink can if that is later, and
+     * answers the frame from which nothing more is heard: the output closes only once that frame has been heard.
+     */
+    fun fadeOutAll(frame: Long): Long = frame
 }

@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 /**
  * Mixes clicks, a phrase's hits, and an accompaniment's into 16-bit PCM a chunk at a time, carrying a sound that does not
  * end within one chunk into the next, so that the output is the same however it is chunked. A faded sound ramps to
- * silence over [HIT_FADE_SECONDS] from the frame its fade starts at (never one already rendered, so a fade is never a
+ * silence over [FADE_SECONDS] from the frame its fade starts at (never one already rendered, so a fade is never a
  * cut), and one not yet started by then is dropped; the phrase's and the accompaniment's are faded apart, each being a
  * layer of its own. An accompaniment's hit played for less than it was rendered is damped here, from its own end, over
  * its voice's release, its room dying away as a room does ([RenderedSound.reverbDampDelayFrames]); a damping and a fade
@@ -25,7 +25,7 @@ internal class ClickMixer(private val sampleRate: Int) {
 
     private val voices = HashMap<Pair<MetronomeSound, ClickVoice>, FloatArray>()
     private val playing = ArrayList<PlayingSound>()
-    private val fadeFrames = (HIT_FADE_SECONDS * sampleRate).toInt().coerceAtLeast(1)
+    private val fadeFrames = (FADE_SECONDS * sampleRate).toInt().coerceAtLeast(1)
     private val cutFrames = (OPEN_HAT_CUT_SECONDS * sampleRate).toInt().coerceAtLeast(1)
     private val roomDampings = HashMap<Double, FloatArray>()
     private var mixBuffer = FloatArray(0)
@@ -66,6 +66,17 @@ internal class ClickMixer(private val sampleRate: Int) {
             val curve = roomDampings.getOrPut(sound.reverbDecayDbPerSecond) { Reverb.dampingCurve(sampleRate, sound.reverbDecayDbPerSecond) }
             dampFrom(dampFrom + sound.reverbDampDelayFrames, curve.size, curve)
         }
+    }
+
+    /**
+     * Fades out everything that sounds from the next frame rendered - clicks, a phrase, and an accompaniment with its room -
+     * dropping what has not started, and answers the frame from which the mix is silent, which an output closing for a
+     * stop plays up to rather than cutting a waveform short.
+     */
+    fun fadeOutAll(): Long {
+        playing.removeAll { it.startFrame >= position }
+        playing.forEach { it.fadeFrom(position, fadeFrames) }
+        return position + fadeFrames
     }
 
     /** Fades out every phrase's hit that sounds from the next frame rendered, and drops those not yet started. */
@@ -166,7 +177,8 @@ internal class ClickMixer(private val sampleRate: Int) {
     }
 
     companion object {
-        const val HIT_FADE_SECONDS = 0.02
+        /** Every fade's length: a stop's, a phrase's, and an accompaniment's taken away, short enough to read as a stop. */
+        const val FADE_SECONDS = 0.02
 
         /** How quickly a closed hi-hat silences an open one: a hand's or a pedal's stop, quicker than a fade. */
         const val OPEN_HAT_CUT_SECONDS = 0.005

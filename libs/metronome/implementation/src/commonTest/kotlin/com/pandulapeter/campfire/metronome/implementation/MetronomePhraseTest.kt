@@ -80,7 +80,9 @@ class MetronomePhraseTest {
         output.heardFrame = FRAMES_PER_SECOND
         advanceTimeBy(30)
         assertEquals(0, output.stopCount)
-        advanceTimeBy(2_000)
+        advanceTimeBy(1_500)
+        output.playOut()
+        advanceTimeBy(30)
         assertEquals(1, output.stopCount)
     }
 

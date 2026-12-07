@@ -194,6 +194,8 @@ class MetronomeEngineTest {
         engine.stop()
         engine.start(pattern)
         runCurrent()
+        output.playOut()
+        advanceTimeBy(RELEASE_STEP_MILLIS)
         earlier.onLost(MetronomeStopReason.OUTPUT_DISCONNECTED)
         earlier.onAudioIssueChanged(MetronomeAudioIssue.WAITING_FOR_GESTURE)
         runCurrent()
@@ -241,7 +243,8 @@ class MetronomeEngineTest {
         runCurrent()
         assertEquals(0, output.stopCount)
         advanceTimeBy(200)
-        runCurrent()
+        output.playOut()
+        advanceTimeBy(RELEASE_STEP_MILLIS)
         assertEquals(1, output.stopCount)
     }
 
@@ -290,12 +293,15 @@ class MetronomeEngineTest {
     }
 
     @Test
-    fun `a stop closes the output`() = runTest {
+    fun `a stop closes the output once its fade has been heard`() = runTest {
         val engine = engine()
         engine.start(pattern)
         runCurrent()
         engine.stop()
         runCurrent()
+        assertEquals(0, output.stopCount)
+        output.playOut()
+        advanceTimeBy(RELEASE_STEP_MILLIS)
         assertEquals(1, output.stopCount)
         assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
     }

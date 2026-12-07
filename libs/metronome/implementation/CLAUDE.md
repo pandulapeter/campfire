@@ -44,9 +44,9 @@ virtual time.
 - **`phrase` stops as the last hit is heard, not when it has rung out**: the engine keeps it sounding
   (`isPhraseSounding`) until its end is heard, which is what holds the output (and a stopped click's session) open and
   what `stopPhrase` still fades.
-- **A stop fades** (`ClickMixer.HIT_FADE_SECONDS`, 20 ms) from the next frame rendered; what is already queued plays
-  out, so nothing is cut. The click's `stop` under a phrase only ends the clicks and leaves the output to the phrase; a
-  click's `start` takes the output from it (no sheet that plays one lets the click be started).
+- **A phrase's stop fades** (`ClickMixer.FADE_SECONDS`, 20 ms) from the next frame rendered; what is already queued
+  plays out, so nothing is cut. The click's `stop` under a phrase only ends the clicks and leaves the output to the
+  phrase; a click's `start` takes the output from it (no sheet that plays one lets the click be started).
 
 ## Accompaniment
 
@@ -89,10 +89,27 @@ virtual time.
 - A preview sounds only while stopped (a preview mixed into a playing click would be a doubled beat), holding the output
   open 1.5 s after the last tap, with preview focus (Android transient duck, iOS playback mixed with others), not playback's.
 
+### No stop is a pop
+
+- **An output is never stopped, flushed, paused, or suspended mid-waveform**: a step from a sounding sample to silence
+  is heard as a pop, worst under a pad and its room. Every session ends through `closeOutput`: the stream ends its
+  clicks and loop and fades everything (`ClickMixer.fadeOutAll`; on the web the session's master gain node) over
+  `FADE_SECONDS` from the next frame, reports the frame it is silent from, and the output is stopped once that frame is
+  heard (or after 1 s where its position stops moving: a stalled or interrupted device). The stop is heard a queue's
+  depth late, and that queue may still hold a click; no beat is released after it.
+- That covers every stop: `stop` (the button, the backing's last layer, a screen left, the media session or
+  notification, the app being left, a Features switch, a silent click in the background), the hold after a phrase or a
+  preview, a preview session taken by a start, and a loss of focus, route, or session. Only `OUTPUT_FAILED` cuts at
+  once, nothing being left to play a fade on; and a process that ends (a desktop quit) is not waited for.
+- **The session ends at once, the output a moment later**: a start meanwhile shows as playing and opens the output once
+  it is free, with the pattern it has been updated to since; a phrase waits likewise, a preview is dropped. Tested on
+  rendered samples (`MetronomeStopTest`): after each kind of stop the sound stays under its ramp, steps no more than the
+  music's own plus the ramp's slope, then is silent before the output closes.
+
 ## Outputs
 
 ~20 ms chunks, ~100 ms queued (the slack a locked phone, a busy desktop, or a Kotlin/Native GC needs; latency is only
-heard at start and stop); a stop flushes.
+heard at start and stop); a stop flushes only once its fade has been heard.
 
 - **Android**: `AudioTrack` at the native rate, default performance mode (low latency buys nothing audible and
   underruns with the screen off). Owns audio focus (refusal = `Refused`, any loss stops) and
@@ -106,8 +123,9 @@ heard at start and stop); a stop flushes.
   `notifyOthersOnDeactivation`) and stops on interruption, `OldDeviceUnavailable`, engine configuration change, or media
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
-- **Web**: a phrase's hits are copied into buffers of their own and scheduled 50 ms ahead, each through a gain node a
-  fade ramps on the context's clock. An accompaniment's sounds are copied once as its loop arrives (the first before
+- **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources
+  are stopped and the context suspended. A phrase's hits are copied into buffers of their own and scheduled 50 ms
+  ahead, each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once as its loop arrives (the first before
   the session's clock starts, every later one before the clock is read for that pull), freed once neither the playing
   loop nor one coming in uses them, and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut
   hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a backing hit more

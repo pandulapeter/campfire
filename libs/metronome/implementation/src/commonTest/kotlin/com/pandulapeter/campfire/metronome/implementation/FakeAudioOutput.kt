@@ -43,6 +43,26 @@ internal class FakeAudioOutput(var result: AudioOutputStart = AudioOutputStart.S
         stopCount++
     }
 
+    /** Renders the next [frames] of the stream a chunk at a time, as a feeding thread does, and answers them. */
+    fun render(frames: Int): ShortArray {
+        val samples = ShortArray(frames)
+        val chunk = ShortArray(AudioOutput.chunkFrames(SAMPLE_RATE))
+        var rendered = 0
+        while (rendered < frames) {
+            val count = minOf(chunk.size, frames - rendered)
+            stream!!.renderPcm(chunk, count)
+            chunk.copyInto(samples, destinationOffset = rendered, endIndex = count)
+            rendered += count
+        }
+        return samples
+    }
+
+    /** Pulls a chunk, which takes a stop's fade, and has everything pulled heard, so that a closing output may close. */
+    fun playOut() {
+        render(AudioOutput.chunkFrames(SAMPLE_RATE))
+        heardFrame = Long.MAX_VALUE
+    }
+
     companion object {
         const val SAMPLE_RATE = 48_000
     }

@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The click's state machine behind [MetronomeImpl], built with the [scope] it runs in, the [dispatcher] its calls are
@@ -49,6 +50,11 @@ import kotlinx.coroutines.launch
  * An accompaniment is part of the pattern, not a call of its own: it comes and goes with [start] and [update], so a
  * backing and its clicks share one session, one clock, and one stop, and either is switched off by an update that leaves
  * it out (or mutes the clicks). The stream renders it as the pattern reaches it, on this thread.
+ *
+ * **No session ends mid-waveform** ([closeOutput]): its stream fades everything to silence from the next frame it renders,
+ * and the output is stopped only once that silence is heard, the session itself having ended at once (no beat, cue, or
+ * click after it). A start, phrase, or preview asked for meanwhile waits for that close, the output being one device: a
+ * start shows as playing at once and opens the output once it is free, with whatever pattern it has been updated to.
  */
 internal class MetronomeEngine(
     private val output: AudioOutput,
@@ -68,6 +74,10 @@ internal class MetronomeEngine(
     private var session = 0
     private var releaseJob: Job? = null
     private var holdJob: Job? = null
+    private var closingJob: Job? = null
+
+    /** A phrase asked for while an output was closing, played once it has closed. */
+    private var pendingPhrase: (() -> Unit)? = null
     private var lastBarChangeId = 0
     private val _phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
     override val phrase = _phrase.asStateFlow()
@@ -83,8 +93,14 @@ internal class MetronomeEngine(
             updatePlaying(pattern, fromNextBar = true)
             return@onEngine
         }
-        closeOutput()
-        val sessionId = ++session
+        // A preview's session gives the output to the click, faded out first like any other.
+        if (activeOutput != null) closeOutput()
+        if (closingJob == null) startSession(pattern) else _playback.value = MetronomePlayback.Playing(pattern)
+    }
+
+    private fun startSession(pattern: MetronomePattern) {
+        endSession()
+        val sessionId = session
         val listener = listenerFor(sessionId)
         val result = output.start(isPreview = false, createStream = streamFor(pattern), listener = listener)
         _playback.value = when (result) {
@@ -149,7 +165,7 @@ internal class MetronomeEngine(
     override fun preview(sound: MetronomeSound, level: BeatLevel) = onEngine {
         // A playing click is the preview: the sound picked reaches it from the next click, and one more mixed in between
         // two would be heard as a beat played twice.
-        if (_playback.value is MetronomePlayback.Playing) return@onEngine
+        if (_playback.value is MetronomePlayback.Playing || closingJob != null) return@onEngine
         if (openPreviewSession() !is AudioOutputStart.Started) return@onEngine
         stream?.preview(sound, level)
         if (!isPhraseSounding) holdOutput()
@@ -168,15 +184,21 @@ internal class MetronomeEngine(
         _playback.value = MetronomePlayback.Stopped()
     }
 
-    override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = onEngine {
+    override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = onEngine { playPhrase(hits, referencePitch, cueLeadMillis) }
+
+    private fun playPhrase(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) {
+        if (closingJob != null) {
+            pendingPhrase = { playPhrase(hits, referencePitch, cueLeadMillis) }
+            return
+        }
         if (_playback.value !is MetronomePlayback.Playing) {
             when (val result = openPreviewSession()) {
                 is AudioOutputStart.Started -> Unit
-                is AudioOutputStart.Refused -> return@onEngine run { _phrase.value = PhrasePlayback.Stopped(result.reason) }
-                AudioOutputStart.Unavailable -> return@onEngine run { _phrase.value = PhrasePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED) }
+                is AudioOutputStart.Refused -> return run { _phrase.value = PhrasePlayback.Stopped(result.reason) }
+                AudioOutputStart.Unavailable -> return run { _phrase.value = PhrasePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED) }
             }
         }
-        val stream = stream ?: return@onEngine
+        val stream = stream ?: return
         val sampleRate = stream.sampleRate
         cueLeadFrames = cueLeadMillis.toLong() * sampleRate / 1_000
         stream.playHits(
@@ -198,6 +220,7 @@ internal class MetronomeEngine(
     }
 
     override fun stopPhrase() = onEngine {
+        pendingPhrase = null
         if (!isPhraseSounding) return@onEngine
         phraseId++
         isPhraseSounding = false
@@ -212,11 +235,11 @@ internal class MetronomeEngine(
      */
     private fun openPreviewSession(): AudioOutputStart {
         if (activeOutput != null) return AudioOutputStart.Started()
-        closeOutput()
+        endSession()
         val result = output.start(
             isPreview = true,
             createStream = streamFor(pattern = null),
-            listener = listenerFor(++session),
+            listener = listenerFor(session),
         )
         if (result is AudioOutputStart.Started) activeOutput = output else stream = null
         return result
@@ -251,7 +274,9 @@ internal class MetronomeEngine(
             if (sessionId != session) return@onEngine
             val wasPlaying = _playback.value is MetronomePlayback.Playing
             val wasPhrasePlaying = _phrase.value is PhrasePlayback.Playing
-            closeOutput()
+            // A failed output has nothing left to fade on; any other loss (focus, a route, an interruption) still plays
+            // the fade where the platform lets it, and the close's time limit covers one that does not.
+            if (reason == MetronomeStopReason.OUTPUT_FAILED) cutOutput() else closeOutput()
             if (wasPlaying) _playback.value = MetronomePlayback.Stopped(reason)
             if (wasPhrasePlaying) _phrase.value = PhrasePlayback.Stopped(reason)
         }
@@ -337,7 +362,49 @@ internal class MetronomeEngine(
 
     private fun releaseFrameOf(event: HitEvent) = if (event.index < 0) event.frame else event.frame - cueLeadFrames
 
+    /**
+     * Ends the session at once and closes its output once the fade its stream renders from the next frame has been heard,
+     * or after [CLOSE_TIMEOUT_MILLIS] where the output's position stops moving (a stalled or interrupted device), then
+     * opens whatever was asked for meanwhile. The silent output has nothing to fade and closes at once.
+     */
     private fun closeOutput() {
+        val output = activeOutput
+        val stream = stream
+        endSession()
+        activeOutput = null
+        this.stream = null
+        if (output == null) return
+        if (output === silentOutput || stream == null) return output.stop()
+        stream.fadeOut()
+        closingJob = scope.launch(confined) {
+            withTimeoutOrNull(CLOSE_TIMEOUT_MILLIS) {
+                var silentFrom: Long? = null
+                while (true) {
+                    if (silentFrom == null) silentFrom = stream.silentFrames.tryReceive().getOrNull()
+                    if (silentFrom != null && output.heardFrame() >= silentFrom) break
+                    delay(RELEASE_INTERVAL_MILLIS)
+                }
+            }
+            output.stop()
+            closingJob = null
+            (_playback.value as? MetronomePlayback.Playing)?.let { startSession(it.pendingPattern ?: it.pattern) }
+            pendingPhrase?.let { phrase ->
+                pendingPhrase = null
+                phrase()
+            }
+        }
+    }
+
+    /** Stops the output at once, for one that failed and can no longer play a fade. */
+    private fun cutOutput() {
+        endSession()
+        activeOutput?.stop()
+        activeOutput = null
+        stream = null
+    }
+
+    /** Ends what belongs to the session: the late callbacks of its output, its hold, its phrase, and its beats. */
+    private fun endSession() {
         session++
         holdJob?.cancel()
         holdJob = null
@@ -346,9 +413,6 @@ internal class MetronomeEngine(
         pendingBarChanges.clear()
         releaseJob?.cancel()
         releaseJob = null
-        activeOutput?.stop()
-        activeOutput = null
-        stream = null
     }
 
     private companion object {
@@ -357,5 +421,6 @@ internal class MetronomeEngine(
         const val MAX_RELEASE_WAIT_MILLIS = (AudioOutput.CHUNK_SECONDS * 1000).toLong()
         const val NEAR_RELEASE_MILLIS = 50L
         const val PREVIEW_HOLD_MILLIS = 1_500L
+        const val CLOSE_TIMEOUT_MILLIS = 1_000L
     }
 }

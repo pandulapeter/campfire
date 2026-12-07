@@ -41,6 +41,9 @@ internal class ClickStream(
     private var queuedUpdate: Command.Update? = null
     val renderedTicks = Channel<MetronomeSequencer.Tick>(Channel.UNLIMITED)
     val renderedHits = Channel<HitEvent>(Channel.UNLIMITED)
+
+    /** The frame from which the stream is silent once [fadeOut] has been taken by a pull. */
+    val silentFrames = Channel<Long>(Channel.CONFLATED)
     private val toMixer = object : SoundSink {
         override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = mixer.add(frame, sound, voice, gain)
 
@@ -51,6 +54,8 @@ internal class ClickStream(
         override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) = mixer.addAccompaniment(frame, sound, gain, dampFrames)
 
         override fun fadeOutAccompaniment(frame: Long) = mixer.fadeOutAccompaniment(frame)
+
+        override fun fadeOutAll(frame: Long) = mixer.fadeOutAll()
     }
 
     /**
@@ -92,6 +97,14 @@ internal class ClickStream(
      */
     fun stopClicks() {
         commands.trySend(Command.StopClicks)
+    }
+
+    /**
+     * Ends the clicks and the accompaniment and fades out everything sounding from the next pull, reporting the frame the
+     * fade ends at in [silentFrames]: the end of a session, which nothing is added to afterwards.
+     */
+    fun fadeOut() {
+        commands.trySend(Command.FadeOutAll)
     }
 
     /** The samples of a voice, for an output that plays clicks rather than a mixed stream. */
@@ -145,6 +158,10 @@ internal class ClickStream(
                 is Command.Preview -> sink.click(nowFrame, command.sound, command.voice, 1f)
                 is Command.Hits -> startHits(command, nowFrame + hitLeadFrames, sink)
                 Command.FadeOutHits -> sink.fadeOutHits()
+                Command.FadeOutAll -> {
+                    sequencer = null
+                    silentFrames.trySend(sink.fadeOutAll(nowFrame))
+                }
                 Command.StopClicks -> {
                     sequencer = null
                     sink.fadeOutAccompaniment(nowFrame)
@@ -191,5 +208,7 @@ internal class ClickStream(
         data object FadeOutHits : Command
 
         data object StopClicks : Command
+
+        data object FadeOutAll : Command
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.Single
 import kotlin.js.Promise
+import kotlin.math.ceil
 
 /**
  * Web Audio with the usual two clocks: every click due within the next [AudioOutput.QUEUED_SECONDS] is scheduled on
@@ -52,6 +53,10 @@ import kotlin.js.Promise
  * after the damping, faded out at its cut. A closed hi-hat ramps down the open ones struck before it, and an ending
  * accompaniment ramps down at its frame, as a phrase's hits do, each from the level a damping has brought the hit to,
  * never back up from its full level.
+ *
+ * Every sound goes through one gain node of the session's ([openContext]), which a stop ramps to silence
+ * ([fadeOutWebOutput]) before [stop] stops the sources and suspends the context: stopping a source mid-waveform, or
+ * suspending the context under one, is a step, heard as a pop.
  */
 @Single
 internal class WebAudioOutput : AudioOutput {
@@ -84,7 +89,7 @@ internal class WebAudioOutput : AudioOutput {
                 hits.forEachIndexed { index, hit -> playHit(hitKey(index), timeOf(frame + hit.offsetFrames), hit.gain.toDouble()) }
             }
 
-            override fun fadeOutHits() = fadeOutWebHits(ClickMixer.HIT_FADE_SECONDS)
+            override fun fadeOutHits() = fadeOutWebHits(ClickMixer.FADE_SECONDS)
 
             /** Copies the sounds not copied yet, and lets go of those of no loop any more. */
             override fun prepare(sounds: Collection<RenderedSound>) {
@@ -135,7 +140,12 @@ internal class WebAudioOutput : AudioOutput {
                 loadedBacking += reverbKey(sound)
             }
 
-            override fun fadeOutAccompaniment(frame: Long) = fadeOutWebBacking(startTime + frame.toDouble() / sampleRate, ClickMixer.HIT_FADE_SECONDS)
+            override fun fadeOutAccompaniment(frame: Long) = fadeOutWebBacking(startTime + frame.toDouble() / sampleRate, ClickMixer.FADE_SECONDS)
+
+            override fun fadeOutAll(frame: Long): Long {
+                val silentAt = fadeOutWebOutput(startTime + frame.toDouble() / sampleRate, ClickMixer.FADE_SECONDS)
+                return ceil((silentAt - startTime) * sampleRate).toLong()
+            }
         }
         // The clock starts once the first loop is rendered and copied, which takes a while for a long one, and a little
         // later than now, so that the first click is not scheduled in the past by the time it reaches the audio thread.
@@ -217,7 +227,7 @@ internal class WebAudioOutput : AudioOutput {
 private fun installAudio(): Unit = js(
     """{
         if (window.__campfireMetronome) return;
-        var metronome = window.__campfireMetronome = { context: null, buffers: {}, sources: new Set(), hits: [], backing: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
+        var metronome = window.__campfireMetronome = { context: null, master: null, buffers: {}, sources: new Set(), hits: [], backing: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
         // The level a backing hit's damping has brought it to at a time, which a cut or a fade ramps down from: setting
         // its full level there would raise a sound already dying away.
@@ -284,6 +294,10 @@ private fun openContext(): Boolean = js(
                 if (waiting) waiting();
             };
         }
+        // A gain of the session's own that everything plays through, so that a stop ramps one node to silence; a fresh
+        // one each session, the previous one's ramp having left it at zero.
+        metronome.master = metronome.context.createGain();
+        metronome.master.connect(metronome.context.destination);
         metronome.timer.postMessage('start');
         return true;
     }"""
@@ -298,6 +312,8 @@ private fun closeContext(): Unit = js(
         metronome.hits = [];
         metronome.backing = [];
         metronome.buffers = {};
+        if (metronome.master) metronome.master.disconnect();
+        metronome.master = null;
         if (metronome.timer) metronome.timer.postMessage('stop');
         var waiting = metronome.waiting;
         metronome.waiting = null;
@@ -336,7 +352,7 @@ private fun playVoice(key: String, time: Double, gain: Double): Unit = js(
         var gainNode = metronome.context.createGain();
         gainNode.gain.value = gain;
         source.connect(gainNode);
-        gainNode.connect(metronome.context.destination);
+        gainNode.connect(metronome.master);
         metronome.sources.add(source);
         source.onended = function () { metronome.sources.delete(source); };
         source.start(time);
@@ -351,7 +367,7 @@ private fun playHit(key: String, time: Double, gain: Double): Unit = js(
         var gainNode = metronome.context.createGain();
         gainNode.gain.value = gain;
         source.connect(gainNode);
-        gainNode.connect(metronome.context.destination);
+        gainNode.connect(metronome.master);
         var hit = { source: source, gain: gainNode, level: gain };
         metronome.sources.add(source);
         metronome.hits.push(hit);
@@ -360,111 +376,5 @@ private fun playHit(key: String, time: Double, gain: Double): Unit = js(
             metronome.hits = metronome.hits.filter(function (other) { return other !== hit; });
         };
         source.start(time);
-    }"""
-)
-
-/**
- * Ramps every hit down from a moment a device callback and two render quanta ahead of `currentTime`, which a ramp
- * scheduled at `currentTime` itself can reach the audio thread after, and be applied as a step. The gain holds its level
- * until then, since nothing else ever ramps it.
- */
-private fun fadeOutWebHits(fadeSeconds: Double): Unit = js(
-    """{
-        var metronome = window.__campfireMetronome;
-        var context = metronome.context;
-        var at = context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate;
-        metronome.hits.forEach(function (hit) {
-            hit.gain.gain.cancelScheduledValues(at);
-            hit.gain.gain.setValueAtTime(hit.level, at);
-            hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
-            try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
-        });
-        metronome.hits = [];
-    }"""
-)
-
-/**
- * Plays an accompaniment's hit at [time] through a gain node of its own, which a closed hi-hat ([cutsOpenHat]) ramps down
- * on every open one ([isOpenHat]) struck before it, from its own moment, and which [fadeOutWebBacking] ramps down. Where
- * [dampAt] is not negative, the gain is damped from it over [dampSeconds]: in a straight line, or where
- * [dampTimeConstant] is not negative along an exponential of that time constant (infinite: held), faded out over the last
- * [fadeSeconds].
- */
-private fun playBacking(
-    key: String,
-    time: Double,
-    gain: Double,
-    cutsOpenHat: Boolean,
-    isOpenHat: Boolean,
-    cutSeconds: Double,
-    dampAt: Double,
-    dampSeconds: Double,
-    dampTimeConstant: Double,
-    fadeSeconds: Double = Reverb.TAIL_FADE_SECONDS,
-): Unit = js(
-    """{
-        var metronome = window.__campfireMetronome;
-        if (cutsOpenHat) metronome.backing.forEach(function (other) {
-            if (!other.isOpenHat || other.start >= time || other.endsAt <= time) return;
-            other.gain.gain.cancelScheduledValues(time);
-            other.gain.gain.setValueAtTime(metronome.levelAt(other, time), time);
-            other.gain.gain.linearRampToValueAtTime(0, time + cutSeconds);
-            other.endsAt = time + cutSeconds;
-            try { other.source.stop(time + cutSeconds * 2); } catch (error) {}
-        });
-        var source = metronome.context.createBufferSource();
-        source.buffer = metronome.buffers[key];
-        var gainNode = metronome.context.createGain();
-        gainNode.gain.value = gain;
-        source.connect(gainNode);
-        gainNode.connect(metronome.context.destination);
-        var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat, dampAt: dampAt, dampSeconds: dampSeconds, dampTimeConstant: dampTimeConstant };
-        if (dampAt >= 0 && dampAt + dampSeconds < hit.endsAt) {
-            hit.endsAt = dampAt + dampSeconds;
-            gainNode.gain.setValueAtTime(gain, dampAt);
-            if (dampTimeConstant < 0) {
-                gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
-            } else {
-                var fadeAt = hit.endsAt - fadeSeconds;
-                if (isFinite(dampTimeConstant)) gainNode.gain.setTargetAtTime(0, dampAt, dampTimeConstant);
-                gainNode.gain.setValueAtTime(metronome.levelAt(hit, fadeAt), fadeAt);
-                gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
-            }
-            source.stop(hit.endsAt);
-        }
-        metronome.sources.add(source);
-        metronome.backing.push(hit);
-        source.onended = function () {
-            metronome.sources.delete(source);
-            metronome.backing = metronome.backing.filter(function (other) { return other !== hit; });
-        };
-        source.start(time);
-    }"""
-)
-
-/**
- * Ramps the accompaniment down from [time], or from the earliest moment a ramp is sure to reach the audio thread in time
- * if that is later (as [fadeOutWebHits] does), stopping hits that would start after it before they sound.
- */
-private fun fadeOutWebBacking(time: Double, fadeSeconds: Double): Unit = js(
-    """{
-        var metronome = window.__campfireMetronome;
-        var context = metronome.context;
-        var at = Math.max(time, context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate);
-        metronome.backing.forEach(function (hit) {
-            if (hit.start >= at) {
-                try { hit.source.stop(); } catch (error) {}
-                return;
-            }
-            // A hi-hat already cut is left to its cut: setting its level again would bring it back.
-            if (hit.endsAt <= at) return;
-            hit.gain.gain.cancelScheduledValues(at);
-            hit.gain.gain.setValueAtTime(metronome.levelAt(hit, at), at);
-            hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
-            // So that a closed hi-hat after it finds it ended, and does not set its level again.
-            hit.endsAt = at + fadeSeconds;
-            try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
-        });
-        metronome.backing = metronome.backing.filter(function (hit) { return hit.start < at; });
     }"""
 )

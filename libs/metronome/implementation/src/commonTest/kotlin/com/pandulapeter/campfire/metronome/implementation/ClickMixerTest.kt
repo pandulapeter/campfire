@@ -95,7 +95,7 @@ class ClickMixerTest {
             mixer.render(chunk, chunk.size)
             chunk.copyInto(faded, start)
         }
-        val fadeFrames = (ClickMixer.HIT_FADE_SECONDS * SAMPLE_RATE).toInt()
+        val fadeFrames = (ClickMixer.FADE_SECONDS * SAMPLE_RATE).toInt()
         assertContentEquals(unfaded.copyOfRange(0, 4_800), faded.copyOfRange(0, 4_800))
         // Each step of the ramp is no larger than the string's own steps, so the fade never clicks.
         val largestStep = (4_801 until 4_800 + fadeFrames).maxOf { abs(faded[it] - faded[it - 1]) }
@@ -157,7 +157,7 @@ class ClickMixerTest {
             }
         }
         val faded = render(fadeAt = 6_000)
-        val fadeFrames = (ClickMixer.HIT_FADE_SECONDS * SAMPLE_RATE).toInt()
+        val fadeFrames = (ClickMixer.FADE_SECONDS * SAMPLE_RATE).toInt()
         assertContentEquals(render(fadeAt = null).copyOfRange(0, 6_000), faded.copyOfRange(0, 6_000))
         assertTrue((6_000 + fadeFrames until faded.size).all { faded[it] == 0.toShort() })
     }
