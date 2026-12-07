@@ -75,7 +75,13 @@ internal class WebAudioOutput : AudioOutput {
         if (!hasShapingCurve()) SoftClip.webCurve().let { it.forEachIndexed { index, point -> setShapingPoint(index, it.size, point.toDouble()) } }
         if (!openContext()) return AudioOutputStart.Unavailable
         sampleRate = contextSampleRate()
-        val stream = createStream(sampleRate)
+        // Rendering its first loop may throw, and stop() leaves a context it finds no job for open.
+        val stream = try {
+            createStream(sampleRate)
+        } catch (throwable: Throwable) {
+            closeContext()
+            throw throwable
+        }
         val aheadFrames = AudioOutput.queuedFrames(sampleRate).toLong()
         val loadedVoices = mutableSetOf<String>()
         val loadedBacking = mutableSetOf<String>()

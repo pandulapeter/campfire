@@ -25,7 +25,11 @@ internal interface AudioOutput {
 
     /**
      * Takes the audio and starts pulling from the stream [createStream] builds for the output's sample rate. Returns
-     * at once and never throws.
+     * at once and never throws, but for what [createStream] throws (its first loop rendered, which may run out of
+     * memory), having released whatever it took first: so each output builds the stream as early as its rate is known,
+     * before taking focus or a device where it can. Android's noisy receiver is registered after that render, so
+     * headphones pulled during it are not heard. On Kotlin/Native and Kotlin/Wasm an allocation failure is not an
+     * exception at all, and ends the process.
      *
      * @param isPreview Whether this is only a sound chip being tried, which takes the audio for a moment rather than
      *   for playback where the platform tells the two apart.

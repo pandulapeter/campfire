@@ -40,11 +40,12 @@ class MetronomeEngineTest {
      * The engine runs in [TestScope.backgroundScope], which ends with the test: its loop that releases the heard beats
      * never idles, so time is only ever advanced by a given amount.
      */
-    private fun TestScope.engine() = MetronomeEngine(
+    private fun TestScope.engine(createRenderer: (sampleRate: Int) -> AccompanimentRenderer = ::AccompanimentRenderer) = MetronomeEngine(
         output = output,
         scope = backgroundScope,
         dispatcher = StandardTestDispatcher(testScheduler),
         createSilentOutput = { silentOutput },
+        createRenderer = createRenderer,
     )
 
     @Test
@@ -379,6 +380,38 @@ class MetronomeEngineTest {
     /** Has the output take the ticks of beats [from] to [to] (exclusive) of [pattern], the way a pull of its queue would. */
     private fun FakeAudioOutput.scheduleBeats(from: Int, to: Int) =
         stream!!.schedule(nowFrame = from * BEAT_FRAMES, untilFrame = to * BEAT_FRAMES) { _, _, _, _ -> }
+
+    @Test
+    fun `a backing that fails to render stops the click with a reason instead of crashing`() = runTest {
+        val engine = engine(createRenderer = ::FailingRenderer)
+        engine.start(pattern.copy(accompaniment = hiHats(0).copy(referencePitch = FailingRenderer.FAILING_PITCH)))
+        runCurrent()
+        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED), engine.playback.value)
+    }
+
+    @Test
+    fun `a failed render mid-play fades and stops the session`() = runTest {
+        val engine = engine(createRenderer = ::FailingRenderer)
+        engine.start(pattern.copy(accompaniment = hiHats(0)))
+        runCurrent()
+        engine.update(pattern.copy(accompaniment = hiHats(0).copy(referencePitch = FailingRenderer.FAILING_PITCH)), fromNextBar = false)
+        runCurrent()
+        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED), engine.playback.value)
+        assertEquals(0, output.stopCount, "The output closed before its fade was heard.")
+        output.playOut()
+        advanceTimeBy(RELEASE_STEP_MILLIS)
+        assertEquals(1, output.stopCount)
+    }
+
+    /** A renderer that throws for an accompaniment at [FAILING_PITCH], as one running out of memory would. */
+    private class FailingRenderer(sampleRate: Int) : AccompanimentRenderer(sampleRate) {
+        override fun loopOf(pattern: MetronomePattern) =
+            if (pattern.accompaniment?.referencePitch == FAILING_PITCH) throw IllegalStateException("Out of memory") else super.loopOf(pattern)
+
+        companion object {
+            const val FAILING_PITCH = 441
+        }
+    }
 
     private companion object {
         const val RELEASE_STEP_MILLIS = 21L

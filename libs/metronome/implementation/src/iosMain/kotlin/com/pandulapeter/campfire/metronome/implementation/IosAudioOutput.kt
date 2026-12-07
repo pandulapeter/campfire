@@ -95,6 +95,15 @@ internal class IosAudioOutput : AudioOutput {
         }
         if (!isActive) return AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
         sampleRate = session.sampleRate.toInt().takeIf { it > 0 } ?: AudioOutput.DEFAULT_SAMPLE_RATE
+        // Built as soon as the rate is known, the active session's (activating may change the route, and with it the
+        // rate), and before the engine: rendering its first loop may throw, and stop() leaves a session it finds no
+        // player for active, other apps ducked or silenced.
+        val stream = try {
+            createStream(sampleRate)
+        } catch (throwable: Throwable) {
+            deactivateSession()
+            throw throwable
+        }
         val format = AVAudioFormat(standardFormatWithSampleRate = sampleRate.toDouble(), channels = 1u)
         val engine = AVAudioEngine()
         val player = AVAudioPlayerNode()
@@ -114,7 +123,6 @@ internal class IosAudioOutput : AudioOutput {
         this.gapTracker = gapTracker
         this.player = player
         observers = observe(engine, listener)
-        val stream = createStream(sampleRate)
         val frames = AudioOutput.chunkFrames(sampleRate)
         val buffers = List(BUFFER_COUNT) { AVAudioPCMBuffer(pCMFormat = format, frameCapacity = frames.toUInt()) }
         val samples = ShortArray(frames)

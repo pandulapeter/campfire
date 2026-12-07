@@ -26,13 +26,13 @@ import kotlin.math.sqrt
  * muted track's included, so a changed mix renders only the hits it changed and unmuting renders nothing. Called on the
  * engine's thread only, never the output's, which is why the stream builds its loops where its changes are made.
  */
-internal class AccompanimentRenderer(val sampleRate: Int) {
+internal open class AccompanimentRenderer(val sampleRate: Int) {
 
     private var sounds = HashMap<SoundKey, RenderedSound>()
     private var nextId = 0
 
-    /** The loop of [pattern]'s accompaniment, null without one. */
-    fun loopOf(pattern: MetronomePattern): AccompanimentLoop? {
+    /** The loop of [pattern]'s accompaniment, null without one. Open for a test's renderer that fails. */
+    open fun loopOf(pattern: MetronomePattern): AccompanimentLoop? {
         val accompaniment = pattern.accompaniment ?: return null
         val beatsPerBar = pattern.timeSignature.beats
         val bars = accompaniment.bars.coerceAtLeast(1)

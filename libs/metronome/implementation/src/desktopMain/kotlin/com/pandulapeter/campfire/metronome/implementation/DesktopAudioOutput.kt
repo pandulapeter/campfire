@@ -31,6 +31,8 @@ internal class DesktopAudioOutput : AudioOutput {
 
     override fun start(isPreview: Boolean, createStream: (sampleRate: Int) -> ClickStream, listener: AudioOutputListener): AudioOutputStart {
         stop()
+        // Built before the line is opened, since rendering its first loop may throw.
+        val stream = createStream(SAMPLE_RATE)
         val format = AudioFormat(SAMPLE_RATE.toFloat(), 16, 1, true, false)
         val line = try {
             AudioSystem.getSourceDataLine(format).apply {
@@ -41,7 +43,6 @@ internal class DesktopAudioOutput : AudioOutput {
             return AudioOutputStart.Unavailable
         }
         this.line = line
-        val stream = createStream(SAMPLE_RATE)
         thread = Thread({ feed(line, stream, listener) }, "Metronome").apply {
             isDaemon = true
             priority = Thread.MAX_PRIORITY

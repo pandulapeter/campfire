@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -62,6 +63,7 @@ internal class MetronomeEngine(
     private val scope: CoroutineScope,
     dispatcher: CoroutineDispatcher,
     createSilentOutput: (CoroutineScope) -> AudioOutput = ::SilentAudioOutput,
+    private val createRenderer: (sampleRate: Int) -> AccompanimentRenderer = ::AccompanimentRenderer,
 ) : Metronome {
 
     private val confined = dispatcher.limitedParallelism(1)
@@ -109,21 +111,31 @@ internal class MetronomeEngine(
         rendererReleaseJob = null
         val sessionId = session
         val listener = listenerFor(sessionId)
-        val result = output.start(isPreview = false, createStream = streamFor(pattern), listener = listener)
-        _playback.value = when (result) {
-            is AudioOutputStart.Started -> {
-                activeOutput = output
-                MetronomePlayback.Playing(pattern, result.audioIssue)
+        _playback.value = try {
+            when (val result = output.start(isPreview = false, createStream = streamFor(pattern), listener = listener)) {
+                is AudioOutputStart.Started -> {
+                    activeOutput = output
+                    MetronomePlayback.Playing(pattern, result.audioIssue)
+                }
+                is AudioOutputStart.Refused -> {
+                    stream = null
+                    MetronomePlayback.Stopped(result.reason)
+                }
+                AudioOutputStart.Unavailable -> {
+                    silentOutput.start(isPreview = false, createStream = streamFor(pattern), listener = listener)
+                    activeOutput = silentOutput
+                    MetronomePlayback.Playing(pattern, MetronomeAudioIssue.UNAVAILABLE)
+                }
             }
-            is AudioOutputStart.Refused -> {
-                stream = null
-                MetronomePlayback.Stopped(result.reason)
-            }
-            AudioOutputStart.Unavailable -> {
-                silentOutput.start(isPreview = false, createStream = streamFor(pattern), listener = listener)
-                activeOutput = silentOutput
-                MetronomePlayback.Playing(pattern, MetronomeAudioIssue.UNAVAILABLE)
-            }
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (throwable: Throwable) {
+            // The stream's first loop could not be rendered (on the JVM, out of memory among the rest; elsewhere an
+            // allocation failure is not catchable): the output has released what it took, and the click does not start.
+            println("Metronome: the backing could not be rendered to start (${throwable::class.simpleName})")
+            stream = null
+            activeOutput = null
+            MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
         }
         if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeard()
     }
@@ -168,7 +180,19 @@ internal class MetronomeEngine(
         stream.update(pattern, barChangeId)
         // A stop queued before it closes the stream: its loop would be rendered for nobody, and would trim the renderer's
         // sounds to it.
-        onEngine { if (this.stream === stream) stream.renderUpdate() }
+        onEngine {
+            if (this.stream !== stream) return@onEngine
+            try {
+                stream.renderUpdate()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (throwable: Throwable) {
+                // The loop playing sounds on until the session's fade, as at any other stop.
+                println("Metronome: a backing update could not be rendered (${throwable::class.simpleName})")
+                closeOutput()
+                _playback.value = MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
+            }
+        }
     }
 
     override fun preview(sound: MetronomeSound, level: BeatLevel) = onEngine {
@@ -273,7 +297,7 @@ internal class MetronomeEngine(
     /** Builds the stream an output pulls from for [pattern], or for previews alone where it is null, and keeps it. */
     private fun streamFor(pattern: MetronomePattern?): (Int) -> ClickStream = { sampleRate -> ClickStream(sampleRate, pattern, rendererFor(sampleRate)).also { stream = it } }
 
-    private fun rendererFor(sampleRate: Int) = renderer?.takeIf { it.sampleRate == sampleRate } ?: AccompanimentRenderer(sampleRate).also { renderer = it }
+    private fun rendererFor(sampleRate: Int) = renderer?.takeIf { it.sampleRate == sampleRate } ?: createRenderer(sampleRate).also { renderer = it }
 
     /** Lets the rendered sounds go once the output has stayed closed for a while: tens of megabytes for a long backing. */
     private fun releaseRendererLater() {

@@ -76,11 +76,14 @@ internal class AndroidAudioOutput(
                 }
             }, Handler(Looper.getMainLooper()))
             .build()
+        sampleRate = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: AudioOutput.DEFAULT_SAMPLE_RATE
+        // Built before anything is taken, since rendering its first loop may throw: focus would be held, and a track built
+        // before a throw that starts no feed thread would never be released (only that thread releases it).
+        val stream = createStream(sampleRate)
         if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
             return AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
         }
         this.focusRequest = focusRequest
-        sampleRate = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: AudioOutput.DEFAULT_SAMPLE_RATE
         val track = try {
             AudioTrack.Builder()
                 .setAudioAttributes(attributes)
@@ -109,7 +112,6 @@ internal class AndroidAudioOutput(
         }
         if (!isPreview) registerNoisyReceiver(listener)
         this.track = track
-        val stream = createStream(sampleRate)
         lastTimestampFrame = -1L
         track.play()
         playNanos = System.nanoTime()
