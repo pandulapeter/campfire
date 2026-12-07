@@ -15,7 +15,7 @@ package com.pandulapeter.campfire.chordpro.backing
  */
 public sealed interface BackingStep {
 
-    /** Nothing is struck (`.`, and every token that cannot be read). */
+    /** Nothing is struck (`.`). */
     public data object Rest : BackingStep
 
     /** A drum's hit, or the whole chord struck on any other instrument (`x`), [isAccent] for a louder one (`X`). */
@@ -29,6 +29,12 @@ public sealed interface BackingStep {
 
     /** The whole chord, struck and held until the next step that sounds or the end of the bar (`~`). */
     public data object Sustain : BackingStep
+
+    /**
+     * A [token] this version cannot read, which a later one may have written: heard as a rest, written back as it was,
+     * so that no edit of this version destroys it.
+     */
+    public data class Unknown(val token: String) : BackingStep
 }
 
 /** Which note of a chord a [BackingStep.Note] plays: its root, third, fifth, seventh, or the root an octave up. */

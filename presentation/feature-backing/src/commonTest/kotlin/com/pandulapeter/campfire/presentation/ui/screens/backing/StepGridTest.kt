@@ -65,6 +65,14 @@ class StepGridTest {
     }
 
     @Test
+    fun `a track holding a step this version cannot read is not editable`() {
+        val grid = stepGridOf(style("kick: x f . o", "snare: . x . x"))
+        assertEquals(listOf(false, true), grid.tracks.map { it.bars != null })
+        assertEquals(BackingInstrument.KICK, grid.tracks[0].instrument)
+        assertEquals("f", stepMarkOf(BackingStep.Unknown("f")))
+    }
+
+    @Test
     fun `a two bar pattern makes a row of two bars and a one bar track comes round on both`() {
         val grid = stepGridOf(style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .", "theremin: x x"))
         assertEquals(2, grid.bars)

@@ -60,8 +60,9 @@ and it splits no section or paragraph wherever it stands. There is no environmen
 | `\|` | between the bars of a longer pattern, with or without spaces |
 | `strum` | the whole pattern: the grid's own strum row (`\|S`) |
 
-- Reading is total: any other token is a rest, and a bar of no steps is none. A bar's step count is its subdivision
-  (eight steps in 4/4 are eighths), each bar and each track its own.
+- Reading is total: any other token is kept (`BackingStep.Unknown`): heard as a rest, written back as it was; the
+  groovebox locks its track. A bar of no steps is none. A bar's step count is its subdivision (eight steps in 4/4 are
+  eighths), each bar and each track its own.
 
 ## Writing
 

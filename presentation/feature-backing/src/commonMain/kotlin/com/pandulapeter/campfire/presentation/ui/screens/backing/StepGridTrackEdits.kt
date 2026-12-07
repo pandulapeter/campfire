@@ -62,18 +62,21 @@ private fun BackingStep.onDrum() = when (this) {
     BackingStep.Rest, BackingStep.Hold -> BackingStep.Rest
     is BackingStep.Hit -> this
     is BackingStep.Note, BackingStep.Sustain -> BackingStep.Hit(isAccent = false)
+    is BackingStep.Unknown -> this
 }
 
 /**
  * [style] with every pattern of steps [bars] bars long: a longer one cut after its first [bars], a shorter one coming
- * round again to fill them, so a pattern made two bars long plays as it did until its second bar is edited. A track on
- * the strum row and one of no bar are kept as they are, and so is a pattern already that long, so its line stays as
- * written.
+ * round again to fill them, so a pattern made two bars long plays as it did until its second bar is edited. A track
+ * [grid] cannot edit (the strum row's, an unknown instrument's, or one holding a step this version cannot read) and one
+ * of no bar are kept as they are, so a locked track is written back as it was, and so is a pattern already that long,
+ * so its line stays as written.
  */
-internal fun BackingStyle.withPatternBars(bars: Int) = copy(
-    tracks = tracks.map { track ->
-        val pattern = track.pattern as? BackingPattern.Steps ?: return@map track
-        if (pattern.bars.isEmpty() || pattern.bars.size == bars) return@map track
+internal fun BackingStyle.withPatternBars(grid: StepGrid, bars: Int) = copy(
+    tracks = tracks.mapIndexed { index, track ->
+        if (grid.tracks.getOrNull(index)?.bars == null) return@mapIndexed track
+        val pattern = track.pattern as? BackingPattern.Steps ?: return@mapIndexed track
+        if (pattern.bars.isEmpty() || pattern.bars.size == bars) return@mapIndexed track
         track.copy(pattern = BackingPattern.Steps(List(bars) { bar -> pattern.bars[bar % pattern.bars.size] }))
     },
 )

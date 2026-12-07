@@ -57,6 +57,7 @@ internal fun stepMarkOf(step: BackingStep): String = when (step) {
     }
     BackingStep.Hold -> "-"
     BackingStep.Sustain -> "~"
+    is BackingStep.Unknown -> step.token
 }
 
 /** What a screen reader says a cell holds: the word its dropdown names its choice by ([stepWordOf]). */
@@ -71,7 +72,10 @@ internal fun stepDescriptionOf(step: BackingStep, isDrum: Boolean): String = str
 internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String =
     stringResource(Res.string.backing_step_choice, stringResource(stepWordOf(step, isDrum)), stepMarkOf(step))
 
-/** The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track. */
+/**
+ * The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track, and a
+ * step this version cannot read is the rest it is heard as (its track is locked, so no cell shows one).
+ */
 internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step) {
     BackingStep.Rest -> Res.string.backing_step_rest
     is BackingStep.Hit -> when {
@@ -88,6 +92,7 @@ internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = wh
     }
     BackingStep.Sustain -> Res.string.backing_step_held_chord
     BackingStep.Hold -> Res.string.backing_step_hold
+    is BackingStep.Unknown -> Res.string.backing_step_rest
 }
 
 /**

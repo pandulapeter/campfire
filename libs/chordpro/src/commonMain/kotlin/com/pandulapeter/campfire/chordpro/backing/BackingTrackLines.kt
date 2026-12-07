@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRAC
 
 /**
  * One track of a backing style, the value `<instrument>: <steps>` or `<name> <instrument>: <steps>` of an
- * `{x_campfire_track}` line, read and written. Reading is total, as the parser is: a token it cannot read is a rest, and
+ * `{x_campfire_track}` line, read and written. Reading is total, as the parser is: a token it cannot read is kept as [BackingStep.Unknown], and
  * only a value opening with `#` or with no header before a colon is no track.
  */
 internal object BackingTrackLines {
@@ -60,11 +60,13 @@ internal object BackingTrackLines {
         val bars = mutableListOf<List<BackingStep>>()
         steps.split(BAR).forEach { bar ->
             val tokens = ChordProTokens.words(bar).map { it.value }
-            // A lowercase root is read as the root, so that a hand-written `r` is never a rest.
-            if (tokens.isNotEmpty()) bars += tokens.map { stepTokens[if (it == "r") "R" else it] ?: BackingStep.Rest }
+            if (tokens.isNotEmpty()) bars += tokens.map(::stepOf)
         }
         return bars
     }
+
+    /** The step [token] writes; a lowercase root is read as the root, so that a hand-written `r` is never unknown. */
+    fun stepOf(token: String) = stepTokens[if (token == "r") "R" else token] ?: BackingStep.Unknown(token)
 
     /**
      * The column the steps of the track directive [line] start at, counted in the whole line, which a track written in
@@ -92,6 +94,8 @@ internal object BackingTrackLines {
 
     private fun stepsText(pattern: BackingPattern) = when (pattern) {
         BackingPattern.Strum -> STRUM
-        is BackingPattern.Steps -> pattern.bars.joinToString(" $BAR ") { bar -> bar.joinToString(" ") { tokensOfSteps.getValue(it) } }
+        is BackingPattern.Steps -> pattern.bars.joinToString(" $BAR ") { bar -> bar.joinToString(" ", transform = ::tokenOf) }
     }
+
+    private fun tokenOf(step: BackingStep) = if (step is BackingStep.Unknown) step.token else tokensOfSteps.getValue(step)
 }

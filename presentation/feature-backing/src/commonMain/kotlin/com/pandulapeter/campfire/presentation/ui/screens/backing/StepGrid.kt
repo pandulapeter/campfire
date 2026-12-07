@@ -37,8 +37,9 @@ internal data class StepGrid(
  * @param sameInstrumentBefore How many tracks before it play the same instrument ([sameInstrumentIndexOf]), which numbers
  *   a second one with no name of its own.
  * @param bars Each bar of the track's own pattern spread over the grid's resolution, or null for a track the grid cannot
- *   edit: one following the strum row, one of an instrument Campfire does not play, or one whose steps do not divide
- *   into the grid's resolution. It is played as written all the same.
+ *   edit: one following the strum row, one of an instrument Campfire does not play, one whose steps do not divide
+ *   into the grid's resolution, or one holding a step this version cannot read ([BackingStep.Unknown]). It is played as
+ *   written all the same.
  */
 internal data class StepGridTrack(
     val index: Int,
@@ -86,7 +87,11 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
             written = track.instrument,
             name = track.name?.takeIf { it.isNotBlank() },
             sameInstrumentBefore = sameInstrumentIndexOf(style.tracks, index),
-            bars = if (instrument == null || pattern == null) null else spreadBars(pattern.bars, steps, instrument.isDrum),
+            bars = if (instrument == null || pattern == null || pattern.bars.any { bar -> bar.any { it is BackingStep.Unknown } }) {
+                null
+            } else {
+                spreadBars(pattern.bars, steps, instrument.isDrum)
+            },
         )
     }
     return StepGrid(

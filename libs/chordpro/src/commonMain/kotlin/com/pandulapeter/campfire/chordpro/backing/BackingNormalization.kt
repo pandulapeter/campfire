@@ -42,7 +42,8 @@ internal object BackingNormalization {
 
     /**
      * A track as its line reads back: its header (name and instrument) is words before the one colon, the last of them
-     * the instrument, none opening with `#` (a line that would be no track); a track left with no word is none.
+     * the instrument, none opening with `#` (a line that would be no track); a track left with no word is none. Its
+     * steps are what the reader would make of their tokens ([step]).
      */
     private fun track(track: BackingTrack): BackingTrack? {
         val header = listOfNotNull(track.name, track.instrument).joinToString(" ").filterNot { it == ':' }
@@ -53,8 +54,20 @@ internal object BackingNormalization {
             instrument = words.last(),
             pattern = when (val pattern = track.pattern) {
                 BackingPattern.Strum -> pattern
-                is BackingPattern.Steps -> BackingPattern.Steps(pattern.bars.filter { it.isNotEmpty() })
+                is BackingPattern.Steps -> BackingPattern.Steps(pattern.bars.filter { it.isNotEmpty() }.map { bar -> bar.map(::step) })
             },
         )
+    }
+
+    /**
+     * An unknown step as its token reads back: a token that would not read back as one (empty, holding whitespace or `|`)
+     * is a rest, which keeps the bar's step count and so its subdivision, and a known token is its step. Every other token is
+     * kept, `{` and `}` among them: the reader makes them from a written line, and turning one it made into something
+     * else would rewrite an unchanged style. Only code constructs the tokens this changes.
+     */
+    private fun step(step: BackingStep) = when {
+        step !is BackingStep.Unknown -> step
+        step.token.isEmpty() || step.token.any { it.isWhitespace() || it == '|' } -> BackingStep.Rest
+        else -> BackingTrackLines.stepOf(step.token)
     }
 }

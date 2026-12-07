@@ -59,7 +59,8 @@
   a hit) and written back as it was until it is edited; an edit writes that track at the grid's resolution, every other
   line as it was.
 - **A track the grid cannot edit says so** ("not editable here") and plays as written: one on the strum row, one of an
-  instrument Campfire does not play, or one whose steps do not divide into the resolution.
+  instrument Campfire does not play, one whose steps do not divide into the resolution, or one holding a step this
+  version cannot read. Pattern bars leaves such a track as written.
 - **A cell opens a dropdown** (`stepChoicesOf`, an `OverflowMenu`, the current choice marked): a rest, `R 3 5 7 8`, the
   whole chord, the held chord, and a hold, each a word and its token. A drum's tap toggles a hit and a rest instead, its
   long press or right click opening the dropdown (a rest, a hit, an accent).

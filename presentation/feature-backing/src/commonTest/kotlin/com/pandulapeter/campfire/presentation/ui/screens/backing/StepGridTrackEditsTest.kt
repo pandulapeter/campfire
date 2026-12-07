@@ -68,14 +68,31 @@ class StepGridTrackEditsTest {
 
     @Test
     fun `a pattern made two bars long plays its bar twice and made one bar long again is as it was`() {
-        val twoBars = style.withPatternBars(2)
+        val twoBars = style.withPatternBars(stepGridOf(style), 2)
         val kick = (twoBars.tracks[0].pattern as BackingPattern.Steps).bars
         assertEquals(2, kick.size)
         assertEquals(kick[0], kick[1])
         assertEquals(BackingPattern.Strum, twoBars.tracks[2].pattern)
         assertEquals(2, stepGridOf(twoBars).bars)
-        assertEquals(style, twoBars.withPatternBars(1))
-        assertEquals(style, style.withPatternBars(1))
+        assertEquals(style, twoBars.withPatternBars(stepGridOf(twoBars), 1))
+        assertEquals(style, style.withPatternBars(stepGridOf(style), 1))
+    }
+
+    @Test
+    fun `a track the grid cannot edit keeps its bars when the pattern length is picked`() {
+        val fourBars = listOf(listOf(hit, BackingStep.Rest), listOf(hit, hit), listOf(BackingStep.Rest, hit), listOf(hit, hit))
+        val unknownToken = fourBars.mapIndexed { index, bar -> if (index == 3) listOf(hit, BackingStep.Unknown("f")) else bar }
+        val locked = BackingStyle(
+            name = "Mine",
+            tracks = listOf(
+                BackingTrack(null, "kick", BackingPattern.Steps(listOf(listOf(hit, BackingStep.Rest, hit, BackingStep.Rest)))),
+                BackingTrack(null, "snare", BackingPattern.Steps(unknownToken)),
+                BackingTrack(null, "theremin", BackingPattern.Steps(fourBars)),
+            ),
+        ).normalized()
+        val twoBars = locked.withPatternBars(stepGridOf(locked), 2)
+        assertEquals(2, (twoBars.tracks[0].pattern as BackingPattern.Steps).bars.size)
+        assertEquals(locked.tracks.drop(1), twoBars.tracks.drop(1))
     }
 
     @Test

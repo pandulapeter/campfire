@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep.Hold
 import com.pandulapeter.campfire.chordpro.backing.BackingStep.Note
 import com.pandulapeter.campfire.chordpro.backing.BackingStep.Rest
 import com.pandulapeter.campfire.chordpro.backing.BackingStep.Sustain
+import com.pandulapeter.campfire.chordpro.backing.BackingStep.Unknown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -97,8 +98,31 @@ class ChordProBackingTest {
     }
 
     @Test
-    fun `a token that cannot be read is a rest`() {
-        assertEquals(steps(listOf(Rest, Hit(false), Rest)), track("snare: ? x 9").pattern)
+    fun `a token that cannot be read is kept as written`() {
+        assertEquals(steps(listOf(Unknown("?"), Hit(false), Unknown("9"))), track("snare: ? x 9").pattern)
+    }
+
+    @Test
+    fun `a track holding an unknown token keeps it through a meter change and an edit of its own`() {
+        val text = "{x_campfire_style: name=\"A\" time=\"4/4\"}\n{x_campfire_track: kick: x f . o}"
+        val style = ChordProBacking.styleIn(text, "A")!!
+        assertEquals(
+            "{x_campfire_style: name=\"A\" time=\"3/4\"}\n{x_campfire_track: kick: x f .}",
+            ChordProBacking.withStyle(text, style.refitted(beats = 3, unit = 4)),
+        )
+        val accented = style.copy(tracks = listOf(style.tracks.single().copy(pattern = steps(listOf(Hit(true), Unknown("f"), Rest, Unknown("o"))))))
+        assertEquals(
+            "{x_campfire_style: name=\"A\" time=\"4/4\"}\n{x_campfire_track: kick: X f . o}",
+            ChordProBacking.withStyle(text, accented),
+        )
+    }
+
+    @Test
+    fun `a closing brace among a track’s steps is kept as written`() {
+        val text = "{x_campfire_style: name=\"A\"}\n{x_campfire_track: kick: x } .}"
+        val style = ChordProBacking.styleIn(text, "A")!!
+        assertEquals(steps(listOf(Hit(false), Unknown("}"), Rest)), style.tracks.single().pattern)
+        assertEquals(text, ChordProBacking.withStyle(text, style))
     }
 
     @Test

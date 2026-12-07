@@ -240,6 +240,13 @@ class BackingArrangerTest {
     }
 
     @Test
+    fun `an unknown step is heard as a rest`() {
+        val bars = bars("| C | G |")
+        assertEquals(arrange(bars, "pad: ~ . x ."), arrange(bars, "pad: ~ ? x ."))
+        assertEquals(arrange(bars, "bass: R . - ."), arrange(bars, "bass: R ? - ."))
+    }
+
+    @Test
     fun `no hit is placed before its beat`() {
         val bars = bars("| C G | Am . F . | D7/F# |", "|S d u d u d u d u | d . d u |")
         listOf(40, 120, 240).forEach { bpm ->

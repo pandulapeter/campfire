@@ -154,7 +154,7 @@ fun BackingScreen(
                 },
                 onPatternBarsPicked = { bars ->
                     println("Backing pattern made $bars bars long")
-                    edits.changeStyle { current, _ -> current.withPatternBars(bars) }
+                    edits.changeStyle { current, currentGrid -> current.withPatternBars(currentGrid, bars) }
                 },
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
             ) {
