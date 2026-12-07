@@ -32,16 +32,20 @@ public object ChordProBacking {
 
     /**
      * The style [metadata]'s song names, or null for none: the name of a style of the song's own, which wins where a
-     * built-in has the same id, else a built-in's id, which whoever plays it resolves.
+     * built-in has the same id, else a built-in's id, which whoever plays it resolves. A line naming nothing is passed
+     * over for the next that does.
      */
-    public fun styleNameOf(metadata: ChordProMetadata): String? = metadata.custom[BACKING]?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+    public fun styleNameOf(metadata: ChordProMetadata): String? = metadata.custom[BACKING]?.firstNotNullOfOrNull { name -> name.trim().takeIf { it.isNotEmpty() } }
 
     /** Every style of [text], in the order written, a style with no track or no name among them. */
     public fun stylesIn(text: String): List<BackingStyle> = blocksIn(text).map { it.style }
 
-    /** The first style of [text] named [name] (as [BackingStyle.normalized] writes it), or null where none is. */
+    /**
+     * The first style of [text] named [name], or null where none is. Both names are compared as [BackingStyle.normalized]
+     * writes one, so a style line typed by hand (`name="Rock [live]"`) is found by the name it is read back with.
+     */
     public fun styleIn(text: String, name: String): BackingStyle? = BackingNormalization.name(name).let { normalized ->
-        stylesIn(text).firstOrNull { it.name == normalized }
+        blocksIn(text).firstOrNull { it.name == normalized }?.style
     }
 
     /** [style] as the lines of a new style, normalized, its steps aligned in one column. */
@@ -65,7 +69,7 @@ public object ChordProBacking {
     public fun withStyle(text: String, style: BackingStyle): String {
         val normalized = style.normalized()
         val blocks = blocksIn(text)
-        val block = blocks.firstOrNull { it.header.name == normalized.name } ?: return withNewStyle(text, normalized, blocks)
+        val block = blocks.firstOrNull { it.name == normalized.name } ?: return withNewStyle(text, normalized, blocks)
         if (block.style == normalized) return text
         val edit = BackingEdit()
         if (block.header.beats != normalized.beats || block.header.unit != normalized.unit) {
@@ -151,12 +155,12 @@ public object ChordProBacking {
     public fun withStyleRenamed(text: String, name: String, newName: String): String {
         val typed = BackingNormalization.name(newName)
         val blocks = blocksIn(text)
-        val block = blocks.firstOrNull { it.header.name == BackingNormalization.name(name) } ?: return text
-        if (typed.isEmpty() || blocks.any { it.header.name == typed }) return text
+        val block = blocks.firstOrNull { it.name == BackingNormalization.name(name) } ?: return text
+        if (typed.isEmpty() || blocks.any { it.name == typed }) return text
         val edit = BackingEdit()
         edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed))
         val renamed = edit.applyTo(text)
-        return if (playedStyleName(text) == block.header.name) withStyleName(renamed, typed) else renamed
+        return if (playedStyleName(text) == block.name) withStyleName(renamed, typed) else renamed
     }
 
     /**
@@ -168,7 +172,7 @@ public object ChordProBacking {
      */
     public fun withoutStyle(text: String, name: String): String {
         val normalized = BackingNormalization.name(name)
-        val removed = blocksIn(text).filter { it.header.name == normalized }
+        val removed = blocksIn(text).filter { it.name == normalized }
         if (removed.isEmpty()) return text
         val edit = BackingEdit()
         removed.forEach { block -> (listOf(block.styleLine) + block.trackLines).forEach { edit.replace(it, newLine = null) } }
@@ -176,9 +180,10 @@ public object ChordProBacking {
         return if (playedStyleName(text) == normalized) withStyleName(without, null) else without
     }
 
-    /** The name the first `{x_campfire_backing}` line of [text] holds, as [styleNameOf] reads it, or null for none. */
-    private fun playedStyleName(text: String) =
-        ChordProLineScanner.read(text).firstNotNullOfOrNull { line -> line.directive?.takeIf(::isStyleName)?.let(::styleNameOn) }
+    /** The name [text] plays, as [styleNameOf] reads it and [BackingStyle.normalized] writes it, or null for none. */
+    private fun playedStyleName(text: String) = ChordProLineScanner.read(text).firstNotNullOfOrNull { line ->
+        line.directive?.takeIf(::isStyleName)?.let(::styleNameOn)?.takeIf { it.isNotEmpty() }?.let(BackingNormalization::name)
+    }
 
     /** Whether [directive] names the style a song plays, read as the parser reads it into [ChordProMetadata.custom]. */
     private fun isStyleName(directive: ChordProDirectives.Directive) =
@@ -228,6 +233,9 @@ public object ChordProBacking {
     private class Block(val styleLine: ChordProLineScanner.ScannedLine, val trackLines: List<ChordProLineScanner.ScannedLine>) {
 
         val header = BackingStyleLines.read(styleLine.directive?.value)
+
+        /** The name the style is found by: the written one as a writer would write it, whoever typed the line. */
+        val name = BackingNormalization.name(header.name)
 
         val style = BackingStyle(
             name = header.name,

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.backing
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class ChordProBackingStyleNameTest {
@@ -70,5 +71,25 @@ class ChordProBackingStyleNameTest {
         val text = "{title: A}\n# {x_campfire_backing: Old}"
         assertNull(styleNameOf(text))
         assertEquals("{title: A}\n{x_campfire_backing: New}\n# {x_campfire_backing: Old}", ChordProBacking.withStyleName(text, "New"))
+    }
+
+    @Test
+    fun `a line naming nothing is passed over for the next that does`() {
+        assertEquals("rock", styleNameOf("{x_campfire_backing:}\n{x_campfire_backing: rock}"))
+    }
+
+    @Test
+    fun `a style line typed by hand is found and edited by the name it is read back with`() {
+        val text = listOf(
+            "{x_campfire_backing: Rock [live]}",
+            "{x_campfire_style: name=\"Rock [live]\"}",
+            "{x_campfire_track: kick: x . x .}",
+        ).joinToString("\n")
+        val style = assertNotNull(ChordProBacking.styleIn(text, "Rock [live]"))
+        val edited = ChordProBacking.withStyle(text, style.copy(tracks = style.tracks + BackingTrack(name = null, instrument = "snare", pattern = style.tracks.single().pattern)))
+        assertEquals(1, ChordProBacking.stylesIn(edited).size)
+        assertEquals(listOf("kick", "snare"), ChordProBacking.styleIn(edited, "Rock [live]")?.tracks?.map { it.instrument })
+        assertEquals("{x_campfire_backing: New}", ChordProBacking.withStyleRenamed(text, "Rock [live]", "New").lines().first())
+        assertEquals("", ChordProBacking.withoutStyle(text, "Rock [live]"))
     }
 }

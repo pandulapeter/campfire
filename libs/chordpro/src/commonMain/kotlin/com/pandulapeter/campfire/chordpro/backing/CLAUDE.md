@@ -34,8 +34,10 @@ and it splits no section or paragraph wherever it stands. There is no environmen
 
 - `{x_campfire_backing: <id or name>}` (or `{meta: x_campfire_backing …}`, as any custom item) names the style a song
   plays: `ChordProMetadata.custom`, read by `styleNameOf`. A style of the song's own with that name wins over a built-in
-  with that id; resolving the built-ins is the player's, not this module's. `withStyleName` finds exactly the lines the
-  reader does (either spelling, written over several lines too), rewrites the first, and takes out the rest.
+  with that id; resolving the built-ins is the player's, not this module's. A line naming nothing is passed over. A
+  style is found by its name as `normalized` writes one, on both sides, so a line typed by hand is found and edited
+  too. `withStyleName` finds exactly the lines the reader does (either spelling, written over several lines too),
+  rewrites the first, and takes out the rest.
 - `{x_campfire_style: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
   line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
   none and is left alone. A value written as no attributes is the name. `time` is the meter the pattern is written for,
