@@ -80,7 +80,7 @@ internal class GoogleDriveSyncProvider(
 
     private val downloads = DriveDownloads(requests = requests, view = view, maxDocumentSize = configuration.maxDocumentSize)
 
-    private val deletions = DriveDeletions(requests = requests, view = view, logger = logger)
+    private val deletions = DriveDeletions(requests = requests, ids = ids, view = view, logger = logger)
 
     private val changeFeed = DriveChangeFeed(requests = requests, view = view)
 
@@ -213,7 +213,7 @@ internal class GoogleDriveSyncProvider(
 
     override suspend fun stillHolds(files: List<RemoteDeletion>) = deletions.stillHolds(files)
 
-    override suspend fun restoreDeleted(kind: SyncCollection, name: String) = deletions.restoreDeleted(DriveRole.Collection(kind), name)
+    override suspend fun restoreDeleted(kind: SyncCollection, name: String) = deletions.restoreDeleted(kind, name)
 
     // Shared copies
 

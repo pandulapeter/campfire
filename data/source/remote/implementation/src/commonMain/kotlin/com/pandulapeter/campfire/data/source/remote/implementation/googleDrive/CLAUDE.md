@@ -26,6 +26,10 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   the engine expects, and the repairs it asks for are best effort: a failed one is asked again by the next listing.
 - **Listings make no promise** (S5): this process's own writes are laid over them for ten minutes (`DriveOverlay`),
   `stillHolds` and shared copies are asked by id, never from a listing, and `incompleteSearch` fails the call.
+  `stillHolds` answers a file only while its listed name is still the one asked about: a conflict copy numbered aside
+  is no longer held under its old name.
+- **A restore writes a new file** with the trashed one's bytes, never untrashes it: the old revision may still be in a
+  device's index, which would never download it again.
 - **No name is ever put in a query** (`q`): folders are asked by mark or parent, and files are found in listings.
 - **Creates use generated ids** (`DriveIds`), so a create resent after a lost answer is a 409, read as created.
 - **Shared copies are updated in place**, the one exception to versions being files: the link is the file's id. A copy

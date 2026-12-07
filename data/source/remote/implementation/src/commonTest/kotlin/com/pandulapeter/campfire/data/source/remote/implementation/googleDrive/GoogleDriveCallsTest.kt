@@ -21,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
@@ -111,6 +112,32 @@ class GoogleDriveCallsTest {
         drive.hiddenFromListings += DriveRevision.idOf(hidden)
         val asked = listOf(RemoteDeletion(SONGS, "hidden.cho", hidden), RemoteDeletion(SONGS, "edited.cho", replaced), RemoteDeletion(SONGS, "deleted.cho", deleted))
         assertEquals(expected = asked.take(2).toSet(), actual = drive.provider().stillHolds(asked))
+    }
+
+    @Test
+    fun `a file numbered aside as a conflict copy is no longer held under the name it was written under`() = runTest {
+        val first = drive.provider().also { it.list() }
+        val second = drive.provider().also { it.list() }
+        written(first.upload(SONGS, "song.cho", "first".encodeToByteArray(), expectedRevision = null))
+        val later = written(second.upload(SONGS, "song.cho", "second".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = setOf("song.cho", "song (2).cho"), actual = second.list().files.map { it.name }.toSet())
+        assertEquals(expected = emptySet(), actual = second.stillHolds(listOf(RemoteDeletion(SONGS, "song.cho", later))))
+        assertEquals(
+            expected = setOf(RemoteDeletion(SONGS, "song (2).cho", later)),
+            actual = second.stillHolds(listOf(RemoteDeletion(SONGS, "song (2).cho", later))),
+        )
+    }
+
+    @Test
+    fun `a restored file comes back as a revision no device knew`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val deleted = written(device.upload(FILES, "ab.jpg", "picture".encodeToByteArray(), expectedRevision = null))
+        device.delete(listOf(RemoteDeletion(FILES, "ab.jpg", deleted)))
+        val other = drive.provider().also { it.list() }
+        assertTrue(other.restoreDeleted(FILES, "ab.jpg"))
+        val restored = other.list().files.single()
+        assertNotEquals(illegal = deleted, actual = restored.revision)
+        assertEquals(expected = "picture", actual = other.download(FILES, "ab.jpg", maxSize = 100).bytes.decodeToString())
     }
 
     @Test

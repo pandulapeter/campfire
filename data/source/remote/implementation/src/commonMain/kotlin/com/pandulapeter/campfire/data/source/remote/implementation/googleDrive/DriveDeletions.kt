@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -25,6 +26,7 @@ import kotlinx.coroutines.sync.withPermit
  */
 internal class DriveDeletions(
     private val requests: DriveRequests,
+    private val ids: DriveIds,
     private val view: DriveFolderView,
     private val logger: Logger,
 ) {
@@ -74,17 +76,34 @@ internal class DriveDeletions(
                     current = current.appProperties[DriveRequests.SUPERSEDED_BY]?.let { requests.get(it) }
                     followed++
                 }
-                deletion.takeIf { current != null && !current.trashed && current.parents.any { it in folders } }
+                // Held under the name asked about, not merely held: a file DriveListing numbered aside as a conflict copy
+                // is still there by its id, but the name it was asked under now leads elsewhere, and answering it held
+                // would keep this device's copy of that name for good.
+                val listedName = current?.let { view.knownFile(it.id)?.second ?: it.name }
+                deletion.takeIf {
+                    current != null && !current.trashed && current.parents.any { it in folders } &&
+                        listedName != null && LibraryFiles.isSameLibraryName(listedName, deletion.name)
+                }
             }
         }.awaitAll().filterNotNull().toSet()
     }
 
-    /** The newest trashed file of the name in its collection's folders, taken back out; any refusal is "not restored". */
-    suspend fun restoreDeleted(role: DriveRole, name: String): Boolean = try {
-        val trashed = view.library().folderIds(role).flatMap { requests.children(it, trashed = true) }
-            .filter { !it.isFolder && LibraryFiles.isSameLibraryName(it.name, name) }
-        val newest = trashed.maxWithOrNull(DriveFolders.CREATION_ORDER)
-        val restored = newest?.let { requests.update(id = it.id, trashed = false) }?.toDriveFile()
+    /**
+     * The newest trashed file of the name in its collection's folders, written again as a new file; any refusal is "not
+     * restored". Never taken out of the trash: that keeps its revision, which a device whose index still holds it (a run
+     * killed before its index was saved) would take for the copy it already has, and never download again. A new file
+     * is a new revision, as a restore is on Dropbox.
+     */
+    suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean = try {
+        val role = DriveRole.Collection(kind)
+        val library = view.library()
+        val newest = library.folderIds(role).flatMap { requests.children(it, trashed = true) }
+            .filter { !it.isFolder && it.headRevisionId != null && LibraryFiles.isSameLibraryName(it.name, name) }
+            .maxWithOrNull(DriveFolders.CREATION_ORDER)
+        val media = newest?.let { requests.media(it.id, declaredSize = it.size?.toLongOrNull() ?: 0, maxSize = kind.maxSize) }
+        val restored = (media as? DriveRequests.Media.Read)?.let { read ->
+            requests.createFile(id = ids.next(), name = name, parentId = library.target(role).id, bytes = read.bytes).toDriveFile()
+        }
         restored?.let { view.written(role, it) }
         restored != null
     } catch (exception: CancellationException) {
