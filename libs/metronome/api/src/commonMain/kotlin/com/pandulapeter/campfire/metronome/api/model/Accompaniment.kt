@@ -24,7 +24,8 @@ package com.pandulapeter.campfire.metronome.api.model
  * @param bars How many bars the loop is long, at least one, in the time signature of the pattern carrying it.
  * @param referencePitch A4 in Hz, which every hit's notes sound at.
  * @param countInBars Bars of clicks before the loop starts, sounding whether or not [MetronomePattern.isClickSounding]
- *   is; no hit of the loop plays in them. Wanted where nothing counted the player in (a backing started from silence),
+ *   is, in the signature's default accents on the beats alone (no subdivision, no muted beat), at the pattern's volume or
+ *   at full volume where that is zero; no hit of the loop plays in them. Wanted where nothing counted the player in (a backing started from silence),
  *   not where a click already did. Read only where the loop starts at its bar zero; an update from the next beat to a
  *   playing loop leaves the count-in as it was.
  */

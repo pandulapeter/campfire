@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.Subdivision
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -56,6 +58,21 @@ class MetronomeSequencerAccompanimentTest {
         assertTrue(ticks.drop(4).all { it.voice == null })
         assertEquals(listOf(0, 0, 0, 0, 1, 1, 1, 1), ticks.drop(4).map { it.accompanimentBar })
         assertEquals(listOf(2L * SAMPLE_RATE), ticks.hitFrames())
+    }
+
+    @Test
+    fun `a count-in plays the signature’s accents on the beats alone and is heard at a volume of zero`() {
+        val pattern = MetronomePattern(
+            bpm = 120,
+            beatLevels = List(4) { BeatLevel.MUTED },
+            subdivision = Subdivision.EIGHTHS,
+            volume = 0f,
+            accompaniment = hiHats(0, countInBars = 1),
+        )
+        val countIn = sequencer(pattern).ticksUntil(SAMPLE_RATE * 2L)
+        assertEquals(listOf(ClickVoice.ACCENT, null, ClickVoice.NORMAL, null, ClickVoice.NORMAL, null, ClickVoice.NORMAL, null), countIn.map { it.voice })
+        assertTrue(countIn.all { it.volume == 1f })
+        assertEquals(listOf(0.5f), sequencer(pattern.copy(volume = 0.5f)).ticksUntil(1L).map { it.volume })
     }
 
     @Test

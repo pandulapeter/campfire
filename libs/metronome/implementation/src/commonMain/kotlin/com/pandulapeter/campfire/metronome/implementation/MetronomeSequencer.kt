@@ -99,13 +99,18 @@ internal class MetronomeSequencer(
                 frame = tickFrame,
                 beatIndex = beatIndex,
                 barIndex = barIndex,
-                level = if (pattern.timeSignature == timing.timeSignature) pattern.beatLevel(beatIndex) else timing.beatLevel(beatIndex),
+                level = when {
+                    isCountIn -> timing.timeSignature.defaultBeatLevels()[beatIndex]
+                    pattern.timeSignature == timing.timeSignature -> pattern.beatLevel(beatIndex)
+                    else -> timing.beatLevel(beatIndex)
+                },
                 isSubdivision = subdivisionIndex != 0,
                 sound = pattern.sound,
-                volume = pattern.volume,
+                volume = if (isCountIn && pattern.volume <= 0f) 1f else pattern.volume,
                 barChangeId = appliedBarChangeId,
-                // A count-in is the click's even where the clicks are off: it is what the player comes in by.
-                isSounding = isClickSounding || isCountIn,
+                // A count-in is the click's even where the clicks are off, muted, or silent: it is what the player comes in
+                // by, so it plays the signature's own accents on the beats alone, whatever the click is set to.
+                isSounding = if (isCountIn) subdivisionIndex == 0 else isClickSounding,
                 accompanimentBar = loopBar,
                 hits = if (loop == null || loopBar == null || subdivisionIndex != 0) emptyList() else placeHits(loop, loopBar, tickFrame),
                 endsAccompaniment = hasLoopEnded,
@@ -181,7 +186,8 @@ internal class MetronomeSequencer(
      *
      * @param level The level of its beat; a subdivision carries its beat's, so that a muted beat mutes them too.
      * @param barChangeId The last change made from the next bar that placed it, null before the first.
-     * @param isSounding Whether the clicks sound: false where the pattern has them off, outside an accompaniment's count-in.
+     * @param isSounding Whether the clicks sound: false where the pattern has them off, outside an accompaniment's count-in,
+ *   and on a count-in's subdivisions.
      * @param accompanimentBar The bar of the accompaniment's loop it falls in; null without one, and in its count-in.
      * @param hits The accompaniment's hits within its beat, handed out with the beat's own click.
      * @param endsAccompaniment Whether a loop ended as its beat began, by a change that brought none.

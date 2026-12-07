@@ -17,7 +17,8 @@ package com.pandulapeter.campfire.metronome.api.model
  *   taken from the signature's defaults.
  * @param volume From 0 to 1, on top of the system's own volume; at 0 the clock and the beats go on with nothing
  *   sounding, for the visual beat and the haptics alone - which is why such a click only outlives the app leaving the
- *   front where the haptics do, see [canSound]. Only the clicks: an [accompaniment]'s hits have levels of their own.
+ *   front where the haptics do, see [canSound]. Only the clicks: an [accompaniment]'s hits have levels of their own, and
+ *   its count-in sounds at full volume where this is zero.
  * @param accompaniment Hits looped beside the clicks on the same clock, a backing track; null for the click alone.
  * @param isClickSounding Whether the clicks sound, for a backing played without them: false keeps them counting (the
  *   beats, the haptics, an accompaniment's count-in) with nothing heard of them, the backing's own switch beside the
