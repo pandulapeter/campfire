@@ -94,6 +94,11 @@ internal class DriveFolderView(
         seen[id]
     }
 
+    /** Every file this process has listed or written under [name] in [role], gone since or not. */
+    suspend fun idsSeen(role: DriveRole, name: String): List<String> = mutex.withLock {
+        seen.filterValues { (seenRole, seenName) -> seenRole == role && LibraryFiles.isSameLibraryName(seenName, name) }.keys.toList()
+    }
+
     /** The id the name leads to in [role] as this process last listed or wrote it, without a request. */
     suspend fun namedId(role: DriveRole, name: String): String? = mutex.withLock { named[role]?.get(LibraryFiles.identityKey(name))?.id }
 

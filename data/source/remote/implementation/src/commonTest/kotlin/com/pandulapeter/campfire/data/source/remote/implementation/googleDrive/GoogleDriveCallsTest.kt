@@ -288,10 +288,30 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a copy another device made that a later listing leaves out is still there when asked about alone`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        device.list()
+        drive.hiddenFromListings += DriveRevision.idOf(revision)
+        device.list()
+        assertTrue(device.hasSharedFile("share1"))
+    }
+
+    @Test
+    fun `a shared copy deleted while it is being updated answers a conflict`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.uploadSharedFile("share1", "zip1".encodeToByteArray(), expectedRevision = null))
+        drive.beforeRequest = { request -> if (request.path.startsWith("/upload")) drive.locked { delete(DriveRevision.idOf(revision)) } }
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = device.uploadSharedFile("share1", "zip2".encodeToByteArray(), expectedRevision = revision))
+    }
+
+    @Test
     fun `a share id that is not a plain name is refused before a request`() = runTest {
         val device = drive.provider().also { it.list() }
         val before = drive.requests.size
         assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = null) }
+        assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = "id:head") }
+        assertFailsWith<IllegalArgumentException> { device.hasSharedFile("../x") }
         assertEquals(expected = before, actual = drive.requests.size)
     }
 

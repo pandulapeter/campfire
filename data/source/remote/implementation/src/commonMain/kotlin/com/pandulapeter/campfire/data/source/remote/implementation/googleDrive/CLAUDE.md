@@ -25,8 +25,11 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   too, and `DriveListing` numbers the later as a conflict copy (documents) or keeps the oldest (anything else).
 - **Names repeat in Drive**; `DriveListing` turns each folder into the unique names (folded by `LibraryFiles.identityKey`)
   the engine expects, and the repairs it asks for are best effort: a failed one is asked again by the next listing.
-- **Listings make no promise** (S5): this process's own writes are laid over them for ten minutes (`DriveOverlay`),
-  `stillHolds` and shared copies are asked by id, never from a listing, and `incompleteSearch` fails the call.
+- **Listings make no promise** (S6): this process's own writes are laid over them for ten minutes (`DriveOverlay`),
+  repairs included; a file a listing still shows after its trash is dropped by its trash flag (`children`); `stillHolds`
+  asks each file by id, and a shared copy is never answered gone from a listing alone: every id the shared folder's
+  listing now, the last listing, or anything this process saw names for the copy is asked by id. `incompleteSearch`
+  fails the call.
   `stillHolds` answers a file only while its listed name is still the one asked about: a conflict copy numbered aside
   is no longer held under its old name.
 - **A restore writes a new file** with the trashed one's bytes, never untrashes it: the old revision may still be in a

@@ -39,7 +39,12 @@ internal class DriveSharing(
             val id = DriveRevision.idOf(expectedRevision)
             val current = requests.get(id)
             if (current == null || current.trashed || current.headRevisionId != DriveRevision.headOf(expectedRevision)) return RemoteWriteResult.Conflict
-            requests.updateContent(id, bytes)
+            try {
+                requests.updateContent(id, bytes)
+            } catch (exception: DriveApiException) {
+                // Stopped by another device between the check and the update: gone, as the check would have said.
+                if (exception.isNotFound) return RemoteWriteResult.Conflict else throw exception
+            }
         }
         val file = updated.toDriveFile() ?: throw SyncNetworkException("Google Drive's answer to an upload named no revision.")
         view.written(DriveRole.Shared, file)
@@ -51,6 +56,7 @@ internal class DriveSharing(
      * that forbids public links answers 400 `invalidSharingRequest`.
      */
     suspend fun createLink(shareId: String): SharedLinkResult {
+        nameOf(shareId)
         val copy = liveCopies(shareId).firstOrNull() ?: return SharedLinkResult.Refused
         val response = requests.createPublicPermission(copy.id)
         if (response.status.isSuccess()) return SharedLinkResult.Created(provider = SyncProviderId.GOOGLE_DRIVE, parts = listOf(copy.id))
@@ -61,28 +67,37 @@ internal class DriveSharing(
 
     /** Deleted for good, which ends the link at once (S4); already gone is deleted. */
     suspend fun delete(shareId: String) {
+        nameOf(shareId)
         liveCopies(shareId).forEach { copy ->
             requests.delete(copy.id)
             view.trashed(DriveRole.Shared, copy.id)
         }
     }
 
-    suspend fun exists(shareId: String) = liveCopies(shareId).isNotEmpty()
+    suspend fun exists(shareId: String): Boolean {
+        nameOf(shareId)
+        return liveCopies(shareId).isNotEmpty()
+    }
 
     /**
      * Asked of the copies alone, never answered from a listing that may leave one out (a copy missing once marks its
-     * share dead for good): the shared folder listed now, and the id the last listing or this process's write knew,
+     * share dead for good): the shared folder listed now, the id the last listing or this process's write knew, and
+     * every id this process ever saw under the name (a copy a listing hides once it moved, merging a duplicate folder),
      * each confirmed by id.
      */
     private suspend fun liveCopies(shareId: String): List<DriveFileResource> {
-        require(SHARE_ID.matches(shareId)) { "A share id is a plain name." }
         val known = view.fileNamed(DriveRole.Shared, nameOf(shareId))?.id
         val listed = view.listRole(DriveRole.Shared)[LibraryFiles.identityKey(nameOf(shareId))]?.id
+        val seen = view.idsSeen(DriveRole.Shared, nameOf(shareId))
         val folders = view.library().folderIds(DriveRole.Shared)
-        return listOfNotNull(listed, known).distinct().mapNotNull { id -> requests.get(id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in folders } } }
+        return (listOfNotNull(listed, known) + seen).distinct().mapNotNull { id -> requests.get(id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in folders } } }
     }
 
-    private fun nameOf(shareId: String) = "$shareId.zip"
+    /** Checked before any request, by every call. */
+    private fun nameOf(shareId: String): String {
+        require(SHARE_ID.matches(shareId)) { "A share id is a plain name." }
+        return "$shareId.zip"
+    }
 
     private companion object {
         val SHARE_ID = Regex("[A-Za-z0-9_-]+")
