@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -28,9 +29,12 @@ object BackingDraftText {
     /** The progression every draft starts from: four bars of 4/4, which the chord lane is to edit once it is built. */
     const val STARTING_GRID = "| G . . . | C . . . | D . . . | G . . . |"
 
-    /** A draft of the [STARTING_GRID] at [bpm] in 4/4, playing [style] as its own copy where there is one. */
+    /** The key of the [STARTING_GRID], which a draft names so that the key it is moved from is never a guess. */
+    const val STARTING_KEY = "G"
+
+    /** A draft of the [STARTING_GRID] in its key at [bpm] in 4/4, playing [style] as its own copy where there is one. */
     fun of(bpm: Int, style: BackingStyle?): String {
-        val text = "{tempo: $bpm}\n{time: ${TimeSignature.COMMON_TIME}}\n\n{start_of_grid}\n$STARTING_GRID\n{end_of_grid}\n"
+        val text = "{key: $STARTING_KEY}\n{tempo: $bpm}\n{time: ${TimeSignature.COMMON_TIME}}\n\n{start_of_grid}\n$STARTING_GRID\n{end_of_grid}\n"
         return if (style == null) text else withStyle(text, style)
     }
 
@@ -49,6 +53,27 @@ object BackingDraftText {
 
     /** [text] at [bpm], its header's `{tempo}` rewritten where it stands. */
     fun withTempo(text: String, bpm: Int) = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TEMPO to bpm.toString()))
+
+    /**
+     * [text] in [timeSignature]: its header's `{time}` rewritten where it stands, and its own style, the groovebox's,
+     * moved into the new bar by beats ([BackingStyle.refitted]) with its `time` written, so that it goes on fitting the
+     * grid it plays over. The grid is kept as written: its cells divide whatever bar it is in.
+     */
+    fun withTimeSignature(text: String, timeSignature: TimeSignature): String {
+        val timed = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TIME to timeSignature.toString()))
+        val style = styleOf(text) ?: return timed
+        return ChordProBacking.withStyle(timed, style.refitted(beats = timeSignature.beats, unit = timeSignature.unit))
+    }
+
+    /**
+     * [text] moved by [semitones], the grid's chords and the `{key}` together, as the editor's transposition moves a
+     * song's text: the key is what the groovebox plays its progression in, so a new one moves the progression rather
+     * than relabelling it. The style is untouched, its roles being the chord's whatever the chord is named.
+     */
+    fun withKeyMoved(text: String, semitones: Int) = ChordProTransposer.transposeText(text, semitones)
+
+    /** The `{key}` [text] names, or null where it names none, which the screen then shows as the editor's stepper does. */
+    fun keyOf(text: String): String? = ChordProParser.parse(text).metadata.key?.trim()?.takeIf { it.isNotEmpty() }
 
     /** The tempo [text]'s grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
     fun tempoOf(text: String) = MetronomePattern.coerceBpm(gridOf(text)?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM)

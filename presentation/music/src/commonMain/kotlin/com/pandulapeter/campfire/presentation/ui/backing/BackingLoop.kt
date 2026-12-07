@@ -66,10 +66,15 @@ data class BackingLoop(
     val instruments: List<BackingInstrument?>,
 ) {
 
-    /** The accompaniment with each track at its kind's level in [mixer]; a track Campfire does not play stays silent. */
-    fun mixedBy(mixer: BackingMixer) = accompaniment.copy(
+    /**
+     * The accompaniment with each track at its kind's level in [mixer], times its own in [trackMix] (the groovebox's);
+     * a track Campfire does not play stays silent. The automatic style is none of the tracks [trackMix] was set for, so
+     * it is heard whole.
+     */
+    fun mixedBy(mixer: BackingMixer, trackMix: BackingTrackMix = BackingTrackMix()) = accompaniment.copy(
         tracks = accompaniment.tracks.mapIndexed { index, track ->
-            track.copy(level = instruments.getOrNull(index)?.let { mixer.levelOf(BackingMixKind.of(it)) } ?: 0f)
+            val ownLevel = if (styleKind == BackingStyleKind.AUTOMATIC) 1f else trackMix.levelOf(index)
+            track.copy(level = instruments.getOrNull(index)?.let { mixer.levelOf(BackingMixKind.of(it)) * ownLevel } ?: 0f)
         },
     )
 }

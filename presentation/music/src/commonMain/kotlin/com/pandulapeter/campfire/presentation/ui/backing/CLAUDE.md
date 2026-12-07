@@ -23,28 +23,29 @@ rules are `ui/metronome/CLAUDE.md`'s).
   one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind` (the drums together, bass, guitar, pad), whose ids are stored. A fader sets track levels only, so it
-  arranges nothing again. Drawn by `BackingMixerSection` after `MetronomePlaybackSection` wherever that is (the
-  Metronome tab, its Settings tab, the Preferences' Metronome page): a switch per kind (on is heard) over its volume,
-  the volume kept through a mute; gone with the Backing tracks feature off. The breadcrumbs name the style's kind
+  arranges nothing again. Drawn by `BackingMixerSection` after `MetronomePlaybackSection` wherever that is: a switch
+  per kind over its volume, kept through a mute. The breadcrumbs name the style's kind
   (built-in, custom, automatic), never its name.
+- **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
+  has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
 
 ## The draft
 
-- **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{tempo}`, `{time}`, one grid, and a style
+- **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, one grid, and a style
   of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block), every write through `:libs:chordpro`
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the draft's own style is taken out and the picked one written in its place, every
   other line (the grid, the tempo) kept.
+- A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept.
+- **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
+  together, the style untouched; a draft naming none shows `?` and still moves.
 - `BackingDraft` keeps it as `UserPreferences.backingDraft`, debounced like a dragged preference, never synced or in
   the library; with none stored it is the first readable built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
 
 ## The built-in styles
 
-- `BuiltInBackingStyles` lists the shipped styles in the picker's order; each is a
-  `composeResources/files/backing/<id>.cho` of one `{x_campfire_style}` and its tracks, read by `ChordProBacking.stylesIn`
-  like a song's own style.
-- The id is the file name and is what `{x_campfire_backing}` stores, so it is never renamed or reused; the `name` inside
-  is only the picker's label.
+- `BuiltInBackingStyles` lists the shipped styles in the picker's order, each a `files/backing/<id>.cho` read like a
+  song's own style. The id is the file name and what `{x_campfire_backing}` stores: never renamed or reused.
 - Adding a built-in means a file plus an entry in `ids`; `BuiltInBackingStylesTest` refuses either alone.
 
 ## Pitch

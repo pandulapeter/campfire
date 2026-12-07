@@ -80,4 +80,33 @@ class BackingDraftTextTest {
         assertEquals(once, BackingDraftText.withEditedStyle(once, edited))
         assertTrue(once.contains(BackingDraftText.STARTING_GRID))
     }
+
+    @Test
+    fun `a new time signature is written into the header and refits the draft’s style to it`() = runTest {
+        val text = BackingDraftText.withTimeSignature(BackingDraftText.of(bpm = 120, style = folk), TimeSignature(3, 4))
+        assertEquals(TimeSignature(3, 4), BackingDraftText.timeSignatureOf(text))
+        val style = BackingDraftText.styleOf(text)!!
+        assertEquals(folk.normalized().refitted(beats = 3, unit = 4), style)
+        assertTrue(style.fits(TimeSignature(3, 4)))
+        assertTrue(text.contains(BackingDraftText.STARTING_GRID))
+        val loop = backingLoopOf(BackingSource(text), storedShapes = emptyMap(), referencePitch = 440)
+        assertEquals(BackingStyleKind.CUSTOM, loop?.styleKind)
+        assertEquals(TimeSignature(3, 4), loop?.timeSignature)
+    }
+
+    @Test
+    fun `a new key moves the grid’s chords with it and leaves the style as written`() {
+        val text = BackingDraftText.of(bpm = 120, style = folk)
+        assertEquals(BackingDraftText.STARTING_KEY, BackingDraftText.keyOf(text))
+        val moved = BackingDraftText.withKeyMoved(text, 2)
+        assertEquals("A", BackingDraftText.keyOf(moved))
+        assertTrue(moved.contains("| A . . . | D . . . | E . . . | A . . . |"))
+        assertEquals(ChordProBacking.stylesIn(text), ChordProBacking.stylesIn(moved))
+        assertEquals(text, BackingDraftText.withKeyMoved(moved, -2))
+    }
+
+    @Test
+    fun `a draft naming no key reads none`() {
+        assertNull(BackingDraftText.keyOf(BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "")))
+    }
 }

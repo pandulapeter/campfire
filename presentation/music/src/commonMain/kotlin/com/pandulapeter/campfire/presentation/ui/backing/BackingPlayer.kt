@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,6 +78,20 @@ class BackingPlayer(
      * the count-in), or null while none plays: the playhead's anchor. Each one is new, its `barIndex` counting on.
      */
     val heardBeat = _heardBeat.asStateFlow()
+
+    private val _trackMix = MutableStateFlow(BackingTrackMix())
+
+    /**
+     * The groovebox's mute, solo, and volume per track, the session's (never written): applied to every loop of a style
+     * of its own or a built-in, from the next beat, nothing arranged again. The Backing screen is the one place that
+     * sets it; a song's play button is to start from an empty one rather than inherit the screen's.
+     */
+    val trackMix = _trackMix.asStateFlow()
+
+    /** Changes [trackMix], which reaches the loop that plays from the next beat. */
+    fun updateTrackMix(change: BackingTrackMix.() -> BackingTrackMix) {
+        _trackMix.value = _trackMix.value.change()
+    }
 
     /** Whether the engine carries a loop of this player's, which is when the click's layer is the backing's to toggle. */
     val isOnEngine get() = _loop.value != null
@@ -158,7 +173,7 @@ class BackingPlayer(
             if (wasOnEngine) stop() else end()
             return
         }
-        val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value))
+        val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value, _trackMix.value))
         if (isOnEngine) {
             _loop.value = loop
             metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = false)
@@ -189,11 +204,11 @@ class BackingPlayer(
         }
     }
 
-    /** A fader or a mute reaches the loop that plays from the next beat, nothing arranged again. */
+    /** A fader, a mute, or a solo, of the device's mixer or the groovebox's, reaches the loop that plays from the next beat, nothing arranged again. */
     private fun startFollowingMixer() = scope.launch {
-        mixer.drop(1).collect { mixer ->
+        combine(mixer, _trackMix, ::Pair).drop(1).collect { (mixer, trackMix) ->
             val loop = _loop.value ?: return@collect
-            val mixed = loop.copy(accompaniment = loop.mixedBy(mixer))
+            val mixed = loop.copy(accompaniment = loop.mixedBy(mixer, trackMix))
             _loop.value = mixed
             metronome.update(clickPattern().withBacking(mixed, _isClickSounding.value), fromNextBar = false)
         }
