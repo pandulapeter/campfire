@@ -13,6 +13,7 @@ package com.pandulapeter.campfire.metronome.implementation
 
 import com.pandulapeter.campfire.metronome.api.model.MetronomeAudioIssue
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -157,6 +158,7 @@ internal class WebAudioOutput : AudioOutput {
         stream.prepare(sink)
         startTime = contextTime() + START_DELAY_SECONDS
         var isRunning = isContextRunning()
+        var isLost = false
         job = scope.launch {
             while (isActive) {
                 stream.schedule(
@@ -165,8 +167,17 @@ internal class WebAudioOutput : AudioOutput {
                     hitLeadFrames = hitLeadFrames,
                     sink = sink,
                 )
-                isContextRunning().let { running ->
-                    if (running != isRunning) {
+                val running = isContextRunning()
+                when {
+                    isLost -> Unit
+                    // Not running after it ran is the browser taking the audio (Safari's interruption for a call, Siri,
+                    // or another app), which would give it back by itself: a click never comes back on its own.
+                    !running && hasSessionRun() -> {
+                        isLost = true
+                        listener.onLost(MetronomeStopReason.AUDIO_INTERRUPTED)
+                    }
+
+                    running != isRunning -> {
                         isRunning = running
                         listener.onAudioIssueChanged(if (running) null else MetronomeAudioIssue.WAITING_FOR_GESTURE)
                     }
@@ -266,11 +277,16 @@ internal fun installAudio(): Unit = js(
             hit.rampLevel = level;
             hit.rampTo = at + seconds;
         };
+        // Marks the session whose master gain node is the given one as having run, a late answer of an earlier one's
+        // resume marking nothing.
+        metronome.markRun = function (master) {
+            return function () { if (master && metronome.master === master) metronome.hasRun = true; };
+        };
         metronome.onGesture = function () {
             if (!AudioContextType) return;
             try {
                 if (!metronome.context) metronome.context = new AudioContextType({ latencyHint: 'playback' });
-                if (metronome.context.state !== 'running') metronome.context.resume().catch(function () {});
+                if (metronome.context.state !== 'running') metronome.context.resume().then(metronome.isActive ? metronome.markRun(metronome.master) : function () {}).catch(function () {});
             } catch (error) {
                 return;
             }
@@ -310,7 +326,7 @@ private fun openContext(): Boolean = js(
             // Resumed whatever its state reads: Gecko and WebKit only change it once the rendering thread answers, so a
             // suspend the previous session's stop sent a moment ago may still read running here and would win.
             // Control messages run in order, and resuming a running context just resolves.
-            metronome.context.resume().catch(function () {});
+            var resumed = metronome.context.resume();
         } catch (error) {
             return false;
         }
@@ -327,6 +343,10 @@ private fun openContext(): Boolean = js(
         // one each session, the previous one's ramp having left it at zero.
         metronome.master = metronome.context.createGain();
         metronome.master.connect(metronome.context.destination);
+        // The session's context has run once its own resume resolves, after any suspend sent before it, not once its
+        // state reads running: that may still be the previous session's, whose stop's suspend lands after it.
+        metronome.hasRun = false;
+        resumed.then(metronome.markRun(metronome.master)).catch(function () {});
         metronome.timer.postMessage('start');
         return true;
     }"""
@@ -360,6 +380,8 @@ private fun contextTime(): Double = js("window.__campfireMetronome.context.curre
 private fun contextOutputLatency(): Double = js("window.__campfireMetronome.context.outputLatency || 0")
 
 private fun isContextRunning(): Boolean = js("window.__campfireMetronome.context.state === 'running'")
+
+private fun hasSessionRun(): Boolean = js("window.__campfireMetronome.hasRun === true")
 
 private fun createVoiceBuffer(key: String, length: Int): Unit = js(
     """{

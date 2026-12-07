@@ -138,7 +138,10 @@ heard at start and stop); a stop flushes only once its fade has been heard.
   `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes (or creates) the context
   on every press and key, before Compose sees it, installed only while `Metronome.setStartable` says a screen can start
   a click, so the rest of the app never opens audio. A start always resumes, since the previous stop's suspend may be in
-  flight. An idle context is suspended 3 s after the last gesture.
+  flight. An idle context is suspended 3 s after the last gesture. A context that stops running after it ran (an
+  interruption) stops the click as `AUDIO_INTERRUPTED`; it never resumes by itself. Having run is the session's own
+  `resume()` resolving, never its state read as running, which may still be the previous session's before its stop's
+  suspend lands.
 
 ## The click as the app plays it
 

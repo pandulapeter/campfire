@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.TimeSource
 
@@ -62,6 +63,48 @@ class WebAudioOutputTest {
     }
 
     @Test
+    fun `a web context suspended under a playing click stops it as interrupted`() = runTest {
+        withMetronomeFieldsRestored {
+            installFakeTimer()
+            val output = WebAudioOutput()
+            val listener = RecordingListener()
+            try {
+                output.start(isPreview = false, createStream = { ClickStream(it, MetronomePattern(bpm = 120)) }, listener = listener)
+                awaitClockMoving()
+                suspendCurrentContext()
+                withContext(Dispatchers.Default) { delay(200) }
+                assertEquals(listOf(MetronomeStopReason.AUDIO_INTERRUPTED), listener.lost)
+            } finally {
+                output.stop()
+                closeCurrentContext()
+            }
+        }
+    }
+
+    @Test
+    fun `a web session started straight after a stop is not taken as interrupted`() = runTest {
+        withMetronomeFieldsRestored {
+            installFakeTimer()
+            val output = WebAudioOutput()
+            val listener = RecordingListener()
+            try {
+                output.start(isPreview = false, createStream = { ClickStream(it, MetronomePattern(bpm = 120)) }, listener = listener)
+                awaitClockMoving()
+                output.stop()
+                output.start(isPreview = false, createStream = { ClickStream(it, MetronomePattern(bpm = 120)) }, listener = listener)
+                withContext(Dispatchers.Default) { delay(300) }
+                val time = currentContextTime()
+                withContext(Dispatchers.Default) { delay(100) }
+                assertEquals(emptyList(), listener.lost)
+                assertTrue(currentContextTime() > time, "The second session's clock stands still")
+            } finally {
+                output.stop()
+                closeCurrentContext()
+            }
+        }
+    }
+
+    @Test
     fun `a sound copied into a web buffer reads back within one 16-bit step`() = runTest {
         // Every 16-bit value, the unpaired surrogates among them, and a little past full scale on either side.
         val samples = FloatArray(0x10000 + 2) { (it - 0x8001).toFloat() / Short.MAX_VALUE }
@@ -86,6 +129,25 @@ class WebAudioOutputTest {
             repeat(LOOP_SAMPLES / SOUND_SAMPLES) { loadVoice("$KEY-$it", sound) }
             println("Copied ${LOOP_SAMPLES / SOUND_SAMPLES * SOUND_SAMPLES} samples into web buffers in ${start.elapsedNow()}")
         }
+    }
+
+    /** Waits for the context's clock to move, as it does once the context runs, failing after two seconds. */
+    private suspend fun awaitClockMoving() {
+        val start = TimeSource.Monotonic.markNow()
+        while (currentContextTime() <= 0.0) {
+            assertTrue(start.elapsedNow().inWholeMilliseconds < 2000, "The AudioContext's clock never moved: the browser plays no audio")
+            withContext(Dispatchers.Default) { delay(20) }
+        }
+    }
+
+    private class RecordingListener : AudioOutputListener {
+        val lost = mutableListOf<MetronomeStopReason>()
+
+        override fun onLost(reason: MetronomeStopReason) {
+            lost += reason
+        }
+
+        override fun onAudioIssueChanged(issue: MetronomeAudioIssue?) = Unit
     }
 
     private object IgnoringListener : AudioOutputListener {
@@ -135,6 +197,8 @@ private fun installFakeTimer(): Unit = js(
         };
     }"""
 )
+
+private fun suspendCurrentContext(): Unit = js("{ window.__campfireMetronome.context.suspend(); }")
 
 private fun currentContextTime(): Double = js("window.__campfireMetronome.context.currentTime")
 
