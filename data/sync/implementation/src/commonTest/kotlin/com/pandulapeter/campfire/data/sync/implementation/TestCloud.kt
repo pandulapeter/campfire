@@ -104,6 +104,12 @@ internal interface TestCloud {
     /** Every device's network back, once a run that lost it has ended. */
     fun restoreNetwork() = Unit
 
+    /**
+     * What a settled folder breaks in the service's own terms, beyond what [view] shows: for a service whose names repeat,
+     * a second live file where the provider resolves names into one, and what that hides.
+     */
+    fun settledProblems(): List<String> = emptyList()
+
     /** The service's time and its providers' moving on by [duration], for a service whose providers keep time. */
     fun elapse(duration: Duration) = Unit
 }

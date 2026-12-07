@@ -93,7 +93,10 @@ of what Drive did by itself in the spikes, to every device's requests (`DriveMea
 file trashed in the last seconds of Drive's time (either way it may show one), the search missing a new folder, files
 without a checksum (never a picture's or an attachment's, whose damage the engine then cannot see). Drive's time and
 the overlay's move a few seconds a step, a minute in one seed in four, outliving the overlay; a device whose process
-ended may list older than its own writes. No sharing action is taken inside a device's own request there: the
+ended may list older than its own writes. Settled, the Drive is judged by ids too (`DriveLayout.settledProblems`): one
+live file per folder document and shared copy, each share naming its public copy, nothing live outside the folders read
+or in a duplicate folder. No share reaches Drive yet (a Drive link is refused until its format exists, plan P3), and the
+simulated devices keep no preferences, so no folder document is written there either. No sharing action is taken inside a device's own request there: the
 provider holds a lock across some requests, which the action would wait for (`TestCloud.isReentrant`).
 
 The upgrade-5.2.0 test resources, here and in

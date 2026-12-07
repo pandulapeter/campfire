@@ -703,6 +703,7 @@ internal class SyncSimulation(
         val namedBySaved = saved.flatMapTo(mutableSetOf()) { namedIn(it) } - lostOutsideSync
         check(pictures.containsAll(namedBySaved)) { "Settled without pictures saved songs name: ${namedBySaved - pictures}" }
         sharing.checkSettled()
+        cloud.settledProblems().let { problems -> check(problems.isEmpty()) { "The folder settled breaking its service's rules: $problems" } }
     }
 
     /** Stop sharing everything on a settled library, with nothing failing: no copy and no share is left, leftovers included. */

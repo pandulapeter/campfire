@@ -144,6 +144,8 @@ internal class DriveCloud(
         drive.update(file.id, bytes = bytes)
     }
 
+    override fun settledProblems() = layout().settledProblems()
+
     override fun elapse(duration: Duration) {
         time += duration
         drive.elapsed += duration

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveFile
+import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksFormat
 
 /**
  * The Campfire library in [drive] as it is now, read the way the provider lays it out (the provider's
@@ -48,6 +49,43 @@ internal class DriveLayout(private val drive: FakeDrive) {
         documents = standing(childrenOf(libraries, trashed = false)).mapValues { it.value.stored() },
         sharedFiles = sharedCopies().mapValues { it.value.stored() },
     )
+
+    /**
+     * What a settled library breaks in the Drive itself, judged by ids rather than by the names [view] resolves: each
+     * folder document and each shared copy is one live file, every share the list does not mark missing names that copy
+     * by its id and the copy is public (the link is the file's id, so a second copy, or a copy the list does not name, is
+     * a dead link or a hidden one), no live file is outside the folders a provider reads, and no duplicate folder holds
+     * a live file, every one having been moved into the oldest of its role. An empty duplicate is left alone: one is
+     * trashed only a day after Drive's newest file, which a simulation's hour never reaches.
+     */
+    fun settledProblems(): List<String> {
+        val problems = mutableListOf<String>()
+        val documentFolders = libraries
+        val sharedFolders = foldersMarked(SHARED_MARK, inside = libraries)
+        val documents = childrenOf(documentFolders, trashed = false).groupBy { LibraryFiles.identityKey(it.name) }
+        val copies = childrenOf(sharedFolders, trashed = false).groupBy { LibraryFiles.identityKey(it.name) }
+        (documents + copies).values.filter { it.size > 1 }.forEach { files -> problems += "${files.size} live files are named ${files.first().name}" }
+        documents[LibraryFiles.identityKey(SharedLinksFormat.NAME)]?.singleOrNull()?.let { registry ->
+            val decoded = SharedLinksFormat.decode(registry.bytes!!.decodeToString()) as? SharedLinksFormat.Decoded.Readable
+                ?: return@let problems.add("The list of shares does not decode")
+            decoded.document.links.filterNot { it.copyMissing }.forEach { entry ->
+                val copy = copies[LibraryFiles.identityKey(entry.shareId + SHARED_EXTENSION)]?.singleOrNull()
+                if (copy == null || copy.id != entry.fileId || !copy.isPublic) {
+                    problems += "Share ${entry.shareId} names the file ${entry.fileId}, not its one public copy ${copy?.id}"
+                }
+            }
+        }
+        val read = documentFolders + sharedFolders + collections.values.flatten()
+        all.filter { !it.isFolder && !it.trashed && it.parents.none { parent -> parent in read } }.forEach { problems += "${it.name} is live where no device reads it" }
+        val roles = listOf(documentFolders, sharedFolders) + collections.values
+        roles.forEach { folders ->
+            folders.mapNotNull(drive::file).sortedWith(compareBy({ it.createdTime }, { it.id })).drop(1).forEach { duplicate ->
+                val held = childrenOf(setOf(duplicate.id), trashed = false)
+                if (held.isNotEmpty()) problems += "The duplicate folder ${duplicate.name} holds ${held.map { it.name }}"
+            }
+        }
+        return problems
+    }
 
     private fun sharedCopies() = standing(childrenOf(foldersMarked(SHARED_MARK, inside = libraries), trashed = false))
         .mapKeys { it.key.removeSuffix(SHARED_EXTENSION) }
