@@ -218,6 +218,26 @@ class ArchiveLocalSourceTest {
     }
 
     @Test
+    fun `ChordPro Manager files come out as clean ChordPro songs loose and inside an archive`() = runBlocking {
+        val layout = "{chords_size: 1}\r\n{print_major:yes}\r\n{font:Title,Comic Sans MS, 20, 0,true,false}\r\n{botton_margin: 1000}\r\n"
+        val song = layout + "{t:Riverlight}\r\n{st:The Invented Band}\r\n{comment:Verse:}\r\nDo[G]wn by the river\r\n\r\n" +
+            "G" + " ".repeat(13) + "D\r\nWe sang until morning\r\n"
+        val template = layout + "{t:(title)}\r\n{st:(subtitle)}\r\n[C]Write your [F]lyrics [G7]here\r\n"
+        val archive = ZipWriter.write(listOf(ZipEntry("old/Riverlight.cpm", song.encodeToByteArray()), ZipEntry("old/Default.CPM", template.encodeToByteArray())))
+
+        val files = archiveLocalSource.unpack(archive = archive, maxSize = ImportLimits.MAX_IMPORT_SIZE)
+        val loose = archiveLocalSource.songsIn(ImportedFile("Riverlight.cpm", song.encodeToByteArray()))
+
+        assertEquals(listOf("Riverlight.cho", "Default.cho"), files.map { it.name })
+        assertEquals(files.first().bytes.decodeToString(), loose?.single()?.bytes?.decodeToString())
+        assertEquals(
+            "{title: Riverlight}\n{artist: The Invented Band}\n{comment:Verse:}\nDo[G]wn by the river\n\n[G]We sang until [D]morning\n",
+            files.first().bytes.decodeToString(),
+        )
+        assertEquals("{title: Default}\n[C]Write your [F]lyrics [G7]here\n", files.last().bytes.decodeToString())
+    }
+
+    @Test
     fun `an ABC file inside an archive comes out as one ChordPro song per tune`() = runBlocking {
         val tunes = "X:1\nT:Lantern Reel\nK:G\n\"G\"GABc|\n\nX:2\nT:Meadow Jig\nK:D\n\"D\"DEF|"
         val archive = ZipWriter.write(listOf(ZipEntry("folk/tunes.abc", tunes.encodeToByteArray())))

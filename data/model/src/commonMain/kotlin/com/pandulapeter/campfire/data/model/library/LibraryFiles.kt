@@ -44,13 +44,17 @@ object LibraryFiles {
     /** ABC notation's tunes, one song per tune; see [FOREIGN_SONG_EXTENSIONS]. */
     const val ABC_EXTENSION = ".abc"
 
+    /** ChordPro Manager's songs, ChordPro under the program's own layout directives; see [FOREIGN_SONG_EXTENSIONS]. */
+    const val CHORDPRO_MANAGER_EXTENSION = ".cpm"
+
     /**
-     * The song files of other apps that are text of a format of their own: OnSong's `.onsong` and ABC notation's `.abc`.
+     * The song files of other apps that are text of a format of their own: OnSong's `.onsong`, ChordPro Manager's `.cpm`,
+     * and ABC notation's `.abc`.
      * Read with the text limit and translated into ChordPro by the import, never part of the library. Only `.abc` is
      * registered as an Open with type, and never as its default handler: it is a format of its own rather than another
      * app's, and Campfire is no editor of it.
      */
-    val FOREIGN_SONG_EXTENSIONS = listOf(".onsong", ABC_EXTENSION)
+    val FOREIGN_SONG_EXTENSIONS = listOf(".onsong", CHORDPRO_MANAGER_EXTENSION, ABC_EXTENSION)
 
     /**
      * The setlists of other apps that are text of a format of their own: OpenSongApp's `.osts`, one set's XML, which

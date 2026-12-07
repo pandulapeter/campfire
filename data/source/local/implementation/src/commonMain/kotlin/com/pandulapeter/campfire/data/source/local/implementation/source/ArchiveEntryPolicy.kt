@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.source.local.implementation.backup.AbcFile
+import com.pandulapeter.campfire.data.source.local.implementation.backup.ChordProManagerFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.JsonSongs
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OnSongFile
 import com.pandulapeter.campfire.data.source.local.implementation.backup.OpenSongSong
@@ -136,11 +137,11 @@ internal object ArchiveEntryPolicy {
      * The songs of another app's document that is not an archive, or null where [file] is not one or holds none, so
      * that it is imported as the file it is: a `.json` that is no setlist or a JustChords `.justchords`, or a text kept
      * for its bytes that starts the way JSON does, and an OpenSong song, a text kept for its bytes (OpenSong names its
-     * songs without an extension) or an `.xml` that starts the way XML does, an OnSong `.onsong`, and an ABC `.abc` or a
-     * text kept for its bytes that reads as ABC, one song per tune. An OpenSong set (an `.osts`, or a text kept for its
-     * bytes or an `.xml` whose root is a set) is the setlist it translates into, its songs found by title
-     * (`OpenSongSet.filesOf`). Tried after SongbookPro's backup, whose document is read by a reader of its own. A song is
-     * handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
+     * songs without an extension) or an `.xml` that starts the way XML does, an OnSong `.onsong`, a ChordPro Manager
+     * `.cpm`, and an ABC `.abc` or a text kept for its bytes that reads as ABC, one song per tune. An OpenSong set (an
+     * `.osts`, or a text kept for its bytes or an `.xml` whose root is a set) is the setlist it translates into, its
+     * songs found by title (`OpenSongSet.filesOf`). Tried after SongbookPro's backup, whose document is read by a reader
+     * of its own. A song is handed over as a `.cho` of the name it came under (an ABC tune's or a JSON song's own title), which is what it is
      * titled by where it names no title itself, and which the import counts as a song where it decides whether an
      * archive known only by its bytes held anything to import.
      */
@@ -151,7 +152,10 @@ internal object ArchiveEntryPolicy {
             if (!LibraryFiles.isTextLike(file.bytes.copyOf(minOf(file.bytes.size, ImportLimits.SNIFF_LENGTH)))) return null
             val text = file.bytes.decodeLibraryText()
             if (file.name.endsWith(LibraryFiles.ABC_EXTENSION, ignoreCase = true)) return AbcFile.read(text, fallbackTitle = file.baseName).ifEmpty { null }
-            val song = OnSongFile.read(text, fallbackTitle = file.baseName)
+            val song = when {
+                file.name.endsWith(LibraryFiles.CHORDPRO_MANAGER_EXTENSION, ignoreCase = true) -> ChordProManagerFile.read(text, fallbackTitle = file.baseName)
+                else -> OnSongFile.read(text, fallbackTitle = file.baseName)
+            }
             return listOf(ImportedFile(name = file.baseName + LibraryFiles.SONG_EXTENSION, bytes = song.encodeToByteArray()))
         }
         if (LibraryFiles.FOREIGN_SETLIST_EXTENSIONS.any { file.name.endsWith(it, ignoreCase = true) }) {

@@ -17,14 +17,14 @@ import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 
 /**
  * How the readers of other apps' text formats write a body that mixes ChordPro's directives and inline chords with
- * chords on rows over the lyrics, as OnSong's files do.
+ * chords on rows over the lyrics, as OnSong's and ChordPro Manager's files do.
  */
 internal object ForeignSongBody {
 
     /**
      * The body cut at its directive lines, which are written as they are, and every run between them set on its own:
-     * the fragment converter takes no text holding a directive, so the whole body cannot go to it in one call. A run
-     * with chords in brackets is ChordPro already, and one without a chord row to set is lyrics, escaped. What a tab, a
+     * the fragment converter takes no text holding a directive, so the whole body cannot go to it in one call. A
+     * paragraph with chords in brackets is ChordPro already, and one without a chord row to set is lyrics, escaped. What a tab, a
      * grid, or another literal environment holds is written as it stands, its columns and blank lines included: a chord
      * row over a staff there lines up with its strings, not with a lyric.
      */
@@ -40,10 +40,7 @@ internal object ForeignSongBody {
             run.clear()
             repeat(minOf(before, 1)) { written += "" }
             if (text.isBlank()) return
-            written += when {
-                INLINE_CHORD.findAllInOnePass(text).any { it.groupValues[2].isNotEmpty() || ChordProChords.parse(it.groupValues[1]) != null } -> text
-                else -> ChordSheetConverter.convertFragment(text, String::normalizedToNfc)?.trimEnd() ?: ChordSheetLyrics.escaped(text)
-            }
+            written += chordProOfRun(text)
             repeat(minOf(after, 1)) { written += "" }
         }
         for (line in lines) {
@@ -63,6 +60,35 @@ internal object ForeignSongBody {
         endRun()
         return written.joinToString("\n")
     }
+
+    /**
+     * One run between directives, its paragraphs with chords in brackets kept as they are and every stretch of the
+     * others converted together, so that a heading still opens the section under it: a song typed over years mixes the
+     * two ways of writing chords from one verse to the next.
+     */
+    private fun chordProOfRun(text: String): String {
+        val paragraphs = text.split(PARAGRAPH_BREAK)
+        val written = mutableListOf<String>()
+        val sheet = mutableListOf<String>()
+        fun endSheet() {
+            if (sheet.isEmpty()) return
+            val sheetText = sheet.joinToString("\n\n")
+            sheet.clear()
+            written += ChordSheetConverter.convertFragment(sheetText, String::normalizedToNfc)?.trimEnd() ?: ChordSheetLyrics.escaped(sheetText)
+        }
+        for (paragraph in paragraphs) {
+            if (INLINE_CHORD.findAllInOnePass(paragraph).any { it.groupValues[2].isNotEmpty() || ChordProChords.parse(it.groupValues[1]) != null }) {
+                endSheet()
+                written += paragraph
+            } else {
+                sheet += paragraph
+            }
+        }
+        endSheet()
+        return written.joinToString("\n\n")
+    }
+
+    private val PARAGRAPH_BREAK = Regex("""\n(?:[ \t]*\n)+""")
 
     private val DIRECTIVE_NAME = Regex("""\{\s*([A-Za-z_]+)\s*(?::.*)?\}""")
 
