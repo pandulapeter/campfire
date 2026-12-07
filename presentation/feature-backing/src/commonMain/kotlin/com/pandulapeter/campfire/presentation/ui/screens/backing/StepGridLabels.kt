@@ -1,0 +1,72 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.runtime.Composable
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingRole
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_clap
+import com.pandulapeter.campfire.presentation.resources.backing_hold
+import com.pandulapeter.campfire.presentation.resources.backing_kick
+import com.pandulapeter.campfire.presentation.resources.backing_open_hat
+import com.pandulapeter.campfire.presentation.resources.backing_pad
+import com.pandulapeter.campfire.presentation.resources.backing_rest
+import com.pandulapeter.campfire.presentation.resources.backing_rim
+import com.pandulapeter.campfire.presentation.resources.backing_snare
+import com.pandulapeter.campfire.presentation.resources.instrument_bass
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
+import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
+import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
+
+/**
+ * What a cell shows: the step's own token from the style line (`x`, `R`, `-`, `~`), since that is what a player who
+ * writes styles by hand reads, with a dot for a rest and an accent as a capital, so that the grid and the file agree.
+ */
+internal fun stepMarkOf(step: BackingStep): String = when (step) {
+    BackingStep.Rest -> "·"
+    is BackingStep.Hit -> if (step.isAccent) "X" else "x"
+    is BackingStep.Note -> when (step.role) {
+        BackingRole.ROOT -> "R"
+        BackingRole.THIRD -> "3"
+        BackingRole.FIFTH -> "5"
+        BackingRole.SEVENTH -> "7"
+        BackingRole.OCTAVE -> "8"
+    }
+    BackingStep.Hold -> "-"
+    BackingStep.Sustain -> "~"
+}
+
+/** What a screen reader says a cell holds: a word for a rest, a hit, an accent, or a held step, else its mark. */
+@Composable
+internal fun stepDescriptionOf(step: BackingStep): String = when (step) {
+    BackingStep.Rest -> stringResource(Res.string.backing_rest)
+    is BackingStep.Hit -> stringResource(if (step.isAccent) Res.string.metronome_level_accent else Res.string.metronome_level_normal)
+    BackingStep.Hold, BackingStep.Sustain -> stringResource(Res.string.backing_hold)
+    is BackingStep.Note -> stepMarkOf(step)
+}
+
+/** The head of a track: its instrument's name, or the instrument as written where Campfire does not play it. */
+@Composable
+internal fun trackNameOf(track: StepGridTrack): String = when (track.instrument) {
+    BackingInstrument.KICK -> stringResource(Res.string.backing_kick)
+    BackingInstrument.SNARE -> stringResource(Res.string.backing_snare)
+    BackingInstrument.HAT -> stringResource(Res.string.metronome_sound_hi_hat)
+    BackingInstrument.OPEN_HAT -> stringResource(Res.string.backing_open_hat)
+    BackingInstrument.RIM -> stringResource(Res.string.backing_rim)
+    BackingInstrument.CLAP -> stringResource(Res.string.backing_clap)
+    BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
+    BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
+    BackingInstrument.PAD -> stringResource(Res.string.backing_pad)
+    null -> track.written
+}

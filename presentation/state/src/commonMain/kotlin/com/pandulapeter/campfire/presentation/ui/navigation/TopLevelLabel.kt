@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.navigation
 
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.scales
@@ -25,6 +26,7 @@ val CampfireDestination.TopLevel.label: StringResource
         CampfireDestination.Songs -> Res.string.songs
         CampfireDestination.Setlists -> Res.string.setlists
         CampfireDestination.Metronome -> Res.string.metronome
+        CampfireDestination.Backing -> Res.string.backing
         CampfireDestination.Tuner -> Res.string.tuner
         CampfireDestination.Chords -> Res.string.chords
         CampfireDestination.Scales -> Res.string.scales

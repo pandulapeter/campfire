@@ -100,7 +100,7 @@ class Navigator(
      * it remembered with it, see [ScrollPosition].
      */
     val metronomeScrollPosition = ScrollPosition()
-
+    val backingScrollPosition = ScrollPosition()
     val tunerScrollPosition = ScrollPosition()
 
     val settingsSession = SettingsSession()

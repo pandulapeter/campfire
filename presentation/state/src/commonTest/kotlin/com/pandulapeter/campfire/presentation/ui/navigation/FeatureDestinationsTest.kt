@@ -25,6 +25,7 @@ internal class FeatureDestinationsTest {
         isTunerEnabled: Boolean = true,
         isChordLibraryEnabled: Boolean = true,
         areScalesEnabled: Boolean = true,
+        areBackingTracksEnabled: Boolean = true,
     ) = FeatureSwitches(
         areSongsEnabled = areSongsEnabled,
         areSetlistsEnabled = areSetlistsEnabled,
@@ -33,6 +34,7 @@ internal class FeatureDestinationsTest {
         isChordLibraryEnabled = isChordLibraryEnabled,
         areScalesEnabled = areScalesEnabled,
         areScaleSuggestionsEnabled = areScalesEnabled,
+        areBackingTracksEnabled = areBackingTracksEnabled,
     )
 
     @Test
@@ -47,11 +49,12 @@ internal class FeatureDestinationsTest {
                     isTunerEnabled = false,
                     isChordLibraryEnabled = false,
                     areScalesEnabled = false,
+                    areBackingTracksEnabled = false,
                 ),
             ),
         )
         assertEquals(
-            listOf(CampfireDestination.Songs, CampfireDestination.Setlists, CampfireDestination.Metronome, CampfireDestination.Chords, CampfireDestination.Settings),
+            listOf(CampfireDestination.Songs, CampfireDestination.Setlists, CampfireDestination.Metronome, CampfireDestination.Backing, CampfireDestination.Chords, CampfireDestination.Settings),
             CampfireDestination.TopLevel.entries(features(isTunerEnabled = false, areScalesEnabled = false)),
         )
     }
@@ -141,11 +144,12 @@ internal class FeatureDestinationsTest {
         assertFalse(songsOff.areSetlistsEnabled)
         assertEquals(CampfireDestination.Songs, CampfireDestination.TopLevel.home(features()))
         assertEquals(CampfireDestination.Metronome, CampfireDestination.TopLevel.home(songsOff))
-        assertEquals(CampfireDestination.Tuner, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false)))
+        assertEquals(CampfireDestination.Backing, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false)))
+        assertEquals(CampfireDestination.Tuner, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false, areBackingTracksEnabled = false)))
         assertEquals(
             CampfireDestination.Settings,
             CampfireDestination.TopLevel.home(
-                songsOff.copy(isMetronomeEnabled = false, isTunerEnabled = false, isChordLibraryEnabled = false, areScalesEnabled = false),
+                songsOff.copy(isMetronomeEnabled = false, areBackingTracksEnabled = false, isTunerEnabled = false, isChordLibraryEnabled = false, areScalesEnabled = false),
             ),
         )
         val song = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
@@ -176,6 +180,7 @@ internal class FeatureDestinationsTest {
             isMetronomeEnabled = false,
             isChordLibraryEnabled = false,
             areScalesEnabled = false,
+            areBackingTracksEnabled = false,
         )
         val onboarding = CampfireDestination.Onboarding(isOpenedFromSettings = true)
 
@@ -197,6 +202,7 @@ internal class FeatureDestinationsTest {
             isTunerEnabled = false,
             isChordLibraryEnabled = false,
             areScalesEnabled = false,
+            areBackingTracksEnabled = false,
         )
         val song = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
         listOf(

@@ -36,14 +36,14 @@ sealed interface CampfireDestination : NavKey {
     sealed interface TopLevel : CampfireDestination {
 
         companion object {
-            val entries: List<TopLevel> get() = listOf(Songs, Setlists, Metronome, Tuner, Chords, Scales, Settings)
+            val entries: List<TopLevel> get() = listOf(Songs, Setlists, Metronome, Backing, Tuner, Chords, Scales, Settings)
 
             /**
              * The top level screens that are tools to reach for while playing rather than places the library is read in,
              * in the order the chrome lists them: where a navigation bar has no room for every top level screen, these are
              * the ones it offers behind one Tools item (see `navigationBarItems`).
              */
-            val tools: List<TopLevel> get() = listOf(Metronome, Tuner, Chords, Scales)
+            val tools: List<TopLevel> get() = listOf(Metronome, Backing, Tuner, Chords, Scales)
 
             /** The top level screens the navigation chrome offers, which leaves out those of the features switched off. */
             fun entries(features: FeatureSwitches) = entries.filter { CampfireDestination.isEnabled(it, features) }
@@ -99,6 +99,15 @@ sealed interface CampfireDestination : NavKey {
         override val contentKey = "metronome"
     }
 
+    /**
+     * The Backing screen, the groovebox: the third screen a click may play on, and the only one a backing track is
+     * started from until a song's grids play their own (`ui/metronome`).
+     */
+    @Serializable
+    data object Backing : TopLevel {
+        override val contentKey = "backing"
+    }
+
     @Serializable
     data object Tuner : TopLevel {
         override val contentKey = "tuner"
@@ -119,15 +128,6 @@ sealed interface CampfireDestination : NavKey {
     @Serializable
     data object Settings : TopLevel {
         override val contentKey = "settings"
-    }
-
-    /**
-     * The Backing screen, the groovebox: the third screen a click may play on, and the only one a backing track is
-     * started from until a song's grids play their own (`ui/metronome`).
-     */
-    @Serializable
-    data object Backing : CampfireDestination {
-        override val contentKey = "backing"
     }
 
     /**

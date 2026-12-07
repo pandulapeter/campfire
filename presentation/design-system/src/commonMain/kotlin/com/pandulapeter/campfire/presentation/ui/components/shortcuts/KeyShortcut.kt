@@ -148,6 +148,7 @@ enum class KeyShortcut(
     SCREEN_5(KeyChord.command(Key.Five, "5", alternates = setOf(Key.NumPad5)), ShortcutScope.MAIN_SCREENS, ShortcutPlatforms.DESKTOP_AND_WEB),
     SCREEN_6(KeyChord.command(Key.Six, "6", alternates = setOf(Key.NumPad6)), ShortcutScope.MAIN_SCREENS, ShortcutPlatforms.DESKTOP_AND_WEB),
     SCREEN_7(KeyChord.command(Key.Seven, "7", alternates = setOf(Key.NumPad7)), ShortcutScope.MAIN_SCREENS, ShortcutPlatforms.DESKTOP_AND_WEB),
+    SCREEN_8(KeyChord.command(Key.Eight, "8", alternates = setOf(Key.NumPad8)), ShortcutScope.MAIN_SCREENS, ShortcutPlatforms.DESKTOP_AND_WEB),
     ;
 
     /** Every group of the shortcuts sheet this is listed in, [scope] first. */
@@ -159,7 +160,7 @@ enum class KeyShortcut(
     fun matches(event: KeyEvent) = isAvailable && chord.matches(event)
 
     companion object {
-        /** [SCREEN_1] to [SCREEN_7], in order. */
-        val screens get() = listOf(SCREEN_1, SCREEN_2, SCREEN_3, SCREEN_4, SCREEN_5, SCREEN_6, SCREEN_7)
+        /** [SCREEN_1] to [SCREEN_8], in order. */
+        val screens get() = listOf(SCREEN_1, SCREEN_2, SCREEN_3, SCREEN_4, SCREEN_5, SCREEN_6, SCREEN_7, SCREEN_8)
     }
 }

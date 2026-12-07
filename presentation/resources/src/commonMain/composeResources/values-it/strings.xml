@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Batteria, basso, chitarra e tappeto in loop su un giro di accordi, in una schermata tutta loro</string>
     <string name="backing_drums">Batteria</string>
     <string name="backing_pad">Tappeto</string>
+    <string name="backing">Basi</string>
+    <string name="backing_style">Stile</string>
+    <string name="backing_kick">Cassa</string>
+    <string name="backing_snare">Rullante</string>
+    <string name="backing_open_hat">Charleston aperto</string>
+    <string name="backing_rim">Cerchio</string>
+    <string name="backing_clap">Battito di mani</string>
+    <string name="backing_click_sound">Attiva il clic</string>
+    <string name="backing_click_silence">Silenzia il clic</string>
+    <string name="backing_bar">Battuta %1$d</string>
+    <string name="backing_step">Passo %1$d</string>
+    <string name="backing_rest">pausa</string>
+    <string name="backing_hold">tenuto</string>
+    <string name="backing_track_locked">non modificabile qui</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordatore</string>

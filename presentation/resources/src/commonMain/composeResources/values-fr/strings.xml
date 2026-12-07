@@ -759,6 +759,20 @@
     <string name="settings_backing_tracks_description">Batterie, basse, guitare et nappe en boucle sur une grille d’accords, sur un écran dédié</string>
     <string name="backing_drums">Batterie</string>
     <string name="backing_pad">Nappe</string>
+    <string name="backing">Accompagnement</string>
+    <string name="backing_style">Style musical</string>
+    <string name="backing_kick">Grosse caisse</string>
+    <string name="backing_snare">Caisse claire</string>
+    <string name="backing_open_hat">Charleston ouvert</string>
+    <string name="backing_rim">Cercle</string>
+    <string name="backing_clap">Claquement</string>
+    <string name="backing_click_sound">Activer le clic</string>
+    <string name="backing_click_silence">Couper le clic</string>
+    <string name="backing_bar">Mesure %1$d</string>
+    <string name="backing_step">Pas %1$d</string>
+    <string name="backing_rest">silence</string>
+    <string name="backing_hold">tenu</string>
+    <string name="backing_track_locked">non modifiable ici</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordeur</string>

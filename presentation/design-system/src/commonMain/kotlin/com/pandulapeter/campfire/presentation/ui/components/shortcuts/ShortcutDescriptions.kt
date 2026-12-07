@@ -108,7 +108,8 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.SCREEN_4,
     KeyShortcut.SCREEN_5,
     KeyShortcut.SCREEN_6,
-    KeyShortcut.SCREEN_7 -> Res.string.shortcut_screen
+    KeyShortcut.SCREEN_7,
+    KeyShortcut.SCREEN_8 -> Res.string.shortcut_screen
     KeyShortcut.SHORTCUTS_QUESTION_MARK,
     KeyShortcut.ZOOM_OUT,
     KeyShortcut.REDO_ALTERNATE,

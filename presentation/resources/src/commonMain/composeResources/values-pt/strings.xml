@@ -757,6 +757,20 @@
     <string name="settings_backing_tracks_description">Bateria, baixo, violão e tapete sonoro em loop sobre uma progressão de acordes, numa tela própria</string>
     <string name="backing_drums">Bateria</string>
     <string name="backing_pad">Tapete sonoro</string>
+    <string name="backing">Bases</string>
+    <string name="backing_style">Estilo</string>
+    <string name="backing_kick">Bumbo</string>
+    <string name="backing_snare">Caixa</string>
+    <string name="backing_open_hat">Chimbal aberto</string>
+    <string name="backing_rim">Aro</string>
+    <string name="backing_clap">Palmas</string>
+    <string name="backing_click_sound">Ativar o clique</string>
+    <string name="backing_click_silence">Silenciar o clique</string>
+    <string name="backing_bar">Compasso %1$d</string>
+    <string name="backing_step">Passo %1$d</string>
+    <string name="backing_rest">pausa</string>
+    <string name="backing_hold">sustentado</string>
+    <string name="backing_track_locked">não editável aqui</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>

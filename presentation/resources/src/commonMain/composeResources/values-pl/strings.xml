@@ -788,6 +788,20 @@
     <string name="settings_backing_tracks_description">Perkusja, bas, gitara i plama w pętli pod progresją akordów, na osobnym ekranie</string>
     <string name="backing_drums">Perkusja</string>
     <string name="backing_pad">Plama</string>
+    <string name="backing">Podkład</string>
+    <string name="backing_style">Styl</string>
+    <string name="backing_kick">Stopa</string>
+    <string name="backing_snare">Werbel</string>
+    <string name="backing_open_hat">Otwarty hi-hat</string>
+    <string name="backing_rim">Obręcz</string>
+    <string name="backing_clap">Klaśnięcie</string>
+    <string name="backing_click_sound">Włącz klik</string>
+    <string name="backing_click_silence">Wycisz klik</string>
+    <string name="backing_bar">Takt %1$d</string>
+    <string name="backing_step">Krok %1$d</string>
+    <string name="backing_rest">pauza</string>
+    <string name="backing_hold">trzymane</string>
+    <string name="backing_track_locked">nie do edycji tutaj</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

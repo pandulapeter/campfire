@@ -39,7 +39,7 @@ internal class ToolsItemTest {
     }
 
     @Test
-    fun `a rail tall enough for every item keeps every tool on it`() = runAppTest(window = TestWindow(width = RAIL_WIDTH, height = 480.dp)) {
+    fun `a rail tall enough for every item keeps every tool on it`() = runAppTest(window = TestWindow(width = RAIL_WIDTH, height = 560.dp)) {
         onNodeWithText(string(Res.string.tools)).assertDoesNotExist()
         tools().forEach { onNodeWithText(it).assertExists() }
     }

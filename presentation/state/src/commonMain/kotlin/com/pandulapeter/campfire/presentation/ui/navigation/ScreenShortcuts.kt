@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 
 /**
  * The key that opens [destination] of the main screens switched on, [destinations]: they are numbered in the chrome's
- * order, so that Ctrl / Cmd + 1 is always the first item and Settings the last. Seven numbers are every screen; a tool
+ * order, so that Ctrl / Cmd + 1 is always the first item and Settings the last. Eight numbers are every screen; a tool
  * behind the Tools item keeps its number, which its button in the group names.
  */
 fun screenShortcutOf(destination: CampfireDestination.TopLevel, destinations: List<CampfireDestination.TopLevel>): KeyShortcut? =

@@ -57,7 +57,7 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   and scrim, nothing composed on push or pop; the chrome records a window's width away, out of semantics and focus (in
   place it would be hovered into the recording and pressed through a card). The export screen does the same until its
   `ExportTransition` is back at zero. Tabs share the one chrome so its selection animates.
-- **Each item's tooltip is its keys alone** (the label is on the item): Ctrl / Cmd + 1 to 7 number the screens switched
+- **Each item's tooltip is its keys alone** (the label is on the item): Ctrl / Cmd + 1 to 8 number the screens switched
   on, Settings included, in the chrome's order (`screenShortcutOf`), and only while a main screen is on top (no own key
   for Settings, which would close a song to reach it); desktop and web only, so elsewhere items have none. The Tools item has no key; its tools keep their numbers, which their buttons name.
 - **No top level screen has a title bar**; the rail reaches the top of the window, and so does `TopLevelScreenSurface`
@@ -65,8 +65,8 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
 
 ## The Tools item
 
-- A bar holds at most five items (`MAX_NAVIGATION_BAR_ITEMS`); with six or more screens on, Metronome, Tuner, Chords,
-  and Scales go behind one Tools item (`areToolsGrouped`, tested), on the bar and on any rail too short to show every
+- A bar holds at most five items (`MAX_NAVIGATION_BAR_ITEMS`); with six or more screens on, Metronome, Backing, Tuner,
+  Chords, and Scales go behind one Tools item (`areToolsGrouped`, tested), on the bar and on any rail too short to show every
   item whole at the reader's text size (`railCapacityIn` repeats Material's item heights, paddings, and gaps per rail,
   so a rail spreads the tools out the moment they fit). Five or fewer screens never group, nor does a lone tool.
 - The tools are switched by a connected button group (`ToolsButtonGroup`), not tabs, so it does not read as pages to

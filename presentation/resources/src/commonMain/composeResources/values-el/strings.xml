@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Ντραμς, μπάσο, κιθάρα και ηχητικό χαλί σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική τους οθόνη</string>
     <string name="backing_drums">Ντραμς</string>
     <string name="backing_pad">Ηχητικό χαλί</string>
+    <string name="backing">Συνοδεία</string>
+    <string name="backing_style">Στυλ</string>
+    <string name="backing_kick">Μπότα</string>
+    <string name="backing_snare">Ταμπούρο</string>
+    <string name="backing_open_hat">Ανοιχτό hi-hat</string>
+    <string name="backing_rim">Στεφάνι</string>
+    <string name="backing_clap">Παλαμάκια</string>
+    <string name="backing_click_sound">Ενεργοποίηση κλικ</string>
+    <string name="backing_click_silence">Σίγαση κλικ</string>
+    <string name="backing_bar">Μέτρο %1$d</string>
+    <string name="backing_step">Βήμα %1$d</string>
+    <string name="backing_rest">παύση</string>
+    <string name="backing_hold">κρατημένο</string>
+    <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Κουρδιστήρι</string>

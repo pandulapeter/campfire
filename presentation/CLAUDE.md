@@ -25,7 +25,7 @@ in one module, and only the shell's `ui` package takes the view model.
 `campfire-presentation`, which hands it the shared modules through `song-view` and fails a dependency on another feature
 or on the shell. Its packages keep their names. Its destination's entry file (`*Screen.kt` directly in
 `ui.screens.<a>`, or `ExportHost.kt`) takes its screen's `*Holders`, which the shell's `ui/ScreenHolders.kt` builds from
-the view model, and the shell registers it in `CampfireScreens` and depends on the module; a feature opens another by
+the view model, and the shell registers it in `CampfireScreens` (a tool's in `ToolEntries`) and depends on the module; a feature opens another by
 its destination. A feature with Koin definitions has a `@Module @ComponentScan` object of its own, named in `:app:di`.
 Its tests sit in it; a test that drives the shell or two features sits in the shell. Its `CLAUDE.md` says what it holds;
 its packages keep theirs.

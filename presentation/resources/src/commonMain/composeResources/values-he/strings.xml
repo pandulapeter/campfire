@@ -796,6 +796,20 @@
     <string name="settings_backing_tracks_description">תופים, בס, גיטרה ופד בלופ מעל מהלך אקורדים, במסך משלהם</string>
     <string name="backing_drums">תופים</string>
     <string name="backing_pad">פד</string>
+    <string name="backing">ליווי</string>
+    <string name="backing_style">סגנון</string>
+    <string name="backing_kick">תוף בס</string>
+    <string name="backing_snare">תוף סנר</string>
+    <string name="backing_open_hat">הייהט פתוח</string>
+    <string name="backing_rim">חישוק</string>
+    <string name="backing_clap">מחיאת כף</string>
+    <string name="backing_click_sound">הפעלת המטרונום</string>
+    <string name="backing_click_silence">השתקת המטרונום</string>
+    <string name="backing_bar">תיבה %1$d</string>
+    <string name="backing_step">צעד %1$d</string>
+    <string name="backing_rest">הפסקה</string>
+    <string name="backing_hold">מוחזק</string>
+    <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">טיונר</string>

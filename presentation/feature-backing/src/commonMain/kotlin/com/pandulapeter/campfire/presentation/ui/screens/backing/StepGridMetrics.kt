@@ -1,0 +1,29 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * How wide each of [steps] cells is in [available] width beside the heads: as wide as fits, between [MIN_STEP_WIDTH] (so
+ * eight fit whole on a 360 dp phone, finer bars scrolling sideways) and [MAX_STEP_WIDTH] (so a wide window keeps them
+ * cells rather than bars).
+ */
+internal fun stepWidthOf(available: Dp, steps: Int): Dp = (available / maxOf(1, steps)).coerceIn(MIN_STEP_WIDTH, MAX_STEP_WIDTH)
+
+internal val MIN_STEP_WIDTH = 36.dp
+internal val MAX_STEP_WIDTH = 56.dp
+
+/** The width of a track's pinned head, beside its cells. */
+internal val TRACK_HEAD_WIDTH = 64.dp
+
+/** The height of a row of cells, a touch target's. */
+internal val CELL_HEIGHT = 48.dp

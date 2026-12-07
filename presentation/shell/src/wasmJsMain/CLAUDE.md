@@ -47,10 +47,10 @@ and most dialogs open with a field focused.
   does: that can't tell a dialog from the sheet under it. Held repeats are stopped in the capture phase.
 - **A letter's key goes by the layout** (`startNamingLettersByLayout`): Compose reads the event's `code`, the US place of
   the key, so each event is given the `code` of the letter printed on it (physical again for Greek, Hebrew, and Ukrainian).
-- The shortcuts answered here (find, paste, zoom, M, T, U, Ctrl / Cmd + 1 to 7, A, and slash) are `LocalKeysLeftToShell`,
+- The shortcuts answered here (find, paste, zoom, M, T, U, Ctrl / Cmd + 1 to 8, A, and slash) are `LocalKeysLeftToShell`,
   which the app's own root handler (`appKeyboardShortcuts`) leaves alone, so none is handled twice. Ctrl / Cmd + N is not
   the web's at all: Chrome opens a window before the page hears it.
-- **Ctrl/Cmd + 1 to 7 and A** (`ScreenShortcutEffect`): the browser's tab switch and select all are
+- **Ctrl/Cmd + 1 to 8 and A** (`ScreenShortcutEffect`): the browser's tab switch and select all are
   prevented only where the app selected a screen or ticked the songs; A is left to a field being typed in. Slash opens
   the shortcuts sheet from a field too (whose keys never reach the canvas), keeping Safari's status bar toggle shut;
   `?` is the root's, being no shortcut in a field.

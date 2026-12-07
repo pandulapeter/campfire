@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Schlagzeug, Bass, Gitarre und Flächenklang in einer Schleife über einer Akkordfolge, auf einem eigenen Bildschirm</string>
     <string name="backing_drums">Schlagzeug</string>
     <string name="backing_pad">Flächenklang</string>
+    <string name="backing">Begleitung</string>
+    <string name="backing_style">Stil</string>
+    <string name="backing_kick">Bassdrum</string>
+    <string name="backing_snare">Kleine Trommel</string>
+    <string name="backing_open_hat">Offene Hi-Hat</string>
+    <string name="backing_rim">Rimshot</string>
+    <string name="backing_clap">Klatschen</string>
+    <string name="backing_click_sound">Klick einschalten</string>
+    <string name="backing_click_silence">Klick stummschalten</string>
+    <string name="backing_bar">Takt %1$d</string>
+    <string name="backing_step">Schritt %1$d</string>
+    <string name="backing_rest">Pause</string>
+    <string name="backing_hold">gehalten</string>
+    <string name="backing_track_locked">hier nicht bearbeitbar</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Stimmgerät</string>

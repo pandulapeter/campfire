@@ -113,6 +113,7 @@ include(
     ":libs:tuner:implementation",
     ":presentation:shell",
     ":presentation:design-system",
+    ":presentation:feature-backing",
     ":presentation:feature-chords",
     ":presentation:feature-editor",
     ":presentation:feature-export",

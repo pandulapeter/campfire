@@ -60,7 +60,7 @@ depends on `api` modules and gets wiring through Koin.
 app:android / desktop / ios / web     entry points, platform chrome, "open with" and share intents
   app:di                              the Koin application; the one place every module is named
   presentation:shell                  the shell: CampfireApp, CampfireViewModel, the Navigation 3 screens, chrome
-    presentation:feature-*            one module per screen or feature: settings, songs, song-details, editor, …
+    presentation:feature-*            one module per screen or feature: settings, songs, song-details, editor, backing, …
     presentation:song-view            a song drawn: the song view, its layout, notation, the PDF
     presentation:music                chords, instruments, scales, tuner, metronome, the Preferences pages
     presentation:state                the holders, back stack, dialogs, import, sync, and the music models
@@ -170,6 +170,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Scales are 12-TET only; a song's suggestions are one home scale and at most three moments to change it:
   `chordpro/scales`, `ui/screens/scales`.
 - The metronome is timed by sample count, never a timer, and no click outlives its screen: `libs/metronome/implementation`.
+- The Backing screen plays a draft of its own, a ChordPro text kept on the device, never in the library; a built-in
+  style picked is a copy, and every edit reaches the loop from the next beat: `ui/screens/backing`, `ui/backing`.
 - The tuner asks for the microphone only on a tap, listens only while on screen, and keeps nothing: `ui/tuner`.
 - The scale and chord sheets play their notes once, plucked on the metronome's clock, and stop with their sheet:
   `ui/phrase`.

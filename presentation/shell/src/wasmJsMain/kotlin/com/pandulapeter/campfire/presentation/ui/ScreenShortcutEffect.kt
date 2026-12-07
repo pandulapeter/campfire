@@ -21,7 +21,7 @@ import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.unsafeCast
 
 /**
- * Ctrl / Cmd + 1 to 7 select a main screen (`selectScreenByKey`), and Ctrl / Cmd + A selects every song listed
+ * Ctrl / Cmd + 1 to 8 select a main screen (`selectScreenByKey`), and Ctrl / Cmd + A selects every song listed
  * in the songs screen's selection mode (`selectAllSongsByKey`), each keeping the browser from its own use of the key
  * (switching tabs, selecting the page's text) only where the app did something with it: anywhere
  * else the browser has the key as it always does. Select all is left to a field being typed in, which selects its own

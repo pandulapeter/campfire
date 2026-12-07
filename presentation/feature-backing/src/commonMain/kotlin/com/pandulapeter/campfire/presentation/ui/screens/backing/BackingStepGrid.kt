@@ -1,0 +1,129 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
+import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+
+/**
+ * The style's tracks as rows of cells, one bar of the grid at a time ([shownBar]): each row's head stays put while a bar
+ * too fine for the width scrolls sideways under it, every row together, and the rows scroll down under the pinned
+ * controls. The cell being heard is lit, worked out per frame from the last beat heard and the tempo, so that nothing
+ * per step comes from the audio thread; it lights only on the bar shown.
+ */
+@Composable
+internal fun BackingStepGrid(
+    modifier: Modifier = Modifier,
+    grid: StepGrid,
+    shownBar: Int,
+    heardBeat: StateFlow<MetronomeBeat?>,
+    loop: BackingLoop?,
+    scrollState: ScrollState,
+    onCellTapped: (track: Int, step: Int) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    val litStep = rememberLitStep(grid = grid, heardBeat = heardBeat, loop = loop)
+    val horizontalScrollState = rememberScrollState()
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + 32.dp
+        val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, grid.steps)
+        Column(
+            modifier = Modifier
+                .fadingTopEdge(scrollState)
+                .bounceVerticalScroll(scrollState)
+                .padding(
+                    start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                    end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                    top = 8.dp,
+                    bottom = contentPadding.calculateBottomPadding() + 16.dp,
+                ),
+        ) {
+            grid.tracks.forEach { track ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StepTrackHead(track = track)
+                    StepTrackCells(
+                        modifier = Modifier.bounceHorizontalScroll(horizontalScrollState),
+                        track = track,
+                        cells = track.cellsOf(shownBar),
+                        beats = grid.beats,
+                        stepWidth = stepWidth,
+                        litStep = litStep?.takeIf { it.bar == shownBar }?.step,
+                        onCellTapped = { step -> onCellTapped(track.index, step) },
+                        lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The cell being heard, or none while nothing plays or the count-in does. Kept as state only when it changes, so the
+ * frame loop recomposes the grid once a step rather than once a frame.
+ */
+@Composable
+private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>, loop: BackingLoop?): LitStep? {
+    var litStep by remember { mutableStateOf<LitStep?>(null) }
+    LaunchedEffect(grid, heardBeat, loop) {
+        if (loop == null) {
+            litStep = null
+            return@LaunchedEffect
+        }
+        heardBeat.collectLatest { beat ->
+            val loopBar = beat?.accompanimentBar
+            if (beat == null || loopBar == null) {
+                litStep = null
+                return@collectLatest
+            }
+            val heardAt = withFrameMillis { it }
+            while (true) {
+                val now = withFrameMillis { it }
+                litStep = litStepOf(
+                    loopBar = loopBar,
+                    beatIndex = beat.beatIndex,
+                    millisSinceBeat = now - heardAt,
+                    bpm = loop.bpm,
+                    beats = grid.beats,
+                    steps = grid.steps,
+                    bars = grid.bars,
+                )
+            }
+        }
+    }
+    return litStep
+}

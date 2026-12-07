@@ -71,7 +71,7 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE
     }
 
-    /** Ctrl / Cmd + 1 to 7, see [selectScreenByKey]. */
+    /** Ctrl / Cmd + 1 to 8, see [selectScreenByKey]. */
     data class SelectScreen(override val keyShortcut: KeyShortcut) : AppShortcut
 
     /** Ctrl / Cmd + slash, and `?` outside a field, see [showKeyboardShortcutsByKey]. */

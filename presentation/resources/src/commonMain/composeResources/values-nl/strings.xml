@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Slagwerk, bas, gitaar en klanktapijt in een lus over een akkoordenschema, op een eigen scherm</string>
     <string name="backing_drums">Slagwerk</string>
     <string name="backing_pad">Klanktapijt</string>
+    <string name="backing">Begeleiding</string>
+    <string name="backing_style">Stijl</string>
+    <string name="backing_kick">Basdrum</string>
+    <string name="backing_snare">Snaredrum</string>
+    <string name="backing_open_hat">Open hihat</string>
+    <string name="backing_rim">Rand</string>
+    <string name="backing_clap">Handklap</string>
+    <string name="backing_click_sound">Klik aanzetten</string>
+    <string name="backing_click_silence">Klik dempen</string>
+    <string name="backing_bar">Maat %1$d</string>
+    <string name="backing_step">Stap %1$d</string>
+    <string name="backing_rest">rust</string>
+    <string name="backing_hold">aangehouden</string>
+    <string name="backing_track_locked">hier niet te bewerken</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

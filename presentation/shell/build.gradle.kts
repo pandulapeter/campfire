@@ -22,6 +22,7 @@ kotlin {
                 // The platforms hand the app their widget files and launcher shortcuts, the features' own types.
                 api(project(":presentation:feature-shortcuts"))
                 api(project(":presentation:feature-widget"))
+                implementation(project(":presentation:feature-backing"))
                 implementation(project(":presentation:feature-chords"))
                 implementation(project(":presentation:feature-editor"))
                 implementation(project(":presentation:feature-export"))

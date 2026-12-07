@@ -794,6 +794,20 @@
     <string name="settings_backing_tracks_description">Bicie, basa, gitara a plocha v slučke nad sledom akordov, na vlastnej obrazovke</string>
     <string name="backing_drums">Bicie</string>
     <string name="backing_pad">Plocha</string>
+    <string name="backing">Sprievod</string>
+    <string name="backing_style">Štýl</string>
+    <string name="backing_kick">Kopák</string>
+    <string name="backing_snare">Malý bubon</string>
+    <string name="backing_open_hat">Otvorený hi-hat</string>
+    <string name="backing_rim">Obruč</string>
+    <string name="backing_clap">Tlesknutie</string>
+    <string name="backing_click_sound">Zapnúť metronóm</string>
+    <string name="backing_click_silence">Stlmiť metronóm</string>
+    <string name="backing_bar">Takt %1$d</string>
+    <string name="backing_step">Krok %1$d</string>
+    <string name="backing_rest">pauza</string>
+    <string name="backing_hold">držané</string>
+    <string name="backing_track_locked">tu sa nedá upraviť</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Ladička</string>

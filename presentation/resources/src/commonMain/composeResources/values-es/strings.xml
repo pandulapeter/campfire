@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Batería, bajo, guitarra y colchón en bucle sobre una progresión de acordes, en su propia pantalla</string>
     <string name="backing_drums">Batería</string>
     <string name="backing_pad">Colchón</string>
+    <string name="backing">Bases</string>
+    <string name="backing_style">Estilo</string>
+    <string name="backing_kick">Bombo</string>
+    <string name="backing_snare">Caja</string>
+    <string name="backing_open_hat">Charles abierto</string>
+    <string name="backing_rim">Aro</string>
+    <string name="backing_clap">Palmas</string>
+    <string name="backing_click_sound">Activar el clic</string>
+    <string name="backing_click_silence">Silenciar el clic</string>
+    <string name="backing_bar">Compás %1$d</string>
+    <string name="backing_step">Paso %1$d</string>
+    <string name="backing_rest">silencio</string>
+    <string name="backing_hold">sostenido</string>
+    <string name="backing_track_locked">no se puede editar aquí</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>

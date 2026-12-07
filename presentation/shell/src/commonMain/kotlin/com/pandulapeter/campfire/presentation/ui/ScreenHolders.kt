@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.settings.SettingsHolder
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsHolders
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorHolders
 import com.pandulapeter.campfire.presentation.ui.screens.songs.SongsHolders
+import com.pandulapeter.campfire.presentation.ui.screens.backing.BackingHolders
 import com.pandulapeter.campfire.presentation.ui.screens.tuner.TunerHolders
 
 /** The holders the Songs screen takes. */
@@ -67,6 +68,13 @@ internal fun CampfireViewModel.metronomeHolders() = MetronomeHolders(
     metronomeController = metronomeController,
     navigator = navigator,
     songTextStore = songTextStore,
+    selectTopLevelDestination = this::selectTopLevelDestination,
+)
+
+/** The holders the Backing screen takes. */
+internal fun CampfireViewModel.backingHolders() = BackingHolders(
+    metronomeController = metronomeController,
+    navigator = navigator,
     selectTopLevelDestination = this::selectTopLevelDestination,
 )
 

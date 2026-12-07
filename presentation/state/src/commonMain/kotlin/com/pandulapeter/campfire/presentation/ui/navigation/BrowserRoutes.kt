@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.song.Song
  * - `songs`, and `songs/search` over them while their search is open;
  * - `setlists`, and `setlists/search`;
  * - `metronome`;
+ * - `backing`;
  * - `tuner`;
  * - `settings/general`, directly on top of the home screen, and `settings/song`, `settings/chords`, `settings/library`,
  *   and the rest on top of that while another tab is open — a Back from any other tab goes to General before it leaves
@@ -86,6 +87,7 @@ object BrowserRoutes {
                 }
 
                 CampfireDestination.Metronome -> add(METRONOME)
+                CampfireDestination.Backing -> add(BACKING)
                 CampfireDestination.Tuner -> add(TUNER)
                 CampfireDestination.Chords -> add(CHORDS)
                 CampfireDestination.Scales -> add(SCALES)
@@ -107,8 +109,6 @@ object BrowserRoutes {
                 is CampfireDestination.SongEditor -> add(if (destination.isNewSong) lastOrNull() ?: ROOT else "$SONG/${songPathSegment(destination.fileName)}/$EDIT")
                 CampfireDestination.ImportReport -> add(IMPORT)
                 is CampfireDestination.Onboarding -> add(lastOrNull() ?: ROOT)
-                // Nothing opens the Backing screen yet, so it has no address of its own to come back to.
-                CampfireDestination.Backing -> add(lastOrNull() ?: ROOT)
             }
         }
         // Anything drawn over the song stops it, so this entry is a passing one under a dialog opened over it.
@@ -161,6 +161,7 @@ object BrowserRoutes {
                 SEARCH -> home.copy(isSongsSearchOpen = true)
                 SETLISTS -> home.copy(backStack = home.backStack + CampfireDestination.Setlists)
                 METRONOME -> home.copy(backStack = home.backStack + CampfireDestination.Metronome)
+                BACKING -> home.copy(backStack = home.backStack + CampfireDestination.Backing)
                 TUNER -> home.copy(backStack = home.backStack + CampfireDestination.Tuner)
                 CHORDS -> home.copy(backStack = home.backStack + CampfireDestination.Chords)
                 SCALES -> home.copy(backStack = home.backStack + CampfireDestination.Scales)
@@ -315,6 +316,7 @@ object BrowserRoutes {
         CampfireDestination.Songs -> SONGS
         CampfireDestination.Setlists -> SETLISTS
         CampfireDestination.Metronome -> METRONOME
+        CampfireDestination.Backing -> BACKING
         CampfireDestination.Tuner -> TUNER
         CampfireDestination.Chords -> CHORDS
         CampfireDestination.Scales -> SCALES
@@ -370,6 +372,7 @@ object BrowserRoutes {
     private const val SEARCH = "search"
     private const val SETLISTS = "setlists"
     private const val METRONOME = "metronome"
+    private const val BACKING = "backing"
     private const val TUNER = "tuner"
     private const val CHORDS = "chords"
     private const val SCALES = "scales"

@@ -88,6 +88,7 @@ class BrowserRoutesTest {
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Setlists), isSetlistsSearchOpen = true) to
             listOf("songs", "setlists", "setlists/search"),
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Metronome)) to listOf("songs", "metronome"),
+        home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Backing)) to listOf("songs", "backing"),
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Tuner)) to listOf("songs", "tuner"),
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Chords)) to listOf("songs", "chords"),
         home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Scales)) to listOf("songs", "scales"),
@@ -381,6 +382,7 @@ class BrowserRoutesTest {
         isChordLibraryEnabled = areToolsEnabled,
         areScalesEnabled = areToolsEnabled,
         areScaleSuggestionsEnabled = areToolsEnabled,
+        areBackingTracksEnabled = areToolsEnabled,
     )
 
     private fun resolveForward(path: String, depth: Int, features: FeatureSwitches, current: NavigationState = home) = BrowserRoutes.resolveForward(

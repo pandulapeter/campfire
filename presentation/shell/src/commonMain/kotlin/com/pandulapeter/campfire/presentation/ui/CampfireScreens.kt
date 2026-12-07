@@ -67,10 +67,6 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
-import com.pandulapeter.campfire.presentation.ui.screens.metronome.MetronomeScreen
-import com.pandulapeter.campfire.presentation.ui.screens.tuner.TunerScreen
-import com.pandulapeter.campfire.presentation.ui.screens.chords.ChordsScreen
-import com.pandulapeter.campfire.presentation.ui.screens.scales.ScalesScreen
 import com.pandulapeter.campfire.presentation.ui.components.list.ListLayout
 import com.pandulapeter.campfire.presentation.ui.components.WindowSize
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.ProvideTabChromeScope
@@ -268,50 +264,14 @@ internal fun CampfireScreens(
                             )
                         }
                     }
-                    entry<CampfireDestination.Metronome>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
-                        topLevelScreen {
-                            toolScreen {
-                                MetronomeScreen(
-                                    holders = viewModel.metronomeHolders(),
-                                    layout = settingsLayout,
-                                    scrollPosition = viewModel.navigator.metronomeScrollPosition,
-                                    contentPadding = shellContentPadding,
-                                )
-                            }
-                        }
-                    }
-                    entry<CampfireDestination.Tuner>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
-                        topLevelScreen {
-                            toolScreen {
-                                TunerScreen(
-                                    holders = viewModel.tunerHolders(),
-                                    layout = settingsLayout,
-                                    scrollPosition = viewModel.navigator.tunerScrollPosition,
-                                    contentPadding = shellContentPadding,
-                                )
-                            }
-                        }
-                    }
-                    entry<CampfireDestination.Chords>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
-                        topLevelScreen {
-                            toolScreen {
-                                ChordsScreen(
-                                    holders = viewModel.chordsHolders(),
-                                    contentPadding = shellContentPadding,
-                                )
-                            }
-                        }
-                    }
-                    entry<CampfireDestination.Scales>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
-                        topLevelScreen {
-                            toolScreen {
-                                ScalesScreen(
-                                    holders = viewModel.scalesHolders(),
-                                    contentPadding = shellContentPadding,
-                                )
-                            }
-                        }
-                    }
+                    toolEntries(
+                        viewModel = viewModel,
+                        metadata = navigationMetadata,
+                        settingsLayout = settingsLayout,
+                        contentPadding = shellContentPadding,
+                        topLevelScreen = topLevelScreen,
+                        toolScreen = toolScreen,
+                    )
                     entry<CampfireDestination.Settings>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         topLevelScreen {
                             SettingsScreen(

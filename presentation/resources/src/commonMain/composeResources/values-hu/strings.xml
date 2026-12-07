@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Dob, basszus, gitár és szintipad ismétlődve egy akkordmenet alatt, egy saját képernyőn</string>
     <string name="backing_drums">Dob</string>
     <string name="backing_pad">Szintipad</string>
+    <string name="backing">Kíséret</string>
+    <string name="backing_style">Stílus</string>
+    <string name="backing_kick">Lábdob</string>
+    <string name="backing_snare">Pergő</string>
+    <string name="backing_open_hat">Nyitott lábcin</string>
+    <string name="backing_rim">Peremütés</string>
+    <string name="backing_clap">Taps</string>
+    <string name="backing_click_sound">Kattogás bekapcsolása</string>
+    <string name="backing_click_silence">Kattogás némítása</string>
+    <string name="backing_bar">%1$d. ütem</string>
+    <string name="backing_step">%1$d. lépés</string>
+    <string name="backing_rest">szünet</string>
+    <string name="backing_hold">kitartva</string>
+    <string name="backing_track_locked">itt nem szerkeszthető</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Hangoló</string>

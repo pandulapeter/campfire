@@ -797,6 +797,20 @@
     <string name="settings_backing_tracks_description">Барабани, бас, гітара й пед у циклі над послідовністю акордів, на окремому екрані</string>
     <string name="backing_drums">Барабани</string>
     <string name="backing_pad">Пед</string>
+    <string name="backing">Акомпанемент</string>
+    <string name="backing_style">Стиль</string>
+    <string name="backing_kick">Бочка</string>
+    <string name="backing_snare">Малий барабан</string>
+    <string name="backing_open_hat">Відкритий хай-хет</string>
+    <string name="backing_rim">Обід</string>
+    <string name="backing_clap">Оплески</string>
+    <string name="backing_click_sound">Увімкнути клік</string>
+    <string name="backing_click_silence">Вимкнути клік</string>
+    <string name="backing_bar">Такт %1$d</string>
+    <string name="backing_step">Крок %1$d</string>
+    <string name="backing_rest">пауза</string>
+    <string name="backing_hold">утримано</string>
+    <string name="backing_track_locked">тут не редагується</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Тюнер</string>

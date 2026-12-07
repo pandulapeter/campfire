@@ -1,0 +1,54 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.ui.unit.dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class StepPlayheadTest {
+
+    private fun lit(loopBar: Int = 0, beatIndex: Int, millis: Long, bpm: Int = 120, beats: Int = 4, steps: Int = 8, bars: Int = 1) =
+        litStepOf(loopBar = loopBar, beatIndex = beatIndex, millisSinceBeat = millis, bpm = bpm, beats = beats, steps = steps, bars = bars)
+
+    @Test
+    fun `a beat lights its first step and the playhead moves on by the tempo`() {
+        assertEquals(LitStep(0, 2), lit(beatIndex = 1, millis = 0))
+        assertEquals(LitStep(0, 2), lit(beatIndex = 1, millis = 249))
+        assertEquals(LitStep(0, 3), lit(beatIndex = 1, millis = 250))
+    }
+
+    @Test
+    fun `a late beat holds the playhead on its last step rather than running into the next beat`() =
+        assertEquals(LitStep(0, 3), lit(beatIndex = 1, millis = 2_000))
+
+    @Test
+    fun `sixteenths and triplets move four and three times a beat`() {
+        assertEquals(LitStep(0, 15), lit(beatIndex = 3, millis = 400, steps = 16))
+        assertEquals(LitStep(0, 5), lit(beatIndex = 1, millis = 400, steps = 12))
+    }
+
+    @Test
+    fun `the loop bar comes round the pattern bars`() {
+        assertEquals(1, lit(loopBar = 3, beatIndex = 0, millis = 0, bars = 2).bar)
+        assertEquals(0, lit(loopBar = 3, beatIndex = 0, millis = 0, bars = 1).bar)
+    }
+
+    @Test
+    fun `a 3 4 grid of six steps moves by eighths`() =
+        assertEquals(LitStep(0, 5), lit(beatIndex = 2, millis = 300, beats = 3, steps = 6))
+
+    @Test
+    fun `eight steps fit whole beside the heads of a 360 dp phone and a wide window caps them`() {
+        assertEquals(36.dp, stepWidthOf(288.dp, 8))
+        assertEquals(36.dp, stepWidthOf(288.dp, 16))
+        assertEquals(56.dp, stepWidthOf(900.dp, 8))
+    }
+}

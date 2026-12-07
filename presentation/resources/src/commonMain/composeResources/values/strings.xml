@@ -756,6 +756,20 @@
     <string name="settings_backing_tracks_description">Drums, bass, guitar, and pad looped over a chord progression, on a screen of their own</string>
     <string name="backing_drums">Drums</string>
     <string name="backing_pad">Pad</string>
+    <string name="backing">Backing</string>
+    <string name="backing_style">Style</string>
+    <string name="backing_kick">Kick</string>
+    <string name="backing_snare">Snare</string>
+    <string name="backing_open_hat">Open hi-hat</string>
+    <string name="backing_rim">Rim</string>
+    <string name="backing_clap">Clap</string>
+    <string name="backing_click_sound">Play the click</string>
+    <string name="backing_click_silence">Silence the click</string>
+    <string name="backing_bar">Bar %1$d</string>
+    <string name="backing_step">Step %1$d</string>
+    <string name="backing_rest">rest</string>
+    <string name="backing_hold">held</string>
+    <string name="backing_track_locked">not editable here</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>
