@@ -75,15 +75,15 @@ internal fun BackingStepGrid(
     val litStep = rememberLitStep(grid = grid, heardBeat = heardBeat, loop = loop)
     val horizontalScrollState = rememberScrollState()
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + 32.dp
+        val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN * 2
         val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, steps = grid.steps, bars = grid.bars)
         Column(
             modifier = Modifier
                 .fadingTopEdge(scrollState)
                 .bounceVerticalScroll(scrollState)
                 .padding(
-                    start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                    end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                    start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+                    end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
                     top = 8.dp,
                     bottom = contentPadding.calculateBottomPadding() + 16.dp,
                 ),

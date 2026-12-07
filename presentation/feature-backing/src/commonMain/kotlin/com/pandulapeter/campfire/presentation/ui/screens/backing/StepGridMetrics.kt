@@ -21,11 +21,14 @@ import androidx.compose.ui.unit.dp
 internal fun stepWidthOf(available: Dp, steps: Int, bars: Int): Dp =
     ((available - BAR_LINE_WIDTH * (maxOf(1, bars) - 1)) / maxOf(1, steps * bars)).coerceIn(MIN_STEP_WIDTH, MAX_STEP_WIDTH)
 
-internal val MIN_STEP_WIDTH = 36.dp
+internal val MIN_STEP_WIDTH = 33.dp
 internal val MAX_STEP_WIDTH = 56.dp
 
 /** The width of the gap a bar line is drawn in, between two bars of a row. */
 internal val BAR_LINE_WIDTH = 8.dp
+
+/** The step grid's margin on either side, the screen's own. */
+internal val STEP_GRID_MARGIN = 16.dp
 
 /** The width of a track's pinned head, beside its cells. */
 internal val TRACK_HEAD_WIDTH = 64.dp

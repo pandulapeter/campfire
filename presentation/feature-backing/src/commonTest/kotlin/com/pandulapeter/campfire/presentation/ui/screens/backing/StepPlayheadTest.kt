@@ -47,16 +47,16 @@ class StepPlayheadTest {
         assertEquals(LitStep(0, 5), lit(beatIndex = 2, millis = 300, beats = 3, steps = 6))
 
     @Test
-    fun `eight steps fit whole beside the heads of a 360 dp phone and a wide window caps them`() {
+    fun `a step is as wide as fits - a crowded row keeping the smallest and a wide window capping them`() {
         assertEquals(36.dp, stepWidthOf(288.dp, steps = 8, bars = 1))
-        assertEquals(36.dp, stepWidthOf(288.dp, steps = 16, bars = 1))
-        assertEquals(56.dp, stepWidthOf(900.dp, steps = 8, bars = 1))
+        assertEquals(MIN_STEP_WIDTH, stepWidthOf(288.dp, steps = 16, bars = 1))
+        assertEquals(MAX_STEP_WIDTH, stepWidthOf(900.dp, steps = 8, bars = 1))
     }
 
     @Test
     fun `a row of two bars shares the width with the bar line between them`() {
         assertEquals(40.dp, stepWidthOf(648.dp, steps = 8, bars = 2))
-        assertEquals(36.dp, stepWidthOf(288.dp, steps = 8, bars = 2))
+        assertEquals(MIN_STEP_WIDTH, stepWidthOf(288.dp, steps = 8, bars = 2))
     }
 
     @Test

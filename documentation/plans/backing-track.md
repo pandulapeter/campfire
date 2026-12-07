@@ -170,7 +170,7 @@ whatever they like.
     lit step moves between them by the tempo, so no event per step crosses from the audio thread.
   - **At 360 dp**: a row per track with a head of the instrument alone (its mute, solo, volume, and instrument in a
     sheet the head opens), all of a pattern's bars in one sideways row (a bar line between them, so a two-bar
-    pattern is simply wider); eight steps fit whole at 36 dp, and the rest of the row scrolls sideways under pinned
+    pattern is simply wider); eight steps fit whole at 33 dp, and the rest of the row scrolls sideways under pinned
     heads, a plain scroll never paged. One resolution for the whole grid (eighths, triplets, sixteenths), a track
     written coarser shown spread over it and written back as it was until edited; a track that does not divide into
     it is played and shown locked.
