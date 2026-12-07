@@ -444,8 +444,8 @@ private enum ShareLimits {
     ]
 
     /// `LibraryFiles.IMPORTABLE_EXTENSIONS`, without the legacy Word format the extension is not offered for, and without
-    /// `.onsong`, which has no system type the activation rule could name; JSON (JustChords' `.justchords` included), ABC,
-    /// and OpenSong's `.osts` sets are read with the text limit, as a song is.
+    /// `.onsong` and `.cpm`, which have no system type the activation rule could name; JSON (JustChords' `.justchords`
+    /// included), ABC, and OpenSong's `.osts` sets are read with the text limit, as a song is.
     private static let songExtensions = ["cho", "chopro", "chordpro", "crd", "chord", "pro", "abc", "osts", "txt", "json", "justchords"]
     private static let documentExtensions = ["pdf", "docx"]
     private static let archiveExtensions = ["zip", "sbpbackup", "sbp", "osb", "osbs", "ossb"]

@@ -213,12 +213,13 @@ holding one is looked inside; none is an Open with type but on iOS, for the shar
 - A backup whose document cannot be read is reported as one unread `dataFile.txt`; the rest of the archive is dropped
   unreported.
 
-`backup/JsonSongs`, `OpenSongSong`, and `OnSongFile` turn another app's document into `.cho` songs, in an archive after
-the SongbookPro check and loose through `songsIn`; input shapes are in their KDoc. JSON is bounded to the text limit, 64
-levels and a token budget before parsing (`ShallowJson` through `JsonBounds`: deeper overflows the parser's stack, more
-builds a tree past the heap), and 32 levels and 200,000 nodes when walked. All write headers and batch names through
-`ForeignSongHeader`; only OpenSong's sets become setlists. JustChords' `.justchords` (`FOREIGN_JSON_EXTENSIONS`) is read
-as JSON by its name, loose or in an archive, never sniffed; its playlists are not read. Beyond the KDoc:
+`backup/JsonSongs`, `OpenSongSong`, `OnSongFile`, and `ChordProManagerFile` turn another app's document into `.cho`
+songs, in an archive after the SongbookPro check and loose through `songsIn`; input shapes are in their KDoc. JSON is
+bounded to the text limit, 64 levels and a token budget before parsing (`ShallowJson` through `JsonBounds`: deeper
+overflows the parser's stack, more builds a tree past the heap), and 32 levels and 200,000 nodes when walked. All
+write headers and batch names through `ForeignSongHeader`; only OpenSong's sets become setlists. JustChords'
+`.justchords` (`FOREIGN_JSON_EXTENSIONS`) is read as JSON by its name, loose or in an archive, never sniffed; its
+playlists are not read. Beyond the KDoc:
 
 - OpenSong: named as it came; section tags become environments or comments; `.` chord rows are set over their lyric rows
   as marked (`ChordSheetConverter.setChordRows`, nothing re-guessed); a block with no chord row is
@@ -231,8 +232,13 @@ as JSON by its name, loose or in an archive, never sniffed; its playlists are no
   `ImportedFile.setlistSongTitles` for the domain to find. Items that are no songs are one skipped line per set
   (`<set>: <items>`), after the archive's files and before its unread entries.
 - OnSong (text-like bytes only): named by its base name; a first chord row means no header unless it is the file's own
-  name; a third bare line ends the header; the body is cut at its directive lines, each run converted, kept as inline
-  ChordPro, or escaped.
+  name; a third bare line ends the header; the body is cut at its directive lines (`ForeignSongBody`), a tab's or a
+  grid's lines kept as they stand, each paragraph with inline chords kept and every stretch of the others converted
+  together, or escaped.
+- ChordPro Manager's `.cpm` (text-like bytes only): ChordPro read as OnSong's body is, named by its base name, its
+  page layout directives dropped and its `{st}` written as the artist (the program has no artist field, and its songs
+  put the artist there); the template's `(title)` and `(subtitle)` are no values, so `Default.cpm` is titled by its
+  name.
 - ABC (`backup/AbcFile`): an `.abc` (text-like bytes only) or a sniffed text `AbcText.isAbc` accepts, which
   `ChordSheetStructure` would otherwise skip, is one `.cho` per tune, named by its title within the batch, titled by the
   file's name where it has no `T:`. A pasted or shared text (a `.txt`) never comes here: the import's plain-text branch

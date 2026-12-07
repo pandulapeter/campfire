@@ -12,8 +12,8 @@
 ### Preparing
 
 - A loose file goes through `ArchiveRepository.songsIn` first: another app's document of songs (JSON, OpenSong,
-  `.onsong`) or an ABC file (`.abc`, or text that reads as ABC) is those songs (an OpenSong set its setlist), before a setlist is tried or an unknown
-  name skipped.
+  `.onsong`, ChordPro Manager's `.cpm`) or an ABC file (`.abc`, or text that reads as ABC) is those songs (an OpenSong
+  set its setlist), before a setlist is tried or an unknown name skipped.
 - A file under an unknown name whose bytes read as text (`isPlainTextByContent`) is a song only with
   `ChordSheetStructure.hasSongStructure`, else reported skipped. In a bytes-only archive such an entry, and a `.txt`,
   count toward the gate only with structure (a `.txt` also when too large), so an e-book or a licence stays one skipped

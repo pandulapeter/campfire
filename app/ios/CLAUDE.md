@@ -82,9 +82,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 ## Share extension
 
 - Share → Campfire for selected text, a web page, and the files the import reads (`NSExtensionActivationRule`;
-  `ShareLimits` lists the same types; OnSong's `.onsong` has no system type to name, so it arrives only through the
-  app's file picker or a drop). It links no Kotlin: it copies what it was given into `ShareInbox/` in the App Group
-  container (`APP_GROUP_ID` in `Config.xcconfig`, both targets' entitlements, `CampfireAppGroup` in both
+  `ShareLimits` lists the same types; OnSong's `.onsong` and ChordPro Manager's `.cpm` have no system type to name, so
+  they arrive only through the app's file picker or a drop). It links no Kotlin: it copies what it was given into
+  `ShareInbox/` in the App Group container (`APP_GROUP_ID` in `Config.xcconfig`, both targets' entitlements, `CampfireAppGroup` in both
   `Info.plist`s), says so, and is done.
 - **It never opens the app**: only a Today widget may, and the responder-chain way round is not API and is refused by
   review. The app drains the inbox on every `.active` scene phase and on the Darwin notification
