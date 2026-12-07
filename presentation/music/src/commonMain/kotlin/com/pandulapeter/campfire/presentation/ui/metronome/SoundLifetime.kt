@@ -26,10 +26,11 @@ class SoundLifetime(
 ) {
 
     fun onBackStackChanged(previousTop: CampfireDestination?, stack: List<CampfireDestination>) {
-        // The two screens that hold a metronome are the two it can be stopped from, so a click never outlives the one
-        // it was started on: the editor opened over a song, a song closed, a tab selected, all stop it - and so does a
-        // different screen arriving on top, a song opened over the Metronome tab or over another song, which holds a
-        // metronome but not the one that was started. The panel the click was played from is a preference and stays
+        // The three screens that hold a metronome are the three it can be stopped from, so a click (and a backing, a
+        // layer of the same engine) never outlives the one it was started on: the editor opened over a song, a song
+        // closed, a tab selected, all stop it - and so does a different screen arriving on top, a song opened over the
+        // Metronome tab, the Backing screen, or another song, which holds a metronome but not the one that was started.
+        // The engine's stop fades the sound out before it lets the output go, so none of these is heard as a pop. The panel the click was played from is a preference and stays
         // where the user put it, so the next song is read to a click without asking for the instrument again.
         if (isMetronomeScreenLeft(previousTop = previousTop, top = stack.lastOrNull())) metronome.stop()
         // Nothing of the tuner outlives the screen it is used on: the tab, or the song its sheet is opened over. The

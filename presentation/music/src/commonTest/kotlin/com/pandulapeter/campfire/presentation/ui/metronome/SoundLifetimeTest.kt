@@ -77,6 +77,19 @@ class SoundLifetimeTest {
     }
 
     @Test
+    fun `leaving the Backing screen or a song opened over it stops the engine and its backing with it`() = runTest {
+        val (navigator, _) = soundLifetime(backgroundScope)
+        navigator.updateBackStack { add(CampfireDestination.Backing) }
+        val stopsWhileOpen = metronome.stops
+        navigator.updateBackStack { add(song()) }
+        assertEquals(stopsWhileOpen + 1, metronome.stops)
+        navigator.updateBackStack { removeAt(lastIndex) }
+        val stopsBack = metronome.stops
+        navigator.updateBackStack { set(lastIndex, CampfireDestination.Songs) }
+        assertEquals(stopsBack + 1, metronome.stops)
+    }
+
+    @Test
     fun `a sheet over the song leaves the click going`() = runTest {
         val (navigator, dialogHost) = soundLifetime(backgroundScope)
         navigator.updateBackStack { add(song()) }

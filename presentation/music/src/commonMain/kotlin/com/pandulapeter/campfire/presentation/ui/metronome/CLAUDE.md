@@ -30,6 +30,10 @@ ever plays with no way on screen to stop it. Four rules stop it, and they are th
 - `onCleared`: the app being left (a finished Activity, not a paused one; one destroyed without finishing, as "Don't
   keep activities" does, keeps its click), where a singleton metronome would otherwise click on, notification and all.
 
+**Every one of them stops through `Metronome.stop`, which never pops**: the engine fades the clicks, the backing, and
+its room out before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no stop needs a
+fade of its own here, and nothing may stop the sound another way.
+
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except
 on Android with Vibrate on and a click felt (`canBeFelt`; iOS has no background haptics). Only sounding clicks are felt
