@@ -778,6 +778,14 @@
         <item quantity="one">%1$s bar</item>
         <item quantity="other">%1$s bars</item>
     </plurals>
+    <!-- The chord lane under the step grid: a bar per cell, and the sheet a bar opens. "Previous chord" is a part of the
+         bar holding the chord before it. -->
+    <string name="backing_bar">Bar %1$d</string>
+    <string name="backing_add_bar">Add bar</string>
+    <string name="backing_repeat_bar">Repeat bar</string>
+    <string name="backing_bar_parts">Parts of the bar</string>
+    <string name="backing_bar_halves">Two chords in this part</string>
+    <string name="backing_bar_hold">Previous chord</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

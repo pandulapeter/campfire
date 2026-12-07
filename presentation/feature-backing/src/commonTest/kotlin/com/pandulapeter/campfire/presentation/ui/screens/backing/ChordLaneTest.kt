@@ -1,0 +1,98 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ChordLaneTest {
+
+    private val draft = BackingDraftText.of(bpm = 120, style = null)
+
+    private fun gridOf(vararg lines: String) = "{start_of_grid}\n${lines.joinToString("\n")}\n{end_of_grid}\n"
+
+    private fun cellsOf(text: String) = chordLaneOf(text)!!.bars.map { it.cells }
+
+    @Test
+    fun `the lane of the starting draft is its four bars as written`() {
+        assertEquals(listOf(listOf("G"), emptyList(), emptyList(), emptyList()), cellsOf(draft).first())
+        assertEquals(listOf("G", "C", "D", "G"), cellsOf(draft).map { it.first().single() })
+    }
+
+    @Test
+    fun `the bar lit is the bar heard as the loop comes round the grid`() {
+        val lane = chordLaneOf(draft)!!
+        assertEquals(listOf(0, 1, 2, 3, 0, 1), (0..5).map { lane.litBarOf(it) })
+    }
+
+    @Test
+    fun `a repeated line lights its written bars on every pass`() {
+        val lane = chordLaneOf(gridOf("|: C . | G . :|", "| F . |"))!!
+        assertEquals(listOf(0, 1, 0, 1, 2), (0..4).map { lane.litBarOf(it) })
+    }
+
+    @Test
+    fun `a bar a sign plays again lights the sign’s bar`() {
+        val lane = chordLaneOf(gridOf("| C . | % | G . |"))!!
+        assertEquals(listOf(0, 1, 2), (0..2).map { lane.litBarOf(it) })
+        assertEquals(listOf("%"), laneBarTextsOf(lane.bars[1], ChordNotation.STANDARD))
+    }
+
+    @Test
+    fun `a grid where nothing sounds is still a lane with nothing lit`() {
+        val lane = chordLaneOf(gridOf("| . . | . . |"))!!
+        assertEquals(2, lane.bars.size)
+        assertNull(lane.litBarOf(0))
+    }
+
+    @Test
+    fun `a text with no grid has no lane`() {
+        assertNull(chordLaneOf("{title: Nothing}\nWords only\n"))
+    }
+
+    @Test
+    fun `a bar picked for writes its cells into the draft and keeps every other line`() {
+        val lane = chordLaneOf(draft)!!
+        val edited = lane.withBar(draft, 1, listOf(listOf("Am"), listOf("F", "G")))
+        assertEquals(listOf(listOf("Am"), listOf("F", "G")), cellsOf(edited)[1])
+        assertEquals(draft.lines().filterNot { "|" in it }, edited.lines().filterNot { "|" in it })
+    }
+
+    @Test
+    fun `a repeated bar is a copy of it after it`() {
+        val edited = chordLaneOf(draft)!!.withBarRepeated(draft, 1)
+        assertEquals(5, cellsOf(edited).size)
+        assertEquals(cellsOf(draft)[1], cellsOf(edited)[2])
+    }
+
+    @Test
+    fun `an added bar comes after the last and holds the chord the lane ends on`() {
+        val edited = chordLaneOf(draft)!!.withBarAdded(draft)
+        assertEquals(listOf(listOf("G")), cellsOf(edited).last().take(1))
+        assertEquals(5, cellsOf(edited).size)
+    }
+
+    @Test
+    fun `a removed bar is gone but the last one stays`() {
+        val oneBar = gridOf("| C . . . |")
+        assertEquals(3, cellsOf(chordLaneOf(draft)!!.withBarRemoved(draft, 0)).size)
+        assertEquals(oneBar, chordLaneOf(oneBar)!!.withBarRemoved(oneBar, 0))
+    }
+
+    @Test
+    fun `a chord in the lane is drawn in the reader’s notation`() {
+        assertEquals("B♭m~E", laneCellTextOf(listOf("Bbm", "E"), ChordNotation.STANDARD))
+        assertEquals("H7", laneCellTextOf(listOf("B7"), ChordNotation.GERMAN))
+        assertEquals(HOLD_MARK, laneCellTextOf(emptyList(), ChordNotation.STANDARD))
+    }
+}

@@ -778,6 +778,12 @@
         <item quantity="one">%1$s Takt</item>
         <item quantity="other">%1$s Takte</item>
     </plurals>
+    <string name="backing_bar">Takt %1$d</string>
+    <string name="backing_add_bar">Takt hinzufügen</string>
+    <string name="backing_repeat_bar">Takt wiederholen</string>
+    <string name="backing_bar_parts">Taktteile</string>
+    <string name="backing_bar_halves">Zwei Akkorde in diesem Teil</string>
+    <string name="backing_bar_hold">Vorheriger Akkord</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Stimmgerät</string>

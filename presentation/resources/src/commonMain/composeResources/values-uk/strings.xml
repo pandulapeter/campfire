@@ -820,6 +820,12 @@
         <item quantity="few">%1$s такти</item>
         <item quantity="other">%1$s тактів</item>
     </plurals>
+    <string name="backing_bar">Такт %1$d</string>
+    <string name="backing_add_bar">Додати такт</string>
+    <string name="backing_repeat_bar">Повторити такт</string>
+    <string name="backing_bar_parts">Частини такту</string>
+    <string name="backing_bar_halves">Два акорди в цій частині</string>
+    <string name="backing_bar_hold">Попередній акорд</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Тюнер</string>

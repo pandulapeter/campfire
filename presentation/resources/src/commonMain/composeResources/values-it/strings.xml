@@ -778,6 +778,12 @@
         <item quantity="one">%1$s battuta</item>
         <item quantity="other">%1$s battute</item>
     </plurals>
+    <string name="backing_bar">Battuta %1$d</string>
+    <string name="backing_add_bar">Aggiungi battuta</string>
+    <string name="backing_repeat_bar">Ripeti battuta</string>
+    <string name="backing_bar_parts">Parti della battuta</string>
+    <string name="backing_bar_halves">Due accordi in questa parte</string>
+    <string name="backing_bar_hold">Accordo precedente</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordatore</string>

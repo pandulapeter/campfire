@@ -779,6 +779,12 @@
         <item quantity="one">%1$s compasso</item>
         <item quantity="other">%1$s compassos</item>
     </plurals>
+    <string name="backing_bar">Compasso %1$d</string>
+    <string name="backing_add_bar">Adicionar compasso</string>
+    <string name="backing_repeat_bar">Repetir compasso</string>
+    <string name="backing_bar_parts">Partes do compasso</string>
+    <string name="backing_bar_halves">Dois acordes nesta parte</string>
+    <string name="backing_bar_hold">Acorde anterior</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>

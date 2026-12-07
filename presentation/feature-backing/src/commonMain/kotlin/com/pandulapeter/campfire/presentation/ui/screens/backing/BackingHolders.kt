@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What the Backing screen uses of the view model, which the shell hands it so that no file of the screen takes the view
@@ -23,5 +25,6 @@ import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 data class BackingHolders(
     val metronomeController: MetronomeController,
     val navigator: Navigator,
+    val userPreferences: StateFlow<UserPreferences?>,
     val selectTopLevelDestination: (CampfireDestination.TopLevel) -> Unit,
 )

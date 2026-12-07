@@ -820,6 +820,12 @@
         <item quantity="few">%1$s măsuri</item>
         <item quantity="other">%1$s de măsuri</item>
     </plurals>
+    <string name="backing_bar">Măsura %1$d</string>
+    <string name="backing_add_bar">Adaugă o măsură</string>
+    <string name="backing_repeat_bar">Repetă măsura</string>
+    <string name="backing_bar_parts">Părțile măsurii</string>
+    <string name="backing_bar_halves">Două acorduri în această parte</string>
+    <string name="backing_bar_hold">Acordul anterior</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Acordor</string>

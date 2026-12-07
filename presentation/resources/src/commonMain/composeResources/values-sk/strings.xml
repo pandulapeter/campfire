@@ -817,6 +817,12 @@
         <item quantity="few">%1$s takty</item>
         <item quantity="other">%1$s taktov</item>
     </plurals>
+    <string name="backing_bar">Takt %1$d</string>
+    <string name="backing_add_bar">Pridať takt</string>
+    <string name="backing_repeat_bar">Opakovať takt</string>
+    <string name="backing_bar_parts">Časti taktu</string>
+    <string name="backing_bar_halves">Dva akordy v tejto časti</string>
+    <string name="backing_bar_hold">Predchádzajúci akord</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Ladička</string>

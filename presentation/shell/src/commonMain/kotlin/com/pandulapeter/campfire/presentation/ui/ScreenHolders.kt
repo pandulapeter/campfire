@@ -75,6 +75,7 @@ internal fun CampfireViewModel.metronomeHolders() = MetronomeHolders(
 internal fun CampfireViewModel.backingHolders() = BackingHolders(
     metronomeController = metronomeController,
     navigator = navigator,
+    userPreferences = userPreferences,
     selectTopLevelDestination = this::selectTopLevelDestination,
 )
 

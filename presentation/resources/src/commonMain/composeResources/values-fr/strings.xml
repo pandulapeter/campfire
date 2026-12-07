@@ -781,6 +781,12 @@
         <item quantity="one">%1$s mesure</item>
         <item quantity="other">%1$s mesures</item>
     </plurals>
+    <string name="backing_bar">Mesure %1$d</string>
+    <string name="backing_add_bar">Ajouter une mesure</string>
+    <string name="backing_repeat_bar">Répéter la mesure</string>
+    <string name="backing_bar_parts">Parties de la mesure</string>
+    <string name="backing_bar_halves">Deux accords dans cette partie</string>
+    <string name="backing_bar_hold">Accord précédent</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordeur</string>

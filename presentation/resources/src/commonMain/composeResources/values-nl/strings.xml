@@ -778,6 +778,12 @@
         <item quantity="one">%1$s maat</item>
         <item quantity="other">%1$s maten</item>
     </plurals>
+    <string name="backing_bar">Maat %1$d</string>
+    <string name="backing_add_bar">Maat toevoegen</string>
+    <string name="backing_repeat_bar">Maat herhalen</string>
+    <string name="backing_bar_parts">Delen van de maat</string>
+    <string name="backing_bar_halves">Twee akkoorden in dit deel</string>
+    <string name="backing_bar_hold">Vorig akkoord</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

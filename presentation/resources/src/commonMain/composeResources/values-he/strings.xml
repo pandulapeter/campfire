@@ -819,6 +819,12 @@
         <item quantity="two">שתי תיבות</item>
         <item quantity="other">%1$s תיבות</item>
     </plurals>
+    <string name="backing_bar">תיבה %1$d</string>
+    <string name="backing_add_bar">הוספת תיבה</string>
+    <string name="backing_repeat_bar">חזרה על התיבה</string>
+    <string name="backing_bar_parts">חלקי התיבה</string>
+    <string name="backing_bar_halves">שני אקורדים בחלק זה</string>
+    <string name="backing_bar_hold">האקורד הקודם</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">טיונר</string>

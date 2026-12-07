@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
  */
 object BackingDraftText {
 
-    /** The progression every draft starts from: four bars of 4/4, which the chord lane is to edit once it is built. */
+    /** The progression every draft starts from: four bars of 4/4, which the Backing screen's chord lane edits. */
     const val STARTING_GRID = "| G . . . | C . . . | D . . . | G . . . |"
 
     /** The key of the [STARTING_GRID], which a draft names so that the key it is moved from is never a guess. */

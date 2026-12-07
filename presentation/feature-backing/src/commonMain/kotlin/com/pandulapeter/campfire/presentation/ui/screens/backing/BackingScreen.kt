@@ -148,7 +148,15 @@ fun BackingScreen(
                     changeStyle(style.withPatternBars(bars))
                 },
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-            )
+            ) {
+                BackingChordLaneHost(
+                    draft = draft,
+                    heardBeat = player.heardBeat,
+                    loop = loop,
+                    userPreferences = holders.userPreferences,
+                    onDraftChanged = changeDraft,
+                )
+            }
         }
     }
 }
