@@ -526,13 +526,13 @@ plays; so a section written here is what the song view draws, and a song's grids
 ```
 
 - **A draft holds one section or more**, played in order, each with its repeats, then round from the first; one
-  tempo, time signature, and style for all of them (the header's). A new draft is one Verse of the four starting bars;
-  a draft kept from before has one unnamed section, which naming writes the label of.
+  tempo, time signature, and style for all of them (the header's). A draft starts with one unnamed section ("Section
+  1", a pencil beside it), which naming writes the label of: a label is the player's words, in their language.
 - **A section is drawn as the song view draws a grid**: its name over its bars, a row per written line, its bar lines,
   repeat signs, and voltas as written; a bar opens the bar sheet as today. Add bar ends the section's last line, a new
   line once it holds four bars (one row of a chart), so a section written here prints as a chart elsewhere.
 - **The section's sheet** (its head, like a bar's and a track's): the name (the usual names as chips, or typed), how
-  many times it plays (1 to 8: `|:` on its first bar, `:|` on its last, and a count past two, `:| x3`; offered only
+  many times it plays (1 to 4 offered, up to 8 kept: `|:` on its first bar, `:|` on its last, and a count past two, `:| x3`; offered only
   where the section writes no repeat of its own, which stays as written), Duplicate (a copy after it, of the same
   name: the chorus played again is a copy, since a grid has no recall), Move up and Move down, and Remove while
   another is left.
@@ -543,6 +543,9 @@ plays; so a section written here is what the song view draws, and a song's grids
 - The controller plays every grid of the text in order (`backingLoopOf` takes all of them, the meter and tempo the
   first's), and the lit bar is matched by its grid too; the song (step 9) plays its grids the same way, which was
   step 10's.
+
+**Built:** the sections, all of the above (`ChordProGridSections` in `:libs:chordpro`, the chart, the section sheet, the
+player taking every grid, the click toggle chosen before Play too). **Next:** saving, both ways.
 
 **Saving, both ways:**
 
