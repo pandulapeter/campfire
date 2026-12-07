@@ -21,6 +21,7 @@ data class SyncProviderId(val id: String) {
 
     companion object {
         val DROPBOX = SyncProviderId("dropbox")
+        val GOOGLE_DRIVE = SyncProviderId("googleDrive")
     }
 }
 

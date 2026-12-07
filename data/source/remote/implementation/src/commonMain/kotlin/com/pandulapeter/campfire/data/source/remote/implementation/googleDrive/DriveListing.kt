@@ -1,0 +1,108 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
+
+/**
+ * Turns what Drive holds into a folder of unique names, as the engine needs it, and says what to change in Drive so
+ * that it holds that too. Drive lets several files share a name, and Campfire makes them on purpose: an edit is a new
+ * file of the same name (`replaces` naming the old one, trashed afterwards), and two devices writing one name at once
+ * make two. So, per role and per name folded by [LibraryFiles.identityKey]:
+ *
+ * - A live file another live file of its role `replaces` is **superseded**, the trash of an edit not finished (the
+ *   writer stopped in between): not listed, and its trash finished. Unless it carries `supersededBy` itself, which only
+ *   a trash writes: then the user took it back out of the trash, and it is an ordinary file.
+ * - Of the rest, **the oldest keeps the name** (Drive's creation time, then the id). One with the same bytes as an older
+ *   one (checksum and size) is a resent create or two devices writing the same thing: trashed.
+ * - Different bytes in a **document collection** are both versions of a conflict reached without a lock: each newer
+ *   one is listed and renamed under the next number free among the role's folded names ([conflictCopyName], the name
+ *   the engine gives its own conflict copies), so every device downloads it as one.
+ * - Different bytes elsewhere are trashed: a content file is named by its bytes (another one under that name is damaged,
+ *   and the engine replaces a damaged copy from an intact side), and a folder document or a shared copy cannot be
+ *   numbered (a document's writer looks again after writing, and the later one withdraws).
+ *
+ * Pure and deterministic: devices repairing the same folder at once agree, whatever order Drive listed it in. The
+ * provider lists what this answers whether or not the repairs then succeed, so the engine never sees two files under
+ * one name; they are tried again by the next listing.
+ */
+internal object DriveListing {
+
+    fun resolve(children: Map<DriveRole, List<DriveFile>>): Resolution {
+        val repairs = mutableListOf<DriveRepair>()
+        val listed = children.mapValues { (role, files) -> resolveRole(role, files, repairs) }
+        return Resolution(listed = listed, repairs = repairs)
+    }
+
+    private fun resolveRole(role: DriveRole, files: List<DriveFile>, repairs: MutableList<DriveRepair>): List<ListedFile> {
+        val ordered = files.distinctBy { it.id }.sortedWith(CREATION_ORDER)
+        val replacedBy = HashMap<String, DriveFile>()
+        ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
+        val current = ordered.filter { file ->
+            val replacement = replacedBy[file.id]?.takeIf { file.supersededBy == null && it.id != file.id }
+            if (replacement != null) repairs += DriveRepair.Trash(id = file.id, supersededBy = replacement.id)
+            replacement == null
+        }
+        val groups = current.groupBy { LibraryFiles.identityKey(it.name) }
+        val takenKeys = groups.keys.toHashSet()
+        val isNumbered = (role as? DriveRole.Collection)?.collection?.role == SyncCollection.Role.DOCUMENT
+        return groups.keys.sorted().flatMap { key ->
+            val group = groups.getValue(key)
+            val kept = mutableListOf<DriveFile>()
+            group.forEach { file ->
+                val same = kept.firstOrNull { it.hasSameBytesAs(file) } ?: kept.firstOrNull()?.takeUnless { isNumbered }
+                if (same == null) kept += file else repairs += DriveRepair.Trash(id = file.id, supersededBy = same.id)
+            }
+            kept.mapIndexed { position, file ->
+                if (position == 0) {
+                    ListedFile(name = file.name, file = file)
+                } else {
+                    val name = generateSequence(2) { it + 1 }
+                        .map { number -> conflictCopyName(file.name, number) }
+                        .first { LibraryFiles.identityKey(it) !in takenKeys }
+                    takenKeys += LibraryFiles.identityKey(name)
+                    repairs += DriveRepair.Rename(id = file.id, name = name)
+                    ListedFile(name = name, file = file)
+                }
+            }
+        }
+    }
+
+    /** Equal only where Drive gave both a checksum: without one, two files cannot be shown to be one. */
+    private fun DriveFile.hasSameBytesAs(other: DriveFile) = sha256Checksum != null && sha256Checksum == other.sha256Checksum && size == other.size
+
+    private val CREATION_ORDER = compareBy<DriveFile>({ it.createdTime }, { it.id })
+
+    /**
+     * @param listed Per role, what the engine sees: every name once, under the name it is listed by, which is the name
+     *   a [DriveRepair.Rename] gives it.
+     */
+    class Resolution(
+        val listed: Map<DriveRole, List<ListedFile>>,
+        val repairs: List<DriveRepair>,
+    )
+
+    data class ListedFile(
+        val name: String,
+        val file: DriveFile,
+    )
+}
+
+/** A change [DriveListing] asks of Drive, best effort: one not made is asked again by the next listing. */
+internal sealed interface DriveRepair {
+
+    /** Trashes a file, marking it as replaced by [supersededBy], whose version stands for it. */
+    data class Trash(val id: String, val supersededBy: String) : DriveRepair
+
+    /** Gives a newer version of a name the conflict copy's name it is listed under. */
+    data class Rename(val id: String, val name: String) : DriveRepair
+}

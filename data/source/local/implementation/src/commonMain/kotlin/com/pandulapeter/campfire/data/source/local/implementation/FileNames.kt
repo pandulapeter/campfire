@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.data.source.local.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
+import com.pandulapeter.campfire.data.model.library.numberedNameExtension
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 
@@ -142,7 +144,8 @@ internal fun normalizedCollisionSuffix(index: Int) = LibraryFiles.NAME_SEPARATOR
  * The collision suffix of a file arriving under a name of someone else's making: a copy that sync brings down of a
  * file changed on both sides. Its name is whatever the other device called it - Campfire may not even be able to
  * parse the file - so the number is added the way it would be to any document, without pretending the name it is
- * joined to was built out of underscores.
+ * joined to was built out of underscores. The name it makes is [conflictCopyName]'s, which a cloud service numbering two
+ * files of one name also gives.
  */
 internal fun arrivingCollisionSuffix(index: Int) = " ($index)"
 
@@ -153,11 +156,10 @@ internal fun arrivingCollisionSuffix(index: Int) = " ($index)"
  */
 internal fun String.arrivingVariantNumberOf(name: String): Int? {
     val extension = name.knownExtension()
-    val base = name.removeSuffix(extension)
     val key = LibraryFiles.identityKey(this)
     val withoutExtension = key.removeSuffix(LibraryFiles.identityKey(extension))
     val number = ARRIVING_VARIANT_NUMBER.find(withoutExtension)?.groupValues?.get(1)?.toIntOrNull() ?: return null
-    return number.takeIf { it >= 2 && LibraryFiles.identityKey(base + arrivingCollisionSuffix(it) + extension) == key }
+    return number.takeIf { it >= 2 && LibraryFiles.identityKey(conflictCopyName(name, it)) == key }
 }
 
 private val ARRIVING_VARIANT_NUMBER = Regex("""\((\d+)\)$""")
@@ -187,11 +189,7 @@ internal fun String.isNamed(desired: String): Boolean {
  * ".setlist.json" has to win over ".json", so the compound extensions are matched first and only then the part after
  * the last dot.
  */
-internal fun String.knownExtension() = when {
-    endsWith(SETLIST_EXTENSION, ignoreCase = true) -> takeLast(SETLIST_EXTENSION.length)
-    contains('.') -> substring(lastIndexOf('.'))
-    else -> ""
-}
+internal fun String.knownExtension() = numberedNameExtension(this)
 
 internal fun String.withoutExtension() = removeSuffix(knownExtension())
 

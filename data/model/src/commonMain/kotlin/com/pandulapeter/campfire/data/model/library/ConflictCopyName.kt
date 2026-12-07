@@ -1,0 +1,30 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+
+package com.pandulapeter.campfire.data.model.library
+
+/**
+ * The name of the [number]th copy of [name] that sync keeps beside a file changed on both sides, numbered before its
+ * extension: `song (2).cho`. The number is written as it would be for any document rather than with the underscore the
+ * app's own names are built of, since the name is whatever another device called the file. The engine names the copy
+ * it writes so, and a service that resolves two files under one name in its own listing (Google Drive) numbers the
+ * second the same way, so that either reads to every device as the conflict copy it is.
+ */
+fun conflictCopyName(name: String, number: Int): String {
+    val extension = numberedNameExtension(name)
+    return name.removeSuffix(extension) + " ($number)" + extension
+}
+
+/** What a number is put in front of: a setlist's two-part extension whole, else everything from the last dot. */
+fun numberedNameExtension(name: String) = when {
+    name.endsWith(LibraryFiles.SETLIST_EXTENSION, ignoreCase = true) -> name.takeLast(LibraryFiles.SETLIST_EXTENSION.length)
+    name.contains('.') -> name.substring(name.lastIndexOf('.'))
+    else -> ""
+}

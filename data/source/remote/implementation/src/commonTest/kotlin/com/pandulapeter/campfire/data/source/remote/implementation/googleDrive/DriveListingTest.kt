@@ -1,0 +1,219 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.implementation.assertTakesTimeInProportion
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class DriveListingTest {
+
+    @Test
+    fun `a name held once is listed as it is and needs no repair`() {
+        val resolution = resolve(songs = listOf(file("a", "song.cho", time = 1)))
+        assertEquals(expected = listOf("song.cho" to "a"), actual = resolution.songs())
+        assertTrue(resolution.repairs.isEmpty())
+    }
+
+    @Test
+    fun `an edit whose old version was not trashed lists only the new one and finishes the trash`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("old", "song.cho", time = 1, bytes = "v1"),
+                file("new", "song.cho", time = 2, bytes = "v2", replaces = "old"),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "new"), actual = resolution.songs())
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "old", supersededBy = "new")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a chain of unfinished edits lists only the last version`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("v3", "song.cho", time = 3, bytes = "3", replaces = "v2"),
+                file("v1", "song.cho", time = 1, bytes = "1"),
+                file("v2", "song.cho", time = 2, bytes = "2", replaces = "v1"),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "v3"), actual = resolution.songs())
+        assertEquals(
+            expected = setOf<DriveRepair>(DriveRepair.Trash(id = "v1", supersededBy = "v2"), DriveRepair.Trash(id = "v2", supersededBy = "v3")),
+            actual = resolution.repairs.toSet(),
+        )
+    }
+
+    @Test
+    fun `a version the user took back out of the trash is kept as a conflict copy`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("old", "song.cho", time = 1, bytes = "v1", supersededBy = "new"),
+                file("new", "song.cho", time = 2, bytes = "v2", replaces = "old"),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "old", "song (2).cho" to "new"), actual = resolution.songs())
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Rename(id = "new", name = "song (2).cho")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `two devices editing at once keep both versions and the older keeps the name`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("second", "song.cho", time = 3, bytes = "b", replaces = "base"),
+                file("first", "song.cho", time = 2, bytes = "a", replaces = "base"),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "first", "song (2).cho" to "second"), actual = resolution.songs())
+    }
+
+    @Test
+    fun `three concurrent versions are numbered in the order they were made`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("c", "song.cho", time = 3, bytes = "c"),
+                file("a", "song.cho", time = 1, bytes = "a"),
+                file("b", "song.cho", time = 2, bytes = "b"),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "a", "song (2).cho" to "b", "song (3).cho" to "c"), actual = resolution.songs())
+    }
+
+    @Test
+    fun `the same bytes twice under one name keep the oldest and trash the other`() {
+        val resolution = resolve(songs = listOf(file("b", "song.cho", time = 2, bytes = "x"), file("a", "song.cho", time = 1, bytes = "x")))
+        assertEquals(expected = listOf("song.cho" to "a"), actual = resolution.songs())
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "b", supersededBy = "a")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `files without a checksum are never taken for the same bytes`() {
+        val resolution = resolve(songs = listOf(file("a", "song.cho", time = 1, bytes = null), file("b", "song.cho", time = 2, bytes = null)))
+        assertEquals(expected = listOf("song.cho" to "a", "song (2).cho" to "b"), actual = resolution.songs())
+    }
+
+    @Test
+    fun `names differing only by case or Unicode form are one name`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("a", "Café.cho", time = 1, bytes = "a"),
+                file("b", "cafe\u0301.cho", time = 2, bytes = "b"),
+            ),
+        )
+        assertEquals(expected = listOf("Café.cho" to "a", "cafe\u0301 (2).cho" to "b"), actual = resolution.songs())
+    }
+
+    @Test
+    fun `a numbered name already taken is skipped`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("a", "song.cho", time = 1, bytes = "a"),
+                file("taken", "Song (2).cho", time = 1, bytes = "t"),
+                file("b", "song.cho", time = 2, bytes = "b"),
+            ),
+        )
+        assertEquals(expected = listOf("Song (2).cho" to "taken", "song.cho" to "a", "song (3).cho" to "b"), actual = resolution.songs())
+    }
+
+    @Test
+    fun `a setlist is numbered before its two part extension`() {
+        val resolution = resolve(
+            setlists = listOf(file("a", "gig.setlist.json", time = 1, bytes = "a"), file("b", "gig.setlist.json", time = 2, bytes = "b")),
+        )
+        assertEquals(
+            expected = listOf("gig.setlist.json", "gig (2).setlist.json"),
+            actual = resolution.listed.getValue(DriveRole.Collection(LibraryCollections.SETLISTS)).map { it.name },
+        )
+    }
+
+    @Test
+    fun `different bytes under a content name keep the oldest only`() {
+        val resolution = resolve(files = listOf(file("b", "ab12.jpg", time = 2, bytes = "damaged"), file("a", "ab12.jpg", time = 1, bytes = "intact")))
+        assertEquals(expected = listOf("ab12.jpg" to "a"), actual = resolution.listed.getValue(FILES).map { it.name to it.file.id })
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "b", supersededBy = "a")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `two writers of a folder document leave the older one listed`() {
+        val resolution = DriveListing.resolve(
+            mapOf(DriveRole.Documents to listOf(file("late", "shared-links.json", time = 2, bytes = "b"), file("early", "shared-links.json", time = 1, bytes = "a"))),
+        )
+        assertEquals(expected = listOf("early"), actual = resolution.listed.getValue(DriveRole.Documents).map { it.file.id })
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "late", supersededBy = "early")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a file listed twice is one file`() {
+        val resolution = resolve(songs = listOf(file("a", "song.cho", time = 1), file("a", "song.cho", time = 1)))
+        assertEquals(expected = listOf("song.cho" to "a"), actual = resolution.songs())
+        assertTrue(resolution.repairs.isEmpty())
+    }
+
+    @Test
+    fun `devices listing the folder in different orders make the same repairs`() {
+        val files = listOf(
+            file("a", "one.cho", time = 1, bytes = "a"),
+            file("b", "ONE.cho", time = 2, bytes = "b"),
+            file("c", "one (2).cho", time = 2, bytes = "c"),
+            file("d", "two.cho", time = 1, bytes = "d"),
+            file("e", "two.cho", time = 1, bytes = "d"),
+            file("f", "two.cho", time = 3, bytes = "f", replaces = "d"),
+        )
+        val first = resolve(songs = files)
+        val second = resolve(songs = files.reversed())
+        assertEquals(expected = first.repairs.toSet(), actual = second.repairs.toSet())
+        assertEquals(expected = first.songs().toSet(), actual = second.songs().toSet())
+    }
+
+    @Test
+    fun `a large listing is resolved in time proportional to its size`() = assertTakesTimeInProportion(
+        wholeSize = 3_008,
+        inputOf = { size ->
+            mapOf<DriveRole, List<DriveFile>>(
+                SONGS to List(size) { index ->
+                    file(id = "id$index", name = "song${index / 2}.cho", time = index.toLong(), bytes = "$index", replaces = "id${index - 2}".takeIf { index % 3 == 0 })
+                },
+            )
+        },
+        read = { DriveListing.resolve(it) },
+    )
+
+    private fun resolve(
+        songs: List<DriveFile> = emptyList(),
+        setlists: List<DriveFile> = emptyList(),
+        files: List<DriveFile> = emptyList(),
+    ) = DriveListing.resolve(mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files))
+
+    private fun DriveListing.Resolution.songs() = listed.getValue(SONGS).map { it.name to it.file.id }
+
+    private fun file(
+        id: String,
+        name: String,
+        time: Long,
+        bytes: String? = id,
+        replaces: String? = null,
+        supersededBy: String? = null,
+    ) = DriveFile(
+        id = id,
+        name = name,
+        headRevisionId = "head-$id",
+        sha256Checksum = bytes?.let { "sha-$it" },
+        size = bytes?.length?.toLong() ?: 1,
+        createdTime = "2026-12-07T10:00:${time.toString().padStart(6, '0')}Z",
+        replaces = replaces,
+        supersededBy = supersededBy,
+    )
+
+    private companion object {
+        val SONGS = DriveRole.Collection(LibraryCollections.SONGS)
+        val FILES = DriveRole.Collection(LibraryCollections.FILES)
+    }
+}
