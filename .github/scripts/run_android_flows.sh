@@ -80,8 +80,6 @@ if [ ! -f "$APK" ] || [ ! -d "$FLOWS" ] || [ ! -f "$FIXTURES/$FIRST_SONG" ]; the
 fi
 adb shell pm path "$PACKAGE" > /dev/null 2>&1 || adb install "$APK" > /dev/null || exit 1
 DEVICE="${ANDROID_SERIAL:-$(adb get-serialno)}"
-# The emulator was started again, with logd's default buffer: raised so that every process's lines last to the check.
-adb logcat -G 16M || exit 1
 publish "$FIRST_SONG"
 FIRST_URI="$URI"
 publish "$SECOND_SONG"
@@ -91,6 +89,13 @@ SECOND_URI="$URI"
 adb shell am force-stop "$PACKAGE"
 adb shell pm clear "$PACKAGE" > /dev/null || fail "clearing the app's data"
 adb logcat -b crash -c
+# The app's lines are streamed into a file for the update check's marks at the end, since logcat's own buffer does not
+# keep every flow's processes to the end of the run.
+mkdir -p "$DEBUG_OUTPUT"
+STANDARD_OUTPUT="$DEBUG_OUTPUT/standard_output.log"
+adb logcat -v threadtime -s System.out > "$STANDARD_OUTPUT" &
+STREAM=$!
+trap 'kill "$STREAM" 2> /dev/null' EXIT
 flow first_launch "$FLOWS/first_launch.yaml"
 
 open_file "$FIRST_URI"
@@ -99,7 +104,8 @@ open_file "$SECOND_URI"
 flow open_second "$FLOWS/open_second.yaml"
 
 flow editor "$FLOWS/editor.yaml"
-# Every process the flows started was marked as automated (ui/update/CLAUDE.md): first_launch alone starts two.
-adb logcat -d -v threadtime -s System.out | python3 "$(dirname "$0")/marked_launches.py" --by-pid --at-least 2 ||
-  fail "the update check's mark (above)"
+# Every process the flows started was marked as automated (ui/update/CLAUDE.md): first_launch starts two, open_second
+# and editor one each.
+kill "$STREAM"
+python3 "$(dirname "$0")/marked_launches.py" --by-pid --at-least 4 < "$STANDARD_OUTPUT" || fail "the update check's mark (above)"
 echo "The Android release build passed every flow."
