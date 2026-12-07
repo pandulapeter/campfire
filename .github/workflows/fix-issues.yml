@@ -146,7 +146,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
       # Even after a failure or the budget running out: every landed plan is worth keeping. If main moved meanwhile,
-      # the commits go to a branch instead, never forced over it.
+      # the commits are rebased onto it; only a conflict sends them to a branch instead, never forced over main.
       - name: Push to main and run the tests
         if: ${{ always() }}
         env:
@@ -160,11 +160,13 @@ jobs:
             cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
           gh auth setup-git
-          if git push origin HEAD:main; then
+          git fetch origin main
+          if git rebase origin/main && git push origin HEAD:main; then
             gh workflow run tests.yml --ref main
           else
+            git rebase --abort || true
             branch="fix-issues-${{ github.run_id }}"
             git push origin "HEAD:refs/heads/$branch"
-            echo "::warning::main moved during the run; the commits are on $branch instead."
+            echo "::warning::The commits could not be put on main; they are on $branch instead."
             gh workflow run tests.yml --ref "$branch"
           fi

@@ -92,6 +92,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SUMMARY: ${{ runner.temp }}/summary.md
+          BUGS: ${{ runner.temp }}/bugs.md
           UNCOVERED: ${{ runner.temp }}/uncovered.md
         run: |
           cat > "$RUNNER_TEMP/prompt.md" <<'PROMPT'
@@ -117,7 +118,8 @@ jobs:
             the fix's production lines, see the step fail, and restore them.
           - A step that fails because the app is wrong is a bug found. Fix it in the same commit as its test when the
             cause is clear and the fix small and confined; otherwise leave that test out and describe the bug (the
-            steps, what happens, the exception) under a `## Bugs found` heading of the report.
+            steps, what happens, the exception) in the file named by the BUGS environment variable. Create that file
+            only for a bug left unfixed: the run fails when it exists, which is what tells the owner.
 
           You are running unattended in a GitHub Actions job (Ubuntu, 4 cores, 16 GB, no display, no device, no Xcode).
           Nobody can answer a question until the run is over: never use AskUserQuestion and never wait for an answer.
@@ -136,8 +138,8 @@ jobs:
             the workflow pushes main after you finish.
 
           Finally, write a short Markdown report to the file named by the SUMMARY environment variable: the commits
-          (short hash and message each), the places skipped with why, and any bugs found. Use the Oxford comma in every
-          list of three or more.
+          (short hash and message each), and the places skipped with why. The bugs left unfixed go in the BUGS file
+          alone, never in the report. Use the Oxford comma in every list of three or more.
           PROMPT
           prompt="$(sed -e "s/\$BUDGET/$BUDGET/g" -e "s/\$BASE/$BASE/g" "$RUNNER_TEMP/prompt.md")"
           claude -p "$prompt" \
@@ -170,27 +172,33 @@ jobs:
             ${{ runner.temp }}/gaps.jsonl
             ${{ runner.temp }}/uncovered.md
             ${{ runner.temp }}/summary.md
+            ${{ runner.temp }}/bugs.md
           if-no-files-found: ignore
           retention-days: 30
       # Even after a failure or the budget running out: every test written is worth keeping. If main moved meanwhile,
-      # the commits go to a branch instead, never forced over it.
+      # the commits are rebased onto it; only a conflict sends them to a branch instead, never forced over main.
       - name: Push to main and run the tests
         if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
           MEASURED: ${{ steps.coverage.outcome }}
         run: |
-          if [ -s "$RUNNER_TEMP/summary.md" ]; then
-            cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          for report in summary bugs; do
+            if [ -s "$RUNNER_TEMP/$report.md" ]; then
+              cat "$RUNNER_TEMP/$report.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
           gh auth setup-git
           if [ "$(git rev-list --count "$START..HEAD")" != "0" ]; then
-            if git push origin HEAD:main; then
+            # The run's commits add tests and rarely touch what was pushed meanwhile; tests.yml checks them on top of it.
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then
               gh workflow run tests.yml --ref main
             else
+              git rebase --abort || true
               branch="ui-test-gaps-${{ github.run_id }}"
               git push origin "HEAD:refs/heads/$branch"
-              echo "::warning::main moved during the run; the tests are on $branch instead."
+              echo "::warning::The tests could not be put on main; they are on $branch instead."
               gh workflow run tests.yml --ref "$branch"
             fi
           fi
@@ -204,7 +212,7 @@ jobs:
       - name: Fail on a bug found
         if: ${{ always() }}
         run: |
-          if [ -f "$RUNNER_TEMP/summary.md" ] && grep -q '^## Bugs found' "$RUNNER_TEMP/summary.md"; then
+          if [ -s "$RUNNER_TEMP/bugs.md" ]; then
             echo "::error::The run found bugs it did not fix; see the summary."
             exit 1
           fi

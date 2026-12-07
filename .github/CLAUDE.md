@@ -145,7 +145,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - Claude Code, on the Anthropic credits: `fix-issues.yml` (by hand) lands the plans in `documentation/issues/` in the
   README's merge order (or `EXECUTION.md`'s), skipping one needing iOS or `.github/workflows/`; `ui-test-gaps.yml`
   (daily) writes UI tests for `presentation` code none runs (`ui_test_gaps.py`): what changed since the tag
-  `ui-tests-covered` first, then a different slice of the older gaps each run. Each pushes main (a branch if main moved) and dispatches `tests.yml`.
+  `ui-tests-covered` first, then a different slice of the older gaps each run. Each rebases onto main and pushes it (a
+  branch on a conflict) and dispatches `tests.yml`; a bug `ui-test-gaps.yml` leaves unfixed goes in a file of its own,
+  and only that fails the run.
 - The desktop's web view helper is compiled only for the machine Gradle runs on, so `tests.yml` compiles each
   operating system's on its own runner (Linux in `compile` and `desktop-release-linux-arm64`, macOS in `compile-ios`
   and `desktop-release-macos`, Windows in `test-windows` and `desktop-release-windows`). `CI` makes a missing toolchain
