@@ -105,18 +105,30 @@ whatever they like.
   plain strum otherwise); starting one stops another. A key toggles the backing of the first grid on the page, declared
   in the `KeyShortcut` table, so a pedal reaches it. Its mixer is the dock's tempo chip's sheet, one more section.
   Nothing here edits the style: **Edit backing** opens the Backing screen on the song.
-- **The Backing screen** (`:presentation:feature-backing`, a main screen beside the Metronome): a progression of bars
-  (tap a bar to pick its chord, add, remove, repeat), the tempo, time signature, and key, a style picker, a mixer of the
-  style's tracks (instrument, volume, mute), play / stop, and the click. Its working state is a ChordPro text (a header,
-  a grid, and the style's environment), kept on the device like the editor's draft, so it survives a restart and is
-  never synced until saved.
+- **The Backing screen is a groovebox** (`:presentation:feature-backing`, a main screen beside the Metronome): the
+  style is built and heard on one surface, while it loops, rather than picked from a list and edited as text.
+  - **The step grid**: a row per track (its instrument, mute, solo, and volume at its head) and a cell per step; a tap
+    cycles a cell (rest, hit, accent; on a melodic track the chord role), and the playhead lights the step being heard.
+    Tracks are added, removed, and given an instrument; a pattern is one or two bars.
+  - **The chord lane** under it: the progression, a bar per cell (tap to pick its chord, add, remove, repeat); the
+    pattern plays over it, the arranger voicing each role for the bar's chord.
+  - **Edits are heard while it plays**: every change reaches the engine as an update from the next bar
+    (`update(fromNextBar = true)`), so the loop never stops or skips; a mute or solo is heard from the next beat.
+  - **A style is a starting point**: picking a built-in or a library style loads a copy onto the grid (a groovebox's
+    kit), never a link to it.
+  - The tempo, time signature, and key, play / stop, and the click around the grid; within the pinned-height budget at
+    360 × 640 dp, the grid scrolling under them.
+  - **The file stays the truth**: the grid edits the style's text, so what is saved is the format of step 2, written by
+    its writer. Its working state is a ChordPro text (a header, a grid, and the style's environment), kept on the device
+    like the editor's draft, so it survives a restart and is never synced until saved. Mute and solo are the session's,
+    never written; the per-device mixer is the one in a song.
   - Opened from the main menu, it starts from its last state and writes nothing; **Save as song** makes a song of it
     (asking for a title), which then opens in song details.
   - Opened on a song (Edit backing), it edits that song's backing only: **Save** writes the grid and the style back into
     the file, and leaving with changes asks save / discard / cancel, as the editor does. Nothing but Save writes.
   - A song with several grids picks which one it edits.
-- **Customizing a pattern**: v1 edits a style's text in the editor (the format is meant to be written by hand). The
-  step-grid editor on the Backing screen is step 9, a feature of its own.
+- **Customizing a pattern** is the groovebox's step grid; the style's text in the editor stays possible (the format is
+  meant to be written by hand), but it is no longer the way in.
 
 ### Switches and the rest
 
@@ -125,8 +137,9 @@ whatever they like.
 - Performance mode keeps the play buttons (playing writes nothing) and hides Edit backing and Save.
 - **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
   Backing screen is a third screen allowed to play.
-- **Not in v1:** further instruments, parts and fills by section, swing, tempo ramps, and the step-grid editor. An
-  electric piano (FM) is built already, as the keyboard's voice in the sheets (step 1).
+- **Not in v1:** further instruments, parts and fills by section (a groovebox's pattern slots and chaining, which the
+  format's `part` leaves room for), swing, and tempo ramps. An electric piano (FM) is built already, as the keyboard's
+  voice in the sheets (step 1).
 
 ## Where it hooks in today
 
@@ -291,21 +304,31 @@ phrase that stops as its last hit is heard while the engine keeps it sounding un
 - A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
   bar; the Features switch takes it away.
 
-### 8. The Backing screen
+### 8. The Backing screen: the groovebox
 
-- `:presentation:feature-backing`, its navigation entry and icon, its draft, the progression, style picker, mixer, Save
-  as song, Save to a song with the unsaved-changes question. Within the pinned-height budget at 360 × 640 dp.
+- `:presentation:feature-backing`, its navigation entry and icon, its draft, the step grid with the playhead, the chord
+  lane, track add / remove / instrument / mute / solo / volume, the style picker loading a copy, edits heard from the next
+  bar, Save as song, Save to a song with the unsaved-changes question. Within the pinned-height budget at 360 × 640 dp.
+- The summary reads the style names a song defines, for the picker (deferred from step 2).
 - The editor: the backing environment in the Shortcuts' Grid menu (a built-in's text to start from) and the directives
   reference; **Chart from chords**, the section at the caret as a grid of one bar per chord change for the user to
   correct (derived from the song's own chords, so it keeps the Shortcuts' "scaffolding, not music" rule).
 - Strings in every language; the root `CLAUDE.md`'s product rules gain their lines, the packages their `CLAUDE.md`s.
 - UI tests: Save as song writes a file the song view plays the same; Edit backing and Discard leave the file unchanged.
 
-### 9. The step-grid editor
+### 9. Later, if asked
 
-- On the Backing screen: a row per track, a cell per step, tap to cycle (rest, hit, accent; for melodic tracks the role),
-  add or remove a track, choose its instrument, one or two bars. It edits the style's text, so the file stays the truth.
+- More drum sounds, parts and fills by section (pattern slots and chaining on the groovebox), swing, a tempo ramp for
+  practice. (The electric piano is built.)
 
-### 10. Later, if asked
+## Estimate
 
-- More drum sounds, parts and fills by section, swing, a tempo ramp for practice. (The electric piano is built.)
+In agent time, calibrated on steps 2 and 3 (about 26 and 19 minutes, pure library code with tests); UI steps cost more
+(strings in every language, UI tests, the dock). The owner's listening (voices, reverb, and styles on the S9, an iPhone,
+and laptop speakers) comes on top.
+
+- **The MVP: a backing in a song** (steps 4 to 7), built-in styles only, with the Features switch: 3 to 4.5 hours, about
+  2.5 to 3.5 hours by the clock with steps 4 and 5 run in parallel.
+  - Step 4, the arranger: 30 to 45 minutes. Step 5, the built-in styles: 15 to 25 minutes. Step 6, the controller:
+    45 to 60 minutes. Step 7, in a song: 60 to 90 minutes. Fixes after the hand check: 30 to 60 minutes.
+- **The groovebox** (step 8): 2.5 to 3.5 hours more.
