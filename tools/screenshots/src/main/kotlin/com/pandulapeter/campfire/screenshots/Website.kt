@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.screenshots
 
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -208,7 +209,7 @@ private val byArtist = mapOf("sortingMode" to JsonPrimitive(UserPreferences.Sort
 private val setlists = Shot(
     id = "setlists",
     uiMode = UserPreferences.UiMode.DARK,
-    preferences = { mapOf("setlistSortingMode" to JsonPrimitive(UserPreferences.SetlistSortingMode.BY_DATE.id)) },
+    preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
     drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
 )
 

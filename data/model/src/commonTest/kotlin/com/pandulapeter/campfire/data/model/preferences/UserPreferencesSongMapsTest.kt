@@ -75,7 +75,7 @@ class UserPreferencesSongMapsTest {
         isMetronomeEnabled = true,
         fontScale = UserPreferences.DEFAULT_FONT_SCALE,
         sortingMode = UserPreferences.SortingMode.BY_TITLE,
-        setlistSortingMode = UserPreferences.SetlistSortingMode.BY_DATE,
+        setlistSortingMode = SetlistSortingMode.BY_DATE,
         uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
         themeColor = UserPreferences.ThemeColor.CAMPFIRE,
         isAppIconThemed = true,

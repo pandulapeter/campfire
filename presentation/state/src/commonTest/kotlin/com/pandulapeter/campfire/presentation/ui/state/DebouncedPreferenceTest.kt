@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceTimeBy
@@ -116,7 +117,7 @@ class DebouncedPreferenceTest {
             isMetronomeEnabled = true,
             fontScale = UserPreferences.DEFAULT_FONT_SCALE,
             sortingMode = UserPreferences.SortingMode.BY_TITLE,
-            setlistSortingMode = UserPreferences.SetlistSortingMode.BY_DATE,
+            setlistSortingMode = SetlistSortingMode.BY_DATE,
             uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
             themeColor = UserPreferences.ThemeColor.CAMPFIRE,
             isAppIconThemed = true,

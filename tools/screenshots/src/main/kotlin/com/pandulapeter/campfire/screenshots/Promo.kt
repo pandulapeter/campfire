@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.screenshots
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -260,7 +261,7 @@ internal val promoShots: List<PromoShot> by lazy {
             shot = Shot(
                 id = "setlist-reorder",
                 uiMode = UserPreferences.UiMode.DARK,
-                preferences = { mapOf("setlistSortingMode" to JsonPrimitive(UserPreferences.SetlistSortingMode.BY_DATE.id)) },
+                preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
                 drive = {
                     viewModel.selectTopLevelDestination(CampfireDestination.Setlists)
                     settle()

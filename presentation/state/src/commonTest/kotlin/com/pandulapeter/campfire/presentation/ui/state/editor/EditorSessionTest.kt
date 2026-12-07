@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
 import com.pandulapeter.campfire.domain.api.songs.DraftSongFromTextUseCase
@@ -819,7 +820,7 @@ class EditorSessionTest {
         isMetronomeEnabled = true,
         fontScale = UserPreferences.DEFAULT_FONT_SCALE,
         sortingMode = UserPreferences.SortingMode.BY_TITLE,
-        setlistSortingMode = UserPreferences.SetlistSortingMode.BY_DATE,
+        setlistSortingMode = SetlistSortingMode.BY_DATE,
         uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
         themeColor = UserPreferences.ThemeColor.CAMPFIRE,
         isAppIconThemed = true,

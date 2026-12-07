@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -208,12 +209,12 @@ internal class GetScreenDataUseCaseImpl(
      * moves to the end every time it is written: the two would trade places on the screen whenever one of them was
      * touched.
      */
-    private fun List<Setlist>.sortSetlists(sortingMode: UserPreferences.SetlistSortingMode) = sortedWith(
+    private fun List<Setlist>.sortSetlists(sortingMode: SetlistSortingMode) = sortedWith(
         when (sortingMode) {
-            UserPreferences.SetlistSortingMode.BY_DATE -> compareBy<Setlist> { it.isArchived }
+            SetlistSortingMode.BY_DATE -> compareBy<Setlist> { it.isArchived }
                 .thenByDescending { it.date }
 
-            UserPreferences.SetlistSortingMode.BY_TITLE -> compareBy<Setlist> { it.isArchived }
+            SetlistSortingMode.BY_TITLE -> compareBy<Setlist> { it.isArchived }
         }.thenBy { normalizeText(it.title) }.thenBy { it.fileName }
     )
 
@@ -243,7 +244,7 @@ internal class GetScreenDataUseCaseImpl(
             tagMatchMode = UserPreferences.MatchMode.ANY,
             languageMatchMode = UserPreferences.MatchMode.ANY,
         )
-        val DEFAULT_SETLIST_SORTING_MODE = UserPreferences.SetlistSortingMode.BY_DATE
+        val DEFAULT_SETLIST_SORTING_MODE = SetlistSortingMode.BY_DATE
         val EMPTY_SONG_PART = SongPart(
             songs = emptyList(),
             songSections = emptyList(),

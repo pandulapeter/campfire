@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.presentation.localization.StringsCs
@@ -367,7 +368,7 @@ internal val shots = listOf(
     Shot(
         id = "04-setlists",
         uiMode = UserPreferences.UiMode.LIGHT,
-        preferences = { mapOf("setlistSortingMode" to JsonPrimitive(UserPreferences.SetlistSortingMode.BY_DATE.id)) },
+        preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
         drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
     ),
     // The ChordPro editor on the public domain Home on the Range: the text on its own where the window has room for one

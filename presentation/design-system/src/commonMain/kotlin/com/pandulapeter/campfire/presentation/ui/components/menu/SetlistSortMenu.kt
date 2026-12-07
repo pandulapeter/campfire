@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists_sort
@@ -26,8 +26,8 @@ import com.pandulapeter.campfire.presentation.resources.setlists_sorting_mode_by
 @Composable
 fun SetlistSortMenu(
     modifier: Modifier = Modifier,
-    selected: UserPreferences.SetlistSortingMode?,
-    onSelected: (UserPreferences.SetlistSortingMode) -> Unit,
+    selected: SetlistSortingMode?,
+    onSelected: (SetlistSortingMode) -> Unit,
     onSortingModeChanged: () -> Unit = {},
     isEnabled: Boolean = true,
 ) {
@@ -36,8 +36,8 @@ fun SetlistSortMenu(
         isEnabled = isEnabled,
         title = stringResource(Res.string.setlists_sort),
         options = listOf(
-            UserPreferences.SetlistSortingMode.BY_DATE to stringResource(Res.string.setlists_sorting_mode_by_date),
-            UserPreferences.SetlistSortingMode.BY_TITLE to stringResource(Res.string.setlists_sorting_mode_by_title),
+            SetlistSortingMode.BY_DATE to stringResource(Res.string.setlists_sorting_mode_by_date),
+            SetlistSortingMode.BY_TITLE to stringResource(Res.string.setlists_sorting_mode_by_title),
         ),
         selected = selected,
         onSelected = {

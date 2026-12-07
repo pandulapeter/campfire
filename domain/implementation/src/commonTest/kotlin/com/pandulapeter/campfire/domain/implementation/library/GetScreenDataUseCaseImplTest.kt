@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
@@ -85,7 +86,7 @@ class GetScreenDataUseCaseImplTest {
         // changes made at once may arrive in either order.
         setlists.value = DataState.Idle(setlists.value.data.orEmpty() + setlist("c", day = 3))
         assertEquals(listOf("c", "a", "b"), latest.first { it?.data?.setlists?.size == 3 }?.data?.setlists?.map { it.title })
-        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(setlistSortingMode = UserPreferences.SetlistSortingMode.BY_TITLE))
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(setlistSortingMode = SetlistSortingMode.BY_TITLE))
         val second = latest.first { it?.data?.setlists?.firstOrNull()?.title == "a" }?.data
 
         assertEquals(listOf("a", "b", "c"), second?.setlists?.map { it.title })

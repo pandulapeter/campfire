@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
+import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.SongContent
@@ -163,7 +164,7 @@ class UpgradeFrom520Test {
             isTunerEnabled = false,
             fontScale = 1.4f,
             sortingMode = UserPreferences.SortingMode.BY_TITLE,
-            setlistSortingMode = UserPreferences.SetlistSortingMode.BY_TITLE,
+            setlistSortingMode = SetlistSortingMode.BY_TITLE,
             uiMode = UserPreferences.UiMode.DARK,
             themeColor = UserPreferences.ThemeColor.TEAL,
             backgroundWarmth = 3,
