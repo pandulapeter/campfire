@@ -466,15 +466,18 @@ val extractQuickJsLibrary = tasks.register<Sync>("extractQuickJsLibrary") {
         componentFilter { it is ModuleComponentIdentifier && it.group == "io.github.dokar3" && it.module == "quickjs-kt-jvm" }
     }.files
     val hostFolder = quickJsHostFolder
+    val libraryName = quickJsLibraryName
     val destination = layout.buildDirectory.dir("quickjsLibrary")
     from({ quickJsJar.map { zipTree(it) } })
-    if (hostFolder == null) exclude("**") else include("jni/$hostFolder/libquickjs.*")
-    eachFile { path = name }
+    // The whole jni/ folder is the source and eachFile picks the one file, so that a library missing from the jar (or
+    // renamed in it) still runs the task and its check, rather than leaving a source that matches nothing and skips both.
+    if (hostFolder == null) exclude("**") else include("jni/**")
+    eachFile { if (relativePath.pathString == "jni/$hostFolder/$libraryName") path = name else exclude() }
     includeEmptyDirs = false
     into(destination)
     doLast {
-        if (hostFolder != null && destination.get().asFile.listFiles().isNullOrEmpty()) {
-            throw GradleException("Expected QuickJS's library for $hostFolder in the quickjs-kt jar, found none.")
+        if (hostFolder != null && !destination.get().file(libraryName).asFile.isFile) {
+            throw GradleException("Expected QuickJS's library for $hostFolder in the quickjs-kt jar as $libraryName, found none.")
         }
     }
 }
@@ -583,6 +586,17 @@ val quickJsHostFolder: String?
             else -> return null
         }
         return "${system}_$architecture".takeIf { it in setOf("linux_aarch64", "linux_x64", "macos_aarch64", "macos_x64", "windows_x64") }
+    }
+
+/**
+ * The file name quickjs-kt's loader looks for in `com.dokar.quickjs.library.path` (`main` names it too): Windows's has no
+ * `lib` prefix.
+ */
+val quickJsLibraryName: String
+    get() = when {
+        isWindowsHost -> "quickjs.dll"
+        isMacHost -> "libquickjs.dylib"
+        else -> "libquickjs.so"
     }
 
 /**
