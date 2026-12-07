@@ -52,7 +52,7 @@ class MetronomePhraseTest {
     }
 
     @Test
-    fun `each hit is cued its lead before it is heard and the phrase ends once all of it has played`() = runTest {
+    fun `each hit is cued its lead before it is heard and the phrase stops as its last hit is heard`() = runTest {
         val engine = engine()
         engine.play(hits, referencePitch = 440, cueLeadMillis = 100)
         runCurrent()
@@ -63,12 +63,42 @@ class MetronomePhraseTest {
         output.heardFrame = FRAMES_PER_SECOND * 4 / 10
         advanceTimeBy(30)
         assertEquals(PhrasePlayback.Playing(cuedHit = 1), engine.phrase.value)
-        output.heardFrame = FRAMES_PER_SECOND
+        output.heardFrame = FRAMES_PER_SECOND / 2
         advanceTimeBy(30)
         assertEquals(null, (engine.phrase.value as PhrasePlayback.Stopped).reason)
+    }
+
+    @Test
+    fun `the output stays open until the last hit has rung out`() = runTest {
+        val engine = engine()
+        engine.play(hits, referencePitch = 440)
+        runCurrent()
+        scheduledHitFrames()
+        output.heardFrame = FRAMES_PER_SECOND / 2
+        advanceTimeBy(2_000)
+        assertEquals(0, output.stopCount)
+        output.heardFrame = FRAMES_PER_SECOND
+        advanceTimeBy(30)
         assertEquals(0, output.stopCount)
         advanceTimeBy(2_000)
         assertEquals(1, output.stopCount)
+    }
+
+    @Test
+    fun `a phrase ringing out after its last hit still fades out when stopped`() = runTest {
+        val engine = engine()
+        engine.play(hits, referencePitch = 440)
+        runCurrent()
+        scheduledHitFrames()
+        output.heardFrame = FRAMES_PER_SECOND / 2
+        advanceTimeBy(30)
+        assertEquals(null, (engine.phrase.value as PhrasePlayback.Stopped).reason)
+        engine.stopPhrase()
+        runCurrent()
+        assertEquals(1, fadesHandedOver())
+        engine.stopPhrase()
+        runCurrent()
+        assertEquals(0, fadesHandedOver())
     }
 
     @Test
@@ -79,14 +109,7 @@ class MetronomePhraseTest {
         scheduledHitFrames()
         engine.stopPhrase()
         runCurrent()
-        var fades = 0
-        output.stream!!.schedule(nowFrame = 0, untilFrame = 0, sink = object : SoundSink {
-            override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = Unit
-
-            override fun fadeOutHits() {
-                fades++
-            }
-        })
+        val fades = fadesHandedOver()
         output.heardFrame = FRAMES_PER_SECOND
         advanceTimeBy(30)
         assertEquals(1, fades)
@@ -129,6 +152,19 @@ class MetronomePhraseTest {
         engine.play(hits, referencePitch = 440)
         runCurrent()
         assertEquals(MetronomeStopReason.AUDIO_REFUSED, (engine.phrase.value as PhrasePlayback.Stopped).reason)
+    }
+
+    /** Lets the stream take what it was asked since, and answers how many fades it handed the output. */
+    private fun fadesHandedOver(): Int {
+        var fades = 0
+        output.stream!!.schedule(nowFrame = 0, untilFrame = 0, sink = object : SoundSink {
+            override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = Unit
+
+            override fun fadeOutHits() {
+                fades++
+            }
+        })
+        return fades
     }
 
     /** Lets the stream hand the phrase over from frame zero, and answers the frames its hits were placed at. */

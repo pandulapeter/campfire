@@ -11,7 +11,8 @@ package com.pandulapeter.campfire.metronome.implementation
 
 /**
  * A moment of a phrase the stream has handed to the output, for the engine to release once the output has played it:
- * the hit at [index] of the phrase [phraseId] struck at [frame], or, with [index] [END], the frame its last sound ends.
+ * the hit at [index] of the phrase [phraseId] struck at [frame], or, with [index] [LAST_STRUCK], the frame its last hit is
+ * struck, and with [END] the frame its last sound ends.
  */
 internal data class HitEvent(
     val phraseId: Int,
@@ -20,5 +21,6 @@ internal data class HitEvent(
 ) {
     companion object {
         const val END = -1
+        const val LAST_STRUCK = -2
     }
 }

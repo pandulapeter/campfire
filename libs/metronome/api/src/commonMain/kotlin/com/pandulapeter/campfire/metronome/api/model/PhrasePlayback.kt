@@ -9,15 +9,18 @@
  */
 package com.pandulapeter.campfire.metronome.api.model
 
-/** What a phrase played once is doing, beside the click and apart from it. */
+/**
+ * What a phrase played once is doing, beside the click and apart from it: [Playing] while any of its hits is still to be
+ * struck, [Stopped] once the last one is heard, while it rings on by itself (which `Metronome.stopPhrase` still fades out).
+ */
 public sealed interface PhrasePlayback {
 
     /**
      * Not a data class: every ending is an event of its own, so that a second refusal reaches a collector of the state
      * as the first did, rather than being taken for the same value and dropped.
      *
-     * @param reason Why the phrase ended (or did not start) on its own, the click's reasons; null once it has played out
-     *   or was stopped on purpose.
+     * @param reason Why the phrase ended (or did not start) on its own, the click's reasons; null once its last hit has
+     *   been heard or it was stopped on purpose.
      */
     public class Stopped(public val reason: MetronomeStopReason? = null) : PhrasePlayback {
         override fun toString(): String = "Stopped($reason)"

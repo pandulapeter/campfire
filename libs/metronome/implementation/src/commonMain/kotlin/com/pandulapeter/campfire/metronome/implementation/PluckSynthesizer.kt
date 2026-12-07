@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -24,31 +27,53 @@ import kotlin.random.Random
  * a whole sample (up to a sixth of a semitone at 48 kHz) off its pitch. The noise comes from a seeded [Random], the same
  * generator on every platform, so a string sounds the same everywhere and a golden test can checksum it.
  *
- * Every string starts with a ramp of a millisecond and ends with its release, so neither end pops.
+ * Every string starts with its voice's attack ramp and ends with its release, so neither end pops. A course's second
+ * string is another string, a little later and a few cents off; a body's modes are struck with the strings, once per
+ * hit. A six-string strum of 2.5 s is a few milliseconds of work on the desktop, a body
+ * adding a filter's worth to it.
  */
 internal object PluckSynthesizer {
 
     /**
-     * The samples of [notes] (MIDI note numbers) struck together on [voice] at [referencePitch] (A4 in Hz), ringing
-     * for [durationMillis] and then damped over the voice's release, after which the buffer ends.
+     * The samples of [notes] (MIDI note numbers) struck together on [voice] at [referencePitch] (A4 in Hz), each with
+     * its course's second string where [partners] names one, ringing for [durationMillis] and then damped over the
+     * voice's release, after which the buffer ends.
      */
-    fun render(notes: List<Int>, referencePitch: Int, durationMillis: Int, voice: PluckVoice, sampleRate: Int): FloatArray {
+    fun render(
+        notes: List<Int>,
+        referencePitch: Int,
+        durationMillis: Int,
+        voice: PluckVoice,
+        sampleRate: Int,
+        partners: List<Int?> = emptyList(),
+    ): FloatArray {
         val ringFrames = (durationMillis.coerceAtLeast(0) * sampleRate / 1_000.0).roundToInt()
         val releaseFrames = (voice.releaseSeconds * sampleRate).roundToInt().coerceAtLeast(1)
         val output = FloatArray(ringFrames + releaseFrames)
         if (notes.isEmpty()) return output
-        val gain = voice.gain / sqrt(notes.size.toFloat())
+        val strings = notes.size + notes.indices.count { partners.getOrNull(it) != null }
+        val gain = voice.gain / sqrt(strings.toFloat())
+        val envelope = Envelope(voice, ringFrames, releaseFrames, sampleRate)
         notes.forEachIndexed { index, note ->
-            addString(output, frequencyOf(note, referencePitch), ringFrames, releaseFrames, voice, gain, sampleRate, seed = SEED + note * NOTES + index)
+            addString(output, frequencyOf(note, referencePitch), 0, envelope, voice, gain, sampleRate, seed = SEED + note * NOTES + index)
         }
+        val courseDelay = (voice.course.delaySeconds * sampleRate).roundToInt()
+        val detune = 2.0.pow(voice.course.detuneCents / 1_200)
+        val partnerGain = gain * voice.course.level.toFloat()
+        notes.indices.forEach { index ->
+            val partner = partners.getOrNull(index) ?: return@forEach
+            val seed = PARTNER_SEED + partner * NOTES + index
+            addString(output, frequencyOf(partner, referencePitch) * detune, courseDelay, envelope, voice, partnerGain, sampleRate, seed)
+        }
+        voice.body.forEach { addBodyMode(output, it, voice.gain, envelope, sampleRate) }
         return output
     }
 
     private fun addString(
         output: FloatArray,
         frequency: Double,
-        ringFrames: Int,
-        releaseFrames: Int,
+        startFrame: Int,
+        envelope: Envelope,
         voice: PluckVoice,
         gain: Float,
         sampleRate: Int,
@@ -62,12 +87,11 @@ internal object PluckSynthesizer {
         val allPass = (1 - fraction) / (1 + fraction)
         val loss = 10.0.pow(-3.0 / (frequency * voice.ringSeconds))
         val line = excitation(length, voice, seed)
-        val attackFrames = (ATTACK_SECONDS * sampleRate).coerceAtLeast(1.0)
         var position = 0
         var previous = 0.0
         var allPassInput = 0.0
         var allPassOutput = 0.0
-        for (frame in output.indices) {
+        for (frame in startFrame until output.size) {
             val sample = line[position]
             val averaged = loss * 0.5 * (sample + previous)
             previous = sample
@@ -75,8 +99,28 @@ internal object PluckSynthesizer {
             allPassInput = averaged
             line[position] = allPassOutput
             position = if (position + 1 == length) 0 else position + 1
-            val envelope = min(1.0, frame / attackFrames) * if (frame < ringFrames) 1.0 else 1.0 - (frame - ringFrames + 1).toDouble() / releaseFrames
-            output[frame] += (gain * envelope * sample).toFloat()
+            output[frame] += (gain * envelope.at(frame, startFrame) * sample).toFloat()
+        }
+    }
+
+    /**
+     * Strikes a body mode as the strings are struck: a two-pole resonator's answer to one impulse, which is a sine at its
+     * frequency dying by 60 dB over its ring, starting at [PluckVoice.BodyMode.level] of [gain] under the strings' attack
+     * and damped with them. A whole drumhead or body rings once for the hit, however many strings it has.
+     */
+    private fun addBodyMode(output: FloatArray, mode: PluckVoice.BodyMode, gain: Float, envelope: Envelope, sampleRate: Int) {
+        val omega = 2 * PI * mode.frequency / sampleRate
+        val radius = 10.0.pow(-3.0 / (mode.ringSeconds * sampleRate))
+        val feedback = 2 * radius * cos(omega)
+        val frames = minOf(output.size, (mode.ringSeconds * sampleRate).roundToInt())
+        // An impulse of sin(ω) makes the resonator ring as sin((n + 1)ω) times its decay, of a peak of one.
+        var previous = mode.level * gain * sin(omega)
+        var beforePrevious = 0.0
+        for (frame in 0 until frames) {
+            output[frame] += (envelope.at(frame, startFrame = 0) * previous).toFloat()
+            val ringing = feedback * previous - radius * radius * beforePrevious
+            beforePrevious = previous
+            previous = ringing
         }
     }
 
@@ -101,11 +145,24 @@ internal object PluckSynthesizer {
         return plucked
     }
 
+    /** A string's attack from where it is struck, and the hand damping every string of the hit at once. */
+    private class Envelope(
+        voice: PluckVoice,
+        private val ringFrames: Int,
+        private val releaseFrames: Int,
+        sampleRate: Int,
+    ) {
+        private val attackFrames = (voice.attackSeconds * sampleRate).coerceAtLeast(1.0)
+
+        fun at(frame: Int, startFrame: Int) =
+            min(1.0, (frame - startFrame) / attackFrames) * if (frame < ringFrames) 1.0 else 1.0 - (frame - ringFrames + 1).toDouble() / releaseFrames
+    }
+
     private fun frequencyOf(note: Int, referencePitch: Int) = referencePitch * 2.0.pow((note - A4) / 12.0)
 
     private const val A4 = 69
     private const val NOTES = 128
     private const val SEED = 7_919
+    private const val PARTNER_SEED = 104_729
     private const val MIN_FRACTION = 0.1
-    private const val ATTACK_SECONDS = 0.001
 }

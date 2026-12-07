@@ -75,7 +75,7 @@ public interface Metronome {
 
     /**
      * What [play] is sounding, and which of its hits has been heard: released as [beats] are, when the output's playback
-     * position passes them, never when they are scheduled.
+     * position passes them, never when they are scheduled. It stops as the last hit is heard, before that rings out.
      */
     public val phrase: StateFlow<PhrasePlayback>
 
@@ -92,7 +92,10 @@ public interface Metronome {
      */
     public fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int = 0)
 
-    /** Fades out a phrase that is sounding, from the next frame the output has not been handed yet. */
+    /**
+     * Fades out a phrase that is sounding, from the next frame the output has not been handed yet: one with hits still to
+     * strike, or one ringing out after its last, which [phrase] already shows as stopped. Does nothing once it is silent.
+     */
     public fun stopPhrase()
 
     /**

@@ -18,10 +18,15 @@ package com.pandulapeter.campfire.metronome.api.model
  * @param durationMillis How long the notes ring before they are damped, as a hand stops a string; a voice may die away
  *   sooner by itself.
  * @param level From 0 to 1, squared on its way to a gain as the click's volume is.
+ * @param partners The second string of each note's course, in [notes]' order, for an instrument whose strings are pairs
+ *   (a twelve-string's octaves, a mandolin's unisons): struck with its note, a moment later and a few cents apart, as the
+ *   voice strikes a course. Null for a note on a string of its own; empty where none has one. A voice without strings
+ *   sounds a partner as one more note.
  */
 public data class InstrumentHit(
     val notes: List<Int>,
     val durationMillis: Int,
     val level: Float = 1f,
     val voice: InstrumentVoice = InstrumentVoice.GUITAR,
+    val partners: List<Int?> = emptyList(),
 )

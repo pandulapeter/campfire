@@ -101,6 +101,8 @@ internal class ClickStream(
 
     private fun startHits(command: Command.Hits, frame: Long, sink: SoundSink) {
         command.hits.forEachIndexed { index, hit -> renderedHits.trySend(HitEvent(command.phraseId, index, frame + hit.offsetFrames)) }
+        val lastStruck = command.hits.maxOfOrNull { it.offsetFrames } ?: 0L
+        renderedHits.trySend(HitEvent(command.phraseId, HitEvent.LAST_STRUCK, frame + lastStruck))
         val end = command.hits.maxOfOrNull { it.offsetFrames + it.samples.size } ?: 0L
         renderedHits.trySend(HitEvent(command.phraseId, HitEvent.END, frame + end))
         sink.hits(frame, command.hits)
