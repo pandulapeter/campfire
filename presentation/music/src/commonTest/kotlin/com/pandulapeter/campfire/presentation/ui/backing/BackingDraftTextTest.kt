@@ -59,11 +59,16 @@ class BackingDraftTextTest {
     }
 
     @Test
-    fun `picking another style leaves one style in the draft and keeps the tempo`() {
-        val text = BackingDraftText.withStyle(BackingDraftText.of(bpm = 88, style = folk), pad)
+    fun `picking another style leaves one style in the draft and keeps the tempo and the grid`() {
+        val grid = "| Am . . . | F . . . |"
+        val draft = BackingDraftText.of(bpm = 88, style = folk).replace(BackingDraftText.STARTING_GRID, grid)
+        val text = BackingDraftText.withStyle(draft, pad)
         assertEquals(listOf(pad.normalized()), ChordProBacking.stylesIn(text))
         assertEquals(pad.normalized(), BackingDraftText.styleOf(text))
         assertEquals(88, BackingDraftText.tempoOf(text))
+        assertTrue(text.contains(grid))
+        assertEquals(text, BackingDraftText.withStyle(text, pad))
+        assertEquals(listOf(folk.normalized()), ChordProBacking.stylesIn(BackingDraftText.withStyle(text, folk)))
     }
 
     @Test

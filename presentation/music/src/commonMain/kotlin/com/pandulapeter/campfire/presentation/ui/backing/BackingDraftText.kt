@@ -25,24 +25,24 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
  */
 object BackingDraftText {
 
-    /**
-     * The progression every draft starts from: four bars of 4/4, which the chord lane is to edit once it is built. Until
-     * then it is the grid of every draft, see [withStyle].
-     */
+    /** The progression every draft starts from: four bars of 4/4, which the chord lane is to edit once it is built. */
     const val STARTING_GRID = "| G . . . | C . . . | D . . . | G . . . |"
 
     /** A draft of the [STARTING_GRID] at [bpm] in 4/4, playing [style] as its own copy where there is one. */
     fun of(bpm: Int, style: BackingStyle?): String {
         val text = "{tempo: $bpm}\n{time: ${TimeSignature.COMMON_TIME}}\n\n{start_of_grid}\n$STARTING_GRID\n{end_of_grid}\n"
-        return if (style == null) text else ChordProBacking.withStyle(ChordProBacking.withStyleName(text, style.name), style)
+        return if (style == null) text else withStyle(text, style)
     }
 
     /**
-     * [text] playing a copy of [style] instead of its own: written anew at its tempo, since a style of another name is
-     * a block beside the old one to `withStyle`, and taking a style out is a writer still to come. The grid is the
-     * [STARTING_GRID] whatever [text] holds, which is all a draft can hold while the chord lane is not built.
+     * [text] playing a copy of [style] instead of its own: the style it plays taken out first, since a style of another
+     * name is a block beside the old one to `withStyle`, and one of the same name would be edited rather than replaced.
+     * Every other line, the grid and the tempo among them, is kept as written.
      */
-    fun withStyle(text: String, style: BackingStyle) = of(bpm = tempoOf(text), style = style)
+    fun withStyle(text: String, style: BackingStyle): String {
+        val withoutOwn = styleOf(text)?.let { ChordProBacking.withoutStyle(text, it.name) } ?: text
+        return ChordProBacking.withStyle(ChordProBacking.withStyleName(withoutOwn, style.name), style)
+    }
 
     /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */
     fun withEditedStyle(text: String, style: BackingStyle) = ChordProBacking.withStyle(text, style)

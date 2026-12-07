@@ -32,9 +32,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
 
 - **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{tempo}`, `{time}`, one grid, and a style
   of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block), every write through `:libs:chordpro`
-  (`withStyle`, `withStyleName`, `ChordProMetadataFields`), so the style it holds is normalized as read back. Picking a
-  style is a copy: the draft is written anew at its tempo over the starting grid, as no writer takes a style out yet,
-  which the chord lane will have to change.
+  (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
+  back. Picking a style is a copy: the draft's own style is taken out and the picked one written in its place, every
+  other line (the grid, the tempo) kept.
 - `BackingDraft` keeps it as `UserPreferences.backingDraft`, debounced like a dragged preference, never synced or in
   the library; with none stored it is the first readable built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
 
