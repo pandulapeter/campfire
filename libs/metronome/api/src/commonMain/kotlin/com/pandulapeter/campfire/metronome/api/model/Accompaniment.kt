@@ -14,17 +14,19 @@ package com.pandulapeter.campfire.metronome.api.model
  * notion of a chord, a grid, or a style. Whoever builds it decides every note; the engine only repeats [bars] bars of
  * [tracks] for as long as the pattern carrying it plays.
  *
- * The loop's bars are counted with the click's ([MetronomeBeat.barIndex]): its first bar is bar zero of the count, which
- * a start or an update from the next bar begins, so an accompaniment added to a playing click comes in with
- * `Metronome.update(pattern, fromNextBar = true)`, on beat one of the next bar. An update from the next beat keeps the
- * count, and with it the loop's place, which is how a changed mix or tempo carries on where it was.
+ * The loop starts at its bar zero with a start or an update from the next bar, so an accompaniment added to a playing
+ * click comes in with `Metronome.update(pattern, fromNextBar = true)`, on beat one of the next bar, and moves on a bar at
+ * every bar line of the click's. An update from the next beat that brings a loop while one plays keeps the loop's place
+ * (its bar, wrapped into the new [bars], and any count-in left), which is how a changed mix, tempo, or step carries on
+ * where it was; one bringing a loop where none played starts it at its bar zero from the next beat.
  *
  * @param tracks The parts, each one instrument's hits; they all loop together.
  * @param bars How many bars the loop is long, at least one, in the time signature of the pattern carrying it.
  * @param referencePitch A4 in Hz, which every hit's notes sound at.
- * @param countInBars Bars of clicks before the loop starts, counted from bar zero, sounding whether or not
- *   [MetronomePattern.isClickSounding] is; no hit of the loop plays in them. Wanted where nothing counted the player in
- *   (a backing started from silence), not where a click already did.
+ * @param countInBars Bars of clicks before the loop starts, sounding whether or not [MetronomePattern.isClickSounding]
+ *   is; no hit of the loop plays in them. Wanted where nothing counted the player in (a backing started from silence),
+ *   not where a click already did. Read only where the loop starts at its bar zero; an update from the next beat to a
+ *   playing loop leaves the count-in as it was.
  */
 public data class Accompaniment(
     val tracks: List<AccompanimentTrack>,

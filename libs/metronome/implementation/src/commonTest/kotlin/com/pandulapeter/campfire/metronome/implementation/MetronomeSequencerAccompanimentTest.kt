@@ -103,6 +103,71 @@ class MetronomeSequencerAccompanimentTest {
         assertEquals(listOf(0, 0, 0, 1, 1, 1, 1), ticks.map { it.accompanimentBar })
     }
 
+    @Test
+    fun `a change from the next beat keeps the loop’s place whatever count-in it asks for`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 2, countInBars = 1))
+        val expected = sequencer(pattern).ticksUntil(SAMPLE_RATE * 6L).map { it.accompanimentBar }
+        listOf(0, 1).forEach { countInBars ->
+            val sequencer = sequencer(pattern)
+            // In the count-in and in the loop, so neither is restarted by the update.
+            listOf(SAMPLE_RATE / 4L, SAMPLE_RATE * 5L / 2).forEach { frame ->
+                val before = sequencer.ticksUntil(frame)
+                sequencer.change(pattern.copy(accompaniment = pattern.accompaniment!!.copy(countInBars = countInBars)), barChangeId = null)
+                assertTrue(before.isNotEmpty())
+            }
+            val ticks = sequencer.ticksUntil(SAMPLE_RATE * 6L)
+            assertEquals(expected.takeLast(ticks.size), ticks.map { it.accompanimentBar }, "a count-in of $countInBars")
+        }
+    }
+
+    @Test
+    fun `a loop made longer or shorter from the next beat carries on from its bar`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 4))
+        fun barsAfterChangeTo(bars: Int): List<Int?> {
+            val sequencer = sequencer(pattern)
+            // Into the loop's last bar, beat two.
+            sequencer.ticksUntil(SAMPLE_RATE * 13L / 2)
+            sequencer.change(pattern.copy(accompaniment = pattern.accompaniment!!.copy(bars = bars)), barChangeId = null)
+            return sequencer.ticksUntil(SAMPLE_RATE * 14L).filter { it.beatIndex == 0 }.map { it.accompanimentBar }
+        }
+        assertEquals(listOf(4, 0, 1), barsAfterChangeTo(5))
+        assertEquals(listOf(0, 1, 0), barsAfterChangeTo(2))
+    }
+
+    @Test
+    fun `a stream of changes from the next beat never restarts the loop early`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 8))
+        val sequencer = sequencer(pattern)
+        val bars = (1..40).flatMap { beat ->
+            val ticks = sequencer.ticksUntil(beat * SAMPLE_RATE / 2L)
+            sequencer.change(pattern.copy(bpm = 120, accompaniment = pattern.accompaniment!!.copy(referencePitch = 430 + beat % 20)), barChangeId = null)
+            ticks.filter { it.beatIndex == 0 }.map { it.accompanimentBar }
+        }
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 0, 1), bars)
+    }
+
+    @Test
+    fun `the clicks switched with a change from the next bar keep sounding until the bar line`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(*EIGHTHS))
+        val sequencer = sequencer(pattern)
+        sequencer.ticksUntil(1L)
+        sequencer.change(pattern.copy(isClickSounding = false), barChangeId = 1)
+        val ticks = sequencer.ticksUntil(SAMPLE_RATE * 4L)
+        assertEquals(listOf(true, true, true, false, false, false, false), ticks.map { it.voice != null })
+    }
+
+    @Test
+    fun `an accompaniment taken away from the next beat while a change from the next bar waits waits with it`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(*EIGHTHS))
+        val sequencer = sequencer(pattern)
+        sequencer.ticksUntil(1L)
+        sequencer.change(pattern.copy(bpm = 100), barChangeId = 1)
+        assertFalse(sequencer.change(pattern.copy(bpm = 100, accompaniment = null), barChangeId = null))
+        val ticks = sequencer.ticksUntil(SAMPLE_RATE * 3L)
+        assertEquals((2 until 8).map { it * 12_000L }, ticks.hitFrames())
+        assertEquals(listOf(96_000L), ticks.filter { it.endsAccompaniment }.map { it.frame })
+    }
+
     private companion object {
         const val SAMPLE_RATE = 48_000
     }

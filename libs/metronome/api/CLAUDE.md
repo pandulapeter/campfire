@@ -23,10 +23,11 @@ no settings of its own.
   off is never taken for silence.
 - **An accompaniment** is the pattern's, not a call of its own: `AccompanimentHit`s (an `InstrumentHit` at a tick,
   `Accompaniment.TICKS_PER_BEAT` a click, wrapped into the loop) in `AccompanimentTrack`s (a level each), looped over
-  `bars` counted with the click's bars, so it comes in with an update from the next bar and an update from the next beat
-  keeps its place. Its count-in (`countInBars`) is the engine's, since only the running clock can sound the clicks for
-  exactly one bar; the caller asks for one where nothing counted the player in. `beats` carry the loop's bar. No chord,
-  grid, or style reaches it, and a hit's duration is in milliseconds, set by the caller for the tempo.
+  `bars`, moved on at the click's bar lines, so it comes in with an update from the next bar and an update from the next
+  beat keeps its place (bar and count-in left, whatever the new `countInBars`). Its count-in (`countInBars`) is the
+  engine's, since only the running clock can sound the clicks for exactly one bar; the caller asks for one where nothing
+  counted the player in. `beats` carry the loop's bar. No chord, grid, or style reaches it, and a hit's duration is in
+  milliseconds, set by the caller for the tempo.
 - **A phrase** (`play`) is hits played once beside the click: an `InstrumentHit` (MIDI notes struck together, how long
   they ring, a level, a voice) says nothing of when, so the one-shot `PhraseHit` places it in milliseconds and a looped
   accompaniment places the same type by tick. No chord, scale, or style reaches the engine. `phrase` reports a hit

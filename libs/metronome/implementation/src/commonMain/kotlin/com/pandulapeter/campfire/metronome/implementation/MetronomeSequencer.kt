@@ -33,7 +33,14 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
  * An accompaniment's loop is placed with the timing, a beat at a time: as a beat is handed out, so are the loop's hits
  * within it, each in that beat's tempo, so a tempo change reaches clicks and hits on the same beat. A loop comes and goes
  * with the timing too (a backing started from the next bar starts on its beat one), except that one taken away by a
- * change from the next beat goes at once, a layer switched off rather than a timing changed.
+ * change from the next beat goes at once, a layer switched off rather than a timing changed - unless a change from the
+ * next bar waits, which it then waits with.
+ *
+ * The loop's place is the sequencer's own, a bar of the loop and the count-in bars left, moved on at every bar line,
+ * never worked out from the bar count and whichever loop is current: a stream of changes from the next beat (a mixer, a
+ * tempo held down, a groovebox's steps) each bringing a loop of their own then carries on where the loop was, wrapped
+ * into a loop that got shorter, and keeps the count-in it was in. Only a start, a loop coming in where none played, and
+ * a change from the next bar read the count-in and start the loop at its bar zero.
  */
 internal class MetronomeSequencer(
     private val sampleRate: Int,
@@ -46,6 +53,9 @@ internal class MetronomeSequencer(
     private var pendingTiming: MetronomePattern? = null
     private var pendingLoop: AccompanimentLoop? = null
     private var hasLoopEnded = false
+    private var loopBar = 0
+    private var countInBarsLeft = loop?.countInBars ?: 0
+    private var isClickSounding = pattern.isClickSounding
     private var pendingBarChangeId: Int? = null
     private var appliedBarChangeId: Int? = null
     private var anchorFrame = 0L
@@ -64,12 +74,16 @@ internal class MetronomeSequencer(
         pendingTiming = pattern
         pendingLoop = loop
         // A change from the next beat made while one from the next bar waits waits with it: a tempo stepped on the song
-        // being moved to is part of that move, not a change of its own that could bring it forward.
+        // being moved to is part of that move, not a change of its own that could bring it forward. That holds for the
+        // switches of the layers too, the clicks' and the loop's, which would otherwise change in the middle of the bar.
         if (barChangeId != null) pendingBarChangeId = barChangeId
-        if (barChangeId != null || loop != null || this.loop == null) return false
+        if (pendingBarChangeId != null) return false
+        isClickSounding = pattern.isClickSounding
+        if (loop != null || this.loop == null) return false
         this.loop = null
         return true
     }
+
 
     /** Hands out the ticks before [frame] that have not been handed out yet, in order. */
     fun ticksUntil(frame: Long): List<Tick> {
@@ -79,8 +93,8 @@ internal class MetronomeSequencer(
             val tickFrame = nextTickFrame()
             if (tickFrame >= frame) break
             val loop = loop
-            val isCountIn = loop != null && barIndex < loop.countInBars
-            val loopBar = if (loop == null || isCountIn) null else ((barIndex - loop.countInBars) % loop.bars).toInt()
+            val isCountIn = loop != null && countInBarsLeft > 0
+            val loopBar = if (loop == null || isCountIn) null else loopBar
             ticks += Tick(
                 frame = tickFrame,
                 beatIndex = beatIndex,
@@ -91,7 +105,7 @@ internal class MetronomeSequencer(
                 volume = pattern.volume,
                 barChangeId = appliedBarChangeId,
                 // A count-in is the click's even where the clicks are off: it is what the player comes in by.
-                isSounding = pattern.isClickSounding || isCountIn,
+                isSounding = isClickSounding || isCountIn,
                 accompanimentBar = loopBar,
                 hits = if (loop == null || loopBar == null || subdivisionIndex != 0) emptyList() else placeHits(loop, loopBar, tickFrame),
                 endsAccompaniment = hasLoopEnded,
@@ -104,11 +118,17 @@ internal class MetronomeSequencer(
                 beatIndex++
                 if (beatIndex >= timing.timeSignature.beats) {
                     beatIndex = 0
-                    barIndex++
+                    nextBar()
                 }
             }
         }
         return ticks
+    }
+
+    private fun nextBar() {
+        barIndex++
+        val loop = loop ?: return
+        if (countInBarsLeft > 0) countInBarsLeft-- else loopBar = (loopBar + 1) % loop.bars
     }
 
     /** The hits of the beat starting at [beatFrame], each placed in this beat's tempo, which the timing keeps for it. */
@@ -130,17 +150,29 @@ internal class MetronomeSequencer(
         ticksSinceAnchor = 0
         timing = pending
         pendingTiming = null
-        if (loop != null && pendingLoop == null) hasLoopEnded = true
-        loop = pendingLoop
+        // A signature that got shorter can put the beat past its bar: that is a bar line, passed in the loop playing
+        // until now, before a loop coming in here starts.
+        if (barChangeId == null && beatIndex >= timing.timeSignature.beats) {
+            beatIndex = 0
+            nextBar()
+        }
+        val previousLoop = loop
+        val nextLoop = pendingLoop
+        if (previousLoop != null && nextLoop == null) hasLoopEnded = true
+        loop = nextLoop
         pendingLoop = null
+        if (nextLoop != null && (barChangeId != null || previousLoop == null)) {
+            loopBar = 0
+            countInBarsLeft = nextLoop.countInBars
+        } else if (nextLoop != null) {
+            loopBar %= nextLoop.bars
+        }
         if (barChangeId != null) {
             beatIndex = 0
             barIndex = 0
             appliedBarChangeId = barChangeId
             pendingBarChangeId = null
-        } else if (beatIndex >= timing.timeSignature.beats) {
-            beatIndex = 0
-            barIndex++
+            isClickSounding = pending.isClickSounding
         }
     }
 
