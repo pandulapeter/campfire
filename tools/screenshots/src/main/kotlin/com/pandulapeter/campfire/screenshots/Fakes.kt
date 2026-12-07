@@ -29,6 +29,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.PhraseHit
+import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.tuner.api.model.TunerConfig
@@ -134,6 +136,12 @@ internal class SilentMetronome : Metronome {
     override fun stop() {
         _playback.value = MetronomePlayback.Stopped()
     }
+
+    override val phrase: StateFlow<PhrasePlayback> = MutableStateFlow(PhrasePlayback.Stopped())
+
+    override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = Unit
+
+    override fun stopPhrase() = Unit
 
     override fun setStartable(isStartable: Boolean) = Unit
 

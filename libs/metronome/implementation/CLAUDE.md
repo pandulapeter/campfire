@@ -25,6 +25,19 @@ virtual time.
   the stream is chunked.
 - `AudioClock` and `PlaybackGapTracker` are common and tested; platform outputs only call them.
 
+## Phrases
+
+- `PluckSynthesizer` is the plucked string (Karplus–Strong, seeded noise, an all-pass tuning it to a fraction of a
+  sample, a golden checksum test like the clicks'), its sound a `PluckVoice` of numbers, so a bass or a strum is another
+  set of them; `InstrumentSynthesizer` maps an `InstrumentVoice` to one. A low string keeps the upper partials a phone
+  speaker plays (tested), since the loop's average takes the top off slowly on a long string.
+- A phrase is a layer of whichever session is open: mixed into a playing click's stream, else in one opened as a
+  preview's (preview focus) and held 1.5 s after it is heard ending. Its hits are rendered whole on the engine's thread
+  and handed to the stream, which reports each back (`HitEvent`) for the beats' release loop to release when heard.
+- **A stop fades** (`ClickMixer.HIT_FADE_SECONDS`, 20 ms) from the next frame rendered; what is already queued plays
+  out, so nothing is cut. The click's `stop` under a phrase only ends the clicks and leaves the output to the phrase; a
+  click's `start` takes the output from it (no sheet that plays one lets the click be started).
+
 ## Engine
 
 - Every call runs on one confined coroutine (`limitedParallelism(1)`), so UI, platform callbacks, and media buttons
@@ -54,7 +67,8 @@ heard at start and stop); a stop flushes.
   `notifyOthersOnDeactivation`) and stops on interruption, `OldDeviceUnavailable`, engine configuration change, or media
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
-- **Web**: clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by
+- **Web**: a phrase's hits are copied into buffers of their own and scheduled 50 ms ahead, each through a gain node a
+  fade ramps on the context's clock. Clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by
   `metronome-timer.js` in `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes
   (or creates) the context on every press and key, before Compose sees it, installed only while
   `Metronome.setStartable` says a screen can start a click, so the rest of the app never opens audio. A start always

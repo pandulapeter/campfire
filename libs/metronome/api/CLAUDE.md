@@ -19,6 +19,10 @@ no settings of its own.
 - The engine has no notion of what a click is played for: the screen holding the controls starts and stops it.
 - `MetronomePattern`: volume 0 keeps the click running silently for the visual beat, which is why there is no separate
   mute. `canSound` / `hasUnmutedBeat` let the app stop a click it can no longer show, sound, or vibrate.
+- **A phrase** (`play`) is hits played once beside the click: an `InstrumentHit` (MIDI notes struck together, how long
+  they ring, a level, a voice) says nothing of when, so the one-shot `PhraseHit` places it in milliseconds and a looped
+  accompaniment will place the same type by tick. No chord, scale, or style reaches the engine. `phrase` reports a hit
+  as heard, as `beats` does a click, its cue lead early, so a highlight that travels arrives as its note sounds.
 - Enum `id`s are stored settings; never change them. `TimeSignature` is written and parsed as `"7/8"`.
 - **The tempo counts the clicks of the bar**: 6/8 at 120 is six clicks a bar at 120 a minute; the unit only decides the
   default accents (one, and every group of three in a compound meter).

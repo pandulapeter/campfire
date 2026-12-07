@@ -20,6 +20,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.PhraseHit
+import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryState
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
@@ -167,6 +169,9 @@ class SoundLifetimeTest {
         override fun stop() {
             stops++
         }
+        override val phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
+        override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = Unit
+        override fun stopPhrase() = Unit
         override fun setStartable(isStartable: Boolean) = Unit
     }
 }

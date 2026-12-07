@@ -17,6 +17,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import com.pandulapeter.campfire.metronome.api.model.PhraseHit
+import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -37,6 +39,10 @@ import kotlinx.coroutines.launch
  * callback's, a media button's - so the state below needs no lock and calls take effect in the order they were made.
  * Each start is a session of its own, and what a listener reports about an earlier session is ignored, since an
  * output that was just stopped may still be finishing a callback.
+ *
+ * A phrase ([play]) is a layer of whichever session is open: a playing click's, or one opened as a preview's for it. Its
+ * hits are rendered here, on the engine's thread, and handed to the stream whole; the stream reports each one back as it
+ * hands it to the output, and the same loop that releases the beats releases them as they are heard.
  */
 internal class MetronomeEngine(
     private val output: AudioOutput,
@@ -55,8 +61,12 @@ internal class MetronomeEngine(
     private var stream: ClickStream? = null
     private var session = 0
     private var releaseJob: Job? = null
-    private var previewEndJob: Job? = null
+    private var holdJob: Job? = null
     private var lastBarChangeId = 0
+    private val _phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
+    override val phrase = _phrase.asStateFlow()
+    private var phraseId = 0
+    private var cueLeadFrames = 0L
 
     /** The changes from the next bar not heard yet, oldest first: their ids, and the pattern each one brings. */
     private val pendingBarChanges = ArrayDeque<Pair<Int, MetronomePattern>>()
@@ -85,7 +95,7 @@ internal class MetronomeEngine(
                 MetronomePlayback.Playing(pattern, MetronomeAudioIssue.UNAVAILABLE)
             }
         }
-        if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeardBeats()
+        if (_playback.value is MetronomePlayback.Playing) releaseJob = releaseHeard()
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) = onEngine { updatePlaying(pattern, fromNextBar) }
@@ -123,33 +133,88 @@ internal class MetronomeEngine(
         // A playing click is the preview: the sound picked reaches it from the next click, and one more mixed in between
         // two would be heard as a beat played twice.
         if (_playback.value is MetronomePlayback.Playing) return@onEngine
-        if (previewEndJob == null) {
-            closeOutput()
-            val result = output.start(
-                isPreview = true,
-                createStream = streamFor(pattern = null),
-                listener = listenerFor(++session),
-            )
-            if (result !is AudioOutputStart.Started) {
-                stream = null
-                return@onEngine
-            }
-            activeOutput = output
-        }
-        // The output is kept for a moment after a preview rather than closed with its last sample, so that trying
-        // the sounds one after the other does not take and give back the audio for every tap.
-        previewEndJob?.cancel()
-        previewEndJob = scope.launch(confined) {
-            delay(PREVIEW_HOLD_MILLIS)
-            previewEndJob = null
-            closeOutput()
-        }
+        if (openPreviewSession() !is AudioOutputStart.Started) return@onEngine
         stream?.preview(sound, level)
+        if (_phrase.value !is PhrasePlayback.Playing) holdOutput()
     }
 
     override fun stop() = onEngine {
+        if (_playback.value is MetronomePlayback.Playing && _phrase.value is PhrasePlayback.Playing) {
+            // The phrase is the sheet's, not the click's: it plays on to its end on the output it shares with the
+            // clicks, and the session is left to it, closed as a preview's is once it has rung out.
+            stream?.stopClicks()
+            pendingBarChanges.clear()
+            _playback.value = MetronomePlayback.Stopped()
+            return@onEngine
+        }
         closeOutput()
         _playback.value = MetronomePlayback.Stopped()
+    }
+
+    override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = onEngine {
+        if (_playback.value !is MetronomePlayback.Playing) {
+            when (val result = openPreviewSession()) {
+                is AudioOutputStart.Started -> Unit
+                is AudioOutputStart.Refused -> return@onEngine run { _phrase.value = PhrasePlayback.Stopped(result.reason) }
+                AudioOutputStart.Unavailable -> return@onEngine run { _phrase.value = PhrasePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED) }
+            }
+        }
+        val stream = stream ?: return@onEngine
+        val sampleRate = stream.sampleRate
+        cueLeadFrames = cueLeadMillis.toLong() * sampleRate / 1_000
+        stream.playHits(
+            phraseId = ++phraseId,
+            hits = hits.map { (atMillis, hit) ->
+                RenderedHit(
+                    offsetFrames = atMillis.toLong() * sampleRate / 1_000,
+                    samples = InstrumentSynthesizer.render(hit, referencePitch, sampleRate),
+                    gain = hit.level * hit.level,
+                )
+            },
+        )
+        _phrase.value = PhrasePlayback.Playing()
+        // The output stays open while the phrase sounds; its end, once heard, starts the hold.
+        holdJob?.cancel()
+        holdJob = null
+        if (releaseJob == null) releaseJob = releaseHeard()
+    }
+
+    override fun stopPhrase() = onEngine {
+        if (_phrase.value !is PhrasePlayback.Playing) return@onEngine
+        phraseId++
+        stream?.fadeOutHits()
+        _phrase.value = PhrasePlayback.Stopped()
+        if (_playback.value !is MetronomePlayback.Playing) holdOutput()
+    }
+
+    /**
+     * Opens the output for previews and phrases where nothing holds it yet, and answers [AudioOutputStart.Started] where
+     * a session for them is open already.
+     */
+    private fun openPreviewSession(): AudioOutputStart {
+        if (activeOutput != null) return AudioOutputStart.Started()
+        closeOutput()
+        val result = output.start(
+            isPreview = true,
+            createStream = streamFor(pattern = null),
+            listener = listenerFor(++session),
+        )
+        if (result is AudioOutputStart.Started) activeOutput = output else stream = null
+        return result
+    }
+
+    /**
+     * Keeps the output of a session with no click for a moment after its last sound rather than closing it with its last
+     * sample, so that trying the sounds one after the other, or playing one phrase after another, does not take and give
+     * back the audio for every tap.
+     */
+    private fun holdOutput() {
+        holdJob?.cancel()
+        holdJob = scope.launch(confined) {
+            delay(PREVIEW_HOLD_MILLIS)
+            holdJob = null
+            if (_playback.value !is MetronomePlayback.Playing && _phrase.value !is PhrasePlayback.Playing) closeOutput()
+        }
     }
 
     override fun setStartable(isStartable: Boolean) = onEngine { output.setGestureListening(isStartable) }
@@ -166,8 +231,10 @@ internal class MetronomeEngine(
         override fun onLost(reason: MetronomeStopReason) = onEngine {
             if (sessionId != session) return@onEngine
             val wasPlaying = _playback.value is MetronomePlayback.Playing
+            val wasPhrasePlaying = _phrase.value is PhrasePlayback.Playing
             closeOutput()
             if (wasPlaying) _playback.value = MetronomePlayback.Stopped(reason)
+            if (wasPhrasePlaying) _phrase.value = PhrasePlayback.Stopped(reason)
         }
 
         override fun onAudioIssueChanged(issue: MetronomeAudioIssue?) = onEngine {
@@ -177,19 +244,22 @@ internal class MetronomeEngine(
     }
 
     /**
-     * Releases the ticks the output has been handed as its playback position passes them. Polled, since no platform
-     * calls back at a click's moment; a few milliseconds is far below what the eye notices in a flash. It polls closely
+     * Releases the ticks and a phrase's hits the output has been handed as its playback position passes them. Polled,
+     * since no platform calls back at a sound's moment; a few milliseconds is far below what the eye notices in a flash. It polls closely
      * only near the next tick and once a chunk otherwise, since a click plays for minutes on a locked phone, where every
      * wake keeps a core out of its idle states.
      */
-    private fun releaseHeardBeats() = scope.launch(confined) {
+    private fun releaseHeard() = scope.launch(confined) {
         val stream = stream ?: return@launch
         val output = activeOutput ?: return@launch
         val pending = ArrayDeque<MetronomeSequencer.Tick>()
+        val pendingHits = ArrayDeque<HitEvent>()
         var hasReleased = false
         while (isActive) {
             while (true) pending.addLast(stream.renderedTicks.tryReceive().getOrNull() ?: break)
+            while (true) pendingHits.addLast(stream.renderedHits.tryReceive().getOrNull() ?: break)
             val heardFrame = output.heardFrame()
+            if (releaseHits(pendingHits, heardFrame)) hasReleased = true
             while (pending.isNotEmpty() && pending.first().frame <= heardFrame) {
                 val tick = pending.removeFirst()
                 val heardIndex = tick.barChangeId?.let { id -> pendingBarChanges.indexOfFirst { it.first == id } } ?: -1
@@ -200,10 +270,12 @@ internal class MetronomeEngine(
                         _playback.value = playing.copy(pattern = heard, pendingPattern = pendingBarChanges.lastOrNull()?.second)
                     }
                 }
-                _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision))
+                // A click stopped under a phrase leaves its last rendered ticks behind it, which nobody is to see.
+                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision))
                 hasReleased = true
             }
-            val remainingMillis = pending.firstOrNull()?.let { (it.frame - heardFrame) * 1_000 / stream.sampleRate }
+            val nextFrame = listOfNotNull(pending.firstOrNull()?.frame, pendingHits.firstOrNull()?.let(::releaseFrameOf)).minOrNull()
+            val remainingMillis = nextFrame?.let { (it - heardFrame) * 1_000 / stream.sampleRate }
             val wait = when {
                 // Nothing heard yet (Android before its first timestamp answers -1), or nothing released yet this session
                 // (the silent output hears frame 0 the moment it starts): poll closely.
@@ -221,10 +293,33 @@ internal class MetronomeEngine(
         }
     }
 
+    /**
+     * Releases the hits of [pending] the ear has reached by [heardFrame], each [cueLeadFrames] early, and the phrase's end
+     * once it has played out; a stopped or replaced phrase's are dropped. Answers whether anything was released.
+     */
+    private fun releaseHits(pending: ArrayDeque<HitEvent>, heardFrame: Long): Boolean {
+        var hasReleased = false
+        while (pending.isNotEmpty() && releaseFrameOf(pending.first()) <= heardFrame) {
+            val event = pending.removeFirst()
+            hasReleased = true
+            if (event.phraseId != phraseId || _phrase.value !is PhrasePlayback.Playing) continue
+            if (event.index == HitEvent.END) {
+                _phrase.value = PhrasePlayback.Stopped()
+                if (_playback.value !is MetronomePlayback.Playing) holdOutput()
+            } else {
+                _phrase.value = PhrasePlayback.Playing(cuedHit = event.index)
+            }
+        }
+        return hasReleased
+    }
+
+    private fun releaseFrameOf(event: HitEvent) = if (event.index == HitEvent.END) event.frame else event.frame - cueLeadFrames
+
     private fun closeOutput() {
         session++
-        previewEndJob?.cancel()
-        previewEndJob = null
+        holdJob?.cancel()
+        holdJob = null
+        if (_phrase.value is PhrasePlayback.Playing) _phrase.value = PhrasePlayback.Stopped()
         pendingBarChanges.clear()
         releaseJob?.cancel()
         releaseJob = null

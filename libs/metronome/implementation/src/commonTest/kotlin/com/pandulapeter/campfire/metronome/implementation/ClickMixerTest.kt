@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.metronome.implementation
 
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertTrue
@@ -51,6 +52,53 @@ class ClickMixerTest {
         }
         assertContentEquals(render(960), render(1_000))
     }
+
+    @Test
+    fun `hits crossing chunk boundaries are the same as unchunked`() {
+        fun render(chunkSize: Int): ShortArray {
+            val mixer = ClickMixer(SAMPLE_RATE)
+            mixer.addHit(frame = 0, samples = pluck(48), gain = 1f)
+            mixer.addHit(frame = 4_000, samples = pluck(55), gain = 0.5f)
+            val output = ShortArray(SAMPLE_RATE / 2)
+            val chunk = ShortArray(chunkSize)
+            for (start in 0 until output.size step chunkSize) {
+                mixer.render(chunk, chunkSize)
+                chunk.copyInto(output, start, 0, minOf(chunkSize, output.size - start))
+            }
+            return output
+        }
+        assertContentEquals(render(960), render(1_000))
+    }
+
+    @Test
+    fun `a faded hit keeps what was rendered and ramps to silence from the next frame`() {
+        val unfaded = ShortArray(14_400).also { output ->
+            ClickMixer(SAMPLE_RATE).apply {
+                addHit(frame = 0, samples = pluck(52), gain = 1f)
+                render(output, output.size)
+            }
+        }
+        val faded = ShortArray(14_400)
+        val mixer = ClickMixer(SAMPLE_RATE)
+        mixer.addHit(frame = 0, samples = pluck(52), gain = 1f)
+        mixer.addHit(frame = 6_000, samples = pluck(59), gain = 1f)
+        val chunk = ShortArray(4_800)
+        mixer.render(chunk, chunk.size)
+        chunk.copyInto(faded)
+        mixer.fadeOutHits()
+        for (start in chunk.size until faded.size step chunk.size) {
+            mixer.render(chunk, chunk.size)
+            chunk.copyInto(faded, start)
+        }
+        val fadeFrames = (ClickMixer.HIT_FADE_SECONDS * SAMPLE_RATE).toInt()
+        assertContentEquals(unfaded.copyOfRange(0, 4_800), faded.copyOfRange(0, 4_800))
+        // Each step of the ramp is no larger than the string's own steps, so the fade never clicks.
+        val largestStep = (4_801 until 4_800 + fadeFrames).maxOf { abs(faded[it] - faded[it - 1]) }
+        assertTrue(largestStep <= (1 until 4_800).maxOf { abs(unfaded[it] - unfaded[it - 1]) })
+        assertTrue((4_800 + fadeFrames until faded.size).all { faded[it] == 0.toShort() }, "the hit not yet struck stays silent")
+    }
+
+    private fun pluck(note: Int) = PluckSynthesizer.render(listOf(note), referencePitch = 440, durationMillis = 400, voice = PluckVoice.GUITAR, sampleRate = SAMPLE_RATE)
 
     private companion object {
         const val SAMPLE_RATE = 48_000

@@ -19,20 +19,28 @@ import kotlinx.coroutines.channels.Channel
  *
  * The output pulls from it on a thread of its own, while the engine pushes changes and reads the ticks back from
  * another, so everything that crosses goes through a channel, whose non-suspending ends are safe from any thread:
- * changes are queued by [update] and [preview] and taken at the start of the next pull, and every tick handed to the
- * output is queued in [renderedTicks] for the engine to release once it is heard.
+ * changes are queued by [update], [preview], and the phrase calls and taken at the start of the next pull, and every
+ * tick and hit handed to the output is queued in [renderedTicks] or [renderedHits] for the engine to release once it is
+ * heard.
  *
- * @param pattern Null for a session that only plays previews.
+ * @param pattern Null for a session that only plays previews and phrases.
  */
 internal class ClickStream(
     val sampleRate: Int,
     pattern: MetronomePattern?,
 ) {
-    private val sequencer = pattern?.let { MetronomeSequencer(sampleRate, it) }
+    private var sequencer = pattern?.let { MetronomeSequencer(sampleRate, it) }
     private val mixer = ClickMixer(sampleRate)
     private val commands = Channel<Command>(Channel.UNLIMITED)
     val renderedTicks = Channel<MetronomeSequencer.Tick>(Channel.UNLIMITED)
-    private val addToMixer = mixer::add
+    val renderedHits = Channel<HitEvent>(Channel.UNLIMITED)
+    private val toMixer = object : SoundSink {
+        override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = mixer.add(frame, sound, voice, gain)
+
+        override fun hits(frame: Long, hits: List<RenderedHit>) = hits.forEach { mixer.addHit(frame + it.offsetFrames, it.samples, it.gain) }
+
+        override fun fadeOutHits() = mixer.fadeOutHits()
+    }
 
     /** See [MetronomeSequencer.update]. */
     fun update(pattern: MetronomePattern, barChangeId: Int?) {
@@ -43,33 +51,59 @@ internal class ClickStream(
         commands.trySend(Command.Preview(sound, ClickVoice.of(level)))
     }
 
+    /** Plays the hits of the phrase [phraseId] from the next pull, after fading out any still sounding. */
+    fun playHits(phraseId: Int, hits: List<RenderedHit>) {
+        commands.trySend(Command.FadeOutHits)
+        commands.trySend(Command.Hits(phraseId, hits))
+    }
+
+    fun fadeOutHits() {
+        commands.trySend(Command.FadeOutHits)
+    }
+
+    /** Ends the clicks from the next pull, leaving a phrase to play on; the session then only plays phrases and previews. */
+    fun stopClicks() {
+        commands.trySend(Command.StopClicks)
+    }
+
     /** The samples of a voice, for an output that plays clicks rather than a mixed stream. */
     fun samplesOf(sound: MetronomeSound, voice: ClickVoice) = mixer.samplesOf(sound, voice)
 
     /** Mixes the next [frames] frames into [buffer], for an output that is fed PCM. */
     fun renderPcm(buffer: ShortArray, frames: Int) {
         val start = mixer.position
-        schedule(nowFrame = start, untilFrame = start + frames, onClick = addToMixer)
+        schedule(nowFrame = start, untilFrame = start + frames, sink = toMixer)
         mixer.render(buffer, frames)
     }
 
     /**
-     * Hands every click due before [untilFrame] to [onClick], for an output that schedules clicks on a clock of its own
-     * (and for the silent one, which only needs the ticks); a preview is due at [nowFrame].
+     * Hands every click due before [untilFrame] to [sink], for an output that schedules clicks on a clock of its own
+     * (and for the silent one, which only needs the ticks); a preview is due at [nowFrame], and a phrase starts at it
+     * plus [hitLeadFrames], the time an output that has to copy a phrase's samples over first needs for that.
      */
-    fun schedule(nowFrame: Long, untilFrame: Long, onClick: (frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) -> Unit) {
+    fun schedule(nowFrame: Long, untilFrame: Long, hitLeadFrames: Long = 0, sink: SoundSink) {
         while (true) {
             when (val command = commands.tryReceive().getOrNull() ?: break) {
                 is Command.Update -> sequencer?.update(command.pattern, command.barChangeId)
-                is Command.Preview -> onClick(nowFrame, command.sound, command.voice, 1f)
+                is Command.Preview -> sink.click(nowFrame, command.sound, command.voice, 1f)
+                is Command.Hits -> startHits(command, nowFrame + hitLeadFrames, sink)
+                Command.FadeOutHits -> sink.fadeOutHits()
+                Command.StopClicks -> sequencer = null
             }
         }
         // The volume is squared on its way to a gain, since the ear hears the square far closer to a straight line than
         // the amplitude itself: a slider at half is then about half as loud rather than barely quieter.
         sequencer?.ticksUntil(untilFrame)?.forEach { tick ->
-            tick.voice?.let { voice -> onClick(tick.frame, tick.sound, voice, tick.volume * tick.volume) }
+            tick.voice?.let { voice -> sink.click(tick.frame, tick.sound, voice, tick.volume * tick.volume) }
             renderedTicks.trySend(tick)
         }
+    }
+
+    private fun startHits(command: Command.Hits, frame: Long, sink: SoundSink) {
+        command.hits.forEachIndexed { index, hit -> renderedHits.trySend(HitEvent(command.phraseId, index, frame + hit.offsetFrames)) }
+        val end = command.hits.maxOfOrNull { it.offsetFrames + it.samples.size } ?: 0L
+        renderedHits.trySend(HitEvent(command.phraseId, HitEvent.END, frame + end))
+        sink.hits(frame, command.hits)
     }
 
     private sealed interface Command {
@@ -83,5 +117,14 @@ internal class ClickStream(
             val sound: MetronomeSound,
             val voice: ClickVoice,
         ) : Command
+
+        class Hits(
+            val phraseId: Int,
+            val hits: List<RenderedHit>,
+        ) : Command
+
+        data object FadeOutHits : Command
+
+        data object StopClicks : Command
     }
 }

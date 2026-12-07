@@ -36,6 +36,11 @@ import kotlin.js.Promise
  * [MetronomeAudioIssue.WAITING_FOR_GESTURE]. The listener is only there while the UI reports a screen that can start a
  * click ([setGestureListening]), so that tapping around the rest of the app never opens the audio device, and an idle
  * context is suspended again shortly after the last press.
+ *
+ * A phrase's hits are handed over whole as the stream takes them, each copied into a buffer of its own and scheduled at
+ * its moment, [HIT_LEAD_SECONDS] ahead so that the copying is over before the first is due. Each plays through a gain
+ * node of its own, which is what a fade ramps down: the context schedules a hit that far ahead, and only a ramp on its
+ * clock can end it without a step.
  */
 @Single
 internal class WebAudioOutput : AudioOutput {
@@ -56,15 +61,26 @@ internal class WebAudioOutput : AudioOutput {
         val stream = createStream(sampleRate)
         val aheadFrames = AudioOutput.queuedFrames(sampleRate).toLong()
         val loadedVoices = mutableSetOf<String>()
+        val hitLeadFrames = (HIT_LEAD_SECONDS * sampleRate).toLong()
+        val sink = object : SoundSink {
+            override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) {
+                val key = voiceKey(sound, voice)
+                if (loadedVoices.add(key)) loadVoice(key, stream.samplesOf(sound, voice))
+                playVoice(key, timeOf(frame), gain.toDouble())
+            }
+
+            override fun hits(frame: Long, hits: List<RenderedHit>) {
+                hits.forEachIndexed { index, hit -> loadVoice(hitKey(index), hit.samples) }
+                hits.forEachIndexed { index, hit -> playHit(hitKey(index), timeOf(frame + hit.offsetFrames), hit.gain.toDouble()) }
+            }
+
+            override fun fadeOutHits() = fadeOutWebHits(ClickMixer.HIT_FADE_SECONDS)
+        }
         var isRunning = isContextRunning()
         job = scope.launch {
             while (isActive) {
                 val nowFrame = AudioClock.framesSince(contextTime(), startTime, sampleRate)
-                stream.schedule(nowFrame = nowFrame, untilFrame = nowFrame + aheadFrames) { frame, sound, voice, gain ->
-                    val key = voiceKey(sound, voice)
-                    if (loadedVoices.add(key)) loadVoice(key, stream.samplesOf(sound, voice))
-                    playVoice(key, maxOf(startTime + frame.toDouble() / sampleRate, contextTime()), gain.toDouble())
-                }
+                stream.schedule(nowFrame = nowFrame, untilFrame = nowFrame + aheadFrames, hitLeadFrames = hitLeadFrames, sink = sink)
                 isContextRunning().let { running ->
                     if (running != isRunning) {
                         isRunning = running
@@ -93,6 +109,11 @@ internal class WebAudioOutput : AudioOutput {
 
     private fun voiceKey(sound: MetronomeSound, voice: ClickVoice) = "${sound.id}-${voice.name}"
 
+    /** A phrase's hits take the same keys as the last one's, whose sources hold their own buffers once started. */
+    private fun hitKey(index: Int) = "hit-$index"
+
+    private fun timeOf(frame: Long) = maxOf(startTime + frame.toDouble() / sampleRate, contextTime())
+
     /**
      * Copies a voice into an `AudioBuffer` a sample at a time: one crossing per sample, done once per voice, is far
      * cheaper than any of the ways of handing a whole array over.
@@ -104,13 +125,14 @@ internal class WebAudioOutput : AudioOutput {
 
     private companion object {
         const val START_DELAY_SECONDS = 0.05
+        const val HIT_LEAD_SECONDS = 0.05
     }
 }
 
 private fun installAudio(): Unit = js(
     """{
         if (window.__campfireMetronome) return;
-        var metronome = window.__campfireMetronome = { context: null, buffers: {}, sources: new Set(), isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
+        var metronome = window.__campfireMetronome = { context: null, buffers: {}, sources: new Set(), hits: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
         metronome.onGesture = function () {
             if (!AudioContextType) return;
@@ -180,6 +202,7 @@ private fun closeContext(): Unit = js(
         metronome.isActive = false;
         metronome.sources.forEach(function (source) { try { source.stop(); } catch (error) {} });
         metronome.sources.clear();
+        metronome.hits = [];
         if (metronome.timer) metronome.timer.postMessage('stop');
         var waiting = metronome.waiting;
         metronome.waiting = null;
@@ -219,5 +242,45 @@ private fun playVoice(key: String, time: Double, gain: Double): Unit = js(
         metronome.sources.add(source);
         source.onended = function () { metronome.sources.delete(source); };
         source.start(time);
+    }"""
+)
+
+private fun playHit(key: String, time: Double, gain: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        var source = metronome.context.createBufferSource();
+        source.buffer = metronome.buffers[key];
+        var gainNode = metronome.context.createGain();
+        gainNode.gain.value = gain;
+        source.connect(gainNode);
+        gainNode.connect(metronome.context.destination);
+        var hit = { source: source, gain: gainNode, level: gain };
+        metronome.sources.add(source);
+        metronome.hits.push(hit);
+        source.onended = function () {
+            metronome.sources.delete(source);
+            metronome.hits = metronome.hits.filter(function (other) { return other !== hit; });
+        };
+        source.start(time);
+    }"""
+)
+
+/**
+ * Ramps every hit down from a moment a device callback and two render quanta ahead of `currentTime`, which a ramp
+ * scheduled at `currentTime` itself can reach the audio thread after, and be applied as a step. The gain holds its level
+ * until then, since nothing else ever ramps it.
+ */
+private fun fadeOutWebHits(fadeSeconds: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        var context = metronome.context;
+        var at = context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate;
+        metronome.hits.forEach(function (hit) {
+            hit.gain.gain.cancelScheduledValues(at);
+            hit.gain.gain.setValueAtTime(hit.level, at);
+            hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
+            try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
+        });
+        metronome.hits = [];
     }"""
 )

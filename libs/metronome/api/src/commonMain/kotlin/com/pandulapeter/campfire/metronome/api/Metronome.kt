@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.PhraseHit
+import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -65,8 +67,33 @@ public interface Metronome {
      */
     public fun preview(sound: MetronomeSound, level: BeatLevel)
 
-    /** Stops the click at once, dropping whatever was queued for the output rather than letting it play out. */
+    /**
+     * Stops the click at once, dropping whatever was queued for the output rather than letting it play out. A phrase
+     * sounding meanwhile ([play]) plays on to its end on the same output, which only the click's clicks leave.
+     */
     public fun stop()
+
+    /**
+     * What [play] is sounding, and which of its hits has been heard: released as [beats] are, when the output's playback
+     * position passes them, never when they are scheduled.
+     */
+    public val phrase: StateFlow<PhrasePlayback>
+
+    /**
+     * Plays [hits] once, at [referencePitch] (A4 in Hz), on the click's clock: mixed into a playing click's stream, else
+     * through the output opened as [preview] opens it (taking the audio for a moment, and held open briefly after the
+     * last hit has rung out). A phrase still sounding fades out under the new one. Changes nothing about [playback]; a
+     * click started meanwhile takes the output from the phrase, which then ends.
+     *
+     * The hits are rendered whole as they are asked for, so a phrase is meant to be seconds long, not a song.
+     *
+     * @param cueLeadMillis How long before a hit is heard [PhrasePlayback.Playing.cuedHit] reaches it, for a highlight
+     *   that takes that long to travel to its note and should arrive as the note sounds.
+     */
+    public fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int = 0)
+
+    /** Fades out a phrase that is sounding, from the next frame the output has not been handed yet. */
+    public fun stopPhrase()
 
     /**
      * Whether a screen from which a click can be started is showing. Only the web uses it: a page may only start its
