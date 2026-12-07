@@ -461,7 +461,8 @@ the time signature (`{time}` rewritten and the style refitted by beats, `Backing
 editor's stepper, moving the grid with `{key}`). The step grid: all of a pattern's bars in one sideways row, one
 resolution (the coarsest of eighths, triplets, and sixteenths the most tracks divide into), coarser tracks spread and
 written back as they were until edited, a track that cannot be edited (strum, unknown instrument, steps not dividing)
-shown so and played as written; a tap cycles a cell; the playhead is worked out from `heardBeat` and the tempo. Track
+shown so and played as written; a tap toggles a drum's hit and opens a melodic cell's dropdown of steps (a drum's on a
+long press or right click); the playhead is worked out from `heardBeat` and the tempo. Track
 controls: a sheet per track with its mute, solo, and volume (the session's, never written) and its instrument, Add
 track, Remove, and a one- or two-bar pattern; the style writers step 2 left (`withStyle` writing a changed track order,
 `withStyleRenamed`, `withoutStyle`). The chord lane: the grid's written bars through the grid writer
