@@ -78,44 +78,37 @@ class SharedTabChrome(
     /** The part's own rectangle in its node's coordinates, see [rememberSharedTabChrome]. */
     var localBounds: ((LayoutCoordinates) -> Rect)? = null
 
-    /** The node that the part's rectangle is measured in, written as it is placed. */
-    var coordinates: LayoutCoordinates? = null
+    /**
+     * The node that the part's rectangle is measured in, written as it is placed. Snapshot state, so that the other copy
+     * of a swap learns when this one is placed: switched again mid-swap, the copy being left has a settled screen alpha
+     * and nothing else animating that would recompute whether it is alone, and would stay hidden as if it were.
+     */
+    var coordinates by mutableStateOf<LayoutCoordinates?>(null)
 
     /** Whether the tabs are being swapped right now, which is when the part is drawn over both screens. */
     val isSwapping get() = scope.isSwapping
 
     /**
-     * The same part on the other screen of the swap, the one this shares its rectangle with, or null for none. It scans
-     * every part and measures each, so a draw looks it up once and hands it to the members below that take it.
+     * Whether the part's last drawing was made as the copy being left, the one drawing the container, see
+     * [currentContainerColor]. A screen being opened may not be drawn at all for its first frames, so a copy that a
+     * reversed swap turns into the one being left can hold nothing for the overlay yet; written as the part is drawn.
      */
-    fun counterpart(): SharedTabChrome? {
-        if (!isSwapping) {
-            lastCounterpart = null
-            return null
-        }
-        if (boundsInRoot() == null) return null
-        val live = counterpartAmong(
-            part = this,
-            parts = scope.tabChrome.parts.filter { it.element == element && it.isSwapping && it.boundsInRoot() != null },
-            isEntering = { it.isEntering },
-        )
-        if (live != null) lastCounterpart = live
-        return counterpartOrFinished(
-            live = live,
-            last = lastCounterpart,
-            isEntering = isEntering,
-            isSwapping = { it.isSwapping },
-        )
+    private var isDrawnAsLeft by mutableStateOf(false)
+
+    /** Records how the part was drawn on this frame, see [isDrawnAsLeft]. */
+    fun onDrawn() {
+        isDrawnAsLeft = isSwapping && !isEntering
     }
 
     /**
-     * The copy this was last matched with during the swap, kept so that the copy being opened goes on travelling from it
-     * once its screen has finished leaving, see [counterpartOrFinished]. Written while drawing, so never snapshot state.
+     * The same part on the other screen of the swap, the one this shares its rectangle with, or null for none. It scans
+     * every part and measures each, so a draw looks it up once and hands it to the members below that take it.
      */
-    private var lastCounterpart: SharedTabChrome? = null
-
-    /** The part's rectangle in the root's coordinates when it last had one, for [travellingBounds] once it is gone. */
-    private var lastBoundsInRoot: Rect? = null
+    fun counterpart(): SharedTabChrome? = if (!isSwapping || boundsInRoot() == null) null else counterpartAmong(
+        part = this,
+        parts = scope.tabChrome.parts.filter { it.element == element && it.isSwapping && it.boundsInRoot() != null },
+        isEntering = { it.isEntering },
+    )
 
     /** Whether the part is drawn alone, fading with its screen, rather than sharing its rectangle with [counterpart]. */
     fun isAlone(counterpart: SharedTabChrome?) = isSwapping && counterpart == null
@@ -183,7 +176,7 @@ class SharedTabChrome(
     fun boundsInRoot(): Rect? {
         val node = coordinates?.takeIf { it.isAttached } ?: return null
         val bounds = localBounds?.invoke(node) ?: Rect(0f, 0f, node.size.width.toFloat(), node.size.height.toFloat())
-        return bounds.takeUnless { it.isEmpty }?.translate(node.positionInRoot())?.also { lastBoundsInRoot = it }
+        return bounds.takeUnless { it.isEmpty }?.translate(node.positionInRoot())
     }
 
     /**
@@ -193,7 +186,7 @@ class SharedTabChrome(
     fun travellingBounds(counterpart: SharedTabChrome?): Rect? {
         val other = counterpart ?: return null
         val own = boundsInRoot() ?: return null
-        val others = other.boundsInRoot() ?: other.lastBoundsInRoot ?: return null
+        val others = other.boundsInRoot() ?: return null
         val node = coordinates ?: return null
         val travelling = if (isEntering) lerp(others, own, presence.value) else lerp(own, others, other.presence.value)
         return travelling.translate(-node.positionInRoot())
@@ -201,14 +194,14 @@ class SharedTabChrome(
 
     /**
      * The color the part's container is drawn in on this frame, or null for none: the copy being opened draws none while
-     * the two are matched, and the copy being left heads for the other's color, see [SharedTabChrome]. Once the copy
-     * being left is gone, the one being opened draws the container itself, on the same way to its own color.
+     * the two are matched, and the copy being left heads for the other's color, see [SharedTabChrome]. Until the copy
+     * being left has been drawn as that copy ([isDrawnAsLeft]), the one being opened draws it instead, on the same way.
      */
     fun currentContainerColor(counterpart: SharedTabChrome?): Color? {
         val other = counterpart ?: return containerColor
         return when {
             !isEntering -> lerp(containerColor, other.containerColor, other.presence.value.coerceIn(0f, 1f))
-            other.isSwapping -> null
+            other.isDrawnAsLeft -> null
             else -> lerp(other.containerColor, containerColor, presence.value.coerceIn(0f, 1f))
         }
     }
@@ -312,19 +305,6 @@ private const val PAST_TRAVELLING_FADE_IN_START = 0.5f
  * turn. A third tab opened during a swap leaves two copies on their way out, which must neither match each other nor
  * both draw a container on the way to the one being opened; the one not picked goes alone.
  */
-/**
- * The copy a part shares its rectangle with: the [live] match, or else, for the copy being opened, the one it was [last]
- * matched with once that has finished leaving. Switching tabs again mid-swap leaves the copies being left only a short way
- * to go, so they finish well before the screen being opened has faded in (it waits for the fade out first): drawn alone,
- * on that screen's fade, the part would vanish for a few frames.
- */
-internal fun <T : Any> counterpartOrFinished(
-    live: T?,
-    last: T?,
-    isEntering: Boolean,
-    isSwapping: (T) -> Boolean,
-): T? = live ?: last?.takeIf { isEntering && !isSwapping(it) }
-
 internal fun <T : Any> counterpartAmong(part: T, parts: List<T>, isEntering: (T) -> Boolean): T? {
     val firstOpposite = parts.firstOrNull { it !== part && isEntering(it) != isEntering(part) } ?: return null
     return if (isEntering(part)) firstOpposite else firstOpposite.takeIf { parts.firstOrNull { !isEntering(it) } === part }

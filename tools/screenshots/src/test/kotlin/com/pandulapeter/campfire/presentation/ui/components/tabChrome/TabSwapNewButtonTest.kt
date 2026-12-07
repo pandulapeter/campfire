@@ -20,9 +20,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.tools
+import com.pandulapeter.campfire.presentation.resources.tuner
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -91,6 +96,39 @@ internal class TabSwapNewButtonTest {
         }
     }
 
+    /**
+     * Switching tabs again mid-swap turns the copies around: one composed a few frames ago, whose screen is not drawn yet,
+     * may become the copy being left, and one being left may meet a new copy being opened. On the desktop the button
+     * stands at the top on every tab but Setlists, so these three are switched among, the second switch landing at
+     * several points of the first swap; the circle must stay filled on every frame.
+     */
+    @Test
+    fun `the New button stays filled when the tabs are switched again mid swap`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        val button = onNodeWithContentDescription(string(Res.string.songs_new_song)).fetchSemanticsNode().boundsInRoot
+        val probe = Offset(button.left + button.width * PROBE_FRACTION, button.center.y)
+        val filled = captureWindow().colorAt(probe)
+        val tabs = listOf(Res.string.songs, Res.string.metronome, Res.string.tuner).map { hasText(string(it)) and hasClickAction() }
+        mainClock.autoAdvance = false
+        val failures = mutableListOf<String>()
+        for (first in tabs) for (second in tabs - first) for (third in tabs - second) {
+            INTERRUPTION_FRAMES.forEach { interruptedAt ->
+                onNode(first).performTouchInput { click() }
+                mainClock.advanceTimeBy(SETTLE_MILLIS)
+                onNode(second).performTouchInput { click() }
+                repeat(SWAP_FRAMES) { frame ->
+                    if (frame == interruptedAt) onNode(third).performTouchInput { click() }
+                    mainClock.advanceTimeBy(FRAME_MILLIS)
+                    val color = captureWindow().colorAt(probe)
+                    if (!color.isCloseTo(filled)) failures += "${tabs.indexOf(first)} > ${tabs.indexOf(second)} > ${tabs.indexOf(third)} at $interruptedAt, frame $frame: $color"
+                }
+            }
+        }
+        assertTrue(failures.isEmpty(), "The circle was not filled on ${failures.size} frames:\n${failures.joinToString("\n")}")
+    }
+
     private fun ImageBitmap.colorAt(offset: Offset) = toPixelMap(startX = offset.x.roundToInt(), startY = offset.y.roundToInt(), width = 1, height = 1)[0, 0]
 
     private fun Color.isCloseTo(other: Color) =
@@ -103,3 +141,5 @@ private const val FRAME_MILLIS = 16L
 private const val SWAP_FRAMES = 40
 private const val TOLERANCE = 0.03f
 private const val EDGE_PROBES = 2
+private val INTERRUPTION_FRAMES = listOf(1, 3, 5, 8)
+private const val SETTLE_MILLIS = 2_000L

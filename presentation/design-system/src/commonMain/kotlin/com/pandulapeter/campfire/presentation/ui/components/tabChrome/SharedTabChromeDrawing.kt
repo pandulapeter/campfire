@@ -58,6 +58,7 @@ fun Modifier.sharedTabChrome(
             if (chrome.isAlone(counterpart)) alpha = chrome.screenAlphaValue
         }
         .drawWithContent {
+            chrome.onDrawn()
             val counterpart = chrome.counterpart()
             val travelling = chrome.travellingBounds(counterpart)
             if (travelling == null) {
@@ -95,6 +96,7 @@ internal fun Modifier.sharedTabChromeSurface(
         .onPlaced { chrome.coordinates = it }
         .drawnInTabChromeOverlay(tabChrome = chrome.tabChrome, zIndex = { zIndex }, isInOverlay = { chrome.isSwapping })
         .drawBehind {
+            chrome.onDrawn()
             if (!chrome.isSwapping) return@drawBehind
             val counterpart = chrome.counterpart()
             val color = chrome.currentContainerColor(counterpart) ?: return@drawBehind
