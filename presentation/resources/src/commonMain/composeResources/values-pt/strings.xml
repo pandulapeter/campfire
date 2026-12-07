@@ -773,6 +773,13 @@
     <string name="backing_rest">pausa</string>
     <string name="backing_hold">sustentado</string>
     <string name="backing_track_locked">não editável aqui</string>
+    <string name="backing_count_in">Contagem</string>
+    <string name="backing_count_in_description">Compassos de cliques antes de uma base começar do silêncio</string>
+    <string name="backing_count_in_off">Desligada</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d compasso</item>
+        <item quantity="other">%1$d compassos</item>
+    </plurals>
     <string name="backing_add_track">Adicionar faixa</string>
     <string name="backing_track_mute">Silenciar</string>
     <string name="backing_track_solo">Solo</string>

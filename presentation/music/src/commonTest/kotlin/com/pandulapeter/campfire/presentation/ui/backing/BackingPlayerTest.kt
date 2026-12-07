@@ -64,16 +64,28 @@ class BackingPlayerTest {
     }
 
     @Test
-    fun `a backing started over a playing click comes in from its next bar with no count-in`() = runTest(UnconfinedTestDispatcher()) {
-        val player = player()
-        metronome.start(click)
-        player.start(draft("C . . ."))
-        val (pattern, fromNextBar) = metronome.updates.single()
-        assertTrue(fromNextBar)
-        assertEquals(0, pattern.accompaniment?.countInBars)
-        assertTrue(pattern.isClickSounding)
-        assertEquals(1, metronome.starts.size)
+    fun `a backing from silence counts in as many bars as the device asks for and none where it says off`() = runTest(UnconfinedTestDispatcher()) {
+        player(testPreferences().copy(backingCountInBars = 2)).start(draft("C . . ."))
+        assertEquals(2, metronome.starts.last().accompaniment?.countInBars)
+        metronome.stop()
+        player(testPreferences().copy(backingCountInBars = 0)).start(draft("C . . ."))
+        val started = metronome.starts.last()
+        assertEquals(0, started.accompaniment?.countInBars)
+        assertFalse(started.isClickSounding)
     }
+
+    @Test
+    fun `a backing started over a playing click comes in from its next bar with no count-in whatever the device asks for`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val player = player(testPreferences().copy(backingCountInBars = 2))
+            metronome.start(click)
+            player.start(draft("C . . ."))
+            val (pattern, fromNextBar) = metronome.updates.single()
+            assertTrue(fromNextBar)
+            assertEquals(0, pattern.accompaniment?.countInBars)
+            assertTrue(pattern.isClickSounding)
+            assertEquals(1, metronome.starts.size)
+        }
 
     @Test
     fun `the click started under a backing only sounds its clicks on the running clock`() = runTest(UnconfinedTestDispatcher()) {

@@ -813,6 +813,14 @@
     <string name="backing_rest">pauză</string>
     <string name="backing_hold">ținut</string>
     <string name="backing_track_locked">nu se poate edita aici</string>
+    <string name="backing_count_in">Numărătoare</string>
+    <string name="backing_count_in_description">Măsuri de clicuri înainte ca acompaniamentul să pornească din liniște</string>
+    <string name="backing_count_in_off">Oprită</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d măsură</item>
+        <item quantity="few">%1$d măsuri</item>
+        <item quantity="other">%1$d de măsuri</item>
+    </plurals>
     <string name="backing_add_track">Adaugă o pistă</string>
     <string name="backing_track_mute">Fără sunet</string>
     <string name="backing_track_solo">Solo</string>

@@ -804,6 +804,14 @@
     <string name="backing_rest">pauza</string>
     <string name="backing_hold">trzymane</string>
     <string name="backing_track_locked">nie do edycji tutaj</string>
+    <string name="backing_count_in">Odliczanie</string>
+    <string name="backing_count_in_description">Takty klików, zanim podkład ruszy od ciszy</string>
+    <string name="backing_count_in_off">Wyłączone</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d takt</item>
+        <item quantity="few">%1$d takty</item>
+        <item quantity="other">%1$d taktów</item>
+    </plurals>
     <string name="backing_add_track">Dodaj ścieżkę</string>
     <string name="backing_track_mute">Wycisz</string>
     <string name="backing_track_solo">Solo</string>

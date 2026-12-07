@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_count_in
+import com.pandulapeter.campfire.presentation.resources.backing_count_in_description
 import com.pandulapeter.campfire.presentation.resources.backing_drums
 import com.pandulapeter.campfire.presentation.resources.backing_pad
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
@@ -23,10 +25,12 @@ import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
 /**
- * The backing's mix on this device (`UserPreferences.backingMixer`): each kind of instrument switched on or off, and its
- * volume under it, so that a player who plays the bass part themselves takes the bass out. It stands beside
+ * How a backing is played on this device: its count-in from silence (`UserPreferences.backingCountInBars`), and its mix
+ * (`UserPreferences.backingMixer`), each kind of instrument switched on or off and its volume under it, so that a player
+ * who plays the bass part themselves takes the bass out. It stands beside
  * `MetronomePlaybackSection` wherever that is drawn (the Metronome tab, its Settings tab, and the Preferences' Metronome
  * page), since a backing is a layer of the click's engine, and it is gone with the Backing tracks feature off. A mute
  * keeps the volume for when it is switched on again, where the click's volume at zero is its only mute.
@@ -38,6 +42,13 @@ fun BackingSection(
     val isShown by metronomeController.areBackingTracksEnabled.collectAsStateWithLifecycle()
     if (!isShown) return
     SettingsSection(title = stringResource(Res.string.backing_tracks)) {
+        val countInBars by metronomeController.backingCountInBars.collectAsStateWithLifecycle()
+        SettingsSubsection(
+            title = stringResource(Res.string.backing_count_in),
+            description = stringResource(Res.string.backing_count_in_description),
+        ) {
+            CountInChoice(selected = countInBars, onSelected = metronomeController::setBackingCountInBars)
+        }
         val mixer by metronomeController.backingMixer.collectAsStateWithLifecycle()
         BackingMixKind.entries.forEach { kind ->
             val channel = mixer.channelOf(kind)

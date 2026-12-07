@@ -32,7 +32,7 @@ same setting**: a page is one component wherever it appears (the Metronome page 
   feature (Confirm the next song, Keep scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own Metronome and Tuner, every switch that adds to
   song details' dock in one section), **Chords** (Diagrams: the instrument and tuning, degrees; Names: notation,
   accidentals, chord names with a capo, capo keeps the key), **Metronome** (sound, volume, subdivision, tempo change, visual
-  beat, vibrate; then the backing's mixer, `BackingSection`, with the Backing tracks feature on). Same order everywhere.
+  beat, vibrate; then the backing's count-in and mixer, `BackingSection`, with the Backing tracks feature on). Same order everywhere.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
   scrolls it to the top.
 - Nothing is typed into the Preferences, so the pinned buttons never meet the keyboard.

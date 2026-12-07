@@ -23,9 +23,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind` (the drums together, bass, guitar, pad), whose ids are stored. A fader sets track levels only, so it
-  arranges nothing again. Drawn by `BackingSection` after `MetronomePlaybackSection` wherever that is: a switch
-  per kind over its volume, kept through a mute. The breadcrumbs name the style's kind
-  (built-in, custom, automatic), never its name.
+  arranges nothing again. Drawn by `BackingSection` after `MetronomePlaybackSection` wherever that is: the count-in
+  (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar, or 2 bars), then a switch per kind over
+  its volume, kept through a mute. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
   has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
 

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
+import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
@@ -96,6 +97,9 @@ class MetronomeController(
     val backingMixer = combine(userPreferences, backingMixerPreference.pending) { userPreferences, pending ->
         pending ?: userPreferences?.backingMixer ?: BackingMixer()
     }.asState(scope, BackingMixer())
+
+    /** The bars a backing started from silence is counted in with on this device (`UserPreferences.backingCountInBars`). */
+    val backingCountInBars = userPreferences.map { it?.backingCountInBars ?: BackingCountIn.DEFAULT_BARS }.asState(scope, BackingCountIn.DEFAULT_BARS)
 
     /** Whether the Backing tracks feature is on, which the mixer's section is drawn for (`FeatureSwitches`). */
     val areBackingTracksEnabled = userPreferences.map { FeatureSwitches.of(it).areBackingTracksEnabled }.asState(scope, true)
@@ -244,7 +248,13 @@ class MetronomeController(
 
     fun updateBackingMixer(change: BackingMixer.() -> BackingMixer) = backingMixerPreference.update { (it ?: backingMixer.value).change() }
 
-    fun previewMetronomeSound(sound: MetronomeSound) = metronome.preview(sound, BeatLevel.ACCENT)
+    /** One write rather than a debounced one, as [setBeatLevels]: a choice among three is never repeated every frame. */
+    fun setBackingCountInBars(bars: Int) {
+        println("Backing count-in: $bars bars")
+        scope.launch { updateUserPreferences { it.copy(backingCountInBars = bars) } }
+    }
+
+        fun previewMetronomeSound(sound: MetronomeSound) = metronome.preview(sound, BeatLevel.ACCENT)
 
     fun updateMetronomeSettings(change: MetronomeSettings.() -> MetronomeSettings) =
         metronomeSettingsPreference.update { (it ?: metronomeSettings.value).change() }

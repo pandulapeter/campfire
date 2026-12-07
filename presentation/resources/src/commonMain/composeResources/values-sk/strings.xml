@@ -810,6 +810,14 @@
     <string name="backing_rest">pauza</string>
     <string name="backing_hold">držané</string>
     <string name="backing_track_locked">tu sa nedá upraviť</string>
+    <string name="backing_count_in">Odpočítavanie</string>
+    <string name="backing_count_in_description">Takty kliknutí, kým sa sprievod rozbehne z ticha</string>
+    <string name="backing_count_in_off">Vypnuté</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d takt</item>
+        <item quantity="few">%1$d takty</item>
+        <item quantity="other">%1$d taktov</item>
+    </plurals>
     <string name="backing_add_track">Pridať stopu</string>
     <string name="backing_track_mute">Stlmiť</string>
     <string name="backing_track_solo">Sólo</string>

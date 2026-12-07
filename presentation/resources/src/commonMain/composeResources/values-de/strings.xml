@@ -772,6 +772,13 @@
     <string name="backing_rest">Pause</string>
     <string name="backing_hold">gehalten</string>
     <string name="backing_track_locked">hier nicht bearbeitbar</string>
+    <string name="backing_count_in">Einzähler</string>
+    <string name="backing_count_in_description">Takte Klicks, bevor eine Begleitung aus der Stille startet</string>
+    <string name="backing_count_in_off">Aus</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d Takt</item>
+        <item quantity="other">%1$d Takte</item>
+    </plurals>
     <string name="backing_add_track">Spur hinzufügen</string>
     <string name="backing_track_mute">Stumm</string>
     <string name="backing_track_solo">Solo</string>

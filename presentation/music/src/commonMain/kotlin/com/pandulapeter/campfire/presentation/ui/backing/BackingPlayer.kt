@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -97,8 +98,9 @@ class BackingPlayer(
     val isOnEngine get() = _loop.value != null
 
     /**
-     * Plays [text] ([BackingSource]) from silence after a bar counted in, or from the next bar of a playing click, which
-     * counts it in itself. Nothing plays where the text has no grid with a chord.
+     * Plays [text] ([BackingSource]) from silence after the bars this device counts in with (`UserPreferences.backingCountInBars`,
+     * none at all where it says so), or from the next bar of a playing click, which counts it in itself. Nothing plays where
+     * the text has no grid with a chord.
      */
     fun start(text: String) = start(BackingSource(text = text))
 
@@ -180,17 +182,20 @@ class BackingPlayer(
             return
         }
         // A click already playing counted the player in and goes on sounding; the backing comes in on its next bar. From
-        // silence the engine counts one bar in, with the clicks heard for that bar alone.
+        // silence the engine counts in the bars the player asked for, with the clicks heard for those bars alone.
         val isJoiningClick = metronome.playback.value is MetronomePlayback.Playing
+        val countInBars = if (isJoiningClick) 0 else countInBars()
         _isClickSounding.value = isJoiningClick
         _loop.value = loop
         println(
             "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.timeSignature}, ${loop.accompaniment.bars} bars, " +
-                if (isJoiningClick) "joining the click" else "counted in",
+                if (isJoiningClick) "joining the click" else "$countInBars bars counted in",
         )
-        val pattern = clickPattern().withBacking(loop, isJoiningClick, countInBars = if (isJoiningClick) 0 else 1)
+        val pattern = clickPattern().withBacking(loop, isJoiningClick, countInBars = countInBars)
         if (isJoiningClick) metronome.update(pattern, fromNextBar = true) else metronome.start(pattern)
     }
+
+    private fun countInBars() = (userPreferences.value?.backingCountInBars ?: BackingCountIn.DEFAULT_BARS).coerceIn(BackingCountIn.BARS)
 
     private fun referencePitch() = (userPreferences.value?.tunerSettings?.referencePitch ?: Pitch.DEFAULT_REFERENCE_PITCH).coerceIn(Pitch.REFERENCE_PITCH_RANGE)
 

@@ -82,11 +82,13 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   - One tempo and time signature: the song's with its existing overrides (setlist, library, the Tempo sheet). While a
     backing plays, the click follows the grid's stretch of the song (its `{tempo}` and `{time}`), not the page being
     read, so paging to the melody's tab changes nothing heard.
-- **Loops**: the grid in playing order (repeats, voltas, `%`, and `%%` expanded) after a one-bar count-in of clicks, even
+- **Loops**: the grid in playing order (repeats, voltas, `%`, and `%%` expanded) after a count-in of clicks, even
   with the clicks off, until stopped. The bar being heard is lit. The count-in is the engine's (`Accompaniment.countInBars`,
   bars of clicks from bar zero of the count that sound whatever `isClickSounding` says): only the running clock can sound
   the clicks for exactly one bar and then stop them, which the arranger, handing over one pattern, cannot. The controller
-  asks for one bar when the backing starts from silence, none when it joins a playing click (whose bar is the count-in).
+  asks for the device's count-in when the backing starts from silence (`UserPreferences.backingCountInBars`: Off, 1 bar,
+  or 2 bars, one segmented choice in the Backing section, 1 bar by default, never synced or in a file), none when it
+  joins a playing click (whose bar is the count-in). No step is lit while it counts; vibration follows the clicks heard.
 - **It sounds what the song sounds**: transposition applied, and the capo raising the pitch unless Capo keeps the key is
   on (`ui/playing`). Guitar tracks are voiced from the guitar's standard-tuning shapes (the song's `{define}`, then the
   player's pick, then the app's first, as `ui/chords` orders them), else a close voicing of the chord's tones; the
@@ -432,8 +434,8 @@ are as "One clock with the metronome" says, the engine stopping once both layers
 backing. `CampfireDestination.Backing` is the third screen allowed to play. Stored:
 `UserPreferences.areBackingTracksEnabled` (on; `FeatureSwitches`, `isEnabled`) and `backingMixer` (a volume and mute per
 `BackingMixKind`, `MetronomeController.updateBackingMixer`, debounced), drawn as the Backing tracks row of Settings →
-Features and `BackingSection` (a switch and a volume per kind) after the metronome's Playback section. Breadcrumbs: start (style kind, signature, bars,
-counted in or joining), stop, and why the engine ended it.
+Features and `BackingSection` (the count-in, then a switch and a volume per kind) after the metronome's Playback section. Breadcrumbs: start (style kind, signature, bars,
+the bars counted in or joining), stop, why the engine ended it, and the count-in picked.
 
 - Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
   stop rules, following the grid's stretch while it plays. Built with the Backing screen as the first place that plays,

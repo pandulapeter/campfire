@@ -812,6 +812,14 @@
     <string name="backing_rest">הפסקה</string>
     <string name="backing_hold">מוחזק</string>
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
+    <string name="backing_count_in">ספירת כניסה</string>
+    <string name="backing_count_in_description">תיבות של קליקים לפני שליווי מתחיל מתוך שקט</string>
+    <string name="backing_count_in_off">כבויה</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">תיבה אחת</item>
+        <item quantity="two">שתי תיבות</item>
+        <item quantity="other">%1$d תיבות</item>
+    </plurals>
     <string name="backing_add_track">הוספת ערוץ</string>
     <string name="backing_track_mute">השתקה</string>
     <string name="backing_track_solo">סולו</string>

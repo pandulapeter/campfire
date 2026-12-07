@@ -775,6 +775,13 @@
     <string name="backing_rest">silence</string>
     <string name="backing_hold">tenu</string>
     <string name="backing_track_locked">non modifiable ici</string>
+    <string name="backing_count_in">Décompte</string>
+    <string name="backing_count_in_description">Mesures de clics avant qu’un accompagnement démarre dans le silence</string>
+    <string name="backing_count_in_off">Désactivé</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d mesure</item>
+        <item quantity="other">%1$d mesures</item>
+    </plurals>
     <string name="backing_add_track">Ajouter une piste</string>
     <string name="backing_track_mute">Muet</string>
     <string name="backing_track_solo">Solo</string>

@@ -772,6 +772,13 @@
     <string name="backing_rest">szünet</string>
     <string name="backing_hold">kitartva</string>
     <string name="backing_track_locked">itt nem szerkeszthető</string>
+    <string name="backing_count_in">Beszámolás</string>
+    <string name="backing_count_in_description">Ennyi ütem kattogás szól, mielőtt a kíséret csendből indul</string>
+    <string name="backing_count_in_off">Ki</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d ütem</item>
+        <item quantity="other">%1$d ütem</item>
+    </plurals>
     <string name="backing_add_track">Sáv hozzáadása</string>
     <string name="backing_track_mute">Némítás</string>
     <string name="backing_track_solo">Szóló</string>

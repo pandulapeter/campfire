@@ -772,6 +772,13 @@
     <string name="backing_rest">παύση</string>
     <string name="backing_hold">κρατημένο</string>
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
+    <string name="backing_count_in">Μέτρημα εισόδου</string>
+    <string name="backing_count_in_description">Μέτρα με κλικ πριν ξεκινήσει η συνοδεία από τη σιωπή</string>
+    <string name="backing_count_in_off">Ανενεργό</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d μέτρο</item>
+        <item quantity="other">%1$d μέτρα</item>
+    </plurals>
     <string name="backing_add_track">Προσθήκη καναλιού</string>
     <string name="backing_track_mute">Σίγαση</string>
     <string name="backing_track_solo">Σόλο</string>

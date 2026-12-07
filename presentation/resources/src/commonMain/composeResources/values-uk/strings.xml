@@ -813,6 +813,14 @@
     <string name="backing_rest">пауза</string>
     <string name="backing_hold">утримано</string>
     <string name="backing_track_locked">тут не редагується</string>
+    <string name="backing_count_in">Відлік</string>
+    <string name="backing_count_in_description">Такти кліків, перш ніж акомпанемент почнеться з тиші</string>
+    <string name="backing_count_in_off">Вимкнено</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d такт</item>
+        <item quantity="few">%1$d такти</item>
+        <item quantity="other">%1$d тактів</item>
+    </plurals>
     <string name="backing_add_track">Додати доріжку</string>
     <string name="backing_track_mute">Вимкнути звук</string>
     <string name="backing_track_solo">Соло</string>

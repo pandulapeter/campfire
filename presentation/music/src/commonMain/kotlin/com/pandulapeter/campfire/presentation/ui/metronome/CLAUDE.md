@@ -44,8 +44,9 @@ on Android with Vibrate on and a click felt (`canBeFelt`; iOS has no background 
 A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment`, `isClickSounding`), the plan's "One
 clock with the metronome" rules:
 
-- Started from silence it starts the engine with the clicks silent and one bar counted in; started under a playing
-  click it comes in from the next bar (`update(fromNextBar = true)`), no count-in. An edit or a mixer change reaches the
+- Started from silence it starts the engine with the clicks silent and the device's count-in
+  (`UserPreferences.backingCountInBars`: none, one bar by default, or two); started under a playing click it comes in
+  from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. An edit or a mixer change reaches the
   engine from the next beat, the loop keeping its place.
 - Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping the backing under sounding clicks
   takes the loop away from the next beat, under silent ones stops the engine. The engine stopped any other way (its

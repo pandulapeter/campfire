@@ -772,6 +772,13 @@
     <string name="backing_rest">pausa</string>
     <string name="backing_hold">tenuto</string>
     <string name="backing_track_locked">non modificabile qui</string>
+    <string name="backing_count_in">Conteggio iniziale</string>
+    <string name="backing_count_in_description">Battute di clic prima che una base parta dal silenzio</string>
+    <string name="backing_count_in_off">Disattivato</string>
+    <plurals name="backing_count_in_bars">
+        <item quantity="one">%1$d battuta</item>
+        <item quantity="other">%1$d battute</item>
+    </plurals>
     <string name="backing_add_track">Aggiungi traccia</string>
     <string name="backing_track_mute">Muto</string>
     <string name="backing_track_solo">Solo</string>
