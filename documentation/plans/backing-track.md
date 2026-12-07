@@ -397,6 +397,13 @@ phrase that stops as its last hit is heard while the engine keeps it sounding un
   pop, rock, ballad, and worship pad. Each judged by ear on the spike's speakers; a test reads every one without a
   problem.
 
+**Done, but the listening:** `files/backing/<id>.cho`, one style a file, listed in the picker's order and read by
+`BuiltInBackingStyles` (`:presentation:music`, `ui/backing`): `boom-chuck`, `waltz` (3/4), `strum`, `folk`, `pop`,
+`rock`, `ballad`, `ballad-six-eight` (6/8, the one style of that meter), and `worship-pad`, the rest in 4/4. The ids
+are the file names and stored values; the `name` inside is only what the picker shows. A test reads each with the
+reader: one named style in its meter, known instruments and tokens, bars splitting their beats evenly. The patterns are
+unjudged by ear until the groovebox (step 7).
+
 ### 6. The controller (`:presentation:state` and `ui/metronome`)
 
 - Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
