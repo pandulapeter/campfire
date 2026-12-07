@@ -13,7 +13,7 @@
 How the app looks and a song is read, played, clicked, and backed: four pages, each drawn identically as a Settings tab of its
 own name and as a page of the Preferences sheet (`dialogs/songDisplay/PreferencesSheet.kt`, `PreferencesContent`). **Never a second UI for the
 same setting**: a page is one component wherever it appears (the Playback page is `ui/metronome`'s
-`MetronomePlaybackSection` and `ui/backing`'s `BackingSection`, also the Metronome tab's second section).
+`MetronomePlaybackSection` and `ui/backing`'s `BackingSection`; the Metronome tab's second section is the first alone).
 
 ## Layout
 
