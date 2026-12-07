@@ -52,4 +52,22 @@ class CounterpartTest {
         assertEquals(entering, first.counterpartIn(parts))
         assertNull(second.counterpartIn(parts))
     }
+
+    @Test
+    fun `a copy being opened goes on with the copy it was matched with once that has finished leaving`() {
+        val left = Copy(isEntering = false)
+        assertEquals(left, counterpartOrFinished(live = null, last = left, isEntering = true, isSwapping = { false }))
+    }
+
+    @Test
+    fun `a copy being opened is alone while the copy it was matched with still swaps but matches it no more`() {
+        val left = Copy(isEntering = false)
+        assertNull(counterpartOrFinished(live = null, last = left, isEntering = true, isSwapping = { true }))
+    }
+
+    @Test
+    fun `a copy being left never goes on with a finished copy`() {
+        val opened = Copy(isEntering = true)
+        assertNull(counterpartOrFinished(live = null, last = opened, isEntering = false, isSwapping = { false }))
+    }
 }
