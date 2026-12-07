@@ -30,6 +30,9 @@ internal class BackingTiming(beats: Int, private val bpm: Int, loopBars: Int) {
     private val barTicks = beats * Accompaniment.TICKS_PER_BEAT
     private val loopTicks = barTicks * loopBars
 
+    /** How long a bar lasts. */
+    val barMillis = millisOf(barTicks)
+
     fun hitOf(track: Int, loopBar: Int, sound: BackingSound, notes: List<Int>, voice: InstrumentVoice): AccompanimentHit {
         val tick = loopBar * barTicks + (sound.start * barTicks).roundToInt()
         val endTick = loopBar * barTicks + (sound.end * barTicks).roundToInt()

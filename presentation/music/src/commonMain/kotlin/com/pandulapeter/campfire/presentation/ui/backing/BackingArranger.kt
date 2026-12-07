@@ -43,9 +43,13 @@ fun arrangeBacking(
     val tracks = style.tracks.mapIndexed { index, track ->
         val instrument = track.kind ?: return@mapIndexed AccompanimentTrack(hits = emptyList(), level = 0f)
         val notes = BackingInstrumentNotes(instrument, chordOf)
-        val hits = (0 until loopBars).flatMap { loopBar ->
+        val written = (0 until loopBars).map { loopBar ->
             val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(bars, loopBar) else null
-            soundsOf(track.pattern, bars, loopBar, setting.timeSignature.beats, instrument == BackingInstrument.BASS, previousChord).mapNotNull { sound ->
+            soundsOf(track.pattern, bars, loopBar, setting.timeSignature.beats, instrument == BackingInstrument.BASS, previousChord)
+        }
+        val sounds = if (notes.voice.isHeld) heldOverBarLines(written, barMillis = timing.barMillis) else written
+        val hits = sounds.flatMapIndexed { loopBar, barSounds ->
+            barSounds.mapNotNull { sound ->
                 notes.notesOf(sound)?.let { timing.hitOf(track = index, loopBar = loopBar, sound = sound, notes = it, voice = notes.voice) }
             }
         }

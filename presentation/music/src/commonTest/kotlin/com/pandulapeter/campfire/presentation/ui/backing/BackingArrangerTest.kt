@@ -154,6 +154,37 @@ class BackingArrangerTest {
     }
 
     @Test
+    fun `a held chord goes on over the bar line into the same chord held`() {
+        val hits = arrange(bars("| G | G | C |"), "pad: ~").hits
+        hits.placed(0, 3840)
+        assertTrue(hits.first().hit.durationMillis in 3900..4000, "${hits.first().hit.durationMillis}")
+    }
+
+    @Test
+    fun `a held chord goes on over one bar line only`() {
+        arrange(bars("| G | G | G | C |"), "pad: ~").hits.placed(0, 3840, 5760)
+    }
+
+    @Test
+    fun `a held chord is struck again past the longest held sound`() {
+        val hits = arrange(bars("| G | G | C |"), "pad: ~", bpm = 20).hits
+        hits.placed(0, 1920, 3840)
+        val atForty = arrange(bars("| G | G | G | C |"), "pad: ~", bpm = 40).hits
+        atForty.placed(0, 3840, 5760)
+        assertTrue(atForty.first().hit.durationMillis in 11_900..12_000, "${atForty.first().hit.durationMillis}")
+    }
+
+    @Test
+    fun `a held chord never goes on over the loop’s end`() {
+        arrange(bars("| G |"), "pad: ~").hits.placed(0)
+    }
+
+    @Test
+    fun `a guitar’s held chord is struck again on every bar`() {
+        arrange(bars("| G | G |"), "guitar: ~").hits.placed(0, 1920)
+    }
+
+    @Test
     fun `four chords in a bar each sound for their quarter`() {
         val roots = arrange(bars("| C F G Am |"), "bass: ~").hits.placed(0, 480, 960, 1440)
         assertEquals(listOf(listOf(36), listOf(29), listOf(31), listOf(33)), roots)

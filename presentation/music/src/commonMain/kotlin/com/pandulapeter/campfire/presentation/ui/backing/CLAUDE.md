@@ -89,6 +89,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
   another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a soft 40 ms chuck, an upstroke softer than a downstroke.
+- **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad), a `~` reaching its bar's end goes on
+  through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at most two
+  bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's longest held
+  sound (16 s), the next bar then striking it again. A guitar's or a bass's `~` is struck every bar.
 - **The loop** is as long as the grid and every pattern take to come round together (past 4,096 bars, the grid's
   length). Each style track is one engine track in its order; an unknown instrument is an empty one at level 0.
 - **Humanizing** is seeded by track and tick, so the same input gives the same hits and an edit leaves the other hits

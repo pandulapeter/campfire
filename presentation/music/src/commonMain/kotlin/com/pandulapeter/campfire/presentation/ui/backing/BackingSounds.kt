@@ -16,7 +16,8 @@ import com.pandulapeter.campfire.chordpro.model.GridStroke
 
 /**
  * One sound of a track in one bar, before it has notes: from [start] to [end] (fractions of the bar), struck as [strike]
- * over the chord named [chord] (null where nothing sounds), with [emphasis].
+ * over the chord named [chord] (null where nothing sounds), with [emphasis]; [isSustained] where a held chord (`~`)
+ * sounds it, which [heldOverBarLines] may hold on into the next bar.
  */
 internal data class BackingSound(
     val start: Double,
@@ -24,6 +25,7 @@ internal data class BackingSound(
     val strike: Strike,
     val chord: String?,
     val emphasis: Emphasis,
+    val isSustained: Boolean = false,
 ) {
 
     sealed interface Strike {
@@ -74,7 +76,14 @@ internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar, isRootOn
         bounds.zipWithNext().forEach { (from, to) ->
             val isFirstOnChange = unanswered.removeAll { it <= from + EPSILON }
             val played = if (isFirstOnChange && strike is BackingSound.Strike.Role) BackingSound.Strike.Role(BackingRole.ROOT) else strike
-            sounds += BackingSound(start = from, end = to, strike = played, chord = bar.chordAt(from), emphasis = emphasis)
+            sounds += BackingSound(
+                start = from,
+                end = to,
+                strike = played,
+                chord = bar.chordAt(from),
+                emphasis = emphasis,
+                isSustained = step is BackingStep.Sustain,
+            )
         }
         index = end
     }
@@ -129,4 +138,4 @@ private fun GridPlayedBar.chordAt(position: Double): String? {
 }
 
 /** Fractions of a bar computed two ways (a step's share, a cell's) differ by rounding alone below this. */
-private const val EPSILON = 1e-9
+internal const val EPSILON = 1e-9
