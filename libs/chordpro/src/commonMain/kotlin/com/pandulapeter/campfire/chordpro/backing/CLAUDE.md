@@ -77,8 +77,9 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   comment line among them stays), and a track left over goes in its column right after the line of the track before
   it in the style, else before the first track line, else after the style line. An unchanged style is the text itself,
   byte for byte.
-- `withStyleRenamed` rewrites only the `name` of the first style of the name, where it stands (a bare-name line becomes
-  `name="…"`), and the `{x_campfire_backing}` line where it names that style. A new name that is empty or already a
+- `withStyleRenamed` rewrites the `name` of every style line of the name, where it stands (a bare-name line becomes
+  `name="…"`), so a shadowed one never takes the old name's place, and the `{x_campfire_backing}` line where it names
+  that style. A new name that is empty or already a
   style's changes nothing, so a rename never hides one style behind another.
 - `withoutStyle` takes out every style of the name (style and track lines), so a shadowed one never takes its place,
   and the `{x_campfire_backing}` line naming it, so the song never falls to a built-in of that id by surprise.
@@ -87,5 +88,12 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   `{x_campfire_backing}` line, else at the end of the directives the song opens with
   (`ChordProHeaderLayout.headerEndIndex`), never appended after the lyrics, unless that place would take another
   style's track lines (it then moves before that style's line) or track lines of none (it moves after them).
-- Not v1, with room left: a `part` attribute and fills (a header ending in a word that is no instrument, such as
-  `kick fill:`, is a muted track to this reader, so a fill written later is silent here rather than played as a beat).
+
+## Later versions
+
+The first release reads every file a version after it writes, so **an app never rewrites what it cannot fully read**:
+an unknown attribute is kept as written, an unknown step token is kept, and a track of an unknown instrument (a later
+`kick fill:` header) plays muted and is written back as it was, its steps moved by beats on a meter change as any
+track's. A change that a reader of the first release could not degrade to "plays less, loses nothing" takes a new
+directive name, which that reader ignores; there is no version marker. Parts, fills, the chain, and swing are step 10's
+(`documentation/plans/backing-track.md`), all inside a style's own style and track lines.

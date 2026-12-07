@@ -109,6 +109,22 @@ class ChordProBackingStyleWritersTest {
     }
 
     @Test
+    fun `a rename renames every style line of the name`() {
+        val twice = song.replace("{x_campfire_style: name=\"Waltz\" time=\"3/4\"}", "{x_campfire_style: name=\"Rock\" part=\"chorus\" feel=loose}")
+        val expected = twice
+            .replace("{x_campfire_backing: Rock}", "{x_campfire_backing: Pop}")
+            .replace("name=\"Rock\" time=\"4/4\"", "name=\"Pop\" time=\"4/4\"")
+            .replace("name=\"Rock\" part=\"chorus\"", "name=\"Pop\" part=\"chorus\"")
+        assertEquals(expected, ChordProBacking.withStyleRenamed(twice, "Rock", "Pop"))
+    }
+
+    @Test
+    fun `a rename never brings a shadowed style forward`() {
+        val twice = "{x_campfire_style: Rock}\n$kick\n{x_campfire_style: name=\"Rock\" part=\"chorus\"}\n$bass"
+        assertNull(ChordProBacking.styleIn(ChordProBacking.withStyleRenamed(twice, "Rock", "Pop"), "Rock"))
+    }
+
+    @Test
     fun `a rename onto a name taken an empty name or an unknown style changes nothing`() {
         listOf("Waltz" to "Rock", "Rock" to "Waltz", "Rock" to " ", "Rock" to "Rock", "Polka" to "Pop").forEach { (name, newName) ->
             assertEquals(song, ChordProBacking.withStyleRenamed(song, name, newName))

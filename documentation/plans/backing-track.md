@@ -538,7 +538,22 @@ iPhone, and laptop speakers.
   the writers already keep) and a one-bar fill per part, played in a part's last bar before another part begins. In a
   song, a grid's label picks the part of its name (the first part otherwise); on the groovebox, a part is a pattern
   slot to switch to while it loops (from the next bar), and slots chain into an arrangement. The format for the fill and
-  the chain is decided in this step, its writers and readers tested as step 2's.
+  the chain is decided in this step, its writers and readers tested as step 2's, within these rules (the defaults taken
+  in the 72nd review, the owner's to overturn here):
+  - **Membership is closed**: a style is its style lines and track lines, nothing else. Parts are style lines of one
+    name with a `part` attribute; swing and the chain are attributes of the first part's line (`swing="0.6"`,
+    `chain="verse verse chorus"`); a fill is a track header word (`kick fill:`, which the reader before this step takes
+    for a muted track of an unknown instrument). No new `x_campfire_*` directive joins a style, so nothing joins
+    `ChordProMetadata.custom` and no writer can orphan a line.
+  - **A part's meter is the first part's**, written on the first line alone (`time` on a later part's line ignored),
+    so `BackingDraftText.withTimeSignature` refits every part together.
+  - **Every writer handles every part**: `withStyle` writes a part over its own line (matched by `part`), `refitted`
+    refits each, `stylesIn` and the picker list a style once, `withoutStyle` and `withStyleRenamed` already take every
+    line of the name.
+  - **No version marker**: what a later version adds degrades to "plays less, loses nothing" for an older reader, or
+    takes a new directive name (`backing/CLAUDE.md`, "Later versions").
+  - **The track sheet keeps its instrument row** for a track of an unknown instrument, so a typed `kik:` stays fixable;
+    a fill's header (`kick fill:`) shows the name the user would be overwriting.
 - **Swing**: a style's `swing` (a share of the off-beat's delay, eighths or sixteenths, as the style's resolution
   says), written in the file since it is the music's; the arranger moves the off-beat steps, humanizing still only
   later. A control on the groovebox beside the time signature.

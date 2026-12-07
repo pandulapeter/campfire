@@ -146,21 +146,23 @@ public object ChordProBacking {
     }
 
     /**
-     * [text] with the first style named [name] named [newName] instead, both as [BackingStyle.normalized] writes a name:
-     * the `name` of its style line rewritten where it stands, every other attribute and every other line kept as
-     * written, and the `{x_campfire_backing}` line renamed with it where it names that style. [text] itself where no
-     * style has that name, or the new one is empty or already a style's (its own included), so that a rename never
-     * hides one style behind another.
+     * [text] with the styles named [name] named [newName] instead, both as [BackingStyle.normalized] writes a name:
+     * the `name` of every style line of that name rewritten where it stands, every other attribute and every other line
+     * kept as written, and the `{x_campfire_backing}` line renamed with them where it names that style. Every line of
+     * the name is renamed, not the first alone, since a later one would otherwise take the old name's place. [text]
+     * itself where no style has that name, or the new one is empty or already a style's (its own included), so that a
+     * rename never hides one style behind another.
      */
     public fun withStyleRenamed(text: String, name: String, newName: String): String {
         val typed = BackingNormalization.name(newName)
+        val normalized = BackingNormalization.name(name)
         val blocks = blocksIn(text)
-        val block = blocks.firstOrNull { it.name == BackingNormalization.name(name) } ?: return text
-        if (typed.isEmpty() || blocks.any { it.name == typed }) return text
+        val renamedBlocks = blocks.filter { it.name == normalized }
+        if (renamedBlocks.isEmpty() || typed.isEmpty() || blocks.any { it.name == typed }) return text
         val edit = BackingEdit()
-        edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed))
+        renamedBlocks.forEach { block -> edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed)) }
         val renamed = edit.applyTo(text)
-        return if (playedStyleName(text) == block.name) withStyleName(renamed, typed) else renamed
+        return if (playedStyleName(text) == normalized) withStyleName(renamed, typed) else renamed
     }
 
     /**
