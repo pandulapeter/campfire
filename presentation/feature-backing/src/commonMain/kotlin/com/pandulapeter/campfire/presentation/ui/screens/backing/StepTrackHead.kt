@@ -13,7 +13,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absolutePadding
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +32,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 
 /**
- * A track's pinned head: its instrument alone, cut short rather than wrapped, so every row keeps one height, opening the
- * track's sheet (its mute, solo, volume, and instrument). A track the mix silences, muted or left out of a solo, is
+ * A track's pinned head: its name ([trackNameOf]) in up to two lines, cut short after the second, a row growing taller
+ * rather than cutting the first at a large text size, opening the track's sheet (its mute, solo, volume, and instrument). A track the mix silences, muted or left out of a solo, is
  * drawn faded, so what is heard can be read off the grid. Always on the left of its row, its steps running rightwards
  * in every language, so its gap before the steps is on its right.
  */
@@ -51,7 +51,7 @@ internal fun StepTrackHead(
     Box(
         modifier = modifier
             .width(TRACK_HEAD_WIDTH)
-            .height(CELL_HEIGHT)
+            .heightIn(min = CELL_HEIGHT)
             .absolutePadding(right = 4.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(onClickLabel = stringResource(Res.string.backing_track_settings), role = Role.Button, onClick = onClick)
@@ -61,8 +61,8 @@ internal fun StepTrackHead(
         Text(
             modifier = Modifier.alpha(alpha),
             text = trackNameOf(track),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

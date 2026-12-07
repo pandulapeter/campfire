@@ -785,6 +785,8 @@
     <string name="backing_track_mute">Mute</string>
     <string name="backing_track_solo">Solo</string>
     <string name="backing_track_settings">Track settings</string>
+    <string name="backing_track_named">%1$s · %2$s</string>
+    <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">
         <item quantity="one">%1$s bar</item>
         <item quantity="other">%1$s bars</item>

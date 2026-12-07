@@ -128,4 +128,16 @@ class StepGridTest {
         assertEquals(hit, (once.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
         assertEquals(rest, (twice.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
     }
+
+    @Test
+    fun `a written track name reaches the grid`() {
+        val grid = stepGridOf(style("rhythm guitar: x . x .", "lead guitar: R . . .", "bass: R . . ."))
+        assertEquals(listOf("rhythm", "lead", null), grid.tracks.map { it.name })
+    }
+
+    @Test
+    fun `a second track of an instrument is numbered and the first is not`() {
+        val tracks = style("guitar: x . x .", "bass: R . . .", "guitar: R . . .", "guitar: x x x x").tracks
+        assertEquals(listOf(0, 0, 1, 2), tracks.indices.map { sameInstrumentIndexOf(tracks, it) })
+    }
 }

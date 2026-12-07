@@ -44,6 +44,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -61,6 +62,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
@@ -411,6 +413,21 @@ internal class BackingFlowTest {
         val item = onNode(hasText(third) and hasClickAction()).getBoundsInRoot()
         val words = onNode(hasText(third) and !hasClickAction(), useUnmergedTree = true).getBoundsInRoot()
         assertTrue(words.right < item.right - 24.dp, "The step's dropdown is not laid out from the right.")
+    }
+
+    @Test
+    fun `two guitars read apart at large text`() = runAppTest(appearance = TestAppearance(textScale = 2f)) {
+        openBacking()
+        val guitar = string(Res.string.instrument_guitar)
+        tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
+        // At twice the text size the menu's entries may lie past the window's edge, where a touch lands on nothing.
+        onNode(hasText(guitar) and hasClickAction() and hasAnyAncestor(isPopup())).performSemanticsAction(SemanticsActions.OnClick)
+        val second = trackHead(string(Res.string.backing_track_numbered, guitar, 2))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(second).fetchSemanticsNodes().isNotEmpty() }
+        onNode(trackHead(guitar)).assertExists()
+        val head = onNode(second).getBoundsInRoot()
+        val words = onNode(hasText(string(Res.string.backing_track_numbered, guitar, 2)) and !hasClickAction(), useUnmergedTree = true).getBoundsInRoot()
+        assertTrue(head.height >= words.height, "The head cuts its name at a large text size.")
     }
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */

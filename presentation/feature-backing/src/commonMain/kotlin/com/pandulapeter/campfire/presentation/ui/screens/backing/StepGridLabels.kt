@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingRole
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_clap
 import com.pandulapeter.campfire.presentation.resources.backing_hold
@@ -35,6 +36,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_track_named
+import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
@@ -94,9 +97,20 @@ internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String {
     return stringResource(Res.string.backing_step_choice, stringResource(name), stepMarkOf(step))
 }
 
-/** The head of a track: its instrument's name, or the instrument as written where Campfire does not play it. */
+/**
+ * The head of a track and its sheet's title: its instrument's name (or the instrument as written where Campfire does not
+ * play it), then the track's own name where the file gives one ("Guitar · rhythm"), else its number among the tracks of
+ * its instrument from the second on ("Guitar 2"), so that two tracks of one instrument read apart.
+ */
 @Composable
-internal fun trackNameOf(track: StepGridTrack): String = track.instrument?.let { instrumentNameOf(it) } ?: track.written
+internal fun trackNameOf(track: StepGridTrack): String {
+    val instrument = track.instrument?.let { instrumentNameOf(it) } ?: track.written
+    return when {
+        track.name != null -> textResource(Res.string.backing_track_named, instrument, track.name)
+        track.sameInstrumentBefore > 0 -> stringResource(Res.string.backing_track_numbered, instrument, track.sameInstrumentBefore + 1)
+        else -> instrument
+    }
+}
 
 /** An instrument's name, as a track's head and the instrument choices show it. */
 @Composable

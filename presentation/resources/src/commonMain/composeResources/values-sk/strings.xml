@@ -824,6 +824,8 @@
     <string name="backing_track_mute">Stlmiť</string>
     <string name="backing_track_solo">Sólo</string>
     <string name="backing_track_settings">Nastavenia stopy</string>
+    <string name="backing_track_named">%1$s · %2$s</string>
+    <string name="backing_track_numbered">%1$s %2$d</string>
     <plurals name="backing_pattern_bars">
         <item quantity="one">%1$s takt</item>
         <item quantity="few">%1$s takty</item>

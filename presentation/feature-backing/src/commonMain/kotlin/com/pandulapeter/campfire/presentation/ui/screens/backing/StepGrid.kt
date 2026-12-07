@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingRole
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 
 /**
  * A style as the step grid draws it: every track at one resolution, [steps] cells a bar, its [bars] one after another in
@@ -32,6 +33,9 @@ internal data class StepGrid(
  * One track of a [StepGrid], by its [index] among the style's tracks.
  *
  * @param written The instrument as the file writes it, which names a track of one Campfire does not play.
+ * @param name The track's own name as the file writes it (`rhythm` of `rhythm guitar:`), or null for none.
+ * @param sameInstrumentBefore How many tracks before it play the same instrument ([sameInstrumentIndexOf]), which numbers
+ *   a second one with no name of its own.
  * @param bars Each bar of the track's own pattern spread over the grid's resolution, or null for a track the grid cannot
  *   edit: one following the strum row, one of an instrument Campfire does not play, or one whose steps do not divide
  *   into the grid's resolution. It is played as written all the same.
@@ -40,6 +44,8 @@ internal data class StepGridTrack(
     val index: Int,
     val instrument: BackingInstrument?,
     val written: String,
+    val name: String?,
+    val sameInstrumentBefore: Int,
     val bars: List<List<BackingStep>>?,
 ) {
     /** The cells of the grid's bar [bar], the track's own pattern coming round as often as it fits. */
@@ -78,6 +84,8 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
             index = index,
             instrument = instrument,
             written = track.instrument,
+            name = track.name?.takeIf { it.isNotBlank() },
+            sameInstrumentBefore = sameInstrumentIndexOf(style.tracks, index),
             bars = if (instrument == null || pattern == null) null else spreadBars(pattern.bars, steps, instrument.isDrum),
         )
     }
@@ -87,6 +95,15 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
         beats = style.beats,
         tracks = tracks,
     )
+}
+
+/**
+ * How many of [tracks] before the one at [index] play its instrument (the same written token, so that two tracks of one
+ * Campfire does not play are told apart too): 0 for the first of its instrument.
+ */
+internal fun sameInstrumentIndexOf(tracks: List<BackingTrack>, index: Int): Int {
+    val instrument = tracks.getOrNull(index)?.instrument ?: return 0
+    return tracks.take(index).count { it.instrument == instrument }
 }
 
 /**
