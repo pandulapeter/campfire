@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_clap
-import com.pandulapeter.campfire.presentation.resources.backing_hold
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_open_hat
 import com.pandulapeter.campfire.presentation.resources.backing_pad
