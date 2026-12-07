@@ -25,6 +25,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  *   its own, since a scale is played on any instrument, chords or not.
  * @property areScaleSuggestionsEnabled Whether songs and chord sheets suggest scales, which follows the Scale suggestions
  *   switch, disabled by the Scales switch, as the chord diagrams follow theirs.
+ * @property areBackingTracksEnabled Whether the Backing screen is there, and with it a grid's play button, Edit backing, and
+ *   the backing's mixer.
  */
 data class FeatureSwitches(
     val areSongsEnabled: Boolean,
@@ -34,6 +36,7 @@ data class FeatureSwitches(
     val isChordLibraryEnabled: Boolean,
     val areScalesEnabled: Boolean,
     val areScaleSuggestionsEnabled: Boolean,
+    val areBackingTracksEnabled: Boolean = true,
 ) {
 
     companion object {
@@ -47,6 +50,7 @@ data class FeatureSwitches(
             isChordLibraryEnabled = preferences?.isChordLibraryEnabled != false,
             areScalesEnabled = preferences?.areScalesEnabled != false,
             areScaleSuggestionsEnabled = preferences?.areScalesEnabled != false && preferences?.areScaleSuggestionsEnabled != false,
+            areBackingTracksEnabled = preferences?.areBackingTracksEnabled != false,
         )
     }
 }

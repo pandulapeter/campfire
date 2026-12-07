@@ -93,6 +93,15 @@ internal class FeatureDestinationsTest {
     }
 
     @Test
+    fun `the backing tracks are on by default and switched off take the backing screen`() {
+        assertTrue(FeatureSwitches.of(null).areBackingTracksEnabled)
+        assertTrue(FeatureSwitches.of(testPreferences()).areBackingTracksEnabled)
+        assertTrue(CampfireDestination.isEnabled(CampfireDestination.Backing, features()))
+        assertFalse(CampfireDestination.isEnabled(CampfireDestination.Backing, features().copy(areBackingTracksEnabled = false)))
+        assertFalse(CampfireDestination.isEnabled(CampfireDestination.Backing, FeatureSwitches.of(testPreferences().copy(areBackingTracksEnabled = false))))
+    }
+
+    @Test
     fun `an address of a feature switched off opens the songs`() {
         val songs = NavigationState(backStack = listOf(CampfireDestination.Songs), isSongsSearchOpen = false, isSetlistsSearchOpen = false, settingsTab = SettingsTab.HOME)
         val metronome = songs.copy(backStack = songs.backStack + CampfireDestination.Metronome)

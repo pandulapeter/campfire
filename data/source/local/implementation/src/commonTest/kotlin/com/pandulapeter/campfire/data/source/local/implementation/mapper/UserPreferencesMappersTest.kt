@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
+import com.pandulapeter.campfire.data.model.preferences.BackingChannel
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.SongOpens
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
@@ -17,6 +19,7 @@ import com.pandulapeter.campfire.data.model.preferences.RandomPicksSeed
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.source.local.implementation.model.BackingChannelDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.MetronomeSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.PrintSettingsDocument
@@ -158,6 +161,7 @@ internal class UserPreferencesMappersTest {
         assertEquals(true, defaults.areScaleSuggestionsEnabled)
         assertEquals(false, defaults.areChordDegreesEnabled)
         assertEquals(true, defaults.isChordLibraryEnabled)
+        assertEquals(true, defaults.areBackingTracksEnabled)
         val scalesOff = defaults.copy(areScalesEnabled = false, areScaleSuggestionsEnabled = false, areChordDegreesEnabled = false, isChordLibraryEnabled = false)
         assertEquals(scalesOff, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(scalesOff.toDocument())).document.toModel())
         val lyricsOnly = UserPreferencesDocumentFormat.decode("""{"isLyricsOnlyModeEnabled":true}""").document
@@ -384,6 +388,18 @@ internal class UserPreferencesMappersTest {
         assertEquals(settings, reloaded.metronomeSettings)
         assertEquals(mapOf("a.cho" to 96), reloaded.tempos)
         assertEquals(MetronomeSettings(), UserPreferencesDocumentFormat.decode("{}").document.toModel().metronomeSettings)
+    }
+
+    @Test
+    fun `the backing mixer survives saving and reloading and a volume out of range is held within it`() {
+        val mixer = BackingMixer(channels = mapOf("bass" to BackingChannel(volume = 0.3f, isMuted = true), "keys" to BackingChannel(volume = 0.5f)))
+        val preferences = UserPreferencesDocument().toModel().copy(areBackingTracksEnabled = false, backingMixer = mixer)
+        val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
+        assertEquals(mixer, reloaded.backingMixer)
+        assertEquals(false, reloaded.areBackingTracksEnabled)
+        assertEquals(BackingMixer(), UserPreferencesDocumentFormat.decode("{}").document.toModel().backingMixer)
+        val outOfRange = UserPreferencesDocument(backingMixer = mapOf("drums" to BackingChannelDocument(volume = 4f), "pad" to BackingChannelDocument(volume = Float.NaN)))
+        assertEquals(mapOf("drums" to BackingChannel(volume = 1f), "pad" to BackingChannel(volume = 1f)), outOfRange.toModel().backingMixer.channels)
     }
 
     @Test

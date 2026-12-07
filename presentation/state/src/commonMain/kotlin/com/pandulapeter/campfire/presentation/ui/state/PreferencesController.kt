@@ -173,6 +173,8 @@ class PreferencesController(
 
     fun setTunerEnabled(value: Boolean) = changeUserPreferences { copy(isTunerEnabled = value) }
 
+    fun setBackingTracksEnabled(value: Boolean) = changeUserPreferences { copy(areBackingTracksEnabled = value) }
+
     fun setChordDegreesEnabled(value: Boolean) = changeUserPreferences { copy(areChordDegreesEnabled = value) }
 
     fun setScalesEnabled(value: Boolean) = changeUserPreferences { copy(areScalesEnabled = value) }

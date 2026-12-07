@@ -107,6 +107,8 @@ object BrowserRoutes {
                 is CampfireDestination.SongEditor -> add(if (destination.isNewSong) lastOrNull() ?: ROOT else "$SONG/${songPathSegment(destination.fileName)}/$EDIT")
                 CampfireDestination.ImportReport -> add(IMPORT)
                 is CampfireDestination.Onboarding -> add(lastOrNull() ?: ROOT)
+                // Nothing opens the Backing screen yet, so it has no address of its own to come back to.
+                CampfireDestination.Backing -> add(lastOrNull() ?: ROOT)
             }
         }
         // Anything drawn over the song stops it, so this entry is a passing one under a dialog opened over it.

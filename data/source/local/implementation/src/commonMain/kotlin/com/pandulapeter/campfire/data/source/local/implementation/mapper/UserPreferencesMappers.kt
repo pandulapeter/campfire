@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
+import com.pandulapeter.campfire.data.model.preferences.BackingChannel
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
@@ -19,6 +21,7 @@ import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
+import com.pandulapeter.campfire.data.source.local.implementation.model.BackingChannelDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.MetronomeSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.PrintSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSettingsDocument
@@ -76,6 +79,8 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     areScaleSuggestionsEnabled = areScaleSuggestionsEnabled,
     isDockMetronomeEnabled = isDockMetronomeEnabled,
     isDockTunerEnabled = isDockTunerEnabled,
+    areBackingTracksEnabled = areBackingTracksEnabled,
+    backingMixer = BackingMixer(channels = backingMixer.filterKeys { it.isNotBlank() }.mapValues { (_, channel) -> channel.toModel() }),
     instrument = instrument(),
     tunings = tunings().filterValues { it.isNotBlank() },
     toolCapo = toolCapo.coerceIn(Song.CAPO_RANGE),
@@ -153,6 +158,8 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     areScaleSuggestionsEnabled = areScaleSuggestionsEnabled,
     isDockMetronomeEnabled = isDockMetronomeEnabled,
     isDockTunerEnabled = isDockTunerEnabled,
+    areBackingTracksEnabled = areBackingTracksEnabled,
+    backingMixer = backingMixer.channels.mapValues { (_, channel) -> BackingChannelDocument(volume = channel.volume, isMuted = channel.isMuted) },
     instrument = instrument.id,
     tunings = tunings,
     toolCapo = toolCapo,
@@ -249,6 +256,8 @@ internal fun MetronomeSettingsDocument.toModel() = MetronomeSettings(
     timeSignature = timeSignature,
     isChangeOnNextBar = isChangeOnNextBar,
 )
+
+private fun BackingChannelDocument.toModel() = BackingChannel(volume = volume.takeIf { it.isFinite() }?.toVolumeStep() ?: 1f, isMuted = isMuted)
 
 /**
  * The nearest step of a volume stored by a version whose slider had none. Only silence itself reads as silence: a volume

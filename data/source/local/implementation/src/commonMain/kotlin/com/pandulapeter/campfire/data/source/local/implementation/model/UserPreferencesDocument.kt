@@ -71,6 +71,8 @@ internal data class UserPreferencesDocument(
     val areScaleSuggestionsEnabled: Boolean = true,
     val isDockMetronomeEnabled: Boolean = true,
     val isDockTunerEnabled: Boolean = true,
+    val areBackingTracksEnabled: Boolean = true,
+    val backingMixer: Map<String, BackingChannelDocument> = emptyMap(),
     val instrument: String = "",
     val tunings: Map<String, String> = emptyMap(),
     val toolCapo: Int = 0,
@@ -145,6 +147,13 @@ internal data class PrintSettingsDocument(
     /** Null in a document written before the running order had a switch of its own, which [showMetadata] then stands for. */
     val showOverviewDetails: Boolean? = null,
     val exportsAsPlayed: Boolean = true,
+)
+
+/** One kind of instrument of the backing's mix, by the kind's id in [UserPreferencesDocument.backingMixer]. */
+@Serializable
+internal data class BackingChannelDocument(
+    val volume: Float = 1f,
+    val isMuted: Boolean = false,
 )
 
 /**

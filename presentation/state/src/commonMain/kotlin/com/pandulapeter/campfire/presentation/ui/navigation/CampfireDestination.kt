@@ -69,7 +69,7 @@ sealed interface CampfireDestination : NavKey {
          * Whether [destination] belongs to a feature that is switched on: the songs screen, a song, and its editor to the
          * songs, the setlists screen and a song read from a setlist to the setlists too, the metronome screen to the
          * metronome, the tuner screen to the tuner, the chords screen to the chord diagrams, the scales screen to the
-         * scales. Everything else is always there.
+         * scales, the Backing screen to the backing tracks. Everything else is always there.
          */
         internal fun isEnabled(destination: CampfireDestination, features: FeatureSwitches) = when (destination) {
             Songs, is SongEditor -> features.areSongsEnabled
@@ -78,6 +78,7 @@ sealed interface CampfireDestination : NavKey {
             Tuner -> features.isTunerEnabled
             Chords -> features.isChordLibraryEnabled
             Scales -> features.areScalesEnabled
+            Backing -> features.areBackingTracksEnabled
             is SongDetails -> if (destination.setlistFileName == null) features.areSongsEnabled else features.areSetlistsEnabled
             else -> true
         }
@@ -118,6 +119,15 @@ sealed interface CampfireDestination : NavKey {
     @Serializable
     data object Settings : TopLevel {
         override val contentKey = "settings"
+    }
+
+    /**
+     * The Backing screen, the groovebox: the third screen a click may play on, and the only one a backing track is
+     * started from until a song's grids play their own (`ui/metronome`).
+     */
+    @Serializable
+    data object Backing : CampfireDestination {
+        override val contentKey = "backing"
     }
 
     /**

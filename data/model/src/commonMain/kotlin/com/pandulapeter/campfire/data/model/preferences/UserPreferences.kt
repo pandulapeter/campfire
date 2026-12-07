@@ -181,6 +181,10 @@ data class UserPreferences(
      * there. Off only takes them off the song's screen; the Metronome tab is [isMetronomeEnabled]'s.
      */
     val isDockMetronomeEnabled: Boolean = true,
+    /** Whether the app has backing tracks (the Backing screen, a grid's play button, Edit backing, the mixer); off only hides. */
+    val areBackingTracksEnabled: Boolean = true,
+    /** The backing's volume and mute per instrument kind. Never exported or synced, and never in a file: one device's mix. */
+    val backingMixer: BackingMixer = BackingMixer(),
     /**
      * Whether song details' dock holds a way to the tuner (its tuner pill, or its tuner button). Off, the tuner is still
      * reached from the song's menu and the Playing sheet; the Tuner tab is [isTunerEnabled]'s.
@@ -333,10 +337,7 @@ data class UserPreferences(
         const val MAX_BACKGROUND_WARMTH = 4
     }
 
-    /**
-     * What several selected values of one filter group mean together: a song that carries any one of them, or one
-     * that carries all.
-     */
+    /** What several selected values of one filter group mean together: a song that carries any one of them, or one that carries all. */
     enum class MatchMode(val id: String) {
         ANY("any"),
         ALL("all"),
