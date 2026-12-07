@@ -21,9 +21,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
- * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), one grid, and the style it plays as a
- * copy of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block under it), read and written through
- * `:libs:chordpro` alone, so that the screen and `backingLoopOf` read the same text the same way.
+ * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), its sections (labelled grids), and the
+ * style it plays as a copy of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block under it), read and
+ * written through `:libs:chordpro` alone, so that the screen and `backingLoopOf` read the same text the same way.
  */
 object BackingDraftText {
 

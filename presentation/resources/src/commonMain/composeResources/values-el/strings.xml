@@ -794,6 +794,15 @@
     </plurals>
     <string name="backing_bar">Μέτρο %1$d</string>
     <string name="backing_add_bar">Προσθήκη μέτρου</string>
+    <string name="backing_section_untitled">Ενότητα %1$d</string>
+    <string name="backing_add_section">Προσθήκη ενότητας</string>
+    <string name="backing_section_name">Όνομα</string>
+    <string name="backing_section_name_title">Όνομα ενότητας</string>
+    <string name="backing_section_other_name">Άλλο…</string>
+    <string name="backing_section_times">Φορές που παίζεται</string>
+    <string name="backing_section_repeats_written">Οι επαναλήψεις αυτής της ενότητας είναι γραμμένες στα μέτρα της και μένουν όπως είναι.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Επανάληψη μέτρου</string>
     <string name="backing_bar_parts">Μέρη του μέτρου</string>
     <string name="backing_bar_halves">Δύο συγχορδίες σε αυτό το μέρος</string>

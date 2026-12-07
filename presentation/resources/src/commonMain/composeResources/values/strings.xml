@@ -796,6 +796,15 @@
          bar holding the chord before it. -->
     <string name="backing_bar">Bar %1$d</string>
     <string name="backing_add_bar">Add bar</string>
+    <string name="backing_section_untitled">Section %1$d</string>
+    <string name="backing_add_section">Add section</string>
+    <string name="backing_section_name">Name</string>
+    <string name="backing_section_name_title">Section name</string>
+    <string name="backing_section_other_name">Other…</string>
+    <string name="backing_section_times">Times played</string>
+    <string name="backing_section_repeats_written">This section’s repeats are written in its bars, and stay as they are.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Repeat bar</string>
     <string name="backing_bar_parts">Parts of the bar</string>
     <string name="backing_bar_halves">Two chords in this part</string>

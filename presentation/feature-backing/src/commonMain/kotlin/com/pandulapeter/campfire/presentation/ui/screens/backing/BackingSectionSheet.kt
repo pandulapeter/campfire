@@ -1,0 +1,207 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_section_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
+import com.pandulapeter.campfire.presentation.resources.backing_section_times
+import com.pandulapeter.campfire.presentation.resources.duplicate
+import com.pandulapeter.campfire.presentation.resources.ic_duplicate
+import com.pandulapeter.campfire.presentation.resources.ic_move_down
+import com.pandulapeter.campfire.presentation.resources.ic_move_up
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
+import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+
+/**
+ * What a section's head opens: its name (the usual ones, or Other, typed), how many times it plays (where its repeats
+ * are not written in its bars, which it then says), Duplicate, Move up and Move down where the section can move, with
+ * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
+ * next beat, so the close button only closes it.
+ *
+ * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
+ * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
+ */
+@Composable
+internal fun BackingSectionSheet(
+    title: String,
+    label: String?,
+    passes: Int?,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    canRemove: Boolean,
+    onLabelChanged: (String?) -> Unit,
+    onPassesChanged: (Int) -> Unit,
+    onDuplicate: () -> Unit,
+    onMoved: ((offset: Int) -> Unit)?,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) = CampfireBottomSheet(
+    title = title,
+    actions = if (canRemove) {
+        { close ->
+            BottomSheetConfirmButton(
+                // Ctrl / Cmd + S presses Save, Create, or Done, never a removal.
+                isSaveShortcut = false,
+                onClick = {
+                    onRemove()
+                    close()
+                },
+            ) { Text(stringResource(Res.string.song_file_remove)) }
+        }
+    } else {
+        null
+    },
+    onDismiss = onDismiss,
+) { contentPadding ->
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .fillMaxWidth()
+            .fadingTopEdge(scrollState, sheetContainerColor())
+            .bounceVerticalScroll(scrollState)
+            .padding(contentPadding)
+            .padding(bottom = 16.dp),
+    ) {
+        SettingsSectionTitle(text = stringResource(Res.string.backing_section_name))
+        SectionNames(label = label, onLabelChanged = onLabelChanged)
+        SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))
+        if (passes == null) {
+            SettingsMessage(text = stringResource(Res.string.backing_section_repeats_written))
+        } else {
+            SegmentedChoice(
+                options = passChoicesOf(passes).map { count -> count to count.toString() },
+                selected = passes,
+                onSelected = onPassesChanged,
+            )
+        }
+        SectionActions(
+            canMoveUp = canMoveUp,
+            canMoveDown = canMoveDown,
+            onDuplicate = onDuplicate,
+            onMoved = onMoved,
+        )
+    }
+}
+
+/** The usual names as chips, the section's own marked, then Other, which asks for one ([SectionNameSheet]). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SectionNames(
+    label: String?,
+    onLabelChanged: (String?) -> Unit,
+) {
+    val names = sectionNameChoices()
+    var isNaming by remember { mutableStateOf(false) }
+    if (isNaming) {
+        SectionNameSheet(
+            name = label.orEmpty(),
+            onNamed = onLabelChanged,
+            onDismiss = { isNaming = false },
+        )
+    }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        names.forEach { name ->
+            SelectableChip(
+                isSelected = label == name,
+                role = Role.RadioButton,
+                onClick = { if (label != name) onLabelChanged(name) },
+            ) { contentColor -> Text(text = name, style = MaterialTheme.typography.labelLarge, color = contentColor) }
+        }
+        val other = label?.takeIf { it !in names }
+        SelectableChip(
+            isSelected = other != null,
+            role = Role.RadioButton,
+            onClick = { isNaming = true },
+        ) { contentColor ->
+            Text(text = other ?: stringResource(Res.string.backing_section_other_name), style = MaterialTheme.typography.labelLarge, color = contentColor)
+        }
+    }
+}
+
+/** Duplicate, then Move up and Move down where the section can move. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SectionActions(
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onDuplicate: () -> Unit,
+    onMoved: ((offset: Int) -> Unit)?,
+) = FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    SectionAction(icon = Res.drawable.ic_duplicate, label = Res.string.duplicate, onClick = onDuplicate)
+    if (onMoved != null) {
+        SectionAction(icon = Res.drawable.ic_move_up, label = Res.string.setlists_move_up, isEnabled = canMoveUp, onClick = { onMoved(-1) })
+        SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, isEnabled = canMoveDown, onClick = { onMoved(1) })
+    }
+}
+
+@Composable
+private fun SectionAction(
+    icon: DrawableResource,
+    label: StringResource,
+    isEnabled: Boolean = true,
+    onClick: () -> Unit,
+) = FilledTonalButton(enabled = isEnabled, onClick = onClick) {
+    Icon(modifier = Modifier.size(18.dp), painter = painterResource(icon), contentDescription = null)
+    Spacer(modifier = Modifier.width(8.dp))
+    Text(stringResource(label))
+}
+
+/** The times offered: one to four, and the section's own where it plays more. */
+private fun passChoicesOf(passes: Int) = (PASS_CHOICES + passes).distinct().sorted()
+
+private val PASS_CHOICES = listOf(1, 2, 3, 4)

@@ -91,15 +91,26 @@
 
 ## The chord lane
 
-- **Under the step grid** (`BackingChordLane`): the grid's written bars (`ChordLane`), a bar per cell, wrapping, then
-  Add bar (holding the chord the lane ends on). Signs, repeats, and voltas stay as written. Chords drawn in the
+- **Under the step grid** (`BackingChordLane`), a chart of the draft's sections, each a labelled grid
+  (`ChordProGridSections`, `ChordLane`), played one after another: its name over its bars, a row per written line, a
+  bar per cell, wrapping, then Add bar after its last (holding the chord the section ends on; a fifth bar starts a row,
+  as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the
   reader's notation, written in the standard one.
+- **A section's head** (its label, else "Section 2"; the times it plays, the pass heard while it plays; a pencil) opens
+  its sheet (`BackingSectionSheet`, nothing to save): the editor's section names as chips in the reader's language,
+  since a label is the player's words, and Other (`SectionNameSheet`); the times it plays, 1 to 4 (its own where more),
+  written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
+  Remove while another section is left. The sheet follows a moved section. **Add section** (under the last) is a
+  dropdown of the same names and Other; a new section is four bars of the chord the lane ends on.
+- Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
   only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.
-- **The bar lit is the one heard**: the beat's `accompanimentBar` round the heard bars, matched by `line` and `bar`
-  (`litBarOf`), so a repeat lights its written bars on every pass.
+- **The bar lit is the one heard**: the beat's `accompanimentBar` round the heard bars of every section, matched by
+  the grid, `line`, and `bar` (`litBarOf`), so a repeat lights its written bars on every pass; its section's head is lit
+  with it (`litPassOf` counting a repeated section's pass).
 - **A bar's sheet** (`BackingBarSheet`, nothing to save): the bar's parts (1 to 4), the part picked, its halves
   (`C~G`), its chord (`BarChordPicker`: Previous chord, the keys as the Chords tab spells them, its qualities), Repeat
   bar, and Remove while another bar is left. Only what a grid can say: a half never holds; slash chords are kept, not
   offered. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
-- Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held.
+- Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held; a section
+  added, renamed, duplicated, moved, or removed, and the times it plays, never its name.

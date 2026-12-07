@@ -794,6 +794,15 @@
     </plurals>
     <string name="backing_bar">%1$d. ütem</string>
     <string name="backing_add_bar">Ütem hozzáadása</string>
+    <string name="backing_section_untitled">%1$d. rész</string>
+    <string name="backing_add_section">Rész hozzáadása</string>
+    <string name="backing_section_name">Név</string>
+    <string name="backing_section_name_title">A rész neve</string>
+    <string name="backing_section_other_name">Egyéb…</string>
+    <string name="backing_section_times">Ennyiszer szól</string>
+    <string name="backing_section_repeats_written">Ennek a résznek az ismétlései az ütemeiben vannak leírva, és úgy maradnak.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Ütem ismétlése</string>
     <string name="backing_bar_parts">Az ütem részei</string>
     <string name="backing_bar_halves">Két akkord ebben a részben</string>

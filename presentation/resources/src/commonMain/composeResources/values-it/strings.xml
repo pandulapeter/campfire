@@ -794,6 +794,15 @@
     </plurals>
     <string name="backing_bar">Battuta %1$d</string>
     <string name="backing_add_bar">Aggiungi battuta</string>
+    <string name="backing_section_untitled">Sezione %1$d</string>
+    <string name="backing_add_section">Aggiungi sezione</string>
+    <string name="backing_section_name">Nome</string>
+    <string name="backing_section_name_title">Nome della sezione</string>
+    <string name="backing_section_other_name">Altro…</string>
+    <string name="backing_section_times">Volte suonata</string>
+    <string name="backing_section_repeats_written">Le ripetizioni di questa sezione sono scritte nelle sue battute e restano come sono.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Ripeti battuta</string>
     <string name="backing_bar_parts">Parti della battuta</string>
     <string name="backing_bar_halves">Due accordi in questa parte</string>

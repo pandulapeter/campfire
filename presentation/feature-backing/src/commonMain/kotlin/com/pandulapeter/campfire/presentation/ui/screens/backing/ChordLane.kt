@@ -11,21 +11,33 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridWriter
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
-import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
+import com.pandulapeter.campfire.chordpro.grid.GridSection
 
 /**
- * The draft's chord lane: the written bars of its grid ([bars], as `ChordProGridWriter` reads and edits them), and the
- * bars in the order they are heard, by which the bar the loop plays is found among the written ones.
+ * The draft's chord lane, a chart of its sections (its grids, as `ChordProGridSections` reads and edits them), and the
+ * bars in the order they are heard, every section after the one before, by which the bar the loop plays is found among
+ * the written ones. A bar is named by its index among [bars], every section's bars one after another.
  */
 @Immutable
 internal data class ChordLane(
-    val environment: Int,
-    val bars: List<GridLaneBar>,
-    private val heard: List<GridPlayedBar>,
+    val sections: List<GridSection>,
+    private val heard: List<HeardBar>,
 ) {
+
+    /** Every section's written bars, one after another. */
+    val bars: List<GridLaneBar> = sections.flatMap { it.bars }
+
+    private val sectionOfBar: List<Int> = sections.flatMapIndexed { index, section -> List(section.bars.size) { index } }
+
+    /** The index among [sections] of the section the bar at [index] is in. */
+    fun sectionOf(index: Int): Int? = sectionOfBar.getOrNull(index)
+
+    /** The index among [bars] of the first bar of the section at [section]. */
+    fun firstBarOf(section: Int): Int = sections.take(section).sumOf { it.bars.size }
 
     /**
      * The index among [bars] of the bar heard at the loop's bar [loopBar]: the arranger plays the heard bars round from
@@ -35,39 +47,103 @@ internal data class ChordLane(
     fun litBarOf(loopBar: Int): Int? {
         if (heard.isEmpty()) return null
         val played = heard[loopBar.mod(heard.size)]
-        return bars.indexOfFirst { it.line == played.line && it.bar == played.bar }.takeIf { it >= 0 }
+        val section = sections.indexOfFirst { it.environment == played.environment }.takeIf { it >= 0 } ?: return null
+        val index = sections[section].bars.indexOfFirst { it.line == played.line && it.bar == played.bar }.takeIf { it >= 0 } ?: return null
+        return firstBarOf(section) + index
+    }
+
+    /**
+     * The pass of its section the loop's bar [loopBar] is heard on (1 for the first), where that section plays more than
+     * once by its passes ([GridSection.passes]); null otherwise, a section writing repeats of its own included.
+     */
+    fun litPassOf(loopBar: Int): Int? {
+        if (heard.isEmpty()) return null
+        val at = loopBar.mod(heard.size)
+        val environment = heard[at].environment
+        val section = sections.firstOrNull { it.environment == environment }?.takeIf { (it.passes ?: 1) > 1 } ?: return null
+        var start = at
+        while (start > 0 && heard[start - 1].environment == environment) start--
+        return (at - start) / section.bars.size.coerceAtLeast(1) + 1
     }
 
     /** The text with the bar at [index] holding [cells], an edit of the bar's own. */
     fun withBar(text: String, index: Int, cells: List<List<String>>) =
-        bars.getOrNull(index)?.let { ChordProGridWriter.withBar(text, environment, it.line, it.bar, cells) } ?: text
+        edit(index, text) { environment, bar -> ChordProGridWriter.withBar(text, environment, bar.line, bar.bar, cells) }
 
     /** The text with a copy of the bar at [index] after it, its cells as they are written. */
     fun withBarRepeated(text: String, index: Int) =
-        bars.getOrNull(index)?.let { ChordProGridWriter.withBarAdded(text, environment, it.line, it.bar + 1, it.cells) } ?: text
+        edit(index, text) { environment, bar -> ChordProGridWriter.withBarAdded(text, environment, bar.line, bar.bar + 1, bar.cells) }
 
     /**
-     * The text with a bar added after the last, on its line, holding the chord the lane ends on: a new bar goes on
-     * with what was playing, rather than as a silence nobody asked for.
+     * The text with a bar added after the last of the section at [section], holding the chord the section ends on (or the
+     * one sounding before it): a new bar goes on with what was playing, rather than as a silence nobody asked for.
      */
-    fun withBarAdded(text: String): String {
-        val last = bars.lastOrNull() ?: return text
-        val cells = listOf(listOfNotNull(chordBefore(bars, bars.size, 0)))
-        return ChordProGridWriter.withBarAdded(text, environment, last.line, bars.count { it.line == last.line }, cells)
+    fun withBarAdded(text: String, section: Int = sections.lastIndex): String {
+        val environment = sections.getOrNull(section)?.environment ?: return text
+        val end = firstBarOf(section) + sections[section].bars.size
+        val cells = listOf(listOfNotNull(chordBefore(bars, end, 0)))
+        return ChordProGridSections.withBarAppended(text, environment, cells)
     }
 
-    /** The text without the bar at [index]; the writer keeps the grid's last bar. */
-    fun withBarRemoved(text: String, index: Int) =
-        bars.getOrNull(index)?.let { ChordProGridWriter.withBarRemoved(text, environment, it.line, it.bar) } ?: text
+    /**
+     * The text without the bar at [index], and without its section where it was the section's last bar: a section is its
+     * bars. The lane's last bar stays.
+     */
+    fun withBarRemoved(text: String, index: Int): String {
+        val section = sectionOf(index) ?: return text
+        if (sections[section].bars.size == 1) return withSectionRemoved(text, section)
+        return edit(index, text) { environment, bar -> ChordProGridWriter.withBarRemoved(text, environment, bar.line, bar.bar) }
+    }
+
+    /** The text with the section at [section] named [label], or named nothing where that is null. */
+    fun withLabel(text: String, section: Int, label: String?) =
+        sections.getOrNull(section)?.let { ChordProGridSections.withLabel(text, it.environment, label) } ?: text
+
+    /** The text with the section at [section] played [passes] times, where its repeats are not its own. */
+    fun withPasses(text: String, section: Int, passes: Int) =
+        sections.getOrNull(section)?.let { ChordProGridSections.withPasses(text, it.environment, passes) } ?: text
+
+    /**
+     * The text with a section named [label] after the last, of [NEW_SECTION_BARS] bars each holding the chord the lane
+     * ends on, so it starts from what was playing and every bar is there to be picked for.
+     */
+    fun withSectionAdded(text: String, label: String?): String {
+        val chord = chordBefore(bars, bars.size, 0)
+        return ChordProGridSections.withSectionAdded(text, after = null, label = label, bars = List(NEW_SECTION_BARS) { listOf(listOfNotNull(chord)) })
+    }
+
+    /** The text with a copy of the section at [section] right after it. */
+    fun withSectionDuplicated(text: String, section: Int) =
+        sections.getOrNull(section)?.let { ChordProGridSections.withSectionDuplicated(text, it.environment) } ?: text
+
+    /** The text with the section at [section] swapped with the one [offset] places from it. */
+    fun withSectionMoved(text: String, section: Int, offset: Int) =
+        sections.getOrNull(section)?.let { ChordProGridSections.withSectionMoved(text, it.environment, offset) } ?: text
+
+    /** The text without the section at [section]; the writer keeps the last one. */
+    fun withSectionRemoved(text: String, section: Int) =
+        sections.getOrNull(section)?.let { ChordProGridSections.withSectionRemoved(text, it.environment) } ?: text
+
+    private fun edit(index: Int, text: String, write: (environment: Int, bar: GridLaneBar) -> String): String {
+        val bar = bars.getOrNull(index) ?: return text
+        val section = sectionOf(index) ?: return text
+        return write(sections[section].environment, bar)
+    }
 }
 
+/** A bar as it is heard, named by its grid, its line, and its index there, as the written bars name theirs. */
+@Immutable
+internal data class HeardBar(val environment: Int, val line: Int, val bar: Int)
+
+/** How many bars a section added on the lane starts with: a row of a chart. */
+private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
+
 /**
- * The chord lane of [text]'s first grid, or null where it has none. A grid where nothing sounds, which no backing plays,
- * is still the lane's, so that a chord can be picked into it again.
+ * The chord lane of [text]'s grids, or null where it has none. A grid where nothing sounds, which no backing plays, is
+ * still a section of the lane, so that a chord can be picked into it again.
  */
 internal fun chordLaneOf(text: String): ChordLane? {
-    val grid = ChordProGrids.gridsOf(ChordProParser.parse(text)).firstOrNull()
-    val environment = grid?.environment ?: 0
-    val bars = ChordProGridWriter.barsOf(text, environment).takeIf { it.isNotEmpty() } ?: return null
-    return ChordLane(environment = environment, bars = bars, heard = grid?.bars.orEmpty())
+    val sections = ChordProGridSections.sectionsOf(text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
+    val heard = ChordProGrids.gridsOf(ChordProParser.parse(text)).flatMap { grid -> grid.bars.map { HeardBar(grid.environment, it.line, it.bar) } }
+    return ChordLane(sections = sections, heard = heard)
 }

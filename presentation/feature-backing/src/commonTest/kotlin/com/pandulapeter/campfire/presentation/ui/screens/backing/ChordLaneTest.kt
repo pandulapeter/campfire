@@ -104,4 +104,42 @@ class ChordLaneTest {
             assertEquals(shapeOf(text), shapeOf(BackingDraftText.withKeyMoved(text, semitones)), "Moved by $semitones")
         }
     }
+
+    private fun chartOf(vararg sections: Pair<String, String>) = sections.joinToString("\n") { (label, row) ->
+        "{start_of_grid: label=\"$label\"}\n$row\n{end_of_grid}"
+    } + "\n"
+
+    @Test
+    fun `the lane is every section’s bars one after another lit as each is heard`() {
+        val lane = chordLaneOf(chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |"))!!
+        assertEquals(listOf("Verse", "Chorus"), lane.sections.map { it.label })
+        assertEquals(listOf(0, 0, 1), lane.bars.indices.map { lane.sectionOf(it) })
+        assertEquals(listOf(0, 1, 2, 0), (0..3).map { lane.litBarOf(it) })
+    }
+
+    @Test
+    fun `a repeated section counts the pass heard and one played once counts none`() {
+        val lane = chordLaneOf(chartOf("Verse" to "|: C . | G . :| x3", "Chorus" to "| F . |"))!!
+        assertEquals(listOf(0, 1, 0, 1, 0, 1, 2), (0..6).map { lane.litBarOf(it) })
+        assertEquals(listOf(1, 1, 2, 2, 3, 3, null), (0..6).map { lane.litPassOf(it) })
+    }
+
+    @Test
+    fun `a bar is added to its own section and a section added holds the chord the lane ends on`() {
+        val text = chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |")
+        val lane = chordLaneOf(text)!!
+        assertEquals(listOf(3, 1), chordLaneOf(lane.withBarAdded(text, 0))!!.sections.map { it.bars.size })
+        val added = chordLaneOf(lane.withSectionAdded(text, "Bridge"))!!
+        assertEquals(listOf("Verse", "Chorus", "Bridge"), added.sections.map { it.label })
+        assertEquals(List(4) { listOf(listOf("F")) }, added.sections.last().bars.map { it.cells })
+    }
+
+    @Test
+    fun `removing the last bar of a section removes the section but never the lane’s last`() {
+        val text = chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |")
+        val lane = chordLaneOf(text)!!
+        assertEquals(listOf("Verse"), chordLaneOf(lane.withBarRemoved(text, 2))!!.sections.map { it.label })
+        val single = chartOf("Verse" to "| C . |")
+        assertEquals(single, chordLaneOf(single)!!.withBarRemoved(single, 0))
+    }
 }

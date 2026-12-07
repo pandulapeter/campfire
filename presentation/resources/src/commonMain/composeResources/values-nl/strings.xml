@@ -794,6 +794,15 @@
     </plurals>
     <string name="backing_bar">Maat %1$d</string>
     <string name="backing_add_bar">Maat toevoegen</string>
+    <string name="backing_section_untitled">Sectie %1$d</string>
+    <string name="backing_add_section">Sectie toevoegen</string>
+    <string name="backing_section_name">Naam</string>
+    <string name="backing_section_name_title">Naam van de sectie</string>
+    <string name="backing_section_other_name">Andere…</string>
+    <string name="backing_section_times">Aantal keer gespeeld</string>
+    <string name="backing_section_repeats_written">De herhalingen van deze sectie staan in haar maten en blijven zoals ze zijn.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Maat herhalen</string>
     <string name="backing_bar_parts">Delen van de maat</string>
     <string name="backing_bar_halves">Twee akkoorden in dit deel</string>

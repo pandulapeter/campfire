@@ -794,6 +794,15 @@
     </plurals>
     <string name="backing_bar">Takt %1$d</string>
     <string name="backing_add_bar">Takt hinzufügen</string>
+    <string name="backing_section_untitled">Abschnitt %1$d</string>
+    <string name="backing_add_section">Abschnitt hinzufügen</string>
+    <string name="backing_section_name">Name</string>
+    <string name="backing_section_name_title">Name des Abschnitts</string>
+    <string name="backing_section_other_name">Anderer…</string>
+    <string name="backing_section_times">Wie oft gespielt</string>
+    <string name="backing_section_repeats_written">Die Wiederholungen dieses Abschnitts stehen in seinen Takten und bleiben, wie sie sind.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Takt wiederholen</string>
     <string name="backing_bar_parts">Taktteile</string>
     <string name="backing_bar_halves">Zwei Akkorde in diesem Teil</string>

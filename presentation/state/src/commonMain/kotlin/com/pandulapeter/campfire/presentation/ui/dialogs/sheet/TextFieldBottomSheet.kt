@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
  *   open at their content's height.
  */
 @Composable
-internal fun TextFieldBottomSheet(
+fun TextFieldBottomSheet(
     onDismissRequest: () -> Unit,
     title: String,
     subtitle: String = "",

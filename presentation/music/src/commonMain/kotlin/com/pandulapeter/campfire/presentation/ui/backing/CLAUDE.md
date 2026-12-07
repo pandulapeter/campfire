@@ -18,7 +18,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
 ## The source and the mix
 
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
-  its `BackingPitch`), read by `backingLoopOf`: its first grid, at the `{tempo}` and `{time}` in force there (120 and
+  its `BackingPitch`), read by `backingLoopOf`: every grid, one after another in the text's order, then round from the first, at the
+  `{tempo}` and `{time}` in force at the first one (120 and
   4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic
   one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
@@ -35,7 +36,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
 
 ## The draft
 
-- **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, one grid, and a style
+- **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, its sections
+  (labelled grids, played one after another by `backingLoopOf`, at the first one's tempo and meter), and a style
   of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block), every write through `:libs:chordpro`
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the draft's own style is taken out and the picked one written in its place, every

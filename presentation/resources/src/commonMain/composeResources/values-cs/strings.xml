@@ -833,6 +833,15 @@
     </plurals>
     <string name="backing_bar">Takt %1$d</string>
     <string name="backing_add_bar">Přidat takt</string>
+    <string name="backing_section_untitled">Část %1$d</string>
+    <string name="backing_add_section">Přidat část</string>
+    <string name="backing_section_name">Název</string>
+    <string name="backing_section_name_title">Název části</string>
+    <string name="backing_section_other_name">Jiný…</string>
+    <string name="backing_section_times">Kolikrát zazní</string>
+    <string name="backing_section_repeats_written">Opakování této části jsou zapsána v jejích taktech a zůstávají, jak jsou.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Opakovat takt</string>
     <string name="backing_bar_parts">Části taktu</string>
     <string name="backing_bar_halves">Dva akordy v této části</string>

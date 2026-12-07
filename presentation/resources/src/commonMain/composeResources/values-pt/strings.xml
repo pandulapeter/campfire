@@ -795,6 +795,15 @@
     </plurals>
     <string name="backing_bar">Compasso %1$d</string>
     <string name="backing_add_bar">Adicionar compasso</string>
+    <string name="backing_section_untitled">Parte %1$d</string>
+    <string name="backing_add_section">Adicionar parte</string>
+    <string name="backing_section_name">Nome</string>
+    <string name="backing_section_name_title">Nome da parte</string>
+    <string name="backing_section_other_name">Outro…</string>
+    <string name="backing_section_times">Vezes tocada</string>
+    <string name="backing_section_repeats_written">As repetições desta parte estão escritas nos seus compassos e ficam como estão.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Repetir compasso</string>
     <string name="backing_bar_parts">Partes do compasso</string>
     <string name="backing_bar_halves">Dois acordes nesta parte</string>

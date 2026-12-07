@@ -80,8 +80,9 @@ data class BackingLoop(
 }
 
 /**
- * The loop [source] plays, or null where it has no grid in which a chord sounds. The first grid of the text is played, at
- * the `{tempo}` and `{time}` in force at its first line (120 and 4/4 where it names none); the style is the one
+ * The loop [source] plays, or null where it has no grid in which a chord sounds. Every grid of the text is played, one
+ * after another in the order it writes them (the sections of a chart), then round from the first, at the `{tempo}` and
+ * `{time}` in force at the first one's first line (120 and 4/4 where it names none): a loop has one of each. The style is the one
  * `{x_campfire_backing}` names, the text's own before a built-in of that id, or the automatic one ([playedStyleOf]).
  * A guitar track plays the shapes `ui/chords` picks for the standard guitar: the text's `{define}`, then the player's
  * pick in [storedShapes] (`UserPreferences.storedChordShapes` of [ChordTuning.GUITAR]), then the app's first. The search
@@ -89,7 +90,8 @@ data class BackingLoop(
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text), source.pitch.shapeTransposition)
-    val grid = ChordProGrids.gridsOf(song).firstOrNull() ?: return null
+    val grids = ChordProGrids.gridsOf(song)
+    val grid = grids.firstOrNull() ?: return null
     val timeSignature = grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
     val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(grid.tempo) ?: MetronomePattern.DEFAULT_BPM)
     val name = ChordProBacking.styleNameOf(song.metadata)
@@ -102,7 +104,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         else -> BackingStyleKind.BUILT_IN
     }
     val accompaniment = arrangeBacking(
-        bars = grid.bars,
+        bars = grids.flatMap { it.bars },
         style = style,
         setting = BackingSetting(timeSignature = timeSignature, bpm = bpm, capo = source.pitch.capo, referencePitch = referencePitch),
         guitarVoicingOf = guitarVoicingsOf(song, storedShapes),

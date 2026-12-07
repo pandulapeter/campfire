@@ -74,6 +74,22 @@ class BackingLoopTest {
     }
 
     @Test
+    fun `every grid plays one after another at the first one’s tempo and time signature`() = runTest {
+        val loop = loopOf(
+            "{tempo: 96}",
+            "{start_of_grid: label=\"Verse\"}",
+            "|: C . . . | G . . . :|",
+            "{end_of_grid}",
+            "{tempo: 140}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "| F . . . |",
+            "{end_of_grid}",
+        )!!
+        assertEquals(5, loop.accompaniment.bars)
+        assertEquals(96, loop.bpm)
+    }
+
+    @Test
     fun `a text with no grid plays nothing`() = runTest {
         assertNull(loopOf("{title: Nothing}", "[C]Words"))
     }

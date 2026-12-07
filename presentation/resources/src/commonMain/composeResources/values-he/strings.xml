@@ -836,6 +836,15 @@
     </plurals>
     <string name="backing_bar">תיבה %1$d</string>
     <string name="backing_add_bar">הוספת תיבה</string>
+    <string name="backing_section_untitled">קטע %1$d</string>
+    <string name="backing_add_section">הוספת קטע</string>
+    <string name="backing_section_name">שם</string>
+    <string name="backing_section_name_title">שם הקטע</string>
+    <string name="backing_section_other_name">אחר…</string>
+    <string name="backing_section_times">מספר הפעמים שמתנגן</string>
+    <string name="backing_section_repeats_written">החזרות של הקטע הזה כתובות בתיבות שלו ונשארות כפי שהן.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">חזרה על התיבה</string>
     <string name="backing_bar_parts">חלקי התיבה</string>
     <string name="backing_bar_halves">שני אקורדים בחלק זה</string>

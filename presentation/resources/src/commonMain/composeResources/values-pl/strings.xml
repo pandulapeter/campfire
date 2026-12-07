@@ -828,6 +828,15 @@
     </plurals>
     <string name="backing_bar">Takt %1$d</string>
     <string name="backing_add_bar">Dodaj takt</string>
+    <string name="backing_section_untitled">Sekcja %1$d</string>
+    <string name="backing_add_section">Dodaj sekcję</string>
+    <string name="backing_section_name">Nazwa</string>
+    <string name="backing_section_name_title">Nazwa sekcji</string>
+    <string name="backing_section_other_name">Inna…</string>
+    <string name="backing_section_times">Ile razy grana</string>
+    <string name="backing_section_repeats_written">Powtórzenia tej sekcji są zapisane w jej taktach i zostają bez zmian.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Powtórz takt</string>
     <string name="backing_bar_parts">Części taktu</string>
     <string name="backing_bar_halves">Dwa akordy w tej części</string>

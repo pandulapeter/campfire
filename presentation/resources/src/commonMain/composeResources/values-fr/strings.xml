@@ -797,6 +797,15 @@
     </plurals>
     <string name="backing_bar">Mesure %1$d</string>
     <string name="backing_add_bar">Ajouter une mesure</string>
+    <string name="backing_section_untitled">Section %1$d</string>
+    <string name="backing_add_section">Ajouter une section</string>
+    <string name="backing_section_name">Nom</string>
+    <string name="backing_section_name_title">Nom de la section</string>
+    <string name="backing_section_other_name">Autre…</string>
+    <string name="backing_section_times">Nombre de fois jouée</string>
+    <string name="backing_section_repeats_written">Les reprises de cette section sont écrites dans ses mesures et restent telles quelles.</string>
+    <string name="backing_section_passes">×%1$d</string>
+    <string name="backing_section_pass">%1$d / %2$d</string>
     <string name="backing_repeat_bar">Répéter la mesure</string>
     <string name="backing_bar_parts">Parties de la mesure</string>
     <string name="backing_bar_halves">Deux accords dans cette partie</string>
