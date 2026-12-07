@@ -44,10 +44,19 @@ class BackingDraft(
     }.asState(scope, null)
 
     /**
-     * Makes [text] the draft, written once it has held still, naming its key where it names none
-     * ([BackingDraftText.withKeyNamed]): every edit of a draft kept from before it had one writes it.
+     * Changes the draft as it is now, not as a screen last drew it, so that two edits handled before the screen draws
+     * again both reach it; returns the text written, or null where nothing changed (or there is no draft yet). The text
+     * is written once it has held still, naming its key where it names none ([BackingDraftText.withKeyNamed]): every
+     * edit of a draft kept from before it had one writes it. Called on the main thread only, which makes the
+     * read-modify-write atomic for its callers; [change] must be pure.
      */
-    fun update(text: String) = preference.set(BackingDraftText.withKeyNamed(text))
+    fun update(change: (String) -> String): String? {
+        val current = preference.pending.value ?: text.value ?: return null
+        val changed = BackingDraftText.withKeyNamed(change(current))
+        if (changed == current) return null
+        preference.set(changed)
+        return changed
+    }
 
     init {
         scope.launch {

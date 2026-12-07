@@ -60,7 +60,7 @@ internal fun BackingStepGrid(
     loop: BackingLoop?,
     scrollState: ScrollState,
     trackMix: BackingTrackMix,
-    onCellChanged: (track: Int, bar: Int, step: Int, value: BackingStep) -> Unit,
+    onCellChanged: (track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     onTrackHeadClicked: (track: Int) -> Unit,
     onTrackAdded: (BackingInstrument) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
@@ -98,7 +98,7 @@ internal fun BackingStepGrid(
                         beats = grid.beats,
                         stepWidth = stepWidth,
                         litStep = litStep,
-                        onCellChanged = { bar, step, value -> onCellChanged(track.index, bar, step, value) },
+                        onCellChanged = { bar, step, change -> onCellChanged(track.index, bar, step, change) },
                         lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

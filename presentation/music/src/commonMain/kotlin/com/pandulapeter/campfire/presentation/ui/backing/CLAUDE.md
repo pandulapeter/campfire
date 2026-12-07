@@ -43,6 +43,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.
 - `BackingDraft` keeps it as `UserPreferences.backingDraft`, debounced like a dragged preference, never synced or in
   the library; with none stored it is the first readable built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
+- **An edit is a function of the current text** (`BackingDraft.update`), read from the waiting value, never from what a
+  screen last drew: two edits handled in one frame (two cells, Add bar twice) would otherwise both start from one text,
+  and the second would drop the first. An edit that changes nothing writes nothing.
 
 ## The built-in styles
 

@@ -101,7 +101,7 @@ class StepGridTest {
     fun `an edit writes the edited track at the grid resolution and leaves the others as they were`() {
         val original = style("bass: R . 5 .", "hat: x x x x x x x x")
         val grid = stepGridOf(original)
-        val edited = original.withCell(grid, track = 0, bar = 0, step = 2, value = root)
+        val edited = original.withCell(grid, track = 0, bar = 0, step = 2, change = { root })
         assertEquals(BackingPattern.Steps(listOf(listOf(root, hold, root, hold, BackingStep.Note(BackingRole.FIFTH), hold, rest, hold))), edited.tracks[0].pattern)
         assertSame(original.tracks[1], edited.tracks[1])
     }
@@ -109,7 +109,7 @@ class StepGridTest {
     @Test
     fun `an edit on the second page of a one bar track edits its one bar`() {
         val original = style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .")
-        val edited = original.withCell(stepGridOf(original), track = 1, bar = 1, step = 2, value = root)
+        val edited = original.withCell(stepGridOf(original), track = 1, bar = 1, step = 2, change = { root })
         assertEquals(1, (edited.tracks[1].pattern as BackingPattern.Steps).bars.size)
         assertEquals(root, (edited.tracks[1].pattern as BackingPattern.Steps).bars[0][2])
     }
@@ -117,6 +117,15 @@ class StepGridTest {
     @Test
     fun `a locked track is never edited`() {
         val original = BackingStyle(name = "Test", tracks = listOf(BackingTrack(name = null, instrument = "guitar", pattern = BackingPattern.Strum)))
-        assertEquals(original, original.withCell(stepGridOf(original), track = 0, bar = 0, step = 0, value = root))
+        assertEquals(original, original.withCell(stepGridOf(original), track = 0, bar = 0, step = 0, change = { root }))
+    }
+
+    @Test
+    fun `two taps on a drum cell each toggle the step the other left`() {
+        val original = style("kick: x . . .")
+        val once = original.withCell(stepGridOf(original), track = 0, bar = 0, step = 1, change = ::drumStepTapped)
+        val twice = once.withCell(stepGridOf(once), track = 0, bar = 0, step = 1, change = ::drumStepTapped)
+        assertEquals(hit, (once.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
+        assertEquals(rest, (twice.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
     }
 }

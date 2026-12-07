@@ -128,15 +128,17 @@ private val MELODIC_CHOICES = listOf(BackingStep.Rest) + BackingRole.entries.map
     listOf(BackingStep.Hit(isAccent = false), BackingStep.Sustain, BackingStep.Hold)
 
 /**
- * [style] with the cell [step] of the grid's bar [bar] of track [track] holding [value]: that track written again at
+ * [style] with the cell [step] of the grid's bar [bar] of track [track] made what [change] makes of the step it holds
+ * (a drum's tap toggling it, a dropdown's choice whatever it held), so that two quick taps on one cell read each other's
+ * edit: that track written again at
  * [grid]'s resolution, its own number of bars kept, every other track as it was, so that its line is kept as written.
  * Unchanged where the track is not editable.
  */
-internal fun BackingStyle.withCell(grid: StepGrid, track: Int, bar: Int, step: Int, value: BackingStep): BackingStyle {
+internal fun BackingStyle.withCell(grid: StepGrid, track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep): BackingStyle {
     val bars = grid.tracks.getOrNull(track)?.bars ?: return this
     val barIndex = bar % bars.size
     val edited = bars.mapIndexed { index, cells ->
-        if (index != barIndex) cells else cells.mapIndexed { cell, old -> if (cell == step) value else old }
+        if (index != barIndex) cells else cells.mapIndexed { cell, old -> if (cell == step) change(old) else old }
     }
     return copy(tracks = tracks.mapIndexed { index, original -> if (index == track) original.copy(pattern = BackingPattern.Steps(edited)) else original })
 }

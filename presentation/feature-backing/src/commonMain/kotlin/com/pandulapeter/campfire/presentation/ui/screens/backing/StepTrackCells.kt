@@ -57,7 +57,7 @@ internal fun StepTrackCells(
     beats: Int,
     stepWidth: Dp,
     litStep: LitStep?,
-    onCellChanged: (bar: Int, step: Int, value: BackingStep) -> Unit,
+    onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     lockedColor: Color,
 ) {
     if (bars == null) {
@@ -82,7 +82,7 @@ internal fun StepTrackCells(
                     isBeatStart = index % stepsPerBeat == 0,
                     isLit = litStep == LitStep(bar = bar, step = index),
                     isDrum = isDrum,
-                    onChanged = { value -> onCellChanged(bar, index, value) },
+                    onChanged = { change -> onCellChanged(bar, index, change) },
                 )
             }
         }
@@ -105,7 +105,7 @@ private fun StepCell(
     isBeatStart: Boolean,
     isLit: Boolean,
     isDrum: Boolean,
-    onChanged: (BackingStep) -> Unit,
+    onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
     button = { open ->
         CellMark(
@@ -115,7 +115,7 @@ private fun StepCell(
                 .then(if (isDrum) Modifier.onContextClick(open) else Modifier)
                 .combinedClickable(
                     role = Role.Button,
-                    onClick = if (isDrum) ({ onChanged(drumStepTapped(step)) }) else open,
+                    onClick = if (isDrum) ({ onChanged(::drumStepTapped) }) else open,
                     onLongClick = open.takeIf { isDrum && !isDesktopPlatform },
                 ),
             step = step,
@@ -131,7 +131,7 @@ private fun StepCell(
             modifier = Modifier.width(STEP_MENU_WIDTH),
             title = stepChoiceNameOf(choice, isDrum),
             isSelected = choice == current,
-            onSelected = { select { if (choice != current) onChanged(choice) } },
+            onSelected = { select { if (choice != current) onChanged { choice } } },
         )
     }
 }

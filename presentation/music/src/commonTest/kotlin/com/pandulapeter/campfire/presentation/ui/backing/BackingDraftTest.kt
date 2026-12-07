@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.state.DebouncedPreference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,7 +59,26 @@ class BackingDraftTest {
         val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
         preferences.value = testPreferences().copy(backingDraft = "stored")
         assertEquals("stored", draft.text.value)
-        draft.update("edited")
+        draft.update { "edited" }
         assertEquals("edited", draft.text.value)
+    }
+
+    @Test
+    fun `two edits made before the draft is read again both reach it`() = runTest {
+        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
+        preferences.value = testPreferences().copy(backingDraft = "stored")
+        runCurrent()
+        // Nothing runs between the two, so the draft's text does not emit the first edit before the second is made.
+        draft.update { it + "a" }
+        draft.update { it + "b" }
+        assertEquals("storedab", preference.pending.value)
+    }
+
+    @Test
+    fun `an edit that changes nothing writes nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
+        preferences.value = testPreferences().copy(backingDraft = "stored")
+        assertNull(draft.update { it })
+        assertNull(preference.pending.value)
     }
 }

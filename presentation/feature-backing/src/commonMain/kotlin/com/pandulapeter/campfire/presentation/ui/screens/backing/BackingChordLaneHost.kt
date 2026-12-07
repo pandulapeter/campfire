@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The chord lane of [draft] and the sheet of the bar opened in it. Every edit goes through `ChordProGridWriter` into the
- * draft's text ([onDraftChanged]), which the player takes from the next beat, the loop keeping its place. The bar lit
+ * draft's text as it is when the edit runs ([onDraftChanged]), its lane read again from it, which the player takes from the next beat, the loop keeping its place. The bar lit
  * is the one the last beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's
  * notation and picked among the keys spelled as they asked, as the Chords tab lists them.
  */
@@ -36,7 +36,7 @@ internal fun BackingChordLaneHost(
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
     userPreferences: StateFlow<UserPreferences?>,
-    onDraftChanged: (String) -> Unit,
+    onDraftChanged: (change: (String) -> String) -> Unit,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
@@ -46,7 +46,7 @@ internal fun BackingChordLaneHost(
     val beat by heardBeat.collectAsStateWithLifecycle()
     val litBar = beat?.accompanimentBar?.takeIf { loop != null }?.let(lane::litBarOf)
     var openedBar by remember { mutableStateOf<Int?>(null) }
-    val change = { changed: String -> if (changed != draft) onDraftChanged(changed) }
+    val change = { edit: ChordLane.(String) -> String -> onDraftChanged { current -> chordLaneOf(current)?.edit(current) ?: current } }
     val opened = openedBar
     val bar = opened?.let(lane.bars::getOrNull)
     if (opened != null && bar != null) {
@@ -57,14 +57,14 @@ internal fun BackingChordLaneHost(
             keys = keys,
             notation = notation,
             canRemove = lane.bars.size > 1,
-            onCellsChanged = { cells -> change(lane.withBar(draft, opened, cells)) },
+            onCellsChanged = { cells -> change { current -> withBar(current, opened, cells) } },
             onRepeat = {
                 println("Backing bar repeated")
-                change(lane.withBarRepeated(draft, opened))
+                change { current -> withBarRepeated(current, opened) }
             },
             onRemove = {
                 println("Backing bar removed")
-                change(lane.withBarRemoved(draft, opened))
+                change { current -> withBarRemoved(current, opened) }
             },
             onDismiss = { openedBar = null },
         )
@@ -77,7 +77,7 @@ internal fun BackingChordLaneHost(
         onBarClicked = { openedBar = it },
         onBarAdded = {
             println("Backing bar added")
-            change(lane.withBarAdded(draft))
+            change { current -> withBarAdded(current) }
         },
     )
 }
