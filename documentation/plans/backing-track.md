@@ -18,8 +18,9 @@ grid's reading of a bar, and how the engine renders and keeps its place. The arr
 style into that accompaniment, and the built-in styles (step 5) are written. The controller (step 6) plays a ChordPro
 text's grid as a layer of the click's engine, with the per-device mixer and the Features switch. The groovebox is
 playable in part (step 7): the Backing screen plays a draft of its own over a fixed four-bar grid, with its tempo, the
-click, a built-in style picked, and a step grid to edit the style with. Next: the rest of step 7 (the chord lane and its
-grid writer, the style writers, the track controls) and step 8, before the backing in a song (step 9): the groovebox is
+click, a built-in style picked, and a step grid to edit the style with, its strings in every language. Next: the rest
+of step 7 (the chord lane's editing and its grid writer, the three deferred style writers, the track controls, the time
+signature and key, and its UI test) and step 8, before the backing in a song (step 9): the groovebox is
 where the voices and styles are heard and tuned while they loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
