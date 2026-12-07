@@ -16,10 +16,11 @@ the format is read and written, each grid of a song run in playing order (step 2
 review of all three before anything was built on them (the foundations review, below) changed the stored format, the
 grid's reading of a bar, and how the engine renders and keeps its place. The arranger (step 4) turns a grid's bars and a
 style into that accompaniment, and the built-in styles (step 5) are written. The controller (step 6) plays a ChordPro
-text's grid as a layer of the click's engine, with the per-device mixer and the Features switch stored, their UI waiting
-for the strings. Next: the groovebox (steps 7 and 8)
-before the backing in a song (step 9): the groovebox is where the voices and styles are heard and tuned while they
-loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
+text's grid as a layer of the click's engine, with the per-device mixer and the Features switch. The groovebox is
+playable in part (step 7): the Backing screen plays a draft of its own over a fixed four-bar grid, with its tempo, the
+click, a built-in style picked, and a step grid to edit the style with. Next: the rest of step 7 (the chord lane and its
+grid writer, the style writers, the track controls) and step 8, before the backing in a song (step 9): the groovebox is
+where the voices and styles are heard and tuned while they loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -417,17 +418,17 @@ unjudged by ear until the groovebox (step 7).
 
 ### 6. The controller (`ui/backing` and `ui/metronome`, `:presentation:music`)
 
-**Done, but the mixer's and the switch's rows:** `BackingPlayer` (`ui/backing`, built by `MetronomeController` as
+**Done:** `BackingPlayer` (`ui/backing`, built by `MetronomeController` as
 `backingPlayer`): `start` / `update` / `stop` of a `BackingSource` (a ChordPro text and its `BackingPitch`, so a song's
 grid is one more source), `isPlaying`, `loop` (the mixed loop with its tempo and signature), `heardBeat` (the playhead's
 anchor), `isClickSounding`, and `toggleClick`, which `toggleMetronome` calls under a backing. `backingLoopOf` reads the
 text's first grid, its style (the text's own, a built-in by id, or the automatic one), and the shapes `selectShape`
 picks for the standard guitar, off the main thread, the latest edit replacing one not yet arranged. The four stop rules
 are as "One clock with the metronome" says, the engine stopping once both layers are off; any stop of the engine ends the
-backing. `CampfireDestination.Backing` is the third screen allowed to play (no route or screen yet). Stored:
+backing. `CampfireDestination.Backing` is the third screen allowed to play. Stored:
 `UserPreferences.areBackingTracksEnabled` (on; `FeatureSwitches`, `isEnabled`) and `backingMixer` (a volume and mute per
-`BackingMixKind`, `MetronomeController.updateBackingMixer`, debounced). Not built: the Features row and the mixer
-section, whose strings `StringKeysTest` requires in every language. Breadcrumbs: start (style kind, signature, bars,
+`BackingMixKind`, `MetronomeController.updateBackingMixer`, debounced), drawn as the Backing tracks row of Settings →
+Features and `BackingMixerSection` (a switch and a volume per kind) after the metronome's Playback section. Breadcrumbs: start (style kind, signature, bars,
 counted in or joining), stop, and why the engine ended it.
 
 - Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
@@ -440,6 +441,21 @@ counted in or joining), stop, and why the engine ended it.
 
 The first place a backing is heard, and the test bench for the voices and the styles: step 1's listening and step 5's
 judging happen here, on the S9, an iPhone, and laptop speakers, while it loops.
+
+**Done, in part:** `:presentation:feature-backing`, a main screen among the tools beside the Metronome (route `backing`,
+Ctrl / Cmd + its number, its own icon), gone with the Features switch. Its draft (`BackingDraftText`, `BackingDraft`) is
+`{tempo}`, `{time: 4/4}`, the grid `| G . . . | C . . . | D . . . | G . . . |`, and a style of its own, kept as
+`UserPreferences.backingDraft` (on the device, never synced or in the library; a new data source would have taken a
+constructor parameter the view model has no room for). Pinned: the tempo (the song's tempo pill), the click (the
+backing's own, offered only while it plays, since a click alone there would count the Metronome tab's tempo), and play /
+stop; then the style picker (the 4/4 built-ins, each loaded as a copy, the draft written anew over the starting grid,
+as no writer takes a style out) and the bar shown. The step grid: one bar at a time, one resolution (the coarsest of
+eighths, triplets, and sixteenths the most tracks divide into), coarser tracks spread and written back as they were
+until edited, a track that cannot be edited (strum, unknown instrument, steps not dividing) shown so and played as
+written; a tap cycles a cell; the playhead is worked out from `heardBeat` and the tempo. Strings in all fourteen
+languages besides English. Left: the chord lane and the grid writer, the three style writers (track order, rename,
+remove), track add / remove / instrument / mute / solo / volume, the time signature and the key, and the UI test; the
+style names are the files' English ones.
 
 - `:presentation:feature-backing`, its navigation entry and icon (a main screen beside the Metronome), and its draft:
   the ChordPro text of "Where it is stored", kept on the device, starting from a built-in style over a short grid.
