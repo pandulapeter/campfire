@@ -43,10 +43,16 @@ internal data class BackingSound(
  * over rests to the next step that sounds, end at every chord change they reach and strike the new chord on the change
  * itself, so nothing held ever sounds the old chord over the new one. A step struck alone is not cut: it rings its step,
  * and the change is heard from the next struck step, as a player's strum or a drum hit would.
+ *
+ * Where [isRootOnChange] (a bass), the first sound starting on or after a chord change plays the new chord's root, whatever
+ * role its step names, as a bass player moving to a chord does; a fifth is the alternation within a held chord. A change
+ * is one inside the bar or at its bar line, where the bar opens on another chord than [previousChord], the one sounding
+ * at the end of the bar before it in the loop.
  */
-internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar): List<BackingSound> {
+internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar, isRootOnChange: Boolean, previousChord: String?): List<BackingSound> {
     val count = steps.size
     val changes = bar.chordSpans.map { it.start }
+    val unanswered = if (isRootOnChange) bar.chordChangesAfter(previousChord).toMutableList() else mutableListOf()
     val sounds = mutableListOf<BackingSound>()
     var index = 0
     while (index < count) {
@@ -65,7 +71,9 @@ internal fun stepSoundsOf(steps: List<BackingStep>, bar: GridPlayedBar): List<Ba
         val cuts = if (isHeld) changes.filter { it > start + EPSILON && it < stop - EPSILON } else emptyList()
         val bounds = listOf(start) + cuts + stop
         bounds.zipWithNext().forEach { (from, to) ->
-            sounds += BackingSound(start = from, end = to, strike = strike, chord = bar.chordAt(from), emphasis = emphasis)
+            val isFirstOnChange = unanswered.removeAll { it <= from + EPSILON }
+            val played = if (isFirstOnChange && strike is BackingSound.Strike.Role) BackingSound.Strike.Role(BackingRole.ROOT) else strike
+            sounds += BackingSound(start = from, end = to, strike = played, chord = bar.chordAt(from), emphasis = emphasis)
         }
         index = end
     }
@@ -99,6 +107,14 @@ private fun strikeOf(step: BackingStep) = when (step) {
     is BackingStep.Hit, BackingStep.Sustain -> BackingSound.Strike.Chord
     is BackingStep.Note -> BackingSound.Strike.Role(step.role)
     BackingStep.Rest, BackingStep.Hold -> null
+}
+
+/** Where the chord changes in this bar (fractions of it): at 0 where it opens on another chord than [previousChord], then at each new chord. */
+private fun GridPlayedBar.chordChangesAfter(previousChord: String?): List<Double> {
+    val opening = chordAt(0.0)
+    val atBarLine = if (opening != null && opening != previousChord) listOf(0.0) else emptyList()
+    val inside = chordSpans.indices.drop(1).filter { chords.getOrNull(it)?.name != chords.getOrNull(it - 1)?.name }.map { chordSpans[it].start }
+    return atBarLine + inside
 }
 
 /** The chord sounding at [position] (a fraction of the bar): the last one starting at or before it. */

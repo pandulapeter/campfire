@@ -66,6 +66,8 @@ class BackingArrangerTest {
         return map { it.hit.notes }
     }
 
+    private val Accompaniment.singleNotes get() = hits.map { it.hit.notes.single() }
+
     private fun roles(chord: String) = arrange(bars("| $chord |"), "bass: R 3 5 7 8").hits.map { it.hit.notes.single() }
 
     @Test
@@ -98,6 +100,26 @@ class BackingArrangerTest {
         assertEquals(listOf(36, 36, 43, 48, 48), roles("C5"))
         assertEquals(listOf(36, 36, 43, 48, 48), roles("Csus4"))
     }
+
+    @Test
+    fun `a bass’s first note after a change inside a bar is the new chord’s root`() {
+        assertEquals(listOf(38, 31), arrange(bars("| D~G |"), "bass: R . 5 .").singleNotes)
+        assertEquals(listOf(36, 31), arrange(bars("| C G |"), "bass: R . 5 .").singleNotes)
+    }
+
+    @Test
+    fun `a bass’s first note on a new chord at the bar line is its root`() {
+        assertEquals(listOf(31, 36, 38, 31), arrange(bars("| G | C | D | G |"), "bass: R . . | 5 . .", time = "3/4").singleNotes)
+        assertEquals(listOf(31, 38), arrange(bars("| G | G |"), "bass: R . . | 5 . .", time = "3/4").singleNotes)
+    }
+
+    @Test
+    fun `a bass’s later notes after a change keep their roles`() =
+        assertEquals(listOf(36, 43, 31, 38), arrange(bars("| C G |"), "bass: R 5 5 5").singleNotes)
+
+    @Test
+    fun `a guitar’s roles are not moved by a change`() =
+        assertEquals(listOf(48, 55, 60, 47, 55, 50), arrange(bars("| C G |"), "guitar: R 5 8 3 8 5", time = "6/8").singleNotes)
 
     @Test
     fun `the whole chord is the guitar’s shape above the capo and a close voicing without one`() {

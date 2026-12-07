@@ -75,7 +75,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
   code, not read from the built-in files, so the fallback needs no resource read and never fails.
 - **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
-  the change. A muted stroke is a soft 40 ms chuck, an upstroke softer than a downstroke.
+  the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
+  another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a soft 40 ms chuck, an upstroke softer than a downstroke.
 - **The loop** is as long as the grid and every pattern take to come round together (past 4,096 bars, the grid's
   length). Each style track is one engine track in its order; an unknown instrument is an empty one at level 0.
 - **Humanizing** is seeded by track and tick, so the same input gives the same hits and an edit leaves the other hits

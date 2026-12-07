@@ -47,6 +47,8 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
     steps, so a pad or a held bass never sounds the old chord over the new one.
   - A change between two struck steps is heard from the next of them on the tracks that only strike (a strum, a drum);
     the style's subdivision decides how tight it follows, as a player's would.
+  - A bass's first note on or after a chord change, inside a bar or at its bar line, is the new chord's root, whatever
+    role its step names; its later notes play their own.
 - **A style is data, never code.** A style is a few **tracks**, each an instrument playing a **pattern** of steps per
   bar. A melodic pattern names chord roles (root, third, fifth, seventh, octave, the whole chord, the chord held), which
   the arranger turns into notes for whatever chord the grid names; a drum pattern names hits. Boom-chuck, a waltz, a rock

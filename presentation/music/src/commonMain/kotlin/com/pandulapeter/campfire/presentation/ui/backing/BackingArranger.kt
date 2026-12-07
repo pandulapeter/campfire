@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
@@ -43,7 +44,8 @@ fun arrangeBacking(
         val instrument = track.kind ?: return@mapIndexed AccompanimentTrack(hits = emptyList(), level = 0f)
         val notes = BackingInstrumentNotes(instrument, chordOf)
         val hits = (0 until loopBars).flatMap { loopBar ->
-            soundsOf(track.pattern, bars[loopBar % bars.size], loopBar, setting.timeSignature.beats).mapNotNull { sound ->
+            val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(bars, loopBar) else null
+            soundsOf(track.pattern, bars, loopBar, setting.timeSignature.beats, instrument == BackingInstrument.BASS, previousChord).mapNotNull { sound ->
                 notes.notesOf(sound)?.let { timing.hitOf(track = index, loopBar = loopBar, sound = sound, notes = it, voice = notes.voice) }
             }
         }
@@ -52,10 +54,27 @@ fun arrangeBacking(
     return Accompaniment(tracks = tracks, bars = loopBars, referencePitch = setting.referencePitch, countInBars = setting.countInBars)
 }
 
-private fun soundsOf(pattern: BackingPattern, bar: GridPlayedBar, loopBar: Int, beats: Int) = when (pattern) {
-    is BackingPattern.Steps -> pattern.bars.takeIf { it.isNotEmpty() }?.let { stepSoundsOf(it[loopBar % it.size], bar) }.orEmpty()
-    BackingPattern.Strum -> strumSoundsOf(bar, beats)
+private fun soundsOf(
+    pattern: BackingPattern,
+    bars: List<GridPlayedBar>,
+    loopBar: Int,
+    beats: Int,
+    isRootOnChange: Boolean,
+    previousChord: String?,
+): List<BackingSound> {
+    val bar = bars[loopBar % bars.size]
+    return when (pattern) {
+        is BackingPattern.Steps -> pattern.bars.takeIf { it.isNotEmpty() }?.let { stepSoundsOf(it[loopBar % it.size], bar, isRootOnChange, previousChord) }.orEmpty()
+        BackingPattern.Strum -> strumSoundsOf(bar, beats)
+    }
 }
+
+/**
+ * The chord sounding at the end of the bar before [loopBar] in the loop, the loop's last bar before its first so that
+ * every pass plays the same; a bar naming no chord continues the one before it.
+ */
+private fun chordBefore(bars: List<GridPlayedBar>, loopBar: Int) =
+    (1..bars.size).firstNotNullOfOrNull { back -> bars[(loopBar - back).mod(bars.size)].chords.lastOrNull()?.name }
 
 /**
  * The loop's length: until the grid and every pattern come round together, so a two-bar pattern over a three-bar grid
