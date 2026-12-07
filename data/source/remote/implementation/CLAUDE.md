@@ -162,7 +162,8 @@ cannot tell from no answer.
   own), its column counted as `Graphemes` counts a display's, and chords drawn apart in boxes of their own
   over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`), a right-to-left sheet
   `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a box) read again from where
-  its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain text (`PageDrawnLinesScript.kt`),
+  its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain text, and a grid of one character
+  a box whose chords stand only over their letters written as chord rows over the lyric (`PageDrawnLinesScript.kt`),
   and a character reference printed as text decoded; title, address; per line, the structure marks the page model can
   read, found by aligning the visible text nodes with `innerText` (`PageLineMarksScript.kt`), decoded only for the look taken into `LoadedPage.Read.marks`, none where any
   is malformed) every 500 ms, taken once loaded and its text, title, and address unchanged for 1.5 s (a style changing

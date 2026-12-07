@@ -28,7 +28,12 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *   line, at least a third of its characters drawn straight under the one before, and some row holding two), or one row
  *   of characters drawn touching, as chords with no lyric under them are. Its rows are read as drawn, in whichever order
  *   the boxes are laid out (a row-reversed flex row draws them against the order they are read in), and a row of no
- *   character is left out.
+ *   character is left out. A chord's name or quality set in a box of its own counts as one character, and a text not
+ *   drawn (a fingering shown on hover) as none.
+ * - **The same grid whose chords stand only over the letters they are sung on** (pisnicky.cz; read from the left only):
+ *   two or more chords' names drawn over a row holding a word that is no chord's name (a lyric, not a fretboard's notes).
+ *   Its rows are written with a space where a gap is drawn (a word's space being no character), each chord row with its
+ *   chords at the columns of the letters drawn under their starts.
  *
  * A part that comes out as `innerText` reads it (its lines' ends aside) is left to it, and keeps the marks its nodes give.
  *
@@ -113,6 +118,9 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const blockOf = (element) => { while (element.parentElement && isInline(element)) element = element.parentElement; return element; };
         const characters = (text) => text.match(/\p{Cf}*[^\p{Cf}][\p{M}\p{Cf}]*|\p{Cf}+/gu) || [];
+        // A chord's name, or the quality set apart from its root (Emi as E, then mi), is one box over a letter: such a
+        // text is no line of a text of its own.
+        const isChordPiece = (text) => /^(?:[A-H](?:#|b|\u266F|\u266D|is|es)?|(?=maj|min|mi|dim|aug|sus|add|m))(?:maj|min|mi|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*$/.test(text) && text.length <= 12;
         const regions = [];
         const multi = new Set();
         const single = [];
@@ -120,8 +128,9 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             if (!node.parentElement || node.parentElement.closest('script, style, noscript, template, textarea') || /^[ \t\n\r\f]*$/.test(node.data)) continue;
-            if (characters(node.data).length === 1) single.push(node);
-            else for (let at = node.parentElement; at && at !== body && !multi.has(at); at = at.parentElement) multi.add(at);
+            // A text not drawn (a chord's fingering shown only on hover) says nothing of how the rest is drawn.
+            if (characters(node.data).length === 1 || isChordPiece(node.data.trim())) single.push(node);
+            else if (!multi.has(node.parentElement) && node.parentElement.getClientRects().length) for (let at = node.parentElement; at && at !== body && !multi.has(at); at = at.parentElement) multi.add(at);
             const block = blockOf(node.parentElement);
             if (looked.has(block)) continue;
             looked.add(block);
@@ -140,18 +149,18 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         }
         tops.forEach((count, top) => {
             if (count < 4 || regions.some((region) => region.element.contains(top) || top.contains(region.element))) return;
-            if (typeof top.innerText !== 'string' || top.innerText.split('\n').some((line) => characters(line.trim()).length > 1)) return;
+            if (typeof top.innerText !== 'string' || top.innerText.split('\n').some((line) => characters(line.trim()).length > 1 && !isChordPiece(line.trim()))) return;
             regions.push({element: top, preformatted: false});
         });
         const written = [];
         for (const region of regions) {
-            const text = drawnText(region, blockOf, characters);
+            const text = drawnText(region, blockOf, characters, isChordPiece);
             if (text !== null) written.push({element: region.element, text: text});
         }
         return written;
     }
 
-    function drawnText(region, blockOf, characters) {
+    function drawnText(region, blockOf, characters, isChordPiece) {
         const units = [];
         const range = document.createRange();
         const walker = document.createTreeWalker(region.element, NodeFilter.SHOW_TEXT);
@@ -201,7 +210,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             }
             // A row of chords with no lyric under it stacks nothing, but draws its characters touching.
             const isRow = units.every((unit, index) => !index || (Math.abs(unit.top - units[index - 1].top) <= 1 && Math.min(Math.abs(unit.left - units[index - 1].right), Math.abs(unit.right - units[index - 1].left)) <= 1));
-            if (stacked * 3 < units.length && !isRow) return null;
+            if (stacked * 3 < units.length && !isRow) return rtl ? null : sparseGridText(units, isChordPiece);
             const sorted = units.slice().sort((a, b) => a.top + a.bottom - b.top - b.bottom);
             for (const unit of sorted) {
                 const last = lines.length ? lines[lines.length - 1] : null;
@@ -220,6 +229,60 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         if (!region.preformatted && !lines.some((line) => line.length > 1)) return null;
         const text = (region.preformatted ? written : written.filter((line) => line.trim())).join('\n');
         return text === region.element.innerText.replace(/[ \t\u00A0]+(?=\n|$)/g, '') ? null : text;
+    }
+
+    // A grid of characters, one in a box, whose chords stand only over the letters they are sung on: its rows apart, a
+    // space where a gap is drawn between two boxes (a word's space is drawn as no character), and a row of chords' names
+    // drawn over the next row, a lyric (a word in it no chord's name), written as a chord row over it, each chord at the
+    // column of the letter under its start. None where fewer than two chords stand over a lyric, so a grid of anything
+    // else (a fretboard's notes, a chord's diagram) is left as it was.
+    function sparseGridText(units, isChordPiece) {
+        const lines = [];
+        for (const unit of units.slice().sort((a, b) => a.top + a.bottom - b.top - b.bottom)) {
+            const last = lines.length ? lines[lines.length - 1] : null;
+            const middle = (unit.top + unit.bottom) / 2;
+            if (last && middle >= last.top && middle <= last.bottom) last.units.push(unit);
+            else lines.push({top: unit.top, bottom: unit.bottom, units: [unit]});
+        }
+        // A word is a run of boxes drawn touching in the order they are read, so a chord's name drawn over the next one's
+        // stays whole; the words are then written from the left.
+        units.forEach((unit, index) => { unit.index = index; });
+        for (const line of lines) {
+            line.units = line.units.filter((unit) => unit.text.trim()).sort((a, b) => a.index - b.index);
+            line.words = [];
+            line.units.forEach((unit, index) => {
+                const before = line.units[index - 1];
+                if (!before || unit.left < before.left || unit.left - before.right > (unit.bottom - unit.top) * 0.25) line.words.push({units: [], left: unit.left});
+                line.words[line.words.length - 1].units.push(unit);
+            });
+            line.words.sort((a, b) => a.left - b.left);
+            line.text = '';
+            let column = 0;
+            line.words.forEach((word, index) => {
+                if (index) { line.text += ' '; column++; }
+                word.text = word.units.map((unit) => unit.text).join('');
+                for (const unit of word.units) { unit.column = column; column += clusterWidth(unit.text); }
+                line.text += word.text;
+            });
+        }
+        let chords = 0;
+        const written = [];
+        lines.forEach((line, index) => {
+            const next = lines[index + 1];
+            const isChordRow = next && line.bottom - line.top > 0 && (line.top + line.bottom) / 2 < next.top && next.top - line.bottom < line.bottom - line.top &&
+                line.words.every((word) => isChordPiece(word.text) && /^[A-H]/.test(word.text)) && next.words.some((word) => /\p{L}/u.test(word.text) && !isChordPiece(word.text));
+            if (!isChordRow) { written.push(line.text); return; }
+            let row = '';
+            for (const word of line.words) {
+                let under = null;
+                for (const unit of next.units) if (unit.left <= word.left + 1) under = unit;
+                const column = under ? under.column + (word.left > under.right ? 1 : 0) : 0;
+                row = row.padEnd(row.length && row.length >= column ? row.length + 1 : column) + word.text;
+                chords++;
+            }
+            written.push(row);
+        });
+        return chords < 2 ? null : written.filter((line) => line).join('\n');
     }
 
     // A lyric read from the right and the chords standing over it, each at the index of the character it is sung on, as

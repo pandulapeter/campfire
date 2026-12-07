@@ -175,6 +175,29 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a grid of one character a box whose chords stand only over their letters is read as chord rows over the lyric`() {
+        val text = snapshotTextOf(
+            """
+            <style>
+                .grid-line { display: flex; }
+                .cell { display: flex; position: relative; height: 50px; line-height: 50px; }
+                .cell b { display: block; font-weight: normal; }
+                .cell.gap { width: 0.6em; }
+                .cell i { position: absolute; top: 0; display: flex; height: 20px; line-height: 20px; font-style: normal; }
+                .cell i span { display: block; }
+                .cell u { display: none; }
+            </style>
+            <div>
+                <div class="grid-line">${gridCells("Na hladinu", mapOf(0 to "G", 3 to "Emi"))}</div>
+                <div class="grid-line">${gridCells("a kolem", mapOf(0 to "Ami", 2 to "C"))}</div>
+            </div>
+            """.trimIndent(),
+        )
+
+        assertTrue("G  Emi\nNa hladinu\nAmi C\na kolem" in text, text)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
@@ -189,6 +212,15 @@ class PageSnapshotScriptTest {
             (0 until chords).joinToString("") { "<span class=\"chord\"><b>G</b><i>7</i></span>" } + "</div><div>Hello world</div>"
         assertTakesTimeInProportion(wholeSize = 2_048, inputOf = ::page) { snapshotTextOf(it) }
     }
+
+    /**
+     * Each letter of a [lyric] in a box of its own, a chord of [chords] (its root and quality apart, its fingering hidden)
+     * over the letter at its index.
+     */
+    private fun gridCells(lyric: String, chords: Map<Int, String>) = lyric.mapIndexed { index, letter ->
+        val chord = chords[index]?.let { "<i><span>${it.take(1)}</span><span>${it.drop(1)}</span></i><u>2.</u>" }.orEmpty()
+        if (letter == ' ') "<span class=\"cell gap\"><b> </b></span>" else "<span class=\"cell\"><b>$letter</b>$chord</span>"
+    }.joinToString("")
 
     /** A chord as such pages set it, each of its name's [parts] in an element of its own (a root, then its quality). */
     private fun chord(vararg parts: String) =
