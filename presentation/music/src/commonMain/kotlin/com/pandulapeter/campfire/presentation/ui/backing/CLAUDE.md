@@ -11,7 +11,17 @@
 # :presentation — ui/backing
 
 The backing track's arranger (`documentation/plans/backing-track.md`, "What plays"): a grid's heard bars played in a
-style, as the engine's `Accompaniment`. Pure: the caller reads the grid, the style, and the shapes, and hands them in.
+style, as the engine's `Accompaniment`, and the styles Campfire ships. The arranger is pure: the caller reads the
+grid, the style, and the shapes, and hands them in.
+
+## The built-in styles
+
+- `BuiltInBackingStyles` lists the shipped styles in the picker's order; each is a
+  `composeResources/files/backing/<id>.cho` of one `{x_campfire_style}` and its tracks, read by `ChordProBacking.stylesIn`
+  like a song's own style.
+- The id is the file name and is what `{x_campfire_backing}` stores, so it is never renamed or reused; the `name` inside
+  is only the picker's label.
+- Adding a built-in means a file plus an entry in `ids`; `BuiltInBackingStylesTest` refuses either alone.
 
 ## Pitch
 
@@ -32,7 +42,8 @@ style, as the engine's `Accompaniment`. Pure: the caller reads the grid, the sty
 - Every position is a fraction of the bar scaled by the signature's (`beats` × `TICKS_PER_BEAT`): a step's share of
   its pattern bar, `chordSpans`, `strokeSpans`. A style plays only over its own meter; `arrangeBacking` returns null
   otherwise, and `playedStyleOf` gives the automatic one: a waltz in 3/4 and 6/8, else a guitar on `strum`, which is
-  the grid's strum row and a plain strum (down on every beat) in a bar without one.
+  the grid's strum row and a plain strum (down on every beat) in a bar without one. The automatic style is built in
+  code, not read from the built-in files, so the fallback needs no resource read and never fails.
 - **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A muted stroke is a soft 40 ms chuck, an upstroke softer than a downstroke.

@@ -14,8 +14,9 @@ engine, in the voice of the player's instrument; the engine is done (step 3): a 
 accompaniment beside its clicks, with drum and pad voices and a shared reverb, its voices' values unjudged by ear; and
 the format is read and written, each grid of a song run in playing order (step 2, but the summary's style names). A
 review of all three before anything was built on them (the foundations review, below) changed the stored format, the
-grid's reading of a bar, and how the engine renders and keeps its place. Next: the arranger
-(step 4) with the built-in styles beside it (step 5), the controller (step 6), then the groovebox (steps 7 and 8)
+grid's reading of a bar, and how the engine renders and keeps its place. The arranger (step 4) turns a grid's bars and a
+style into that accompaniment, and the built-in styles (step 5) are written. Next: the controller (step 6), then the
+groovebox (steps 7 and 8)
 before the backing in a song (step 9): the groovebox is where the voices and styles are heard and tuned while they
 loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
@@ -379,6 +380,15 @@ phrase that stops as its last hit is heard while the engine keeps it sounding un
 - Left for the controller (step 6): stopping the engine once both layers are off (the engine stops only when asked).
 
 ### 4. The arranger (`:presentation:music`, `ui/backing`, pure)
+
+**Done:** `arrangeBacking(bars, style, setting, guitarVoicingOf)` (`ui/backing`, its rules in that package's
+`CLAUDE.md`) gives an `Accompaniment` of one track per style track, an unknown instrument's empty at level 0, or null
+for a style of another meter, where `playedStyleOf` gives the automatic one (built in code: a waltz in 3/4 and 6/8, else
+a guitar on `strum`). The grid is read from the song moved to the shapes fingered (`backingPitchOf`, `ui/playing`'s
+capo rule), so a guitar track plays the shape `ui/chords` picks, raised by the capo; the other tracks' notes come from
+`ChordProChords`, in a register per instrument, a pad's (and a shapeless guitar's) chord the inversion nearest the one
+before. The loop lasts until the grid and every pattern come round together. Humanizing is seeded by track and tick,
+moving a hit up to 10 ms later (drums 4 ms), never before its step.
 
 - A `PlayableGrid`'s heard bars + style + time signature + voicings + transposition and capo → the accompaniment; voice
   leading and humanizing (later only, never across a beat line backward) here. Every position is a fraction of a bar
