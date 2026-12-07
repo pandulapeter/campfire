@@ -792,6 +792,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Метроном</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Акомпанемент</string>
+    <string name="settings_backing_tracks_description">Барабани, бас, гітара й пед у циклі над послідовністю акордів, на окремому екрані</string>
+    <string name="backing_drums">Барабани</string>
+    <string name="backing_pad">Пед</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Тюнер</string>
     <string name="tuner_play_a_note">Зіграй ноту</string>

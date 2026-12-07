@@ -751,6 +751,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metronome</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Backing tracks</string>
+    <string name="settings_backing_tracks_description">Drums, bass, guitar, and pad looped over a chord progression, on a screen of their own</string>
+    <string name="backing_drums">Drums</string>
+    <string name="backing_pad">Pad</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>
     <string name="tuner_play_a_note">Play a note</string>

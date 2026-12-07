@@ -751,6 +751,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metronóm</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Kísérősávok</string>
+    <string name="settings_backing_tracks_description">Dob, basszus, gitár és szintipad ismétlődve egy akkordmenet alatt, egy saját képernyőn</string>
+    <string name="backing_drums">Dob</string>
+    <string name="backing_pad">Szintipad</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Hangoló</string>
     <string name="tuner_play_a_note">Szólaltass meg egy hangot</string>

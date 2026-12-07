@@ -792,6 +792,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metronom</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Piste de acompaniament</string>
+    <string name="settings_backing_tracks_description">Tobe, bas, chitară și covor sonor în buclă peste o progresie de acorduri, pe un ecran separat</string>
+    <string name="backing_drums">Tobe</string>
+    <string name="backing_pad">Covor sonor</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Acordor</string>
     <string name="tuner_play_a_note">Cântă o notă</string>

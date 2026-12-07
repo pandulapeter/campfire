@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScro
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePanel
 import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignaturePicker
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSection
+import com.pandulapeter.campfire.presentation.ui.backing.BackingMixerSection
 import com.pandulapeter.campfire.presentation.ui.metronome.timeSignatureOrDefault
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomePanelState
@@ -108,7 +109,10 @@ fun MetronomeScreen(
                     playback = playback,
                 )
             },
-            secondSection = { MetronomePlaybackSection(metronomeController = holders.metronomeController) },
+            secondSection = {
+                MetronomePlaybackSection(metronomeController = holders.metronomeController)
+                BackingMixerSection(metronomeController = holders.metronomeController)
+            },
         )
     }
 }

@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.playing.Tempos
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.asState
@@ -93,6 +94,9 @@ class MetronomeController(
     val backingMixer = combine(userPreferences, backingMixerPreference.pending) { userPreferences, pending ->
         pending ?: userPreferences?.backingMixer ?: BackingMixer()
     }.asState(scope, BackingMixer())
+
+    /** Whether the Backing tracks feature is on, which the mixer's section is drawn for (`FeatureSwitches`). */
+    val areBackingTracksEnabled = userPreferences.map { FeatureSwitches.of(it).areBackingTracksEnabled }.asState(scope, true)
 
     /** The backing track, a layer of the click's engine beside the clicks, see `ui/backing`. */
     val backingPlayer = BackingPlayer(

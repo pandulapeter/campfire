@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScro
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSection
+import com.pandulapeter.campfire.presentation.ui.backing.BackingMixerSection
 import com.pandulapeter.campfire.presentation.ui.preferences.ChordsPreferencesPage
 import com.pandulapeter.campfire.presentation.ui.preferences.GeneralPreferencesPage
 import com.pandulapeter.campfire.presentation.ui.preferences.SongPreferencesPage
@@ -239,7 +240,10 @@ private fun SettingsTabContent(
                 preferencesController = holders.preferencesController,
                 showDialog = holders.dialogHost::showDialog,
             )
-            SettingsTab.METRONOME -> MetronomePlaybackSection(metronomeController = holders.metronomeController)
+            SettingsTab.METRONOME -> {
+                MetronomePlaybackSection(metronomeController = holders.metronomeController)
+                BackingMixerSection(metronomeController = holders.metronomeController)
+            }
             SettingsTab.LIBRARY -> {
                 SyncSection(
                     syncController = holders.syncController,

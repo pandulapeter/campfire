@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.scales
@@ -24,6 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_chord_library_d
 import com.pandulapeter.campfire.presentation.resources.settings_cover_art
 import com.pandulapeter.campfire.presentation.resources.settings_cover_art_description
 import com.pandulapeter.campfire.presentation.resources.settings_attachments_description
+import com.pandulapeter.campfire.presentation.resources.settings_backing_tracks_description
 import com.pandulapeter.campfire.presentation.resources.settings_everything_off
 import com.pandulapeter.campfire.presentation.resources.song_details_info_attachments
 import com.pandulapeter.campfire.presentation.resources.settings_group_extras
@@ -62,9 +64,9 @@ import com.pandulapeter.campfire.presentation.ui.update.hasUpdateCheckSwitch
 /**
  * The parts of the app a reader can do without, each a switch that takes it out of every screen it is on, so that a
  * singer is not handed a metronome and a band that plays from one list is not handed a setlist tab. The Screens group is
- * the navigation's items in their order - songs, setlists, metronome, tuner, chords, scales - and the Extras group the
- * parts of the songs that are no screen of their own; how a song is read is none of theirs: that is the Song and the
- * Chords tabs'. The switches that let the app reach the network are a group of their own, so that what can make a
+ * the navigation's items in their order - songs, setlists, metronome, backing tracks, tuner, chords, scales - and the
+ * Extras group the parts of the songs that are no screen of their own; how a song is read is none of theirs: that is
+ * the Song and the Chords tabs'. The switches that let the app reach the network are a group of their own, so that what can make a
  * request is found in one place rather than among the rest.
  *
  * @param isPageLoadingSupported Whether this platform can read a page by its address at all; where it cannot, Pages from
@@ -113,6 +115,12 @@ private fun ScreensSection(
         description = stringResource(Res.string.settings_metronome_description),
         isChecked = userPreferences?.isMetronomeEnabled != false,
         onCheckedChange = preferencesController::setMetronomeEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.backing_tracks),
+        description = stringResource(Res.string.settings_backing_tracks_description),
+        isChecked = userPreferences?.areBackingTracksEnabled != false,
+        onCheckedChange = preferencesController::setBackingTracksEnabled,
     )
     // Off, nothing in the app can ask for the microphone.
     SwitchListItem(

@@ -751,6 +751,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Μετρονόμος</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Συνοδευτικά κομμάτια</string>
+    <string name="settings_backing_tracks_description">Ντραμς, μπάσο, κιθάρα και ηχητικό χαλί σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική τους οθόνη</string>
+    <string name="backing_drums">Ντραμς</string>
+    <string name="backing_pad">Ηχητικό χαλί</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Κουρδιστήρι</string>
     <string name="tuner_play_a_note">Παίξε μια νότα</string>

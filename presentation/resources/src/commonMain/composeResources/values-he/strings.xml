@@ -791,6 +791,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">מטרונום</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">רצועות ליווי</string>
+    <string name="settings_backing_tracks_description">תופים, בס, גיטרה ופד בלופ מעל מהלך אקורדים, במסך משלהם</string>
+    <string name="backing_drums">תופים</string>
+    <string name="backing_pad">פד</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">טיונר</string>
     <string name="tuner_play_a_note">נגנו צליל</string>

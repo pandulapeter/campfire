@@ -23,7 +23,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
   one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind` (the drums together, bass, guitar, pad), whose ids are stored. A fader sets track levels only, so it
-  arranges nothing again. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
+  arranges nothing again. Drawn by `BackingMixerSection` after `MetronomePlaybackSection` wherever that is (the
+  Metronome tab, its Settings tab, the Preferences' Metronome page): a switch per kind (on is heard) over its volume,
+  the volume kept through a mute; gone with the Backing tracks feature off. The breadcrumbs name the style's kind
+  (built-in, custom, automatic), never its name.
 
 ## The built-in styles
 

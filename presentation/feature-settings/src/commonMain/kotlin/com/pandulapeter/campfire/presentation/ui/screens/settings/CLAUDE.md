@@ -112,6 +112,8 @@ Features (Settings → Features):
 - **Metronome**: its tab, a song's tempo chip and Tempo sheet, the M and T keys, and tempo and time wherever a song is read.
   The Song page's Dock section takes the song's part alone (`isDockMetronomeEnabled`, device-local), and its Tuner
   (`isDockTunerEnabled`) moves the tuner between the dock's instrument card and the song's menu.
+- **Backing tracks** (`areBackingTracksEnabled`, after Metronome): the Backing screen and the mixer section beside the
+  metronome's Playback section (`ui/backing`'s `BackingMixerSection`).
 - **Tuner**: its tab and the sheet's entry, song details' (the dock's card, the menu, U), and with them every way to ask
   for the microphone.
 - **Chords** (`isChordLibraryEnabled`): the Chords tab and the scale sheet's chord rows, whatever songs show.

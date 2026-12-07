@@ -751,6 +751,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metrónomo</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Pistas de acompañamiento</string>
+    <string name="settings_backing_tracks_description">Batería, bajo, guitarra y colchón en bucle sobre una progresión de acordes, en su propia pantalla</string>
+    <string name="backing_drums">Batería</string>
+    <string name="backing_pad">Colchón</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>
     <string name="tuner_play_a_note">Toca una nota</string>

@@ -1,0 +1,63 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_drums
+import com.pandulapeter.campfire.presentation.resources.backing_pad
+import com.pandulapeter.campfire.presentation.resources.backing_tracks
+import com.pandulapeter.campfire.presentation.resources.instrument_bass
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
+import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
+
+/**
+ * The backing's mix on this device (`UserPreferences.backingMixer`): each kind of instrument switched on or off, and its
+ * volume under it, so that a player who plays the bass part themselves takes the bass out. It stands beside
+ * `MetronomePlaybackSection` wherever that is drawn (the Metronome tab, its Settings tab, and the Preferences' Metronome
+ * page), since a backing is a layer of the click's engine, and it is gone with the Backing tracks feature off. A mute
+ * keeps the volume for when it is switched on again, where the click's volume at zero is its only mute.
+ */
+@Composable
+fun BackingMixerSection(
+    metronomeController: MetronomeController,
+) {
+    val isShown by metronomeController.areBackingTracksEnabled.collectAsStateWithLifecycle()
+    if (!isShown) return
+    SettingsSection(title = stringResource(Res.string.backing_tracks)) {
+        val mixer by metronomeController.backingMixer.collectAsStateWithLifecycle()
+        BackingMixKind.entries.forEach { kind ->
+            val channel = mixer.channelOf(kind)
+            SwitchListItem(
+                title = stringResource(kind.label),
+                isChecked = !channel.isMuted,
+                onCheckedChange = { isOn -> metronomeController.updateBackingMixer { withChannel(kind) { copy(isMuted = !isOn) } } },
+            )
+            VolumeSlider(
+                volume = channel.volume,
+                onVolumeChanged = { value -> metronomeController.updateBackingMixer { withChannel(kind) { copy(volume = value) } } },
+            )
+        }
+    }
+}
+
+private val BackingMixKind.label
+    get() = when (this) {
+        BackingMixKind.DRUMS -> Res.string.backing_drums
+        BackingMixKind.BASS -> Res.string.instrument_bass
+        BackingMixKind.GUITAR -> Res.string.instrument_guitar
+        BackingMixKind.PAD -> Res.string.backing_pad
+    }

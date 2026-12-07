@@ -783,6 +783,12 @@
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
     <string name="metronome_notification_channel">Metronom</string>
 
+    <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
+    <string name="backing_tracks">Podkłady</string>
+    <string name="settings_backing_tracks_description">Perkusja, bas, gitara i plama w pętli pod progresją akordów, na osobnym ekranie</string>
+    <string name="backing_drums">Perkusja</string>
+    <string name="backing_pad">Plama</string>
+
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>
     <string name="tuner_play_a_note">Zagraj dźwięk</string>
