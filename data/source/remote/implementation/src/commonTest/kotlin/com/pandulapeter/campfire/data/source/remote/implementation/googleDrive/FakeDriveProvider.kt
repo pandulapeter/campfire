@@ -17,12 +17,16 @@ import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriv
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.httpClient
 import kotlinx.coroutines.Dispatchers
+import kotlin.time.TimeSource
 
 /**
  * A Google Drive provider connected to [drive], as one device: each call makes a device of its own, with its own
- * credentials, folder view, and overlay, over the same Drive.
+ * credentials, folder view, and overlay, over the same Drive, its overlay timed by [timeSource].
  */
-internal fun FakeDrive.provider(storage: SyncCredentialsLocalSource = FakeDriveCredentials()) = googleDriveSyncProvider(
+internal fun FakeDrive.provider(
+    storage: SyncCredentialsLocalSource = FakeDriveCredentials(),
+    timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+) = googleDriveSyncProvider(
     configuration = GoogleDriveConfiguration(
         clientId = "test-client",
         clientSecret = null,
@@ -34,5 +38,6 @@ internal fun FakeDrive.provider(storage: SyncCredentialsLocalSource = FakeDriveC
     credentials = storage,
     logger = Logger.Standard,
     dispatcher = Dispatchers.Default,
+    timeSource = timeSource,
     createHttpClient = { httpClient() },
 )

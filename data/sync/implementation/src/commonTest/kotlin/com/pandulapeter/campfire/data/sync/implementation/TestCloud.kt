@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksDocument
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksEntry
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksFormat
+import kotlin.time.Duration
 
 /**
  * One cloud account that the devices of [TwoDeviceSyncTest] and [SyncSimulation] sync with, whatever service it is:
@@ -95,6 +96,9 @@ internal interface TestCloud {
 
     /** Every device's network back, once a run that lost it has ended. */
     fun restoreNetwork() = Unit
+
+    /** The service's time and its providers' moving on by [duration], for a service whose providers keep time. */
+    fun elapse(duration: Duration) = Unit
 }
 
 /**

@@ -21,7 +21,7 @@ import kotlin.time.TimeSource
  * never to be older than what this device last wrote. A file created or renamed here that a listing lacks, or shows
  * otherwise, is read by id instead; one trashed here is dropped. Ten minutes, far past any lag measured.
  */
-internal class DriveOverlay(private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic) {
+internal class DriveOverlay(private val timeSource: TimeSource.WithComparableMarks) {
 
     private val mutex = Mutex()
     private val entries = LinkedHashMap<String, Entry>()

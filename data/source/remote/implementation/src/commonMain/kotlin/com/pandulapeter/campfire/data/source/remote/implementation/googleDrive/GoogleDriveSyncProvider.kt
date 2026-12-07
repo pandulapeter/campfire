@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.data.source.remote.implementation.network.urlEn
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.time.TimeSource
 
 /**
  * Google Drive, seen through [SyncProvider]: a visible `Campfire` folder in the user's My Drive, under the `drive.file`
@@ -49,6 +50,7 @@ internal class GoogleDriveSyncProvider(
     private val credentialsStore: SyncCredentialsStore,
     private val configuration: GoogleDriveConfiguration,
     private val logger: Logger,
+    timeSource: TimeSource.WithComparableMarks,
 ) : SyncProvider {
 
     override val id = SyncProviderId.GOOGLE_DRIVE
@@ -72,7 +74,7 @@ internal class GoogleDriveSyncProvider(
     private val view = DriveFolderView(
         requests = requests,
         folders = DriveFolders(requests = requests, ids = ids, credentialsStore = credentialsStore, providerId = id, collections = configuration.collections, logger = logger),
-        overlay = DriveOverlay(),
+        overlay = DriveOverlay(timeSource),
         logger = logger,
     )
 
@@ -256,16 +258,20 @@ internal class GoogleDriveSyncProvider(
  * depends on: what the sync library extraction keeps public when the provider becomes a module of its own.
  *
  * @param createHttpClient Called once, on [dispatcher], for the client every request goes through.
+ * @param timeSource What this process's own writes are timed by while they are laid over listings
+ *   ([TimeSource.Monotonic] in the app; a test's virtual time lets them expire).
  */
 fun googleDriveSyncProvider(
     configuration: GoogleDriveConfiguration,
     credentials: SyncCredentialsLocalSource,
     logger: Logger,
     dispatcher: CoroutineDispatcher,
+    timeSource: TimeSource.WithComparableMarks,
     createHttpClient: () -> HttpClient,
 ): SyncProvider = GoogleDriveSyncProvider(
     httpClientHolder = HttpClientHolder(dispatcher = dispatcher, create = createHttpClient),
     credentialsStore = SyncCredentialsStore(credentials, logger),
     configuration = configuration,
     logger = logger,
+    timeSource = timeSource,
 )

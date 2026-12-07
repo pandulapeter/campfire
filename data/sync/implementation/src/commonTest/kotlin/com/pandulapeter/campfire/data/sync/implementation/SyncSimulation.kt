@@ -32,6 +32,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -73,6 +74,12 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
 
     /** The true time, a minute later at every step; no device's clock tells it. */
     private var worldTime = TEST_NOW
+
+    /**
+     * How far the cloud's own time moves at every step: a few seconds in most seeds, a burst of use within the lag a
+     * service's listings have, and a minute in some, whose runs outlive what a provider remembers of its own writes.
+     */
+    private val stepTime = if (random.nextInt(4) == 0) 1.minutes else 2.seconds
     private val clocks = CLOCK_OFFSETS.shuffled(random).map { SkewedClock(world = { worldTime }, offset = it) }
     private val devices = List(2 + random.nextInt(2)) { Device(naming = PLATFORMS.random(random), clock = clocks[it], logger = QUIET) }
 
@@ -156,6 +163,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
         try {
             repeat(steps) {
                 worldTime += 1.minutes
+                cloud.elapse(stepTime)
                 val device = devices.random(random)
                 val roll = random.nextInt(100)
                 when {

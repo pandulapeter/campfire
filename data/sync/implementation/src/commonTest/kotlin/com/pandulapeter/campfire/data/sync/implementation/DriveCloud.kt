@@ -27,6 +27,8 @@ import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriv
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.httpClient
 import io.ktor.client.plugins.api.createClientPlugin
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.time.Duration
+import kotlin.time.TestTimeSource
 
 /**
  * One Google Drive account in memory ([drive]), synced through the real provider, built by its public factory: every
@@ -43,6 +45,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private val logger: Logger = Logger.Standard) : TestCloud {
 
     val drive = FakeDrive()
+
+    /** What every provider's overlay is timed by, which [elapse] moves on with Drive's own clock. */
+    private val time = TestTimeSource()
 
     override val id = SyncProviderId.GOOGLE_DRIVE
 
@@ -114,6 +119,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private v
                     credentials = credentials,
                     logger = logger,
                     dispatcher = dispatcher,
+                    timeSource = time,
                     createHttpClient = { drive.httpClient(dispatcher).config { install(tagged) } },
                 ),
             )
@@ -127,6 +133,11 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private v
     override fun writeElsewhere(key: SyncKey, bytes: ByteArray) {
         val file = layout().liveFiles(key.kind).first { it.name == key.name }
         drive.update(file.id, bytes = bytes)
+    }
+
+    override fun elapse(duration: Duration) {
+        time += duration
+        drive.elapsed += duration
     }
 
     override fun restoreNetwork() {

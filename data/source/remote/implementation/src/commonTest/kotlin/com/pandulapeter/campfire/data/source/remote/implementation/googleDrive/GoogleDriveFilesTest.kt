@@ -23,6 +23,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TestTimeSource
 
 /** Listing and uploading library files, versions being files. */
 class GoogleDriveFilesTest {
@@ -201,6 +203,33 @@ class GoogleDriveFilesTest {
         device.delete(listOf(RemoteDeletion(SONGS, "gone.cho", gone)))
         drive.listingLag = 2
         assertEquals(expected = setOf(kept, added), actual = device.list().files.map { it.revision }.toSet())
+    }
+
+    @Test
+    fun `a listing that still shows a file this device trashed over ten minutes ago lists it`() = runTest {
+        val time = TestTimeSource()
+        val device = drive.provider(timeSource = time).also { it.list() }
+        val gone = written(device.upload(SONGS, "gone.cho", "g".encodeToByteArray(), expectedRevision = null))
+        drive.trashListingLag = FakeDrive.MAXIMUM_LAG
+        drive.staleTrashShows = StaleTrash.BEFORE_TRASH
+        device.delete(listOf(RemoteDeletion(SONGS, "gone.cho", gone)))
+        assertEquals(expected = emptyList(), actual = device.list().files.map { it.name })
+        // Drive's lag after a trash was measured at 8 s at most: a listing this far behind is past what the overlay answers.
+        time += 11.minutes
+        assertEquals(expected = listOf("gone.cho"), actual = device.list().files.map { it.name })
+    }
+
+    @Test
+    fun `a file this device made over ten minutes ago that a lagging listing leaves out is still held when asked by id`() = runTest {
+        val time = TestTimeSource()
+        val device = drive.provider(timeSource = time).also { it.list() }
+        val made = written(device.upload(SONGS, "made.cho", "m".encodeToByteArray(), expectedRevision = null))
+        drive.listingLag = 1
+        assertEquals(expected = listOf("made.cho"), actual = device.list().files.map { it.name })
+        time += 11.minutes
+        assertEquals(expected = emptyList(), actual = device.list().files.map { it.name })
+        val asked = listOf(RemoteDeletion(SONGS, "made.cho", made))
+        assertEquals(expected = asked.toSet(), actual = device.stillHolds(asked))
     }
 
     @Test
