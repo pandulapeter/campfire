@@ -14,14 +14,6 @@ import androidx.lifecycle.SavedStateHandle
 import com.pandulapeter.campfire.chordpro.model.Chord
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.metronome.api.Metronome
-import com.pandulapeter.campfire.metronome.api.model.BeatLevel
-import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
-import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
-import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
-import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
-import com.pandulapeter.campfire.metronome.api.model.PhraseHit
-import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import com.pandulapeter.campfire.presentation.ui.chords.ChordLibraryState
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
@@ -33,8 +25,6 @@ import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
 import com.pandulapeter.campfire.presentation.ui.scales.ScaleLibraryState
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -169,21 +159,4 @@ class SoundLifetimeTest {
     }
 
     private fun song() = CampfireDestination.SongDetails(songFileNames = listOf("song.cho"), setlistFileName = null, initialIndex = 0)
-
-    /** A metronome that only counts how often it was stopped. */
-    private class RecordingMetronome : Metronome {
-        var stops = 0
-        override val playback = MutableStateFlow<MetronomePlayback>(MetronomePlayback.Stopped(reason = null))
-        override val beats = MutableSharedFlow<MetronomeBeat>()
-        override fun start(pattern: MetronomePattern) = Unit
-        override fun update(pattern: MetronomePattern, fromNextBar: Boolean) = Unit
-        override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
-        override fun stop() {
-            stops++
-        }
-        override val phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
-        override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = Unit
-        override fun stopPhrase() = Unit
-        override fun setStartable(isStartable: Boolean) = Unit
-    }
 }

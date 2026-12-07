@@ -12,7 +12,18 @@
 
 The backing track's arranger (`documentation/plans/backing-track.md`, "What plays"): a grid's heard bars played in a
 style, as the engine's `Accompaniment`, and the styles Campfire ships. The arranger is pure: the caller reads the
-grid, the style, and the shapes, and hands them in.
+grid, the style, and the shapes, and hands them in. `BackingPlayer` plays it as a layer of the click's engine (its
+rules are `ui/metronome/CLAUDE.md`'s).
+
+## The source and the mix
+
+- **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
+  its `BackingPitch`), read by `backingLoopOf`: its first grid, at the `{tempo}` and `{time}` in force there (120 and
+  4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic
+  one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
+- **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
+  `BackingMixKind` (the drums together, bass, guitar, pad), whose ids are stored. A fader sets track levels only, so it
+  arranges nothing again. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
 
 ## The built-in styles
 

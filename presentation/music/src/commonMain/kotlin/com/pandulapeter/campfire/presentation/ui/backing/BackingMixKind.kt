@@ -1,0 +1,48 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.data.model.preferences.BackingChannel
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+
+/**
+ * A row of the backing's mixer: the instruments a style's tracks are played on, grouped as a player turns them down, the
+ * drums together. The [id] is stored in `BackingMixer.channels`: never renamed.
+ */
+enum class BackingMixKind(val id: String) {
+    DRUMS("drums"),
+    BASS("bass"),
+    GUITAR("guitar"),
+    PAD("pad"),
+    ;
+
+    companion object {
+
+        /** The row [instrument] is mixed on. */
+        fun of(instrument: BackingInstrument) = when (instrument) {
+            BackingInstrument.BASS -> BASS
+            BackingInstrument.GUITAR -> GUITAR
+            BackingInstrument.PAD -> PAD
+            else -> DRUMS
+        }
+    }
+}
+
+/** How loud [kind] plays, from 0 to 1: its volume, or 0 while it is muted. */
+fun BackingMixer.levelOf(kind: BackingMixKind) = channelOf(kind).let { if (it.isMuted) 0f else it.volume.coerceIn(0f, 1f) }
+
+/** [kind]'s channel, at full volume and unmuted where the mixer has none for it. */
+fun BackingMixer.channelOf(kind: BackingMixKind) = channels[kind.id] ?: BackingChannel()
+
+/** This mixer with [kind]'s channel changed by [change]; a channel back at its defaults leaves the map. */
+fun BackingMixer.withChannel(kind: BackingMixKind, change: BackingChannel.() -> BackingChannel) = channelOf(kind).change().let { channel ->
+    copy(channels = if (channel == BackingChannel()) channels - kind.id else channels + (kind.id to channel))
+}

@@ -1,0 +1,206 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.data.model.preferences.BackingChannel
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
+import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class BackingPlayerTest {
+
+    private val metronome = RecordingMetronome()
+    private val mixer = MutableStateFlow(BackingMixer())
+    private val click = MetronomePattern(bpm = 100)
+
+    /** A style of the text's own, so that nothing is read from the resources and every step is on virtual time. */
+    private fun draft(vararg bars: String, time: String = "4/4", tempo: Int = 90) = listOf(
+        "{tempo: $tempo}",
+        "{time: $time}",
+        "{x_campfire_backing: Test}",
+        "{x_campfire_style: name=\"Test\" time=\"$time\"}",
+        "{x_campfire_track: kick: x . x .}",
+        "{x_campfire_track: bass: R . 5 .}",
+        "{start_of_grid}",
+        bars.joinToString(" | ", prefix = "| ", postfix = " |"),
+        "{end_of_grid}",
+    ).joinToString("\n")
+
+    @Test
+    fun `a backing from silence starts the engine after one bar counted in with the clicks silent`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . .", "G . . ."))
+        val started = metronome.starts.single()
+        assertEquals(1, started.accompaniment?.countInBars)
+        assertFalse(started.isClickSounding)
+        assertEquals(90, started.bpm)
+        assertTrue(player.isPlaying.value)
+        assertFalse(player.isClickSounding.value)
+    }
+
+    @Test
+    fun `a backing started over a playing click comes in from its next bar with no count-in`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        metronome.start(click)
+        player.start(draft("C . . ."))
+        val (pattern, fromNextBar) = metronome.updates.single()
+        assertTrue(fromNextBar)
+        assertEquals(0, pattern.accompaniment?.countInBars)
+        assertTrue(pattern.isClickSounding)
+        assertEquals(1, metronome.starts.size)
+    }
+
+    @Test
+    fun `the click started under a backing only sounds its clicks on the running clock`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        val (pattern, fromNextBar) = metronome.updates.single()
+        assertFalse(fromNextBar)
+        assertTrue(pattern.isClickSounding)
+        assertNotNull(pattern.accompaniment)
+        assertEquals(1, metronome.starts.size)
+        assertEquals(0, metronome.stops)
+    }
+
+    @Test
+    fun `stopping the backing under a playing click takes the backing away and the click plays on`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        metronome.start(click)
+        player.start(draft("C . . ."))
+        player.stop()
+        val (pattern, fromNextBar) = metronome.updates.last()
+        assertFalse(fromNextBar)
+        assertNull(pattern.accompaniment)
+        assertTrue(pattern.isClickSounding)
+        assertEquals(0, metronome.stops)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `stopping the last layer stops the engine`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        player.toggleClick()
+        player.stop()
+        assertEquals(1, metronome.stops)
+        assertFalse(player.isPlaying.value)
+        assertNull(player.loop.value)
+    }
+
+    @Test
+    fun `the engine stopped from outside stops the backing too`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        metronome.playback.value = MetronomePlayback.Stopped(reason = null)
+        assertFalse(player.isPlaying.value)
+        assertNull(player.loop.value)
+        assertFalse(player.isClickSounding.value)
+        player.start(draft("C . . ."))
+        assertEquals(2, metronome.starts.size)
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `an edit while playing reaches the engine from the next beat`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        val before = metronome.starts.single().accompaniment
+        player.update(draft("C . . .", "F . . ."))
+        val (pattern, fromNextBar) = metronome.updates.single()
+        assertFalse(fromNextBar)
+        assertNotEquals(before?.bars, pattern.accompaniment?.bars)
+        assertEquals(1, metronome.starts.size)
+    }
+
+    @Test
+    fun `an edit while nothing plays plays nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.update(draft("C . . ."))
+        assertTrue(metronome.starts.isEmpty() && metronome.updates.isEmpty())
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `a text with no grid starts nothing and ends a playing backing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start("{title: Nothing}")
+        assertTrue(metronome.starts.isEmpty())
+        assertFalse(player.isPlaying.value)
+        player.start(draft("C . . ."))
+        player.update("{title: Nothing}")
+        assertEquals(1, metronome.stops)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `the mixer’s levels and mutes reach the tracks and a change reaches them from the next beat`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        mixer.value = BackingMixer(channels = mapOf("drums" to BackingChannel(volume = 0.5f)))
+        player.start(draft("C . . ."))
+        assertEquals(listOf(0.5f, 1f), metronome.starts.single().accompaniment?.tracks?.map { it.level })
+        mixer.value = BackingMixer(channels = mapOf("drums" to BackingChannel(volume = 0.5f), "bass" to BackingChannel(isMuted = true)))
+        val (pattern, fromNextBar) = metronome.updates.single()
+        assertFalse(fromNextBar)
+        assertEquals(listOf(0.5f, 0f), pattern.accompaniment?.tracks?.map { it.level })
+    }
+
+    @Test
+    fun `a grid in another time signature brings its own accents`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . .", time = "3/4"))
+        val started = metronome.starts.single()
+        assertEquals(TimeSignature(3, 4), started.timeSignature)
+        assertEquals(TimeSignature(3, 4).defaultBeatLevels(), started.beatLevels)
+    }
+
+    @Test
+    fun `the beats heard while a backing plays are the playhead’s and none is left once it stops`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        val beat = MetronomeBeat(beatIndex = 1, barIndex = 2, level = BeatLevel.NORMAL, isSubdivision = false, accompanimentBar = 0)
+        metronome.beats.emit(beat)
+        metronome.beats.emit(beat.copy(isSubdivision = true))
+        assertEquals(beat, player.heardBeat.value)
+        player.stop()
+        assertNull(player.heardBeat.value)
+    }
+
+    private fun TestScope.player(preferences: UserPreferences = testPreferences()) = BackingPlayer(
+        scope = backgroundScope,
+        metronome = metronome,
+        userPreferences = MutableStateFlow(preferences),
+        mixer = mixer,
+        clickPattern = { click },
+        beatLevelsOf = { it.defaultBeatLevels() },
+        arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
+    )
+}

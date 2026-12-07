@@ -151,6 +151,21 @@ class MetronomeContextTest {
     }
 
     @Test
+    fun `the backing screen starts a click with the backing tracks on whatever the metronome switch says`() {
+        assertTrue(isMetronomeStartable(CampfireDestination.Backing, testPreferences().copy(isMetronomeEnabled = false)))
+        assertTrue(isMetronomeStartable(CampfireDestination.Backing, preferences = null))
+        assertFalse(isMetronomeStartable(CampfireDestination.Backing, testPreferences().copy(areBackingTracksEnabled = false)))
+    }
+
+    @Test
+    fun `the backing screen keeps its click and leaving it stops the click`() {
+        assertFalse(isMetronomeScreenLeft(CampfireDestination.Backing, CampfireDestination.Backing))
+        assertTrue(isMetronomeScreenLeft(CampfireDestination.Backing, CampfireDestination.Metronome))
+        assertTrue(isMetronomeScreenLeft(CampfireDestination.Backing, CampfireDestination.Songs))
+        assertTrue(isMetronomeScreenLeft(CampfireDestination.Metronome, CampfireDestination.Backing))
+    }
+
+    @Test
     fun `a song whose toolbar metronome is off cannot start a click while the metronome tab still can`() {
         val preferences = testPreferences().copy(isDockMetronomeEnabled = false)
         val songDetails = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)

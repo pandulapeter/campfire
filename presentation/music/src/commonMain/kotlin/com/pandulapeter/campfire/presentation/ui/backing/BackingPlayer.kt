@@ -1,0 +1,227 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
+import com.pandulapeter.campfire.tuner.api.Pitch
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * The backing track, a layer of the click's engine beside its clicks (`ui/metronome/CLAUDE.md`, "The backing"): what it
+ * plays ([BackingSource]), whether it plays, the beat being heard, and the click's other layer while it does. The one
+ * place a backing is started, changed, stopped, and logged.
+ *
+ * @param clickPattern The pattern the click plays for what is on screen, which a backing is laid over.
+ * @param beatLevelsOf The accents the click plays a bar of a time signature with, for a grid in another one.
+ * @param arrangingDispatcher Where a loop is arranged: the shape search and the arranging take too long for the main thread.
+ */
+class BackingPlayer(
+    private val scope: CoroutineScope,
+    private val metronome: Metronome,
+    private val userPreferences: StateFlow<UserPreferences?>,
+    private val mixer: StateFlow<BackingMixer>,
+    private val clickPattern: () -> MetronomePattern,
+    private val beatLevelsOf: (TimeSignature) -> List<BeatLevel>,
+    private val arrangingDispatcher: CoroutineDispatcher,
+) {
+
+    /** What to arrange next, numbered so that the same text asked for again after a stop is still a new request. */
+    private data class Request(val source: BackingSource, val number: Long)
+
+    private val requests = MutableStateFlow<Request?>(null)
+    private var requestCount = 0L
+
+    private val _isPlaying = MutableStateFlow(false)
+
+    /** Whether a backing plays, from [start] (before its loop is arranged) until it stops, however it stops. */
+    val isPlaying = _isPlaying.asStateFlow()
+
+    private val _loop = MutableStateFlow<BackingLoop?>(null)
+
+    /** The loop the engine plays, mixed, or null while none does: its tempo and time signature move the playhead between beats. */
+    val loop = _loop.asStateFlow()
+
+    private val _isClickSounding = MutableStateFlow(false)
+
+    /** Whether the clicks sound under the backing that plays, the click's own layer; meaningless while none does. */
+    val isClickSounding = _isClickSounding.asStateFlow()
+
+    private val _heardBeat = MutableStateFlow<MetronomeBeat?>(null)
+
+    /**
+     * The last beat of the bar heard while a backing plays (no subdivision), its `accompanimentBar` the loop's bar (null in
+     * the count-in), or null while none plays: the playhead's anchor. Each one is new, its `barIndex` counting on.
+     */
+    val heardBeat = _heardBeat.asStateFlow()
+
+    /** Whether the engine carries a loop of this player's, which is when the click's layer is the backing's to toggle. */
+    val isOnEngine get() = _loop.value != null
+
+    /**
+     * Plays [text] ([BackingSource]) from silence after a bar counted in, or from the next bar of a playing click, which
+     * counts it in itself. Nothing plays where the text has no grid with a chord.
+     */
+    fun start(text: String) = start(BackingSource(text = text))
+
+    fun start(source: BackingSource) {
+        if (_isPlaying.value) return update(source)
+        _isPlaying.value = true
+        request(source)
+    }
+
+    /** Plays [text] instead of what plays, from the next beat, the loop keeping its place; ignored while nothing plays. */
+    fun update(text: String) = update(BackingSource(text = text))
+
+    fun update(source: BackingSource) {
+        if (_isPlaying.value) request(source)
+    }
+
+    /** Stops the backing: the engine with it where the clicks are off, else the backing alone, the click playing on. */
+    fun stop() {
+        if (!_isPlaying.value) return
+        val loop = _loop.value
+        val isClickSounding = _isClickSounding.value
+        end()
+        println("Backing stopped")
+        when {
+            loop == null -> Unit
+            isClickSounding -> metronome.update(clickPattern(), fromNextBar = false)
+            else -> metronome.stop()
+        }
+    }
+
+    /** Sounds or silences the clicks under the backing on the running clock, the backing playing on. */
+    fun toggleClick() {
+        val loop = _loop.value ?: return
+        val isClickSounding = !_isClickSounding.value
+        _isClickSounding.value = isClickSounding
+        println(if (isClickSounding) "Backing click sounded" else "Backing click silenced")
+        metronome.update(clickPattern().withBacking(loop, isClickSounding), fromNextBar = false)
+    }
+
+    /**
+     * [pattern], the click's for what is on screen, with the backing laid over it where one is on the engine: the grid's
+     * tempo and time signature, the loop, and the clicks sounding or not. Unchanged where none is.
+     */
+    fun playedPattern(pattern: MetronomePattern) = _loop.value?.let { pattern.withBacking(it, _isClickSounding.value) } ?: pattern
+
+    private fun request(source: BackingSource) {
+        requests.value = Request(source, ++requestCount)
+    }
+
+    private fun end() {
+        _isPlaying.value = false
+        _loop.value = null
+        _isClickSounding.value = false
+        _heardBeat.value = null
+        requests.value = null
+    }
+
+    private fun MetronomePattern.withBacking(loop: BackingLoop, isClickSounding: Boolean, countInBars: Int = 0) = copy(
+        bpm = loop.bpm,
+        timeSignature = loop.timeSignature,
+        beatLevels = if (timeSignature == loop.timeSignature) beatLevels else beatLevelsOf(loop.timeSignature),
+        accompaniment = loop.accompaniment.copy(countInBars = countInBars),
+        isClickSounding = isClickSounding,
+    )
+
+    /** Hands the engine a loop just arranged: a start, a join, or an update of the one it plays. */
+    private fun apply(arranged: BackingLoop?) {
+        if (!_isPlaying.value) return
+        if (arranged == null) {
+            val wasOnEngine = isOnEngine
+            println("Backing stopped: no grid with a chord to play")
+            if (wasOnEngine) stop() else end()
+            return
+        }
+        val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value))
+        if (isOnEngine) {
+            _loop.value = loop
+            metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = false)
+            return
+        }
+        // A click already playing counted the player in and goes on sounding; the backing comes in on its next bar. From
+        // silence the engine counts one bar in, with the clicks heard for that bar alone.
+        val isJoiningClick = metronome.playback.value is MetronomePlayback.Playing
+        _isClickSounding.value = isJoiningClick
+        _loop.value = loop
+        println(
+            "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.timeSignature}, ${loop.accompaniment.bars} bars, " +
+                if (isJoiningClick) "joining the click" else "counted in",
+        )
+        val pattern = clickPattern().withBacking(loop, isJoiningClick, countInBars = if (isJoiningClick) 0 else 1)
+        if (isJoiningClick) metronome.update(pattern, fromNextBar = true) else metronome.start(pattern)
+    }
+
+    private fun referencePitch() = (userPreferences.value?.tunerSettings?.referencePitch ?: Pitch.DEFAULT_REFERENCE_PITCH).coerceIn(Pitch.REFERENCE_PITCH_RANGE)
+
+    private fun startArranging() = scope.launch {
+        // Only the latest request is arranged: edits faster than a loop arranges replace one another.
+        requests.collectLatest { request ->
+            request ?: return@collectLatest
+            val storedShapes = userPreferences.value?.storedChordShapes(ChordTuning.GUITAR).orEmpty()
+            val arranged = withContext(arrangingDispatcher) { backingLoopOf(request.source, storedShapes, referencePitch()) }
+            if (requests.value == request) apply(arranged)
+        }
+    }
+
+    /** A fader or a mute reaches the loop that plays from the next beat, nothing arranged again. */
+    private fun startFollowingMixer() = scope.launch {
+        mixer.drop(1).collect { mixer ->
+            val loop = _loop.value ?: return@collect
+            val mixed = loop.copy(accompaniment = loop.mixedBy(mixer))
+            _loop.value = mixed
+            metronome.update(clickPattern().withBacking(mixed, _isClickSounding.value), fromNextBar = false)
+        }
+    }
+
+    /**
+     * Ends the backing with the engine: a stop of the click's (its screen left, the media session's Stop, the app gone
+     * silent in the background) or one on its own (a call, the output gone) stops both layers.
+     */
+    private fun startFollowingEngine() = scope.launch {
+        metronome.playback.collect { playback ->
+            if (playback is MetronomePlayback.Stopped && isOnEngine) {
+                println("Backing stopped with the engine${playback.reason?.let { " ($it)" }.orEmpty()}")
+                end()
+            }
+        }
+    }
+
+    private fun startFollowingBeats() = scope.launch {
+        metronome.beats.collect { beat ->
+            if (isOnEngine && !beat.isSubdivision) _heardBeat.value = beat
+        }
+    }
+
+    init {
+        startArranging()
+        startFollowingMixer()
+        startFollowingEngine()
+        startFollowingBeats()
+    }
+}

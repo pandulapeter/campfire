@@ -16,11 +16,12 @@ which hands it complete patterns. Where a tempo is stored: `ui/playing/`.
 
 ### The click belongs to the screen it is played from
 
-Only the Metronome tab and song details play one. **A click never outlives the screen it was started on**, so nothing
+Only the Metronome tab, song details, and the Backing screen play one. **A click never outlives the screen it was
+started on**, a backing with it (it is a layer of the same engine), so nothing
 ever plays with no way on screen to stop it. Four rules stop it, and they are the whole lifecycle (the first two are
 `SoundLifetime`'s):
 
-- `updateBackStack`: whenever the top is neither a song nor the Metronome tab (the editor over a song, a song closed or
+- `updateBackStack`: whenever the top is none of those three (the editor over a song, a song closed or
   deleted, a tab selected, a song opened over the tab or another song).
 - `setVisibleDialog`: as the export screen or the tuner sheet is dealt over the song (dialogs to the view model, never
   on the back stack; the tuner also listens through the audio the click plays in).
@@ -32,6 +33,20 @@ ever plays with no way on screen to stop it. Four rules stop it, and they are th
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except
 on Android with Vibrate on and a beat not muted (iOS has no background haptics).
+
+### The backing (`ui/backing/BackingPlayer.kt`, tested)
+
+A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment`, `isClickSounding`), the plan's "One
+clock with the metronome" rules:
+
+- Started from silence it starts the engine with the clicks silent and one bar counted in; started under a playing
+  click it comes in from the next bar (`update(fromNextBar = true)`), no count-in. An edit or a mixer change reaches the
+  engine from the next beat, the loop keeping its place.
+- Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping the backing under sounding clicks
+  takes the loop away from the next beat, under silent ones stops the engine. The engine stopped any other way (its
+  screen left, the media session, a call) ends the backing with it.
+- While a backing plays the click counts the grid's tempo and time signature, and the click's own changes reach it from
+  the next beat, never the next bar (which would start the loop over).
 
 ### What a click plays for (`MetronomeContext.kt`, tested)
 

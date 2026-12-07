@@ -19,9 +19,10 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 
 /**
- * What a click plays for right now: the song on the song details screen, which is one of the two screens that hold a
- * metronome, or nothing in particular, which is the Metronome tab's own pattern. Nothing else can be playing, since a
- * click stops with the screen it is played from.
+ * What a click plays for right now: the song on the song details screen, which is one of the three screens that hold a
+ * metronome, or nothing in particular, which is the Metronome tab's own pattern (and the Backing screen's, whose backing
+ * lays the grid's tempo and time signature over it). Nothing else can be playing, since a click stops with the screen it
+ * is played from.
  */
 sealed interface MetronomeContext {
 
@@ -62,22 +63,28 @@ internal fun metronomeContextOf(
 }
 
 /**
- * Whether a back stack change leaves the screen a click is played from: the new top holds no metronome, or it is
- * another screen than the one that was on top - a song opened over the Metronome tab, or over another song.
+ * Whether a back stack change leaves the screen a click (and a backing with it) is played from: the new top holds no
+ * metronome, or it is another screen than the one that was on top - a song opened over the Metronome tab, or over
+ * another song.
  */
 internal fun isMetronomeScreenLeft(previousTop: CampfireDestination?, top: CampfireDestination?) =
-    (top !is CampfireDestination.SongDetails && top != CampfireDestination.Metronome) || top.contentKey != previousTop?.contentKey
+    !top.playsMetronome || top?.contentKey != previousTop?.contentKey
+
+/** The screens a click may play on: a song, the Metronome tab, and the Backing screen. */
+private val CampfireDestination?.playsMetronome
+    get() = this is CampfireDestination.SongDetails || this == CampfireDestination.Metronome || this == CampfireDestination.Backing
 
 /**
  * Whether a screen that can start a click is on top - the Metronome tab, or a song whose toolbar keeps its metronome,
- * with the feature on - which is where the web's audio output listens for the presses that allow a page's audio to start
+ * with the feature on, or the Backing screen with its own - which is where the web's audio output listens for the presses that allow a page's audio to start
  * (`Metronome.setStartable`). Preferences not yet read count as the defaults, every switch on.
  */
 internal fun isMetronomeStartable(top: CampfireDestination?, preferences: UserPreferences?) =
-    preferences?.isMetronomeEnabled != false && (
-        top == CampfireDestination.Metronome ||
-            (top is CampfireDestination.SongDetails && preferences?.isDockMetronomeEnabled != false)
-        )
+    (top == CampfireDestination.Backing && preferences?.areBackingTracksEnabled != false) ||
+        preferences?.isMetronomeEnabled != false && (
+            top == CampfireDestination.Metronome ||
+                (top is CampfireDestination.SongDetails && preferences?.isDockMetronomeEnabled != false)
+            )
 
 /**
  * Whether a song is on top whose click [preferences] have taken away, the feature or its toolbar's metronome switched off

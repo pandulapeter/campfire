@@ -1,0 +1,57 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.metronome
+
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.PhraseHit
+import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+/**
+ * The engine as the click's callers see it: what was started, updated (and how), and stopped, its playback following each
+ * at once. The test sets the playback itself for what the engine does on its own (a stop from the media session, a call).
+ */
+internal class RecordingMetronome : Metronome {
+    val starts = mutableListOf<MetronomePattern>()
+    val updates = mutableListOf<Pair<MetronomePattern, Boolean>>()
+    var stops = 0
+    override val playback = MutableStateFlow<MetronomePlayback>(MetronomePlayback.Stopped(reason = null))
+    override val beats = MutableSharedFlow<MetronomeBeat>(extraBufferCapacity = 16)
+    override val phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
+
+    /** The pattern heard last, whatever handed it over. */
+    val pattern get() = (playback.value as? MetronomePlayback.Playing)?.pattern
+
+    override fun start(pattern: MetronomePattern) {
+        starts += pattern
+        playback.value = MetronomePlayback.Playing(pattern)
+    }
+
+    override fun update(pattern: MetronomePattern, fromNextBar: Boolean) {
+        updates += pattern to fromNextBar
+        if (playback.value is MetronomePlayback.Playing) playback.value = MetronomePlayback.Playing(pattern)
+    }
+
+    override fun stop() {
+        stops++
+        playback.value = MetronomePlayback.Stopped(reason = null)
+    }
+
+    override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
+    override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = Unit
+    override fun stopPhrase() = Unit
+    override fun setStartable(isStartable: Boolean) = Unit
+}

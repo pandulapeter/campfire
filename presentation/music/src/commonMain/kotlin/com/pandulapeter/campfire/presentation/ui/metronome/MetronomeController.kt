@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -23,6 +24,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -32,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.Tempos
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -82,6 +85,25 @@ class MetronomeController(
 
     /** What the scale and chord sheets play, on the same engine and clock as the click. */
     val phrasePlayer = PhrasePlayer(scope = scope, metronome = metronome, userPreferences = userPreferences)
+
+    /** Saved like [metronomeSettingsPreference]: a dragged fader is a new value every frame. */
+    val backingMixerPreference = pendingWrites.preference<BackingMixer> { copy(backingMixer = it) }
+
+    /** The backing's mix on this device (`UserPreferences.backingMixer`), with a fader being dragged already in it. */
+    val backingMixer = combine(userPreferences, backingMixerPreference.pending) { userPreferences, pending ->
+        pending ?: userPreferences?.backingMixer ?: BackingMixer()
+    }.asState(scope, BackingMixer())
+
+    /** The backing track, a layer of the click's engine beside the clicks, see `ui/backing`. */
+    val backingPlayer = BackingPlayer(
+        scope = scope,
+        metronome = metronome,
+        userPreferences = userPreferences,
+        mixer = backingMixer,
+        clickPattern = { currentMetronomePattern(metronomeContext) },
+        beatLevelsOf = { metronomeSettings.value.beatLevelsOf(it) },
+        arrangingDispatcher = Dispatchers.Default,
+    )
 
     /**
      * The song each song details screen's pager is heading for, by [CampfireDestination.SongDetails.id]: its target page
@@ -190,9 +212,14 @@ class MetronomeController(
         return true
     }
 
-    /** Starts a click for whatever is on screen - the song, or the Metronome tab's own pattern - or stops the one playing. */
+    /**
+     * Starts a click for whatever is on screen - the song, or the Metronome tab's own pattern - or stops the one playing.
+     * Under a backing it only sounds or silences the clicks, the engine running on for the backing.
+     */
     fun toggleMetronome() {
-        if (metronome.playback.value is MetronomePlayback.Playing) {
+        if (backingPlayer.isOnEngine) {
+            backingPlayer.toggleClick()
+        } else if (metronome.playback.value is MetronomePlayback.Playing) {
             metronome.stop()
         } else {
             metronome.start(currentMetronomePattern(metronomeContext))
@@ -200,6 +227,8 @@ class MetronomeController(
     }
 
     fun stopMetronome() = metronome.stop()
+
+    fun updateBackingMixer(change: BackingMixer.() -> BackingMixer) = backingMixerPreference.update { (it ?: backingMixer.value).change() }
 
     fun previewMetronomeSound(sound: MetronomeSound) = metronome.preview(sound, BeatLevel.ACCENT)
 
@@ -317,7 +346,14 @@ class MetronomeController(
             if (last != null) {
                 val isMoved = isMetronomeContextMoved(last = last, context = context, renames = metronomeRenames)
                 if (last is MetronomeContext.Song && context != last) metronomeRenames.remove(last.songFileName)
-                if (context != last || pattern != applied) metronome.update(pattern, fromNextBar = isMoved && metronomeSettings.value.isChangeOnNextBar)
+                // Under a backing the grid's tempo and time signature are heard, and a change from the next bar would
+                // start its loop over: the click's own changes reach it from the next beat.
+                if (context != last || pattern != applied) {
+                    metronome.update(
+                        backingPlayer.playedPattern(pattern),
+                        fromNextBar = isMoved && metronomeSettings.value.isChangeOnNextBar && !backingPlayer.isOnEngine,
+                    )
+                }
             }
             applied = pattern
         }
