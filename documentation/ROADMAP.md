@@ -12,6 +12,7 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
+- Fast scroller glitch when the scrollable area is too small (fresh install for example on a mobile device)
 - **Google Drive sync**, as a second provider beside Dropbox. The spikes passed, and the provider's folders, files,
   change feed, and shared copies are on `main`, offered nowhere yet; sign-in is next, then the picker, the strings, and
   the new link format.
@@ -23,10 +24,6 @@ What's planned for Campfire, grouped by area.
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Plan: [backing-track.md](plans/backing-track.md)
-
-## Short-term
-
-- Add ability to make notes / markups on music
 - **Auto scroll through a setlist**: a song scrolling by itself keeps playing when the setlist moves on to the next
   song (by a swipe or a step past the end), never moving on by itself at a song's end
   ([#17](https://github.com/pandulapeter/campfire/issues/17)).
@@ -35,6 +32,10 @@ What's planned for Campfire, grouped by area.
   the hold and the button shows playing throughout, so it never looks stuck. It works from the song's pace and needs no
   setting; an extra lead-in per song only if the hold proves too short for unwritten intros
   ([#17](https://github.com/pandulapeter/campfire/issues/17)).
+
+## Short-term
+
+- Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 

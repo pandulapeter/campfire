@@ -116,18 +116,18 @@ private fun ScreensSection(
         isChecked = userPreferences?.isMetronomeEnabled != false,
         onCheckedChange = preferencesController::setMetronomeEnabled,
     )
-    SwitchListItem(
-        title = stringResource(Res.string.backing_tracks),
-        description = stringResource(Res.string.settings_backing_tracks_description),
-        isChecked = userPreferences?.areBackingTracksEnabled != false,
-        onCheckedChange = preferencesController::setBackingTracksEnabled,
-    )
     // Off, nothing in the app can ask for the microphone.
     SwitchListItem(
         title = stringResource(Res.string.tuner),
         description = stringResource(Res.string.settings_tuner_description),
         isChecked = userPreferences?.isTunerEnabled != false,
         onCheckedChange = preferencesController::setTunerEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.backing_tracks),
+        description = stringResource(Res.string.settings_backing_tracks_description),
+        isChecked = userPreferences?.areBackingTracksEnabled != false,
+        onCheckedChange = preferencesController::setBackingTracksEnabled,
     )
     // The tab only: a song's chords and their diagrams are how it is read (`SongPreferencesPage`), and a singer reading the
     // lyrics alone can still look a chord up for the band.
