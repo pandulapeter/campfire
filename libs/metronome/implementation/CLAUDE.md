@@ -125,7 +125,7 @@ heard at start and stop); a stop flushes only once its fade has been heard.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
 - **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources
   are stopped and the context suspended. A phrase's hits are copied into buffers of their own and scheduled 50 ms
-  ahead, each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once as its loop arrives (the first before
+  ahead, each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once (as 16-bit text, 32 K samples a call) as its loop arrives (the first before
   the session's clock starts, every later one before the clock is read for that pull), freed once neither the playing
   loop nor one coming in uses them, and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut
   hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a drum hit more

@@ -24,8 +24,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlin.time.TimeSource
 
 /**
  * The web output on a real `AudioContext`, which headless Chrome runs only when launched without its autoplay policy
@@ -59,6 +61,33 @@ class WebAudioOutputTest {
         }
     }
 
+    @Test
+    fun `a sound copied into a web buffer reads back within one 16-bit step`() = runTest {
+        // Every 16-bit value, the unpaired surrogates among them, and a little past full scale on either side.
+        val samples = FloatArray(0x10000 + 2) { (it - 0x8001).toFloat() / Short.MAX_VALUE }
+        withMetronomeFieldsRestored {
+            openOfflineContext()
+            loadVoice(KEY, samples)
+            samples.forEachIndexed { index, sample ->
+                val read = bufferSampleAt(KEY, index)
+                assertTrue(abs(read - sample.coerceIn(-1f, 1f)) <= 1.0 / Short.MAX_VALUE, "Sample $index reads back as $read, not $sample")
+            }
+        }
+    }
+
+    @Test
+    fun `copying a backing loop of seven million samples into web buffers is timed`() = runTest {
+        // A 12-chord loop of six tracks at 120 bpm: what step 2 of the copy (yielding between sounds) is gated on. A
+        // measurement, not a bound: the machine sets the time.
+        val sound = FloatArray(SOUND_SAMPLES) { (it % 200 - 100) / 100f }
+        withMetronomeFieldsRestored {
+            openOfflineContext()
+            val start = TimeSource.Monotonic.markNow()
+            repeat(LOOP_SAMPLES / SOUND_SAMPLES) { loadVoice("$KEY-$it", sound) }
+            println("Copied ${LOOP_SAMPLES / SOUND_SAMPLES * SOUND_SAMPLES} samples into web buffers in ${start.elapsedNow()}")
+        }
+    }
+
     private object IgnoringListener : AudioOutputListener {
         override fun onLost(reason: MetronomeStopReason) = Unit
 
@@ -67,6 +96,9 @@ class WebAudioOutputTest {
 
     private companion object {
         const val BEATS = 2
+        const val KEY = "test"
+        const val SOUND_SAMPLES = 350_000
+        const val LOOP_SAMPLES = 7_000_000
         const val WAIT_MILLIS = 1500L
 
         /** Two bars a second, each struck with a guitar chord damped long before the bar ends. */
@@ -113,3 +145,14 @@ private fun closeCurrentContext(): Unit = js(
         metronome.context = null;
     }"""
 )
+
+/** An offline context to copy into, which no autoplay policy holds back. */
+private fun openOfflineContext(): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        metronome.context = new OfflineAudioContext(1, 48000, 48000);
+        metronome.buffers = {};
+    }"""
+)
+
+private fun bufferSampleAt(key: String, index: Int): Double = js("window.__campfireMetronome.buffers[key].getChannelData(0)[index]")

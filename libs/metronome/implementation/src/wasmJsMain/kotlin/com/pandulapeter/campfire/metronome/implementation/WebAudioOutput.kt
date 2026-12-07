@@ -22,7 +22,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.Single
 import kotlin.js.Promise
+import kotlin.js.toJsString
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * Web Audio with the usual two clocks: every click due within the next [AudioOutput.QUEUED_SECONDS] is scheduled on
@@ -211,15 +213,6 @@ internal class WebAudioOutput : AudioOutput {
         return if (time < now - LateStart.LATE_SECONDS) null else maxOf(time, now)
     }
 
-    /**
-     * Copies a voice into an `AudioBuffer` a sample at a time: one crossing per sample, done once per voice, is far
-     * cheaper than any of the ways of handing a whole array over.
-     */
-    private fun loadVoice(key: String, samples: FloatArray) {
-        createVoiceBuffer(key, samples.size)
-        samples.forEachIndexed { index, sample -> setVoiceSample(key, index, sample.toDouble()) }
-    }
-
     private companion object {
         const val START_DELAY_SECONDS = 0.05
         const val HIT_LEAD_SECONDS = 0.05
@@ -378,7 +371,32 @@ private fun createVoiceBuffer(key: String, length: Int): Unit = js(
 
 private fun freeVoice(key: String): Unit = js("{ delete window.__campfireMetronome.buffers[key]; }")
 
-private fun setVoiceSample(key: String, index: Int, sample: Double): Unit = js("{ window.__campfireMetronome.buffers[key].getChannelData(0)[index] = sample; }")
+/**
+ * Copies a voice into an `AudioBuffer` of the key's. Samples cross the Kotlin/Wasm boundary as text, the one thing that
+ * crosses in bulk (one call per sample would be millions for a backing's loop, on the page's only thread), a 16-bit sample a
+ * character, as the other platforms play them, [SAMPLE_CHUNK_SIZE] at a time: an unpaired surrogate is carried as it
+ * is (tested).
+ */
+internal fun loadVoice(key: String, samples: FloatArray) {
+    createVoiceBuffer(key, samples.size)
+    var start = 0
+    while (start < samples.size) {
+        val end = minOf(start + SAMPLE_CHUNK_SIZE, samples.size)
+        val first = start
+        val chunk = CharArray(end - first) { ((samples[first + it].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt() and 0xFFFF).toChar() }.concatToString()
+        putVoiceChunk(key, first, chunk.toJsString())
+        start = end
+    }
+}
+
+private fun putVoiceChunk(key: String, offset: Int, text: JsString): Unit = js(
+    """{
+        var channel = window.__campfireMetronome.buffers[key].getChannelData(0);
+        for (var i = 0; i < text.length; i++) channel[offset + i] = ((text.charCodeAt(i) << 16) >> 16) / 32767;
+    }"""
+)
+
+private const val SAMPLE_CHUNK_SIZE = 0x8000
 
 private fun playVoice(key: String, time: Double, gain: Double): Unit = js(
     """{
