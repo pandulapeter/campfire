@@ -250,6 +250,25 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `chords a page draws as raised generated content over their letters are written in a chord row`() {
+        val text = snapshotTextOf(
+            """
+            <style>
+                .ch::before { content: attr(data-chord); position: relative; top: -1.2em; display: inline-block; }
+                p.sheet { line-height: 2.4; }
+                .icon::before { content: "C"; }
+            </style>
+            <p class="sheet">Hier en<span class="ch" data-chord="Em7">c</span>ore j'avais vingt <span class="ch" data-chord="A7(STOP)">a</span>ns</p>
+            <p><span class="icon">x</span>Home</p>
+            """.trimIndent(),
+        )
+
+        assertTrue("       Em7                A7\nHier encore j'avais vingt ans" in text, text)
+        // Generated content not raised over its line is no chord.
+        assertTrue("\nxHome" in text, text)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"

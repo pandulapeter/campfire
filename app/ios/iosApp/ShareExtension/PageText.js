@@ -157,6 +157,7 @@ function readPage() {
         // with a space each side), one of which is then left out of the words.
         const inlaid = [];
         const spaced = new Set();
+        const generated = [];
         const isChordName = (text) => { const match = text.length <= 12 && chord.exec(text); return Boolean(match) && match[0] === text; };
         const isSuper = (at) => /^(super|text-top)$/.test(getComputedStyle(at).verticalAlign);
         const isInlaid = (element) => {
@@ -200,6 +201,8 @@ function readPage() {
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
             // An element whose children hold no text (a chord's empty tooltip) holds its name alone too.
             if ((element.childElementCount && (element.childElementCount > 2 || element.textContent.length > 40 || holdsText(element))) || element.closest('ruby, script, style, noscript, textarea')) continue;
+            const made = generatedChordOf(element, isChordName);
+            if (made) { generated.push({element: element, name: made}); continue; }
             // A <pre>'s chord row over its lyric is written as it is drawn already; only a chord inlaid in its words is not.
             if (element.closest('pre')) { if (isInlaid(element)) inlaid.push(element); continue; }
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
@@ -260,7 +263,8 @@ function readPage() {
             const next = glued(name, false);
             return next && isDrawnApart(name, next) && isChordRun(name);
         }).forEach((name) => { const space = document.createTextNode(' '); name.after(space); sentinels.push(space); });
-        let chords = inline.length;
+        for (let i = generated.length - 1; i >= 0; i--) if (inRow(generated[i].element)) generated.splice(i, 1);
+        let chords = inline.length + generated.length;
         stacked.forEach((height, element) => { for (let i = drawnCount; i < rows.length; i++) if (rows[i].element.contains(element)) { chords++; return; } });
         for (let i = 0; i < rows.length; i++) {
             if (i >= drawnCount && chords < 2) break;
@@ -273,6 +277,11 @@ function readPage() {
         // innerText sets a box drawn out of the flow on a line of its own, cutting the word around a lifted chord: for the
         // read alone, that box is set inline where its anchor is.
         if (chords >= 2) {
+            for (const at of generated) {
+                const name = document.createTextNode('\uE000' + at.name + '\uE001');
+                at.element.insertBefore(name, at.element.firstChild);
+                sentinels.push(name);
+            }
             for (const element of inline) {
                 for (let at = element, owner = flowBlock(element); at && at !== owner; at = at.parentElement) {
                     if (!isLifted(at)) continue;
@@ -387,6 +396,17 @@ function readPage() {
 
     function restoreBuiltins(replaced) {
         for (let i = replaced.length - 1; i >= 0; i--) Object.defineProperty(replaced[i].target, replaced[i].key, replaced[i].descriptor);
+    }
+
+    function generatedChordOf(element, isChordName) {
+        const before = getComputedStyle(element, '::before');
+        const content = before.content;
+        if (!content || content[0] !== '"' || content.length > 32) return null;
+        const text = content.slice(1, -1).trim();
+        const name = isChordName(text) ? text : text.replace(/\s*\([^()]*\)$/, '');
+        if (!/^[A-Z]/.test(name) || !isChordName(name)) return null;
+        const raised = (before.position === 'relative' && parseFloat(before.top) < 0) || (before.position === 'absolute' && (parseFloat(before.top) < 0 || parseFloat(before.bottom) > 0)) || /^(super|text-top)$/.test(before.verticalAlign);
+        return raised ? name : null;
     }
 
     function hideModals(shown) {
