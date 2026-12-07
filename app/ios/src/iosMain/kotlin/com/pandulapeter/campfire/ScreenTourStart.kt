@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.presentation.ui.CampfireIosApp
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.ScreenTour
+import com.pandulapeter.campfire.presentation.ui.platform.endProcessLog
 import org.koin.compose.viewmodel.koinViewModel
 import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIViewController
@@ -36,7 +37,10 @@ internal fun screenTourViewController(): UIViewController {
     var controller: UIViewController? = null
     return ComposeUIViewController {
         val viewModel = koinViewModel<CampfireViewModel>()
-        ScreenTour(viewModel = viewModel, onFinished = { exitProcess(if (it.failure == null) 0 else 1) }) {
+        ScreenTour(viewModel = viewModel, onFinished = {
+            endProcessLog()
+            exitProcess(if (it.failure == null) 0 else 1)
+        }) {
             CampfireIosApp(
                 viewModel = viewModel,
                 urlOpener = {},

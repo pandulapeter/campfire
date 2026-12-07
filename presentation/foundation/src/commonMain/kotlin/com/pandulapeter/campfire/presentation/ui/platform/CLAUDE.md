@@ -126,7 +126,8 @@ Web: `createImageBitmap` and a canvas, outside the Wasm heap; HEIC only in Safar
   still runs.
 - iOS: stdout and stderr dup'ed onto a **non-blocking** pipe read by its own thread (a stalled reader drops output,
   never blocks a `println`), into the caches directory (never backed up); an uncaught exception is written by the thread
-  it ends. Not installed by the share extension.
+  it ends. A process ending by itself (the screen tour) calls `endProcessLog` first, or its last lines die in the pipe.
+  Not installed by the share extension.
 - Web: the console methods and uncaught errors, into `localStorage` (the 256 KB bound fits its few MB of UTF-16), stored
   a second after a burst and on `pagehide`. Tabs share it; the last to store wins.
 - Sent after `SendProcessLogDialog`, whose text is the privacy warning, under a line naming version and build: mailed to

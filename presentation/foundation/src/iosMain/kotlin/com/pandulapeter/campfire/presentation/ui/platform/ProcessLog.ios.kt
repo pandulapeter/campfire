@@ -23,6 +23,7 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSCachesDirectory
+import platform.Foundation.NSCondition
 import platform.Foundation.NSDate
 import platform.Foundation.NSLock
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -40,6 +41,7 @@ import platform.posix.SEEK_SET
 import platform.posix.STDERR_FILENO
 import platform.posix.STDOUT_FILENO
 import platform.posix.access
+import platform.posix.close
 import platform.posix.dup
 import platform.posix.dup2
 import platform.posix.errno
@@ -92,12 +94,19 @@ fun installProcessLog() {
         fcntl(writeEnd, F_SETFL, fcntl(writeEnd, F_GETFL) or O_NONBLOCK)
         dup2(writeEnd, STDOUT_FILENO)
         dup2(writeEnd, STDERR_FILENO)
+        pipeWriteEnd = writeEnd
         ends[0]
     }
     installedWriter = writer
     crashMarkerPath = "$directory/campfire.crash"
     isCrashPending = access("$directory/campfire.crash", F_OK) == 0
-    NSThread { forward(readEnd = readEnd, console = console, writer = writer) }.start()
+    NSThread {
+        forward(readEnd = readEnd, console = console, writer = writer)
+        readerEnded.lock()
+        isReaderEnded = true
+        readerEnded.signal()
+        readerEnded.unlock()
+    }.start()
     var previousHook: ((Throwable) -> Unit)? = null
     previousHook = setUnhandledExceptionHook { throwable ->
         val text = "Uncaught exception: ${throwable.stackTraceToString()}\n"
@@ -107,6 +116,33 @@ fun installProcessLog() {
         previousHook?.invoke(throwable)
     }
 }
+
+/**
+ * Ends the log of a process about to end by itself (the screen tour, which the start script judges by its last line):
+ * what was printed last may still be in the pipe, and the process's end would take it with it. Every write end of the
+ * pipe is closed, so that the reader takes what is left and then finds its end, and that is waited for, for a second at
+ * most; whatever is printed afterwards goes nowhere.
+ */
+fun endProcessLog() {
+    val writeEnd = pipeWriteEnd ?: return
+    pipeWriteEnd = null
+    close(STDOUT_FILENO)
+    close(STDERR_FILENO)
+    close(writeEnd)
+    readerEnded.lock()
+    val deadline = NSDate.dateWithTimeIntervalSinceNow(1.0)
+    while (!isReaderEnded) {
+        if (!readerEnded.waitUntilDate(deadline)) break
+    }
+    readerEnded.unlock()
+}
+
+/** Signaled by the reader once the pipe has ended and everything in it is in the log, see [endProcessLog]. */
+private val readerEnded = NSCondition()
+
+private var isReaderEnded = false
+
+private var pipeWriteEnd: Int? = null
 
 /** Held around the writer by the reader, by an uncaught exception, and by [readProcessLog]. */
 private val lock = NSLock()
