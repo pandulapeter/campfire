@@ -117,9 +117,10 @@ class PdfTextExtractorTest {
 
     @Test
     fun `many streams sharing one far endstream hit the input budget`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
-        // A hundred and twenty ranges of a megabyte are past the budget already; sixteen times as many stop at the same
-        // one. Fewer pages than the 2,000 a document may have, which would refuse it before reading any.
-        assertTakesTimeCapped(wholeSize = 1_920, inputOf = ::farEndstreamFile) { bytes ->
+        // Sixteen ranges of eight megabytes are past the budget already; sixteen times as many stop at the same one. The
+        // ranges are long so that the budgeted copies outweigh parsing the pages themselves, which grows with their number
+        // whatever the budget does and, over thousands of short ranges, comes near the bound in a browser.
+        assertTakesTimeCapped(wholeSize = 256, inputOf = ::farEndstreamFile) { bytes ->
             assertFailsWith<PdfLimitException> { PdfTextExtractor.extract(bytes) }
         }
     }
@@ -136,7 +137,7 @@ class PdfTextExtractorTest {
         objects.forEachIndexed { index, item -> offsets += builder.length; builder.append("${index + 1} 0 obj\n$item\nendobj\n") }
         // ASCIIHex stops at its '>', so every stream decodes to one byte while its range runs to the end of the file.
         repeat(streams) { offsets += builder.length; builder.append("${objects.size + it + 1} 0 obj<</Length 999999999 /Filter /ASCIIHexDecode>>stream\n41>\n") }
-        builder.append(" ".repeat(1 shl 20)).append("\nendstream\nendobj\n")
+        builder.append(" ".repeat(8 shl 20)).append("\nendstream\nendobj\n")
         val xref = builder.length
         builder.append("xref\n0 ${offsets.size + 1}\n0000000000 65535 f \n")
         offsets.forEach { builder.append("${it.toString().padStart(10, '0')} 00000 n \n") }
