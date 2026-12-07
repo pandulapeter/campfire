@@ -26,6 +26,14 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
 - **Only a grid plays.** A chord over a lyric says where it changes, not how long it lasts, and a backing that changes a
   bar early is worse than none. A `{start_of_grid}` says it bar by bar, so the grid is the one source of the chords;
   nothing is ever guessed from the lyrics. The editor and the Backing screen help write one.
+- **Chords change inside a bar too**, on any beat or half a beat (a grid's cell is a beat, `C~G` halves it;
+  `ChordProGridPlayback` already gives a bar as its chords with their beats). A pattern is written per bar, never per
+  chord, and the arranger fits it to the changes:
+  - A struck step (a hit, an accent, or a role) plays the chord sounding at its start.
+  - A hold (`-`) or a held chord (`~`) ends at a change, and the new chord is struck on the change itself, even between
+    steps, so a pad or a held bass never sounds the old chord over the new one.
+  - A change between two struck steps is heard from the next of them on the tracks that only strike (a strum, a drum);
+    the style's subdivision decides how tight it follows, as a player's would.
 - **A style is data, never code.** A style is a few **tracks**, each an instrument playing a **pattern** of steps per
   bar. A melodic pattern names chord roles (root, third, fifth, seventh, octave, the whole chord, the chord held), which
   the arranger turns into notes for whatever chord the grid names; a drum pattern names hits. Boom-chuck, a waltz, a rock
@@ -110,8 +118,9 @@ whatever they like.
   - **The step grid**: a row per track (its instrument, mute, solo, and volume at its head) and a cell per step; a tap
     cycles a cell (rest, hit, accent; on a melodic track the chord role), and the playhead lights the step being heard.
     Tracks are added, removed, and given an instrument; a pattern is one or two bars.
-  - **The chord lane** under it: the progression, a bar per cell (tap to pick its chord, add, remove, repeat); the
-    pattern plays over it, the arranger voicing each role for the bar's chord.
+  - **The chord lane** under it: the progression, a bar per cell (tap to pick its chord, add, remove, repeat); a bar
+    splits into beats (and a beat into halves) for a change inside it, each part its own chord. The pattern plays over
+    it, the arranger voicing each role for the chord sounding at that step.
   - **Edits are heard while it plays**: every change reaches the engine as an update from the next bar
     (`update(fromNextBar = true)`), so the loop never stops or skips; a mute or solo is heard from the next beat.
   - **A style is a starting point**: picking a built-in or a library style loads a copy onto the grid (a groovebox's
@@ -282,8 +291,11 @@ phrase that stops as its last hit is heard while the engine keeps it sounding un
 
 - Playing order + style + time signature + voicings + transposition and capo → the accompaniment; voice leading and
   humanizing here. A guitar track's notes come from `ChordVoicing.soundingNotes`, as the chord sheet's do.
+- Chord changes inside a bar, as "What plays" rules them: a step takes the chord sounding at its start, a hold or a
+  held chord ends at a change and the new chord is struck on it.
 - Tests: each role on major, minor, seventh, and slash chords, a pattern longer than the grid, voice leading across a
-  progression, a capo with and without Capo keeps the key, the same input giving the same hits.
+  progression, two and four chords in a bar, a change on a half beat between steps (held tracks follow it, struck ones
+  from the next step), a capo with and without Capo keeps the key, the same input giving the same hits.
 
 ### 5. The built-in styles
 
@@ -327,8 +339,8 @@ In agent time, calibrated on steps 2 and 3 (about 26 and 19 minutes, pure librar
 (strings in every language, UI tests, the dock). The owner's listening (voices, reverb, and styles on the S9, an iPhone,
 and laptop speakers) comes on top.
 
-- **The MVP: a backing in a song** (steps 4 to 7), built-in styles only, with the Features switch: 3 to 4.5 hours, about
-  2.5 to 3.5 hours by the clock with steps 4 and 5 run in parallel.
-  - Step 4, the arranger: 30 to 45 minutes. Step 5, the built-in styles: 15 to 25 minutes. Step 6, the controller:
+- **The MVP: a backing in a song** (steps 4 to 7), built-in styles only, with the Features switch: 3.25 to 4.75 hours, about
+  2.75 to 3.75 hours by the clock with steps 4 and 5 run in parallel.
+  - Step 4, the arranger (chord changes inside a bar included): 40 to 60 minutes. Step 5, the built-in styles: 15 to 25 minutes. Step 6, the controller:
     45 to 60 minutes. Step 7, in a song: 60 to 90 minutes. Fixes after the hand check: 30 to 60 minutes.
-- **The groovebox** (step 8): 2.5 to 3.5 hours more.
+- **The groovebox** (step 8), its chord lane splitting bars included: 2.75 to 3.75 hours more.
