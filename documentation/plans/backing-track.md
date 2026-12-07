@@ -189,7 +189,18 @@ whatever they like.
   - Opened on a song (Edit backing), it edits that song's backing only: **Save** writes the grid and the style back into
     the file, and leaving with changes asks save / discard / cancel, as the editor does. Nothing but Save writes.
   - A song with several grids picks which one it edits. A song with no grid starts from Chart from chords (step 8)
-    over the whole song, for the user to correct; a song with no chords either, from an empty four-bar grid.
+    over every section with chords, in the song's order, as one grid (a verse's chords once, a chorus's once, never per
+    recall); a song with no chords either, from an empty four-bar grid.
+  - On a song the key is shown, not edited (transposition is the dock's, per device), the tempo pill is the song's
+    existing per-device override and writes nothing, and the time signature writes the `{time}` in force at that grid
+    (the header's only where the grid has none of its own): `ui/playing`'s rule that only the time signature is written.
+  - Its working text is its own, kept per song like the editor's draft (surviving a restart), never the Backing
+    screen's draft, which an Edit backing must not overwrite. Save reads the file again and writes the grid
+    (`ChordProGridWriter`) and the style (`withStyle`) into that text, so a change synced in elsewhere in the song is
+    kept; a grid or style changed on disk meanwhile asks.
+  - A style still equal to a built-in's (normalized) is saved as `{x_campfire_backing: <id>}` alone, in a song and by
+    Save as song: "a style used as it ships is named", so a built-in corrected later (the listening is still owed)
+    reaches the songs that use it, and the file stays clean in other apps.
 - **Customizing a pattern** is the groovebox's step grid; the style's lines in the editor stay possible, but they are
   no longer the way in, which is why they may be directives rather than something pleasant to type.
 
@@ -498,13 +509,20 @@ iPhone, and laptop speakers.
 - The summary reads the style names a song defines, for the picker, which offers the library's styles beside the
   built-ins (deferred from step 2).
 - The editor: a backing style's lines in the Shortcuts' Grid menu (a built-in's text to start from) and the directives
-  reference; **Chart from chords**, the section at the caret as a grid of one bar per chord change for the user to
-  correct (derived from the song's own chords, so it keeps the Shortcuts' "scaffolding, not music" rule).
+  reference; **Chart from chords**, a sheet (the owner's ruling, the backing review): the section's lyric lines, each
+  with the chords written over it in order (a chord repeated on the next line kept, never merged), each chord with a
+  bars stepper starting at a "bars per chord" choice (1, 2, or 4) set for the whole sheet; nothing is written until
+  Create, and the result is one grid row per lyric line. The player states every length, so nothing is guessed, and
+  the lyric line beside a chord is what bars are counted from. From the editor it charts the section at the caret; from
+  Edit backing on a song with no grid, every section with chords (see "Where it is played").
 - UI tests: Save as song writes a file the song view plays the same; Edit backing and Discard leave the file unchanged.
 
 ### 9. In a song
 
 - The grid's play button, the lit bar (animated), the key, the dock sheet's mixer section, Edit backing in the dock.
+- To settle in this step: Performance mode hides the Tempo sheet, so the mixer there is out of reach on stage (muting
+  the guitar to play it oneself is the issue's second use); and the count-in is seen only as the click icon's mark,
+  where a pickup wants the beat counted on the play button.
 - A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
   bar; the Features switch takes it away.
 
