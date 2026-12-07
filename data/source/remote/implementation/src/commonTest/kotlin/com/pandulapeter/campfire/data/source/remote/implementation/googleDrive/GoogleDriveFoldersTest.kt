@@ -10,12 +10,14 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.test.runTest
 
 class GoogleDriveFoldersTest {
@@ -55,15 +57,70 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
-    fun `a duplicate folder is not trashed until it is a day old so a device still writing into it is read`() = runTest {
-        val first = drive.provider().also { it.list() }
-        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
-        val second = drive.provider().also { it.list() }
-        drive.missedBySearch.clear()
+    fun `an empty duplicate folder is kept while nothing in the library is a day newer than it`() = runTest {
+        val (first, duplicates) = duplicateLibrary()
+        drive.elapsed = 23.hours
+        written(first.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        repeat(2) { drive.provider().list() }
+        assertTrue(duplicates.none { drive.file(it)!!.trashed })
+    }
+
+    @Test
+    fun `empty duplicate folders are trashed once something in the library is a day newer than them`() = runTest {
+        val (first, duplicates) = duplicateLibrary()
+        drive.elapsed = 25.hours
+        written(first.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        repeat(2) { drive.provider().list() }
+        assertTrue(duplicates.all { drive.file(it)!!.trashed })
+        assertEquals(expected = listOf("song.cho"), actual = drive.provider().list().files.map { it.name })
+    }
+
+    @Test
+    fun `a file another device makes in an empty duplicate just before its trash keeps the duplicate`() = runTest {
+        val (first, duplicates) = duplicateLibrary()
+        val duplicateSongs = duplicates.single { drive.file(it)!!.appProperties["campfire"] == "songs" }
+        drive.elapsed = 25.hours
+        written(first.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        var listed = false
+        var made = false
+        drive.beforeRequest = { request ->
+            val isListing = request.parameters["q"] == "'$duplicateSongs' in parents and trashed = false"
+            if (!made && listed && (isListing || request.fileId == duplicateSongs)) {
+                made = true
+                drive.locked { create(name = "late.cho", parentId = duplicateSongs, bytes = "late".encodeToByteArray()) }
+            }
+            if (isListing) listed = true
+        }
         drive.provider().list()
-        written(second.upload(SONGS, "late.cho", "late".encodeToByteArray(), expectedRevision = null))
-        assertFalse(drive.allFiles().any { it.isFolder && it.trashed })
-        assertEquals(expected = listOf("late.cho"), actual = first.list().files.map { it.name })
+        drive.beforeRequest = {}
+        assertTrue(made)
+        assertFalse(drive.file(duplicateSongs)!!.trashed)
+        assertEquals(expected = setOf("song.cho", "late.cho"), actual = drive.provider().list().files.map { it.name }.toSet())
+    }
+
+    @Test
+    fun `a collection folder left in a duplicate library is moved into the one written into`() = runTest {
+        val kept = drive.create(name = "Campfire", parentId = null, bytes = null, appProperties = mapOf("campfire" to "library"))!!
+        val duplicate = drive.create(name = "Campfire", parentId = null, bytes = null, appProperties = mapOf("campfire" to "library"))!!
+        drive.create(name = "songs", parentId = duplicate.id, bytes = null, appProperties = mapOf("campfire" to "songs"))!!
+        val device = drive.provider()
+        repeat(2) { device.list() }
+        assertTrue(drive.allFiles().filter { it.isFolder && !it.trashed && it.id != kept.id && it.id != duplicate.id }.all { it.parents == listOf(kept.id) })
+        drive.elapsed = 25.hours
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        device.list()
+        assertTrue(drive.file(duplicate.id)!!.trashed)
+        assertEquals(expected = listOf("song.cho"), actual = drive.provider().list().files.map { it.name })
+    }
+
+    /** A library and a duplicate of each of its folders, made by a device whose search missed the first: the duplicates' ids. */
+    private suspend fun duplicateLibrary(): Pair<SyncProvider, Set<String>> {
+        val first = drive.provider().also { it.list() }
+        val firstFolders = drive.allFiles().map { it.id }.toSet()
+        drive.missedBySearch += firstFolders
+        drive.provider().list()
+        drive.missedBySearch.clear()
+        return first to drive.allFiles().map { it.id }.toSet() - firstFolders
     }
 
     @Test

@@ -16,8 +16,9 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
 - **Folders are found by mark, never by name**: `appProperties.campfire` = `library`, a collection id, or `shared`, so
   the user may rename or move them. Their ids are kept in the credentials' `extras` (`googleDrive.folder.*`) and
   confirmed by id first, since a search may miss a new folder. Duplicates (two devices connecting at once) are all
-  read; their files move into the oldest, and an empty duplicate is trashed only once a day old, so a device still
-  writing into it is never lost.
+  read; their files move into the oldest (a collection folder left in a duplicate library too), and a duplicate a
+  listing showed empty is trashed only once that listing saw a file made a day after it (Drive's times, never the
+  device's clock) and nothing is live in it just before, so a device still writing into it is never lost.
 - **Versions are files**: Drive has no conditional write. An edit creates a new file (`replaces=<old id>`), then trashes
   the old one marked `supersededBy=<new id>`; a revision is `<fileId>:<headRevisionId>`. A head that moved in between
   (a writer outside Campfire) untrashes the old one, so both stand. Two Campfire devices editing at once both stand

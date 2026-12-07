@@ -19,7 +19,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlin.time.Clock
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -36,7 +37,8 @@ import kotlin.time.Instant
  *
  * Duplicates (two devices connecting to an empty Drive at once, a search that missed a new folder) are one folder: all
  * are read, the oldest is written into, and [tidy] moves the others' children into it and trashes one only once it is
- * empty and a day old, so a device still writing into it under an id it found before the merge is still read meanwhile.
+ * empty and a day older than the newest file in the library, so a device still writing into it under an id it found
+ * before the merge is still read meanwhile.
  */
 internal class DriveFolders(
     private val requests: DriveRequests,
@@ -72,27 +74,54 @@ internal class DriveFolders(
 
     /**
      * Moves the children of every duplicate of a role into its oldest folder ([children] are the duplicates' listings, by
-     * folder id), and trashes a duplicate that held nothing once it is a day old. A library's duplicates hand over their
-     * documents only: their collection folders are each role's duplicates, merged by role. Best effort, and logged: what
+     * folder id), and a collection's folder that is written into out of a duplicate library into the oldest one, or that
+     * library would never empty. A library's duplicates hand over their documents only: their collection folders are each
+     * role's duplicates, merged by role. A few changes at once, as deletions go.
+     *
+     * A duplicate is trashed only where this listing already showed it empty (so never in the pass that moves its
+     * children out), where nothing is live in it when asked again just before, and once [newest], the latest creation
+     * time this listing saw, is a day past its own: Drive's times decide, never this device's clock, and a device still
+     * writing into it under an id it found before the merge has a day to be read meanwhile. Best effort, and logged: what
      * fails is tried again by the next listing, and the duplicates are read meanwhile.
      */
-    suspend fun tidy(library: DriveLibrary, children: Map<String, List<DriveFileResource>>) {
-        library.folders.forEach { (role, folders) ->
+    suspend fun tidy(library: DriveLibrary, children: Map<String, List<DriveFileResource>>, newest: String) = coroutineScope {
+        val permits = Semaphore(PARALLEL_CHANGES)
+        val libraryTarget = library.target(DriveRole.Documents)
+        val duplicateLibraries = library.folderIds(DriveRole.Documents) - libraryTarget.id
+        val moves = library.folders.flatMap { (role, folders) ->
             val target = folders.first()
-            folders.drop(1).forEach { duplicate ->
-                try {
-                    val held = children[duplicate.id].orEmpty().filter { role != DriveRole.Documents || !it.isFolder }
-                    held.forEach { child -> requests.update(id = child.id, addParent = target.id, removeParent = duplicate.id) }
-                    val isEmpty = children[duplicate.id].orEmpty().all { it in held }
-                    if (isEmpty && duplicate.isOlderThan(DUPLICATE_GRACE)) requests.update(id = duplicate.id, trashed = true)
-                } catch (exception: CancellationException) {
-                    throw exception
-                } catch (exception: Exception) {
-                    logger.log("Could not merge a duplicate Google Drive folder: ${exception.message}")
+            val fromDuplicates = folders.drop(1).flatMap { duplicate ->
+                children[duplicate.id].orEmpty().filter { role != DriveRole.Documents || !it.isFolder }.map { Move(id = it.id, from = duplicate.id, to = target.id) }
+            }
+            val outOfDuplicateLibrary = if (role == DriveRole.Documents) {
+                emptyList()
+            } else {
+                target.parents.filter { it in duplicateLibraries }.map { Move(id = target.id, from = it, to = libraryTarget.id) }
+            }
+            fromDuplicates + outOfDuplicateLibrary
+        }
+        moves.map { move ->
+            async { permits.withPermit { bestEffort { requests.update(id = move.id, addParent = move.to, removeParent = move.from) } } }
+        }.awaitAll()
+        val emptyDuplicates = library.folders.values.flatMap { it.drop(1) }.filter { children[it.id].orEmpty().isEmpty() && it.isADayBefore(newest) }
+        emptyDuplicates.map { duplicate ->
+            async {
+                permits.withPermit {
+                    bestEffort { if (requests.children(duplicate.id, trashed = false).isEmpty()) requests.update(id = duplicate.id, trashed = true) }
                 }
             }
-        }
+        }.awaitAll()
     }
+
+    private suspend fun bestEffort(change: suspend () -> Unit) = try {
+        change()
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        logger.log("Could not merge a duplicate Google Drive folder: ${exception.message}")
+    }
+
+    private class Move(val id: String, val from: String, val to: String)
 
     private suspend fun storedIds(): List<Pair<DriveRole, String>> {
         val extras = credentialsStore.load()?.takeIf { it.providerId == providerId.id }?.extras.orEmpty()
@@ -118,8 +147,11 @@ internal class DriveFolders(
 
     private val DriveFileResource.mark get() = appProperties[DriveRequests.CAMPFIRE_MARK]
 
-    private fun DriveFileResource.isOlderThan(age: kotlin.time.Duration) =
-        runCatching { Instant.parse(createdTime) }.getOrNull()?.let { Clock.System.now() - it > age } == true
+    private fun DriveFileResource.isADayBefore(time: String): Boolean {
+        val created = runCatching { Instant.parse(createdTime) }.getOrNull() ?: return false
+        val later = runCatching { Instant.parse(time) }.getOrNull() ?: return false
+        return later - created > DUPLICATE_GRACE
+    }
 
     companion object {
         const val LIBRARY_NAME = "Campfire"
@@ -127,6 +159,9 @@ internal class DriveFolders(
         const val SHARED_MARK = "shared"
         const val EXTRAS_PREFIX = "googleDrive.folder."
         val DUPLICATE_GRACE = 1.days
+
+        /** Changes sent at once, as `DriveDeletions` sends its trashes. */
+        const val PARALLEL_CHANGES = 6
         val CREATION_ORDER = compareBy<DriveFileResource>({ it.createdTime }, { it.id })
     }
 }

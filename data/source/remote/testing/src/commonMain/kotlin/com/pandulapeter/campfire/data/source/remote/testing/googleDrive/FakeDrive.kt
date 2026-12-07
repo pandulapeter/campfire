@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.testing.googleDrive
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration
 
 /**
  * Google Drive in memory, as the provider sees it through [handle]: files with ids, parents, and names that repeat,
@@ -51,6 +52,12 @@ class FakeDrive {
 
     /** What a listing shows of a file it still lists after its trash, see [trashListingLag]. */
     var staleTrashShows = StaleTrash.CURRENT
+
+    /**
+     * How far Drive's clock is past its start, one millisecond a write aside: a test advances it to make what is created
+     * next a day newer than what is there. At most three weeks.
+     */
+    var elapsed: Duration = Duration.ZERO
 
     /** Files no listing shows, however current. */
     val hiddenFromListings = mutableSetOf<String>()
@@ -138,7 +145,7 @@ class FakeDrive {
             trashed = false,
             bytes = bytes,
             headRevisionId = bytes?.let { "head$clock" },
-            createdTime = timeOf(clock),
+            createdTime = timeOf(clock + elapsed.inWholeMilliseconds),
             appProperties = appProperties,
         )
         write(file)
@@ -211,11 +218,13 @@ class FakeDrive {
 
     private fun descendantsOf(id: String): List<FakeDriveFile> = files.values.filter { id in it.parents }.flatMap { listOf(it) + descendantsOf(it.id) }
 
-    /** RFC 3339 in UTC with milliseconds, as Drive writes it, one millisecond a write. */
+    /** RFC 3339 in UTC with milliseconds, as Drive writes it, [millis] after the start of 2026-12-07. */
     private fun timeOf(millis: Long): String {
         val seconds = millis / 1000
+        val day = 7 + seconds / 86_400
+        check(day <= 31) { "FakeDrive's clock stays in December." }
         fun Long.padded(length: Int) = toString().padStart(length, '0')
-        return "2026-12-07T${(seconds / 3600 % 24).padded(2)}:${(seconds / 60 % 60).padded(2)}:${(seconds % 60).padded(2)}.${(millis % 1000).padded(3)}Z"
+        return "2026-12-${day.padded(2)}T${(seconds / 3600 % 24).padded(2)}:${(seconds / 60 % 60).padded(2)}:${(seconds % 60).padded(2)}.${(millis % 1000).padded(3)}Z"
     }
 
     companion object {

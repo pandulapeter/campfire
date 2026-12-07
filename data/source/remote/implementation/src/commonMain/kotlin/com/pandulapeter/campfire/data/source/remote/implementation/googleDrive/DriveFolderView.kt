@@ -16,7 +16,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 
 /**
  * The folder as this process last read it, and how it is read: every role's folders listed one parent at a time (never
@@ -50,7 +52,8 @@ internal class DriveFolderView(
         val libraryChildren = found.folderIds(DriveRole.Documents).associateWith { libraryId ->
             (found.documents + found.folders.filterKeys { it != DriveRole.Documents }.values.flatten()).filter { libraryId in it.parents }
         }
-        folders.tidy(found, folderChildren + libraryChildren)
+        val newest = (found.folders.values.flatten() + found.documents + folderChildren.values.flatten()).maxOf { it.createdTime }
+        folders.tidy(found, folderChildren + libraryChildren, newest)
         val children = found.folders.mapValues { (role, roleFolders) ->
             if (role == DriveRole.Documents) found.documents else roleFolders.flatMap { folderChildren[it.id].orEmpty() }
         }
@@ -137,12 +140,16 @@ internal class DriveFolderView(
      * old name. A file is trashed in favour of another only while that other one is live: a listing may show a version
      * that is in fact trashed as live, and trashing the live one for it would leave no version of the name standing.
      */
-    private suspend fun repair(repairs: List<DriveRepair>, roles: Map<String, DriveRole>) = repairs.forEach { repair ->
+    private suspend fun repair(repairs: List<DriveRepair>, roles: Map<String, DriveRole>) = coroutineScope {
+        val permits = Semaphore(DriveFolders.PARALLEL_CHANGES)
+        repairs.map { repair -> async { permits.withPermit { repairOne(repair, roles[repair.id]) } } }.awaitAll()
+    }
+
+    private suspend fun repairOne(repair: DriveRepair, role: DriveRole?) {
         try {
-            val role = roles[repair.id]
             when (repair) {
                 is DriveRepair.Trash -> {
-                    if (requests.get(repair.supersededBy)?.trashed != false) return@forEach
+                    if (requests.get(repair.supersededBy)?.trashed != false) return
                     requests.update(id = repair.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to repair.supersededBy))
                     if (role != null) trashed(role, repair.id)
                 }
