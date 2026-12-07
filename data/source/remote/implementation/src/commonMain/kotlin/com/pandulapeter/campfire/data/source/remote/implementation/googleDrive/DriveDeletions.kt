@@ -17,7 +17,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 
 /**
@@ -63,29 +65,48 @@ internal class DriveDeletions(
     /**
      * Held where the file is live under a folder of its collection, or trashed and superseded by a file that is: an edit
      * whose new file the listing does not show yet. The song is there, in its next version, and must not be deleted here.
+     * A folder the last look did not find (a search that lagged behind a duplicate) is asked by id, and is the
+     * collection's while it is live and marked as it. As many at once as deletions go: a library folder lost makes this
+     * every file of the library.
      */
     suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = coroutineScope {
         val library = view.library()
+        val permits = Semaphore(PARALLEL_DELETIONS)
+        val foldersAsked = FoldersAsked()
         files.map { deletion ->
             async {
-                val revision = deletion.expectedRevision ?: return@async null
-                val folders = library.folderIds(DriveRole.Collection(deletion.kind))
-                var current = requests.get(DriveRevision.idOf(revision))
-                var followed = 0
-                while (current != null && current.trashed && followed < MAXIMUM_REPLACEMENTS_FOLLOWED) {
-                    current = current.appProperties[DriveRequests.SUPERSEDED_BY]?.let { requests.get(it) }
-                    followed++
-                }
-                // Held under the name asked about, not merely held: a file DriveListing numbered aside as a conflict copy
-                // is still there by its id, but the name it was asked under now leads elsewhere, and answering it held
-                // would keep this device's copy of that name for good.
-                val listedName = current?.let { view.knownFile(it.id)?.second ?: it.name }
-                deletion.takeIf {
-                    current != null && !current.trashed && current.parents.any { it in folders } &&
-                        listedName != null && LibraryFiles.isSameLibraryName(listedName, deletion.name)
+                permits.withPermit {
+                    val revision = deletion.expectedRevision ?: return@withPermit null
+                    val folders = library.folderIds(DriveRole.Collection(deletion.kind))
+                    var current = requests.get(DriveRevision.idOf(revision))
+                    var followed = 0
+                    while (current != null && current.trashed && followed < MAXIMUM_REPLACEMENTS_FOLLOWED) {
+                        current = current.appProperties[DriveRequests.SUPERSEDED_BY]?.let { requests.get(it) }
+                        followed++
+                    }
+                    // Held under the name asked about, not merely held: a file DriveListing numbered aside as a conflict
+                    // copy is still there by its id, but the name it was asked under now leads elsewhere, and answering it
+                    // held would keep this device's copy of that name for good.
+                    val listedName = current?.let { view.knownFile(it.id)?.second ?: it.name }
+                    val isHeld = current != null && !current.trashed && listedName != null && LibraryFiles.isSameLibraryName(listedName, deletion.name) &&
+                        current.parents.any { it in folders || foldersAsked.isFolderOf(deletion.kind, it) }
+                    deletion.takeIf { isHeld }
                 }
             }
         }.awaitAll().filterNotNull().toSet()
+    }
+
+    /** The folders [stillHolds] asked about by id, each asked once. */
+    private inner class FoldersAsked {
+        private val mutex = Mutex()
+        private val answers = mutableMapOf<String, Boolean>()
+
+        suspend fun isFolderOf(kind: SyncCollection, id: String): Boolean {
+            mutex.withLock { answers[id] }?.let { return it }
+            val folder = requests.get(id)
+            val isOfKind = folder != null && folder.isFolder && !folder.trashed && folder.appProperties[DriveRequests.CAMPFIRE_MARK] == kind.id
+            return isOfKind.also { mutex.withLock { answers[id] = it } }
+        }
     }
 
     /**

@@ -116,6 +116,20 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `the folder still holds a file in a folder of its collection this device never found`() = runTest {
+        val asker = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().map { it.id }
+        val other = drive.provider().also { it.list() }
+        val song = written(other.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val folder = drive.file(DriveRevision.idOf(song))!!.parents.single()
+        val asked = listOf(RemoteDeletion(SONGS, "song.cho", song))
+        assertEquals(expected = asked.toSet(), actual = asker.stillHolds(asked))
+        drive.update(folder, trashed = true)
+        drive.update(DriveRevision.idOf(song), trashed = false)
+        assertEquals(expected = emptySet(), actual = asker.stillHolds(asked))
+    }
+
+    @Test
     fun `a file numbered aside as a conflict copy is no longer held under the name it was written under`() = runTest {
         val first = drive.provider().also { it.list() }
         val second = drive.provider().also { it.list() }
