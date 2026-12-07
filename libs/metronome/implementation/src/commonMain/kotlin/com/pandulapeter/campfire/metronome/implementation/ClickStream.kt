@@ -38,6 +38,7 @@ internal class ClickStream(
     private val mixer = ClickMixer(sampleRate)
     private val commands = Channel<Command>(Channel.UNLIMITED)
     private val pending = ArrayList<Command>()
+    private var queuedUpdate: Command.Update? = null
     val renderedTicks = Channel<MetronomeSequencer.Tick>(Channel.UNLIMITED)
     val renderedHits = Channel<HitEvent>(Channel.UNLIMITED)
     private val toMixer = object : SoundSink {
@@ -52,9 +53,23 @@ internal class ClickStream(
         override fun fadeOutAccompaniment(frame: Long) = mixer.fadeOutAccompaniment(frame)
     }
 
-    /** See [MetronomeSequencer.update]. Renders the pattern's accompaniment, so it is called on the engine's thread. */
+    /**
+     * See [MetronomeSequencer.update]: queues the change for [renderUpdate], which replaces a change queued before it and
+     * not rendered yet, keeping the latest change from the next bar among them, as the sequencer itself would.
+     */
     fun update(pattern: MetronomePattern, barChangeId: Int?) {
-        commands.trySend(Command.Update(pattern, barChangeId, renderer.loopOf(pattern)))
+        queuedUpdate = Command.Update(pattern, barChangeId ?: queuedUpdate?.barChangeId, loop = null)
+    }
+
+    /**
+     * Renders the accompaniment of the change [update] queued last, if any, and hands it on. Called on the engine's thread
+     * after every [update], so that changes made faster than their loops render (a tempo button held down) render only
+     * the latest.
+     */
+    fun renderUpdate() {
+        val update = queuedUpdate ?: return
+        queuedUpdate = null
+        commands.trySend(Command.Update(update.pattern, update.barChangeId, renderer.loopOf(update.pattern)))
     }
 
     fun preview(sound: MetronomeSound, level: BeatLevel) {

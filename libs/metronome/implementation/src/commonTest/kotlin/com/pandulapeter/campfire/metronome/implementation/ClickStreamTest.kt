@@ -37,12 +37,34 @@ class ClickStreamTest {
         stream.pull()
         // A bar change waits: the loop playing and the one coming in may both still place hits.
         stream.update(pattern.copy(accompaniment = hiHats(0).withHat(46)), barChangeId = 1)
+        stream.renderUpdate()
         stream.pull()
         // Another bar change before the bar line replaces the one waiting, whose sounds are let go.
         stream.update(pattern.copy(accompaniment = hiHats(0).withHat(36)), barChangeId = 2)
+        stream.renderUpdate()
         stream.pull()
         stream.pull()
         assertEquals(listOf("prepare [0]", "clock", "prepare [0, 1]", "clock", "prepare [0, 2]", "clock", "clock"), events)
+    }
+
+    @Test
+    fun `changes queued faster than they render render only the latest and keep the change from the next bar`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0))
+        val stream = ClickStream(SAMPLE_RATE, pattern)
+        stream.prepare(sink)
+        stream.pull()
+        stream.update(pattern.copy(accompaniment = hiHats(0).withHat(46)), barChangeId = 1)
+        stream.update(pattern.copy(bpm = 100, accompaniment = hiHats(0).withHat(36)), barChangeId = null)
+        stream.renderUpdate()
+        stream.renderUpdate()
+        // Only the kick was rendered, and the bar change keeps it waiting for the bar line: the clicks of the first bar
+        // keep their tempo.
+        val ticks = generateSequence { stream.renderedTicks.tryReceive().getOrNull() }.toList()
+        stream.schedule(nowFrame = 1, untilFrame = SAMPLE_RATE * 2L, sink = sink)
+        val frames = ticks + generateSequence { stream.renderedTicks.tryReceive().getOrNull() }.toList()
+        assertEquals(listOf("prepare [0]", "clock", "prepare [0, 1]"), events)
+        assertEquals(listOf(0L, 24_000L, 48_000L, 72_000L), frames.map { it.frame })
+        assertEquals(listOf(null, null, null, null), frames.map { it.barChangeId })
     }
 
     private fun Accompaniment.withHat(key: Int) =

@@ -78,6 +78,9 @@ virtual time.
 
 - Every call runs on one confined coroutine (`limitedParallelism(1)`), so UI, platform callbacks, and media buttons
   apply in order without a lock; each start is a session whose late callbacks are ignored.
+- **Updates are coalesced**: `ClickStream.update` only queues the change, and a render queued behind it on the engine's
+  thread renders the latest one's accompaniment (a held tempo button renders once), keeping the latest change from the
+  next bar's id among those it replaced.
 - **`beats` are released when heard**: polled from `heardFrame()` (playback position including reported latency) every
   5 ms only within 50 ms of the next tick, otherwise once a chunk. Only Android's position moves continuously, so a wait
   computed to the frame could end just short.

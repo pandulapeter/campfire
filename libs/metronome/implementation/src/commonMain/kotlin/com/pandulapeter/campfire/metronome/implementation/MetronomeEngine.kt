@@ -119,21 +119,31 @@ internal class MetronomeEngine(
             fromNextBar -> {
                 val barChangeId = ++lastBarChangeId
                 pendingBarChanges.addLast(barChangeId to pattern)
-                stream?.update(pattern, barChangeId)
+                updateStream(pattern, barChangeId)
                 _playback.value = playing.copy(pendingPattern = pattern)
             }
             playing.pendingPattern != null -> {
                 if (playing.pendingPattern == pattern) return
-                stream?.update(pattern, barChangeId = null)
+                updateStream(pattern, barChangeId = null)
                 pendingBarChanges.lastOrNull()?.let { (id, _) -> pendingBarChanges[pendingBarChanges.lastIndex] = id to pattern }
                 _playback.value = playing.copy(pendingPattern = pattern)
             }
             else -> {
                 if (playing.pattern == pattern) return
-                stream?.update(pattern, barChangeId = null)
+                updateStream(pattern, barChangeId = null)
                 _playback.value = playing.copy(pattern = pattern)
             }
         }
+    }
+
+    /**
+     * Queues a change on the stream and renders it after whatever else is already waiting on the engine's thread, so that
+     * of several changes queued meanwhile only the last one's accompaniment is rendered.
+     */
+    private fun updateStream(pattern: MetronomePattern, barChangeId: Int?) {
+        val stream = stream ?: return
+        stream.update(pattern, barChangeId)
+        onEngine { stream.renderUpdate() }
     }
 
     override fun preview(sound: MetronomeSound, level: BeatLevel) = onEngine {
