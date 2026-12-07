@@ -523,6 +523,13 @@ iPhone, and laptop speakers.
 - To settle in this step: Performance mode hides the Tempo sheet, so the mixer there is out of reach on stage (muting
   the guitar to play it oneself is the issue's second use); and the count-in is seen only as the click icon's mark,
   where a pickup wants the beat counted on the play button.
+- To settle in this step, the owner's: **Stop of a song's backing under sounding clicks.** The backing's Stop keeps the
+  engine only where the backing joined a click already playing (`BackingPlayer.hasJoinedClick`), so a song's click
+  started before the backing plays on, while the same click sounded from the dock's tempo chip after the backing
+  started stops with it. Recommended: the clicks play on whichever came first, since the dock offers their own stop and
+  the grid's tempo is the song's, so `stop()` keeps the engine where the screen has a click of its own (`clickPattern()`
+  is a song's) and `hasJoinedClick` decides only on the Backing screen; or stop both, which the joined case then needs
+  too.
 - A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
   bar; the Features switch takes it away.
 

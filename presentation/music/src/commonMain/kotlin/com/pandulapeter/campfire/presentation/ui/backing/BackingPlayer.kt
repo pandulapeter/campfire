@@ -72,6 +72,9 @@ class BackingPlayer(
 
     private val _isClickSounding = MutableStateFlow(false)
 
+    /** Whether the loop on the engine came in over a click already playing, which then outlives the backing's stop. */
+    private var hasJoinedClick = false
+
     /** Whether the clicks sound under the backing that plays, the click's own layer; meaningless while none does. */
     val isClickSounding = _isClickSounding.asStateFlow()
 
@@ -120,16 +123,20 @@ class BackingPlayer(
         if (_isPlaying.value) request(source)
     }
 
-    /** Stops the backing: the engine with it where the clicks are off, else the backing alone, the click playing on. */
+    /**
+     * Stops the backing, the engine with it, unless it joined a click that sounds, which plays on: a click the player
+     * sounded under a backing started from silence is the backing's own layer and goes with it.
+     */
     fun stop() {
         if (!_isPlaying.value) return
         val loop = _loop.value
         val isClickSounding = _isClickSounding.value
+        val hasJoinedClick = hasJoinedClick
         end()
         println("Backing stopped")
         when {
             loop == null -> Unit
-            isClickSounding -> metronome.update(clickPattern(), fromNextBar = false)
+            isClickSounding && hasJoinedClick -> metronome.update(clickPattern(), fromNextBar = false)
             else -> metronome.stop()
         }
     }
@@ -168,6 +175,7 @@ class BackingPlayer(
         _isPlaying.value = false
         _loop.value = null
         _isClickSounding.value = false
+        hasJoinedClick = false
         _heardBeat.value = null
         requests.value = null
     }
@@ -200,6 +208,7 @@ class BackingPlayer(
         val isJoiningClick = metronome.playback.value is MetronomePlayback.Playing
         val countInBars = if (isJoiningClick) 0 else countInBars()
         _isClickSounding.value = isJoiningClick
+        hasJoinedClick = isJoiningClick
         _loop.value = loop
         println(
             "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.timeSignature}, ${loop.accompaniment.bars} bars, " +

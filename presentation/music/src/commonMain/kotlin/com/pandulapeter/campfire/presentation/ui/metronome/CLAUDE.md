@@ -51,9 +51,9 @@ clock with the metronome" rules:
   (`UserPreferences.backingCountInBars`: none, one bar by default, or two); started under a playing click it comes in
   from the next bar (`update(fromNextBar = true)`), no count-in whatever that says. An edit or a mixer change reaches the
   engine from the next beat, the loop keeping its place.
-- Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping the backing under sounding clicks
-  takes the loop away from the next beat, under silent ones stops the engine. The engine stopped any other way (its
-  screen left, the media session, a call) ends the backing with it.
+- Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping a backing that joined a playing click
+  takes the loop away from the next beat while those clicks sound; any other stop of the backing stops the engine. The
+  engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
 - While a backing plays the click counts the grid's tempo and time signature, and the click's own changes reach it from
   the next beat, never the next bar (which would start the loop over).
 

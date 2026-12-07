@@ -118,6 +118,18 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `stopping a backing started from silence stops the engine even with its clicks sounding`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        val updatesAfterToggle = metronome.updates.size
+        player.stop()
+        assertEquals(1, metronome.stops)
+        assertTrue(metronome.updates.drop(updatesAfterToggle).all { (pattern, _) -> pattern.accompaniment != null })
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
     fun `stopping the last layer stops the engine`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(draft("C . . ."))
