@@ -92,7 +92,7 @@ class MetronomeAccompanimentTest {
     }
 
     @Test
-    fun `the beats carry the bar of the loop and none in its count-in`() = runTest {
+    fun `the beats carry the bar of the loop and none in its count-in and sound only in it with the clicks off`() = runTest {
         val engine = engine()
         val beats = mutableListOf<MetronomeBeat>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { engine.beats.toList(beats) }
@@ -103,6 +103,7 @@ class MetronomeAccompanimentTest {
         advanceTimeBy(RELEASE_STEP_MILLIS)
         runCurrent()
         assertEquals(List(4) { null } + List(4) { 0 } + List(4) { 1 } + List(4) { 0 }, beats.map { it.accompanimentBar })
+        assertEquals(List(4) { true } + List(12) { false }, beats.map { it.isClickSounding })
         assertEquals((0 until 4).map { it * BEAT_FRAMES }, pulled.clicks)
         assertEquals(listOf(4 * BEAT_FRAMES, 12 * BEAT_FRAMES), pulled.hits)
     }

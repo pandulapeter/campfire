@@ -307,7 +307,7 @@ class MetronomeController(
         val playing = metronome.playback.value as? MetronomePlayback.Playing ?: return false
         // What waits for the next bar already decides how the click sounds.
         val pattern = playing.pendingPattern ?: playing.pattern
-        val isFelt = lastAreBeatsFeltInBackground && metronomeSettings.value.isHapticBeatEnabled && pattern.hasUnmutedBeat
+        val isFelt = lastAreBeatsFeltInBackground && metronomeSettings.value.isHapticBeatEnabled && pattern.canBeFelt
         if (pattern.canSound || isFelt) return false
         metronome.stop()
         return true

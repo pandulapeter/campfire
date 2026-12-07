@@ -290,7 +290,7 @@ internal class MetronomeEngine(
                     }
                 }
                 // A click stopped under a phrase leaves its last rendered ticks behind it, which nobody is to see.
-                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision, tick.accompanimentBar))
+                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision, tick.accompanimentBar, tick.isSounding))
                 hasReleased = true
             }
             val nextFrame = listOfNotNull(pending.firstOrNull()?.frame, pendingHits.firstOrNull()?.let(::releaseFrameOf)).minOrNull()

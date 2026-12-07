@@ -49,10 +49,10 @@ class MetronomePatternTest {
     }
 
     @Test
-    fun `a pattern at zero volume still plays a beat`() {
-        assertTrue(MetronomePattern(bpm = 120, volume = 0f).hasUnmutedBeat)
+    fun `a pattern at zero volume can still be felt`() {
+        assertTrue(MetronomePattern(bpm = 120, volume = 0f).canBeFelt)
         assertFalse(
-            MetronomePattern(bpm = 120, timeSignature = TimeSignature(4, 4), beatLevels = listOf(MUTED, MUTED, MUTED, MUTED)).hasUnmutedBeat,
+            MetronomePattern(bpm = 120, timeSignature = TimeSignature(4, 4), beatLevels = listOf(MUTED, MUTED, MUTED, MUTED)).canBeFelt,
         )
     }
 
@@ -91,11 +91,13 @@ class MetronomePatternTest {
     )
 
     @Test
-    fun `a backing with its clicks off still sounds and is still felt`() {
+    fun `a backing with its clicks off still sounds but is felt only by its clicks`() {
         val muted = listOf(MUTED, MUTED, MUTED, MUTED)
         assertTrue(MetronomePattern(bpm = 120, accompaniment = backing, isClickSounding = false).canSound)
         assertTrue(MetronomePattern(bpm = 120, beatLevels = muted, volume = 0f, accompaniment = backing).canSound)
-        assertTrue(MetronomePattern(bpm = 120, beatLevels = muted, accompaniment = backing).hasUnmutedBeat)
+        assertFalse(MetronomePattern(bpm = 120, beatLevels = muted, accompaniment = backing).canBeFelt)
+        assertFalse(MetronomePattern(bpm = 120, accompaniment = backing, isClickSounding = false).canBeFelt)
+        assertTrue(MetronomePattern(bpm = 120, volume = 0f, accompaniment = backing).canBeFelt)
     }
 
     @Test

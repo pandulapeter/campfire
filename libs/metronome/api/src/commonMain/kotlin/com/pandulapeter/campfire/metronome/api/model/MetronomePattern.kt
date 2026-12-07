@@ -21,7 +21,7 @@ package com.pandulapeter.campfire.metronome.api.model
  *   its count-in sounds at full volume where this is zero.
  * @param accompaniment Hits looped beside the clicks on the same clock, a backing track; null for the click alone.
  * @param isClickSounding Whether the clicks sound, for a backing played without them: false keeps them counting (the
- *   beats, the haptics, an accompaniment's count-in) with nothing heard of them, the backing's own switch beside the
+ *   beats, an accompaniment's count-in) with nothing heard or felt of them, the backing's own switch beside the
  *   click's, so that either layer turns on and off without the other noticing.
  */
 public data class MetronomePattern(
@@ -39,12 +39,13 @@ public data class MetronomePattern(
     public fun beatLevel(index: Int): BeatLevel = beatLevels.getOrNull(index) ?: timeSignature.defaultBeatLevels()[index]
 
     /**
-     * Whether at least one beat of the bar is not muted, which is what a click is heard or felt by, or an [accompaniment]
-     * can be heard, which a beat felt in time with is part of. A subdivision carries its beat's level, so it never makes a
-     * muted bar play anything.
+     * Whether a beat of this pattern can be felt: the clicks sound ([isClickSounding], at any [volume]) and at least one
+     * beat of the bar is not muted. An [accompaniment] is never felt, only its clicks are, so a backing played without
+     * them vibrates nothing (beyond its count-in). A subdivision carries its beat's level, so it never makes a muted bar
+     * felt.
      */
-    val hasUnmutedBeat: Boolean
-        get() = (0 until timeSignature.beats).any { beatLevel(it) != BeatLevel.MUTED } || accompaniment?.canSound == true
+    val canBeFelt: Boolean
+        get() = isClickSounding && (0 until timeSignature.beats).any { beatLevel(it) != BeatLevel.MUTED }
 
     /**
      * Whether anything of this pattern is ever heard: clicks that sound at a volume above zero with a beat not muted, or

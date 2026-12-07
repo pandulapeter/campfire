@@ -19,6 +19,9 @@ package com.pandulapeter.campfire.metronome.api.model
  * @param isSubdivision Whether it is one of the clicks between the beats rather than the beat itself.
  * @param accompanimentBar The bar of the pattern's [Accompaniment] loop it falls in, from 0; null without one, and in its
  *   count-in.
+ * @param isClickSounding Whether the click itself sounds on it (at whatever volume): false for the clicks switched off
+ *   under an accompaniment ([MetronomePattern.isClickSounding]) and for the subdivisions of its count-in, whose beats
+ *   sound even then. Only a click that sounds is felt, so a backing played without its clicks never vibrates.
  */
 public data class MetronomeBeat(
     val beatIndex: Int,
@@ -26,4 +29,5 @@ public data class MetronomeBeat(
     val level: BeatLevel,
     val isSubdivision: Boolean,
     val accompanimentBar: Int? = null,
+    val isClickSounding: Boolean = true,
 )

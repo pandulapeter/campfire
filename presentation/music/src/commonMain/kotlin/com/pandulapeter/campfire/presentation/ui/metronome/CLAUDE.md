@@ -32,7 +32,8 @@ ever plays with no way on screen to stop it. Four rules stop it, and they are th
 
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except
-on Android with Vibrate on and a beat not muted (iOS has no background haptics).
+on Android with Vibrate on and a click that is felt (`MetronomePattern.canBeFelt`; iOS has no background haptics).
+Only a sounding click is felt (`beatTapOf`, tested): a backing with its clicks off vibrates only with its count-in.
 
 ### The backing (`ui/backing/BackingPlayer.kt`, tested)
 

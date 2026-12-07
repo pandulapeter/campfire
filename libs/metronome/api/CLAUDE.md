@@ -18,9 +18,10 @@ no settings of its own.
   `setStartable` matters only to the web output, which needs a user gesture for audio.
 - The engine has no notion of what a click is played for: the screen holding the controls starts and stops it.
 - `MetronomePattern`: volume 0 keeps the click running silently for the visual beat; `isClickSounding` is the backing's
-  own switch for the clicks (off: they still count, and a count-in still sounds). `canSound` / `hasUnmutedBeat` let the
-  app stop a click it can no longer show, sound, or vibrate, and count an accompaniment, so a backing with its clicks
-  off is never taken for silence.
+  own switch for the clicks (off: they still count, and a count-in still sounds). `canSound` / `canBeFelt` let the
+  app stop a click it can no longer sound or vibrate; `canSound` counts an accompaniment, so a backing with its clicks
+  off is never taken for silence, but only clicks are felt: `canBeFelt` and each beat's `isClickSounding` are false
+  for clicks switched off (a count-in's beats sound, and are felt, even then).
 - **An accompaniment** is the pattern's, not a call of its own: `AccompanimentHit`s (an `InstrumentHit` at a tick,
   `Accompaniment.TICKS_PER_BEAT` a click, wrapped into the loop) in `AccompanimentTrack`s (a level each), looped over
   `bars`, moved on at the click's bar lines, so it comes in with an update from the next bar and an update from the next

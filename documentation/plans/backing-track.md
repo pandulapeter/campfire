@@ -365,7 +365,8 @@ phrase that stops as its last hit is heard while the engine keeps it sounding un
 - The sequencer hands a beat's hits out with its click, in that beat's tempo, so a tempo change reaches both on the same
   beat. An accompaniment left out of an update from the next beat fades at once (its layer switched off); one left out
   from the next bar plays to the bar line and fades there; muting the clicks touches no hit. The stop under a phrase
-  fades it with the clicks. `canSound` / `hasUnmutedBeat` count the accompaniment; `MetronomeBeat.accompanimentBar` is
+  fades it with the clicks. `canSound` counts the accompaniment, `canBeFelt` only the clicks (a backing vibrates only
+  by its sounding clicks and its count-in, `MetronomeBeat.isClickSounding`); `MetronomeBeat.accompanimentBar` is
   the loop's bar (null in the count-in), for the lit bar.
 - Each distinct sound is rendered once on the engine's thread (its level a gain, its duration a damping as it is
   mixed), and kept while the loops after it use it. The drums, the pad, and the reverb are in step 1's note, with the render cost.
