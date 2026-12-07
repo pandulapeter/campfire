@@ -25,8 +25,8 @@ public data class GridWrittenBar(
     val cells: List<GridToken>,
     val closing: GridBarLineKind,
     /**
-     * Whether the bar is the empty second bar of a `%%` written in the bar before it on the same line, which the sign
-     * stands over, so that the bar holds nothing of its own.
+     * Whether the bar is the empty second bar of a `%%` written in the bar before it, which the sign stands over, so that
+     * the bar holds nothing of its own; a `%%` ending a line covers the first bar of the next chord line.
      */
     val isCoveredByRepeat: Boolean = false,
 ) {

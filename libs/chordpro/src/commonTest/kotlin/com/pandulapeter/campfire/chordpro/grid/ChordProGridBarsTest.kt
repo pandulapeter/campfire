@@ -64,6 +64,14 @@ class ChordProGridBarsTest {
     }
 
     @Test
+    fun `a two-bar repeat ending a line covers the empty first bar of the next chord line`() {
+        val (_, strums, next) = lines("| C | G | %% |", "|S d d |", "| | Am |")
+        assertEquals(listOf(true, false), next.bars.map { it.isCoveredByRepeat })
+        assertFalse(strums.bars.any { it.isCoveredByRepeat })
+        assertFalse(lines("| C | %% |", "| D | |")[1].bars.first().isCoveredByRepeat)
+    }
+
+    @Test
     fun `the common bar length is the most frequent and four where nothing counts`() {
         assertEquals(3, ChordProGridBars.commonBarLength(lines("| C . . | G . . | D . . . |")))
         assertEquals(4, ChordProGridBars.commonBarLength(lines("| C . | G . . . |")))

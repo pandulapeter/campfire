@@ -23,9 +23,24 @@ public object ChordProGridBars {
 
     /**
      * The lines of one run of a grid, each a line's tokens. A line that leaves out its outer bar lines (`G | D | Em | C`)
-     * still has those cells as its first and last bars, and a line's last bar line opens no bar.
+     * still has those cells as its first and last bars, and a line's last bar line opens no bar. A `%%` ending a line
+     * covers the empty first bar of the next chord line, as it covers the empty bar after it on its own line.
      */
-    public fun linesOf(run: List<List<GridToken>>): List<GridWrittenLine> = run.map { it.toLine() }
+    public fun linesOf(run: List<List<GridToken>>): List<GridWrittenLine> {
+        var before: GridWrittenBar? = null
+        return run.map { tokens ->
+            val line = tokens.toLine()
+            if (line.isStrumRow || line.bars.isEmpty()) return@map line
+            val first = line.bars.first()
+            val covered = if (first.cells.isEmpty() && before.isTwoBarRepeat) {
+                line.copy(bars = listOf(first.copy(isCoveredByRepeat = true)) + line.bars.drop(1))
+            } else {
+                line
+            }
+            before = covered.bars.last()
+            covered
+        }
+    }
 
     /**
      * The bar length most of the timed bars of [lines] have ([GridWrittenBar.isTimed], a cell a beat), the longer of two
@@ -75,8 +90,10 @@ public object ChordProGridBars {
         voltaLabel = voltaLabel,
         cells = cells,
         closing = closing,
-        isCoveredByRepeat = cells.isEmpty() && (before?.cells?.singleOrNull() as? GridToken.Repeat)?.text == TWO_BAR_REPEAT,
+        isCoveredByRepeat = cells.isEmpty() && before.isTwoBarRepeat,
     )
+
+    private val GridWrittenBar?.isTwoBarRepeat get() = (this?.cells?.singleOrNull() as? GridToken.Repeat)?.text == TWO_BAR_REPEAT
 
     /** The kind of the bar line [text] writes, its volta number, its `>`, and a strum row's `S` set aside. */
     private fun kindOf(text: String) = when (text.trimEnd('>', 'S', 's').trimEnd { it.isDigit() }) {

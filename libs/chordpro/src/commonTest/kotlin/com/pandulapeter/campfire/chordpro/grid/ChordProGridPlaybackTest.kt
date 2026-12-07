@@ -76,6 +76,12 @@ class ChordProGridPlaybackTest {
     }
 
     @Test
+    fun `a two-bar repeat ending a line plays its second bar where the next line’s empty first bar is`() {
+        assertEquals(listOf("C", "G", "C", "G", "Am"), heard("| C | G | %% |", "| | Am |"))
+        assertEquals(listOf(0 to 0, 0 to 1, 0 to 2, 1 to 0, 1 to 1), play("| C | G | %% |", "| | Am |").map { it.line to it.bar })
+    }
+
+    @Test
     fun `a repeated bar is lit where its sign is written`() {
         val bars = play("| C | G | %% | |")
         assertEquals(listOf(0, 1, 2, 3), bars.map { it.bar })

@@ -68,6 +68,7 @@ class GridBarsTest {
         assertEquals(listOf(GridSegment.Repeat(bars = 1, beats = 4)), bars[1].segments)
         assertEquals(listOf(GridSegment.Repeat(bars = 2, beats = 4)), bars[3].segments)
         assertEquals(emptyList(), bars[4].segments)
+        assertEquals(emptyList(), grid("| C | G | %% |", "| | Am |")[1].bars.first().segments)
     }
 
     @Test
