@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
+package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,19 +17,18 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_subtract
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
-import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The same stepper for the editor, where transposing rewrites the file instead of changing how it is read. There is
- * no amount to show and nothing to reset to, so the value is the key the song is in - or a question mark, since a
- * file that declares no `{key}`, or one that names no key, still has chords that move.
+ * The transposition stepper for a text that is rewritten rather than read differently (the editor's field, the Backing
+ * screen's draft). There is no amount to show and nothing to reset to, so the value is the key the text is in - or a
+ * question mark, since a text that declares no `{key}`, or one that names no key, still has chords that move.
  *
- * @param isEnabled False for a song with neither chords nor a key the transposition moves, where both buttons would
+ * @param isEnabled False for a text with neither chords nor a key the transposition moves, where both buttons would
  *   rewrite nothing.
  */
 @Composable
-internal fun TextTranspositionControls(
+fun TextTranspositionControls(
     modifier: Modifier = Modifier,
     key: String?,
     isEnabled: Boolean,
@@ -50,5 +49,5 @@ internal fun TextTranspositionControls(
     onReset = null,
 )
 
-/** What the editor's stepper shows for a song whose file names no key. */
+/** What the stepper shows for a text that names no key. */
 private const val UNKNOWN_KEY = "?"
