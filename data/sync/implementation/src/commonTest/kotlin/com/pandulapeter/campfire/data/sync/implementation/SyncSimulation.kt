@@ -475,6 +475,8 @@ internal class SyncSimulation(
 
     /** A request that can suspend. */
     private suspend fun onRequest(request: CloudRequest) {
+        // An answer lost alone matters where the request changed the folder, and the resend meets that change.
+        if (fault == Fault.ANSWER_LOST && request.isWrite == false) return
         val due = dueFault(canRunElsewhere = true) ?: return
         if (due != Fault.ANOTHER_DEVICE_SYNCS) return strike(due, request.key, request)
         runElsewhere()
@@ -535,13 +537,16 @@ internal class SyncSimulation(
     /**
      * What [fault] does to the run, whose request is about the file [key] where it is about one. Inside one of a service's
      * own HTTP requests ([request]), whose failures the provider retries, the network fails it by the cloud's means: it
-     * lands and its answer is lost with the device offline from then, or the service refuses it; and the process ending
+     * lands and its answer is lost with the device offline from then, or lost alone, the network staying up for the
+     * provider's resend (a create answering that its id is taken, an update applied twice), or the service refuses it;
+     * and the process ending
      * stops the run there, once the request landed.
      */
     private suspend fun strike(fault: Fault, key: SyncKey?, request: CloudRequest? = null) {
         if (fault != Fault.SAVE_DURING_RUN && fault != Fault.ANOTHER_DEVICE_SYNCS) sharing.onFault()
         when (fault) {
             Fault.OFFLINE -> request?.dropConnection?.invoke() ?: throw SyncNetworkException("Offline")
+            Fault.ANSWER_LOST -> request?.loseAnswer?.invoke() ?: throw SyncNetworkException("Answer lost")
             Fault.REFUSED -> request?.refuse?.invoke() ?: throw IllegalStateException("Refused")
             Fault.STOPPED -> running?.cancel()
             Fault.KILLED -> if (random.nextBoolean()) {
@@ -770,7 +775,7 @@ internal class SyncSimulation(
      * [KILLED] strikes at the request or at the next local write or deletion, or, for a run that gets to its end first,
      * after it, before the index it ended with is written.
      */
-    private enum class Fault { OFFLINE, REFUSED, STOPPED, KILLED, READ_FAILS, WRITE_FAILS, SAVE_DURING_RUN, ANOTHER_DEVICE_SYNCS }
+    private enum class Fault { OFFLINE, ANSWER_LOST, REFUSED, STOPPED, KILLED, READ_FAILS, WRITE_FAILS, SAVE_DURING_RUN, ANOTHER_DEVICE_SYNCS }
 
     /**
      * The process gone, which nothing in the app gets to answer: an [Error], which no file's failure is caught as, so

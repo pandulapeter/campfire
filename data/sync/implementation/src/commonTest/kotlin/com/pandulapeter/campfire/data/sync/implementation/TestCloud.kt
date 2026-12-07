@@ -118,11 +118,15 @@ internal interface TestCloud {
  * A request of a device's provider that a hook of [TestCloud.onRequest] runs before, about the file [key] where it is
  * about one. Where the request is one of the service's own HTTP requests, which a failure thrown by the hook would only
  * have retried, [dropConnection] lets it land and loses its answer, the device offline from then until
- * [TestCloud.restoreNetwork], and [refuse] answers it with the service's refusal; both are null elsewhere.
+ * [TestCloud.restoreNetwork], [loseAnswer] lets it land and loses its answer alone, so the provider sends it again,
+ * and [refuse] answers it with the service's refusal; all are null elsewhere, as is [isWrite], whether it changes the
+ * folder.
  */
 internal class CloudRequest(
     val key: SyncKey?,
+    val isWrite: Boolean? = null,
     val dropConnection: (() -> Unit)? = null,
+    val loseAnswer: (() -> Unit)? = null,
     val refuse: (() -> Unit)? = null,
 )
 

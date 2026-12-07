@@ -168,10 +168,12 @@ internal class DriveCloud(
         onRequest(
             CloudRequest(
                 key = layout().keyOf(request.fileId),
+                isWrite = request.method != "GET",
                 dropConnection = {
                     lostAnswers += request
                     device?.isOffline = true
                 },
+                loseAnswer = { lostAnswers += request },
                 refuse = { refusedRequests += request },
             ),
         )

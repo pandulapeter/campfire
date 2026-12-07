@@ -87,18 +87,21 @@ far more seeds (and a longer `runTest` timeout).
 Both suites run over every cloud (`TestCloud`, a subclass each): the in-memory `FakeSyncProvider`, and Google Drive's
 real provider built through its public factory on `FakeDrive` (`DriveCloud`), each device with credentials and, per
 process, a provider of its own. Drive's folder is read from `FakeDrive` itself, never through a provider; its faults
-strike between the HTTP requests of a call (another device's run, an answer lost after the request landed, a refusal,
-the process ending), and its listing faults are the lag and the hidden files of that device's requests alone, on top
-of what Drive did by itself in the spikes, to every device's requests (`DriveMeasuredFaults`): listings still showing a
-file trashed in the last seconds of Drive's time (either way it may show one), the search missing a new folder, files
-without a checksum (never a picture's or an attachment's, whose damage the engine then cannot see). Drive's time and
-the overlay's move a few seconds a step, a minute in one seed in four, outliving the overlay; a device whose process
-ended may list older than its own writes. Settled, the Drive is judged by ids too (`DriveLayout.settledProblems`): one
-live file per folder document and shared copy, each share naming its public copy, nothing live outside the folders read
-or in a duplicate folder, and no version only in the trash: every trashed file but a deletion's leads through its
-`supersededBy` marks, never in a circle, to a live file or a deleted one. No share reaches Drive yet (a Drive link is refused until its format exists, plan P3), and the
-simulated devices keep no preferences, so no folder document is written there either. No sharing action is taken inside a device's own request there: the
-provider holds a lock across some requests, which the action would wait for (`TestCloud.isReentrant`).
+strike between the HTTP requests of a call (another device's run, an answer lost after the request landed, the device
+then offline, or a write's lost alone and sent again, a refusal, the process ending), and its listing faults are the
+lag and the hidden files of that device's requests alone, on top of what Drive did by itself in the spikes, to every
+device's requests (`DriveMeasuredFaults`): listings still showing a file trashed in the last seconds of Drive's time
+(either way it may show one), the search missing a new folder, files without a checksum (never a picture's or an
+attachment's, whose damage the engine then cannot see). Drive's time and the overlay's move a few seconds a step, a
+minute in one seed in four, outliving the overlay; a device whose process ended may list older than its own writes. No
+sharing action is taken inside a device's own request there: the provider holds a lock across some requests, which the
+action would wait for (`TestCloud.isReentrant`).
+
+Settled, the Drive is judged by ids too (`DriveLayout.settledProblems`): one live file per folder document and shared
+copy, each share naming its public copy, nothing live outside the folders read or in a duplicate folder, and no version
+only in the trash: every trashed file but a deletion's leads through its `supersededBy` marks, never in a circle, to a
+live file or a deleted one. No share reaches Drive yet (a Drive link is refused until its format exists, plan P3), and
+the simulated devices keep no preferences, so no folder document is written there either.
 
 The upgrade-5.2.0 test resources, here and in
 `:data:source:local:implementation`, are what the 5.2.0 release's own code wrote; never regenerate them with today's
