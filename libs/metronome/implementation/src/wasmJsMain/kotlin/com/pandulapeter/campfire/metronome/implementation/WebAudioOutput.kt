@@ -103,12 +103,14 @@ internal class WebAudioOutput : AudioOutput {
             }
 
             override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) {
-                val time = onTimeOf(frame) ?: return
+                val start = LateStart.of(startTime + frame.toDouble() / sampleRate, contextTime(), sound, dampFrames, sampleRate) ?: return
+                val time = start.time
                 load(sound)
                 val dampAt = dampFrames?.let { time + it.toDouble() / sampleRate } ?: -1.0
                 playBacking(
                     key = backingKey(sound),
                     time = time,
+                    offset = start.offset,
                     gain = gain.toDouble(),
                     cutsOpenHat = sound.cutsOpenHat,
                     isOpenHat = sound.isOpenHat,
@@ -121,6 +123,7 @@ internal class WebAudioOutput : AudioOutput {
                 playBacking(
                     key = reverbKey(sound),
                     time = time,
+                    offset = start.offset,
                     gain = gain.toDouble(),
                     cutsOpenHat = false,
                     isOpenHat = false,
@@ -199,13 +202,13 @@ internal class WebAudioOutput : AudioOutput {
     private fun timeOf(frame: Long) = maxOf(startTime + frame.toDouble() / sampleRate, contextTime())
 
     /**
-     * When a click or a backing's hit due at [frame] is to be played, or null where it is more than [LATE_SECONDS] past
-     * (the tab stalled): played late, every one missed would sound at once, a burst out of time, so it is left out.
+     * When a click due at [frame] is to be played, or null where it is more than [LateStart.LATE_SECONDS] past (the tab
+     * stalled): played late, every one missed would sound at once, a burst out of time, so it is left out.
      */
     private fun onTimeOf(frame: Long): Double? {
         val time = startTime + frame.toDouble() / sampleRate
         val now = contextTime()
-        return if (time < now - LATE_SECONDS) null else maxOf(time, now)
+        return if (time < now - LateStart.LATE_SECONDS) null else maxOf(time, now)
     }
 
     /**
@@ -219,7 +222,6 @@ internal class WebAudioOutput : AudioOutput {
 
     private companion object {
         const val START_DELAY_SECONDS = 0.05
-        const val LATE_SECONDS = 0.005
         const val HIT_LEAD_SECONDS = 0.05
     }
 }
@@ -231,10 +233,15 @@ internal fun installAudio(): Unit = js(
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
         // The level a backing hit's gain is at at a time, which a cut or a fade ramps down from: setting its full level
         // there would raise a sound already dying away. That is the last ramp down's line where one was scheduled, else
-        // the damping's: a straight line, or the room's exponential and the straight line it is faded out along.
+        // the damping's (a straight line, or the room's exponential and the straight line it is faded out along), or the
+        // fade-in of a hit started late, up to the damping's level where it ends.
         metronome.levelAt = function (hit, time) {
             if (hit.rampTo !== undefined && time > hit.rampFrom) {
                 return time >= hit.rampTo ? 0 : hit.rampLevel * (1 - (time - hit.rampFrom) / (hit.rampTo - hit.rampFrom));
+            }
+            if (hit.fadeInTo !== undefined && time < hit.fadeInTo) {
+                if (time <= hit.fadeInFrom) return 0;
+                return metronome.levelAt(hit, hit.fadeInTo) * (time - hit.fadeInFrom) / (hit.fadeInTo - hit.fadeInFrom);
             }
             if (!(hit.dampAt >= 0) || time <= hit.dampAt) return hit.level;
             var dampEnd = hit.dampAt + hit.dampSeconds;
@@ -256,7 +263,8 @@ internal fun installAudio(): Unit = js(
                 isInsideRamp = at < hit.rampTo;
             } else {
                 var dampEnd = hit.dampAt + hit.dampSeconds;
-                isInsideRamp = hit.dampAt >= 0 && at > hit.dampAt && at < dampEnd && (hit.dampTimeConstant < 0 || (hit.fadeAt !== undefined && at > hit.fadeAt));
+                var isInsideFadeIn = hit.fadeInTo !== undefined && at > hit.fadeInFrom && at < hit.fadeInTo;
+                isInsideRamp = isInsideFadeIn || (hit.dampAt >= 0 && at > hit.dampAt && at < dampEnd && (hit.dampTimeConstant < 0 || (hit.fadeAt !== undefined && at > hit.fadeAt)));
             }
             hit.gain.gain.cancelScheduledValues(at);
             if (isInsideRamp) hit.gain.gain.linearRampToValueAtTime(level, at); else hit.gain.gain.setValueAtTime(level, at);

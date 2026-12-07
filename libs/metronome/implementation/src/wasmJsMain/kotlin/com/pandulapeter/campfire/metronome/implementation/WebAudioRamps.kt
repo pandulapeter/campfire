@@ -37,10 +37,15 @@ internal fun fadeOutWebHits(fadeSeconds: Double): Unit = js(
  * [dampAt] is not negative, the gain is damped from it over [dampSeconds]: in a straight line, or where
  * [dampTimeConstant] is not negative along an exponential of that time constant (infinite: held), faded out over the last
  * [fadeSeconds].
+ *
+ * A hit started late ([LateStart]) starts [offset] seconds into its sound, at `time + offset`, faded in over
+ * [fadeInSeconds] (entering mid-waveform would be a step) to the level its damping has reached there, never its full
+ * level: its damping is still counted from where [time] puts it.
  */
 internal fun playBacking(
     key: String,
     time: Double,
+    offset: Double,
     gain: Double,
     cutsOpenHat: Boolean,
     isOpenHat: Boolean,
@@ -49,6 +54,7 @@ internal fun playBacking(
     dampSeconds: Double,
     dampTimeConstant: Double,
     fadeSeconds: Double = Reverb.TAIL_FADE_SECONDS,
+    fadeInSeconds: Double = LATE_FADE_IN_SECONDS,
 ): Unit = js(
     """{
         var metronome = window.__campfireMetronome;
@@ -66,18 +72,33 @@ internal fun playBacking(
         gainNode.connect(metronome.master);
         var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat, dampAt: -1, dampSeconds: dampSeconds, dampTimeConstant: dampTimeConstant };
         // A damping that would end after the sound does is never scheduled, so the hit's level is not taken to follow it.
-        if (dampAt >= 0 && dampAt + dampSeconds < hit.endsAt) {
+        var isDamped = dampAt >= 0 && dampAt + dampSeconds < hit.endsAt;
+        if (isDamped) {
             hit.dampAt = dampAt;
             hit.endsAt = dampAt + dampSeconds;
-            gainNode.gain.setValueAtTime(gain, dampAt);
+            if (dampTimeConstant >= 0) hit.fadeAt = hit.endsAt - fadeSeconds;
+        }
+        var startAt = time + offset;
+        // Events are ordered by their times, not by the calls: the damping's events before the fade-in's end are left
+        // out, the fade-in having brought the gain onto the damping's curve already.
+        var enteredAt = offset > 0 ? startAt + fadeInSeconds : time;
+        if (offset > 0) {
+            gainNode.gain.setValueAtTime(0, startAt);
+            gainNode.gain.linearRampToValueAtTime(metronome.levelAt(hit, enteredAt), enteredAt);
+            hit.fadeInFrom = startAt;
+            hit.fadeInTo = enteredAt;
+        }
+        if (isDamped) {
+            if (dampAt >= enteredAt) gainNode.gain.setValueAtTime(gain, dampAt);
             if (dampTimeConstant < 0) {
                 gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
             } else {
-                var fadeAt = hit.endsAt - fadeSeconds;
-                if (isFinite(dampTimeConstant)) gainNode.gain.setTargetAtTime(0, dampAt, dampTimeConstant);
-                gainNode.gain.setValueAtTime(metronome.levelAt(hit, fadeAt), fadeAt);
+                // The fade-in's set value ends a target curve begun before it; an exponential is memoryless, so one begun
+                // where the fade-in ends is the same curve from there.
+                if (isFinite(dampTimeConstant) && dampAt >= enteredAt) gainNode.gain.setTargetAtTime(0, dampAt, dampTimeConstant);
+                else if (isFinite(dampTimeConstant) && enteredAt < hit.fadeAt) gainNode.gain.setTargetAtTime(0, enteredAt, dampTimeConstant);
+                if (hit.fadeAt >= enteredAt) gainNode.gain.setValueAtTime(metronome.levelAt(hit, hit.fadeAt), hit.fadeAt);
                 gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
-                hit.fadeAt = fadeAt;
             }
         }
         metronome.sources.add(source);
@@ -86,7 +107,7 @@ internal fun playBacking(
             metronome.sources.delete(source);
             metronome.backing = metronome.backing.filter(function (other) { return other !== hit; });
         };
-        source.start(time);
+        source.start(startAt, offset);
         // After the start: a source asked to stop before it was started throws, which would end the scheduling loop.
         if (hit.endsAt < time + source.buffer.duration) source.stop(hit.endsAt);
     }"""
@@ -132,3 +153,5 @@ internal fun fadeOutWebOutput(time: Double, fadeSeconds: Double): Double = js(
         return at + fadeSeconds;
     }"""
 )
+
+private const val LATE_FADE_IN_SECONDS = 0.005

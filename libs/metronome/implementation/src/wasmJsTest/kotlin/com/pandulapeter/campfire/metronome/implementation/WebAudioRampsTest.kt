@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.metronome.implementation
 import kotlinx.coroutines.await
 import kotlinx.coroutines.test.runTest
 import kotlin.js.Promise
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -27,7 +28,7 @@ class WebAudioRampsTest {
     @Test
     fun `a backing fading halfway through a hit’s release never rises above the release’s line`() = runTest {
         val samples = render {
-            playBacking(key = ONES, time = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.5, dampSeconds = 1.0, dampTimeConstant = -1.0)
+            playBacking(key = ONES, time = 0.0, offset = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.5, dampSeconds = 1.0, dampTimeConstant = -1.0)
             fadeOutWebBacking(time = 1.0, fadeSeconds = 0.2)
         }
         assertRampedDown(samples, rampAt = 1.0, rampSeconds = 0.2) { time -> if (time <= 0.5) 1.0 else 1 - (time - 0.5) }
@@ -37,7 +38,7 @@ class WebAudioRampsTest {
     fun `a backing fading inside the room’s tail fade ramps down from where the tail fade has reached`() = runTest {
         val timeConstant = 0.5
         val samples = render {
-            playBacking(key = ONES, time = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.2, dampSeconds = 1.0, dampTimeConstant = timeConstant, fadeSeconds = 0.25)
+            playBacking(key = ONES, time = 0.0, offset = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.2, dampSeconds = 1.0, dampTimeConstant = timeConstant, fadeSeconds = 0.25)
             fadeOutWebBacking(time = 1.05, fadeSeconds = 0.2)
         }
         val fadeLevel = exp(-(0.95 - 0.2) / timeConstant)
@@ -53,11 +54,49 @@ class WebAudioRampsTest {
     @Test
     fun `a closed hat cutting an open one mid-fade ramps it down from where the fade has reached`() = runTest {
         val samples = render {
-            playBacking(key = ONES, time = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = true, cutSeconds = 0.0, dampAt = -1.0, dampSeconds = 0.0, dampTimeConstant = -1.0)
+            playBacking(key = ONES, time = 0.0, offset = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = true, cutSeconds = 0.0, dampAt = -1.0, dampSeconds = 0.0, dampTimeConstant = -1.0)
             fadeOutWebBacking(time = 0.5, fadeSeconds = 0.5)
-            playBacking(key = ZEROS, time = 0.75, gain = 1.0, cutsOpenHat = true, isOpenHat = false, cutSeconds = 0.1, dampAt = -1.0, dampSeconds = 0.0, dampTimeConstant = -1.0)
+            playBacking(key = ZEROS, time = 0.75, offset = 0.0, gain = 1.0, cutsOpenHat = true, isOpenHat = false, cutSeconds = 0.1, dampAt = -1.0, dampSeconds = 0.0, dampTimeConstant = -1.0)
         }
         assertRampedDown(samples, rampAt = 0.75, rampSeconds = 0.1) { time -> if (time <= 0.5) 1.0 else 1 - (time - 0.5) / 0.5 }
+    }
+
+    @Test
+    fun `a late pad enters from silence without a step`() = runTest {
+        val samples = render {
+            playBacking(key = ONES, time = 0.0, offset = 0.5, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 1.5, dampSeconds = 0.4, dampTimeConstant = -1.0)
+        }
+        assertTrue(samples.take(SAMPLE_RATE / 2).all { it == 0.0 }, "The pad sounds before it is started")
+        val largestStep = samples.zipWithNext { previous, next -> next - previous }.max()
+        assertTrue(largestStep <= 1.0 / (0.005 * SAMPLE_RATE) + TOLERANCE, "The pad enters with a step of $largestStep")
+    }
+
+    @Test
+    fun `a hit started late in its release never rises above the release’s line`() = runTest {
+        val release = { time: Double -> if (time <= 0.2) 1.0 else 1 - (time - 0.2) }
+        val samples = render {
+            playBacking(key = ONES, time = 0.0, offset = 0.5, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.2, dampSeconds = 1.0, dampTimeConstant = -1.0)
+        }
+        assertFollows(samples, from = 0.505, until = 1.2, curve = release)
+        assertTrue(samples.all { it <= 1 - (0.505 - 0.2) + TOLERANCE }, "The hit rises above where its release had reached")
+    }
+
+    @Test
+    fun `a room started late in its decay follows the room’s curve to its tail fade`() = runTest {
+        val timeConstant = 0.5
+        val samples = render {
+            playBacking(key = ONES, time = 0.0, offset = 0.5, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.2, dampSeconds = 1.0, dampTimeConstant = timeConstant, fadeSeconds = 0.25)
+        }
+        val fadeLevel = exp(-(0.95 - 0.2) / timeConstant)
+        assertFollows(samples, from = 0.505, until = 1.2) { time -> if (time <= 0.95) exp(-(time - 0.2) / timeConstant) else fadeLevel * (1.2 - time) / 0.25 }
+    }
+
+    /** Asserts that [samples] are on [curve] from [from] until [until] seconds. */
+    private fun assertFollows(samples: List<Double>, from: Double, until: Double, curve: (time: Double) -> Double) {
+        ((from * SAMPLE_RATE).toInt() until (until * SAMPLE_RATE).toInt()).forEach { index ->
+            val time = index.toDouble() / SAMPLE_RATE
+            assertTrue(abs(samples[index] - curve(time)) <= FOLLOWING_TOLERANCE, "The gain is ${samples[index]} at $time s, off its curve's ${curve(time)}")
+        }
     }
 
     /** Renders what [schedule] plays on a fresh offline context of [SECONDS], with a buffer of ones and one of zeros. */
@@ -85,6 +124,7 @@ class WebAudioRampsTest {
         const val SAMPLE_RATE = 8000
         const val SECONDS = 2
         const val TOLERANCE = 0.002
+        const val FOLLOWING_TOLERANCE = 0.01
         const val ONES = "ones"
         const val ZEROS = "zeros"
     }

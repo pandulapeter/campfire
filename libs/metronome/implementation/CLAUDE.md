@@ -128,8 +128,9 @@ heard at start and stop); a stop flushes only once its fade has been heard.
   ahead, each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once as its loop arrives (the first before
   the session's clock starts, every later one before the clock is read for that pull), freed once neither the playing
   loop nor one coming in uses them, and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut
-  hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a backing hit more
-  than 5 ms past (a stalled tab) is dropped, never played late in a burst. Tested in headless Chrome
+  hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a drum hit more
+  than 5 ms past (a stalled tab) is dropped, never played late in a burst; a held sound starts where it would be by now,
+  faded in over 5 ms to its damping's level (`LateStart`). Tested in headless Chrome
   (`wasmJsBrowserTest`): the ramps rendered on an `OfflineAudioContext`, the scheduling on a real one, which
   `gradle/karma.config.d/audio.js` launches Chrome without its autoplay policy for; the tests share one page, so each
   puts back what it set of `window.__campfireMetronome`.
