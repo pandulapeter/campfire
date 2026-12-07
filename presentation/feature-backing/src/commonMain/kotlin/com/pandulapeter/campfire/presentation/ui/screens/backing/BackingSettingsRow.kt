@@ -46,8 +46,10 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * What the draft is played as, in one pinned row: the style, named on a pill whose dropdown offers the built-ins of the
  * grid's meter (a style picked is a copy loaded onto the draft, never a link to the built-in; its name is the file's
- * own, English for now); the time signature, on a pill opening the shared picker in a sheet; and the key, on the
- * editor's text transposition stepper, which moves the grid with it. The style pill gives up its width first.
+ * own, English for now); the time signature, on a pill opening the shared picker in a sheet, every pick of one opening
+ * passed with the style it opened on, so that browsing meters refits that style and never cuts it further; and the
+ * key, on the editor's text transposition stepper, which moves the grid with it. The style pill gives up its width
+ * first.
  */
 @Composable
 internal fun BackingSettingsRow(
@@ -56,17 +58,21 @@ internal fun BackingSettingsRow(
     timeSignature: TimeSignature,
     key: String?,
     onStylePicked: (BackingStyle) -> Unit,
-    onTimeSignatureChanged: (TimeSignature) -> Unit,
+    onTimeSignatureChanged: (picked: TimeSignature, from: BackingStyle?) -> Unit,
     onKeyMoved: (semitones: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     var isTimeSignatureSheetOpen by remember { mutableStateOf(false) }
+    var sheetStyle by remember { mutableStateOf<BackingStyle?>(null) }
     if (isTimeSignatureSheetOpen) {
         BackingTimeSignatureSheet(
             timeSignature = timeSignature,
-            onChange = onTimeSignatureChanged,
-            onDismiss = { isTimeSignatureSheetOpen = false },
+            onChange = { picked -> onTimeSignatureChanged(picked, sheetStyle) },
+            onDismiss = {
+                isTimeSignatureSheetOpen = false
+                sheetStyle = null
+            },
         )
     }
     Row(
@@ -90,7 +96,10 @@ internal fun BackingSettingsRow(
         PickerChip(
             text = timeSignature.toString(),
             onClickLabel = stringResource(Res.string.metronome_time_signature),
-            onClick = { isTimeSignatureSheetOpen = true },
+            onClick = {
+                sheetStyle = style
+                isTimeSignatureSheetOpen = true
+            },
         )
         Spacer(modifier = Modifier.width(8.dp))
         TextTranspositionControls(

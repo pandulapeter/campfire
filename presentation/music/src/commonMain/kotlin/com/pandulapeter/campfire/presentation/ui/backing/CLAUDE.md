@@ -37,7 +37,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the draft's own style is taken out and the picked one written in its place, every
   other line (the grid, the tempo) kept.
-- A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept.
+- A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
+  refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the style to refit (`from`): the screen
+  passes the one its sheet opened on, and a style in its own meter is written as it is.
 - **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
   together, the style untouched. A draft naming none (one kept from before drafts had a key) is in the key of its grid's
   first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.

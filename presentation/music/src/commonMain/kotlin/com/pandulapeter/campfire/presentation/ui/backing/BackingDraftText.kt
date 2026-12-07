@@ -56,14 +56,22 @@ object BackingDraftText {
     fun withTempo(text: String, bpm: Int) = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TEMPO to bpm.toString()))
 
     /**
-     * [text] in [timeSignature]: its header's `{time}` rewritten where it stands, and its own style, the groovebox's,
-     * moved into the new bar by beats ([BackingStyle.refitted]) with its `time` written, so that it goes on fitting the
-     * grid it plays over. The grid is kept as written: its cells divide whatever bar it is in.
+     * [text] in [timeSignature]: its header's `{time}` rewritten where it stands, and the style [from] (the draft's own
+     * unless given) moved into the new bar by beats ([BackingStyle.refitted]) with its `time` written, so that it goes on
+     * fitting the grid it plays over. A refit cuts the beats a shorter bar has no room for, so a screen browsing meters
+     * passes the style as it was before the first pick: a meter picked and picked back then loses nothing, and [from] in
+     * its own meter is written as it is, never spread finer. The grid is kept as written: its cells divide whatever bar
+     * it is in.
      */
-    fun withTimeSignature(text: String, timeSignature: TimeSignature): String {
+    fun withTimeSignature(text: String, timeSignature: TimeSignature, from: BackingStyle? = styleOf(text)): String {
         val timed = ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.TIME to timeSignature.toString()))
-        val style = styleOf(text) ?: return timed
-        return ChordProBacking.withStyle(timed, style.refitted(beats = timeSignature.beats, unit = timeSignature.unit))
+        val style = from ?: return timed
+        val fitted = if (style.beats == timeSignature.beats && style.unit == timeSignature.unit) {
+            style
+        } else {
+            style.refitted(beats = timeSignature.beats, unit = timeSignature.unit)
+        }
+        return ChordProBacking.withStyle(timed, fitted)
     }
 
     /**

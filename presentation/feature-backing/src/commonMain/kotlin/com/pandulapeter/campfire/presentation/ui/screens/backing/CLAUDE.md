@@ -23,7 +23,8 @@
   entry: the sheet (`PreferencesContext.BACKING`: General and the Playback page) opens on the Playback page, where the
   backing's count-in and mix are; the dialog breadcrumb names it.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
-  style by beats (`ui/backing`'s "The draft").
+  style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
+  meter browsed and put back loses no step.
 - **The key** is the editor's text transposition stepper (`TextTranspositionControls`): it moves the draft's grid and
   `{key}` a semitone at a time, as the editor moves a file, never relabels; `?` only where the grid plays no chord.
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,

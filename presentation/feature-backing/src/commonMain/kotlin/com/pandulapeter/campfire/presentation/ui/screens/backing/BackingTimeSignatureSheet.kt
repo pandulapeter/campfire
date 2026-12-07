@@ -27,7 +27,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
 
 /**
  * The draft's time signature, picked on the picker the Metronome tab and Song defaults share; every pick is written at
- * once and heard from the next beat, the style refitted to it, so the sheet only closes.
+ * once and heard from the next beat, the style refitted to it, so the sheet only closes. Every pick refits the style as
+ * the sheet opened on it, not as the last pick left it, so a meter picked and picked back loses no step.
  */
 @Composable
 internal fun BackingTimeSignatureSheet(

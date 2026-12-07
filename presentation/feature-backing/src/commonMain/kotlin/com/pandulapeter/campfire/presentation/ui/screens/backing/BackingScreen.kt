@@ -118,10 +118,10 @@ fun BackingScreen(
                 player.updateTrackMix { BackingTrackMix() }
                 changeDraft { current -> BackingDraftText.withStyle(current, picked) }
             },
-            onTimeSignatureChanged = { picked ->
+            onTimeSignatureChanged = { picked, from ->
                 if (picked != timeSignature) {
                     println("Backing time signature changed: $picked")
-                    changeDraft { current -> BackingDraftText.withTimeSignature(current, picked) }
+                    changeDraft { current -> BackingDraftText.withTimeSignature(current, picked, from) }
                 }
             },
             onKeyMoved = { semitones ->

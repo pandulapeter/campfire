@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingRole
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
@@ -135,5 +136,36 @@ class BackingDraftTextTest {
             BackingDraftText.withTimeSignature(text, TimeSignature(3, 4)),
         )
         written.forEach { assertEquals(BackingDraftText.STARTING_KEY, ChordProParser.parse(it).metadata.key, it) }
+    }
+
+    @Test
+    fun `a time signature picked and picked back refits from the style the sheet opened on`() {
+        val hit = BackingStep.Hit(isAccent = false)
+        val kick = BackingStyle(
+            name = "Kick",
+            tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(List(2) { List(8) { hit } }))),
+        ).normalized()
+        val text = BackingDraftText.of(bpm = 120, style = kick)
+        val shorter = BackingDraftText.withTimeSignature(text, TimeSignature(2, 4), from = kick)
+        val back = BackingDraftText.withTimeSignature(shorter, TimeSignature(4, 4), from = kick)
+        assertEquals(kick, BackingDraftText.styleOf(back))
+    }
+
+    @Test
+    fun `a refit from the opening style writes it unchanged in its own meter`() {
+        val bass = BackingStyle(
+            name = "Bass",
+            tracks = listOf(
+                BackingTrack(
+                    name = null,
+                    instrument = "bass",
+                    pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Note(BackingRole.ROOT), BackingStep.Hold, BackingStep.Note(BackingRole.FIFTH)))),
+                ),
+            ),
+        ).normalized()
+        val text = BackingDraftText.of(bpm = 120, style = bass)
+        val waltz = BackingDraftText.withTimeSignature(text, TimeSignature(3, 4), from = bass)
+        val back = BackingDraftText.withTimeSignature(waltz, TimeSignature(4, 4), from = bass)
+        assertEquals(bass, BackingDraftText.styleOf(back))
     }
 }
