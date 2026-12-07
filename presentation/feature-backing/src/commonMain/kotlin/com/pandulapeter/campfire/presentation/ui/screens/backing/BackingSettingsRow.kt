@@ -96,6 +96,7 @@ internal fun BackingSettingsRow(
         TextTranspositionControls(
             key = key,
             isEnabled = true,
+            widestValues = WIDEST_KEYS,
             onTransposed = onKeyMoved,
         )
     }
@@ -142,3 +143,6 @@ private suspend fun readBuiltInStyles() = BuiltInBackingStyles.ids.mapNotNull { 
 }
 
 private val MENU_WIDTH = 220.dp
+
+/** The longest keys a step can reach, a minor with an accidental, so that the key pill keeps its width between keys. */
+private val WIDEST_KEYS = listOf("C#m", "D#m", "Ebm", "F#m", "G#m", "Abm", "A#m", "Bbm")

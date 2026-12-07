@@ -26,16 +26,20 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param isEnabled False for a text with neither chords nor a key the transposition moves, where both buttons would
  *   rewrite nothing.
+ * @param widestValues The keys the pill is kept wide enough for, so that it keeps its width while its key moves: what a
+ *   row of controls beside it would otherwise be pushed around by on every step.
  */
 @Composable
 fun TextTranspositionControls(
     modifier: Modifier = Modifier,
     key: String?,
     isEnabled: Boolean,
+    widestValues: List<String> = emptyList(),
     onTransposed: (semitones: Int) -> Unit,
 ) = Stepper(
     modifier = modifier,
     value = key?.takeIf { it.isNotBlank() } ?: UNKNOWN_KEY,
+    widestValues = widestValues,
     isDefault = true,
     decreaseIcon = painterResource(Res.drawable.ic_subtract),
     decreaseLabel = stringResource(Res.string.song_editor_transpose_text_down),
