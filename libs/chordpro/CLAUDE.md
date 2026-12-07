@@ -76,7 +76,8 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   the shape only where no `{define}` does; a name in brackets (`{define: [Am] …}`) is renamed and kept in them.
 - **A grid row opened by `|S` (or `|s`, without bar lines) is a strum pattern** (`GridStrums`): its strokes are never
   chords, whatever the notation; each stroke is a `GridStroke` (down, up, muted), what it is rather than how it is drawn;
-  the song view draws the arrows and reads the words.
+  the song view draws the arrows and reads the words. A grid's bars, as written and as heard, are `grid/`'s.
+- **A backing style** (`backing/`) is delegated and left out of the song altogether, its directives included.
 - **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
   and Pango spellings) in a lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text,
   the file keeping them; tags are read inside one line only, and any other angle bracket (`<intro>`) is lyrics. A chord

@@ -10,9 +10,10 @@
 # Plan: backing tracks
 
 **Status:** the first slice is built: the chord and scale sheets play their notes as one-shot phrases on the metronome
-engine, in the voice of the player's instrument; and the engine is done (step 3): a pattern carries a looped
-accompaniment beside its clicks, with drum and pad voices and a shared reverb, its voices' values unjudged by ear. Step
-1's listening and the format's verdict, and steps 2 and 4, are next. Asked for in
+engine, in the voice of the player's instrument; the engine is done (step 3): a pattern carries a looped
+accompaniment beside its clicks, with drum and pad voices and a shared reverb, its voices' values unjudged by ear; and
+the format is read and written, a grid run in playing order (step 2, but the summary's style names). Step 1's listening
+and the format's verdict, and step 4, are next. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -215,6 +216,17 @@ The spike ends in a note added here: the voices' parameters, render cost, the sp
 format verdict.
 
 ### 2. The format (`:libs:chordpro`, `explicitApi`)
+
+**Done, but the summary's style names:** `backing/` reads and writes the format (`ChordProBacking`; the tokens, ids,
+and rules are in its `CLAUDE.md`): `.` rest, `x` / `X` hit / accent (a drum's hit, else the whole chord struck),
+`R 3 5 7 8` the chord's root, third, fifth, seventh, and octave, `-` the step before held through, `~` the whole chord
+held to the next sounding step or the bar's end, `|` between bars, `strum` the grid's strum row. Instruments: `kick`,
+`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `pad`. The environment is delegated and the parser leaves
+it out of the song, so the song view and the PDF needed no change. The writer edits the text (`withStyle`,
+`withStyleName`): a track line still reading as its track is kept as written. `grid/` holds `ChordProGridBars`, the
+written bars the song view's `GridBars` now draws from, and `ChordProGridPlayback` on the same bars (its playing-order
+rulings, trailing `x3` counts among them, are in `grid/CLAUDE.md`). Deferred: the style names in the song summary, with
+the picker (step 8); `part` and fills keep the room the format leaves them.
 
 - The style model and its reader: the environment, the directive, the tokens, two-bar patterns; total, as the parser is
   (an unreadable step is a rest, an unknown instrument a muted track). And its writer, for the Backing screen's Save,
