@@ -24,6 +24,12 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - Add ability to make notes / markups on music
+- **Auto scroll through a setlist**: a song scrolling by itself keeps playing when the setlist moves on to the next
+  song (by a swipe or a step past the end), never moving on by itself at a song's end
+  ([#17](https://github.com/pandulapeter/campfire/issues/17)).
+- **A lead-in before auto scroll**: a delay per song, in bars at its tempo (seconds without one), counted down before
+  the song starts to move, so an intro doesn't scroll the lyrics away; stored like the scroll speed
+  ([#17](https://github.com/pandulapeter/campfire/issues/17)).
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
