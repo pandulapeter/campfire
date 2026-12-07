@@ -38,7 +38,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
   other line (the grid, the tempo) kept.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept.
 - **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
-  together, the style untouched; a draft naming none shows `?` and still moves.
+  together, the style untouched. A draft naming none (one kept from before drafts had a key) is in the key of its grid's
+  first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.
 - `BackingDraft` keeps it as `UserPreferences.backingDraft`, debounced like a dragged preference, never synced or in
   the library; with none stored it is the first readable built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
 

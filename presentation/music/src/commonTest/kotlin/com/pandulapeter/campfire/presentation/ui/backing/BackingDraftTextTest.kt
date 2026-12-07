@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -106,7 +107,33 @@ class BackingDraftTextTest {
     }
 
     @Test
-    fun `a draft naming no key reads none`() {
-        assertNull(BackingDraftText.keyOf(BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "")))
+    fun `a draft naming no key is in the key its grid starts on and names it once edited`() {
+        val unnamed = BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "")
+        assertEquals("G", BackingDraftText.keyOf(unnamed))
+        val named = BackingDraftText.withKeyNamed(unnamed)
+        assertEquals("G", ChordProParser.parse(named).metadata.key)
+        assertEquals(named, BackingDraftText.withKeyNamed(named))
+        assertEquals("A", ChordProParser.parse(BackingDraftText.withKeyMoved(unnamed, 2)).metadata.key)
+        val minor = unnamed.replace("| G . . . | C", "| Am7 . . . | C")
+        assertEquals("Am", BackingDraftText.keyOf(minor))
+    }
+
+    @Test
+    fun `a draft whose grid plays no chord has no key`() {
+        val silent = BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "").replace(Regex("[GCD] \\."), ". .")
+        assertNull(BackingDraftText.keyOf(silent))
+        assertEquals(silent, BackingDraftText.withKeyNamed(silent))
+    }
+
+    @Test
+    fun `every writer of the draft keeps its key`() {
+        val text = BackingDraftText.of(bpm = 120, style = folk)
+        val written = listOf(
+            BackingDraftText.withStyle(text, pad),
+            BackingDraftText.withEditedStyle(text, folk.copy(tracks = folk.tracks.dropLast(1))),
+            BackingDraftText.withTempo(text, 90),
+            BackingDraftText.withTimeSignature(text, TimeSignature(3, 4)),
+        )
+        written.forEach { assertEquals(BackingDraftText.STARTING_KEY, ChordProParser.parse(it).metadata.key, it) }
     }
 }

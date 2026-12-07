@@ -43,8 +43,11 @@ class BackingDraft(
         pending ?: preferences?.backingDraft ?: starting.takeIf { preferences != null }
     }.asState(scope, null)
 
-    /** Makes [text] the draft, written once it has held still. */
-    fun update(text: String) = preference.set(text)
+    /**
+     * Makes [text] the draft, written once it has held still, naming its key where it names none
+     * ([BackingDraftText.withKeyNamed]): every edit of a draft kept from before it had one writes it.
+     */
+    fun update(text: String) = preference.set(BackingDraftText.withKeyNamed(text))
 
     init {
         scope.launch {

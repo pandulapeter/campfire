@@ -18,7 +18,7 @@
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"), so the style pill then offers that meter's built-ins.
 - **The key** is the editor's text transposition stepper (`TextTranspositionControls`): it moves the draft's grid and
-  `{key}` a semitone at a time, as the editor moves a file, never relabels; `?` where the draft names no key.
+  `{key}` a semitone at a time, as the editor moves a file, never relabels; `?` only where the grid plays no chord.
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,
   the loop keeping its place.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), offered only while one plays: a click
