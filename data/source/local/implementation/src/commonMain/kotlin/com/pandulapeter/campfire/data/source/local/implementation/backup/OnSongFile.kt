@@ -11,11 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.ChordProTime
-import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
-import com.pandulapeter.campfire.chordpro.convert.ChordSheetLyrics
-import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
-import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
 
@@ -52,7 +48,7 @@ internal object OnSongFile {
             }
             bare += line.trim()
         }
-        val body = body(lines.drop(bodyStart))
+        val body = ForeignSongBody.chordProOf(lines.drop(bodyStart))
         return ForeignSongHeader.songText(body) {
             directive("title", header["title"] ?: bare.getOrNull(0) ?: fallbackTitle, "t")
             directive("artist", header["artist"] ?: bare.getOrNull(1))
@@ -66,45 +62,8 @@ internal object OnSongFile {
         }
     }
 
-    /**
-     * The body cut at its directive lines, which are written as they are, and every run between them set on its own:
-     * the fragment converter takes no text holding a directive, so the whole body cannot go to it in one call. A run
-     * with chords in brackets is ChordPro already, and one without a chord row to set is lyrics, escaped.
-     */
-    private fun body(lines: List<String>): String {
-        val written = mutableListOf<String>()
-        val run = mutableListOf<String>()
-        fun endRun() {
-            val text = run.joinToString("\n").trim('\n')
-            run.clear()
-            if (text.isBlank()) return
-            written += when {
-                INLINE_CHORD.findAllInOnePass(text).any { it.groupValues[2].isNotEmpty() || ChordProChords.parse(it.groupValues[1]) != null } -> text
-                else -> ChordSheetConverter.convertFragment(text, String::normalizedToNfc)?.trimEnd() ?: ChordSheetLyrics.escaped(text)
-            }
-        }
-        for (line in lines) {
-            val trimmed = line.trim()
-            if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-                endRun()
-                written += trimmed
-            } else {
-                run += line.trimEnd()
-            }
-        }
-        endRun()
-        return written.joinToString("\n")
-    }
-
     /** The labels OnSong writes into a header, in lower case. */
     private val LABELS = setOf("title", "artist", "key", "capo", "tempo", "time", "duration", "copyright", "ccli", "flow", "keywords", "topic")
 
     private val LABELLED_LINE = Regex("""([A-Za-z]+):\s*(.*)""")
-
-    /**
-     * A bracket that may hold a chord. A section heading such as `[Chorus]` or `[Bridge]` has the same shape, so one is
-     * taken for a chord only where it is set against a syllable or reads as a chord name, which keeps an annotated
-     * `[G*]Down` as it is written.
-     */
-    private val INLINE_CHORD = Regex("""\[([A-G][^\]\s]*)](\S?)""")
 }

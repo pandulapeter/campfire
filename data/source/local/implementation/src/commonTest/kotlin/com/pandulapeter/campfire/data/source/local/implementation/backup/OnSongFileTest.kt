@@ -82,6 +82,16 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a tab keeps its chord row and its columns as written`() {
+        val tab = "    G         D\ne|--3---------2--|\n\nB|--0---------3--|"
+        val text = read("Riverlight\n\n$SHEET\n\n{start_of_tab}\n$tab\n{end_of_tab}\n\n$SHEET")
+
+        assertTrue("{start_of_tab}\n$tab\n{end_of_tab}" in text, text)
+        assertEquals(2, count(text, "[G]Down by the [D]river"), text)
+        assertTrue("river\n\n{start_of_tab}" in text, text)
+    }
+
+    @Test
     fun `a bracketed section heading is no chord so the chord rows under it are set`() {
         val text = read("Riverlight\nThe Invented Band\n\n[Chorus]\nG               D\nWalking down the road")
 
