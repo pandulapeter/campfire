@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class MetronomeAccompanimentTest {
 
@@ -121,6 +122,63 @@ class MetronomeAccompanimentTest {
         val after = output.pull(fromBeat = 1, toBeat = 4)
         assertEquals(listOf(BEAT_FRAMES), after.fades)
         assertEquals(emptyList(), after.hits)
+    }
+
+    @Test
+    fun `a backing played again after a stop renders its sounds once`() = runTest {
+        val engine = engine()
+        val first = soundsOfSession(engine, backing)
+        val second = soundsOfSession(engine, backing)
+        assertTrue(first.isNotEmpty())
+        assertTrue(first.zip(second).all { (earlier, later) -> earlier === later }, "The backing was rendered again.")
+    }
+
+    @Test
+    fun `an update queued before a stop renders nothing once the stream is closed`() = runTest {
+        val engine = engine()
+        engine.start(backing)
+        runCurrent()
+        val first = soundsOf(output.stream!!)
+        // Rendered, the update's loop (its hats at another reference pitch) would have trimmed the kept sounds to its own.
+        engine.update(backing.copy(accompaniment = hiHats(*EIGHTHS).copy(referencePitch = 442)), fromNextBar = false)
+        engine.stop()
+        runCurrent()
+        output.playOut()
+        advanceTimeBy(RELEASE_STEP_MILLIS)
+        val second = soundsOfSession(engine, backing)
+        assertTrue(first.zip(second).all { (earlier, later) -> earlier === later }, "The update was rendered after the stop.")
+    }
+
+    @Test
+    fun `the rendered sounds are let go a minute after the output closes`() = runTest {
+        val engine = engine()
+        val first = soundsOfSession(engine, backing)
+        advanceTimeBy(60_000)
+        runCurrent()
+        val second = soundsOfSession(engine, backing)
+        assertTrue(first.zip(second).none { (earlier, later) -> earlier === later }, "The sounds were kept past a minute.")
+    }
+
+    /** Starts [pattern], answers the sounds its stream starts with, and stops it until its output has closed. */
+    private fun TestScope.soundsOfSession(engine: MetronomeEngine, pattern: MetronomePattern): List<RenderedSound> {
+        engine.start(pattern)
+        runCurrent()
+        val sounds = soundsOf(output.stream!!)
+        engine.stop()
+        runCurrent()
+        output.playOut()
+        advanceTimeBy(RELEASE_STEP_MILLIS)
+        return sounds
+    }
+
+    private fun soundsOf(stream: ClickStream) = mutableListOf<RenderedSound>().also { prepared ->
+        stream.prepare(object : SoundSink {
+            override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) = Unit
+
+            override fun prepare(sounds: Collection<RenderedSound>) {
+                prepared += sounds
+            }
+        })
     }
 
     /** What the stream handed an output in one pull: the frames of its clicks, its hits, and its fades of the backing. */

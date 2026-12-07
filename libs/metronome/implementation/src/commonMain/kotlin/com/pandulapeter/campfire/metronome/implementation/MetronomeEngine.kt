@@ -49,7 +49,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * An accompaniment is part of the pattern, not a call of its own: it comes and goes with [start] and [update], so a
  * backing and its clicks share one session, one clock, and one stop, and either is switched off by an update that leaves
- * it out (or mutes the clicks). The stream renders it as the pattern reaches it, on this thread.
+ * it out (or mutes the clicks). The stream renders it as the pattern reaches it, on this thread, with the engine's one
+ * renderer, whose sounds outlive the session: a backing stopped and played again renders nothing.
  *
  * **No session ends mid-waveform** ([closeOutput]): its stream fades everything to silence from the next frame it renders,
  * and the output is stopped only once that silence is heard, the session itself having ended at once (no beat, cue, or
@@ -76,6 +77,10 @@ internal class MetronomeEngine(
     private var holdJob: Job? = null
     private var closingJob: Job? = null
 
+    /** The accompaniment's sounds, kept across sessions and let go [RENDERER_RELEASE_MILLIS] after the output closes. */
+    private var renderer: AccompanimentRenderer? = null
+    private var rendererReleaseJob: Job? = null
+
     /** A phrase asked for while an output was closing, played once it has closed. */
     private var pendingPhrase: (() -> Unit)? = null
     private var lastBarChangeId = 0
@@ -100,6 +105,8 @@ internal class MetronomeEngine(
 
     private fun startSession(pattern: MetronomePattern) {
         endSession()
+        rendererReleaseJob?.cancel()
+        rendererReleaseJob = null
         val sessionId = session
         val listener = listenerFor(sessionId)
         val result = output.start(isPreview = false, createStream = streamFor(pattern), listener = listener)
@@ -159,7 +166,9 @@ internal class MetronomeEngine(
     private fun updateStream(pattern: MetronomePattern, barChangeId: Int?) {
         val stream = stream ?: return
         stream.update(pattern, barChangeId)
-        onEngine { stream.renderUpdate() }
+        // A stop queued before it closes the stream: its loop would be rendered for nobody, and would trim the renderer's
+        // sounds to it.
+        onEngine { if (this.stream === stream) stream.renderUpdate() }
     }
 
     override fun preview(sound: MetronomeSound, level: BeatLevel) = onEngine {
@@ -262,7 +271,19 @@ internal class MetronomeEngine(
     override fun setStartable(isStartable: Boolean) = onEngine { output.setGestureListening(isStartable) }
 
     /** Builds the stream an output pulls from for [pattern], or for previews alone where it is null, and keeps it. */
-    private fun streamFor(pattern: MetronomePattern?): (Int) -> ClickStream = { sampleRate -> ClickStream(sampleRate, pattern).also { stream = it } }
+    private fun streamFor(pattern: MetronomePattern?): (Int) -> ClickStream = { sampleRate -> ClickStream(sampleRate, pattern, rendererFor(sampleRate)).also { stream = it } }
+
+    private fun rendererFor(sampleRate: Int) = renderer?.takeIf { it.sampleRate == sampleRate } ?: AccompanimentRenderer(sampleRate).also { renderer = it }
+
+    /** Lets the rendered sounds go once the output has stayed closed for a while: tens of megabytes for a long backing. */
+    private fun releaseRendererLater() {
+        rendererReleaseJob?.cancel()
+        rendererReleaseJob = scope.launch(confined) {
+            delay(RENDERER_RELEASE_MILLIS)
+            renderer = null
+            rendererReleaseJob = null
+        }
+    }
 
     private fun onEngine(action: () -> Unit) {
         scope.launch(confined) { action() }
@@ -374,7 +395,10 @@ internal class MetronomeEngine(
         activeOutput = null
         this.stream = null
         if (output == null) return
-        if (output === silentOutput || stream == null) return output.stop()
+        if (output === silentOutput || stream == null) {
+            output.stop()
+            return releaseRendererLater()
+        }
         stream.fadeOut()
         closingJob = scope.launch(confined) {
             withTimeoutOrNull(CLOSE_TIMEOUT_MILLIS) {
@@ -387,6 +411,7 @@ internal class MetronomeEngine(
             }
             output.stop()
             closingJob = null
+            releaseRendererLater()
             (_playback.value as? MetronomePlayback.Playing)?.let { startSession(it.pendingPattern ?: it.pattern) }
             pendingPhrase?.let { phrase ->
                 pendingPhrase = null
@@ -401,6 +426,7 @@ internal class MetronomeEngine(
         activeOutput?.stop()
         activeOutput = null
         stream = null
+        releaseRendererLater()
     }
 
     /** Ends what belongs to the session: the late callbacks of its output, its hold, its phrase, and its beats. */
@@ -422,5 +448,6 @@ internal class MetronomeEngine(
         const val NEAR_RELEASE_MILLIS = 50L
         const val PREVIEW_HOLD_MILLIS = 1_500L
         const val CLOSE_TIMEOUT_MILLIS = 1_000L
+        const val RENDERER_RELEASE_MILLIS = 60_000L
     }
 }

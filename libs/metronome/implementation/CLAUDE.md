@@ -50,13 +50,13 @@ virtual time.
 
 ## Accompaniment
 
-- The pattern's accompaniment is rendered by `ClickStream` on the engine's thread (`AccompanimentRenderer`) into an
-  `AccompanimentLoop` of beats. **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and
+- The pattern's accompaniment is rendered by the engine's one `AccompanimentRenderer`, kept across sessions, on the
+  engine's thread into an `AccompanimentLoop` of beats (an update a stop overtook renders nothing). **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and
   reference pitch only; a hit's level is a gain and its duration a damping applied as it is mixed (from `frame +
   duration` over the voice's release, the synthesizers' own values; on the web a gain ramp). A damped voice is rendered
   for the longest duration the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s
   held), so a tempo step rarely renders; drums ignore durations. A sound stays cached while its key is in the current
-  loop, a muted track's too; phrases still render whole, durations included. The sequencer hands a
+  loop, a muted track's too, and for a minute after the output closes (a backing played again renders nothing); phrases still render whole, durations included. The sequencer hands a
   beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never disagree; a loop comes and
   goes with the timing (next beat, or the bar line), except that one taken away from the next beat fades at once (unless
   a change from the next bar waits, which it waits with, as the clicks' switch does).

@@ -27,12 +27,13 @@ import kotlinx.coroutines.channels.Channel
  * output's - and its loop handed over whole; the hits are placed by the sequencer, a beat at a time.
  *
  * @param pattern Null for a session that only plays previews and phrases.
+ * @param renderer The engine's, kept across sessions so that a backing played again renders nothing; of [sampleRate].
  */
 internal class ClickStream(
     val sampleRate: Int,
     pattern: MetronomePattern?,
+    private val renderer: AccompanimentRenderer = AccompanimentRenderer(sampleRate),
 ) {
-    private val renderer = AccompanimentRenderer(sampleRate)
     private var sequencer = pattern?.let { MetronomeSequencer(sampleRate, it, renderer.loopOf(it)) }
     private var isPrepared = false
     private val mixer = ClickMixer(sampleRate)

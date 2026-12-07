@@ -26,7 +26,7 @@ import kotlin.math.sqrt
  * muted track's included, so a changed mix renders only the hits it changed and unmuting renders nothing. Called on the
  * engine's thread only, never the output's, which is why the stream builds its loops where its changes are made.
  */
-internal class AccompanimentRenderer(private val sampleRate: Int) {
+internal class AccompanimentRenderer(val sampleRate: Int) {
 
     private var sounds = HashMap<SoundKey, RenderedSound>()
     private var nextId = 0
