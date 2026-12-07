@@ -31,14 +31,14 @@ import kotlin.test.assertEquals
 
 class SoundLifetimeTest {
 
-    private val metronome = RecordingMetronome()
+    private var soundStops = 0
     private var tunerStops = 0
     private var phraseStops = 0
 
     private fun soundLifetime(scope: CoroutineScope): Pair<Navigator, DialogHost> {
         val dialogHost = DialogHost(scope)
         val soundLifetime = SoundLifetime(
-            metronome = metronome,
+            stopSound = { soundStops++ },
             stopTuner = { tunerStops++ },
             stopPhrase = { phraseStops++ },
             dismissTunerSheet = { dialogHost.dismissSheet(DialogType.Tuner) },
@@ -71,44 +71,44 @@ class SoundLifetimeTest {
     fun `leaving the song a click was started on stops it`() = runTest {
         val (navigator, _) = soundLifetime(backgroundScope)
         navigator.updateBackStack { add(song()) }
-        val stopsWhileOpen = metronome.stops
+        val stopsWhileOpen = soundStops
         navigator.updateBackStack { removeAt(lastIndex) }
-        assertEquals(stopsWhileOpen + 1, metronome.stops)
+        assertEquals(stopsWhileOpen + 1, soundStops)
     }
 
     @Test
     fun `leaving the Backing screen or a song opened over it stops the engine and its backing with it`() = runTest {
         val (navigator, _) = soundLifetime(backgroundScope)
         navigator.updateBackStack { add(CampfireDestination.Backing) }
-        val stopsWhileOpen = metronome.stops
+        val stopsWhileOpen = soundStops
         navigator.updateBackStack { add(song()) }
-        assertEquals(stopsWhileOpen + 1, metronome.stops)
+        assertEquals(stopsWhileOpen + 1, soundStops)
         navigator.updateBackStack { removeAt(lastIndex) }
-        val stopsBack = metronome.stops
+        val stopsBack = soundStops
         navigator.updateBackStack { set(lastIndex, CampfireDestination.Songs) }
-        assertEquals(stopsBack + 1, metronome.stops)
+        assertEquals(stopsBack + 1, soundStops)
     }
 
     @Test
     fun `a sheet over the song leaves the click going`() = runTest {
         val (navigator, dialogHost) = soundLifetime(backgroundScope)
         navigator.updateBackStack { add(song()) }
-        val stopsWhileOpen = metronome.stops
+        val stopsWhileOpen = soundStops
         dialogHost.showDialog(DialogType.Instrument)
         dialogHost.dismissDialog()
-        assertEquals(stopsWhileOpen, metronome.stops)
+        assertEquals(stopsWhileOpen, soundStops)
     }
 
     @Test
     fun `opening the export screen or the tuner sheet stops the click`() = runTest {
         val (navigator, dialogHost) = soundLifetime(backgroundScope)
         navigator.updateBackStack { add(song()) }
-        val stopsWhileOpen = metronome.stops
+        val stopsWhileOpen = soundStops
         dialogHost.showDialog(DialogType.Export())
-        assertEquals(stopsWhileOpen + 1, metronome.stops)
+        assertEquals(stopsWhileOpen + 1, soundStops)
         dialogHost.dismissDialog()
         dialogHost.showDialog(DialogType.Tuner)
-        assertEquals(stopsWhileOpen + 2, metronome.stops)
+        assertEquals(stopsWhileOpen + 2, soundStops)
     }
 
     @Test

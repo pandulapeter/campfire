@@ -20,9 +20,12 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -220,13 +223,51 @@ class BackingPlayerTest {
         assertNull(player.heardBeat.value)
     }
 
-    private fun TestScope.player(preferences: UserPreferences = testPreferences()) = BackingPlayer(
+    @Test
+    fun `a backing still being arranged when its screen is left never starts`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler))
+        player.start(draft("C . . ."))
+        player.cancelPendingStart()
+        runCurrent()
+        assertTrue(metronome.starts.isEmpty())
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `a backing that cannot be arranged ends and the next one still plays`() = runTest(UnconfinedTestDispatcher()) {
+        var isFailing = true
+        val player = player(
+            arrangingDispatcher = StandardTestDispatcher(testScheduler),
+            arrange = { source, storedShapes, referencePitch ->
+                if (isFailing) {
+                    isFailing = false
+                    throw IllegalStateException()
+                }
+                backingLoopOf(source, storedShapes, referencePitch)
+            },
+        )
+        player.start(draft("C . . ."))
+        runCurrent()
+        assertTrue(metronome.starts.isEmpty())
+        assertFalse(player.isPlaying.value)
+        player.start(draft("C . . ."))
+        runCurrent()
+        assertEquals(1, metronome.starts.size)
+        assertTrue(player.isPlaying.value)
+    }
+
+    private fun TestScope.player(
+        preferences: UserPreferences = testPreferences(),
+        arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),
+        arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop? = ::backingLoopOf,
+    ) = BackingPlayer(
         scope = backgroundScope,
         metronome = metronome,
         userPreferences = MutableStateFlow(preferences),
         mixer = mixer,
         clickPattern = { click },
         beatLevelsOf = { it.defaultBeatLevels() },
-        arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
+        arrangingDispatcher = arrangingDispatcher,
+        arrange = arrange,
     )
 }

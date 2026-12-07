@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
+import com.pandulapeter.campfire.presentation.ui.backing.backingLoopOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -121,6 +122,7 @@ class MetronomeController(
         clickPattern = { currentMetronomePattern(metronomeContext) },
         beatLevelsOf = { metronomeSettings.value.beatLevelsOf(it) },
         arrangingDispatcher = Dispatchers.Default,
+        arrange = ::backingLoopOf,
     )
 
     /**
@@ -244,7 +246,16 @@ class MetronomeController(
         }
     }
 
-    fun stopMetronome() = metronome.stop()
+    fun stopMetronome() = stopSound()
+
+    /**
+     * Stops whatever the engine plays for a screen that is left or loses its controls, and a backing still being arranged,
+     * which the engine does not carry yet and would otherwise start over whatever is shown by then.
+     */
+    fun stopSound() {
+        backingPlayer.cancelPendingStart()
+        metronome.stop()
+    }
 
     fun updateBackingMixer(change: BackingMixer.() -> BackingMixer) = backingMixerPreference.update { (it ?: backingMixer.value).change() }
 
@@ -408,7 +419,7 @@ class MetronomeController(
     /** Stops a song's click as its toolbar's metronome is switched off over it, which takes away the way to stop it. */
     private fun startSongClickRule() = scope.launch {
         combine(snapshotFlow { backStack.lastOrNull() }, userPreferences, ::isSongClickRemoved).distinctUntilChanged().collect { isRemoved ->
-            if (isRemoved) metronome.stop()
+            if (isRemoved) stopSound()
         }
     }
 

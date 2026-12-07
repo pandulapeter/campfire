@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.tuner.api.Pitch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,7 @@ import kotlinx.coroutines.withContext
  * @param clickPattern The pattern the click plays for what is on screen, which a backing is laid over.
  * @param beatLevelsOf The accents the click plays a bar of a time signature with, for a grid in another one.
  * @param arrangingDispatcher Where a loop is arranged: the shape search and the arranging take too long for the main thread.
+ * @param arrange Arranges a loop of a source with the stored chord shapes and the reference pitch ([backingLoopOf]).
  */
 class BackingPlayer(
     private val scope: CoroutineScope,
@@ -49,6 +51,7 @@ class BackingPlayer(
     private val clickPattern: () -> MetronomePattern,
     private val beatLevelsOf: (TimeSignature) -> List<BeatLevel>,
     private val arrangingDispatcher: CoroutineDispatcher,
+    private val arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop?,
 ) {
 
     /** What to arrange next, numbered so that the same text asked for again after a stop is still a new request. */
@@ -131,6 +134,17 @@ class BackingPlayer(
         }
     }
 
+    /**
+     * Ends a backing still being arranged, which the engine does not carry yet: its screen is left before the loop is
+     * ready, and the stop of an engine that is not playing says nothing. One on the engine ends with the engine's stop.
+     */
+    fun cancelPendingStart() {
+        if (_isPlaying.value && !isOnEngine) {
+            println("Backing stopped before it started")
+            end()
+        }
+    }
+
     /** Sounds or silences the clicks under the backing on the running clock, the backing playing on. */
     fun toggleClick() {
         val loop = _loop.value ?: return
@@ -204,7 +218,16 @@ class BackingPlayer(
         requests.collectLatest { request ->
             request ?: return@collectLatest
             val storedShapes = userPreferences.value?.storedChordShapes(ChordTuning.GUITAR).orEmpty()
-            val arranged = withContext(arrangingDispatcher) { backingLoopOf(request.source, storedShapes, referencePitch()) }
+            // The draft is kept, so a text the parser or the arranger cannot take (a stack overflow on the JVM is an Error)
+            // would fail every later Play too: it ends as a text with no grid does.
+            val arranged = try {
+                withContext(arrangingDispatcher) { arrange(request.source, storedShapes, referencePitch()) }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Throwable) {
+                println("Backing could not be arranged: ${exception::class.simpleName}")
+                null
+            }
             if (requests.value == request) apply(arranged)
         }
     }

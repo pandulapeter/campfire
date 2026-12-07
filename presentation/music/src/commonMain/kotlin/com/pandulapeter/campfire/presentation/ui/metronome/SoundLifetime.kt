@@ -9,17 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.metronome
 
-import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 
 /**
  * Sound and listening end with what they were started on: the click with its screen, the tuner with its tab or the
  * song its sheet is over, a scale or a chord with its sheet. The view model registers [onBackStackChanged] with the navigator and
- * [onBeforeDialogChange] with the dialog host.
+ * [onBeforeDialogChange] with the dialog host. Every stop of the click goes through [stopSound], which also ends a backing
+ * still being arranged, one the engine does not carry yet.
  */
 class SoundLifetime(
-    private val metronome: Metronome,
+    private val stopSound: () -> Unit,
     private val stopTuner: () -> Unit,
     private val stopPhrase: () -> Unit,
     private val dismissTunerSheet: () -> Unit,
@@ -32,7 +32,7 @@ class SoundLifetime(
         // Metronome tab, the Backing screen, or another song, which holds a metronome but not the one that was started.
         // The engine's stop fades the sound out before it lets the output go, so none of these is heard as a pop. The panel the click was played from is a preference and stays
         // where the user put it, so the next song is read to a click without asking for the instrument again.
-        if (isMetronomeScreenLeft(previousTop = previousTop, top = stack.lastOrNull())) metronome.stop()
+        if (isMetronomeScreenLeft(previousTop = previousTop, top = stack.lastOrNull())) stopSound()
         // Nothing of the tuner outlives the screen it is used on: the tab, or the song its sheet is opened over. The
         // screen starts it again once it is composed, and only that screen does - which a sheet left over another screen
         // never is, so the sheet goes with the song it was opened over.
@@ -46,7 +46,7 @@ class SoundLifetime(
         // The export screen covers the song the click is played from as a screen of its own would, and leaves no way
         // to stop it, so it stops a click the way pushing a destination does (see navigator.updateBackStack). The tuner sheet
         // listens to the room through the audio session the click plays in, and the two never hold the audio together.
-        if (dialogType is DialogType.Export || dialogType is DialogType.Tuner) metronome.stop()
+        if (dialogType is DialogType.Export || dialogType is DialogType.Tuner) stopSound()
         // The tuner sheet listens for as long as it is up and not a moment longer, as the Tuner tab does.
         if (previousDialog is DialogType.Tuner && dialogType !is DialogType.Tuner) stopTuner()
         // A scale or a chord plays only under the sheet that shows it: closed, or covered by another sheet (a chord's over

@@ -32,7 +32,10 @@ ever plays with no way on screen to stop it. Four rules stop it, and they are th
 
 **Every one of them stops through `Metronome.stop`, which never pops**: the engine fades the clicks, the backing, and
 its room out before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no stop needs a
-fade of its own here, and nothing may stop the sound another way.
+fade of its own here, and nothing may stop the sound another way. The first three reach it through
+`MetronomeController.stopSound`, which also ends a backing still being arranged (`BackingPlayer.cancelPendingStart`):
+the engine does not carry it yet, so its stop alone would let it start over whatever is shown by then; `onCleared`
+cancels the arranging with the view model's scope.
 
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except

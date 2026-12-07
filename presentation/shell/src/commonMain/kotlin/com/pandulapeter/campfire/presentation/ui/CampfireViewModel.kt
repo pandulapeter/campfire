@@ -224,7 +224,7 @@ class CampfireViewModel(
 
     /** Built before the dialog host and the navigator, as [modeEndings] is. */
     private val soundLifetime = SoundLifetime(
-        metronome = metronome,
+        stopSound = { metronomeController.stopSound() },
         stopTuner = { tunerController.stopTuner() },
         stopPhrase = { metronomeController.phrasePlayer.stop() },
         dismissTunerSheet = { dialogHost.dismissSheet(DialogType.Tuner) },
