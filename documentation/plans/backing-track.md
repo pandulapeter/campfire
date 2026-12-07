@@ -12,7 +12,9 @@
 **Status:** the first slice is built: the chord and scale sheets play their notes as one-shot phrases on the metronome
 engine, in the voice of the player's instrument; the engine is done (step 3): a pattern carries a looped
 accompaniment beside its clicks, with drum and pad voices and a shared reverb, its voices' values unjudged by ear; and
-the format is read and written, a grid run in playing order (step 2, but the summary's style names). Next: the arranger
+the format is read and written, each grid of a song run in playing order (step 2, but the summary's style names). A
+review of all three before anything was built on them (the foundations review, below) changed the stored format, the
+grid's reading of a bar, and how the engine renders and keeps its place. Next: the arranger
 (step 4) with the built-in styles beside it (step 5), the controller (step 6), then the groovebox (steps 7 and 8)
 before the backing in a song (step 9): the groovebox is where the voices and styles are heard and tuned while they
 loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
@@ -28,9 +30,14 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
 - **Only a grid plays.** A chord over a lyric says where it changes, not how long it lasts, and a backing that changes a
   bar early is worse than none. A `{start_of_grid}` says it bar by bar, so the grid is the one source of the chords;
   nothing is ever guessed from the lyrics. The editor and the Backing screen help write one.
-- **Chords change inside a bar too**, on any beat or half a beat (a grid's cell is a beat, `C~G` halves it;
-  `ChordProGridPlayback` already gives a bar as its chords with their beats). A pattern is written per bar, never per
-  chord, and the arranger fits it to the changes:
+- **A bar is a bar of the time signature, whatever is written in it**: the engine loops bars of one length, so a
+  grid's cells divide their bar evenly and are not beats (`| C G |` in 4/4 is two beats each, `| C . . G |` three and
+  one, two cells in 6/8 two dotted quarters). `:libs:chordpro` stays meter-free: a heard bar gives its chords and
+  strokes as fractions of the bar (`chordSpans`, `strokeSpans`), which the arranger scales. A chart cannot write a bar
+  of another length; a `{time}` or `{tempo}` inside a grid changes nothing heard (a loop has one of each: the ones in
+  force at the grid's first line).
+- **Chords change inside a bar too**, wherever a cell or a part of one (`C~G`) starts. A pattern is written per bar,
+  never per chord, and the arranger fits it to the changes:
   - A struck step (a hit, an accent, or a role) plays the chord sounding at its start.
   - A hold (`-`) or a held chord (`~`) ends at a change, and the new chord is struck on the change itself, even between
     steps, so a pad or a held bass never sounds the old chord over the new one.
@@ -41,6 +48,14 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   the arranger turns into notes for whatever chord the grid names; a drum pattern names hits. Boom-chuck, a waltz, a rock
   beat, a ballad, and a worship pad are the same mechanism with different data, and the built-in styles are written in
   the same format a user writes, so customizing adds no second path.
+- **A style says the meter it is written for** (`time="3/4"`, 4/4 where it says none): twelve steps are triplets in
+  4/4, sixteenths in 3/4, or eighths in 12/8, and nothing else in the file can tell. A style plays only a grid of its
+  own meter; over any other the automatic style of that meter plays instead, and the picker offers only the styles that
+  fit. The groovebox's time signature is the style's: changing it refits every bar by beats (cut after the last, or
+  filled with rests) and writes the attribute.
+- **What a style cannot be played as written falls to the nearest thing that can**, never to silence or a wrong note:
+  a role the chord lacks (`7` on a triad, `3` on a power chord) plays the root (`8` for `7`); `strum` over a grid with
+  no strum row plays a plain strum (down on every beat); an instrument Campfire does not know is a muted track.
 - **Synthesized, never MIDI or samples.** No platform-neutral MIDI synthesizer exists (the web has none; iOS would need a
   SoundFont), and samples bring a download, a license, and a size. Pure Kotlin voices, seeded and deterministic like
   `ClickSynthesizer`, keep the README's claim that every sound is synthesized in Kotlin. v1 voices:
@@ -51,7 +66,9 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   - One shared **reverb** (Freeverb-style) on the mix; a pad without one sounds cheap.
   - What synthesis does badly (acoustic piano, strings, a played drum kit) is never offered.
 - **It must not sound mechanical**: chords move to the nearest inversion at each change (voice leading), and every hit
-  gets a small seeded variation in time and loudness (humanizing), the same every run so tests can checksum it.
+  gets a small seeded variation in time and loudness (humanizing), the same every run so tests can checksum it. In
+  time a hit is only ever moved later: the engine plays a hit with the beat its tick falls in, so one moved before its
+  beat would be lost on the first pass.
 - **One clock with the metronome.** The backing is a layer of the metronome engine's session, not a second player: one
   sample-accurate clock, one audio output, one media session. Clicks and instruments are voices on it, so they cannot
   drift.
@@ -76,39 +93,45 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
 - **Everything that describes the music is in the song file**, so it travels, syncs, exports, and goes into a shared
   link with the song, like `{time}`. Nothing of it is a preference.
 - **ChordPro first, Campfire's additions last.** Whatever ChordPro already says is said its way: the chords are a
-  standard `{start_of_grid}` (bars, beats, `C~G` halves, repeats, voltas, `%`, and the `|S` strum row), the tempo,
-  time signature, and key are `{tempo}`, `{time}`, and `{key}`, and the title is `{title}`. Only what ChordPro has no
-  word for, the style, is Campfire's, in the `x_` namespace ChordPro leaves to applications. So a backing's song opens
-  in any ChordPro app as a song with a grid, losing only the style, and a song written for another app plays here once
-  a style is named.
+  standard `{start_of_grid}` (bars, cells, `C~G` halves, repeats, voltas, `%`, the `|S` strum row, and its `shape`), the
+  tempo, time signature, and key are `{tempo}`, `{time}`, and `{key}`, and the title is `{title}`. Only what ChordPro has
+  no word for, the style, is Campfire's, in `x_` **directives**, which the specification tells every application to
+  ignore completely where it does not handle them. So a backing's song opens in any ChordPro app as a song with a grid,
+  losing only the style, and a song written for another app plays here once a style is named.
+- **Never an environment.** The specification treats an environment it does not know as lyrics, so a
+  `{start_of_x_…}` would print its track lines in every other app (the first format did this; the foundations review
+  replaced it before anything shipped). A directive is also one line that nothing else can swallow: an environment left
+  unclosed hid the rest of the song.
 - **The groovebox has no format of its own**: its whole state is such a ChordPro text (the header, one grid, and the
   style), read and written by `:libs:chordpro`, so built first and alone it still makes nothing a song cannot hold.
 - **A style used as it ships is named**: `{x_campfire_backing: <id>}` in the header. Built-in ids are stored values:
   never renamed.
-- **A style of the song's own is an environment** in the file, and the directive then names it:
+- **A style of the song's own is a style line and its track lines** in the file, and the directive then names it; a
+  style of the song's own wins over a built-in of the same name:
 
   ```
   {x_campfire_backing: Driving rock}
-  {start_of_x_campfire_backing: name="Driving rock"}
-  kick:   x . . . x . x .
-  snare:  . . x . . . x .
-  hat:    x x x x x x x x
-  bass:   R . . R 5 . R .
-  guitar: . . X . . . X .
-  pad:    ~
-  {end_of_x_campfire_backing}
+  {x_campfire_style: name="Driving rock" time="4/4"}
+  {x_campfire_track: kick: x . . . x . x .}
+  {x_campfire_track: snare: . . x . . . x .}
+  {x_campfire_track: hat: x x x x x x x x}
+  {x_campfire_track: bass: R . . R 5 . R .}
+  {x_campfire_track: guitar: . . X . . . X .}
+  {x_campfire_track: pad: ~}
   ```
 
-  One line per track: its name (the instrument, or `name instrument` where two tracks share one), then the steps of a
-  bar, `|` between the bars of a longer pattern. The exact tokens (`.` rest, `x` / `X` hit / accent, `R 3 5 7 8` chord
-  roles, `-` hold, `~` the chord held for the bar, `strum` to follow the grid's own `|S` row) are fixed in step 2 with
-  their tests; the shape is what this plan decides. Room is left for a part (`part="chorus"`) and a fill, which are not
-  v1.
-- ChordPro leaves `x_` directives and environments to applications. Campfire draws neither in the song view or the PDF
-  (it is the player's data, like `{define}`'s numbers); the editor shows it as text, highlighted.
-- **Reusing a style copies it.** Picking a custom style for a song writes its environment into that song, so a song never
+  A style line opens a style, and every track line after it, up to the next style line, is one of its tracks, wherever
+  it stands; the writer keeps the block together, after the `{x_campfire_backing}` line. One track a line: its name
+  (the instrument, or `name instrument` where two tracks share one), then the steps of a bar, `|` between the bars of a
+  longer pattern. The tokens (`.` rest, `x` / `X` hit / accent, `R 3 5 7 8` chord roles, `-` hold, `~` the chord held
+  for the bar, `strum` to follow the grid's own `|S` row) are in `backing/CLAUDE.md` with their tests. Room is left for
+  a part (`part="chorus"`, an attribute the writer keeps) and a fill, which are not v1.
+- Campfire draws none of the three directives in the song view or the PDF (they are the player's data, like
+  `{define}`'s numbers), never transposes or converts their values, and keeps the style's lines out of the song
+  summaries; the editor shows them as the directives they are.
+- **Reusing a style copies it.** Picking a custom style for a song writes its lines into that song, so a song never
   depends on another file to sound right, and a shared song plays the same on another device. The styles offered are the
-  built-ins and every distinct style environment found in the library (read with the song summaries), each named with the
+  built-ins and every distinct style found in the library (read with the song summaries), each named with the
   song it came from.
 - **Per device, never in the file:** volume per instrument kind and mutes (the cheap answer to "I play the bass part
   myself"), in a Backing section beside the metronome's Playback section, on the tab and in the Preferences.
@@ -129,10 +152,19 @@ whatever they like.
     cycles a cell (rest, hit, accent; on a melodic track the chord role), and the playhead lights the step being heard.
     Tracks are added, removed, and given an instrument; a pattern is one or two bars.
   - **The chord lane** under it: the progression, a bar per cell (tap to pick its chord, add, remove, repeat); a bar
-    splits into beats (and a beat into halves) for a change inside it, each part its own chord. The pattern plays over
+    splits into cells (and a cell into halves) for a change inside it, each part its own chord. The pattern plays over
     it, the arranger voicing each role for the chord sounding at that step.
-  - **Edits are heard while it plays**: every change reaches the engine as an update from the next bar
-    (`update(fromNextBar = true)`), so the loop never stops or skips; a mute or solo is heard from the next beat.
+  - **Edits are heard while it plays**: every change reaches the engine as an update from the next beat
+    (`update(fromNextBar = false)`), which keeps the loop's place in the progression, so it never stops, skips, or
+    starts over (an update from the next bar would restart the chord lane at its first bar on every tap, and is only
+    how a backing joins a playing click). What already rings is left to ring; a mute or solo goes the same way.
+  - **The playhead is drawn, not reported**: the engine reports beats as they are heard (with the loop's bar), and the
+    lit step moves between them by the tempo, so no event per step crosses from the audio thread.
+  - **At 360 dp**: a row per track with a head of the instrument alone (its mute, solo, volume, and instrument in a
+    sheet the head opens), one bar on screen at a time (a pattern's second bar a page beside it); eight steps fit
+    whole at 36 dp, and finer ones scroll sideways by the beat under pinned heads. One resolution for the whole
+    grid (eighths, triplets, sixteenths), a track written coarser shown spread over it and written back as it was
+    until edited; a track that does not divide into it is played and shown locked.
   - **A style is a starting point**: picking a built-in or a library style loads a copy onto the grid (a groovebox's
     kit), never a link to it.
   - The tempo, time signature, and key, play / stop, and the click around the grid; within the pinned-height budget at
@@ -140,17 +172,19 @@ whatever they like.
   - **The file stays the truth**: the step grid edits the style's text (`withStyle`) and the chord lane edits the
     grid's (a grid writer in `:libs:chordpro`, keeping lines as written, as `withStyle` does), and both are read back
     by the readers the song view plays from, so the groovebox and a song can never disagree. The chord lane offers
-    only what a grid can say. Its working state is that ChordPro text (a header, a grid, and the style's environment),
-    kept on the device like the editor's draft, so it survives a restart and is never synced until saved; Save as song
+    only what a grid can say. Its working state is that ChordPro text (a header, a grid, and the style's lines),
+    held normalized (`BackingStyle.normalized()`, so a write is never repeated or grown), kept on the device like the
+    editor's draft, so it survives a restart and is never synced until saved; Save as song
     adds a `{title}` and nothing else. Mute and solo are the session's, never written; the per-device mixer is the one
     in a song.
   - Opened from the main menu, it starts from its last state and writes nothing; **Save as song** makes a song of it
     (asking for a title), which then opens in song details.
   - Opened on a song (Edit backing), it edits that song's backing only: **Save** writes the grid and the style back into
     the file, and leaving with changes asks save / discard / cancel, as the editor does. Nothing but Save writes.
-  - A song with several grids picks which one it edits.
-- **Customizing a pattern** is the groovebox's step grid; the style's text in the editor stays possible (the format is
-  meant to be written by hand), but it is no longer the way in.
+  - A song with several grids picks which one it edits. A song with no grid starts from Chart from chords (step 8)
+    over the whole song, for the user to correct; a song with no chords either, from an empty four-bar grid.
+- **Customizing a pattern** is the groovebox's step grid; the style's lines in the editor stay possible, but they are
+  no longer the way in, which is why they may be directives rather than something pleasant to type.
 
 ### Switches and the rest
 
@@ -164,12 +198,31 @@ whatever they like.
   format's `part` leaves room for), swing, and tempo ramps. An electric piano (FM) is built already, as the keyboard's
   voice in the sheets (step 1).
 
+## The foundations review
+
+Before the arranger, everything built so far was reviewed against how the groovebox and a song will drive it, and fixed
+where it would not have held. What it changed, so that nothing is built against the old shape:
+
+- **The format** became `x_` directives, with a `time` on the style, idempotent writers, and header-matched track
+  lines (the environment printed as lyrics elsewhere, swallowed the song when unclosed, and made the scanner and the
+  parser disagree inside a grid).
+- **The grid** counts cells that divide a bar, reads `shape`, never reports a stroke past its bar, and offers a song's
+  grids as one function with an identity the song view can light.
+- **The engine** keeps the loop's place across updates from the next beat, renders nothing on a tempo step or a mute,
+  frees the web's buffers, counts in audibly whatever the click's settings, and no longer cuts a kick with a hi-hat.
+- **Still open, by design:** the voices' values and the whole web path are unheard, and the S9 and a wasm tab are
+  unmeasured; both wait for the groovebox (step 7). If rendering a whole song's loop at start proves slow there, the
+  remaining lever is rendering off the engine's dispatcher, which the coalesced update already isolates.
+
 ## Where it hooks in today
 
-- Grids: `GridToken` (`:libs:chordpro`'s `model/ChordProLine.kt`) and the strum rows (`syntax/GridStrums.kt`);
+- Grids: `ChordProGrids.gridsOf(song)` (`:libs:chordpro`'s `grid/`) gives each grid environment of a song as one
+  `PlayableGrid` (label, lines, the `{tempo}` and `{time}` in force at its first line, its heard bars), whatever blank
+  lines or directives stand inside it; a heard bar is matched to the drawn one by the grid's `environment`, the `line`,
+  and the bar's index, which the song view's runs keep. Chord names are those of the song passed in, so the backing
+  passes the song the view draws, transposed. Under it: `GridToken` (`:libs:chordpro`'s `model/ChordProLine.kt`) and the strum rows (`syntax/GridStrums.kt`);
   `ui/songLayout/GridBars.kt` (`:presentation:song-view`) already reads a line into `GridBar`s with beats, holds, and
   repeats, internal to the layout.
-- Delegated environments (`abc`, `ly`, `svg`) as `ChordProLine.Verbatim` runs: the model for the backing environment.
 - The engine: `Metronome` / `MetronomePattern` (`:libs:metronome:api`), `ClickMixer` and `ClickSynthesizer`
   (`:libs:metronome:implementation`); the web output schedules each sound on the `AudioContext` clock.
 - **The hit and its voices**: `InstrumentHit` (MIDI notes struck together, how long they ring in milliseconds, a level,
@@ -225,12 +278,20 @@ ear** (the listening below decides them), each with a golden checksum:
   0.65; closed and open hats of the analog machines' six squares (205.3–800 Hz) and noise twice differenced, dying over
   20 ms and 0.2 s, 0.4; a rim of 1,700 and 480 Hz (10 ms), 0.5; a clap of noise band-passed at 1.2 kHz in three bursts
   10 ms apart and a 0.1 s tail, 0.6. Each drum is scaled to its peak. A closed hat cuts an open one struck before it
-  over 5 ms, whole hits, so the arranger keeps each drum a hit of its own (a style's tracks already are).
+  over 5 ms; the open hat of a drum hit is a sound of its own, so only it is cut. A key the drums lack is left out.
 - **Reverb** (`Reverb`): Freeverb's mono half at room size 0.6 and damping 0.5, wet ×3, the tail cut at 1.5 s with a
   0.25 s fade. Sends: pad 0.45, electric piano 0.3, plucked strings 0.25 (banjo 0.2), held tone 0.2, drums 0.15, bass
   0.05; phrases play dry. It is applied per hit, not on the mix: a linear, time-invariant reverb of a sum is the sum of
   the reverbs (tested), so each distinct hit is rendered once with its tail and replayed every time round the loop, the
   stream stays the same however it is chunked, and the web plays the same room with no mixing of its own.
+- **Rendering never depends on the tempo** (the foundations review): a backing sound is keyed by voice, notes,
+  partners, and reference pitch only, never by level or duration, so a tempo step, a fader, or a mute renders nothing.
+  A damped voice (plucks, electric piano, pad, tone) is rendered for the longest duration its key is asked for in the
+  loop, rounded up to a whole second and capped at the voice's own ring (16 s for a held one). Each hit is damped as it
+  is mixed, from its own end over the voice's release (guitar 80 ms, bass 120 ms, pad 0.8 s, tone 30 ms; a gain ramp on
+  the web). Its reverb is a sound of its own that rings on and falls from halfway through the release, at the room's
+  50 dB over 1.5 s less what the voice's ring already loses; within 6 dB in envelope of the hit rendered for its
+  duration (tested). Drums ignore durations. The render cost below was measured before this, a sound per duration.
 - **Render cost** (the desktop, a warm JVM, 48 kHz; a dense four-track bar at 200 bpm: drums on every sixteenth with
   kick, snare, clap, and rim, eighth-note bass, eighth-note five-string strums, and a four-note pad held for the bar):
   dry, the six drums together 3–5 ms (14 ms cold), a bass note 0.1–0.3 ms, a strum 0.15–0.5 ms, the 1.2 s pad 1.1–1.4
@@ -245,30 +306,37 @@ ear** (the listening below decides them), each with a golden checksum:
   the `AudioContext` like a click, a pad's long notes included, a beat's hits as the beat is scheduled (up to a beat past
   the 100 ms lookahead); still to be heard in a tab, the first copy of a long pad's buffer timed among them.
 - CPU with every track playing at 200 bpm, on the S9 and in a wasm tab with the screen off (no underrun).
-- The format in other apps: what the ChordPro reference implementation and the apps Campfire imports from do with an
-  unknown `x_` environment (skip it, or print it as text); if one prints it, note it here.
+- The format in other apps: **settled by the specification.** An unknown environment "should always be treated as
+  part of the song lyrics", while a directive starting with `x_` "should be completely ignored by applications that do
+  not handle this directive", so the style is directives (step 2).
 
 The spike ends in a note added here: the voices' parameters, render cost, the speakers they were judged on, and the
 format verdict. The listening is done on the groovebox (step 7), where a voice or a style is heard while it loops; the
-format verdict needs no app of Campfire's and can come any time.
+format verdict is in.
 
 ### 2. The format (`:libs:chordpro`, `explicitApi`)
 
 **Done, but the summary's style names:** `backing/` reads and writes the format (`ChordProBacking`; the tokens, ids,
-and rules are in its `CLAUDE.md`): `.` rest, `x` / `X` hit / accent (a drum's hit, else the whole chord struck),
+and rules are in its `CLAUDE.md`), as `{x_campfire_style}` and `{x_campfire_track}` directives since the foundations
+review: `.` rest, `x` / `X` hit / accent (a drum's hit, else the whole chord struck),
 `R 3 5 7 8` the chord's root, third, fifth, seventh, and octave, `-` the step before held through, `~` the whole chord
 held to the next sounding step or the bar's end, `|` between bars, `strum` the grid's strum row. Instruments: `kick`,
-`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `pad`. The environment is delegated and the parser leaves
-it out of the song, so the song view and the PDF needed no change. The writer edits the text (`withStyle`,
-`withStyleName`): a track line still reading as its track is kept as written. `grid/` holds `ChordProGridBars`, the
+`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `pad`. The directives are metadata nothing draws, kept out of
+`ChordProMetadata.custom` and the summaries. The writer edits the text (`withStyle`, `withStyleName`): a track line is
+matched to its track by its header, one still reading as its track is kept as written, and a style is normalized on its
+way in (`BackingStyle.normalized()`), so writing twice changes nothing. Left for step 7, which needs them: writing a
+changed track order, renaming a style, and removing one (`withStyle` keeps the file's order and finds a style by name). `grid/` holds `ChordProGridBars`, the
 written bars the song view's `GridBars` now draws from, and `ChordProGridPlayback` on the same bars (its playing-order
-rulings, trailing `x3` counts among them, are in `grid/CLAUDE.md`). Deferred: the style names in the song summary, with
+rulings, trailing `x3` counts among them, are in `grid/CLAUDE.md`), and `ChordProGrids`, a song's grids. Since the
+foundations review a bar counts cells, not beats; a `shape`'s margin cells are a label, never a bar; a strum bar longer
+than the bar above runs on into the next bars, no stroke past its bar; and a `%%` ending a line covers the next line's
+empty first bar. Deferred: the style names in the song summary, with
 the picker (step 8); `part` and fills keep the room the format leaves them.
 
-- The style model and its reader: the environment, the directive, the tokens, two-bar patterns; total, as the parser is
+- The style model and its reader: the style and track directives, the tokens, two-bar patterns; total, as the parser is
   (an unreadable step is a rest, an unknown instrument a muted track). And its writer, for the Backing screen's Save,
   which round-trips a style read from a file byte for byte when unchanged.
-- `ChordProGridPlayback`: a grid run into the bars in the order they are heard, each a list of (chord, beats), with
+- `ChordProGridPlayback`: a grid run into the bars in the order they are heard, each its chords and their cells, with
   repeats, voltas, `%`, `%%`, multi-chord cells (`C~G`), and holds, a strum row's strokes attached to the bars above.
   `GridBars` in song-view moves onto it where it can, so drawing and playing never disagree.
 - The summary reads the style names a song defines (for the picker).
@@ -294,23 +362,34 @@ phrase that stops as its last hit is heard while the engine keeps it sounding un
   from the next bar plays to the bar line and fades there; muting the clicks touches no hit. The stop under a phrase
   fades it with the clicks. `canSound` / `hasUnmutedBeat` count the accompaniment; `MetronomeBeat.accompanimentBar` is
   the loop's bar (null in the count-in), for the lit bar.
-- Each distinct hit is rendered once on the engine's thread (its level a gain), its reverb included, and kept while the
-  loops after it use it. The drums, the pad, and the reverb are in step 1's note, with the render cost.
+- Each distinct sound is rendered once on the engine's thread (its level a gain, its duration a damping as it is
+  mixed), and kept while the loops after it use it. The drums, the pad, and the reverb are in step 1's note, with the render cost.
 - Tests: golden checksums for the new voices and the reverb, the reverb's linearity, the same samples however a dense
   backing is chunked, the hi-hat's cut, a backing's fade from a later frame; on virtual time, a backing started mid-click
   lands on the next bar, each layer toggles without the other, a tempo change reaches both from the next beat, a loop
   wraps without a gap or a doubled hit, the count-in sounds with the clicks off, and the beats carry the loop's bar.
+- **Since the foundations review:** the sequencer keeps the loop's place itself (its bar and the count-in bars left,
+  moved on at each bar line). An update from the next beat that brings a loop while one plays keeps that place, wrapped
+  into the new `bars`, and ignores the new `countInBars`; only a start, a loop arriving where none played, and an update
+  from the next bar start at bar zero with the count-in. A change from the next bar holds the clicks' switch and any
+  loop taken away from the next beat until the bar line. The count-in plays the signature's default accents on the
+  beats only, at the pattern's volume, or at full volume where that is zero. Updates made faster than they render
+  render only the latest. On the web, buffers no loop uses are freed, the clock starts after the first copy, and a hit
+  more than 5 ms late is dropped rather than played in a burst; the web path is compiled and reasoned, still unheard.
 - Left for the controller (step 6): stopping the engine once both layers are off (the engine stops only when asked).
 
 ### 4. The arranger (`:presentation:music`, `ui/backing`, pure)
 
-- Playing order + style + time signature + voicings + transposition and capo → the accompaniment; voice leading and
-  humanizing here. A guitar track's notes come from `ChordVoicing.soundingNotes`, as the chord sheet's do.
+- A `PlayableGrid`'s heard bars + style + time signature + voicings + transposition and capo → the accompaniment; voice
+  leading and humanizing (later only, never across a beat line backward) here. Every position is a fraction of a bar
+  (`chordSpans`, `strokeSpans`, a step's share), scaled by the signature's bar. A style of another meter is not
+  arranged: the caller gets the automatic one. A guitar track's notes come from `ChordVoicing.soundingNotes`, as the chord sheet's do.
 - Chord changes inside a bar, as "What plays" rules them: a step takes the chord sounding at its start, a hold or a
   held chord ends at a change and the new chord is struck on it.
 - Tests: each role on major, minor, seventh, and slash chords, a pattern longer than the grid, voice leading across a
   progression, two and four chords in a bar, a change on a half beat between steps (held tracks follow it, struck ones
-  from the next step), a capo with and without Capo keeps the key, the same input giving the same hits.
+  from the next step), a capo with and without Capo keeps the key, the same input giving the same hits; a two-cell bar in 4/4 and in 6/8, a
+  role the chord lacks, `strum` with and without a strum row, a style of another meter, and no hit before its beat.
 
 ### 5. The built-in styles
 
@@ -334,17 +413,17 @@ judging happen here, on the S9, an iPhone, and laptop speakers, while it loops.
 - `:presentation:feature-backing`, its navigation entry and icon (a main screen beside the Metronome), and its draft:
   the ChordPro text of "Where it is stored", kept on the device, starting from a built-in style over a short grid.
 - The step grid with the playhead, track add / remove / instrument / mute / solo / volume; the chord lane, a bar per
-  cell, split into beats and halves; the tempo, time signature, and key; play / stop and the click. Every edit goes
-  through `:libs:chordpro`'s writers into the draft's text and reaches the engine from the next bar (a mute or solo
-  from the next beat).
-- A grid writer in `:libs:chordpro` (`grid/`, `explicitApi`): the chord lane's edits (a bar's chords and beats, add,
+  cell, split into cells and halves; the tempo, time signature, and key; play / stop and the click. Every edit goes
+  through `:libs:chordpro`'s writers into the draft's text and reaches the engine from the next beat, the loop keeping its place.
+- A grid writer in `:libs:chordpro` (`grid/`, `explicitApi`): the chord lane's edits (a bar's chords and cells, add,
   remove, repeat) written as a standard `{start_of_grid}`, a grid read from a file round-tripping byte for byte when
   unchanged, and a grid written by it read back the same by `ChordProGridBars` and `ChordProGridPlayback`. Tests as
   step 2's.
-- The style picker: the built-ins, loading a copy. Within the pinned-height budget at 360 × 640 dp.
+- The writers step 2 left: a changed track order, a style renamed, a style removed, each keeping every other line.
+- The style picker: the built-ins of the grid's meter, loading a copy. Within the pinned-height budget at 360 × 640 dp.
 - Strings in every language; the root `CLAUDE.md`'s product rules gain the screen's line, the packages their
   `CLAUDE.md`s.
-- A UI test: the screen plays its draft and lights the step; an edit reaches the engine from the next bar; the Features
+- A UI test: the screen plays its draft and lights the step; an edit reaches the engine from the next beat and the progression keeps its place; the Features
   switch takes the screen away.
 
 ### 8. The groovebox, saved
@@ -354,7 +433,7 @@ judging happen here, on the S9, an iPhone, and laptop speakers, while it loops.
   **Save** writing them back, the unsaved-changes question on leaving, a song with several grids picking one.
 - The summary reads the style names a song defines, for the picker, which offers the library's styles beside the
   built-ins (deferred from step 2).
-- The editor: the backing environment in the Shortcuts' Grid menu (a built-in's text to start from) and the directives
+- The editor: a backing style's lines in the Shortcuts' Grid menu (a built-in's text to start from) and the directives
   reference; **Chart from chords**, the section at the caret as a grid of one bar per chord change for the user to
   correct (derived from the song's own chords, so it keeps the Shortcuts' "scaffolding, not music" rule).
 - UI tests: Save as song writes a file the song view plays the same; Edit backing and Discard leave the file unchanged.
@@ -367,6 +446,8 @@ judging happen here, on the S9, an iPhone, and laptop speakers, while it loops.
 
 ### 10. Later, if asked
 
+- A song's grids played one after another (an intro, then the verse's, then the chorus's): the arranger takes bars
+  whichever grid they come from, so only the controller and the song view's play button change.
 - More drum sounds, parts and fills by section (pattern slots and chaining on the groovebox), swing, a tempo ramp for
   practice. (The electric piano is built.)
 
