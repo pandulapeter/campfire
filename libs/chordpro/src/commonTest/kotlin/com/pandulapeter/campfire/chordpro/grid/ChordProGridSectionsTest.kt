@@ -1,0 +1,149 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ChordProGridSectionsTest {
+
+    private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
+
+    private fun chart(vararg sections: Pair<String?, String>) = text(
+        "{title: Song}",
+        *sections.flatMapIndexed { index, (label, row) ->
+            listOfNotNull("".takeIf { index > 0 }, if (label == null) "{start_of_grid}" else "{start_of_grid: label=\"$label\"}", row, "{end_of_grid}")
+        }.toTypedArray(),
+    )
+
+    /** What each grid plays, in order, as the song view plays it: its label and its heard bars' chords. */
+    private fun heard(text: String) = ChordProGrids.gridsOf(ChordProParser.parse(text)).map { grid ->
+        grid.label to grid.bars.joinToString(" ") { bar -> bar.chords.joinToString("~") { it.name ?: "-" } }
+    }
+
+    private fun twice(text: String, edit: (String) -> String): String {
+        val once = edit(text)
+        assertEquals(once, edit(once), "a second write changed the text")
+        return once
+    }
+
+    @Test
+    fun `the sections are the text’s grids in order with their labels bars and passes`() {
+        val text = chart("Verse" to "|: G . . . | C . . . :|", null to "| D . . . | G . . . | x3", "Bridge" to "|: Am :|1 D :|2 G |")
+        val sections = ChordProGridSections.sectionsOf(text)
+        assertEquals(listOf(0, 1, 2), sections.map { it.environment })
+        assertEquals(listOf("Verse", null, "Bridge"), sections.map { it.label })
+        assertEquals(listOf(2, 3, null), sections.map { it.passes })
+        assertEquals(listOf(listOf(listOf("G"), listOf(), listOf(), listOf()), listOf(listOf("C"), listOf(), listOf(), listOf())), sections[0].bars.map { it.cells })
+    }
+
+    @Test
+    fun `a grid with a repeat inside it or a count on an earlier row has passes of its own`() {
+        val inner = chart("A" to "| G | C :| D |")
+        val earlier = text("{start_of_grid}", "| G | x2", "| C |", "{end_of_grid}")
+        val counted = text("{start_of_grid}", "| G |", "| C | x2", "{end_of_grid}")
+        assertNull(ChordProGridSections.sectionsOf(inner).single().passes)
+        assertNull(ChordProGridSections.sectionsOf(earlier).single().passes)
+        assertNull(ChordProGridSections.sectionsOf(counted).single().passes)
+        assertEquals(inner, ChordProGridSections.withPasses(inner, 0, 3))
+    }
+
+    @Test
+    fun `passes are written as repeat signs around the section and a count past two`() {
+        val text = text("{start_of_grid: label=\"Verse\"}", "| G . . . | C . . . |", "|| D . . . | G . . . |", "{end_of_grid}")
+        val twiceText = twice(text) { ChordProGridSections.withPasses(it, 0, 2) }
+        assertEquals(text("{start_of_grid: label=\"Verse\"}", "|: G . . . | C . . . |", "|| D . . . | G . . . :|", "{end_of_grid}"), twiceText)
+        val thrice = twice(twiceText) { ChordProGridSections.withPasses(it, 0, 3) }
+        assertEquals("|| D . . . | G . . . :| x3", thrice.lines()[2])
+        assertEquals(listOf("Verse" to List(3) { "G C D G" }.joinToString(" ")), heard(thrice))
+        val once = twice(thrice) { ChordProGridSections.withPasses(it, 0, 1) }
+        assertEquals(text("{start_of_grid: label=\"Verse\"}", "| G . . . | C . . . |", "|| D . . . | G . . . |", "{end_of_grid}"), once)
+    }
+
+    @Test
+    fun `a one row section counted without signs has its passes and one with other text after its bars its own`() {
+        val text = chart("Intro" to "| G | C | x2")
+        assertEquals(2, ChordProGridSections.sectionsOf(text).single().passes)
+        val four = ChordProGridSections.withPasses(text, 0, 4)
+        assertEquals("|: G | C :| x4", four.lines()[2])
+        assertEquals(listOf("Intro" to "G C G C G C G C"), heard(four))
+        val commented = chart("Intro" to "| G | C | x2 fast")
+        assertNull(ChordProGridSections.sectionsOf(commented).single().passes)
+        assertEquals(commented, ChordProGridSections.withPasses(commented, 0, 4))
+    }
+
+    @Test
+    fun `a label is written in each form a start of grid can take`() {
+        fun relabel(line: String, label: String?) = ChordProGridSections.withLabel(text(line, "| G |", "{end_of_grid}"), 0, label).lines().first()
+        assertEquals("{start_of_grid: label=\"Chorus\"}", relabel("{start_of_grid}", "Chorus"))
+        assertEquals("{sog: label=\"Chorus\"}", relabel("{sog: Verse}", "Chorus"))
+        assertEquals("{start_of_grid: shape=\"1+4x2+4\" label=\"Coda\"}", relabel("{start_of_grid: shape=\"1+4x2+4\" label='A'}", "Coda"))
+        assertEquals("{start_of_grid: shape=\"1+4x2+4\" label=\"Outro\"}", relabel("{start_of_grid 1+4x2+4 Intro}", "Outro"))
+        assertEquals("{start_of_grid: shape=\"1+4x2+4\"}", relabel("{start_of_grid: shape=\"1+4x2+4\" label=\"A\"}", " "))
+        assertEquals("{start_of_grid: label='Say \"hi\"'}", relabel("{start_of_grid}", "Say \"hi\""))
+        val relabelled = ChordProGridSections.withLabel(chart("Verse" to "| G |"), 0, "Chorus")
+        assertEquals("Chorus", ChordProGridSections.sectionsOf(relabelled).single().label)
+        assertEquals(relabelled, ChordProGridSections.withLabel(relabelled, 0, "Chorus"))
+    }
+
+    @Test
+    fun `a bar appended fills the last row to four bars then starts a row inside the section’s repeat`() {
+        val text = chart("Verse" to "|: G | C | D :|")
+        val four = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("G")))
+        assertEquals("|: G | C | D | G :|", four.lines()[2])
+        val five = ChordProGridSections.withBarAppended(four, 0, listOf(listOf("Em"), listOf()))
+        assertEquals(listOf("|: G | C | D | G |", "| Em . :|"), five.lines().subList(2, 4))
+        assertEquals(2, ChordProGridSections.sectionsOf(five).single().passes)
+        assertEquals(listOf("Verse" to "G C D G Em G C D G Em"), heard(five))
+    }
+
+    @Test
+    fun `a section is added after the one named or the last and plays in its place`() {
+        val text = chart("Verse" to "| G | C |", "Chorus" to "| D | G |")
+        val bridge = ChordProGridSections.withSectionAdded(text, after = 0, label = "Bridge", bars = listOf(listOf(listOf("Em")), listOf(listOf("C"))))
+        assertEquals(listOf("Verse", "Bridge", "Chorus"), ChordProGridSections.sectionsOf(bridge).map { it.label })
+        assertEquals(listOf("Verse" to "G C", "Bridge" to "Em C", "Chorus" to "D G"), heard(bridge))
+        val outro = ChordProGridSections.withSectionAdded(text, after = null, label = "Outro", bars = List(5) { listOf(listOf("G")) })
+        assertEquals(text + text("", "{start_of_grid: label=\"Outro\"}", "| G | G | G | G |", "| G |", "{end_of_grid}"), outro)
+        val first = ChordProGridSections.withSectionAdded(text("{title: Song}"), after = null, label = null, bars = listOf(listOf(listOf("A"))))
+        assertEquals(text("{title: Song}", "", "{start_of_grid}", "| A |", "{end_of_grid}"), first)
+    }
+
+    @Test
+    fun `a section duplicated follows itself and one moved swaps with its neighbour leaving the rest in place`() {
+        val text = chart("Verse" to "| G | C |", "Chorus" to "| D | G |")
+        val duplicated = ChordProGridSections.withSectionDuplicated(text, 1)
+        assertEquals(listOf("Verse" to "G C", "Chorus" to "D G", "Chorus" to "D G"), heard(duplicated))
+        val moved = ChordProGridSections.withSectionMoved(text, 1, -1)
+        assertEquals(listOf("Chorus" to "D G", "Verse" to "G C"), heard(moved))
+        assertEquals(text, ChordProGridSections.withSectionMoved(moved, 0, 1))
+        assertEquals(text, ChordProGridSections.withSectionMoved(text, 1, 1))
+        val song = text("{start_of_grid: label=\"A\"}", "| G |", "{end_of_grid}", "Some words", "{sog: B}", "| C |", "{eog}")
+        assertEquals(text("{sog: B}", "| C |", "{eog}", "Some words", "{start_of_grid: label=\"A\"}", "| G |", "{end_of_grid}"), ChordProGridSections.withSectionMoved(song, 0, 1))
+    }
+
+    @Test
+    fun `a section removed takes one blank line with it and the last one is never removed`() {
+        val text = chart("Verse" to "| G | C |", "Chorus" to "| D | G |", "Bridge" to "| Em |")
+        assertEquals(chart("Verse" to "| G | C |", "Bridge" to "| Em |"), ChordProGridSections.withSectionRemoved(text, 1))
+        assertEquals(chart("Chorus" to "| D | G |", "Bridge" to "| Em |"), ChordProGridSections.withSectionRemoved(text, 0))
+        val single = chart("Verse" to "| G |")
+        assertEquals(single, ChordProGridSections.withSectionRemoved(single, 0))
+    }
+
+    @Test
+    fun `sections are numbered as the song view numbers its grids whatever stands around them`() {
+        val text = text("{sov}", "{sog: A}", "| Am |", "{eog}", "{eov}", "{start_of_grid}", "{end_of_grid}", "{start_of_grid: label=\"B\"}", "| C |")
+        assertEquals(listOf(0 to "A", 1 to "B"), ChordProGridSections.sectionsOf(text).map { it.environment to it.label })
+        assertEquals(ChordProGrids.gridsOf(ChordProParser.parse(text)).map { it.environment }, ChordProGridSections.sectionsOf(text).map { it.environment })
+    }
+}

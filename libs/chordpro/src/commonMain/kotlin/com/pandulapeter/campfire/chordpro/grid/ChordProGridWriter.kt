@@ -128,7 +128,8 @@ public object ChordProGridWriter {
         cell.map { name -> name.filterNot { it.isWhitespace() || it == '|' || it == '~' } }.filter { it.isNotEmpty() && it !in signs }
     }
 
-    private fun wordOf(cell: List<String>) = if (cell.isEmpty()) HOLD else cell.joinToString(ChordProTokens.GRID_CELL_CHORD_SEPARATOR)
+    /** How a cell of [cells] is written: its chords joined by `~`, or `.` holding the chord before. */
+    internal fun wordOf(cell: List<String>) = if (cell.isEmpty()) HOLD else cell.joinToString(ChordProTokens.GRID_CELL_CHORD_SEPARATOR)
 
     /**
      * [cells] written over [target] cells where they divide it, each cell's chords sharing its new cells evenly; as they

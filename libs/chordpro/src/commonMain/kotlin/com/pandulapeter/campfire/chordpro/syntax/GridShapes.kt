@@ -26,12 +26,15 @@ internal object GridShapes {
 
     /** The margins the value of a `{start_of_grid}` gives its lines, or null where it names no shape. */
     fun marginsOf(value: String?): Margins? {
-        val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val shape = shapeAttributeRegex.find(trimmed)?.let { match -> match.groupValues[1].ifEmpty { match.groupValues[2] } }
-            ?: legacyShapeOf(trimmed)
-            ?: return null
+        val shape = shapeOf(value) ?: return null
         val match = shapeRegex.matchEntire(shape.filterNot(Char::isWhitespace)) ?: return null
         return Margins(left = match.groupValues[1].toIntOrNull() ?: 0, right = match.groupValues[2].toIntOrNull() ?: 0)
+    }
+
+    /** The shape the value of a `{start_of_grid}` names, as an attribute or in the older form, or null where it names none. */
+    fun shapeOf(value: String?): String? {
+        val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return shapeAttributeRegex.find(trimmed)?.let { match -> match.groupValues[1].ifEmpty { match.groupValues[2] } } ?: legacyShapeOf(trimmed)
     }
 
     /**

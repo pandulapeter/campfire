@@ -1,0 +1,139 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.GridShapes
+
+/**
+ * A text's grids as the named sections of a chart, read and edited: each a standard labelled `{start_of_grid}`, its
+ * repeats the grid's own signs, so a chart written here is what every ChordPro app draws, and what the song view draws
+ * and plays. Every edit keeps every line it does not touch, and making it again changes nothing where it is a setting
+ * (a label, the passes); one naming no such section gives the text back.
+ */
+public object ChordProGridSections {
+
+    /** The most passes [withPasses] writes, as the playback caps a count far above it. */
+    public const val MAX_PASSES: Int = 8
+
+    /** How many bars a row of a section holds before [withBarAppended] starts a new one, unless its first row holds more. */
+    public const val ROW_BARS: Int = 4
+
+    private const val END_OF_GRID = "{end_of_grid}"
+    private const val START_OF_GRID = "start_of_grid"
+    private const val BAR_LINE = "|"
+
+    /** Every grid of [text] holding a line, in the order it writes them. */
+    public fun sectionsOf(text: String): List<GridSection> = GridEnvironmentSpan.spansOf(text).map { span ->
+        GridSection(
+            environment = span.environment,
+            label = GridShapes.labelOf(span.directiveValue),
+            bars = ChordProGridWriter.barsOf(text, span.environment),
+            passes = GridSectionPasses.passesOf(GridEdit(text, span.environment).written),
+        )
+    }
+
+    /** [text] with the grid [environment] named [label], or named nothing where that is null or blank. */
+    public fun withLabel(text: String, environment: Int, label: String?): String {
+        val span = spanOf(text, environment) ?: return text
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        lines[span.start] = GridSectionLabels.directiveOf(span.directiveName, span.directiveValue, label)
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /**
+     * [text] with the grid [environment] playing [passes] times (1 to [MAX_PASSES]) by repeat signs around it; unchanged
+     * where it writes repeats of its own ([GridSection.passes] is null).
+     */
+    public fun withPasses(text: String, environment: Int, passes: Int): String =
+        GridSectionPasses.withPasses(text, environment, passes.coerceIn(1, MAX_PASSES))
+
+    /**
+     * [text] with a bar of [cells] ([GridLaneBar.cells]) after the last bar of the grid [environment]: on its last row
+     * while that holds fewer than [ROW_BARS] bars (or its first row's number, where that is more), else on a new row of its
+     * own, so that a chart grows as a chart is written. A repeat around the whole section takes the new row in.
+     */
+    public fun withBarAppended(text: String, environment: Int, cells: List<List<String>>): String {
+        val edit = GridEdit(text, environment)
+        val chordLines = edit.written.indices.filter(edit::isChordLine)
+        if (chordLines.isEmpty()) return text
+        val last = chordLines.last()
+        val rowBars = maxOf(ROW_BARS, edit.written[chordLines.first()].bars.size)
+        val onLastRow = edit.written[last].bars.size
+        if (onLastRow < rowBars) return ChordProGridWriter.withBarAdded(text, environment, last, onLastRow, cells)
+        val passes = GridSectionPasses.passesOf(edit.written)
+        val unrepeated = if (passes != null && passes > 1) GridSectionPasses.withPasses(text, environment, 1) else text
+        val lastLine = GridEdit(unrepeated, environment).lines.last()
+        val lines = ChordProLines.splitLines(unrepeated).toMutableList()
+        lines.add(lastLine.index + lastLine.writtenLineCount, rowOf(listOf(cells)))
+        val added = ChordProLines.joinLines(lines, unrepeated)
+        return if (passes != null && passes > 1) GridSectionPasses.withPasses(added, environment, passes) else added
+    }
+
+    /**
+     * [text] with a new section named [label] of [bars] (each a bar's cells, at least one), [ROW_BARS] to a row, after the
+     * grid [after], or after the last grid where that is null, or at the end of a text with none; a blank line before it.
+     */
+    public fun withSectionAdded(text: String, after: Int?, label: String?, bars: List<List<List<String>>>): String {
+        val spans = GridEnvironmentSpan.spansOf(text)
+        val anchor = if (after == null) spans.lastOrNull() else spans.getOrNull(after) ?: return text
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val block = listOf("", GridSectionLabels.directiveOf(START_OF_GRID, null, label)) +
+            bars.ifEmpty { listOf(emptyList()) }.chunked(ROW_BARS).map(::rowOf) + END_OF_GRID
+        lines.addAll(anchor?.let { it.end + 1 } ?: lines.size, block)
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /** [text] with a copy of the grid [environment] right after it, a blank line between them. */
+    public fun withSectionDuplicated(text: String, environment: Int): String {
+        val span = spanOf(text, environment) ?: return text
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        lines.addAll(span.end + 1, listOf("") + lines.subList(span.start, span.end + 1).toList())
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /**
+     * [text] with the grid [environment] swapped with the grid [offset] places from it (-1 the one before, 1 the one
+     * after), whatever stands between them staying where it is; unchanged where there is none there.
+     */
+    public fun withSectionMoved(text: String, environment: Int, offset: Int): String {
+        val spans = GridEnvironmentSpan.spansOf(text)
+        val moved = spans.getOrNull(environment) ?: return text
+        val other = spans.getOrNull(environment + offset)?.takeIf { offset != 0 } ?: return text
+        val (first, second) = if (moved.start < other.start) moved to other else other to moved
+        val lines = ChordProLines.splitLines(text)
+        val swapped = lines.subList(0, first.start) + lines.subList(second.start, second.end + 1) +
+            lines.subList(first.end + 1, second.start) + lines.subList(first.start, first.end + 1) + lines.subList(second.end + 1, lines.size)
+        return ChordProLines.joinLines(swapped, text)
+    }
+
+    /**
+     * [text] without the grid [environment], and without the blank line before it where there is one (else the one after
+     * it), so that no two blank lines are left nor one where the grid stood; never its last grid, since a
+     * chart with no section would be no chart.
+     */
+    public fun withSectionRemoved(text: String, environment: Int): String {
+        val spans = GridEnvironmentSpan.spansOf(text)
+        if (spans.size <= 1) return text
+        val span = spans.getOrNull(environment) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        val blankBefore = span.start > 0 && lines[span.start - 1].isBlank()
+        val blankAfter = !blankBefore && lines.getOrNull(span.end + 1)?.isBlank() == true
+        val from = if (blankBefore) span.start - 1 else span.start
+        val to = if (blankAfter) span.end + 1 else span.end
+        return ChordProLines.joinLines(lines.subList(0, from) + lines.subList(to + 1, lines.size), text)
+    }
+
+    private fun spanOf(text: String, environment: Int) = GridEnvironmentSpan.spansOf(text).getOrNull(environment)
+
+    private fun rowOf(bars: List<List<List<String>>>) = bars.joinToString(" $BAR_LINE ", prefix = "$BAR_LINE ", postfix = " $BAR_LINE") { cells ->
+        cells.ifEmpty { listOf(emptyList()) }.joinToString(" ", transform = ChordProGridWriter::wordOf)
+    }
+}

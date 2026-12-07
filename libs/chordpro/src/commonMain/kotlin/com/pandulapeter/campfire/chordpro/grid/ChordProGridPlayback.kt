@@ -108,7 +108,8 @@ public object ChordProGridPlayback {
         }
     }
 
-    private fun countOf(trailing: String) = countRegex.matchEntire(trailing.trim())?.let { match ->
+    /** The passes a trailing count (`x3`, `3x`, `(x3)`) asks for, capped, or null where [trailing] is none or asks for fewer than two. */
+    internal fun countOf(trailing: String) = countRegex.matchEntire(trailing.trim())?.let { match ->
         (match.groupValues[1].ifEmpty { match.groupValues[2] }).toIntOrNull()?.coerceAtMost(MAX_COUNT)?.takeIf { it >= 2 }
     }
 

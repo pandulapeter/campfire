@@ -65,7 +65,7 @@ internal object ChordProEnvironments {
      * overflows the stack on a long enough line, and a match per attribute starts a new matcher each time, which on
      * Android copies the whole line first: a line of many attributes would take time growing with its square.
      */
-    private fun isAttributes(trimmedValue: String): Boolean {
+    fun isAttributes(trimmedValue: String): Boolean {
         var index = 0
         while (index < trimmedValue.length) {
             index = trimmedValue.skipSpaces(index)

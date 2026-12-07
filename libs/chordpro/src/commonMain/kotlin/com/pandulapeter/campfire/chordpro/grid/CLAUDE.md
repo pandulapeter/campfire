@@ -71,3 +71,20 @@ Backing screen's chord lane; its KDoc and tests pin the details.
 - **A strum row (`|S`) keeps its strokes under their bars**: its bar goes and comes with the chord bar, and cells are
   spread over the strum bar's count where they divide it (`C G` over four strokes is `C . G .`). A `|s` row is left.
 - The grid's last bar is never removed: a grid with no line would renumber the ones after it.
+
+## Writing: sections
+
+`ChordProGridSections` reads a text's grids as the named sections of a chart (the Backing screen's) and edits them: a
+label, the passes, a bar appended, a section added, duplicated, moved, or removed; its KDoc and tests pin the details.
+
+- **A section is a standard labelled grid** (`{start_of_grid: label="Chorus"}`), numbered as the song view numbers its
+  grids, so nothing about it is Campfire's. A label is written in whatever form the start line had (attributes kept, an
+  older form's shape made an attribute).
+- **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
+  counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
+  text after its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is
+  no count to the playback.
+- **A chart grows as a chart is written**: a bar appended ends the last row until it holds four bars (or the first
+  row's number, where more), then starts a row inside the section's repeat.
+- A section is moved by swapping it with its neighbour, whatever stands between them (a song's lyrics) staying put; a
+  section removed takes one blank line with it; the last section is never removed.
