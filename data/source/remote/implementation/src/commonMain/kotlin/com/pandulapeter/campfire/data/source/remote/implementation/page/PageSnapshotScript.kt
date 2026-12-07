@@ -255,7 +255,7 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
         };
         const wholeBox = (element) => { const glyphs = document.createRange(); glyphs.selectNodeContents(element); return glyphs.getBoundingClientRect(); };
         const stackedIn = (element, row) => { for (let at = element; at && at !== row.parentElement; at = at.parentElement) if (stacked.has(at)) return at; return null; };
-        const holdsText = (element) => { for (let at = element.firstElementChild; at; at = at.nextElementSibling) if (at.textContent.trim()) return true; return false; };
+        const holdsText = (element) => { for (let at = element.firstElementChild; at; at = at.nextElementSibling) if (at.textContent.length || at.nodeName === 'BR') return true; return false; };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
         const isRaised = (element, box, blockOf) => {
@@ -265,7 +265,8 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
         };
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
             if (isLifted(element)) lifts.add(element);
-            // An element whose children hold no text (a chord's empty tooltip) holds its name alone too.
+            // An element whose children hold nothing (a chord's empty tooltip) holds its name alone too; spaces set before
+            // the name in a child of their own, or a line break after it, are part of the line.
             if ((element.childElementCount && (element.childElementCount > 2 || element.textContent.length > 40 || holdsText(element))) || element.closest('ruby, script, style, noscript, textarea')) continue;
             const made = generatedChordOf(element, isChordName);
             if (made) { generated.push({element: element, name: made}); continue; }

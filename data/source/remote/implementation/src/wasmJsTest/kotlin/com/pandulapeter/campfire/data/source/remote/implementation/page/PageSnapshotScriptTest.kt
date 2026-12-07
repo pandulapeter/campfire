@@ -239,6 +239,8 @@ class PageSnapshotScriptTest {
             <pre>1. <span class="akord">C</span>Slunce je zlatou skobou <span class="akord">Ami</span>na vobloze</pre>
             <p>V doli <sup class="c">A<span class="tip"></span></sup> nách – kvitne  <sup class="c">E</sup> kvet<br>jeho  <sup class="c">C#mi</sup> jas</p>
             <p>znova a  <sup class="c">G#mi7</sup>  <sup class="c">H</sup> rád</p>
+            <div><span style="color: red"><span>&nbsp;&nbsp;&nbsp; </span>Am</span></div><div>A kutyákat elengedtem,</div>
+            <div><strong>&nbsp;&nbsp;&nbsp;&nbsp; G<br></strong>Über die Brücken</div>
             """.trimIndent(),
         )
 
@@ -247,6 +249,8 @@ class PageSnapshotScriptTest {
         assertTrue("       A             E\nV doli nách – kvitne kvet\n     C#mi\njeho jas" in text, text)
         // Two chords over one gap.
         assertTrue("        G#mi7 H\nznova a rád" in text, text)
+        // A chord row whose spaces are set in an element of their own, or whose line break is inside the chord's, keeps them.
+        assertTrue("\u00A0\u00A0\u00A0 Am\nA kutyákat elengedtem,\n\u00A0\u00A0\u00A0\u00A0 G\nÜber die Brücken" in text, text)
     }
 
     @Test
