@@ -1,0 +1,43 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+
+# :presentation — ui/backing
+
+The backing track's arranger (`documentation/plans/backing-track.md`, "What plays"): a grid's heard bars played in a
+style, as the engine's `Accompaniment`. Pure: the caller reads the grid, the style, and the shapes, and hands them in.
+
+## Pitch
+
+- **The grid names the shapes fingered**: the caller moves the song by `BackingPitch.shapeTransposition` before
+  `ChordProGrids.gridsOf`, so a guitar track's shape is the one `ui/chords` picks for that name (`{define}`, the
+  player's pick, the app's first, for the standard guitar whatever the player's own instrument), and every note sounds
+  `capo` higher. `backingPitchOf` is `ui/playing`'s rule: a capo raises the pitch, unless Capo keeps the key, when a
+  capo put on moves the shapes down instead and only the file's `{capo}` counts.
+- A name only a shape explains (`G*`) is the chord of that shape's notes; one with neither is silence.
+- **Roles**: `R` is the chord's lowest note, a slash chord's bass; `3 5 7` are the chord's own, over its root; `8` is
+  `R` an octave up. A role the chord lacks is `R`, a missing seventh `8`. A bass plays one note, so its whole chord
+  (`x`, `~`, `strum`) is `R`. Registers: a bass's root from E1, a guitar's roles from E2, a pad's from C3.
+- **Voice leading**: a pad's chord, and a guitar's with no shape, is the close inversion nearest the track's last one
+  (the root position first); a guitar shape is played as fingered, an upstroke from its highest string.
+
+## Time
+
+- Every position is a fraction of the bar scaled by the signature's (`beats` × `TICKS_PER_BEAT`): a step's share of
+  its pattern bar, `chordSpans`, `strokeSpans`. A style plays only over its own meter; `arrangeBacking` returns null
+  otherwise, and `playedStyleOf` gives the automatic one: a waltz in 3/4 and 6/8, else a guitar on `strum`, which is
+  the grid's strum row and a plain strum (down on every beat) in a bar without one.
+- **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
+  and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
+  the change. A muted stroke is a soft 40 ms chuck, an upstroke softer than a downstroke.
+- **The loop** is as long as the grid and every pattern take to come round together (past 4,096 bars, the grid's
+  length). Each style track is one engine track in its order; an unknown instrument is an empty one at level 0.
+- **Humanizing** is seeded by track and tick, so the same input gives the same hits and an edit leaves the other hits
+  as they were. A hit is only moved later (drums at most 4 ms, the rest 10 ms, never past a quarter of its length or
+  the loop's end) and shortened by as much, so a held chord still ends on its change.
