@@ -84,7 +84,6 @@ internal class MetronomeSequencer(
         return true
     }
 
-
     /** The loop placing hits now; one waiting to take over from it is replaced by the next update. */
     val playingLoop
         get() = loop
