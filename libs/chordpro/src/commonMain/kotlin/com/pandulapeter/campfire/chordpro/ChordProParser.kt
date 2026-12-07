@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.abc.AbcLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
@@ -82,6 +83,9 @@ public object ChordProParser {
         val images = ImageBlocks()
         ChordProLineScanner.read(text).forEach { line ->
             if (line.isSourceComment) return@forEach
+            // A backing style is the player's data, like a `{define}`'s numbers: nothing of it is drawn, its opening and
+            // closing directives included, and the section around it goes on as if it were not there.
+            if (line.environment == BACKING || line.environmentAfter == BACKING) return@forEach
             val directive = line.directive
             if (directive == null) {
                 if (line.trimmed.isNotEmpty()) transposition.startBody()

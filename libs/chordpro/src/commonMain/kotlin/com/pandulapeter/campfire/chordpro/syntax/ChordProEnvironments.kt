@@ -42,9 +42,10 @@ internal object ChordProEnvironments {
      * The environments ChordPro hands to another program — ABC and LilyPond notation, SVG, a block of preformatted
      * text. Their lines are that program's input rather than lyrics: `[CEG]` is an ABC chord of three notes, and moving
      * it as a ChordPro chord would corrupt music nobody asked to change. They are kept line for line and nothing in
-     * them is a chord.
+     * them is a chord. Campfire's own backing style ([ChordProVocabulary.BACKING]) is read the same way, its `R` and `5`
+     * being steps of a pattern rather than lyrics or chords, though the parser leaves it out of the song altogether.
      */
-    val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", "textblock")
+    val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", "textblock", ChordProVocabulary.BACKING)
 
     /**
      * The label an environment directive gives its section: the whole value (`{sov: Verse 1}`), or its `label`
