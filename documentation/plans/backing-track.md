@@ -15,8 +15,9 @@ accompaniment beside its clicks, with drum and pad voices and a shared reverb, i
 the format is read and written, each grid of a song run in playing order (step 2, but the summary's style names). A
 review of all three before anything was built on them (the foundations review, below) changed the stored format, the
 grid's reading of a bar, and how the engine renders and keeps its place. The arranger (step 4) turns a grid's bars and a
-style into that accompaniment, and the built-in styles (step 5) are written. Next: the controller (step 6), then the
-groovebox (steps 7 and 8)
+style into that accompaniment, and the built-in styles (step 5) are written. The controller (step 6) plays a ChordPro
+text's grid as a layer of the click's engine, with the per-device mixer and the Features switch stored, their UI waiting
+for the strings. Next: the groovebox (steps 7 and 8)
 before the backing in a song (step 9): the groovebox is where the voices and styles are heard and tuned while they
 loop, so step 1's listening happens there. No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
@@ -414,7 +415,20 @@ are the file names and stored values; the `name` inside is only what the picker 
 reader: one named style in its meter, known instruments and tokens, bars splitting their beats evenly. The patterns are
 unjudged by ear until the groovebox (step 7).
 
-### 6. The controller (`:presentation:state` and `ui/metronome`)
+### 6. The controller (`ui/backing` and `ui/metronome`, `:presentation:music`)
+
+**Done, but the mixer's and the switch's rows:** `BackingPlayer` (`ui/backing`, built by `MetronomeController` as
+`backingPlayer`): `start` / `update` / `stop` of a `BackingSource` (a ChordPro text and its `BackingPitch`, so a song's
+grid is one more source), `isPlaying`, `loop` (the mixed loop with its tempo and signature), `heardBeat` (the playhead's
+anchor), `isClickSounding`, and `toggleClick`, which `toggleMetronome` calls under a backing. `backingLoopOf` reads the
+text's first grid, its style (the text's own, a built-in by id, or the automatic one), and the shapes `selectShape`
+picks for the standard guitar, off the main thread, the latest edit replacing one not yet arranged. The four stop rules
+are as "One clock with the metronome" says, the engine stopping once both layers are off; any stop of the engine ends the
+backing. `CampfireDestination.Backing` is the third screen allowed to play (no route or screen yet). Stored:
+`UserPreferences.areBackingTracksEnabled` (on; `FeatureSwitches`, `isEnabled`) and `backingMixer` (a volume and mute per
+`BackingMixKind`, `MetronomeController.updateBackingMixer`, debounced). Not built: the Features row and the mixer
+section, whose strings `StringKeysTest` requires in every language. Breadcrumbs: start (style kind, signature, bars,
+counted in or joining), stop, and why the engine ended it.
 
 - Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
   stop rules, following the grid's stretch while it plays. Built with the Backing screen as the first place that plays,
