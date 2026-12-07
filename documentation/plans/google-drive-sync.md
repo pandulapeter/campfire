@@ -59,6 +59,14 @@ Each has a recommendation; none blocks the spikes. Answer before the phase named
 
 ## Owner steps (nobody else can do these; start now, verification takes days)
 
+**Done** (2026-12-07), except step 5's test account and Actions secrets. Project `campfire-517007` ("Campfire"):
+consent screen In production with `drive.file` alone, branding verified, the privacy policy naming Google Drive with
+the Limited Use sentence. Six OAuth clients: Desktop, iOS, Web, and Android three times, since Play re-signs the app:
+`com.pandulapeter.campfire` with Play's app signing key (SHA-1 `B1:8E:F6:03:38:FF:17:97:09:F4:63:5B:40:F3:7E:9C:00:3C:C0:EC`,
+what Play installs carry) and with the release keystore's (the upload key, `F5:10:…`, for builds installed
+from elsewhere), and `.debug` with the committed debug keystore's. Project `campfire-links` ("Campfire Links"): the
+Drive API and one key restricted to it (no referrer key yet). The values are in the owner's `local.properties`.
+
 1. A Google Cloud project "Campfire": Drive API enabled; OAuth consent screen External, audience **In production**
    (Testing kills refresh tokens after 7 days); scope `drive.file` **only** (no `openid`, `email`, `profile`:
    `about.get` gives the account under `drive.file`, and a single scope leaves no checkbox to untick on the consent
