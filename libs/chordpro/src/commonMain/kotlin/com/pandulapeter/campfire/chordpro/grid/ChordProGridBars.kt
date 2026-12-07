@@ -40,16 +40,16 @@ public object ChordProGridBars {
         val lastCell = indexOfLast { !isLabel(it) }
         val bars = mutableListOf<GridWrittenBar>()
         var opening = GridBarLineKind.SINGLE
-        var volta: Int? = null
+        var voltaLabel: String? = null
         var cells = mutableListOf<GridToken>()
         var isOpen = false
         for (index in firstCell..lastCell) {
             val token = this[index]
             if (token is GridToken.Bar) {
                 val kind = kindOf(token.text)
-                if (isOpen) bars += bar(opening, volta, cells, closing = kind, before = bars.lastOrNull())
+                if (isOpen) bars += bar(opening, voltaLabel, cells, closing = kind, before = bars.lastOrNull())
                 opening = kind
-                volta = token.text.filter { it.isDigit() }.toIntOrNull()
+                voltaLabel = token.text.filter { it.isDigit() }.takeIf { it.isNotEmpty() }
                 cells = mutableListOf()
                 isOpen = true
             } else {
@@ -58,7 +58,7 @@ public object ChordProGridBars {
             }
         }
         // A line's last bar line opens no bar: only cells written after it (a line without its closing bar line) make one.
-        if (cells.isNotEmpty()) bars += bar(opening, volta, cells, closing = GridBarLineKind.SINGLE, before = bars.lastOrNull())
+        if (cells.isNotEmpty()) bars += bar(opening, voltaLabel, cells, closing = GridBarLineKind.SINGLE, before = bars.lastOrNull())
         val strumMark = (firstOrNull() as? GridToken.Bar)?.text?.lastOrNull()?.takeIf { it == 'S' || it == 's' }
         return GridWrittenLine(
             margin = take(firstCell).labelText(),
@@ -69,9 +69,10 @@ public object ChordProGridBars {
         )
     }
 
-    private fun bar(opening: GridBarLineKind, volta: Int?, cells: List<GridToken>, closing: GridBarLineKind, before: GridWrittenBar?) = GridWrittenBar(
+    private fun bar(opening: GridBarLineKind, voltaLabel: String?, cells: List<GridToken>, closing: GridBarLineKind, before: GridWrittenBar?) = GridWrittenBar(
         opening = opening,
-        volta = volta,
+        volta = voltaLabel?.toIntOrNull()?.takeIf { it > 0 },
+        voltaLabel = voltaLabel,
         cells = cells,
         closing = closing,
         isCoveredByRepeat = cells.isEmpty() && (before?.cells?.singleOrNull() as? GridToken.Repeat)?.text == TWO_BAR_REPEAT,

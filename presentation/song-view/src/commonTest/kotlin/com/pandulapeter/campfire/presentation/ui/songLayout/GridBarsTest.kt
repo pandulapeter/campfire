@@ -92,6 +92,12 @@ class GridBarsTest {
     }
 
     @Test
+    fun `a volta is drawn as written whatever it plays as`() {
+        val bars = grid("|01 C . |0 D . |99999999999 E . |").single().bars
+        assertEquals(listOf("01.", "0.", "99999999999."), bars.map { it.volta })
+    }
+
+    @Test
     fun `a strum row lines up with the chords over it - its bars unboxed where it has no bar lines`() {
         val (chords, strums, bare) = grid("| C . G . | D . . . |", "|S d u~ d u | . . x . |", "|s d u d u | d u d u |")
         assertEquals(chords.bars.map { it.beats }, strums.bars.map { it.beats })

@@ -42,6 +42,7 @@ class ChordProGridBarsTest {
     fun `a volta bar line keeps its kind and numbers the bar it opens`() {
         val bars = lines("|: C |1 D :|2> E |").single().bars
         assertEquals(listOf(null, 1, 2), bars.map { it.volta })
+        assertEquals(listOf(null, "1", "2"), bars.map { it.voltaLabel })
         assertEquals(GridBarLineKind.REPEAT_END, bars[1].closing)
         assertEquals(GridBarLineKind.REPEAT_END, bars[2].opening)
     }

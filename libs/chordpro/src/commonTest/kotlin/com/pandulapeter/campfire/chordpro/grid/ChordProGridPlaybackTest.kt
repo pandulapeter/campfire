@@ -117,6 +117,12 @@ class ChordProGridPlaybackTest {
     }
 
     @Test
+    fun `a volta numbered zero or past reading plays as no volta`() {
+        assertEquals(listOf("A", "B", "C"), heard("| A |0 B |99999999999 C |"))
+        assertEquals(listOf("A", "A", "B"), heard("|: A :|0 B |"))
+    }
+
+    @Test
     fun `a first ending of several bars runs to the closing repeat`() {
         assertEquals(listOf("A", "B", "B7", "A", "C"), heard("|: A |1 B | B7 :|2 C |"))
     }

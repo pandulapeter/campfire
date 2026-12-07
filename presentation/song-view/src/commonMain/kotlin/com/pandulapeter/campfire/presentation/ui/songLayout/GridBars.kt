@@ -84,7 +84,7 @@ internal fun gridBarLinesOf(run: List<List<GridToken>>): List<GridBarLine> {
                 GridBar(
                     opening = if (bar.opening.opensRepeat) GridEdge.REPEAT else GridEdge.PLAIN,
                     closing = bar.closing.edge,
-                    volta = bar.volta?.let { "$it." },
+                    volta = bar.voltaLabel?.let { "$it." },
                     segments = segments,
                     beats = if (bar.isTimed) bar.cells.size else commonLength,
                     isBoxed = line.hasBarLines,

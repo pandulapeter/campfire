@@ -18,7 +18,10 @@ import com.pandulapeter.campfire.chordpro.model.GridToken
  */
 public data class GridWrittenBar(
     val opening: GridBarLineKind,
+    /** The ending the bar is played as, or null where it opens none: a `|0`, and a number past reading, play as no volta. */
     val volta: Int?,
+    /** The volta's number as written (`01`), drawn over the bar whether or not it plays as an ending. */
+    val voltaLabel: String?,
     val cells: List<GridToken>,
     val closing: GridBarLineKind,
     /**
