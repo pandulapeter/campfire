@@ -10,7 +10,7 @@
 # Plan: backing tracks
 
 **Status:** the first slice is built: the chord and scale sheets play their notes as one-shot phrases on the metronome
-engine, in the plucked guitar voice (the parts of steps 1 and 3 marked done below). Step 1's spike is next. Asked for in
+engine, in the voice of the player's instrument (the parts of steps 1 and 3 marked done below). Step 1's spike is next. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -119,8 +119,8 @@ whatever they like.
 - Performance mode keeps the play buttons (playing writes nothing) and hides Edit backing and Save.
 - **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
   Backing screen is a third screen allowed to play.
-- **Not in v1:** an electric piano and further instruments, parts and fills by section, swing, tempo ramps, and the
-  step-grid editor.
+- **Not in v1:** further instruments, parts and fills by section, swing, tempo ramps, and the step-grid editor. An
+  electric piano (FM) is built already, as the keyboard's voice in the sheets (step 1).
 
 ## Where it hooks in today
 
@@ -132,8 +132,9 @@ whatever they like.
   (`:libs:metronome:implementation`); the web output schedules each sound on the `AudioContext` clock.
 - **The hit and its voices**: `InstrumentHit` (MIDI notes struck together, how long they ring in milliseconds, a level,
   an `InstrumentVoice`), placed in time apart from it (`PhraseHit`, milliseconds from a phrase's start). The plucked
-  string is `PluckSynthesizer`, its sound a `PluckVoice` of parameters (`GUITAR`); `InstrumentSynthesizer` maps a voice
-  to one. `ClickMixer.addHit` mixes a rendered hit at a frame and `fadeOutHits` ends them without a cut.
+  string is `PluckSynthesizer`, its sound a `PluckVoice` of parameters (guitar, ukulele, mandolin, banjo, bass,
+  pizzicato; a course's second string, body modes), the electric piano `FmSynthesizer` (`FmVoice`), the held tone
+  `ToneSynthesizer`; `InstrumentSynthesizer` maps a voice to one. `ClickMixer.addHit` mixes a rendered hit at a frame and `fadeOutHits` ends them without a cut.
 - **One-shot playback and heard events**: `Metronome.play(hits, referencePitch, cueLeadMillis)` / `stopPhrase`, a layer
   of whichever session is open (a playing click's, or one opened as a preview's). The stream reports each hit it hands
   the output (`HitEvent`) and the beats' release loop releases it when heard, as `PhrasePlayback.Playing.cuedHit`, a
@@ -159,6 +160,17 @@ one string's peak 0.5 shared by the square root of a hit's string count. Renders
 milliseconds on the desktop. On phone speakers: a Karplus–Strong low string keeps its partials over 300 Hz for long
 (the loop's average takes the top off slowly on a long string, and a test checks a low E's), so no added harmonics were
 needed; that is reasoning and a test, still to be judged by ear on the S9 and an iPhone. The spike starts from it.
+
+**Also done:** the sheets play in the player's instrument's voice, so more voices exist (`PluckVoice`'s companion and
+`FmVoice`, golden checksums each): the **bass** (`PluckVoice.BASS`: brightness 0.45, pick position 0.2, ring 5 s,
+release 120 ms, a 2 ms attack, peak 0.55; a low E1 keeps partials over 300 Hz, tested), the ukulele (nylon: 0.3, 0.22,
+1.5 s, a 4 ms attack), the mandolin (0.85, 0.09, 1.1 s, unison courses 4 cents and 4 ms apart), the banjo (0.95, 0.05,
+1.2 s, a drumhead of two struck modes, 330 and 525 Hz, 0.12 and 0.08 s), the violin's pizzicato (0.3, 0.3, 0.6 s, a
+450 Hz body knock), and the twelve-string as the guitar with its courses (octaves, 3 cents and 7 ms apart). The
+**electric piano** is FM: a body pair at the note's ratio, its index 1.8 falling to 0.35 over 0.3 s, and a tine pair
+of ratio 14, index 2.5 gone in 25 ms, a ring of 3 s at middle C scaled by the square root of the frequency. A held
+tone (the tuner's reference tone's harmonics) plays an instrument the app knows no sound of. A 2.5 s six-note hit
+renders in 1–6 ms on the desktop.
 
 - The four voices and the reverb rendered on the desktop, then on the Galaxy S9's speaker, an iPhone's, and laptop
   speakers: how many harmonics a bass needs on a phone (the tuner's `ToneSynthesizer` met the same problem), how long a
@@ -186,9 +198,10 @@ format verdict.
 
 ### 3. The engine (`:libs:metronome`)
 
-**Done:** the hit type (`InstrumentHit`), the pluck voice, one-shot phrases mixed on the click's clock with a fade for a
-stop, and hits reported as heard. The accompaniment is built on them: its tracks place `InstrumentHit`s by tick, and
-bass, pad, and drums are more `InstrumentVoice`s (the bass a `PluckVoice` of its own).
+**Done:** the hit type (`InstrumentHit`, with a course's second strings), the pluck voices (the bass among them) and the
+electric piano, one-shot phrases mixed on the click's clock with a fade for a stop, hits reported as heard, and a
+phrase that stops as its last hit is heard while the engine keeps it sounding until it has rung out. The accompaniment
+is built on them: its tracks place `InstrumentHit`s by tick, and pad and drums are more `InstrumentVoice`s.
 
 - `MetronomePattern` gains an `accompaniment`: tracks of hits (tick offset, MIDI notes, duration, level, voice), looped,
   plus whether the clicks sound. The API stays app-agnostic: no chord, grid, or style reaches it.
@@ -241,4 +254,4 @@ bass, pad, and drums are more `InstrumentVoice`s (the bass a `PluckVoice` of its
 
 ### 10. Later, if asked
 
-- An electric piano (FM), more drum sounds, parts and fills by section, swing, a tempo ramp for practice.
+- More drum sounds, parts and fills by section, swing, a tempo ramp for practice. (The electric piano is built.)

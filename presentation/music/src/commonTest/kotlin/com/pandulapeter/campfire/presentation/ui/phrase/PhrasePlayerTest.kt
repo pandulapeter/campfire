@@ -9,9 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.phrase
 
+import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -35,6 +38,7 @@ import kotlin.test.assertTrue
 class PhrasePlayerTest {
 
     private val metronome = PhraseMetronome()
+    private val cShape = ChordVoicing.Fretted(listOf(null, 3, 2, 0, 1, 0))
 
     @Test
     fun `a scale is played with its circle’s lead and shows its first degree at once`() = runTest(UnconfinedTestDispatcher()) {
@@ -47,7 +51,7 @@ class PhrasePlayerTest {
     }
 
     @Test
-    fun `the circle follows the note cued and the scale ends once it has rung out`() = runTest(UnconfinedTestDispatcher()) {
+    fun `the circle follows the note cued and the scale ends as its last note is struck`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.toggleScale(listOf(60, 62, 64))
         metronome.phrase.value = PhrasePlayback.Playing(cuedHit = 2)
@@ -59,9 +63,9 @@ class PhrasePlayerTest {
     @Test
     fun `a second press stops what plays`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.toggleChord(listOf(48, 52, 55))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
         assertTrue(player.isChordPlaying.value)
-        player.toggleChord(listOf(48, 52, 55))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
         assertFalse(player.isChordPlaying.value)
         assertEquals(1, metronome.stops)
     }
@@ -70,7 +74,7 @@ class PhrasePlayerTest {
     fun `a chord started over a scale takes its place`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.toggleScale(listOf(60, 62, 64))
-        player.toggleChord(listOf(48, 52, 55))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
         assertNull(player.playingScaleNote.value)
         assertTrue(player.isChordPlaying.value)
         assertEquals(2, metronome.played.size)
@@ -79,7 +83,7 @@ class PhrasePlayerTest {
     @Test
     fun `a refused phrase puts the button back`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.toggleChord(listOf(48, 52, 55))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
         metronome.phrase.value = PhrasePlayback.Stopped(MetronomeStopReason.AUDIO_REFUSED)
         assertFalse(player.isChordPlaying.value)
     }
@@ -87,7 +91,7 @@ class PhrasePlayerTest {
     @Test
     fun `the end of the phrase before is not taken for the end of the one asked for`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.toggleChord(listOf(48, 52, 55))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
         metronome.phrase.value = PhrasePlayback.Stopped()
         assertTrue(player.isChordPlaying.value)
         metronome.phrase.value = PhrasePlayback.Playing()
@@ -99,8 +103,47 @@ class PhrasePlayerTest {
     fun `the tuner’s reference pitch is the phrase’s`() = runTest(UnconfinedTestDispatcher()) {
         val preferences = testPreferences()
         val player = player(preferences.copy(tunerSettings = preferences.tunerSettings.copy(referencePitch = 432)))
-        player.toggleChord(listOf(48))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
         assertEquals(432, metronome.referencePitches.single())
+    }
+
+    @Test
+    fun `a stop after the last note was struck still fades its ringing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
+        metronome.phrase.value = PhrasePlayback.Playing()
+        metronome.phrase.value = PhrasePlayback.Stopped()
+        assertFalse(player.isChordPlaying.value)
+        player.stop()
+        assertEquals(1, metronome.stops)
+        player.stop()
+        assertEquals(1, metronome.stops)
+    }
+
+    @Test
+    fun `play over a ringing chord plays again rather than stopping it`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
+        metronome.phrase.value = PhrasePlayback.Playing()
+        metronome.phrase.value = PhrasePlayback.Stopped()
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
+        assertTrue(player.isChordPlaying.value)
+        assertEquals(2, metronome.played.size)
+        assertEquals(0, metronome.stops)
+    }
+
+    @Test
+    fun `the player’s instrument is the voice the notes are played in`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(testPreferences().copy(instrument = UserPreferences.Instrument.UKULELE))
+        player.toggleScale(listOf(60, 62, 64))
+        assertTrue(metronome.played.single().all { it.hit.voice == InstrumentVoice.UKULELE })
+    }
+
+    @Test
+    fun `a twelve-string’s chord is struck on its courses`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR_TWELVE_STRING))
+        player.toggleChord(cShape, ChordTuning.GUITAR, capo = 0)
+        assertEquals(listOf(60, 64, 67, 60, 64), metronome.played.single().last().hit.partners)
     }
 
     private fun TestScope.player(preferences: UserPreferences? = null) = PhrasePlayer(

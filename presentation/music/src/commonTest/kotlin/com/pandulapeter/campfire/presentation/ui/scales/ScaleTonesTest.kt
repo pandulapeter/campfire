@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.scales
 
 import com.pandulapeter.campfire.chordpro.scales.Scales
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -30,7 +31,7 @@ class ScaleTonesTest {
 
     @Test
     fun `a scale’s notes are plucked one at a time at a steady pace after the circle’s lead`() {
-        val hits = scalePhraseOf(listOf(60, 62, 64))
+        val hits = scalePhraseOf(listOf(60, 62, 64), emptyList(), InstrumentVoice.GUITAR)
         assertEquals(listOf(listOf(60), listOf(62), listOf(64)), hits.map { it.hit.notes })
         assertEquals(SCALE_NOTE_LEAD_MILLIS, hits.first().atMillis)
         val steps = hits.zipWithNext { a, b -> b.atMillis - a.atMillis }
@@ -39,8 +40,15 @@ class ScaleTonesTest {
 
     @Test
     fun `each note but the last is damped as the next is struck and the last rings longer`() {
-        val hits = scalePhraseOf(listOf(60, 62, 64))
+        val hits = scalePhraseOf(listOf(60, 62, 64), emptyList(), InstrumentVoice.GUITAR)
         hits.zipWithNext { a, b -> assertEquals(b.atMillis, a.atMillis + a.hit.durationMillis) }
         assertTrue(hits.last().hit.durationMillis > hits.first().hit.durationMillis)
+    }
+
+    @Test
+    fun `each note is struck with its course’s second string in the voice asked for`() {
+        val hits = scalePhraseOf(listOf(60, 62, 64), listOf(60, 62, 64), InstrumentVoice.MANDOLIN)
+        assertEquals(listOf(listOf(60), listOf(62), listOf(64)), hits.map { it.hit.partners })
+        assertTrue(hits.all { it.hit.voice == InstrumentVoice.MANDOLIN })
     }
 }

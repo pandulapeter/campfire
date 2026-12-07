@@ -94,6 +94,7 @@ PDF's.
   does the same under the tabs' capo.
 - **Both chord sheets' headers play the marked shape** (`ui/phrase`): as it sounds on the player's strings above the
   capo (`soundingNotes`: strum order, re-entrant strings where the diagram draws them, muted ones left out, a keyboard
-  low to high), string by string and then together, left to ring (`ChordPhrase.kt`). No string is lit while it plays.
+  low to high), each with its course's second string on a twelve-string or a mandolin, string by string and then
+  together, left to ring (`ChordPhrase.kt`), in the instrument's voice. No string is lit while it plays.
 - Both chord sheets end in the scales on the chord's root holding its tones, while Scales and Scale suggestions are on.
   **One hop only**: a chord sheet from a scale sheet offers no scales, a scale sheet from a chord sheet no chords.

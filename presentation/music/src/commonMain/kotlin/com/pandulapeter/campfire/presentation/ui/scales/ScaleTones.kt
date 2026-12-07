@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.scales
 
 import com.pandulapeter.campfire.chordpro.scales.Scale
 import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 
 /**
@@ -24,17 +25,24 @@ internal fun scaleToneNotes(scale: Scale, root: Int): List<Int> {
 }
 
 /**
- * The scale sheet's [notes] as a phrase: plucked one after the other every [SCALE_NOTE_MILLIS], each damped as the next
+ * The scale sheet's [notes] as a phrase on [voice], each with the second string of its course where the instrument has
+ * pairs ([partners], `scalePartnersOf`): plucked one after the other every [SCALE_NOTE_MILLIS], each damped as the next
  * is struck (its release ringing briefly under it, as a string stopped by the next finger does), the last left to ring.
  * The first comes [SCALE_NOTE_LEAD_MILLIS] in, so that the circle cued that long before each note has the time to travel
  * to the first one too.
  */
-internal fun scalePhraseOf(notes: List<Int>): List<PhraseHit> = notes.mapIndexed { index, note ->
-    PhraseHit(
-        atMillis = SCALE_NOTE_LEAD_MILLIS + index * SCALE_NOTE_MILLIS,
-        hit = InstrumentHit(notes = listOf(note), durationMillis = if (index == notes.lastIndex) SCALE_LAST_NOTE_MILLIS else SCALE_NOTE_MILLIS),
-    )
-}
+internal fun scalePhraseOf(notes: List<Int>, partners: List<Int?>, voice: InstrumentVoice): List<PhraseHit> =
+    notes.mapIndexed { index, note ->
+        PhraseHit(
+            atMillis = SCALE_NOTE_LEAD_MILLIS + index * SCALE_NOTE_MILLIS,
+            hit = InstrumentHit(
+                notes = listOf(note),
+                durationMillis = if (index == notes.lastIndex) SCALE_LAST_NOTE_MILLIS else SCALE_NOTE_MILLIS,
+                voice = voice,
+                partners = listOfNotNull(partners.getOrNull(index)),
+            ),
+        )
+    }
 
 /**
  * How long the scale sheet's circle takes to reach a degree, and so how long before its note is heard each degree is

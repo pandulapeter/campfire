@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 
 /**
  * The Tuner tab's reference tone toggle, here playing a sheet's phrase (a scale, a chord) once and turning back to Play
- * when it has rung out. [label] names what it plays, for its tooltip and a screen reader.
+ * as its last note is struck, while that rings on. [label] names what it plays, for its tooltip and a screen reader.
  */
 @Composable
 internal fun PhrasePlayButton(

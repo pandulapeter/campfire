@@ -11,13 +11,11 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.instrument
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
-import com.pandulapeter.campfire.chordpro.voicings.soundingNotes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_chord_play
@@ -37,11 +35,10 @@ internal fun ChordPlayButton(
     capo: Int,
 ) {
     val isPlaying by phrasePlayer.isChordPlaying.collectAsStateWithLifecycle()
-    val notes = remember(shape, tuning, capo) { shape.soundingNotes(tuning, capo) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { phrasePlayer.stop() }
     PhrasePlayButton(
         isPlaying = isPlaying,
         label = stringResource(Res.string.song_details_chord_play),
-        onTogglePlaying = { phrasePlayer.toggleChord(notes) },
+        onTogglePlaying = { phrasePlayer.toggleChord(shape, tuning, capo) },
     )
 }
