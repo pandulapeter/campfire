@@ -259,6 +259,18 @@ class GoogleDriveFilesTest {
     }
 
     @Test
+    fun `a file deleted moments ago that a listing still shows as it was takes no name from the file written since`() = runTest {
+        val writer = drive.provider().also { it.list() }
+        val deleted = written(writer.upload(SONGS, "song.cho", "deleted".encodeToByteArray(), expectedRevision = null))
+        writer.delete(listOf(RemoteDeletion(SONGS, "song.cho", deleted)))
+        val standing = written(writer.upload(SONGS, "Song.cho", "standing".encodeToByteArray(), expectedRevision = null))
+        drive.trashListingLag = 10
+        drive.staleTrashShows = StaleTrash.BEFORE_TRASH
+        assertEquals(expected = listOf("Song.cho" to standing), actual = drive.provider().list().files.map { it.name to it.revision })
+        assertEquals(expected = "Song.cho", actual = drive.file(DriveRevision.idOf(standing))!!.name)
+    }
+
+    @Test
     fun `a listing Drive says is incomplete fails rather than leaving files out`() = runTest {
         val device = drive.provider().also { it.list() }
         drive.isListingIncomplete = true

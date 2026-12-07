@@ -148,6 +148,14 @@ internal class DriveFolderView(
                 }
             }
         }
+        // A name listed more than once may be a file trashed seconds ago that the listing still shows as it was (S6),
+        // which would keep the name from the version that stands, or number that one aside for good: each is asked by id.
+        files.forEach { (role, roleFiles) ->
+            roleFiles.values.groupBy { LibraryFiles.identityKey(it.name) }.values.filter { it.size > 1 }.flatten().forEach { listed ->
+                val current = requests.get(listed.id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in found.folderIds(role) } }?.toDriveFile()
+                if (current == null) roleFiles.remove(listed.id) else roleFiles[listed.id] = current
+            }
+        }
         val resolution = DriveListing.resolve(files.mapValues { it.value.values.toList() })
         val roles = files.flatMap { (role, roleFiles) -> roleFiles.keys.map { it to role } }.toMap()
         repair(resolution.repairs, roles)
