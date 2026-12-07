@@ -31,8 +31,12 @@ internal fun interface SoundSink {
      */
     fun prepare(sounds: Collection<RenderedSound>) = Unit
 
-    /** An accompaniment's hit due at [frame]. */
-    fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) = Unit
+    /**
+     * An accompaniment's hit due at [frame], its [RenderedSound.samples] damped over [RenderedSound.releaseFrames] from
+     * [dampFrames] after it and its [RenderedSound.reverb] dying away from there as [Reverb.dampingCurve] does; played as
+     * rendered where [dampFrames] is null.
+     */
+    fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) = Unit
 
     /** Fades out the accompaniment from [frame], or the earliest moment the sink can if that is later. */
     fun fadeOutAccompaniment(frame: Long) = Unit

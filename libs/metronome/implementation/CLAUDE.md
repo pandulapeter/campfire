@@ -50,8 +50,13 @@ virtual time.
 
 ## Accompaniment
 
-- The pattern's accompaniment is rendered by `ClickStream` on the engine's thread (`AccompanimentRenderer`: each distinct
-  hit once, its level a gain, never part of the render) into an `AccompanimentLoop` of beats. The sequencer hands a
+- The pattern's accompaniment is rendered by `ClickStream` on the engine's thread (`AccompanimentRenderer`) into an
+  `AccompanimentLoop` of beats. **Rendering never depends on the tempo**: a sound is keyed by voice, notes, partners, and
+  reference pitch only; a hit's level is a gain and its duration a damping applied as it is mixed (from `frame +
+  duration` over the voice's release, the synthesizers' own values; on the web a gain ramp). A damped voice is rendered
+  for the longest duration the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s
+  held), so a tempo step rarely renders; drums ignore durations. A sound stays cached while its key is in the current
+  loop, a muted track's too; phrases still render whole, durations included. The sequencer hands a
   beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never disagree; a loop comes and
   goes with the timing (next beat, or the bar line), except that one taken away from the next beat fades at once (unless
   a change from the next bar waits, which it waits with, as the clicks' switch does).
@@ -59,9 +64,12 @@ virtual time.
   never derived from the bar count: an update from the next beat bringing a loop while one plays keeps it (wrapped into
   the new `bars`) and ignores the new `countInBars`; only a start, a loop arriving where none played, and a change from
   the next bar start at bar zero with the count-in.
-- **The reverb is per hit** (`Reverb.withTail`, Freeverb): it is linear and time-invariant, so a hit rendered with its
-  own tail is the shared reverb on the mix (tested), costs nothing per frame played, and needs no mixing on the web. Each
-  voice's send is `InstrumentSynthesizer.reverbSendOf`; phrases play dry.
+- **The reverb is per hit** (Freeverb): it is linear and time-invariant, so a hit rendered with its own tail is the
+  shared reverb on the mix (tested), costs nothing per frame played, and needs no mixing on the web. A drum's is in its
+  sound (`Reverb.withTail`); a damped voice's is a sound of its own (`Reverb.tailOf`), never cut by the damping but
+  brought down from halfway through the release by `Reverb.dampingCurve` (the room's 50 dB over 1.5 s less what the
+  voice's ring already loses), within 6 dB in envelope of the hit rendered for its duration (tested). Each voice's send
+  is `InstrumentSynthesizer.reverbSendOf`; phrases play dry.
 - The accompaniment is a layer of the mixer apart from the phrase's: each fades on its own, from a frame that may be in
   the future (a bar line), and a closed hi-hat cuts an open one struck before it (5 ms): the renderer makes the open hat
   of a drum hit a sound of its own, at its share of the hit's peak, so the cut leaves the rest.

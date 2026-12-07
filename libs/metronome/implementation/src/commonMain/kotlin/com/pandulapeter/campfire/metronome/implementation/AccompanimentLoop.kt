@@ -14,7 +14,7 @@ package com.pandulapeter.campfire.metronome.implementation
  * places a beat's hits as it places the beat, in the beat's own tempo.
  *
  * @param beats The hits of every beat of the loop, in order, each list sorted by its offset into the beat.
- * @param sounds Every sound the loop plays, once each.
+ * @param sounds Every sound the loop plays, once each, and those of its muted hits already rendered, which it keeps.
  */
 internal class AccompanimentLoop(
     val bars: Int,
@@ -25,10 +25,14 @@ internal class AccompanimentLoop(
 ) {
     fun hitsOfBeat(bar: Int, beat: Int) = if (beat < beatsPerBar) beats[bar * beatsPerBar + beat] else emptyList()
 
-    /** A hit of the loop, [offsetTicks] into its beat (of `Accompaniment.TICKS_PER_BEAT`), at a [gain] of its own. */
+    /**
+     * A hit of the loop, [offsetTicks] into its beat (of `Accompaniment.TICKS_PER_BEAT`), at a [gain] of its own, damped
+     * [dampFrames] after it is struck, or never where that is null ([RenderedSound.dampFrameOf]).
+     */
     class Hit(
         val offsetTicks: Int,
         val sound: RenderedSound,
         val gain: Float,
+        val dampFrames: Int?,
     )
 }

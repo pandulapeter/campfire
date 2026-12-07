@@ -46,7 +46,7 @@ internal class ClickStream(
 
         override fun fadeOutHits() = mixer.fadeOutHits()
 
-        override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) = mixer.addAccompaniment(frame, sound, gain)
+        override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) = mixer.addAccompaniment(frame, sound, gain, dampFrames)
 
         override fun fadeOutAccompaniment(frame: Long) = mixer.fadeOutAccompaniment(frame)
     }
@@ -116,7 +116,7 @@ internal class ClickStream(
         sequencer?.ticksUntil(untilFrame)?.forEach { tick ->
             if (tick.endsAccompaniment) sink.fadeOutAccompaniment(tick.frame)
             tick.voice?.let { voice -> sink.click(tick.frame, tick.sound, voice, tick.volume * tick.volume) }
-            tick.hits.forEach { sink.accompaniment(it.frame, it.sound, it.gain) }
+            tick.hits.forEach { sink.accompaniment(it.frame, it.sound, it.gain, it.dampFrames) }
             renderedTicks.trySend(tick)
         }
     }

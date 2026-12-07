@@ -20,21 +20,64 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
  */
 internal object InstrumentSynthesizer {
 
-    fun render(hit: InstrumentHit, referencePitch: Int, sampleRate: Int): FloatArray = when (hit.voice) {
-        InstrumentVoice.GUITAR -> pluck(hit, referencePitch, PluckVoice.GUITAR, sampleRate)
-        InstrumentVoice.UKULELE -> pluck(hit, referencePitch, PluckVoice.UKULELE, sampleRate)
-        InstrumentVoice.MANDOLIN -> pluck(hit, referencePitch, PluckVoice.MANDOLIN, sampleRate)
-        InstrumentVoice.BANJO -> pluck(hit, referencePitch, PluckVoice.BANJO, sampleRate)
-        InstrumentVoice.BASS -> pluck(hit, referencePitch, PluckVoice.BASS, sampleRate)
-        InstrumentVoice.PIZZICATO -> pluck(hit, referencePitch, PluckVoice.PIZZICATO, sampleRate)
+    fun render(hit: InstrumentHit, referencePitch: Int, sampleRate: Int): FloatArray = when (val voice = hit.voice) {
+        InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
+            PluckSynthesizer.render(hit.notes, referencePitch, hit.durationMillis, pluckVoiceOf(voice), sampleRate, hit.partners)
         InstrumentVoice.ELECTRIC_PIANO -> FmSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, FmVoice.ELECTRIC_PIANO, sampleRate)
         InstrumentVoice.TONE -> ToneSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
         InstrumentVoice.PAD -> PadSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
         InstrumentVoice.DRUMS -> DrumSynthesizer.render(hit.allNotes(), sampleRate)
     }
 
-    private fun pluck(hit: InstrumentHit, referencePitch: Int, voice: PluckVoice, sampleRate: Int) =
-        PluckSynthesizer.render(hit.notes, referencePitch, hit.durationMillis, voice, sampleRate, hit.partners)
+    /**
+     * How long a hit on [voice] takes to fall silent once its duration is over: the release its synthesizer renders, which
+     * the mixer applies instead where it damps a hit rendered longer than it plays. Zero for the drums, never damped.
+     */
+    fun releaseSecondsOf(voice: InstrumentVoice) = when (voice) {
+        InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
+            pluckVoiceOf(voice).releaseSeconds
+        InstrumentVoice.ELECTRIC_PIANO -> FmVoice.ELECTRIC_PIANO.releaseSeconds
+        InstrumentVoice.TONE -> ToneSynthesizer.RELEASE_SECONDS
+        InstrumentVoice.PAD -> PadSynthesizer.RELEASE_SECONDS
+        InstrumentVoice.DRUMS -> 0.0
+    }
+
+    /**
+     * The longest a hit on [voice] is worth rendering before its release: a struck voice's ring (a string's, or the
+     * electric piano's lowest note's), after which it has died away by itself, and [LONGEST_HELD_MILLIS] for a held one,
+     * past which it is released where it was rendered. Zero for the drums, which ring their own lengths.
+     */
+    fun longestRingMillisOf(voice: InstrumentVoice) = when (voice) {
+        InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
+            (pluckVoiceOf(voice).ringSeconds * 1_000).toInt()
+        InstrumentVoice.ELECTRIC_PIANO -> (FmVoice.ELECTRIC_PIANO.ringSeconds * FmSynthesizer.MAX_RING_SCALE * 1_000).toInt()
+        InstrumentVoice.TONE, InstrumentVoice.PAD -> LONGEST_HELD_MILLIS
+        InstrumentVoice.DRUMS -> 0
+    }
+
+    /**
+     * How fast a note on [voice] dies away by itself, in decibels a second: a string's ring (the electric piano's at
+     * middle C), and nothing for a held voice. The drums are never damped.
+     */
+    fun ringDecayDbPerSecondOf(voice: InstrumentVoice) = when (voice) {
+        InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
+            60 / pluckVoiceOf(voice).ringSeconds
+        InstrumentVoice.ELECTRIC_PIANO -> 60 / FmVoice.ELECTRIC_PIANO.ringSeconds
+        InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.DRUMS -> 0.0
+    }
+
+    /** Four bars of 4/4 at 60 bpm: longer than any chord a backing holds at a tempo anyone plays it. */
+    private const val LONGEST_HELD_MILLIS = 16_000
+
+    /** The strings of a plucked [voice]; called only for one. */
+    private fun pluckVoiceOf(voice: InstrumentVoice) = when (voice) {
+        InstrumentVoice.UKULELE -> PluckVoice.UKULELE
+        InstrumentVoice.MANDOLIN -> PluckVoice.MANDOLIN
+        InstrumentVoice.BANJO -> PluckVoice.BANJO
+        InstrumentVoice.BASS -> PluckVoice.BASS
+        InstrumentVoice.PIZZICATO -> PluckVoice.PIZZICATO
+        else -> PluckVoice.GUITAR
+    }
 
     private fun InstrumentHit.allNotes() = notes + partners.filterNotNull()
 

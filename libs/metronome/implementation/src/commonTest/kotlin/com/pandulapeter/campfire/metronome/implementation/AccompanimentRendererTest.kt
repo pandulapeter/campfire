@@ -35,6 +35,41 @@ class AccompanimentRendererTest {
         assertEquals(1, loop.sounds.size)
     }
 
+    @Test
+    fun `a tempo step renders nothing new`() {
+        fun loopAt(scale: Float) = loopOf(
+            track(InstrumentVoice.GUITAR, listOf(52, 59, 64), (250 * scale).toInt()),
+            track(InstrumentVoice.BASS, listOf(40), (250 * scale).toInt()),
+            track(InstrumentVoice.PAD, listOf(52, 59, 64), (1_500 * scale).toInt()),
+            drums(36),
+        )
+        val before = loopAt(1f).sounds.map { it.id }.toSet()
+        assertEquals(before, loopAt(1.2f).sounds.map { it.id }.toSet())
+        assertEquals(before, loopAt(0.8f).sounds.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `a slower tempo past a whole second renders only the sounds it outgrew and a faster one nothing`() {
+        fun loopAt(padMillis: Int) = loopOf(track(InstrumentVoice.GUITAR, listOf(64), 250), track(InstrumentVoice.PAD, listOf(52), padMillis))
+        val first = loopAt(1_500).sounds.map { it.id }.toSet()
+        val slower = loopAt(2_500).sounds.map { it.id }.toSet()
+        assertEquals(1, (slower - first).size)
+        assertEquals(slower, loopAt(1_500).sounds.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `a muted track keeps its sounds and unmuting it renders nothing`() {
+        fun loopWith(level: Float) = loopOf(track(InstrumentVoice.GUITAR, listOf(64), 250, level), drums(36))
+        val before = loopWith(1f).sounds.map { it.id }.toSet()
+        val muted = loopWith(0f)
+        assertEquals(1, muted.hitsOfBeat(0, 0).size)
+        assertEquals(before, muted.sounds.map { it.id }.toSet())
+        assertEquals(before, loopWith(1f).sounds.map { it.id }.toSet())
+    }
+
+    private fun track(voice: InstrumentVoice, notes: List<Int>, durationMillis: Int, level: Float = 1f) =
+        AccompanimentTrack(listOf(AccompanimentHit(0, InstrumentHit(notes, durationMillis, voice = voice))), level)
+
     private companion object {
         const val SAMPLE_RATE = 48_000
     }

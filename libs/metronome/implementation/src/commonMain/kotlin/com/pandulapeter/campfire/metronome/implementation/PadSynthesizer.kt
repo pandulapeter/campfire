@@ -30,7 +30,7 @@ internal object PadSynthesizer {
 
     private val DETUNE_CENTS = doubleArrayOf(-8.0, 0.0, 8.0)
     private const val ATTACK_SECONDS = 0.3
-    private const val RELEASE_SECONDS = 0.8
+    const val RELEASE_SECONDS = 0.8
     private const val CUTOFF_HZ = 1_800.0
     private const val RESONANCE = 0.707
 

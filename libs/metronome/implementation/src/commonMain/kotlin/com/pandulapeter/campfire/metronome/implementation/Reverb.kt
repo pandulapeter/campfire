@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import kotlin.math.ln
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -37,7 +39,6 @@ internal object Reverb {
     private const val INPUT_GAIN = 0.015f
     private const val WET_GAIN = 3f
     const val TAIL_SECONDS = 1.5
-    private const val TAIL_FADE_SECONDS = 0.25
 
     /**
      * [dry] with [send] of its reverb added and the tail it leaves after its end; [dry] itself where [send] is zero or it
@@ -45,6 +46,48 @@ internal object Reverb {
      */
     fun withTail(dry: FloatArray, send: Float, sampleRate: Int): FloatArray {
         if (send <= 0f || dry.isEmpty()) return dry
+        val output = reverbOf(dry, send, sampleRate)
+        for (frame in dry.indices) output[frame] = dry[frame] + output[frame]
+        return output
+    }
+
+    /**
+     * [send] of [dry]'s reverb alone, through the tail it leaves after [dry]'s end, for a sound whose dry part is damped
+     * where it is played while its room rings on ([dampingCurve]); null where [send] is zero or [dry] is empty.
+     */
+    fun tailOf(dry: FloatArray, send: Float, sampleRate: Int) = if (send <= 0f || dry.isEmpty()) null else reverbOf(dry, send, sampleRate)
+
+    /**
+     * How the tail of a sound left ringing is made to die away as the room of that sound damped would, from the moment
+     * its release is over: by [decayDbPerSecond] ([decayDbPerSecondOf]), then cut after [TAIL_SECONDS], faded over the last
+     * [TAIL_FADE_SECONDS] as a tail is. It is close to the damped sound's own room in envelope (tested), which would have
+     * to be rendered per duration, and playing every hit's duration at mixing time is what avoids that.
+     */
+    fun dampingCurve(sampleRate: Int, decayDbPerSecond: Double): FloatArray {
+        val frames = (TAIL_SECONDS * sampleRate).roundToInt()
+        val fadeFrames = (TAIL_FADE_SECONDS * sampleRate).roundToInt().coerceAtLeast(1)
+        return FloatArray(frames) { frame ->
+            10.0.pow(-decayDbPerSecond / 20 * frame / sampleRate).toFloat() * ((frames - frame).toFloat() / fadeFrames).coerceAtMost(1f)
+        }
+    }
+
+    /**
+     * How fast the tail of a sound that keeps dying away by [ringDecayDbPerSecond] of its own (a string's ring; zero for a
+     * held one) is to be brought down once the sound is damped, for it to fall as the room alone does, [ROOM_DECAY_DB]
+     * over [TAIL_SECONDS]: what the room loses that the sound feeding it does not already. A sound that dies faster than
+     * the room is left to its own decay.
+     */
+    fun decayDbPerSecondOf(ringDecayDbPerSecond: Double) = (ROOM_DECAY_DB / TAIL_SECONDS - ringDecayDbPerSecond).coerceAtLeast(0.0)
+
+    /** The time constant of a [dampingCurve]'s decay, for an output that ramps it on a clock of its own (the web's). */
+    fun timeConstantSecondsOf(decayDbPerSecond: Double) = if (decayDbPerSecond <= 0) Double.POSITIVE_INFINITY else 20 / (decayDbPerSecond * ln(10.0))
+
+    const val TAIL_FADE_SECONDS = 0.25
+
+    /** How far the room has died away by the end of its tail, as the tail's cut is placed. */
+    private const val ROOM_DECAY_DB = 50.0
+
+    private fun reverbOf(dry: FloatArray, send: Float, sampleRate: Int): FloatArray {
         val scale = sampleRate / TUNING_RATE
         val combs = COMB_TUNINGS.map { FloatArray((it * scale).roundToInt().coerceAtLeast(1)) }
         val combIndices = IntArray(combs.size)
@@ -53,7 +96,7 @@ internal object Reverb {
         val allPassIndices = IntArray(allPasses.size)
         val tailFrames = (TAIL_SECONDS * sampleRate).roundToInt()
         val fadeFrames = (TAIL_FADE_SECONDS * sampleRate).roundToInt().coerceAtLeast(1)
-        val output = dry.copyOf(dry.size + tailFrames)
+        val output = FloatArray(dry.size + tailFrames)
         val wetGain = send * WET_GAIN
         for (frame in output.indices) {
             val input = (if (frame < dry.size) dry[frame] else 0f) * INPUT_GAIN
@@ -76,7 +119,7 @@ internal object Reverb {
                 allPassIndices[allPass] = if (index + 1 == buffer.size) 0 else index + 1
             }
             val fade = ((output.size - frame).toFloat() / fadeFrames).coerceAtMost(1f)
-            output[frame] += wet * wetGain * fade
+            output[frame] = wet * wetGain * fade
         }
         return output
     }

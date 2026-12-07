@@ -140,7 +140,7 @@ class MetronomeAccompanimentTest {
                 clicks += frame
             }
 
-            override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) {
+            override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) {
                 hits += frame
             }
 

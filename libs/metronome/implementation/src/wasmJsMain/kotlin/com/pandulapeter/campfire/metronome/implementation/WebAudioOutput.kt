@@ -46,8 +46,12 @@ import kotlin.js.Promise
  * the beat is scheduled (up to a beat beyond the clicks' 100 ms, which only means the context holds them longer). Its
  * sounds are copied into buffers once per session, as its loop is handed over ([SoundSink.prepare]) rather than as the
  * first hit is due, and replayed every time round the loop; a pad's long notes are buffers like any other. Nothing is
- * mixed here, and nothing needs to be: the reverb is in every rendered sound already ([Reverb]). A closed hi-hat ramps
- * down the open ones struck before it, and an ending accompaniment ramps down at its frame, as a phrase's hits do.
+ * mixed here, and nothing needs to be: the reverb is in every rendered sound already ([Reverb]). A hit's damping is a
+ * ramp on its own gain node, as the mixer's is a multiplication: a straight one over its voice's release, and its room
+ * (a buffer of its own) falling exponentially as [Reverb.dampingCurve] does, from [RenderedSound.reverbDampDelayFrames]
+ * after the damping, faded out at its cut. A closed hi-hat ramps down the open ones struck before it, and an ending
+ * accompaniment ramps down at its frame, as a phrase's hits do, each from the level a damping has brought the hit to,
+ * never back up from its full level.
  */
 @Single
 internal class WebAudioOutput : AudioOutput {
@@ -83,15 +87,42 @@ internal class WebAudioOutput : AudioOutput {
 
             override fun fadeOutHits() = fadeOutWebHits(ClickMixer.HIT_FADE_SECONDS)
 
-            override fun prepare(sounds: Collection<RenderedSound>) = sounds.forEach { sound ->
-                val key = backingKey(sound)
-                if (loadedVoices.add(key)) loadVoice(key, sound.samples)
+            override fun prepare(sounds: Collection<RenderedSound>) = sounds.forEach(::load)
+
+            override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) {
+                load(sound)
+                val time = timeOf(frame)
+                val dampAt = dampFrames?.let { time + it.toDouble() / sampleRate } ?: -1.0
+                playBacking(
+                    key = backingKey(sound),
+                    time = time,
+                    gain = gain.toDouble(),
+                    cutsOpenHat = sound.cutsOpenHat,
+                    isOpenHat = sound.isOpenHat,
+                    cutSeconds = ClickMixer.OPEN_HAT_CUT_SECONDS,
+                    dampAt = dampAt,
+                    dampSeconds = sound.releaseFrames.toDouble() / sampleRate,
+                    dampTimeConstant = -1.0,
+                )
+                if (sound.reverb == null) return
+                playBacking(
+                    key = reverbKey(sound),
+                    time = time,
+                    gain = gain.toDouble(),
+                    cutsOpenHat = false,
+                    isOpenHat = false,
+                    cutSeconds = 0.0,
+                    dampAt = if (dampAt < 0) dampAt else dampAt + sound.reverbDampDelayFrames.toDouble() / sampleRate,
+                    dampSeconds = Reverb.TAIL_SECONDS,
+                    dampTimeConstant = Reverb.timeConstantSecondsOf(sound.reverbDecayDbPerSecond),
+                )
             }
 
-            override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) {
+            private fun load(sound: RenderedSound) {
                 val key = backingKey(sound)
                 if (loadedVoices.add(key)) loadVoice(key, sound.samples)
-                playBacking(key, timeOf(frame), gain.toDouble(), sound.cutsOpenHat, sound.isOpenHat, ClickMixer.OPEN_HAT_CUT_SECONDS)
+                val reverb = sound.reverb ?: return
+                if (loadedVoices.add(reverbKey(sound))) loadVoice(reverbKey(sound), reverb)
             }
 
             override fun fadeOutAccompaniment(frame: Long) = fadeOutWebBacking(startTime + frame.toDouble() / sampleRate, ClickMixer.HIT_FADE_SECONDS)
@@ -135,6 +166,8 @@ internal class WebAudioOutput : AudioOutput {
     /** An accompaniment's sound keeps its key for the session, its stream's id being one per distinct sound. */
     private fun backingKey(sound: RenderedSound) = "backing-${sound.id}"
 
+    private fun reverbKey(sound: RenderedSound) = "backing-${sound.id}-reverb"
+
     private fun timeOf(frame: Long) = maxOf(startTime + frame.toDouble() / sampleRate, contextTime())
 
     /**
@@ -157,6 +190,14 @@ private fun installAudio(): Unit = js(
         if (window.__campfireMetronome) return;
         var metronome = window.__campfireMetronome = { context: null, buffers: {}, sources: new Set(), hits: [], backing: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
+        // The level a backing hit's damping has brought it to at a time, which a cut or a fade ramps down from: setting
+        // its full level there would raise a sound already dying away.
+        metronome.levelAt = function (hit, time) {
+            if (!(hit.dampAt >= 0) || time <= hit.dampAt) return hit.level;
+            if (time >= hit.dampAt + hit.dampSeconds) return 0;
+            if (hit.dampTimeConstant >= 0) return hit.level * Math.exp(-(time - hit.dampAt) / hit.dampTimeConstant);
+            return hit.level * (1 - (time - hit.dampAt) / hit.dampSeconds);
+        };
         metronome.onGesture = function () {
             if (!AudioContextType) return;
             try {
@@ -312,14 +353,29 @@ private fun fadeOutWebHits(fadeSeconds: Double): Unit = js(
 
 /**
  * Plays an accompaniment's hit at [time] through a gain node of its own, which a closed hi-hat ([cutsOpenHat]) ramps down
- * on every open one ([isOpenHat]) struck before it, from its own moment, and which [fadeOutWebBacking] ramps down.
+ * on every open one ([isOpenHat]) struck before it, from its own moment, and which [fadeOutWebBacking] ramps down. Where
+ * [dampAt] is not negative, the gain is damped from it over [dampSeconds]: in a straight line, or where
+ * [dampTimeConstant] is not negative along an exponential of that time constant (infinite: held), faded out over the last
+ * [fadeSeconds].
  */
-private fun playBacking(key: String, time: Double, gain: Double, cutsOpenHat: Boolean, isOpenHat: Boolean, cutSeconds: Double): Unit = js(
+private fun playBacking(
+    key: String,
+    time: Double,
+    gain: Double,
+    cutsOpenHat: Boolean,
+    isOpenHat: Boolean,
+    cutSeconds: Double,
+    dampAt: Double,
+    dampSeconds: Double,
+    dampTimeConstant: Double,
+    fadeSeconds: Double = Reverb.TAIL_FADE_SECONDS,
+): Unit = js(
     """{
         var metronome = window.__campfireMetronome;
         if (cutsOpenHat) metronome.backing.forEach(function (other) {
             if (!other.isOpenHat || other.start >= time || other.endsAt <= time) return;
-            other.gain.gain.setValueAtTime(other.level, time);
+            other.gain.gain.cancelScheduledValues(time);
+            other.gain.gain.setValueAtTime(metronome.levelAt(other, time), time);
             other.gain.gain.linearRampToValueAtTime(0, time + cutSeconds);
             other.endsAt = time + cutSeconds;
             try { other.source.stop(time + cutSeconds * 2); } catch (error) {}
@@ -330,7 +386,20 @@ private fun playBacking(key: String, time: Double, gain: Double, cutsOpenHat: Bo
         gainNode.gain.value = gain;
         source.connect(gainNode);
         gainNode.connect(metronome.context.destination);
-        var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat };
+        var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat, dampAt: dampAt, dampSeconds: dampSeconds, dampTimeConstant: dampTimeConstant };
+        if (dampAt >= 0 && dampAt + dampSeconds < hit.endsAt) {
+            hit.endsAt = dampAt + dampSeconds;
+            gainNode.gain.setValueAtTime(gain, dampAt);
+            if (dampTimeConstant < 0) {
+                gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
+            } else {
+                var fadeAt = hit.endsAt - fadeSeconds;
+                if (isFinite(dampTimeConstant)) gainNode.gain.setTargetAtTime(0, dampAt, dampTimeConstant);
+                gainNode.gain.setValueAtTime(metronome.levelAt(hit, fadeAt), fadeAt);
+                gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
+            }
+            source.stop(hit.endsAt);
+        }
         metronome.sources.add(source);
         metronome.backing.push(hit);
         source.onended = function () {
@@ -358,7 +427,7 @@ private fun fadeOutWebBacking(time: Double, fadeSeconds: Double): Unit = js(
             // A hi-hat already cut is left to its cut: setting its level again would bring it back.
             if (hit.endsAt <= at) return;
             hit.gain.gain.cancelScheduledValues(at);
-            hit.gain.gain.setValueAtTime(hit.level, at);
+            hit.gain.gain.setValueAtTime(metronome.levelAt(hit, at), at);
             hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
             try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
         });

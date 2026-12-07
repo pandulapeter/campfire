@@ -142,6 +142,7 @@ internal class MetronomeSequencer(
             frame = beatFrame + hit.offsetTicks * sampleRate * SECONDS_PER_MINUTE / (timing.bpm.toLong() * Accompaniment.TICKS_PER_BEAT),
             sound = hit.sound,
             gain = hit.gain,
+            dampFrames = hit.dampFrames,
         )
     }
 
@@ -216,11 +217,12 @@ internal class MetronomeSequencer(
             }
     }
 
-    /** An accompaniment's hit, placed at the [frame] it is struck. */
+    /** An accompaniment's hit, placed at the [frame] it is struck, damped [dampFrames] later (never where null). */
     class PlacedHit(
         val frame: Long,
         val sound: RenderedSound,
         val gain: Float,
+        val dampFrames: Int?,
     )
 
     private companion object {

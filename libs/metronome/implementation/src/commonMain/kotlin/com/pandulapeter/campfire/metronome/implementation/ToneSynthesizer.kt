@@ -34,7 +34,7 @@ internal object ToneSynthesizer {
     private const val GAIN = 0.38f
 
     private const val FADE_IN_SECONDS = 0.01
-    private const val RELEASE_SECONDS = 0.03
+    const val RELEASE_SECONDS = 0.03
     private const val A4 = 69
 
     /** The samples of [notes] (MIDI note numbers) held together at [referencePitch] (A4 in Hz) for [durationMillis]. */

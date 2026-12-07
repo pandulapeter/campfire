@@ -16,7 +16,9 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import kotlin.math.abs
+import kotlin.math.log10
 import kotlin.math.pow
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -34,13 +36,51 @@ class AccompanimentMixTest {
         assertTrue((cutEnds until 20_000).any { struckTogether[it] != 0.toShort() })
     }
 
+    @Test
+    fun `a damped hit falls silent after its release and its room after the room’s tail`() {
+        val hit = InstrumentHit(listOf(52, 59, 64), durationMillis = 200, voice = InstrumentVoice.GUITAR)
+        val dry = RenderedSound(id = 0, samples = InstrumentSynthesizer.render(hit.copy(durationMillis = 1_000), 440, SAMPLE_RATE), holdFrames = SAMPLE_RATE, releaseFrames = 3_840)
+        val output = ShortArray(SAMPLE_RATE).also { ClickMixer(SAMPLE_RATE).apply { addAccompaniment(0, dry, 1f, dampFrames = 9_600) }.render(it, it.size) }
+        assertTrue((0 until 9_600).any { output[it] != 0.toShort() })
+        assertTrue((9_600 + 3_840 until output.size).all { output[it] == 0.toShort() })
+        val mixed = mix(AccompanimentHit(0, hit), seconds = 3, bpm = 30)
+        val tailEnds = 9_600 + (Reverb.TAIL_SECONDS * SAMPLE_RATE).toInt()
+        assertTrue((9_600 + 3_840 until tailEnds).any { mixed[it] != 0.toShort() })
+        assertTrue((tailEnds until mixed.size).all { mixed[it] == 0.toShort() })
+    }
+
+    @Test
+    fun `a hit damped as it is played sounds as one rendered for its duration in envelope`() = listOf(
+        InstrumentHit(listOf(52, 59, 64), 300, voice = InstrumentVoice.GUITAR),
+        InstrumentHit(listOf(40), 400, voice = InstrumentVoice.BASS),
+        InstrumentHit(listOf(60, 64, 67), 700, voice = InstrumentVoice.ELECTRIC_PIANO),
+        InstrumentHit(listOf(60, 64, 67), 1_300, voice = InstrumentVoice.PAD),
+        InstrumentHit(listOf(57), 250, voice = InstrumentVoice.TONE),
+    ).forEach { hit ->
+        val rendered = Reverb.withTail(InstrumentSynthesizer.render(hit, 440, SAMPLE_RATE), InstrumentSynthesizer.reverbSendOf(hit.voice), SAMPLE_RATE)
+        val played = mix(AccompanimentHit(0, hit), seconds = 4, bpm = 30)
+        val window = SAMPLE_RATE / 50
+        val loudest = (0 until rendered.size / window).maxOf { rmsOf(rendered, it * window, window) }
+        // Every 20 ms down to 40 dB under the loudest, which is where a reverb's tail stops being heard over a band.
+        val diffs = (0 until rendered.size / window).mapNotNull { index ->
+            val expected = rmsOf(rendered, index * window, window)
+            if (expected < loudest / 100) return@mapNotNull null
+            val actual = rmsOf(FloatArray(window) { played[index * window + it] / Short.MAX_VALUE.toFloat() }, 0, window)
+            20 * log10(actual / expected)
+        }
+        assertTrue(diffs.all { abs(it) <= 6 }, "${hit.voice}: ${diffs.joinToString(" ") { it.toInt().toString() }} dB")
+    }
+
+    private fun rmsOf(samples: FloatArray, from: Int, frames: Int) =
+        sqrt((from until minOf(from + frames, samples.size)).sumOf { samples[it].toDouble() * samples[it] } / frames)
+
     private fun drums(vararg keys: Int, level: Float = 1f) = InstrumentHit(keys.toList(), 100, level, InstrumentVoice.DRUMS)
 
-    /** One second of a one-bar loop of [hits] at 120 bpm, its clicks off. */
-    private fun mix(vararg hits: AccompanimentHit): ShortArray {
+    /** The first [seconds] of a one-bar loop of [hits] at [bpm], its clicks off. */
+    private fun mix(vararg hits: AccompanimentHit, seconds: Int = 1, bpm: Int = 120): ShortArray {
         val accompaniment = Accompaniment(listOf(AccompanimentTrack(hits.toList())), bars = 1)
-        val stream = ClickStream(SAMPLE_RATE, MetronomePattern(bpm = 120, accompaniment = accompaniment, isClickSounding = false))
-        return ShortArray(SAMPLE_RATE).also { stream.renderPcm(it, it.size) }
+        val stream = ClickStream(SAMPLE_RATE, MetronomePattern(bpm = bpm, accompaniment = accompaniment, isClickSounding = false))
+        return ShortArray(SAMPLE_RATE * seconds).also { stream.renderPcm(it, it.size) }
     }
 
     private companion object {

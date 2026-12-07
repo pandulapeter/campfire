@@ -73,6 +73,6 @@ internal object FmSynthesizer {
     private const val A4 = 69
     private const val MIDDLE_C_HZ = 261.63
     private const val MIN_RING_SCALE = 0.4
-    private const val MAX_RING_SCALE = 2.0
+    const val MAX_RING_SCALE = 2.0
     private const val TINE_SIDEBANDS = 4
 }

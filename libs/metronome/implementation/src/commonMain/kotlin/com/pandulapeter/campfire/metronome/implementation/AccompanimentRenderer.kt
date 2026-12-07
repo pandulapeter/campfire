@@ -13,18 +13,22 @@ import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * Turns a pattern's accompaniment into an [AccompanimentLoop], rendering each distinct hit once, with its voice's reverb
- * send ([Reverb.withTail]). A hit's level is a gain, never part of what is rendered, so a loop humanized in loudness or a
- * fader moved renders nothing new; a sound is kept while the loops built since use it, so a changed mix or tempo renders
- * only the hits it changed. Called on the engine's thread only, never the output's, which is why the stream builds its
- * loops where its changes are made.
+ * Turns a pattern's accompaniment into an [AccompanimentLoop], rendering each distinct sound once, with its voice's reverb
+ * send ([Reverb]). A sound is its voice, notes, partners, and reference pitch: a hit's level is a gain and its duration a
+ * damping the output applies ([RenderedSound]), never part of what is rendered, so a loop humanized in loudness, a fader
+ * moved, or a tempo stepped renders nothing new. A voice that is damped is rendered for the longest duration the loop asks
+ * of it, rounded up to a whole second, so that a tempo step rarely crosses into a longer render, and never past the
+ * voice's own ring ([InstrumentSynthesizer.longestRingMillisOf]). A sound is kept while the loops built since use it, a
+ * muted track's included, so a changed mix renders only the hits it changed and unmuting renders nothing. Called on the
+ * engine's thread only, never the output's, which is why the stream builds its loops where its changes are made.
  */
 internal class AccompanimentRenderer(private val sampleRate: Int) {
 
-    private var sounds = HashMap<Pair<InstrumentHit, Int>, RenderedSound>()
+    private var sounds = HashMap<SoundKey, RenderedSound>()
     private var nextId = 0
 
     /** The loop of [pattern]'s accompaniment, null without one. */
@@ -33,22 +37,43 @@ internal class AccompanimentRenderer(private val sampleRate: Int) {
         val beatsPerBar = pattern.timeSignature.beats
         val bars = accompaniment.bars.coerceAtLeast(1)
         val loopTicks = bars.toLong() * beatsPerBar * Accompaniment.TICKS_PER_BEAT
-        val used = HashMap<Pair<InstrumentHit, Int>, RenderedSound>()
-        val beats = List(bars * beatsPerBar) { mutableListOf<AccompanimentLoop.Hit>() }
+        val placements = mutableListOf<Placement>()
+        val longestMillis = HashMap<SoundKey, Int>()
+        val muted = HashSet<SoundKey>()
         accompaniment.tracks.forEach { track ->
             track.hits.forEach { (tick, hit) ->
                 val level = hit.level * track.level
-                if (level <= 0f || hit.notes.isEmpty()) return@forEach
+                if (hit.notes.isEmpty()) return@forEach
                 partsOf(hit).forEach { (part, share) ->
-                    val key = part.copy(level = 1f) to accompaniment.referencePitch
-                    val sound = used.getOrPut(key) { sounds[key] ?: render(key.first, key.second) }
-                    // A drum hit of keys the machine does not have renders nothing: kept, so it is not rendered again, but
-                    // no hit of the loop, since there is nothing an output could play.
-                    if (sound.samples.isEmpty()) return@forEach
-                    val position = tick.toLong().mod(loopTicks).toInt()
-                    beats[position / Accompaniment.TICKS_PER_BEAT] += AccompanimentLoop.Hit(position % Accompaniment.TICKS_PER_BEAT, sound, level * level * share)
+                    val key = SoundKey(part.voice, part.notes, part.partners, accompaniment.referencePitch)
+                    if (level <= 0f) {
+                        muted += key
+                    } else {
+                        longestMillis[key] = maxOf(longestMillis[key] ?: 0, part.durationMillis)
+                        placements += Placement(tick.toLong().mod(loopTicks).toInt(), key, level * level * share, part.durationMillis)
+                    }
                 }
             }
+        }
+        val used = HashMap<SoundKey, RenderedSound>()
+        longestMillis.forEach { (key, millis) ->
+            val holdMillis = holdMillisOf(key.voice, millis)
+            val cached = sounds[key]
+            used[key] = if (cached != null && cached.holdFrames >= framesOf(holdMillis)) cached else render(key, holdMillis)
+        }
+        muted.forEach { key -> if (key !in used) sounds[key]?.let { used[key] = it } }
+        val beats = List(bars * beatsPerBar) { mutableListOf<AccompanimentLoop.Hit>() }
+        placements.forEach { placement ->
+            val sound = used.getValue(placement.key)
+            // A drum hit of keys the machine does not have renders nothing: kept, so it is not rendered again, but no hit
+            // of the loop, since there is nothing an output could play.
+            if (sound.samples.isEmpty()) return@forEach
+            beats[placement.position / Accompaniment.TICKS_PER_BEAT] += AccompanimentLoop.Hit(
+                offsetTicks = placement.position % Accompaniment.TICKS_PER_BEAT,
+                sound = sound,
+                gain = placement.gain,
+                dampFrames = sound.dampFrameOf(framesOf(placement.durationMillis)),
+            )
         }
         sounds = used
         return AccompanimentLoop(
@@ -59,6 +84,11 @@ internal class AccompanimentRenderer(private val sampleRate: Int) {
             sounds = used.values.filter { it.samples.isNotEmpty() },
         )
     }
+
+    private fun holdMillisOf(voice: InstrumentVoice, longestMillis: Int) =
+        (((longestMillis.coerceAtLeast(1) + 999) / 1_000) * 1_000).coerceAtMost(InstrumentSynthesizer.longestRingMillisOf(voice))
+
+    private fun framesOf(millis: Int) = (millis.coerceAtLeast(0) * sampleRate / 1_000.0).roundToInt()
 
     /**
      * The sounds a hit is played as, each with the share of the hit's gain it keeps: itself, but for a drum hit striking
@@ -78,15 +108,41 @@ internal class AccompanimentRenderer(private val sampleRate: Int) {
         )
     }
 
-    private fun render(hit: InstrumentHit, referencePitch: Int): RenderedSound {
-        val dry = InstrumentSynthesizer.render(hit, referencePitch, sampleRate)
-        val isDrums = hit.voice == InstrumentVoice.DRUMS
-        val keys = hit.notes + hit.partners.filterNotNull()
+    private fun render(key: SoundKey, holdMillis: Int): RenderedSound {
+        val dry = InstrumentSynthesizer.render(InstrumentHit(key.notes, holdMillis, voice = key.voice, partners = key.partners), key.referencePitch, sampleRate)
+        val send = InstrumentSynthesizer.reverbSendOf(key.voice)
+        if (key.voice == InstrumentVoice.DRUMS) {
+            val keys = key.notes + key.partners.filterNotNull()
+            return RenderedSound(
+                id = nextId++,
+                samples = Reverb.withTail(dry, send, sampleRate),
+                cutsOpenHat = keys.any { it == DrumSynthesizer.CLOSED_HI_HAT || it == DrumSynthesizer.PEDAL_HI_HAT },
+                isOpenHat = DrumSynthesizer.OPEN_HI_HAT in keys,
+            )
+        }
         return RenderedSound(
             id = nextId++,
-            samples = Reverb.withTail(dry, InstrumentSynthesizer.reverbSendOf(hit.voice), sampleRate),
-            cutsOpenHat = isDrums && keys.any { it == DrumSynthesizer.CLOSED_HI_HAT || it == DrumSynthesizer.PEDAL_HI_HAT },
-            isOpenHat = isDrums && DrumSynthesizer.OPEN_HI_HAT in keys,
+            samples = dry,
+            reverb = Reverb.tailOf(dry, send, sampleRate),
+            holdFrames = framesOf(holdMillis),
+            releaseFrames = (InstrumentSynthesizer.releaseSecondsOf(key.voice) * sampleRate).roundToInt().coerceAtLeast(1),
+            reverbDecayDbPerSecond = Reverb.decayDbPerSecondOf(InstrumentSynthesizer.ringDecayDbPerSecondOf(key.voice)),
         )
     }
+
+    /** What a sound is rendered from: everything of a hit but its level and its duration. */
+    private data class SoundKey(
+        val voice: InstrumentVoice,
+        val notes: List<Int>,
+        val partners: List<Int?>,
+        val referencePitch: Int,
+    )
+
+    /** A hit of the loop before its sound is rendered, at [position] ticks into the loop. */
+    private class Placement(
+        val position: Int,
+        val key: SoundKey,
+        val gain: Float,
+        val durationMillis: Int,
+    )
 }
