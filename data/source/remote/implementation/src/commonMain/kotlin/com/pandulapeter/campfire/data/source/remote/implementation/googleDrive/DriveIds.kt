@@ -27,6 +27,9 @@ internal class DriveIds(private val requests: DriveRequests) {
         available.removeFirst()
     }
 
+    /** Drops the ids kept: Drive generates them for one account, and they are never sent for another. */
+    suspend fun forget() = mutex.withLock { available.clear() }
+
     private companion object {
         /** A first sync of a few hundred songs asks a few times; Drive gives at most 1,000 at once. */
         const val BATCH_SIZE = 100

@@ -71,12 +71,13 @@ internal class DriveFolderView(
 
     /** The file listed under [name] in [role], by its folded form; a role this process never read is read first. */
     suspend fun fileNamed(role: DriveRole, name: String): DriveFile? {
-        val known = mutex.withLock { named[role] }
-        val files = known ?: listRole(role)
-        return files[LibraryFiles.identityKey(name)]
+        val key = LibraryFiles.identityKey(name)
+        // Read under the lock: transfers running at once change the names as they write.
+        val known = mutex.withLock { named[role]?.let { files -> files[key] to true } }
+        return if (known != null) known.first else listRole(role)[key]
     }
 
-    /** Re-reads one role alone: a document's writer looks again with it. */
+    /** Re-reads one role alone: a document's writer looks again with it. The names as read, a copy of this process's. */
     suspend fun listRole(role: DriveRole): Map<String, DriveFile> {
         val found = library()
         val raw = if (role == DriveRole.Documents) {
@@ -86,7 +87,7 @@ internal class DriveFolderView(
         }
         val files = resolve(found, mapOf(role to raw)).getValue(role).associateByTo(mutableMapOf()) { LibraryFiles.identityKey(it.name) }
         mutex.withLock { remember(role, files) }
-        return files
+        return files.toMap()
     }
 
     /** The role and name a listing or a write of this process last knew the file [id] under, gone since or not. */
