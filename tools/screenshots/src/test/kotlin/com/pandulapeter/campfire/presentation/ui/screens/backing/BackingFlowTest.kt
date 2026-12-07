@@ -151,7 +151,7 @@ internal class BackingFlowTest {
         repeat(3) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
         waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{key: C}") == false }
         waitForIdle()
-        val window =onRoot().fetchSemanticsNode().boundsInRoot
+        val window = onRoot().fetchSemanticsNode().boundsInRoot
         val bars = (1..3).map { number -> onNode(laneBar(number)).apply { performScrollTo() }.fetchSemanticsNode() }
         val names = bars.map { bar -> bar.config[SemanticsProperties.StateDescription].split(' ', '~').filter { it.isNotEmpty() } }
         assertEquals(listOf(3, 5, 1), names.map { it.size }, "A chord of the lane is gone: $names")

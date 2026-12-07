@@ -104,7 +104,6 @@ internal fun spreadBars(bars: List<List<BackingStep>>, steps: Int, isDrum: Boole
     }
 }
 
-
 /**
  * What a cell's dropdown offers: on a drum a rest, a hit, and an accent; on another instrument a rest, the chord's roles
  * from the root to the octave, the whole chord struck, the chord held, and the sound before held on.
