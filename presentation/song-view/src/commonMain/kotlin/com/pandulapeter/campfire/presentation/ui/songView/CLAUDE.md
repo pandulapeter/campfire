@@ -53,8 +53,8 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   columns only say where things go: frets in the lyrics' face's bold tabular figures, centred on their string and
   column; other lines from the column each word starts at, moved right only where it would touch the word before.
   Preformatted runs stay monospaced. A line of chord names in a tab run is drawn as the page's chords.
-- **Grids are drawn as bars** (`songLayout/GridBars.kt` reads them, `GridBarLayout` places them for the screen and the
-  PDF alike): a box per bar, a chord's part as wide as its beats or its name, `%` and `%%` kept as signs (a file
+- **Grids are drawn as bars** (`songLayout/GridBars.kt` reads them from `:libs:chordpro`'s `ChordProGridBars`, the
+  bars a backing plays too, and `GridBarLayout` places them for the screen and the PDF alike): a box per bar, a chord's part as wide as its beats or its name, `%` and `%%` kept as signs (a file
   writing one means it), an empty bar the run's most common length. Bars stand in the run's columns, and a run too wide
   breaks every line after the same bar; a row starts with a whole box. Chords in the page's chord style and names,
   colours from the scheme. Read aloud as chords and beats (`gridLineDescription`), never bar characters.
