@@ -269,6 +269,25 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a lifted chord followed by a count in an element of its own is written alone over the word it is set in`() {
+        val text = snapshotTextOf(
+            """
+            <style>
+                .anchor { position: relative; display: inline-block; }
+                .lift { position: absolute; bottom: 100%; left: 0; white-space: nowrap; }
+                .pill { display: inline-flex; }
+                .pill b { display: block; }
+                .verse { padding-top: 1.5em; }
+            </style>
+            <div class="verse" dir="rtl"><span class="anchor"><span>היית</span></span><span> </span><span class="anchor"><span>של</span></span><span> </span><span class="anchor"><span>ה</span></span><span class="anchor"><span class="lift"><span class="pill">Am<b>×2</b></span></span><span>כל</span></span></div>
+            <div class="verse" dir="rtl"><span class="anchor"><span>גוף</span></span><span> </span><span class="anchor"><span class="lift"><span class="pill">G<b>×2</b></span></span><span>שלא</span></span></div>
+            """.trimIndent(),
+        )
+
+        assertTrue("         Am\nהיית של הכל\n    G\nגוף שלא" in text, text)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"

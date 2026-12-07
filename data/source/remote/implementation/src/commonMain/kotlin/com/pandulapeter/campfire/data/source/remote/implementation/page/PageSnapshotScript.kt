@@ -33,7 +33,10 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * stays as it is). A chord in a box positioned absolutely inside an inline one (a zero-width anchor in the word, as
  * Tamil and Czech songbooks set it) stands in that inline box's line, is one chord whatever elements its name
  * is set in (a root and its quality apart), and is read set inline where the anchor is, since `innerText` would set
- * the box on a line of its own; a run of stacked chunks (below) it stands in, where written again, writes it instead. Where the page has two or more, each line holding them is written
+ * the box on a line of its own; a run of stacked chunks (below) it stands in, where written again, writes it instead.
+ * A count after its name in an element of its own (`Am`, then `×2` for two bars: solica.co) is left out, the box hidden
+ * and its name written where it is anchored, since the count's element would break the line. Where the page has two or
+ * more, each line holding them is written
  * as a chord row, every chord at the column of the character it was drawn over, above the line's words, which is the
  * shape the import reads a chord sheet in: columns counted as `:libs:chordpro`'s `Graphemes` counts a monospace
  * display's (`clusterWidth`, [PAGE_COLUMNS_SCRIPT]), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
@@ -261,6 +264,7 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
             return (isOver(box, after) && isOver(box, before)) || (isOver(box, after) && isAt(box, after, false)) || (isOver(box, before) && isAt(box, before, true));
         };
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
+            if (isLifted(element)) lifts.add(element);
             // An element whose children hold no text (a chord's empty tooltip) holds its name alone too.
             if ((element.childElementCount && (element.childElementCount > 2 || element.textContent.length > 40 || holdsText(element))) || element.closest('ruby, script, style, noscript, textarea')) continue;
             const made = generatedChordOf(element, isChordName);
@@ -291,10 +295,15 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
         for (const name of names) for (let at = name.parentElement; at; at = at.parentElement) namesIn.set(at, (namesIn.get(at) || 0) + 1);
         // A chord in a lifted box is raised in the line of its anchor, unless the run of stacked chunks it stands in is
         // written again below (which leaves out what it holds).
+        // One whose name a count follows in an element of its own (Am, then ×2 for two bars) is that chord, written alone.
+        const counted = new Map();
         lifts.forEach((element) => {
             for (const other of raised) if (element.contains(other)) return;
-            const box = chordBox(element);
-            if (box && isRaised(element, box, flowBlock)) raised.push(element);
+            const name = element.textContent.trim().replace(/\s*[\u00D7x]\s*\d+$/, '');
+            const box = name === element.textContent.trim() ? chordBox(element) : isChordName(name) && wholeBox(element);
+            if (!box || !isRaised(element, box, flowBlock)) return;
+            raised.push(element);
+            if (name !== element.textContent.trim()) counted.set(element, name);
         });
         // A chord stacked over a chunk that is a block or a flex item of its own reaches innerText a chunk a line. The run of
         // such chunks it stands in is written again from what is drawn: the chunks of one visual line joined in their order,
@@ -345,6 +354,15 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
                 sentinels.push(name);
             }
             for (const element of inline) {
+                // A counted chord is hidden, its name written where its box is anchored, as its count's box would break the line.
+                if (counted.has(element)) {
+                    lifted.push({element: element, style: element.getAttribute('style')});
+                    element.style.setProperty('display', 'none', 'important');
+                    const name = document.createTextNode('\uE000' + counted.get(element) + '\uE001');
+                    element.parentNode.insertBefore(name, element);
+                    sentinels.push(name);
+                    continue;
+                }
                 for (let at = element, owner = flowBlock(element); at && at !== owner; at = at.parentElement) {
                     if (!isLifted(at)) continue;
                     lifted.push({element: at, style: at.getAttribute('style')});

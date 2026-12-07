@@ -158,7 +158,8 @@ cannot tell from no answer.
 - `OffscreenPageSource` is the common loop over a platform's `OffscreenBrowser`: a look (`PAGE_SNAPSHOT_SCRIPT`:
   `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what it
   skips, and a chord drawn above its syllable (or only colored in the word) written as a chord row over its line, not
-  glued into the word (raised inline, between spaced words, or over a zero-width anchor), left out (drawn as
+  glued into the word (raised inline, between spaced words, or over a zero-width anchor, a count after its name
+  left out), left out (drawn as
   raised generated content), or left a chunk a line (stacked over a block or flex item of its
   own, or its name set in flex items of its own in a row), its column counted as `Graphemes` counts a display's, and chords drawn apart in boxes of their own
   over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`), a right-to-left sheet
