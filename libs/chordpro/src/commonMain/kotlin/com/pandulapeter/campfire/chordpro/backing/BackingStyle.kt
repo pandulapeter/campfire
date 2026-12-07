@@ -29,6 +29,15 @@ public data class BackingStyle(
      */
     public fun normalized(): BackingStyle = BackingNormalization.style(this)
 
+    /**
+     * The style moved into a bar of [beats] beats of a [unit] note, as the groovebox moves it when its time signature
+     * changes: every bar of a pattern keeps its steps a beat, the beats past the new bar's last cut and the ones it gains
+     * rests, so the beats both bars share sound as they did. A bar whose steps do not fall evenly on its beats is first
+     * spread finer until they do (a hold after a melodic step, a rest after a drum's), and a pattern following the strum
+     * row is kept as it is, since the grid's own row says its strokes.
+     */
+    public fun refitted(beats: Int, unit: Int): BackingStyle = BackingRefit.style(this, beats, unit)
+
     public companion object {
 
         /** The meter a style with no `time` attribute is written for: 4/4. */
