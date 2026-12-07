@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletio
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.StaleTrash
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -159,6 +160,32 @@ class GoogleDriveFilesTest {
         device.delete(listOf(RemoteDeletion(SONGS, "gone.cho", gone)))
         drive.listingLag = 2
         assertEquals(expected = setOf(kept, added), actual = device.list().files.map { it.revision }.toSet())
+    }
+
+    @Test
+    fun `a version just replaced that a listing still shows trashed is not listed beside its replacement`() = runTest {
+        assertEditListedOnceWhileTrashLags(StaleTrash.CURRENT)
+    }
+
+    @Test
+    fun `a version just replaced that a listing still shows as it was is finished as superseded`() = runTest {
+        assertEditListedOnceWhileTrashLags(StaleTrash.BEFORE_TRASH)
+        assertTrue(drive.allFiles().filter { it.trashed && !it.isFolder }.all { it.appProperties["supersededBy"] != null })
+    }
+
+    /** Another device edits a song and a folder document, and a device that never listed them reads the folder at once. */
+    private suspend fun assertEditListedOnceWhileTrashLags(shows: StaleTrash) {
+        val writer = drive.provider().also { it.list() }
+        val song = written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val document = written(writer.uploadDocument("preferences.json", "d1".encodeToByteArray(), expectedRevision = null))
+        drive.trashListingLag = 10
+        drive.staleTrashShows = shows
+        val editedSong = written(writer.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = song))
+        val editedDocument = written(writer.uploadDocument("preferences.json", "d2".encodeToByteArray(), expectedRevision = document))
+        val listing = drive.provider().list()
+        assertEquals(expected = listOf("song.cho" to editedSong), actual = listing.files.map { it.name to it.revision })
+        assertEquals(expected = mapOf("preferences.json" to editedDocument), actual = listing.documentRevisions)
+        assertEquals(expected = setOf("song.cho" to "v2", "preferences.json" to "d2"), actual = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.name to it.bytes!!.decodeToString() }.toSet())
     }
 
     @Test

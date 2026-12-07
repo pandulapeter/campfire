@@ -59,12 +59,17 @@ internal class DriveRequests(
         return response.decoded(DriveFileResource.serializer())
     }
 
-    /** Every child of [parentId] with the trash flag asked for, all pages; never a partial answer. */
+    /**
+     * Every child of [parentId] with the trash flag asked for, all pages; never a partial answer. Drive's answer may
+     * still hold a file trashed seconds ago (S6), carrying its trash flag; so the flag asked for is checked again here,
+     * once for every caller: a stale trashed version read as live keeps a name its replacement should have.
+     */
     suspend fun children(parentId: String, trashed: Boolean) = search("'$parentId' in parents and trashed = $trashed")
+        .filter { it.trashed == trashed }
 
     /** The live folders marked as [value], see [CAMPFIRE_MARK]. */
     suspend fun foldersMarked(value: String) = search("appProperties has { key='$CAMPFIRE_MARK' and value='$value' } and trashed = false")
-        .filter { it.isFolder }
+        .filter { it.isFolder && !it.trashed }
 
     /**
      * A page that fails, or one Drive flags as an incomplete search, fails the whole listing as the network: an answer

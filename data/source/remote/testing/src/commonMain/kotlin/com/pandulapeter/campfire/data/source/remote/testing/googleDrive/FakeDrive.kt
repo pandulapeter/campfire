@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
  *
  * The knobs are what Drive may do, as measured (S6) or documented, and what the network may do on top:
  * [listingLag] and [hiddenFromListings] for a listing that is older than the folder or leaves a file out,
+ * [trashListingLag] for one that still shows a file trashed moments ago,
  * [missedBySearch] for a folder search that lags, [landsThenTimesOut] for a request that went through and whose answer
  * never came, [answerInstead] for an error, and [beforeRequest] for another device's write between any two requests of
  * one call. The direct operations ([create], [update], [delete]) are that other device, or the user in Drive's own app.
@@ -35,8 +36,21 @@ class FakeDrive {
     private var nextId = 0
     private val generatedIds = mutableSetOf<String>()
 
+    /** Per file trashed and not taken back out: how many writes there were once its trash was made, and the file before it. */
+    private val trashes = HashMap<String, Pair<Int, FakeDriveFile>>()
+
     /** Listings answer the folder as it was this many writes ago, at most [MAXIMUM_LAG]. */
     var listingLag = 0
+
+    /**
+     * A file trashed within this many writes is still listed by `trashed = false` listings, as S6 measured after 149 of
+     * 200 trashes, showing what [staleTrashShows] says. On top of [listingLag], whose whole-folder snapshot it does not
+     * need: the rest of the listing is current.
+     */
+    var trashListingLag = 0
+
+    /** What a listing shows of a file it still lists after its trash, see [trashListingLag]. */
+    var staleTrashShows = StaleTrash.CURRENT
 
     /** Files no listing shows, however current. */
     val hiddenFromListings = mutableSetOf<String>()
@@ -76,7 +90,17 @@ class FakeDrive {
     /** The live children of [parentId], as a listing answers them now or with its knobs, see [listingLag]. */
     fun listedChildren(parentId: String, trashed: Boolean): List<FakeDriveFile> {
         val state = if (listingLag > 0) history.getOrNull(history.size - 1 - listingLag) ?: emptyMap() else files
-        return state.values.filter { parentId in it.parents && it.trashed == trashed && it.id !in hiddenFromListings }
+        val listed = state.values.filter { parentId in it.parents && it.trashed == trashed && it.id !in hiddenFromListings }
+        if (trashed || trashListingLag == 0) return listed
+        val listedIds = listed.mapTo(hashSetOf()) { it.id }
+        val stale = trashes.filter { (id, trash) -> changes.size - trash.first < trashListingLag && id !in listedIds && id !in hiddenFromListings }
+            .mapNotNull { (id, trash) ->
+                when (staleTrashShows) {
+                    StaleTrash.CURRENT -> files[id]
+                    StaleTrash.BEFORE_TRASH -> trash.second
+                }?.takeIf { parentId in it.parents }
+            }
+        return listed + stale
     }
 
     fun foldersMarked(value: String) = files.values.filter {
@@ -160,6 +184,7 @@ class FakeDrive {
     /** Deletes for good: false where there was no such file. */
     fun delete(id: String): Boolean {
         files.remove(id) ?: return false
+        trashes.remove(id)
         changes += id
         history += files.toMap()
         trimHistory()
@@ -169,8 +194,13 @@ class FakeDrive {
     fun share(id: String) = files[id]?.let { write(it.copy(isPublic = true)) } != null
 
     private fun write(file: FakeDriveFile) {
+        val before = files[file.id]
         files[file.id] = file
         changes += file.id
+        when {
+            !file.trashed -> trashes.remove(file.id)
+            before != null && !before.trashed -> trashes[file.id] = changes.size to before
+        }
         history += files.toMap()
         trimHistory()
     }
@@ -193,6 +223,16 @@ class FakeDrive {
         const val CAMPFIRE_MARK = "campfire"
         const val MAXIMUM_LAG = 64
     }
+}
+
+/** What a [FakeDrive] listing shows of a file trashed moments ago, see [FakeDrive.trashListingLag]. */
+enum class StaleTrash {
+
+    /** The file as it is now: `trashed`, and `supersededBy` where its trash set it. */
+    CURRENT,
+
+    /** The file as it was before its trash, indistinguishable from a live one. */
+    BEFORE_TRASH,
 }
 
 /** One file of a [FakeDrive]: a folder where [bytes] is null. */
