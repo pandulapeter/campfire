@@ -32,21 +32,29 @@ class FakeDrive {
 
     private val mutex = Mutex()
     private val files = LinkedHashMap<String, FakeDriveFile>()
-    private val history = ArrayDeque<Map<String, FakeDriveFile>>()
+
+    /**
+     * The last [MAXIMUM_LAG] writes, each as the file it changed was before it (null for one it made), so that a lagging
+     * listing rebuilds the folder as it was by undoing them rather than every write keeping a copy of the whole folder.
+     */
+    private val undo = ArrayDeque<Pair<String, FakeDriveFile?>>()
     private val changes = mutableListOf<String>()
     private var clock = 0L
     private var nextId = 0
     private val generatedIds = mutableSetOf<String>()
 
-    /** Per file trashed and not taken back out: how many writes there were once its trash was made, and the file before it. */
-    private val trashes = HashMap<String, Pair<Int, FakeDriveFile>>()
+    /**
+     * Per file trashed within the last [MAXIMUM_LAG] writes and not taken back out, oldest first: how many writes there
+     * were once its trash was made, and the file before it.
+     */
+    private val trashes = LinkedHashMap<String, Pair<Int, FakeDriveFile>>()
 
     /** Listings answer the folder as it was this many writes ago, at most [MAXIMUM_LAG]. */
     var listingLag = 0
 
     /**
-     * A file trashed within this many writes is still listed by `trashed = false` listings, as S6 measured after 149 of
-     * 200 trashes, showing what [staleTrashShows] says. On top of [listingLag], whose whole-folder snapshot it does not
+     * A file trashed within this many writes (at most [MAXIMUM_LAG]) is still listed by `trashed = false` listings, as S6
+     * measured after 149 of 200 trashes, showing what [staleTrashShows] says. On top of [listingLag], whose whole-folder snapshot it does not
      * need: the rest of the listing is current.
      */
     var trashListingLag = 0
@@ -100,7 +108,7 @@ class FakeDrive {
 
     /** The live children of [parentId], as a listing answers them now or with its knobs, see [listingLag]. */
     fun listedChildren(parentId: String, trashed: Boolean): List<FakeDriveFile> {
-        val state = if (listingLag > 0) history.getOrNull(history.size - 1 - listingLag) ?: emptyMap() else files
+        val state = if (listingLag > 0) stateBefore(listingLag) else files
         val listed = state.values.filter { parentId in it.parents && it.trashed == trashed && it.id !in hiddenFromListings }
         if (trashed || trashListingLag == 0) return listed
         val listedIds = listed.mapTo(hashSetOf()) { it.id }
@@ -194,11 +202,10 @@ class FakeDrive {
 
     /** Deletes for good: false where there was no such file. */
     fun delete(id: String): Boolean {
-        files.remove(id) ?: return false
+        val before = files.remove(id) ?: return false
         trashes.remove(id)
         changes += id
-        history += files.toMap()
-        trimHistory()
+        remember(id, before)
         return true
     }
 
@@ -215,12 +222,20 @@ class FakeDrive {
             !file.trashed -> trashes.remove(file.id)
             before != null && !before.trashed -> trashes[file.id] = changes.size to before
         }
-        history += files.toMap()
-        trimHistory()
+        remember(file.id, before)
     }
 
-    private fun trimHistory() {
-        while (history.size > MAXIMUM_LAG + 1) history.removeFirst()
+    private fun remember(id: String, before: FakeDriveFile?) {
+        undo += id to before
+        if (undo.size > MAXIMUM_LAG) undo.removeFirst()
+        while (trashes.values.firstOrNull()?.let { changes.size - it.first >= MAXIMUM_LAG } == true) trashes.remove(trashes.keys.first())
+    }
+
+    /** The folder as it was [writes] writes ago, or as it was before the oldest write remembered where that is further. */
+    private fun stateBefore(writes: Int): Map<String, FakeDriveFile> {
+        val state = LinkedHashMap(files)
+        undo.takeLast(writes).asReversed().forEach { (id, before) -> if (before == null) state.remove(id) else state[id] = before }
+        return state
     }
 
     private fun descendantsOf(id: String): List<FakeDriveFile> = files.values.filter { id in it.parents }.flatMap { listOf(it) + descendantsOf(it.id) }
@@ -267,7 +282,8 @@ data class FakeDriveFile(
 ) {
     val isFolder get() = bytes == null
 
-    val sha256 get() = bytes?.let(Sha256::hashToHex)
+    /** Computed once per version: every listing answers it for every file it lists. */
+    val sha256 by lazy { bytes?.let(Sha256::hashToHex) }
 }
 
 /**

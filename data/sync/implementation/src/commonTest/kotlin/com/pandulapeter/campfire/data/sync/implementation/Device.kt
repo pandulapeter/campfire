@@ -46,13 +46,14 @@ import kotlin.time.TimeSource
  * Its shared links' mirror and journal are [sharedLinks], and every completed run brings the shared copies up to date
  * after the preferences, as [buildNumber] builds them, as `SyncRunner` does; [sharing] is what the app's sharing actions
  * and its notes of renames and deletions go through, over the same mirror and journal. Its file system compares names by
- * [naming], and [clock] is its own time, which it dates shares and the files it writes by.
+ * [naming], and [clock] is its own time, which it dates shares and the files it writes by. What sync logs goes to [logger].
  */
 internal class Device(
     files: Map<SyncKey, ByteArray> = emptyMap(),
     val preferences: FakeUserPreferencesRepository? = null,
     naming: FileSystemNaming = FileSystemNaming.EXACT,
     clock: Clock = Clock.System,
+    private val logger: Logger = Logger.Standard,
 ) {
 
     val library = FakeLibraryFileLocalSource(files, naming = naming, clock = clock)
@@ -91,7 +92,7 @@ internal class Device(
         timeSource = TimeSource.Monotonic,
         clock = clock,
         computation = Dispatchers.Unconfined,
-        logger = Logger.Standard,
+        logger = logger,
     )
 
     private val mirror = SharedLinksMirror(sharedLinks, environment)
@@ -125,7 +126,7 @@ internal class Device(
 
     private fun newSharing(provider: SyncProvider) = SharedLinksRepositoryImpl(
         syncProviders = SyncProviders(listOf(provider)) { provider.id },
-        stateHolder = SyncStateHolder(Logger.Standard).apply {
+        stateHolder = SyncStateHolder(logger).apply {
             update { SyncState.Connected(account = TEST_ACCOUNT.copy(providerId = provider.id), progress = null, lastSyncedAt = null, lastOutcome = null) }
         },
         mirror = mirror,
@@ -183,6 +184,7 @@ internal class Device(
                 },
                 deletionPolicy = deletionPolicy,
                 accountId = accountIdOf(cloud),
+                logger = logger,
             )
         } catch (throwable: Throwable) {
             reported?.let { index = it().markedAsFinished() }
@@ -237,7 +239,7 @@ internal class Device(
                 registry = registry,
                 mirror = mirror,
                 journal = sharedLinksJournal,
-                logger = Logger.Standard,
+                logger = logger,
                 buildNumber = buildNumber,
             ).synchronize(
                 folder = providerFor(cloud),

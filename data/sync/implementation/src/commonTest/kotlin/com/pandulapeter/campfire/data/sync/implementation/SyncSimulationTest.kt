@@ -56,10 +56,10 @@ class FakeProviderSyncSimulationTest : SyncSimulationTest() {
     )
 }
 
-/** Google Drive's real provider on the in-memory Drive. */
+/** Google Drive's real provider on the in-memory Drive, logging nothing, as the simulation's devices do. */
 class GoogleDriveSyncSimulationTest : SyncSimulationTest() {
 
     override val seeds = 1000
 
-    override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler))
+    override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler), logger = {})
 }

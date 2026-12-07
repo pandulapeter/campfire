@@ -40,7 +40,7 @@ import kotlinx.coroutines.CoroutineDispatcher
  * one, [FakeDrive.hiddenFromListings] for a partial one), and a batch deletion pauses before one of its trash requests,
  * Drive's deletions being one request a file.
  */
-internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestCloud {
+internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private val logger: Logger = Logger.Standard) : TestCloud {
 
     val drive = FakeDrive()
 
@@ -82,6 +82,13 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
 
     private val devices = mutableMapOf<String, DriveDevice>()
 
+    /**
+     * The layout and the view of the Drive as of a number of writes: every request asks which file it is about, and
+     * every step of a simulation reads the folder several times, while the Drive changes only with a write.
+     */
+    private var layoutAt = -1 to DriveLayout(drive)
+    private var viewAt: Pair<Int, CloudView>? = null
+
     /** Requests whose answer is lost once they land, and those refused instead, by identity. */
     private val lostAnswers = mutableListOf<FakeDriveRequest>()
     private val refusedRequests = mutableListOf<FakeDriveRequest>()
@@ -105,7 +112,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
                 delegate = googleDriveSyncProvider(
                     configuration = CONFIGURATION,
                     credentials = credentials,
-                    logger = Logger.Standard,
+                    logger = logger,
                     dispatcher = dispatcher,
                     createHttpClient = { drive.httpClient(dispatcher).config { install(tagged) } },
                 ),
@@ -113,10 +120,12 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
         }
     }
 
-    override fun view() = DriveLayout(drive).view()
+    override fun view() = viewAt?.takeIf { it.first == writes }?.second ?: layout().view().also { viewAt = writes to it }
+
+    private fun layout() = layoutAt.takeIf { it.first == writes }?.second ?: DriveLayout(drive).also { layoutAt = writes to it }
 
     override fun writeElsewhere(key: SyncKey, bytes: ByteArray) {
-        val file = DriveLayout(drive).liveFiles(key.kind).first { it.name == key.name }
+        val file = layout().liveFiles(key.kind).first { it.name == key.name }
         drive.update(file.id, bytes = bytes)
     }
 
@@ -131,7 +140,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
         if (device?.isOffline == true) throw SyncNetworkException("Offline")
         onRequest(
             CloudRequest(
-                key = DriveLayout(drive).keyOf(request.fileId),
+                key = layout().keyOf(request.fileId),
                 dropConnection = {
                     lostAnswers += request
                     device?.isOffline = true
@@ -149,7 +158,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
     /** [list], faulted as [listingFault] asks, which it takes. */
     suspend fun listing(device: DriveDevice, list: suspend () -> RemoteListing): RemoteListing {
         device.listingFault = when (val fault = listingFault.also { listingFault = null }) {
-            is FakeSyncProvider.ListingFault.Partial -> FaultedListing(lag = 0, hidden = DriveLayout(drive).idsWhere(fault.isLeftOut))
+            is FakeSyncProvider.ListingFault.Partial -> FaultedListing(lag = 0, hidden = layout().idsWhere(fault.isLeftOut))
             is FakeSyncProvider.ListingFault.Stale -> FaultedListing(
                 lag = minOf(fault.writesAgo, writes - fault.notBefore).coerceIn(0, FakeDrive.MAXIMUM_LAG),
                 hidden = emptySet(),
@@ -175,7 +184,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher) : TestClo
     ): Map<RemoteDeletion, String> {
         onDelete()
         val (refused, rest) = deletions.partition { it.name in refusedDeletions }
-        val layout = DriveLayout(drive)
+        val layout = layout()
         val targets = rest.flatMap { deletion ->
             val key = SyncKey(kind = deletion.kind, name = deletion.name)
             deletion.expectedRevision?.let { listOf(it.substringBefore(':') to key) }

@@ -12,6 +12,7 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
+import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
@@ -73,7 +74,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
     /** The true time, a minute later at every step; no device's clock tells it. */
     private var worldTime = TEST_NOW
     private val clocks = CLOCK_OFFSETS.shuffled(random).map { SkewedClock(world = { worldTime }, offset = it) }
-    private val devices = List(2 + random.nextInt(2)) { Device(naming = PLATFORMS.random(random), clock = clocks[it]) }
+    private val devices = List(2 + random.nextInt(2)) { Device(naming = PLATFORMS.random(random), clock = clocks[it], logger = QUIET) }
 
     /** The files each device's editor named when its unsaved text last changed and the device held them. */
     private val drafts = mutableMapOf<Device, Set<SyncKey>>()
@@ -773,6 +774,12 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
 
     private companion object {
         const val MAXIMUM_SETTLING_ROUNDS = 6
+
+        /**
+         * What sync logs on the way, dropped: thousands of runs log megabytes, which the suite's report keeps and the
+         * slower targets print slowly. A failure prints the steps, which replay it with a logger of one's own.
+         */
+        val QUIET = Logger {}
 
         /** One step in this many lists partially, and one more stale: rare enough that most runs stay ordinary. */
         const val LISTING_FAULT_ODDS = 16
