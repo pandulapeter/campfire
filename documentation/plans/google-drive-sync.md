@@ -105,7 +105,8 @@ unknown, measured by a spike before it is relied on.
 | Fact | |
 |---|---|
 | v3 has no ETag, `If-Match`, or any precondition on `files.update`; `version` cannot be one. | C |
-| A non-head revision downloads only if marked Keep Forever (≤ 200 a file); otherwise 403. | C |
+| A non-head revision downloads only if marked Keep Forever (≤ 200 a file); otherwise 403. **Measured 2026-12-07: every
+revision of a file downloaded, `keepForever` false.** The design does not rely on either answer (see Spike results). | C / R |
 | `headRevisionId` and the checksums change with content only; rename, sharing, and `appProperties` do not move them. | C |
 | `sha256Checksum` is "if available"; a few files lack it. Whether the upload's answer already carries it. | C / U |
 | `files.generateIds` (≤ 1,000 a call); a create repeating a used id answers 409 and makes nothing. | C |
@@ -175,6 +176,38 @@ each answer in this file's table above (U → measured, with the date) before Ph
 | S7 | The calls the design leans on: `files.update(trashed=true, fields=headRevisionId,…)` answers the head; a create with a used id is 409; a create into a trashed folder; an update of a trashed file; `files.update` of content answering `headRevisionId` and `sha256Checksum`; a multipart create answering `sha256Checksum`. | D4's request shapes. | Adjust D4. |
 | S8 | Revoke one refresh token: does a second device's token die? | D2's Disconnect (documented yes). | Confirms "never revoke". |
 | S9 | Rate: 3,000 small creates at the engine's six transfers at once, then 3,000 trashes: which refusals, what sustained rate, how long? | The error mapper, D4's pace, whether a first upload of a large library is bearable (compare Dropbox's). | Measure. |
+
+### Spike results (2026-12-07, test account, scripts in a scratchpad, never committed)
+
+- **S1 passes** for the Desktop, Web, and iOS clients: a file one makes is in the others' single-parent listing, `files.get`,
+  `changes.list`, and the `appProperties` folder search; `about.get` answers the same `permissionId` and the email under
+  `drive.file` alone. The feed showed only the app's own files. Android is S5.
+- **S2**: Google's side passes (code through `com.googleusercontent.apps.<id>:/oauth2redirect`, no secret, a refresh
+  token). `ASWebAuthenticationSession` itself is checked in the simulator with D2.
+- **S3 passes** with O1: the code exchange without the secret is 400 `client_secret is missing`; with it, 200, a refresh
+  token (`prompt=consent`), and CORS answered for `http://localhost:8080` on the token and revoke endpoints.
+- **S4 passes**: `files/<id>?alt=media&key=<Links key>` answers the bytes and CORS (`Origin` echoed) for a 14-byte and a
+  24 MiB zip (resumable upload; 5 s), no `resourceKey` on new files, a repeated `permissions.create(anyone)` answers the
+  same `anyoneWithLink`, 404 at once after `files.delete`, 403 without a key.
+- **S5 passes** (emulator, debug package and key, `play-services-auth` 22.0.0): before consent `authorize()` from the
+  application `Context` asks for a resolution; after it, it answers a token silently, also after `clearToken`. The
+  result names no account: pin `setAccount` with the email from `about.get`. Not yet measured: two accounts on a
+  device, the grant removed (the S8 revoke ended it; measure with D2), an image without Play services.
+- **S6** (200 trials each, a second client reading right after the first writes, six at a time): listings were current
+  at once after a create and a rename, and the folder search after a create. After a **trash** the file was still
+  listed in 149 of 200 (1–8 s); after a **move** the old parent still listed it in 6 of 200, twice for over 30 s. The
+  feed lagged a create or rename by 1–7 s in 196 of 200, a trash in 84 of 200. So: E1 and D4's overlay are needed; the
+  overlay keeps its ten minutes.
+- **S7, as designed**: a create repeating a generated id is 409 `fileIdInUse`; `headRevisionId` and `sha256Checksum`
+  are in a multipart create's and a content update's answer; rename and `appProperties` keep the head; a trash answers
+  the head and takes `appProperties` in the same call; a trashed file accepts a content update and stays trashed; a
+  create into a trashed folder succeeds (the file itself untrashed). **Not as documented**: old revisions downloaded
+  (the facts table). The owner kept "versions are files" (2026-12-07): it is the only design whose safety does not rest
+  on that undocumented answer, as Drive still has no precondition on `files.update`.
+- **S8**: revoking the Web client's refresh token made the Desktop and iOS clients' refresh tokens `invalid_grant`
+  within 5 s. Disconnect never revokes.
+- **S9**: 3,000 creates at six at a time took 736 s (4.1/s), 3,000 trashes 375 s (8.0/s), with no refusal at all. A
+  first upload of 3,000 songs takes about twelve minutes.
 
 ## Phase 1: the engine, before any Drive code
 
