@@ -94,6 +94,9 @@ internal class DriveFolderView(
         seen[id]
     }
 
+    /** The id the name leads to in [role] as this process last listed or wrote it, without a request. */
+    suspend fun namedId(role: DriveRole, name: String): String? = mutex.withLock { named[role]?.get(LibraryFiles.identityKey(name))?.id }
+
     /** What this process wrote, at once in the names and in the overlay. */
     suspend fun written(role: DriveRole, file: DriveFile) {
         overlay.written(role, file)

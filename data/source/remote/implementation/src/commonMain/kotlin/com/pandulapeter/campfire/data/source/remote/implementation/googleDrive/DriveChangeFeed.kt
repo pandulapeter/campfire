@@ -34,10 +34,10 @@ internal class DriveChangeFeed(
     private val pollTime: Duration = POLL_TIME,
 ) {
 
-    /** True at the first change that is not a shared copy's, false after [pollTime] without one. */
+    /** True at the first change that is not a shared copy's, false after [pollTime] without one: a poll at either end. */
     suspend fun awaitChanges(cursor: String): Boolean {
         var token = cursor
-        val polls = (pollTime / pollInterval).toInt()
+        val polls = (pollTime / pollInterval).toInt() + 1
         repeat(polls) { poll ->
             if (poll > 0) delay(pollInterval)
             val page = try {
@@ -70,9 +70,11 @@ internal class DriveChangeFeed(
     }
 
     /**
-     * A change Drive answers without a file is one deleted for good, or no longer the app's to see: a shared copy's is
-     * ignored, a library file the last listing knew is that file's deletion, and an unknown one throws, which the
-     * watcher answers with a run.
+     * A change Drive answers without a file is one deleted for good, or no longer the app's to see. Campfire itself never
+     * deletes a library file for good, only trashes it, and a trash comes as a change of its own first; what Drive
+     * purges routinely is the trash (after 30 days, and every edit leaves a replaced version there), and another
+     * device's stopped shared copies. So such a change is a deletion only while the name this process last listed the
+     * file under still leads to it (a file the user deleted for good in Drive), and is ignored otherwise.
      */
     private suspend fun mapped(changes: List<DriveChange>): Mapped {
         val library = view.library()
@@ -82,13 +84,11 @@ internal class DriveChangeFeed(
         changes.forEach { change ->
             val file = change.file
             if (change.removed || file == null) {
-                when (val known = view.knownFile(change.fileId)) {
-                    null -> throw IllegalStateException("Google Drive reported a file deleted that no listing knew.")
-                    else -> when (val role = known.first) {
-                        is DriveRole.Collection -> deleted += RemoteChanges.DeletedFile(kind = role.collection, name = known.second)
-                        DriveRole.Documents -> documents += known.second
-                        DriveRole.Shared -> Unit
-                    }
+                val known = view.knownFile(change.fileId)?.takeIf { (role, name) -> view.namedId(role, name) == change.fileId }
+                when (val role = known?.first) {
+                    is DriveRole.Collection -> deleted += RemoteChanges.DeletedFile(kind = role.collection, name = known.second)
+                    DriveRole.Documents -> documents += known.second
+                    DriveRole.Shared, null -> Unit
                 }
                 return@forEach
             }

@@ -37,7 +37,9 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   gone answers a conflict, never a new file.
 - **The change feed polls** (`DriveChangeFeed`, every 30 s for four minutes): Drive has no long poll. A superseded
   version's trash is no deletion, shared copies are never reported, and a trashed library folder is a document change,
-  so a run follows. A file deleted for good comes as its id alone; `DriveFolderView` remembers every id it saw.
+  so a run follows. A file deleted for good comes as its id alone (`DriveFolderView` remembers every id it saw): a
+  deletion only while its last listed name still leads to it, else ignored, since Drive purges replaced versions from
+  the trash and other devices' stopped copies routinely, and Campfire itself only ever trashes.
 - **Disconnect never revokes**: Google ends every client's grant with one revocation, other devices' included.
 - **`googleDriveSyncProvider` is the one public way in**, for the app's wiring and other modules' tests alike; the class
   and its parts stay internal (the provider's surface once it is a library, `sync-library-extraction.md`).

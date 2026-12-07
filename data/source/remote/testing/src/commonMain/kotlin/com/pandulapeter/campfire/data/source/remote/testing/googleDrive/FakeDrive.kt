@@ -25,7 +25,8 @@ import kotlin.time.Duration
  * [trashListingLag] for one that still shows a file trashed moments ago,
  * [missedBySearch] for a folder search that lags, [landsThenTimesOut] for a request that went through and whose answer
  * never came, [answerInstead] for an error, and [beforeRequest] for another device's write between any two requests of
- * one call. The direct operations ([create], [update], [delete]) are that other device, or the user in Drive's own app.
+ * one call. The direct operations ([create], [update], [delete], [emptyTrash]) are that other device, or the user in
+ * Drive's own app, or Drive itself.
  */
 class FakeDrive {
 
@@ -197,6 +198,9 @@ class FakeDrive {
         trimHistory()
         return true
     }
+
+    /** Deletes every trashed file for good, as Drive does with what has been in the trash for 30 days. */
+    fun emptyTrash() = files.values.filter { it.trashed }.forEach { delete(it.id) }
 
     fun share(id: String) = files[id]?.let { write(it.copy(isPublic = true)) } != null
 
