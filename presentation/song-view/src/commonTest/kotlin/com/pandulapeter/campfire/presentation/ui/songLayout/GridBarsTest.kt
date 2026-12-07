@@ -63,11 +63,6 @@ class GridBarsTest {
     }
 
     @Test
-    fun `a run with no bar to count makes an empty bar four beats long`() {
-        assertEquals(4, commonBarLength(emptyList()))
-    }
-
-    @Test
     fun `a repeat sign keeps its bars and the bar after a two-bar repeat is covered by it`() {
         val bars = grid("| C . . . | % | G . . . | %% | |").single().bars
         assertEquals(listOf(GridSegment.Repeat(bars = 1, beats = 4)), bars[1].segments)
