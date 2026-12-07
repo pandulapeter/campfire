@@ -59,11 +59,12 @@ class FakeProviderSyncSimulationTest : SyncSimulationTest() {
 
 /**
  * Google Drive's real provider on the in-memory Drive, logging nothing, as the simulation's devices do, Drive's own
- * lags drawn from the seed.
+ * lags drawn from the seed. A seed costs about three of the fake provider's, so it takes a third of the seeds: at a
+ * thousand, the iOS simulator's debug binary ran past the ten minutes on CI.
  */
 class GoogleDriveSyncSimulationTest : SyncSimulationTest() {
 
-    override val seeds = 1000
+    override val seeds = 300
 
     override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler), logger = {}, faults = Random(-seed))
 }
