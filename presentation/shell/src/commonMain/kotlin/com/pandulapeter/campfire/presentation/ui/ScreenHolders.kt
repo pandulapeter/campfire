@@ -73,6 +73,7 @@ internal fun CampfireViewModel.metronomeHolders() = MetronomeHolders(
 
 /** The holders the Backing screen takes. */
 internal fun CampfireViewModel.backingHolders() = BackingHolders(
+    dialogHost = dialogHost,
     metronomeController = metronomeController,
     navigator = navigator,
     userPreferences = userPreferences,

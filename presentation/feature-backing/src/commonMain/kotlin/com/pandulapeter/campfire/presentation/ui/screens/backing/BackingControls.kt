@@ -33,8 +33,11 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_click_silence
 import com.pandulapeter.campfire.presentation.resources.backing_click_sound
+import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
@@ -48,10 +51,13 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * The Backing screen's pinned row: the draft's tempo on the song's own tempo pill (Tap and a typed number included), the
- * click under the backing, and play and stop at the window's end on the New button's spot, as the Metronome tab's.
+ * Preferences (with the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has), the
+ * click under the backing, and play and stop at the window's end on the New button's spot, as the Metronome tab's. The
+ * Preferences are a button of the row rather than an overflow menu of one entry, and take no height of their own.
  *
  * @param isClickToggleEnabled Whether a backing is on the engine, the only time its clicks are this button's to sound:
  *   a click started alone here would count the Metronome tab's tempo rather than the draft's, so none is offered.
@@ -69,6 +75,7 @@ internal fun BackingControls(
     onBpmChanged: (Int) -> Unit,
     onClickToggled: () -> Unit,
     onPlayStop: () -> Unit,
+    onPreferencesClicked: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -91,6 +98,11 @@ internal fun BackingControls(
             onReset = null,
         )
         Spacer(modifier = Modifier.weight(1f))
+        CampfireIconButton(
+            icon = painterResource(Res.drawable.ic_tune),
+            label = stringResource(Res.string.settings_preferences),
+            onClick = onPreferencesClicked,
+        )
         ClickToggle(
             isEnabled = isClickToggleEnabled,
             isSounding = isClickSounding,

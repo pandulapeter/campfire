@@ -31,6 +31,9 @@ import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
+import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
@@ -38,8 +41,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 
 /**
- * The groovebox: the draft's backing played while it is edited on one surface. Pinned at the top, the tempo, the click,
- * and play and stop (on the New button's spot, as the Metronome's), then the style; under them the step grid scrolls,
+ * The groovebox: the draft's backing played while it is edited on one surface. Pinned at the top, the tempo, the
+ * Preferences (opened on the page of the backing's count-in and mix), the click, and play and stop (on the New button's spot, as the Metronome's), then the style; under them the step grid scrolls,
  * every bar of the pattern in one row. Every edit is written into the draft's ChordPro text (`BackingDraftText`) and,
  * while it plays, reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
  */
@@ -102,6 +105,7 @@ fun BackingScreen(
             onBpmChanged = { value -> changeDraft(BackingDraftText.withTempo(draft, MetronomePattern.coerceBpm(value))) },
             onClickToggled = player::toggleClick,
             onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
+            onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.METRONOME)) },
             contentPadding = contentPadding.only(start = true, end = true),
         )
         BackingSettingsRow(

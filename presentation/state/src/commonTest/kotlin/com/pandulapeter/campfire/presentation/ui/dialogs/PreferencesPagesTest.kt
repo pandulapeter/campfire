@@ -29,7 +29,7 @@ class PreferencesPagesTest {
     @Test
     fun `a page whose feature is switched off is left out - the general and the chords pages always staying`() {
         val everythingOff = testPreferences().copy(areSongsEnabled = false, isMetronomeEnabled = false)
-        PreferencesContext.entries.forEach { context ->
+        listOf(PreferencesContext.SONG_DETAILS, PreferencesContext.CHORD_TOOLS).forEach { context ->
             assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS), preferencesPages(context = context, userPreferences = everythingOff))
         }
         assertEquals(
@@ -43,6 +43,16 @@ class PreferencesPagesTest {
         listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences().copy(isDockMetronomeEnabled = false)),
     )
+
+    @Test
+    fun `the backing screen shows the general and the metronome pages - the metronome switched off or not`() {
+        listOf(testPreferences(), testPreferences().copy(isMetronomeEnabled = false, isDockMetronomeEnabled = false)).forEach { preferences ->
+            assertEquals(
+                listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME),
+                preferencesPages(context = PreferencesContext.BACKING, userPreferences = preferences),
+            )
+        }
+    }
 
     @Test
     fun `preferences not yet read show every page`() {

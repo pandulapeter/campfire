@@ -17,9 +17,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.click
@@ -32,6 +34,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_bar
+import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
@@ -45,6 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
 import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
@@ -73,7 +77,8 @@ import kotlin.test.assertTrue
  * The Backing screen played: its draft reaches the engine and the step and the bar being heard light; a chord picked in
  * the chord lane reaches the playing loop from the next beat, never starting it over, and is kept in the draft through
  * a second start, and the Features switch takes the screen away. The count-in picked in the Settings is the one a
- * backing from silence asks the engine for, and is kept through a second start.
+ * backing from silence asks the engine for, and is kept through a second start; the screen's Preferences button opens
+ * the sheet where it is picked.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class BackingFlowTest {
@@ -166,6 +171,15 @@ internal class BackingFlowTest {
         openSettingsTab(string(Res.string.metronome))
         onNode(twoBars).performScrollTo()
         onNode(twoBars).assertIsSelected()
+    }
+
+    @Test
+    fun `the Preferences button opens the sheet on the count-in and the mix`() = runAppTest {
+        openBacking()
+        tap(hasContentDescription(string(Res.string.settings_preferences)) and hasClickAction())
+        val inSheet = hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_count_in)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(pluralString(Res.plurals.backing_count_in_bars, 2)) and hasClickAction() and inSheet).performScrollTo().assertExists()
     }
 
     @Test

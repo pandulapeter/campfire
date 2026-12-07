@@ -40,12 +40,15 @@ same setting**: a page is one component wherever it appears (the Metronome page 
 ## Contexts (`PreferencesContext`, `preferencesPages`, tested)
 
 - A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has
-  every page, the Chords and Scales tabs General and Chords. A page whose feature is off goes (Song
-  with the songs, Metronome with the metronome or with the song's toolbar metronome, the sheet's only click); General and Chords always stay.
+  every page, the Chords and Scales tabs General and Chords, the Backing screen General and Metronome. A page whose
+  feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's toolbar
+  metronome, the sheet's only click there, and on the Backing screen with the backing tracks); General and Chords
+  always stay.
 - The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' menu, General
-  from the read only mark, Chords from the Chords and Scales tabs, whose way in is a one-button pill floating on the New
-  button's spot (`PreferencesPill`, the list screens' `FloatingPill`), staying put while the page scrolls under it; their
-  instrument line keeps its room, and the pinned search narrows by it as it arrives.
+  from the read only mark, Metronome from the Backing screen's top row (`ui/screens/backing`), Chords from the Chords
+  and Scales tabs, whose way in is a one-button pill floating on the New button's spot (`PreferencesPill`, the list
+  screens' `FloatingPill`), staying put while the page scrolls under it; their instrument line keeps its room, and the
+  pinned search narrows by it as it arrives.
 - Choices the rows open (notation, instrument, tuning) stack over the sheet (`DialogStack`), so a pick comes back.
 
 ## Rows

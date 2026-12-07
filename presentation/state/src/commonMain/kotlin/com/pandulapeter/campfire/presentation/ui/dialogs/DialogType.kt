@@ -138,8 +138,8 @@ sealed interface DialogType {
 
     /**
      * The Preferences (`PreferencesContent`), opened from the screens they affect so that a reader changes them while
-     * looking at what they change: the song details menu and its read only mode mark, and the Chords and the Scales
-     * tabs. The [context] decides which of the pages are there, and [page] is the one it opens on: the one the screen
+     * looking at what they change: the song details menu and its read only mode mark, the Chords and the Scales tabs,
+     * and the Backing screen. The [context] decides which of the pages are there, and [page] is the one it opens on: the one the screen
      * is about, or General, where read only mode is, for the mark that says the mode is on.
      */
     data class Preferences(
