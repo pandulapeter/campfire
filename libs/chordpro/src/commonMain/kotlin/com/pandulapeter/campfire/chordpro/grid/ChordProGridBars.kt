@@ -43,8 +43,8 @@ public object ChordProGridBars {
     }
 
     /**
-     * The bar length most of the timed bars of [lines] have ([GridWrittenBar.isTimed], a cell a beat), the longer of two
-     * as common, or four beats for lines with no bar to count: what an empty bar or a bar of a repeat sign lasts.
+     * The bar length most of the timed bars of [lines] have ([GridWrittenBar.isTimed], counted in cells), the longer of two
+     * as common, or four cells for lines with no bar to count: what an empty bar or a bar of a repeat sign lasts.
      */
     public fun commonBarLength(lines: List<GridWrittenLine>): Int = lines.flatMap { line -> line.bars.filter { it.isTimed }.map { it.cells.size } }
         .groupingBy { it }.eachCount().entries.maxWithOrNull(compareBy({ it.value }, { it.key }))?.key ?: DEFAULT_BAR_LENGTH

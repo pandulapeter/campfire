@@ -30,12 +30,13 @@ public object ChordProGridPlayback {
     /**
      * The bars of the grid whose lines are [run] (each a line's tokens) in the order they are heard: repeats and voltas
      * (nested too) taken, `%` and `%%` played again, a line's trailing count (`x3`) repeating it, and each bar given the
-     * strokes of the strum row under it. Empty where no chord sounds anywhere, since there is nothing to play.
+     * strokes of the strum row under it ([GridStrumRows]). Empty where no chord sounds anywhere, since there is nothing to play.
      */
     public fun barsOf(run: List<List<GridToken>>): List<GridPlayedBar> {
         val lines = ChordProGridBars.linesOf(run)
-        val bars = flatBarsOf(lines)
-        val heard = Player(commonLength = ChordProGridBars.commonBarLength(lines)).play(bars)
+        val commonLength = ChordProGridBars.commonBarLength(lines)
+        val bars = flatBarsOf(lines, commonLength)
+        val heard = Player(commonLength).play(bars)
         return if (heard.any { bar -> bar.chords.any { it.name != null } }) heard else emptyList()
     }
 
@@ -44,7 +45,10 @@ public object ChordProGridPlayback {
         val written: GridWrittenBar,
         val line: Int,
         val index: Int,
-        val strum: GridWrittenBar?,
+        /** The strokes of the strum row under the bar, laid over [cells] cells, or null where none reaches it. */
+        val strokes: List<GridPlayedStroke>?,
+        /** The cells the bar is heard with where it is written out, the run's common bar length where it is not. */
+        val cells: Int,
         val opensRepeat: Boolean,
         val closesRepeat: Boolean,
         /** The passes a trailing count asks of the repeat this bar closes, or null for the usual two or the voltas'. */
@@ -55,11 +59,12 @@ public object ChordProGridPlayback {
         var isLastEnding: Boolean = false,
     )
 
-    private fun flatBarsOf(lines: List<GridWrittenLine>): List<FlatBar> {
+    private fun flatBarsOf(lines: List<GridWrittenLine>, commonLength: Int): List<FlatBar> {
         val bars = mutableListOf<FlatBar>()
         lines.forEachIndexed { lineIndex, line ->
             if (line.isStrumRow || line.bars.isEmpty()) return@forEachIndexed
-            val strumRow = lines.getOrNull(lineIndex + 1)?.takeIf { it.isStrumRow }
+            val capacities = line.bars.map { if (it.isTimed) it.cells.size else commonLength }
+            val strokes = lines.getOrNull(lineIndex + 1)?.takeIf { it.isStrumRow }?.let { GridStrumRows.strokesOf(line, it, capacities) }
             val count = line.trailing?.let(::countOf)
             val lastClosing = line.bars.indexOfLast { it.closing.closesRepeat }
             line.bars.forEachIndexed { index, bar ->
@@ -69,7 +74,8 @@ public object ChordProGridPlayback {
                     written = bar,
                     line = lineIndex,
                     index = index,
-                    strum = strumRow?.bars?.getOrNull(index),
+                    strokes = strokes?.get(index),
+                    cells = capacities[index],
                     opensRepeat = bar.opening.opensRepeat || (isCountedLine && index == 0),
                     closesRepeat = bar.closing.closesRepeat || (isCountedLine && index == line.bars.lastIndex),
                     count = count?.takeIf { if (isCountedLine) index == line.bars.lastIndex else index == lastClosing },
@@ -164,32 +170,33 @@ public object ChordProGridPlayback {
 
         private fun hear(bar: FlatBar, next: FlatBar?) {
             val written = bar.written
-            val strokes = bar.strum?.let(::strokesOf)
             when {
                 written.isCoveredByRepeat -> Unit
                 written.repeatedBars > 0 -> {
                     val replayed = heard.takeLast(written.repeatedBars)
-                    if (replayed.isEmpty()) heard += silentBar(bar, strokes)
+                    if (replayed.isEmpty()) heard += silentBar(bar)
                     replayed.forEachIndexed { index, played ->
                         val position = if (index == 1 && next?.written?.isCoveredByRepeat == true) next else bar
-                        heard += played.copy(line = position.line, bar = position.index, strokes = position.strum?.let(::strokesOf) ?: played.strokes)
+                        // The sign's own strokes were laid over the common bar length, and the bar it plays may be another.
+                        val strokes = position.strokes?.map { it.copy(cell = it.cell * played.cells / position.cells, cells = it.cells * played.cells / position.cells) }
+                        heard += played.copy(line = position.line, bar = position.index, strokes = strokes ?: played.strokes)
                     }
                 }
-                written.cells.isEmpty() -> heard += silentBar(bar, strokes)
-                else -> heard += GridPlayedBar(chords = chordsOf(written.cells), beats = written.cells.size, strokes = strokes, line = bar.line, bar = bar.index)
+                written.cells.isEmpty() -> heard += silentBar(bar)
+                else -> heard += GridPlayedBar(chords = chordsOf(written.cells), cells = written.cells.size, strokes = bar.strokes, line = bar.line, bar = bar.index)
             }
         }
 
         /** A bar that holds the chord before it, or nothing where none has sounded yet. */
-        private fun silentBar(bar: FlatBar, strokes: List<GridPlayedStroke>?) = GridPlayedBar(
+        private fun silentBar(bar: FlatBar) = GridPlayedBar(
             chords = listOf(GridPlayedChord(lastChord, commonLength.toDouble())),
-            beats = commonLength,
-            strokes = strokes,
+            cells = commonLength,
+            strokes = bar.strokes,
             line = bar.line,
             bar = bar.index,
         )
 
-        /** A cell is a beat: a chord starts, `.`, `/`, and a `%` cell lengthen the chord before, or hold the last bar's. */
+        /** A chord starts on its cell; `.`, `/`, and a `%` cell lengthen the chord before, or hold the last bar's. */
         private fun chordsOf(cells: List<GridToken>): List<GridPlayedChord> {
             val chords = mutableListOf<GridPlayedChord>()
             cells.forEach { cell ->
@@ -202,15 +209,10 @@ public object ChordProGridPlayback {
                     }
                 } else {
                     val last = chords.lastOrNull()
-                    if (last == null) chords += GridPlayedChord(lastChord, 1.0) else chords[chords.lastIndex] = last.copy(beats = last.beats + 1)
+                    if (last == null) chords += GridPlayedChord(lastChord, 1.0) else chords[chords.lastIndex] = last.copy(cells = last.cells + 1)
                 }
             }
             return chords
-        }
-
-        private fun strokesOf(strum: GridWrittenBar) = strum.cells.flatMapIndexed { beat, cell ->
-            if (cell !is GridToken.Strum) return@flatMapIndexed emptyList()
-            cell.strokes.mapIndexedNotNull { index, stroke -> stroke?.let { GridPlayedStroke(beat + index.toDouble() / cell.strokes.size, it) } }
         }
     }
 }

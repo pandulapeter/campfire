@@ -22,14 +22,14 @@ class ChordProGridPlaybackTest {
     /** Each heard bar as its chords' names joined, a chord lasting the bar alone written bare. */
     private fun heard(vararg lines: String) = play(*lines).map { bar -> bar.chords.joinToString(" ") { it.name ?: "-" } }
 
-    private fun chord(name: String?, beats: Double) = GridPlayedChord(name, beats)
+    private fun chord(name: String?, cells: Double) = GridPlayedChord(name, cells)
 
     @Test
     fun `a chord lasts until the next one and a dot or a slash lengthens it`() {
         val bars = play("| Dm . Am / | Am . . E7 |")
         assertEquals(listOf(chord("Dm", 2.0), chord("Am", 2.0)), bars[0].chords)
         assertEquals(listOf(chord("Am", 3.0), chord("E7", 1.0)), bars[1].chords)
-        assertEquals(listOf(4, 4), bars.map { it.beats })
+        assertEquals(listOf(4, 4), bars.map { it.cells })
     }
 
     @Test
@@ -64,9 +64,9 @@ class ChordProGridPlaybackTest {
     }
 
     @Test
-    fun `a three-four grid has bars of three beats and empty bars as long`() {
+    fun `a three-four grid has bars of three cells and empty bars as long`() {
         val bars = play("| G . . | D . . | | % |")
-        assertEquals(listOf(3, 3, 3, 3), bars.map { it.beats })
+        assertEquals(listOf(3, 3, 3, 3), bars.map { it.cells })
         assertEquals(listOf("G", "D", "D", "D"), heard("| G . . | D . . | | % |"))
     }
 
@@ -166,10 +166,10 @@ class ChordProGridPlaybackTest {
         val bars = play("| C . G . | D . . . |", "|S d u~d . x | . . . . |", "| E |")
         assertEquals(
             listOf(
-                GridPlayedStroke(0.0, GridStroke.DOWN),
-                GridPlayedStroke(1.0, GridStroke.UP),
-                GridPlayedStroke(1.5, GridStroke.DOWN),
-                GridPlayedStroke(3.0, GridStroke.MUTED),
+                GridPlayedStroke(0.0, GridStroke.DOWN, 1.0),
+                GridPlayedStroke(1.0, GridStroke.UP, 0.5),
+                GridPlayedStroke(1.5, GridStroke.DOWN, 0.5),
+                GridPlayedStroke(3.0, GridStroke.MUTED, 1.0),
             ),
             bars[0].strokes,
         )
@@ -182,6 +182,49 @@ class ChordProGridPlaybackTest {
     fun `a bar repeated by a sign keeps the strokes it was heard with unless its own row has some`() {
         val bars = play("| C . . . | % |", "|S d d d d |")
         assertEquals(bars[0].strokes, bars[1].strokes)
+    }
+
+    @Test
+    fun `a bar’s cells divide it evenly whatever their number`() {
+        val (two, threeAndOne, split) = play("| C G | C . . G | C~G . |")
+        assertEquals(listOf(GridBarSpan(0.0, 0.5), GridBarSpan(0.5, 0.5)), two.chordSpans)
+        assertEquals(listOf(GridBarSpan(0.0, 0.75), GridBarSpan(0.75, 0.25)), threeAndOne.chordSpans)
+        assertEquals(listOf(GridBarSpan(0.0, 0.25), GridBarSpan(0.25, 0.75)), split.chordSpans)
+        assertEquals(listOf(2, 4, 2), listOf(two, threeAndOne, split).map { it.cells })
+    }
+
+    @Test
+    fun `a stroke’s span is its share of its cell as a fraction of the bar`() {
+        val bar = play("| C . |", "|S d u~d |").single()
+        assertEquals(listOf(GridBarSpan(0.0, 0.5), GridBarSpan(0.5, 0.25), GridBarSpan(0.75, 0.25)), bar.strokeSpans)
+    }
+
+    @Test
+    fun `a strum bar longer than the chord bar above runs on into the next bars`() {
+        val bars = play("| C . . . | G . . . |", "|S d u d u d u d u |")
+        assertEquals(listOf(listOf(0.0, 1.0, 2.0, 3.0), listOf(0.0, 1.0, 2.0, 3.0)), bars.map { bar -> bar.strokes!!.map { it.cell } })
+        assertEquals(listOf(GridStroke.DOWN, GridStroke.UP), bars[1].strokes!!.take(2).map { it.stroke })
+    }
+
+    @Test
+    fun `a strum row without bar lines spreads over the bars and never past the last`() {
+        val bars = play("| C . | G . | D . |", "|s d u d u d u d u")
+        assertEquals(listOf(2, 2, 2), bars.map { it.strokes!!.size })
+        assertTrue(bars.all { bar -> bar.strokes!!.all { it.cell < bar.cells } })
+    }
+
+    @Test
+    fun `a strum bar after one that ran on starts where it stopped`() {
+        val bars = play("| C . . . | G . . . | D . . . |", "|S d u d u d u | x x |")
+        assertEquals(listOf(listOf(0.0, 1.0, 2.0, 3.0), listOf(0.0, 1.0, 2.0, 3.0), null), bars.map { bar -> bar.strokes?.map { it.cell } })
+        assertEquals(GridStroke.MUTED, bars[1].strokes!![2].stroke)
+    }
+
+    @Test
+    fun `a repeat sign’s own strokes are laid over the bar it plays`() {
+        val bars = play("| C G | % | D . . . |", "|S d u | d u d u |")
+        assertEquals(listOf(0.0, 0.5, 1.0, 1.5), bars[1].strokes!!.map { it.cell })
+        assertEquals(2, bars[1].cells)
     }
 
     @Test
