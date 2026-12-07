@@ -9,26 +9,40 @@
 -->
 # backing
 
-The backing style format (`documentation/plans/backing-track.md`), read and written by `ChordProBacking`. The tokens and
-instrument ids are stored values, written into the user's files: never renamed or reused for something else.
+The backing style format (`documentation/plans/backing-track.md`), read and written by `ChordProBacking`. The directive
+names, attributes, tokens, and instrument ids are stored values, written into the user's files: never renamed or reused
+for something else.
 
 ```
 {x_campfire_backing: Driving rock}
-{start_of_x_campfire_backing: name="Driving rock"}
-kick:          x . . . x . x .
-bass:          R . . R 5 . R .
-rhythm guitar: . . X . . . X . | . . X . X - X .
-pad:           ~
-{end_of_x_campfire_backing}
+{x_campfire_style: name="Driving rock" time="4/4"}
+{x_campfire_track: kick:          x . . . x . x .}
+{x_campfire_track: bass:          R . . R 5 . R .}
+{x_campfire_track: rhythm guitar: . . X . . . X . | . . X . X - X .}
+{x_campfire_track: pad:           ~}
 ```
 
-- `{x_campfire_backing: <id or name>}` names the style a song plays: a built-in's id, or the `name` of a style
-  environment (exact, trimmed). It is custom metadata (`ChordProMetadata.custom`), which nothing draws.
-- The environment is delegated, like `abc`: no chords, markup, or `#` comments of ChordPro's inside it, and the parser
-  leaves it out of the song altogether (not even a `Verbatim` run), so the song view and the PDF never draw it, and the
-  section it stands in goes on around it. Its name is the `name="…"` attribute, or a value written as no attributes.
-- A track is a line `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
-  line opening with `#` or `{`, and one with no header before a colon, is no track.
+## Why directives only
+
+ChordPro has every program ignore a directive whose name starts with `x_`, but print the lines of an environment it does
+not know as lyrics. So a style is directives alone, which another program skips and Campfire's parser keeps out of the
+song (the style and track lines are not even custom metadata, so a song's dozens of them never ride along in a library
+scan's summaries): nothing of it is drawn, transposed, converted to another notation, or counted as the body's start,
+and it splits no section or paragraph wherever it stands. There is no environment and no reading of one.
+
+## The lines
+
+- `{x_campfire_backing: <id or name>}` (or `{meta: x_campfire_backing …}`, as any custom item) names the style a song
+  plays: `ChordProMetadata.custom`, read by `styleNameOf`. A style of the song's own with that name wins over a built-in
+  with that id; resolving the built-ins is the player's, not this module's. `withStyleName` finds exactly the lines the
+  reader does (either spelling, written over several lines too), rewrites the first, and takes out the rest.
+- `{x_campfire_style: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
+  line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
+  none and is left alone. A value written as no attributes is the name. `time` is the meter the pattern is written for,
+  as `{time}` writes one (`ChordProTime`), 4/4 where it is absent or unreadable. Any other attribute (a later
+  `part="chorus"`) is kept as written when the line is rewritten, which happens only for a changed meter.
+- A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
+  value opening with `#`, and one with no header before a colon, is no track.
 - Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap` (drums), `bass`,
   `guitar`, `pad`. Any other is kept as written and muted.
 
@@ -44,9 +58,22 @@ pad:           ~
 
 - Reading is total: any other token is a rest, and a bar of no steps is none. A bar's step count is its subdivision
   (eight steps in 4/4 are eighths), each bar and each track its own.
-- `withStyle` edits the text: a track line still reading as its track is kept as written, as is every other line of
-  the environment, and a rewritten or added line takes the column of the track lines before it. An unchanged style is
-  the text itself. `linesOf` writes a new environment aligned in one column.
-- Not v1, with room left: a `part="…"` attribute (the writer never rewrites an environment's start line, so any
-  attribute beside `name` is kept) and fills (a header ending in a word that is no instrument, such as `kick fill:`,
-  is a muted track to this reader, so a fill written later is silent here rather than played as a beat).
+
+## Writing
+
+- **`BackingStyle.normalized`** is what every writer applies first, and what the groovebox holds its state in: the name
+  through `ChordProDirectiveValues.typed`, trimmed, `"` dropped where both quote kinds occur, `[` `]` dropped; a track's
+  header without `:`, braces, or a leading `#`, whitespace collapsed, its last word the instrument (a track with no word
+  left is dropped); empty bars removed; an unreadable meter 4/4. What `stylesIn` reads back from a write is the
+  normalized style, and a second identical write changes nothing.
+- `withStyle` writes over the first style of the name. Each track line is matched to the first unused track with the
+  same name and instrument, the rest in order to the tracks left; a line still reading as its track is kept as written,
+  one that does not is rewritten in its own column, one left unmatched is dropped, and tracks left over go after the
+  last track line kept, in its column. The file's order of the tracks already written wins. An unchanged style is the
+  text itself, byte for byte.
+- A new style is one block (`linesOf`: the style line, then its tracks, steps in one column), directly after the
+  `{x_campfire_backing}` line, else at the end of the directives the song opens with
+  (`ChordProHeaderLayout.headerEndIndex`), never appended after the lyrics, unless that place would take another
+  style's track lines (it then moves before that style's line) or track lines of none (it moves after them).
+- Not v1, with room left: a `part` attribute and fills (a header ending in a word that is no instrument, such as
+  `kick fill:`, is a muted track to this reader, so a fill written later is silent here rather than played as a beat).

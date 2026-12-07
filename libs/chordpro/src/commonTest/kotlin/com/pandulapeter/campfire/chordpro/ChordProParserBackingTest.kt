@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.chordpro
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.test.Test
@@ -18,17 +22,15 @@ import kotlin.test.assertFalse
 class ChordProParserBackingTest {
 
     private val style = """
-        {start_of_x_campfire_backing: name="Driving rock"}
-        kick:   x . . . x . x .
-        bass:   R . . R 5 . R .
-        # [G] {title: Not a title}
-        pad:    ~
-        {end_of_x_campfire_backing}
+        {x_campfire_style: name="Am groove" time="3/4"}
+        {x_campfire_track: kick: x . .}
+        {x_campfire_track: bass: R . 5 .}
+        {x_campfire_track: pad:  ~}
     """.trimIndent()
 
     @Test
     fun `a backing style puts nothing into the song`() {
-        val song = ChordProParser.parse("{title: Song}\n{x_campfire_backing: Driving rock}\n$style\n[G]Words")
+        val song = ChordProParser.parse("{title: Song}\n{x_campfire_backing: Am groove}\n$style\n[G]Words")
 
         assertEquals(listOf(listOf(ChordProLine.Lyrics("Words", listOf(ChordProLine.Lyrics.Chord(0, "G", isAnnotation = false))))), song.blocks.map { (it as ChordProBlock.Section).lines })
         assertEquals("Song", song.metadata.title)
@@ -36,18 +38,46 @@ class ChordProParserBackingTest {
 
     @Test
     fun `a backing style inside a section leaves the section whole`() {
-        val song = ChordProParser.parse("{start_of_verse}\n[C]One\n$style\n[D]Two\n{end_of_verse}")
+        val song = ChordProParser.parse("{start_of_verse}\n[C]One\n$style\n[D]Two\n{end_of_verse}\n[E]Three\n$style\n[F]Four")
 
-        assertEquals(listOf("One", "Two"), (song.blocks.single() as ChordProBlock.Section).lines.map { (it as ChordProLine.Lyrics).text })
+        assertEquals(listOf(listOf("One", "Two"), listOf("Three", "Four")), song.blocks.map { block -> (block as ChordProBlock.Section).lines.map { (it as ChordProLine.Lyrics).text } })
     }
 
     @Test
-    fun `a backing style has no chords to summarize or transpose`() {
+    fun `a backing style has no chords to summarize`() {
         assertFalse(ChordProParser.summarize(style).hasChords)
     }
 
     @Test
-    fun `the directive naming a backing style is custom metadata that nothing draws`() {
-        assertEquals(mapOf("x_campfire_backing" to listOf("boom-chuck")), ChordProParser.parse("{x_campfire_backing: boom-chuck}").metadata.custom)
+    fun `only the directive naming a backing style is custom metadata`() {
+        val text = "{x_campfire_backing: boom-chuck}\n$style"
+        val expected = mapOf("x_campfire_backing" to listOf("boom-chuck"))
+        assertEquals(expected, ChordProParser.parse(text).metadata.custom)
+        assertEquals(expected, ChordProParser.summarize(text).metadata.custom)
+    }
+
+    @Test
+    fun `a backing style in the header does not start the body for any reader`() {
+        val text = "{title: Song}\n$style\n{transpose: 2}\n[G]Words"
+
+        assertEquals(2, ChordProParser.parse(text).metadata.transpose)
+        assertEquals(2, ChordProParser.summarize(text).metadata.transpose)
+        assertEquals(2, ChordProParser.parseMetadata(text).transpose)
+    }
+
+    @Test
+    fun `transposition and notation conversion leave a backing style as written`() {
+        val text = "{x_campfire_backing: Am groove}\n$style\n[Am]Words"
+
+        assertEquals("{x_campfire_backing: Am groove}\n$style\n[Bm]Words", ChordProTransposer.transposeText(text, 2))
+        assertEquals("{x_campfire_backing: Am groove}\n$style\n[Lam]Words", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.LATIN))
+    }
+
+    @Test
+    fun `prettify keeps a backing style where it stands without splitting the paragraph around it`() {
+        val text = "{title: Song}\n{x_campfire_backing: Am groove}\n$style\n\n[C]One\n$style\n[D]Two\n"
+
+        assertEquals(text, ChordProPrettifier.prettify(text))
+        assertEquals(1, ChordProParser.parse(ChordProPrettifier.prettify(text)).blocks.size)
     }
 }

@@ -9,136 +9,186 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
-import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_STYLE
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMMENT
 
 /**
- * A song's backing style: the `{x_campfire_backing: <id or name>}` directive naming the one it plays, and the
- * `{start_of_x_campfire_backing: name="…"}` environments writing the styles of its own, read and written. The parser
- * leaves both out of the song, so nothing of them is drawn. Reading is total; writing edits the text, keeping every byte
- * of a style that did not change.
+ * A song's backing style, read and written: the `{x_campfire_backing: <id or name>}` directive naming the one it plays,
+ * and the styles of its own, each an `{x_campfire_style: name="…"}` line and the `{x_campfire_track: …}` lines after it
+ * up to the next style line, wherever they stand. They are `x_` directives, which every other ChordPro program ignores
+ * and the parser keeps out of the song, so nothing of them is drawn. Reading is total; writing edits the text, keeping
+ * every byte of a style that did not change, and normalizes the style first ([BackingStyle.normalized]).
  */
 public object ChordProBacking {
 
-    private const val START = "{start_of_$BACKING: "
-    private const val END = "{end_of_$BACKING}"
-    private val nameAttributeRegex = Regex("(?:^|[ \\t])name[ \\t]*=[ \\t]*(?:\"([^\"]*)\"|'([^']*)')")
-
-    /** The style [metadata]'s song names (a built-in's id, or the name of a style environment), or null for none. */
+    /**
+     * The style [metadata]'s song names, or null for none: the name of a style of the song's own, which wins where a
+     * built-in has the same id, else a built-in's id, which whoever plays it resolves.
+     */
     public fun styleNameOf(metadata: ChordProMetadata): String? = metadata.custom[BACKING]?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
 
-    /** Every style environment of [text], in the order written, a style with no track or no name among them. */
-    public fun stylesIn(text: String): List<BackingStyle> {
-        val lines = ChordProLines.splitLines(text)
-        return environmentsIn(lines).map { it.styleOf(lines) }
+    /** Every style of [text], in the order written, a style with no track or no name among them. */
+    public fun stylesIn(text: String): List<BackingStyle> = blocksIn(text).map { it.style }
+
+    /** The first style of [text] named [name] (as [BackingStyle.normalized] writes it), or null where none is. */
+    public fun styleIn(text: String, name: String): BackingStyle? = BackingNormalization.name(name).let { normalized ->
+        stylesIn(text).firstOrNull { it.name == normalized }
     }
 
-    /** The first style environment of [text] named [name], or null where none is. */
-    public fun styleIn(text: String, name: String): BackingStyle? = stylesIn(text).firstOrNull { it.name == name.trim() }
-
-    /** [style] as an environment of its own, its steps aligned in one column. */
+    /** [style] as the lines of a new style, normalized, its steps aligned in one column. */
     public fun linesOf(style: BackingStyle): List<String> {
-        val column = (style.tracks.maxOfOrNull { BackingTrackLines.header(it).length } ?: 0) + 1
-        return listOf(startLine(style.name)) + style.tracks.map { BackingTrackLines.write(it, column) } + END
+        val normalized = style.normalized()
+        val column = (normalized.tracks.maxOfOrNull(BackingTrackLines::headerEnd) ?: 0) + 1
+        return listOf(BackingStyleLines.write(normalized, written = null)) + normalized.tracks.map { BackingTrackLines.write(it, column) }
     }
 
     /**
-     * [text] with [style] written into the first environment of its name, or appended at the end of the song where it has
-     * none. A track line that still reads as the track it stands for is kept as written, and so is every line that is no
-     * track (a comment, a blank line), so a style that did not change leaves the text as it was, byte for byte.
+     * [text] with [style], normalized, written over the first style of its name, or as a new one where it has none:
+     * directly after the `{x_campfire_backing}` line, else at the end of the directives the song opens with.
+     *
+     * Each track line of the style is matched to the first unused track with the same name and instrument, the rest in
+     * order to the tracks left; a line still reading as its track is kept as written, one that does not is rewritten in
+     * its own column, one left unmatched is dropped, and tracks left over are added after the last track line, in its
+     * column. Every other line is kept, so a style that did not change leaves the text as it was, byte for byte. The
+     * order of the tracks already written is the file's: a style that only reorders them changes nothing.
      */
     public fun withStyle(text: String, style: BackingStyle): String {
-        val lines = ChordProLines.splitLines(text)
-        val environment = environmentsIn(lines).firstOrNull { it.name == style.name }
-        if (environment == null) {
-            val existing = if (text.isEmpty()) emptyList() else lines
-            val separator = if (existing.lastOrNull()?.isNotBlank() == true) listOf("") else emptyList()
-            return ChordProLines.joinLines(existing + separator + linesOf(style), text)
+        val normalized = style.normalized()
+        val blocks = blocksIn(text)
+        val block = blocks.firstOrNull { it.header.name == normalized.name } ?: return withNewStyle(text, normalized, blocks)
+        if (block.style == normalized) return text
+        val edit = BackingEdit()
+        if (block.header.beats != normalized.beats || block.header.unit != normalized.unit) {
+            edit.replace(block.styleLine, BackingStyleLines.write(normalized, block.header))
         }
-        if (environment.styleOf(lines) == style) return text
-        val body = lines.subList(environment.start + 1, environment.end)
-        val newBody = mutableListOf<String>()
-        var trackIndex = 0
-        var insertionIndex = -1
-        var column = 0
-        body.forEach { line ->
-            if (BackingTrackLines.read(line) == null) {
-                newBody += line
-                return@forEach
+        val written = block.trackLines.mapNotNull { line -> BackingTrackLines.read(line.directive?.value)?.let { line to it } }
+        val matches = matchTracks(written.map { it.second }, normalized.tracks)
+        val column = written.asReversed().firstNotNullOfOrNull { BackingTrackLines.stepsColumn(it.first.raw) }
+            ?: ((normalized.tracks.maxOfOrNull(BackingTrackLines::headerEnd) ?: 0) + 1)
+        var lastKept: ChordProLineScanner.ScannedLine? = null
+        written.forEachIndexed { index, (line, track) ->
+            val match = matches[index]
+            when {
+                match == null -> edit.replace(line, null)
+                normalized.tracks[match] == track -> lastKept = line
+                else -> {
+                    edit.replace(line, BackingTrackLines.write(normalized.tracks[match], BackingTrackLines.stepsColumn(line.raw) ?: column))
+                    lastKept = line
+                }
             }
-            column = BackingTrackLines.stepsColumn(line) ?: column
-            val track = style.tracks.getOrNull(trackIndex++) ?: return@forEach
-            newBody += if (BackingTrackLines.read(line) == track) line else BackingTrackLines.write(track, column)
-            insertionIndex = newBody.size
         }
-        val added = style.tracks.drop(trackIndex).map { BackingTrackLines.write(it, column) }
-        newBody.addAll(if (insertionIndex < 0) newBody.size else insertionIndex, added)
-        return ChordProLines.joinLines(lines.subList(0, environment.start + 1) + newBody + lines.subList(environment.end, lines.size), text)
+        val after = lastKept ?: block.styleLine
+        val added = normalized.tracks.indices.filter { it !in matches }
+        edit.insert(after.index + after.writtenLines.size, added.map { BackingTrackLines.write(normalized.tracks[it], column) })
+        return edit.applyTo(text)
     }
 
     /**
-     * [text] naming [name] as the style it plays, in its first `{x_campfire_backing}` line, else one added at the end of
-     * the directives the song opens with; null takes every such line out.
+     * [text] naming [name] as the style it plays, in its first `{x_campfire_backing}` line (or `{meta: x_campfire_backing …}`,
+     * one written over several lines included), the others taken out, else in one added at the end of the directives the
+     * song opens with; null takes every such line out. The name is written as [BackingStyle.normalized] writes a style's.
      */
     public fun withStyleName(text: String, name: String?): String {
-        val lines = ChordProLines.splitLines(text).toMutableList()
-        val indexes = ChordProLineScanner.scan(lines).filter { !it.isDelegated && it.directive?.name == BACKING }.map { it.index }.toList()
-        val typed = name?.let(ChordProDirectiveValues::typed)?.trim()?.takeIf { it.isNotEmpty() }
-        if (typed == null) {
-            indexes.reversed().forEach { lines.removeAt(it) }
-        } else {
-            val line = "{$BACKING: $typed}"
-            val first = indexes.firstOrNull()
-            when {
-                first == null -> lines.add(ChordProHeaderLayout.headerEndIndex(lines), line)
-                lines[first].trim() != line -> lines[first] = line
-                else -> return text
+        val typed = name?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        val lines = ChordProContinuations.withDirectivesJoined(ChordProLines.splitLines(text), ::isStyleName)
+        val newLine = "{$BACKING: $typed}"
+        val kept = mutableListOf<String>()
+        var hasWritten = false
+        lines.forEach { line ->
+            val directive = line.trim().takeUnless { it.startsWith(SOURCE_COMMENT) }?.let(ChordProDirectives::matchDirective)
+            if (directive == null || !isStyleName(directive)) {
+                kept += line
+            } else if (typed != null && !hasWritten) {
+                kept += if (styleNameOn(directive) == typed) line else newLine
+                hasWritten = true
             }
         }
-        return ChordProLines.joinLines(lines, text)
+        if (typed != null && !hasWritten) kept.add(ChordProHeaderLayout.headerEndIndex(kept), newLine)
+        return if (kept == lines) text else ChordProLines.joinLines(kept, text)
     }
 
-    /** A style environment: its start line, the index after its body (its end line, or the text's end), and its name. */
-    private class Environment(val start: Int, val end: Int, val name: String) {
+    /** Whether [directive] names the style a song plays, read as the parser reads it into [ChordProMetadata.custom]. */
+    private fun isStyleName(directive: ChordProDirectives.Directive) =
+        directive.name == BACKING || (directive.name == META && directive.value?.trim()?.substringBefore(' ')?.trim() == BACKING)
 
-        fun styleOf(lines: List<String>) = BackingStyle(name = name, tracks = lines.subList(start + 1, end).mapNotNull(BackingTrackLines::read))
+    private fun styleNameOn(directive: ChordProDirectives.Directive): String {
+        val value = directive.value?.trim().orEmpty()
+        return (if (directive.name == META) value.substringAfter(' ', missingDelimiterValue = "") else value).trim()
     }
 
-    private fun environmentsIn(lines: List<String>): List<Environment> {
-        val environments = mutableListOf<Environment>()
-        var start = -1
-        var name = ""
-        ChordProLineScanner.scan(lines).forEach { line ->
-            if (line.environment != BACKING && line.environmentAfter == BACKING) {
-                start = line.index
-                name = nameOf(line.directive?.value)
-            } else if (line.environment == BACKING && line.environmentAfter != BACKING && start >= 0) {
-                environments += Environment(start, line.index, name)
-                start = -1
+    private fun withNewStyle(text: String, style: BackingStyle, blocks: List<Block>): String {
+        if (text.isEmpty()) return linesOf(style).joinToString("\n")
+        val lines = ChordProLines.splitLines(text)
+        val named = ChordProLineScanner.read(text).firstOrNull { line -> line.directive?.let(::isStyleName) == true }
+        val wanted = named?.let { it.index + it.writtenLines.size } ?: ChordProHeaderLayout.headerEndIndex(lines)
+        val edit = BackingEdit()
+        edit.insert(safeIndex(text, wanted, blocks), linesOf(style))
+        return edit.applyTo(text)
+    }
+
+    /**
+     * [index], or the nearest place a new style's line can go without taking the track lines after it: one standing in
+     * a style moves before its style line, one before track lines of no style after them.
+     */
+    private fun safeIndex(text: String, index: Int, blocks: List<Block>): Int {
+        val backingLines = ChordProLineScanner.read(text).filter { it.directive?.name == BACKING_STYLE || it.directive?.name == BACKING_TRACK }.toList()
+        val next = backingLines.firstOrNull { it.index >= index } ?: return index
+        if (next.directive?.name == BACKING_STYLE) return index
+        blocks.firstOrNull { block -> block.trackLines.any { it.index == next.index } }?.let { return it.styleLine.index }
+        val lastOrphan = backingLines.dropWhile { it !== next }.takeWhile { it.directive?.name == BACKING_TRACK }.last()
+        return lastOrphan.index + lastOrphan.writtenLines.size
+    }
+
+    /**
+     * The index in [tracks] each of [written] is matched to, null for one left unmatched: the first unused track with
+     * the same name and instrument, else the first unused one in order.
+     */
+    private fun matchTracks(written: List<BackingTrack>, tracks: List<BackingTrack>): List<Int?> {
+        val isUsed = BooleanArray(tracks.size)
+        val matches = written.map { track ->
+            tracks.indices.firstOrNull { !isUsed[it] && tracks[it].name == track.name && tracks[it].instrument == track.instrument }?.also { isUsed[it] = true }
+        }
+        return matches.map { match -> match ?: tracks.indices.firstOrNull { !isUsed[it] }?.also { isUsed[it] = true } }
+    }
+
+    /** A style as written: its style line, what that says, and the track directives after it up to the next style line. */
+    private class Block(val styleLine: ChordProLineScanner.ScannedLine, val trackLines: List<ChordProLineScanner.ScannedLine>) {
+
+        val header = BackingStyleLines.read(styleLine.directive?.value)
+
+        val style = BackingStyle(
+            name = header.name,
+            tracks = trackLines.mapNotNull { BackingTrackLines.read(it.directive?.value) },
+            beats = header.beats,
+            unit = header.unit,
+        )
+    }
+
+    private fun blocksIn(text: String): List<Block> {
+        val blocks = mutableListOf<Block>()
+        var styleLine: ChordProLineScanner.ScannedLine? = null
+        var trackLines = mutableListOf<ChordProLineScanner.ScannedLine>()
+        ChordProLineScanner.read(text).forEach { line ->
+            when (line.directive?.name) {
+                BACKING_STYLE -> {
+                    styleLine?.let { blocks += Block(it, trackLines) }
+                    styleLine = line
+                    trackLines = mutableListOf()
+                }
+                // One before every style line belongs to none.
+                BACKING_TRACK -> if (styleLine != null) trackLines += line
             }
         }
-        if (start >= 0) environments += Environment(start, lines.size, name)
-        return environments
-    }
-
-    /** The `name` attribute of an environment's [value], or the whole value where it is written as no attributes. */
-    private fun nameOf(value: String?): String {
-        val trimmed = value?.trim().orEmpty()
-        val match = nameAttributeRegex.find(trimmed) ?: return if ('=' in trimmed) "" else trimmed
-        return match.groupValues[1].ifEmpty { match.groupValues[2] }.trim()
-    }
-
-    private fun startLine(name: String): String {
-        val typed = ChordProDirectiveValues.typed(name).trim()
-        val quoted = when {
-            '"' !in typed -> "\"$typed\""
-            '\'' !in typed -> "'$typed'"
-            else -> "\"${typed.filterNot { it == '"' }}\""
-        }
-        return "${START}name=$quoted}"
+        styleLine?.let { blocks += Block(it, trackLines) }
+        return blocks
     }
 }

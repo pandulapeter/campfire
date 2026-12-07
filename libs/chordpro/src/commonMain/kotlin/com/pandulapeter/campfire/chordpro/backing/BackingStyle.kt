@@ -10,10 +10,32 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 /**
- * A backing style: the [tracks] that play along with a grid, as one `{start_of_x_campfire_backing}` environment writes
- * them, named by its `name` attribute. See [ChordProBacking].
+ * A backing style: the [tracks] that play along with a grid, as one `{x_campfire_style}` line and the
+ * `{x_campfire_track}` lines after it write them, named by its `name` attribute and written for a bar of [beats] beats
+ * of a [unit] note (its `time` attribute, as `{time}` writes one; 4/4 where it has none). See [ChordProBacking].
  */
-public data class BackingStyle(val name: String, val tracks: List<BackingTrack>)
+public data class BackingStyle(
+    val name: String,
+    val tracks: List<BackingTrack>,
+    val beats: Int = DEFAULT_BEATS,
+    val unit: Int = DEFAULT_UNIT,
+) {
+
+    /**
+     * The style as the file holds it once written: what [ChordProBacking.stylesIn] reads back from what
+     * [ChordProBacking.withStyle] wrote, which every writer applies first. Whoever holds a style while it is edited
+     * holds it normalized, so that comparing it with the file's compares like with like. The rules are in
+     * `backing/CLAUDE.md`.
+     */
+    public fun normalized(): BackingStyle = BackingNormalization.style(this)
+
+    public companion object {
+
+        /** The meter a style with no `time` attribute is written for: 4/4. */
+        public const val DEFAULT_BEATS: Int = 4
+        public const val DEFAULT_UNIT: Int = 4
+    }
+}
 
 /**
  * One line of a [BackingStyle]: the [instrument] it is played on, as written, and the [name] that tells it apart from

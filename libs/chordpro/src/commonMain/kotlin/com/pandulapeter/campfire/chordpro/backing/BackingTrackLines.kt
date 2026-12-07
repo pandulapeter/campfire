@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 
 /**
- * One line of a backing style, `<instrument>: <steps>` or `<name> <instrument>: <steps>`, read and written. Reading is
- * total, as the parser is: a token it cannot read is a rest, and only a line with no header before a colon is no track.
+ * One track of a backing style, the value `<instrument>: <steps>` or `<name> <instrument>: <steps>` of an
+ * `{x_campfire_track}` line, read and written. Reading is total, as the parser is: a token it cannot read is a rest, and
+ * only a value opening with `#` or with no header before a colon is no track.
  */
 internal object BackingTrackLines {
 
@@ -21,7 +24,8 @@ internal object BackingTrackLines {
     private const val BAR = '|'
     private const val STRUM = "strum"
     private const val COMMENT = '#'
-    private const val DIRECTIVE_OPEN = '{'
+    private const val LINE_START = "{$BACKING_TRACK: "
+    private const val LINE_END = "}"
 
     private val stepTokens = mapOf(
         "." to BackingStep.Rest,
@@ -37,14 +41,13 @@ internal object BackingTrackLines {
     )
     private val tokensOfSteps = stepTokens.entries.associate { (token, step) -> step to token }
 
-    /** The track [line] writes, or null where it writes none (a blank line, a comment, a line with no header). */
-    fun read(line: String): BackingTrack? {
-        // A directive written with a colon is one inside the environment too, and never a track.
-        if (line.trimStart().let { it.startsWith(COMMENT) || it.startsWith(DIRECTIVE_OPEN) }) return null
-        val headerEnd = line.indexOf(HEADER_END).takeIf { it >= 0 } ?: return null
-        val header = ChordProTokens.words(line.substring(0, headerEnd)).map { it.value }
+    /** The track a track directive's [value] writes, or null where it writes none. */
+    fun read(value: String?): BackingTrack? {
+        if (value == null || value.trimStart().startsWith(COMMENT)) return null
+        val headerEnd = value.indexOf(HEADER_END).takeIf { it >= 0 } ?: return null
+        val header = ChordProTokens.words(value.substring(0, headerEnd)).map { it.value }
         val instrument = header.lastOrNull() ?: return null
-        val steps = line.substring(headerEnd + 1).trim()
+        val steps = value.substring(headerEnd + 1).trim()
         return BackingTrack(
             name = header.dropLast(1).joinToString(" ").takeIf { it.isNotEmpty() },
             instrument = instrument,
@@ -63,20 +66,29 @@ internal object BackingTrackLines {
         return bars
     }
 
-    /** The column [line]'s steps start at, which a track written in its place keeps, or null where it has no steps. */
+    /**
+     * The column the steps of the track directive [line] start at, counted in the whole line, which a track written in
+     * its place keeps; null where it has no steps.
+     */
     fun stepsColumn(line: String): Int? {
-        val headerEnd = line.indexOf(HEADER_END).takeIf { it >= 0 } ?: return null
-        return (headerEnd + 1 until line.length).firstOrNull { !line[it].isWhitespace() }
+        val indent = line.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return null
+        val trimmed = line.trim()
+        val valueStart = ChordProDirectives.directiveValueStart(trimmed)?.plus(indent) ?: return null
+        val headerEnd = line.indexOf(HEADER_END, valueStart).takeIf { it >= 0 } ?: return null
+        val close = indent + trimmed.length - 1
+        return (headerEnd + 1 until close).firstOrNull { !line[it].isWhitespace() }
     }
 
-    /** The header [track] is written with, its colon included. */
-    fun header(track: BackingTrack) = listOfNotNull(track.name, track.instrument).joinToString(" ") + HEADER_END
+    /** Where [write] ends [track]'s header, its colon included: the narrowest column its steps can start at, less one. */
+    fun headerEnd(track: BackingTrack) = LINE_START.length + header(track).length
 
     /** [track] as a line whose steps start at [column], or a space after the header where that does not fit. */
     fun write(track: BackingTrack, column: Int): String {
-        val header = header(track)
-        return (if (header.length < column) header.padEnd(column) else "$header ") + stepsText(track.pattern)
+        val start = LINE_START + header(track)
+        return ((if (start.length < column) start.padEnd(column) else "$start ") + stepsText(track.pattern)).trimEnd() + LINE_END
     }
+
+    private fun header(track: BackingTrack) = listOfNotNull(track.name, track.instrument).joinToString(" ") + HEADER_END
 
     private fun stepsText(pattern: BackingPattern) = when (pattern) {
         BackingPattern.Strum -> STRUM

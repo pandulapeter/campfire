@@ -71,7 +71,7 @@ public data class ChordProMetadata(
      * file order, the last one of a chord on an instrument taking the place of the ones before it.
      */
     val definitions: List<ChordDefinition> = emptyList(),
-    val custom: Map<String, List<String>> = emptyMap(), // {meta: name value} and unknown x_* directives, in order
+    val custom: Map<String, List<String>> = emptyMap(), // {meta: name value} and unknown x_* directives (not a backing style's), in order
 ) {
     /** Every artist of the song as one credit, the way it is shown, or null where the song names none. */
     public val artist: String? get() = joinedCredit(artists)

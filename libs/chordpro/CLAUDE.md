@@ -81,7 +81,7 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   margin a label, whatever it holds, for every reader of grid lines (parser, summary, text rewrites, highlighting), so
   it is never drawn, played, or transposed as a bar; a side it gives none, and a grid with no shape, keep
   `parseGridTokens`' reading of a row without outer bar lines.
-- **A backing style** (`backing/`) is delegated and left out of the song altogether, its directives included.
+- **A backing style** (`backing/`) is `x_` directives alone, never an environment: nothing of it is drawn or rewritten.
 - **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
   and Pango spellings) in a lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text,
   the file keeping them; tags are read inside one line only, and any other angle bracket (`<intro>`) is lyrics. A chord

@@ -45,11 +45,13 @@ public object ChordProVocabulary {
     internal const val ABC = "abc"
 
     /**
-     * The directive naming the backing style a song plays (`{x_campfire_backing: boom-chuck}`) and the environment a style
-     * of the song's own is written in (`{start_of_x_campfire_backing: name="…"}`), see
-     * [com.pandulapeter.campfire.chordpro.backing.ChordProBacking].
+     * The directive naming the backing style a song plays (`{x_campfire_backing: boom-chuck}`), the one opening a style of
+     * the song's own (`{x_campfire_style: name="…"}`), and the one writing each of its tracks
+     * (`{x_campfire_track: kick: x . x .}`), see [com.pandulapeter.campfire.chordpro.backing.ChordProBacking].
      */
     internal const val BACKING = "x_campfire_backing"
+    internal const val BACKING_STYLE = "x_campfire_style"
+    internal const val BACKING_TRACK = "x_campfire_track"
 
     /** The signs that may follow a note letter: the ASCII ones a file is written with and the typographic ones it may hold. */
     internal const val ACCIDENTALS = "#b♯♭"
