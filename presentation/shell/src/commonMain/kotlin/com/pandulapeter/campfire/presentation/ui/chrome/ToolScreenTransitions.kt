@@ -13,7 +13,10 @@ import androidx.compose.animation.core.Transition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 /**
@@ -25,6 +28,12 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 @Stable
 internal class ToolScreenTransitions {
     private val transitions = mutableStateListOf<Transition<*>>()
+
+    /**
+     * Whether the group is out of the window, so that the tool screens draw its recording in their room instead, set by
+     * the group as it composes: every frame it is away, a tool screen still composed shows it, whatever the reason.
+     */
+    var isGroupDrawnByScreens: () -> Boolean by mutableStateOf({ false })
 
     /** Whether a tool screen is composed at all, entering, leaving, or settled. */
     val isAnyComposed: Boolean

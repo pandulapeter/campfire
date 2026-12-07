@@ -74,8 +74,13 @@ internal fun SharedToolsButtonGroup(
         if (tools.isNotEmpty()) lastShownTools.value = tools
     }
     val isKeyboardUp by rememberIsKeyboardUp()
-    val isDrawnByScreens = { isCovered() || toolScreens.isSwappingWithOtherScreen }
     val shownTools = tools.ifEmpty { lastShownTools.value }
+    // In the window only over a tool screen at rest: a tool just opened is composed a frame after the back stack names
+    // it, and one just left stays composed for a frame after its transition has ended.
+    val isDrawnByScreens = {
+        isCovered() || current !in shownTools || !toolScreens.isAnyComposed || toolScreens.isSwappingWithOtherScreen
+    }
+    SideEffect { toolScreens.isGroupDrawnByScreens = isDrawnByScreens }
     AnimatedVisibility(
         modifier = modifier.coveredChrome(isCovered = isDrawnByScreens()).awayFromWindow(isDrawnByScreens),
         visible = tools.isNotEmpty() && !isKeyboardUp,

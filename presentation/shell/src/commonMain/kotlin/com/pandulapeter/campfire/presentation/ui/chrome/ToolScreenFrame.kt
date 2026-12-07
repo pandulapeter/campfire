@@ -38,10 +38,10 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  * screen ends above the room, fading out at its bottom edge as it would under a bar ([fadingBottomEdge]), as strongly as
  * the room is open. The group itself is drawn once over every tool screen
  * ([SharedToolsButtonGroup]), so that its selection morphs from one tool to the next while the screens fade through
- * under it; only while the screens draw the chrome as their own (a card dealt over them, see [CampfireScreens]) does this
- * draw the group's last recording ([ChromeLayers]) in that room, which moves with the screen and is covered as the room
- * closes over it, and so does it while this screen is swapped with a screen of no tool ([ChromeLayers.toolScreens]), so that the group
- * fades with the page, along a back gesture too.
+ * under it; only while the group is out of the window ([ToolScreenTransitions.isGroupDrawnByScreens]: a card dealt over the
+ * screens, see [CampfireScreens], or this screen swapped with a screen of no tool) does this draw the group's last
+ * recording ([ChromeLayers]) in that room, which moves and fades with the screen, along a back gesture too, and is
+ * covered as the room closes over it.
  * Under the buttons the room keeps what [contentPadding] keeps at the bottom without the keyboard (the window's inset
  * where no navigation bar stands there), read while measuring: with the keyboard counted, the room would open by its
  * height while it closes.
@@ -50,7 +50,6 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 internal fun ToolScreenFrame(
     tools: List<CampfireDestination.TopLevel>,
     chromeLayers: ChromeLayers,
-    isButtonGroupDrawn: () -> Boolean,
     contentPadding: PaddingValues,
     content: @Composable () -> Unit,
 ) = Column(modifier = Modifier.fillMaxSize()) {
@@ -82,6 +81,6 @@ internal fun ToolScreenFrame(
                 layout(placeable.width, height) { placeable.placeRelative(0, 0) }
             }
             .clipToBounds()
-            .drawBehind { if (isButtonGroupDrawn() || toolScreens.isSwappingWithOtherScreen) drawLayer(chromeLayers.toolsButtonGroup.layer) },
+            .drawBehind { if (toolScreens.isGroupDrawnByScreens()) drawLayer(chromeLayers.toolsButtonGroup.layer) },
     )
 }

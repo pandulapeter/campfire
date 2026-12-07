@@ -206,7 +206,6 @@ internal fun CampfireScreens(
         ToolScreenFrame(
             tools = groupedTools,
             chromeLayers = chromeLayers,
-            isButtonGroupDrawn = chromeInScreens,
             contentPadding = shellContentPadding,
             content = content,
         )
