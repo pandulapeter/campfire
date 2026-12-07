@@ -38,4 +38,18 @@ public enum class InstrumentVoice {
 
     /** A steady tone, a fundamental with three falling harmonics, held for its hit's duration rather than struck. */
     TONE,
+
+    /**
+     * Detuned oscillators through a low-pass filter, swelling in slowly and released slowly: a held chord under the rest,
+     * for its hit's duration.
+     */
+    PAD,
+
+    /**
+     * A drum machine, not a played kit: each note a General MIDI percussion key rather than a pitch - 35 and 36 the kick,
+     * 37 the rim, 38 and 40 the snare, 39 the clap, 42 and 44 the closed hi-hat, 46 the open one; any other key is
+     * silent. Each drum rings its own length whatever the hit's duration, and a hit with the closed hi-hat cuts a sounding
+     * hit with the open one short, whole, as a hi-hat closing does; so each drum is best a hit of its own.
+     */
+    DRUMS,
 }

@@ -21,7 +21,7 @@ class InstrumentSynthesizerTest {
 
     @Test
     fun `every voice starts without a click and ends in silence`() = InstrumentVoice.entries.forEach { voice ->
-        val samples = render(InstrumentHit(notes = listOf(57), durationMillis = 500, voice = voice))
+        val samples = render(InstrumentHit(notes = listOf(if (voice == InstrumentVoice.DRUMS) SNARE else 57), durationMillis = 500, voice = voice))
         assertTrue(abs(samples.first()) < 0.01f, "$voice starts at ${samples.first()}")
         assertTrue(abs(samples.last()) < 0.01f, "$voice ends at ${samples.last()}")
     }
@@ -33,7 +33,7 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
-    fun `every voice sounds at its pitch`() = InstrumentVoice.entries.forEach { voice ->
+    fun `every voice sounds at its pitch`() = (InstrumentVoice.entries - InstrumentVoice.DRUMS).forEach { voice ->
         // A4 at 440 Hz repeats every 109.09 samples at 48 kHz: the lag that matches the note best is that period.
         val samples = render(InstrumentHit(notes = listOf(69), durationMillis = 500, voice = voice))
         val window = samples.copyOfRange(SAMPLE_RATE / 10, SAMPLE_RATE / 5)
@@ -42,13 +42,16 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
-    fun `a held tone holds while a struck note dies away`() {
+    fun `a held tone and a pad hold while a struck note dies away`() {
         fun decay(voice: InstrumentVoice): Float {
             val samples = render(InstrumentHit(notes = listOf(60), durationMillis = 2_000, voice = voice))
             return rms(samples, from = SAMPLE_RATE * 3 / 2, frames = SAMPLE_RATE / 10) / rms(samples, from = SAMPLE_RATE / 10, frames = SAMPLE_RATE / 10)
         }
         assertTrue(decay(InstrumentVoice.TONE) > 0.9f)
-        (InstrumentVoice.entries - InstrumentVoice.TONE).forEach { assertTrue(decay(it) < 0.5f, "$it holds at ${decay(it)}") }
+        // A pad's detuned oscillators beat against each other, which is the slow swell of its sound, not a decay.
+        assertTrue(decay(InstrumentVoice.PAD) > 0.6f)
+        val held = listOf(InstrumentVoice.TONE, InstrumentVoice.PAD)
+        (InstrumentVoice.entries - held - InstrumentVoice.DRUMS).forEach { assertTrue(decay(it) < 0.5f, "$it holds at ${decay(it)}") }
     }
 
     @Test
@@ -75,6 +78,31 @@ class InstrumentSynthesizerTest {
         assertEquals(single.size, course.size)
         assertTrue((0 until single.size).any { abs(single[it] - course[it]) > 0.01f })
     }
+
+    @Test
+    fun `a pad swells in rather than being struck`() {
+        val samples = render(InstrumentHit(notes = listOf(48, 55, 60, 64), durationMillis = 2_000, voice = InstrumentVoice.PAD))
+        assertTrue(rms(samples, from = 0, frames = SAMPLE_RATE / 50) < rms(samples, from = SAMPLE_RATE / 2, frames = SAMPLE_RATE / 50) / 5)
+    }
+
+    @Test
+    fun `every drum is heard and rings its own length whatever the hit’s duration`() = listOf(36, 37, 38, 39, 42, 46).forEach { key ->
+        val short = render(InstrumentHit(notes = listOf(key), durationMillis = 50, voice = InstrumentVoice.DRUMS))
+        val long = render(InstrumentHit(notes = listOf(key), durationMillis = 5_000, voice = InstrumentVoice.DRUMS))
+        assertTrue(short.contentEquals(long), "$key")
+        assertTrue(short.maxOf { abs(it) } > 0.3f, "$key")
+    }
+
+    @Test
+    fun `an open hi-hat rings longer than a closed one`() {
+        val closed = render(InstrumentHit(notes = listOf(42), durationMillis = 0, voice = InstrumentVoice.DRUMS))
+        val open = render(InstrumentHit(notes = listOf(46), durationMillis = 0, voice = InstrumentVoice.DRUMS))
+        assertTrue(open.size > closed.size * 3)
+    }
+
+    @Test
+    fun `a key that is no drum is silent`() =
+        assertEquals(0, render(InstrumentHit(notes = listOf(60), durationMillis = 500, voice = InstrumentVoice.DRUMS)).size)
 
     /**
      * The voices are deterministic, so their 16-bit samples are compared with what they were when they were last
@@ -120,6 +148,8 @@ class InstrumentSynthesizerTest {
                 voice = InstrumentVoice.ELECTRIC_PIANO,
             ),
             InstrumentVoice.TONE to InstrumentHit(notes = listOf(40, 45, 50, 55, 59, 64), durationMillis = 2_500, voice = InstrumentVoice.TONE),
+            InstrumentVoice.PAD to InstrumentHit(notes = listOf(36, 43, 48, 52, 55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.PAD),
+            InstrumentVoice.DRUMS to InstrumentHit(notes = listOf(36, 37, 38, 39, 42, 46), durationMillis = 2_500, voice = InstrumentVoice.DRUMS),
         )
         val GOLDEN_CHECKSUMS = mapOf(
             InstrumentVoice.GUITAR to -8717324185251011341,
@@ -130,6 +160,9 @@ class InstrumentSynthesizerTest {
             InstrumentVoice.PIZZICATO to -7564332311700554032,
             InstrumentVoice.ELECTRIC_PIANO to -6085005019843516486,
             InstrumentVoice.TONE to 5485270897190920404,
+            InstrumentVoice.PAD to 2984016766930873799,
+            InstrumentVoice.DRUMS to 2007722683230256713,
         )
+        const val SNARE = 38
     }
 }
