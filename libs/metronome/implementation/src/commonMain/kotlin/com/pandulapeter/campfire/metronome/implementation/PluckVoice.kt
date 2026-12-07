@@ -79,7 +79,7 @@ internal data class PluckVoice(
             releaseSeconds = 0.08,
             attackSeconds = 0.001,
             gain = 0.5f,
-            course = Course(detuneCents = 3.0, delaySeconds = 0.007, level = 0.75),
+            course = Course(detuneCents = 6.0, delaySeconds = 0.007, level = 0.9),
             body = NO_BODY,
         )
 

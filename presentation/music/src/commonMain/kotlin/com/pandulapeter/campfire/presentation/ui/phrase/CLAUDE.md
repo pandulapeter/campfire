@@ -19,8 +19,9 @@ the tuner switched on or not, in the voice of the player's instrument.
 - **Courses** (`PhraseCourses.kt`, tested): where the tuner's `StringCourses` pair the strings (twelve-string,
   mandolin), every note is struck with its course's second string, fretted with it; the engine's voice detunes and
   delays it. A scale note takes the course of the highest string not above it, as in the first position.
-- **A scale is played an octave down on the basses and the twelve-string** (`scaleOctaveShift`): the bass's register,
-  and the twelve-string's octave courses, since over middle C its scale would be on the unison courses alone.
+- **A scale is played an octave down on the basses** (`scaleOctaveShift`), their own register. Not on the
+  twelve-string: an octave down sounds like a guitar played low, its octave strings heard as one note; a twelve-string's
+  scale over middle C is on its unison courses, as on the instrument, and its chords are where it is told apart.
 - **One player for both** (`PhrasePlayer`): starting one fades out the other, ringing included, and every stop is a
   fade, never a cut. A playing click goes on under it, on the same clock and output.
 - **The button shows Stop only while notes remain to be struck**: it turns back to Play as the last is heard, which

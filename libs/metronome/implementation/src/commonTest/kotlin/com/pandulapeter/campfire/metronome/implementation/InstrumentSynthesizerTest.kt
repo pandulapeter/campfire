@@ -122,7 +122,7 @@ class InstrumentSynthesizerTest {
             InstrumentVoice.TONE to InstrumentHit(notes = listOf(40, 45, 50, 55, 59, 64), durationMillis = 2_500, voice = InstrumentVoice.TONE),
         )
         val GOLDEN_CHECKSUMS = mapOf(
-            InstrumentVoice.GUITAR to 1645554364709977748,
+            InstrumentVoice.GUITAR to -8717324185251011341,
             InstrumentVoice.UKULELE to 8723023495985360840,
             InstrumentVoice.MANDOLIN to -8158516119995374220,
             InstrumentVoice.BANJO to 6468104510582041287,

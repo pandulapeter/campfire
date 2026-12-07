@@ -166,7 +166,7 @@ needed; that is reasoning and a test, still to be judged by ear on the S9 and an
 release 120 ms, a 2 ms attack, peak 0.55; a low E1 keeps partials over 300 Hz, tested), the ukulele (nylon: 0.3, 0.22,
 1.5 s, a 4 ms attack), the mandolin (0.85, 0.09, 1.1 s, unison courses 4 cents and 4 ms apart), the banjo (0.95, 0.05,
 1.2 s, a drumhead of two struck modes, 330 and 525 Hz, 0.12 and 0.08 s), the violin's pizzicato (0.3, 0.3, 0.6 s, a
-450 Hz body knock), and the twelve-string as the guitar with its courses (octaves, 3 cents and 7 ms apart). The
+450 Hz body knock), and the twelve-string as the guitar with its courses (octaves, 6 cents and 7 ms apart). The
 **electric piano** is FM: a body pair at the note's ratio, its index 1.8 falling to 0.35 over 0.3 s, and a tine pair
 of ratio 14, index 2.5 gone in 25 ms, a ring of 3 s at middle C scaled by the square root of the frequency. A held
 tone (the tuner's reference tone's harmonics) plays an instrument the app knows no sound of. A 2.5 s six-note hit
