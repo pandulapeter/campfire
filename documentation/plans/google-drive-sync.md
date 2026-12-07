@@ -59,7 +59,10 @@ Each has a recommendation; none blocks the spikes. Answer before the phase named
 
 ## Owner steps (nobody else can do these; start now, verification takes days)
 
-**Done** (2026-12-07), except step 5's test account and Actions secrets. Project `campfire-517007` ("Campfire"):
+**Done** (2026-12-07), except step 5's Actions secrets. The test accounts are the owner's dedicated testing Google
+account (signed in on the `Medium_Phone` emulator) and a Dropbox account of its own: every live sync test, on every
+platform and for both providers, runs on those, never on the owner's own accounts and library (seed them from the demo
+library or a copy of the owner's songs). Project `campfire-517007` ("Campfire"):
 consent screen In production with `drive.file` alone, branding verified, the privacy policy naming Google Drive with
 the Limited Use sentence. Six OAuth clients: Desktop, iOS, Web, and Android three times, since Play re-signs the app:
 `com.pandulapeter.campfire` with Play's app signing key (SHA-1 `B1:8E:F6:03:38:FF:17:97:09:F4:63:5B:40:F3:7E:9C:00:3C:C0:EC`,
@@ -156,7 +159,8 @@ Drive differs from Dropbox in four ways, and the provider absorbs all four so th
 
 Throwaway scripts in the scratchpad (Python or curl against the REST API, tokens from a loopback consent with the
 desktop client; the owner clicks the consent). Never committed. **Under `drive.file` a script can touch nothing in the
-account but what it made**, so the owner's own account is safe to use; delete the spike's folder afterwards. Record
+account but what it made**; still, run them on the test Google account, never the owner's own, and delete the spike's
+folder afterwards. Record
 each answer in this file's table above (U → measured, with the date) before Phase 1.
 
 | # | Question | Decides | Gate |
@@ -560,7 +564,7 @@ is Dropbox's address alone.
 
 ## Phase 4: live verification, then the release
 
-Done by the executing agent, not left as a list for the owner. Against the owner's account or the test account (the
+Done by the executing agent, not left as a list for the owner. Against the test accounts only (the
 app can touch only its own folder); the consent clicks are the owner's.
 
 - **The live recipe of the Dropbox tests, on Drive**: two desktop homes and the REST API as a third device. Run the
