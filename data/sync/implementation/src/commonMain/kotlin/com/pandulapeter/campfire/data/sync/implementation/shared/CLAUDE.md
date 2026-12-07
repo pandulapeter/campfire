@@ -59,7 +59,8 @@
   share) removes their entries; only an unwritable journal answers the edit's failure. Both wait for a run's shared-copy
   step, which would otherwise upload a copy it read before the stop.
 - **Another device's run is no lock away**: one that read the list before a stop may upload the copy after it was
-  deleted, and Dropbox writes such an `update` as a new file (measured), an orphan no link serves. So every stop (Stop
+  deleted, and Dropbox writes such an `update` as a new file (measured), an orphan no link serves (on Google Drive it is
+  a `Conflict` and writes nothing, so the second deletion below finds nothing, harmlessly). So every stop (Stop
   sharing, Stop sharing everything, the journal's) deletes its copies again once the edit removing their entries is
   done, and a run's step deletes a copy it uploaded whose entry any read of its final edit finds gone or marked
   `copyMissing` (`deleteStoppedCopies`): uploads before the removal meet the first, later ones the second, and an

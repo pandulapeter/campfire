@@ -88,6 +88,10 @@ class CheckSyncSeamsTest(unittest.TestCase):
         text = source(f"{REMOTE}.dropbox", f"{REMOTE}.network.SyncHttpTransport", f"{REMOTE}.DROPBOX_APP_KEY")
         self.assertEqual([], problems(REMOTE_SOURCES.format("commonMain") + "dropbox/DropboxSyncProvider.kt", text))
 
+    def test_google_drive_may_import_the_provider_core(self):
+        text = source(f"{REMOTE}.googleDrive", f"{REMOTE}.network.SyncHttpTransport", f"{REMOTE}.auth.OAuthTokens")
+        self.assertEqual([], problems(REMOTE_SOURCES.format("commonMain") + "googleDrive/DriveRequests.kt", text))
+
     def test_a_test_source_file_is_not_judged(self):
         text = source(f"{REMOTE}.auth", f"{REMOTE}.CAMPFIRE_OAUTH_REDIRECT")
         path = REMOTE_SOURCES.format("desktopTest") + "auth/LoopbackRedirectListenerTest.kt"

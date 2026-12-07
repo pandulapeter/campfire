@@ -67,7 +67,7 @@ ENGINE_WHY = "the sync engine knows nothing of Campfire's library; take it throu
 PROVIDER_CORE = tuple(f"{REMOTE}.{package}" for package in ("auth", "network", "crypto"))
 PROVIDER_CORE_FORBIDDEN_PACKAGES = tuple(
     f"{REMOTE}.{package}"
-    for package in ("dropbox", "coverArt", "iTunes", "musicBrainz", "songDetails", "importDownload")
+    for package in ("dropbox", "googleDrive", "coverArt", "iTunes", "musicBrainz", "songDetails", "importDownload")
 )
 PROVIDER_CORE_WHY = "the provider core names no provider and no app; pass it in (data/source/remote/implementation)"
 

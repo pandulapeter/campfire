@@ -39,9 +39,11 @@ internal suspend fun SyncFolder.holdsSharedCopy(shareId: String) = try {
 /**
  * Deletes the copies of [shareIds] once more, shares whose entries the list no longer names, best effort. A device whose
  * run read the list before a stop may upload a copy after the stop deleted it, against the revision it listed, and the
- * service writes such an upload as a new file rather than refusing it (measured on Dropbox). So a stop deletes its
+ * service may write such an upload as a new file rather than refusing it (measured on Dropbox). So a stop deletes its
  * copies again once their entries are gone, catching every upload made before that, and a run's step deletes a copy it
- * uploaded whose entry its edit finds gone, catching every upload made after: an entry once gone never comes back.
+ * uploaded whose entry its edit finds gone, catching every upload made after: an entry once gone never comes back. On
+ * Google Drive, whose copies are updated in place, that upload is a conflict and writes nothing, so the second
+ * deletion finds nothing to delete, harmlessly.
  */
 internal suspend fun SyncFolder.deleteStoppedCopies(shareIds: Collection<String>, logger: Logger) = shareIds.forEach { shareId ->
     try {
