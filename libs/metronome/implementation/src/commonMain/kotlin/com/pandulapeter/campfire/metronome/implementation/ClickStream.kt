@@ -33,10 +33,11 @@ internal class ClickStream(
     pattern: MetronomePattern?,
 ) {
     private val renderer = AccompanimentRenderer(sampleRate)
-    private var unpreparedLoop = pattern?.let(renderer::loopOf)
-    private var sequencer = pattern?.let { MetronomeSequencer(sampleRate, it, unpreparedLoop) }
+    private var sequencer = pattern?.let { MetronomeSequencer(sampleRate, it, renderer.loopOf(it)) }
+    private var isPrepared = false
     private val mixer = ClickMixer(sampleRate)
     private val commands = Channel<Command>(Channel.UNLIMITED)
+    private val pending = ArrayList<Command>()
     val renderedTicks = Channel<MetronomeSequencer.Tick>(Channel.UNLIMITED)
     val renderedHits = Channel<HitEvent>(Channel.UNLIMITED)
     private val toMixer = object : SoundSink {
@@ -89,17 +90,41 @@ internal class ClickStream(
     }
 
     /**
+     * Hands [sink] the sounds of the loop the stream starts with, once, for an output that copies them before it sets its
+     * clock going ([SoundSink.prepare]); [schedule] does it otherwise.
+     */
+    fun prepare(sink: SoundSink) {
+        if (isPrepared) return
+        isPrepared = true
+        sink.prepare(sequencer?.playingLoop?.sounds.orEmpty())
+    }
+
+    /**
      * Hands every click due before [untilFrame] to [sink], for an output that schedules clicks on a clock of its own
      * (and for the silent one, which only needs the ticks); a preview is due at [nowFrame], and a phrase starts at it
      * plus [hitLeadFrames], the time an output that has to copy a phrase's samples over first needs for that.
      */
-    fun schedule(nowFrame: Long, untilFrame: Long, hitLeadFrames: Long = 0, sink: SoundSink) {
-        unpreparedLoop?.let { sink.prepare(it.sounds) }
-        unpreparedLoop = null
-        while (true) {
-            when (val command = commands.tryReceive().getOrNull() ?: break) {
+    fun schedule(nowFrame: Long, untilFrame: Long, hitLeadFrames: Long = 0, sink: SoundSink) =
+        schedule(clock = { nowFrame }, aheadFrames = untilFrame - nowFrame, hitLeadFrames = hitLeadFrames, sink = sink)
+
+    /**
+     * [schedule], with the moment read from [clock] only once the loops that came in are prepared, so that an output whose
+     * copying of a long sound takes a while still schedules from the moment it is done, not from one already past.
+     */
+    fun schedule(clock: () -> Long, aheadFrames: Long, hitLeadFrames: Long, sink: SoundSink) {
+        prepare(sink)
+        pending.clear()
+        while (true) pending += commands.tryReceive().getOrNull() ?: break
+        // Every sound that may still play: the loop placing hits now and the ones coming in (each replacing any waiting
+        // before it), all copied before the clock is read; whatever else an output keeps is no longer of any loop.
+        if (pending.any { it is Command.Update && it.loop != null }) {
+            val loops = listOfNotNull(sequencer?.playingLoop) + pending.mapNotNull { (it as? Command.Update)?.loop }
+            sink.prepare(loops.flatMap { it.sounds }.distinct())
+        }
+        val nowFrame = clock()
+        pending.forEach { command ->
+            when (command) {
                 is Command.Update -> {
-                    command.loop?.let { sink.prepare(it.sounds) }
                     if (sequencer?.update(command.pattern, command.barChangeId, command.loop) == true) sink.fadeOutAccompaniment(nowFrame)
                 }
                 is Command.Preview -> sink.click(nowFrame, command.sound, command.voice, 1f)
@@ -113,7 +138,7 @@ internal class ClickStream(
         }
         // The volume is squared on its way to a gain, since the ear hears the square far closer to a straight line than
         // the amplitude itself: a slider at half is then about half as loud rather than barely quieter.
-        sequencer?.ticksUntil(untilFrame)?.forEach { tick ->
+        sequencer?.ticksUntil(nowFrame + aheadFrames)?.forEach { tick ->
             if (tick.endsAccompaniment) sink.fadeOutAccompaniment(tick.frame)
             tick.voice?.let { voice -> sink.click(tick.frame, tick.sound, voice, tick.volume * tick.volume) }
             tick.hits.forEach { sink.accompaniment(it.frame, it.sound, it.gain, it.dampFrames) }

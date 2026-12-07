@@ -85,6 +85,10 @@ internal class MetronomeSequencer(
     }
 
 
+    /** The loop placing hits now; one waiting to take over from it is replaced by the next update. */
+    val playingLoop
+        get() = loop
+
     /** Hands out the ticks before [frame] that have not been handed out yet, in order. */
     fun ticksUntil(frame: Long): List<Tick> {
         val ticks = mutableListOf<Tick>()

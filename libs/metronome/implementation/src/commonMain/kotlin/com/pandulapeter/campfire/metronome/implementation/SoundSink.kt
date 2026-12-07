@@ -26,8 +26,9 @@ internal fun interface SoundSink {
     fun fadeOutHits() = Unit
 
     /**
-     * The sounds an accompaniment about to be placed plays, handed over before its first hit, for an output that copies
-     * each sound once before it is due rather than as its first hit is.
+     * Every sound an accompaniment may still play, handed over before the first hit of a loop coming in, for an output
+     * that copies each sound once before it is due rather than as its first hit is, and lets go of any other it copied
+     * (a hit already started keeps its own).
      */
     fun prepare(sounds: Collection<RenderedSound>) = Unit
 

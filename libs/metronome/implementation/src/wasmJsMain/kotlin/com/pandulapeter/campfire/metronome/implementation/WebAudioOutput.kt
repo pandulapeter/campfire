@@ -66,18 +66,17 @@ internal class WebAudioOutput : AudioOutput {
         installAudio()
         if (!openContext()) return AudioOutputStart.Unavailable
         sampleRate = contextSampleRate()
-        // A little later than now, so that the first click is not scheduled in the past by the time it reaches the
-        // audio thread.
-        startTime = contextTime() + START_DELAY_SECONDS
         val stream = createStream(sampleRate)
         val aheadFrames = AudioOutput.queuedFrames(sampleRate).toLong()
         val loadedVoices = mutableSetOf<String>()
+        val loadedBacking = mutableSetOf<String>()
         val hitLeadFrames = (HIT_LEAD_SECONDS * sampleRate).toLong()
         val sink = object : SoundSink {
             override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) {
+                val time = onTimeOf(frame) ?: return
                 val key = voiceKey(sound, voice)
                 if (loadedVoices.add(key)) loadVoice(key, stream.samplesOf(sound, voice))
-                playVoice(key, timeOf(frame), gain.toDouble())
+                playVoice(key, time, gain.toDouble())
             }
 
             override fun hits(frame: Long, hits: List<RenderedHit>) {
@@ -87,11 +86,20 @@ internal class WebAudioOutput : AudioOutput {
 
             override fun fadeOutHits() = fadeOutWebHits(ClickMixer.HIT_FADE_SECONDS)
 
-            override fun prepare(sounds: Collection<RenderedSound>) = sounds.forEach(::load)
+            /** Copies the sounds not copied yet, and lets go of those of no loop any more. */
+            override fun prepare(sounds: Collection<RenderedSound>) {
+                val kept = sounds.flatMap { listOf(backingKey(it), reverbKey(it)) }.toSet()
+                loadedBacking.filter { it !in kept }.forEach { key ->
+                    loadedBacking -= key
+                    loadedVoices -= key
+                    freeVoice(key)
+                }
+                sounds.forEach(::load)
+            }
 
             override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) {
+                val time = onTimeOf(frame) ?: return
                 load(sound)
-                val time = timeOf(frame)
                 val dampAt = dampFrames?.let { time + it.toDouble() / sampleRate } ?: -1.0
                 playBacking(
                     key = backingKey(sound),
@@ -121,17 +129,27 @@ internal class WebAudioOutput : AudioOutput {
             private fun load(sound: RenderedSound) {
                 val key = backingKey(sound)
                 if (loadedVoices.add(key)) loadVoice(key, sound.samples)
+                loadedBacking += key
                 val reverb = sound.reverb ?: return
                 if (loadedVoices.add(reverbKey(sound))) loadVoice(reverbKey(sound), reverb)
+                loadedBacking += reverbKey(sound)
             }
 
             override fun fadeOutAccompaniment(frame: Long) = fadeOutWebBacking(startTime + frame.toDouble() / sampleRate, ClickMixer.HIT_FADE_SECONDS)
         }
+        // The clock starts once the first loop is rendered and copied, which takes a while for a long one, and a little
+        // later than now, so that the first click is not scheduled in the past by the time it reaches the audio thread.
+        stream.prepare(sink)
+        startTime = contextTime() + START_DELAY_SECONDS
         var isRunning = isContextRunning()
         job = scope.launch {
             while (isActive) {
-                val nowFrame = AudioClock.framesSince(contextTime(), startTime, sampleRate)
-                stream.schedule(nowFrame = nowFrame, untilFrame = nowFrame + aheadFrames, hitLeadFrames = hitLeadFrames, sink = sink)
+                stream.schedule(
+                    clock = { AudioClock.framesSince(contextTime(), startTime, sampleRate) },
+                    aheadFrames = aheadFrames,
+                    hitLeadFrames = hitLeadFrames,
+                    sink = sink,
+                )
                 isContextRunning().let { running ->
                     if (running != isRunning) {
                         isRunning = running
@@ -171,6 +189,16 @@ internal class WebAudioOutput : AudioOutput {
     private fun timeOf(frame: Long) = maxOf(startTime + frame.toDouble() / sampleRate, contextTime())
 
     /**
+     * When a click or a backing's hit due at [frame] is to be played, or null where it is more than [LATE_SECONDS] past
+     * (the tab stalled): played late, every one missed would sound at once, a burst out of time, so it is left out.
+     */
+    private fun onTimeOf(frame: Long): Double? {
+        val time = startTime + frame.toDouble() / sampleRate
+        val now = contextTime()
+        return if (time < now - LATE_SECONDS) null else maxOf(time, now)
+    }
+
+    /**
      * Copies a voice into an `AudioBuffer` a sample at a time: one crossing per sample, done once per voice, is far
      * cheaper than any of the ways of handing a whole array over.
      */
@@ -181,6 +209,7 @@ internal class WebAudioOutput : AudioOutput {
 
     private companion object {
         const val START_DELAY_SECONDS = 0.05
+        const val LATE_SECONDS = 0.005
         const val HIT_LEAD_SECONDS = 0.05
     }
 }
@@ -290,9 +319,12 @@ private fun isContextRunning(): Boolean = js("window.__campfireMetronome.context
 private fun createVoiceBuffer(key: String, length: Int): Unit = js(
     """{
         var context = window.__campfireMetronome.context;
-        window.__campfireMetronome.buffers[key] = context.createBuffer(1, length, context.sampleRate);
+        // A buffer of no samples cannot be made: the call throws, which would end the scheduling silently.
+        window.__campfireMetronome.buffers[key] = context.createBuffer(1, Math.max(length, 1), context.sampleRate);
     }"""
 )
+
+private fun freeVoice(key: String): Unit = js("{ delete window.__campfireMetronome.buffers[key]; }")
 
 private fun setVoiceSample(key: String, index: Int, sample: Double): Unit = js("{ window.__campfireMetronome.buffers[key].getChannelData(0)[index] = sample; }")
 
@@ -429,6 +461,8 @@ private fun fadeOutWebBacking(time: Double, fadeSeconds: Double): Unit = js(
             hit.gain.gain.cancelScheduledValues(at);
             hit.gain.gain.setValueAtTime(metronome.levelAt(hit, at), at);
             hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
+            // So that a closed hi-hat after it finds it ended, and does not set its level again.
+            hit.endsAt = at + fadeSeconds;
             try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
         });
         metronome.backing = metronome.backing.filter(function (hit) { return hit.start < at; });

@@ -104,8 +104,11 @@ heard at start and stop); a stop flushes.
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
 - **Web**: a phrase's hits are copied into buffers of their own and scheduled 50 ms ahead, each through a gain node a
-  fade ramps on the context's clock. An accompaniment's sounds are copied once per session as its loop arrives and
-  scheduled as a beat is (up to a beat past the 100 ms); the cut hi-hat and the backing's fade are ramps there too.
+  fade ramps on the context's clock. An accompaniment's sounds are copied once as its loop arrives (the first before
+  the session's clock starts, every later one before the clock is read for that pull), freed once neither the playing
+  loop nor one coming in uses them, and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut
+  hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a backing hit more
+  than 5 ms past (a stalled tab) is dropped, never played late in a burst.
   Clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by `metronome-timer.js` in
   `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes (or creates) the context
   on every press and key, before Compose sees it, installed only while `Metronome.setStartable` says a screen can start
