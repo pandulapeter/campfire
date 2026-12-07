@@ -32,7 +32,8 @@ import kotlinx.serialization.json.put
 
 /**
  * Answers a request the provider sends, in Drive's own shapes (as S7 saw them), applying it to [FakeDrive]: the REST
- * calls of `DriveRequests`, the anonymous media download a shared link makes, and nothing else, which fails the test.
+ * calls of `DriveRequests`, the anonymous media download a shared link makes, the token endpoint, and nothing else,
+ * which fails the test.
  */
 internal suspend fun MockRequestHandleScope.handleDrive(drive: FakeDrive, request: HttpRequestData): HttpResponseData {
     val url = request.url
@@ -55,6 +56,7 @@ private fun FakeDrive.route(request: HttpRequestData, described: FakeDriveReques
     val path = described.path
     val parameters = described.parameters
     val id = described.fileId
+    if (described.method == "POST" && path == "/token") return token()
     if (!authorized && !(path.startsWith(API_PATH + "/files/") && parameters["alt"] == "media" && parameters["key"] != null)) {
         return error(if (parameters["alt"] == "media") 403 else 401, "authError")
     }
@@ -122,6 +124,16 @@ private fun FakeDrive.list(parameters: Map<String, String>): Answer {
         },
     )
 }
+
+/** Google's token endpoint, for an exchange or a renewal alike: tokens that outlive any test, with [FakeDrive.grantedScope]. */
+private fun FakeDrive.token() = ok(
+    buildJsonObject {
+        put("access_token", "access")
+        put("refresh_token", "refresh")
+        put("expires_in", 3600)
+        put("scope", grantedScope)
+    },
+)
 
 private fun FakeDrive.changes(parameters: Map<String, String>): Answer {
     val token = parameters.getValue("pageToken").toIntOrNull() ?: return error(400, "invalidPageToken")

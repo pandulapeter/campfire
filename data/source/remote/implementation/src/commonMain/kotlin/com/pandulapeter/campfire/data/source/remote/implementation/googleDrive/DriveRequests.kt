@@ -204,8 +204,13 @@ internal class DriveRequests(
         }
     }
 
-    suspend fun about() = call { get("$API_URL/about") { parameter("fields", "user(permissionId,displayName,emailAddress)") } }
+    suspend fun about() = call { get("$API_URL/about") { parameter("fields", ABOUT_FIELDS) } }
         .decoded(DriveAbout.serializer()).user
+
+    /** [about], asked with a token not stored yet: a sign-in's, before anything of it is kept. Sent once. */
+    suspend fun aboutWith(accessToken: String) = driveTransport {
+        HttpClientScope(httpClientHolder.client(), accessToken, RPC_BROWSER_TIMEOUT_MILLIS).get("$API_URL/about") { parameter("fields", ABOUT_FIELDS) }
+    }.decoded(DriveAbout.serializer()).user
 
     /**
      * The file's content, streamed inside the retried call and read no further than [declaredSize] allows, or null where
@@ -332,6 +337,8 @@ internal class DriveRequests(
 
         /** The `appProperties` key a replaced version is marked with as it is trashed, naming its replacement. */
         const val SUPERSEDED_BY = "supersededBy"
+
+        const val ABOUT_FIELDS = "user(permissionId,displayName,emailAddress)"
 
         const val FILE_FIELDS = "id,name,mimeType,parents,trashed,headRevisionId,sha256Checksum,size,createdTime,appProperties"
 

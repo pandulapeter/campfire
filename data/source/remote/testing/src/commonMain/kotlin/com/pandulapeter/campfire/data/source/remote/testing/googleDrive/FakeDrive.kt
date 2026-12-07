@@ -60,6 +60,9 @@ class FakeDrive {
      */
     var elapsed: Duration = Duration.ZERO
 
+    /** The scopes the token endpoint says a code was granted, space separated: the user may untick the one asked for. */
+    var grantedScope = "https://www.googleapis.com/auth/drive.file"
+
     /** Files no listing shows, however current. */
     val hiddenFromListings = mutableSetOf<String>()
 

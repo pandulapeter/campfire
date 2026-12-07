@@ -109,7 +109,9 @@ internal class GoogleDriveSyncProvider(
 
     /**
      * The consent page lets the user untick the one permission asked for, and a token without it can do nothing: the
-     * connection then fails with a message and nothing is stored.
+     * connection then fails with a message and nothing is stored. The account is asked with the new token before
+     * anything is stored, and stored with the tokens: its id keys the sync index, which an id missing now and read later
+     * would reset, and so nothing is kept of a sign-in whose account cannot be read.
      */
     override suspend fun completeAuthorization(
         response: RemoteAuthorizationResponse,
@@ -128,24 +130,35 @@ internal class GoogleDriveSyncProvider(
         )
         if (SCOPE !in token.scope.split(' ')) throw SyncAuthorizationException("Google Drive was not given access to the app's files.")
         val refreshToken = token.refreshToken ?: throw SyncAuthorizationException("Google Drive did not return a refresh token.")
+        val user = try {
+            requests.aboutWith(token.accessToken)
+        } catch (exception: DriveApiException) {
+            throw SyncAuthorizationException("Google Drive did not say whose account it is: ${exception.message}")
+        }
+        ids.forget()
         credentialsStore.save(
             SyncCredentialsDocument(
                 providerId = id.id,
                 accessToken = token.accessToken,
                 refreshToken = refreshToken,
                 expiresAt = tokens.expiryOf(token.expiresInSeconds),
+                accountId = user.permissionId,
+                displayName = user.displayName,
+                email = user.emailAddress,
             ),
         )
-        return loadAccount() ?: SyncAccount(providerId = id, id = "", displayName = SERVICE_NAME, email = null)
+        return accountOf(user)
     }
 
     override suspend fun forgetStoredCredentials() {
         credentialsStore.forget(id)
+        ids.forget()
     }
 
     /** Forgets, and never revokes: see the class. Ending the grant everywhere is the user's, in their Google account. */
     override suspend fun disconnect(): (suspend () -> Unit)? {
         credentialsStore.forget(id)
+        ids.forget()
         return null
     }
 
@@ -156,7 +169,7 @@ internal class GoogleDriveSyncProvider(
             credentialsStore.update { current ->
                 current?.takeIf { it.providerId == id.id }?.copy(accountId = user.permissionId, displayName = user.displayName, email = user.emailAddress) to Unit
             }
-            SyncAccount(providerId = id, id = user.permissionId, displayName = user.displayName.ifEmpty { user.emailAddress }, email = user.emailAddress.ifEmpty { null })
+            accountOf(user)
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: SyncAuthorizationException) {
@@ -167,6 +180,9 @@ internal class GoogleDriveSyncProvider(
             storedAccountOf(credentials)
         }
     }
+
+    private fun accountOf(user: DriveUser) =
+        SyncAccount(providerId = id, id = user.permissionId, displayName = user.displayName.ifEmpty { user.emailAddress }, email = user.emailAddress.ifEmpty { null })
 
     override suspend fun storedAccount() = credentialsStore.load()?.takeIf { it.providerId == id.id && it.refreshToken.isNotEmpty() }?.let(::storedAccountOf)
 
@@ -229,7 +245,6 @@ internal class GoogleDriveSyncProvider(
         const val AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
         const val TOKEN_URL = "https://oauth2.googleapis.com/token"
         const val SCOPE = "https://www.googleapis.com/auth/drive.file"
-        const val SERVICE_NAME = "Google Drive"
         const val SHARED_FILE_EXTENSION = ".zip"
     }
 }
