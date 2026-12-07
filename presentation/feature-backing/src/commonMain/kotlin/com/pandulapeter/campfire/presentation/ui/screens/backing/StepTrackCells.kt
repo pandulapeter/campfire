@@ -64,7 +64,6 @@ internal fun StepTrackCells(
         )
         return
     }
-    val isDrum = track.instrument?.isDrum == true
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -76,7 +75,6 @@ internal fun StepTrackCells(
                     width = stepWidth,
                     isBeatStart = index % stepsPerBeat == 0,
                     isLit = litStep == LitStep(bar = bar, step = index),
-                    isDrum = isDrum,
                     onTapped = { onCellTapped(bar, index) },
                 )
             }
@@ -99,20 +97,19 @@ private fun StepCell(
     width: Dp,
     isBeatStart: Boolean,
     isLit: Boolean,
-    isDrum: Boolean,
     onTapped: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val isSounding = step !is BackingStep.Rest && step !is BackingStep.Hold
     val container = when {
         isLit -> colors.primary
-        isSounding -> if (isDrum) colors.secondaryContainer else colors.tertiaryContainer
+        isSounding -> colors.primaryContainer
         isBeatStart -> colors.surfaceContainerHighest
         else -> colors.surfaceContainerHigh
     }
     val content = when {
         isLit -> colors.onPrimary
-        isSounding -> if (isDrum) colors.onSecondaryContainer else colors.onTertiaryContainer
+        isSounding -> colors.onPrimaryContainer
         else -> colors.onSurfaceVariant
     }
     val description = stepDescriptionOf(step)
