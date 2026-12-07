@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
@@ -81,10 +82,11 @@ fun BackingScreen(
     val trackMix by player.trackMix.collectAsStateWithLifecycle()
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val changeStyle: ((BackingStyle, StepGrid) -> BackingStyle) -> Unit = { edit -> changeDraft { current -> withStyleEdited(current, edit) } }
-    val openedGridTrack = openedTrack?.let { grid?.tracks?.getOrNull(it) }
-    if (style != null && openedGridTrack != null) {
+    val opened = openedTrack
+    if (style != null && grid != null && opened != null) {
         BackingTrackSheetHost(
-            track = openedGridTrack,
+            index = opened,
+            grid = grid,
             canRemove = style.tracks.size > 1,
             player = player,
             onStyleChanged = changeStyle,
@@ -172,36 +174,47 @@ private fun withStyleEdited(text: String, edit: (BackingStyle, StepGrid) -> Back
 }
 
 /**
- * The sheet of [track]: its mix is the player's for the session, its instrument and its removal are written into the
- * draft's style. A track removed takes its place in the mix with it, so the tracks after it keep their own.
+ * The sheet of the track at [index] of [grid]: its mix is the player's for the session, its instrument and its removal
+ * are written into the draft's style. A track removed takes its place in the mix with it, so the tracks after it keep
+ * their own. Once Remove is pressed the sheet shows the track and its level as they were until it has slid out, every
+ * control inert: [index] then names the next track, whose title and mix the sheet would show, or none, which would take
+ * the sheet away at once.
  */
 @Composable
 private fun BackingTrackSheetHost(
-    track: StepGridTrack,
+    index: Int,
+    grid: StepGrid,
     canRemove: Boolean,
     player: BackingPlayer,
     onStyleChanged: (edit: (BackingStyle, StepGrid) -> BackingStyle) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var removed by remember { mutableStateOf<Pair<StepGridTrack, BackingTrackLevel>?>(null) }
     val trackMix by player.trackMix.collectAsStateWithLifecycle()
-    val level = trackMix.of(track.index)
+    val track = removed?.first ?: grid.tracks.getOrNull(index) ?: return
+    val level = removed?.second ?: trackMix.of(track.index)
+    val isRemoved = removed != null
     BackingTrackSheet(
         title = trackNameOf(track),
         level = level,
         instrument = track.instrument,
-        canRemove = canRemove,
-        onLevelChanged = { changed ->
+        canRemove = isRemoved || canRemove,
+        onLevelChanged = onLevelChanged@{ changed ->
+            if (isRemoved) return@onLevelChanged
             when {
                 changed.isMuted != level.isMuted -> println(if (changed.isMuted) "Backing track muted" else "Backing track unmuted")
                 changed.isSoloed != level.isSoloed -> println(if (changed.isSoloed) "Backing track soloed" else "Backing track unsoloed")
             }
             player.updateTrackMix { withTrack(track.index) { changed } }
         },
-        onInstrumentPicked = { instrument ->
+        onInstrumentPicked = onInstrumentPicked@{ instrument ->
+            if (isRemoved) return@onInstrumentPicked
             println("Backing track instrument changed: ${instrument.id}")
             onStyleChanged { current, _ -> current.withTrackInstrument(track.index, instrument) }
         },
-        onRemove = {
+        onRemove = onRemove@{
+            if (isRemoved) return@onRemove
+            removed = track to level
             println("Backing track removed")
             player.updateTrackMix { withoutTrack(track.index) }
             onStyleChanged { current, _ -> current.withTrackRemoved(track.index) }

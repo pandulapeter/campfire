@@ -46,27 +46,39 @@ internal fun BackingChordLaneHost(
     val beat by heardBeat.collectAsStateWithLifecycle()
     val litBar = beat?.accompanimentBar?.takeIf { loop != null }?.let(lane::litBarOf)
     var openedBar by remember { mutableStateOf<Int?>(null) }
-    val change = { edit: ChordLane.(String) -> String -> onDraftChanged { current -> chordLaneOf(current)?.edit(current) ?: current } }
+    // The lane as it was when Remove was pressed, drawn until the sheet has slid out: the bar's index then names the
+    // next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
+    var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
+    val change = { edit: ChordLane.(String) -> String ->
+        if (removedFrom == null) onDraftChanged { current -> chordLaneOf(current)?.edit(current) ?: current }
+    }
     val opened = openedBar
-    val bar = opened?.let(lane.bars::getOrNull)
+    val shown = removedFrom ?: lane
+    val bar = opened?.let(shown.bars::getOrNull)
     if (opened != null && bar != null) {
         BackingBarSheet(
             number = opened + 1,
             cells = editableCellsOf(bar),
-            chordBefore = { cell -> chordBefore(lane.bars, opened, cell) },
+            chordBefore = { cell -> chordBefore(shown.bars, opened, cell) },
             keys = keys,
             notation = notation,
-            canRemove = lane.bars.size > 1,
+            canRemove = shown.bars.size > 1,
             onCellsChanged = { cells -> change { current -> withBar(current, opened, cells) } },
             onRepeat = {
                 println("Backing bar repeated")
                 change { current -> withBarRepeated(current, opened) }
             },
             onRemove = {
-                println("Backing bar removed")
-                change { current -> withBarRemoved(current, opened) }
+                if (removedFrom == null) {
+                    println("Backing bar removed")
+                    change { current -> withBarRemoved(current, opened) }
+                    removedFrom = lane
+                }
             },
-            onDismiss = { openedBar = null },
+            onDismiss = {
+                openedBar = null
+                removedFrom = null
+            },
         )
     }
     BackingChordLane(

@@ -13,20 +13,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -39,17 +43,23 @@ import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step
+import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
+import com.pandulapeter.campfire.presentation.resources.backing_track_settings
+import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.preferences_page_playback
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
@@ -199,12 +209,65 @@ internal class BackingFlowTest {
         assertTrue(bars[1].boundsInRoot.width > bars[2].boundsInRoot.width, "A bar of four parts is no wider than a bar of one chord.")
     }
 
+    @Test
+    fun `a removed track’s sheet slides out showing that track`() = runAppTest {
+        openBacking()
+        // The first built-in's bass and guitar, and a kick added as the third row.
+        tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_kick)) and hasClickAction())
+        val kick = string(Res.string.backing_kick)
+        val guitar = string(Res.string.instrument_guitar)
+        val inSheet = hasAnyAncestor(isDialog())
+        val mute = hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet
+        onNode(trackHead(kick)).performScrollTo()
+        tap(trackHead(kick))
+        tap(mute)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+
+        tap(trackHead(guitar))
+        mainClock.autoAdvance = false
+        onNode(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
+        repeat(2) { mainClock.advanceTimeByFrame() }
+        onNode(hasText(guitar) and isSelected() and inSheet).assertExists("The sheet sliding out shows another track.")
+        onNode(mute).assertIsOff()
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val heads = onAllNodes(isTrackHead()).fetchSemanticsNodes()
+        assertEquals(listOf(string(Res.string.instrument_bass), kick), heads.map { it.config[SemanticsProperties.Text].joinToString() })
+    }
+
+    @Test
+    fun `the last bar’s sheet slides out after its removal`() = runAppTest {
+        openBacking()
+        onNode(laneBar(4)).performScrollTo()
+        tap(laneBar(4))
+        val inSheet = hasAnyAncestor(isDialog())
+        val repeatBar = hasText(string(Res.string.backing_repeat_bar)) and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(repeatBar).fetchSemanticsNodes().isNotEmpty() }
+        mainClock.autoAdvance = false
+        onNode(hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet).performClick()
+        mainClock.advanceTimeByFrame()
+        onNode(repeatBar).assertExists("The removed bar's sheet left at once instead of sliding out.")
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertTrue(onAllNodes(laneBar(4)).fetchSemanticsNodes().isEmpty(), "The last bar was not removed.")
+    }
+
     /** A draft in C whose bars hold long names, parts, and halves, which a few semitones up lengthen further. */
     private fun longChordsDraft(): String {
         val text = "{key: C}\n{tempo: 120}\n{time: 4/4}\n\n{start_of_grid}\n" +
             "| Cm7~Fsus4 . Ebmaj7 . | Bbdim7~Ebm7b5 . Gm7~Csus2 F7 | C . . . |\n{end_of_grid}\n"
         val style = runBlocking { BuiltInBackingStyles.read(BuiltInBackingStyles.ids.first()) }
         return BackingDraftText.withStyle(text, checkNotNull(style))
+    }
+
+    private fun AppTestScope.trackHead(name: String) = hasText(name) and isTrackHead()
+
+    /** A track's head, the one node whose click opens the track's sheet. */
+    private fun AppTestScope.isTrackHead(): SemanticsMatcher {
+        val label = string(Res.string.backing_track_settings)
+        return SemanticsMatcher("opens a track's sheet") { node -> node.config.getOrNull(SemanticsActions.OnClick)?.label == label }
     }
 
     private fun AppTestScope.laneBar(number: Int) = hasContentDescription(string(Res.string.backing_bar, number)) and hasClickAction()
