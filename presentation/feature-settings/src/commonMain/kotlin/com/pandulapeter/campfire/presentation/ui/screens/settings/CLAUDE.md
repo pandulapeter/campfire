@@ -113,7 +113,7 @@ Features (Settings → Features):
   The Song page's Dock section takes the song's part alone (`isDockMetronomeEnabled`, device-local), and its Tuner
   (`isDockTunerEnabled`) moves the tuner between the dock's instrument card and the song's menu.
 - **Backing tracks** (`areBackingTracksEnabled`, after Tuner): the Backing screen and the mixer section beside the
-  metronome's Playback section (`ui/backing`'s `BackingMixerSection`).
+  metronome's Playback section (`ui/backing`'s `BackingSection`).
 - **Tuner**: its tab and the sheet's entry, song details' (the dock's card, the menu, U), and with them every way to ask
   for the microphone.
 - **Chords** (`isChordLibraryEnabled`): the Chords tab and the scale sheet's chord rows, whatever songs show.

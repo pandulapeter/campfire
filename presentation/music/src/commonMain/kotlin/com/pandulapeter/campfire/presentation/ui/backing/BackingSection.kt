@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
  * keeps the volume for when it is switched on again, where the click's volume at zero is its only mute.
  */
 @Composable
-fun BackingMixerSection(
+fun BackingSection(
     metronomeController: MetronomeController,
 ) {
     val isShown by metronomeController.areBackingTracksEnabled.collectAsStateWithLifecycle()

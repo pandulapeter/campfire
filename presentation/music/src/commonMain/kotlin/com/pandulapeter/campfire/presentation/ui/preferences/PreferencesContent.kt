@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSection
-import com.pandulapeter.campfire.presentation.ui.backing.BackingMixerSection
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSection
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
@@ -91,7 +91,7 @@ fun PreferencesContent(
                 )
                 PreferencesPage.METRONOME -> {
                     MetronomePlaybackSection(metronomeController = metronomeController)
-                    BackingMixerSection(metronomeController = metronomeController)
+                    BackingSection(metronomeController = metronomeController)
                 }
             }
         }
