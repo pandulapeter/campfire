@@ -110,7 +110,7 @@ fun BackingScreen(
             onRedo = { controller.redoBacking() },
             onClickToggled = player::toggleClick,
             onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
-            onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.PLAYBACK)) },
+            onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
         )
         BackingSettingsRow(

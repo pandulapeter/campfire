@@ -30,9 +30,9 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 /**
  * How a backing is played on this device: its count-in from silence (`UserPreferences.backingCountInBars`), and its mix
  * (`UserPreferences.backingMixer`), each kind of instrument switched on or off and its volume under it, so that a player
- * who plays the bass part themselves takes the bass out. It stands after `MetronomePlaybackSection` on the Playback
- * page of the Settings and of the Preferences sheet, since a backing is a layer of the click's engine, though not on the
- * Metronome tab, which plays no backing, and it is gone with the Backing tracks feature off. A mute keeps the volume for when it is switched on again, where the click's volume at zero is its only mute.
+ * who plays the bass part themselves takes the bass out. It is the Backing page of the Settings and of the Preferences
+ * sheet, the one the Backing screen's sheet opens on, never on the Metronome tab, which plays no backing, and it is gone
+ * with the Backing tracks feature off. A mute keeps the volume for when it is switched on again, where the click's volume at zero is its only mute.
  */
 @Composable
 fun BackingSection(

@@ -21,18 +21,20 @@ class SettingsTabsTest {
         assertEquals(SettingsTab.entries, settingsTabs(userPreferences = testPreferences()))
 
     @Test
-    fun `the song tab goes with the songs and the playback tab with both the metronome and the backing tracks`() = assertEquals(
-        SettingsTab.entries - SettingsTab.SONG - SettingsTab.PLAYBACK,
+    fun `the song tab goes with the songs and the metronome tab with both the metronome and the backing tracks`() = assertEquals(
+        SettingsTab.entries - SettingsTab.SONG - SettingsTab.METRONOME - SettingsTab.BACKING,
         settingsTabs(userPreferences = testPreferences().copy(areSongsEnabled = false, isMetronomeEnabled = false, areBackingTracksEnabled = false)),
     )
 
     @Test
-    fun `the playback tab stays while either the metronome or the backing tracks are on`() {
-        listOf(
-            testPreferences().copy(isMetronomeEnabled = false),
-            testPreferences().copy(areBackingTracksEnabled = false),
-        ).forEach { preferences ->
-            assertEquals(SettingsTab.entries, settingsTabs(userPreferences = preferences))
-        }
-    }
+    fun `the metronome tab stays while the backing tracks are on - their click playing in it`() = assertEquals(
+        SettingsTab.entries,
+        settingsTabs(userPreferences = testPreferences().copy(isMetronomeEnabled = false)),
+    )
+
+    @Test
+    fun `the backing tab goes with the backing tracks - the metronome tab staying with the metronome`() = assertEquals(
+        SettingsTab.entries - SettingsTab.BACKING,
+        settingsTabs(userPreferences = testPreferences().copy(areBackingTracksEnabled = false)),
+    )
 }

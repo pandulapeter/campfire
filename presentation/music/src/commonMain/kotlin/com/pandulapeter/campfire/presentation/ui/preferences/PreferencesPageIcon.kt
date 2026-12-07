@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.ic_settings
 import com.pandulapeter.campfire.presentation.resources.ic_songs
 import com.pandulapeter.campfire.presentation.ui.chords.ChordsIcon
@@ -32,8 +33,9 @@ fun PreferencesPageIcon(
     PreferencesPage.SONG -> Icon(painter = painterResource(Res.drawable.ic_songs), contentDescription = null)
     PreferencesPage.CHORDS -> ChordsIcon(isKeyboard = isKeyboard)
     // At rest: a page button is no click to follow.
-    PreferencesPage.PLAYBACK -> MetronomeIcon(
+    PreferencesPage.METRONOME -> MetronomeIcon(
         beat = remember { MetronomeIconBeat(swingState = Animatable(0f), pulseState = Animatable(0f)) },
         contentDescription = null,
     )
+    PreferencesPage.BACKING -> Icon(painter = painterResource(Res.drawable.ic_backing), contentDescription = null)
 }

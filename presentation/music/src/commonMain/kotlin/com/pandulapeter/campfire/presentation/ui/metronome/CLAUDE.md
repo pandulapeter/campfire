@@ -80,7 +80,7 @@ clock with the metronome" rules:
 ### The panel and the song's tempo chip
 
 - **The tab's header is the panel** (`MetronomePanel`): the beat row and play / stop, at the end because the phone is
-  held there. Sound, subdivision, and volume are the Click section's (the tab's and the Preferences' Playback page).
+  held there. Sound, subdivision, and volume are the Click section's (the tab's and the Preferences' Metronome page).
   A lit beat also swells, since in the light theme an accent at rest is already half the lit color.
 - **A song's click is in its dock** (`screens/songDetails/dock`): the tempo chip (the number, a small beat row that only
   shows the bar, play / stop in place) ends it, and its number opens the Tempo sheet, where the stepper, Tap, and the

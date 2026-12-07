@@ -582,7 +582,6 @@
     <string name="settings_attachments_description">Přikládat k písním soubory, například PDF s notami nebo nahrávku, a otevírat je přímo z písně</string>
     <string name="settings_group_song_page">Čtení</string>
     <string name="preferences_page_song">Píseň</string>
-    <string name="preferences_page_playback">Přehrávání</string>
     <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Názvy</string>
     <string name="settings_instrument">Nástroj</string>

@@ -586,7 +586,6 @@
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_group_song_page">Читання</string>
     <string name="preferences_page_song">Пісня</string>
-    <string name="preferences_page_playback">Відтворення</string>
     <string name="settings_group_diagrams">Діаграми</string>
     <string name="settings_group_chord_names">Назви</string>
     <string name="settings_instrument">Інструмент</string>

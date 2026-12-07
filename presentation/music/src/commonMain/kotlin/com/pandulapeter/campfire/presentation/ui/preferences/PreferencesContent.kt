@@ -89,10 +89,8 @@ fun PreferencesContent(
                     preferencesController = preferencesController,
                     showDialog = showDialog,
                 )
-                PreferencesPage.PLAYBACK -> {
-                    MetronomePlaybackSection(metronomeController = metronomeController)
-                    BackingSection(metronomeController = metronomeController)
-                }
+                PreferencesPage.METRONOME -> MetronomePlaybackSection(metronomeController = metronomeController)
+                PreferencesPage.BACKING -> BackingSection(metronomeController = metronomeController)
             }
         }
     }

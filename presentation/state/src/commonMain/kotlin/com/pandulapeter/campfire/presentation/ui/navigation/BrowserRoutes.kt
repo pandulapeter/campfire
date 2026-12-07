@@ -356,14 +356,12 @@ object BrowserRoutes {
     /**
      * The tab a path segment names, where the addresses of tabs since split into others or folded into one are still in
      * bookmarks: `songs`, how a song is read, is the Song tab's, `preferences`, which held every page, General's,
-     * `sharing`, whose links are listed in the Library tab, Library's, and `metronome`, the name of the Playback tab
-     * before the backing's settings joined it, Playback's.
+     * and `sharing`, whose links are listed in the Library tab, Library's.
      */
     private fun settingsTabOf(segment: String) = SettingsTab.entries.firstOrNull { it.pathSegment == segment } ?: when (segment) {
         SONGS -> SettingsTab.SONG
         PREFERENCES -> SettingsTab.GENERAL
         SHARING -> SettingsTab.LIBRARY
-        METRONOME -> SettingsTab.PLAYBACK
         else -> null
     }
 

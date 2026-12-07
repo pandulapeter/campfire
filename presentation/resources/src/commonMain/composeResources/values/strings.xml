@@ -545,7 +545,6 @@
     <string name="settings_attachments_description">Attach files to songs, such as a PDF of the sheet music or a recording, and open them from the song</string>
     <string name="settings_group_song_page">Reading</string>
     <string name="preferences_page_song">Song</string>
-    <string name="preferences_page_playback">Playback</string>
     <string name="settings_group_diagrams">Diagrams</string>
     <string name="settings_group_chord_names">Names</string>
     <string name="settings_instrument">Instrument</string>

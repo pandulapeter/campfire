@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.navigation
 
 /**
  * The tabs of the settings screen, in the order they are read in: the Preferences' pages first (how the app looks and
- * read only mode, how a song is read, how chords are drawn and written, how a click and a backing are played), each the
+ * read only mode, how a song is read, how chords are drawn and written, how the click is played, how a backing is played), each the
  * same component the Preferences sheet shows under the same name, then where the library is and where else it goes, then what of it is
  * shared as links, then which of the app's parts it has at all, and what the app is last. General is what the screen
  * opens on ([HOME]), and read only mode is its first row: that switch decides what the rest of the app is still allowed
@@ -21,7 +21,8 @@ enum class SettingsTab {
     GENERAL,
     SONG,
     CHORDS,
-    PLAYBACK,
+    METRONOME,
+    BACKING,
     LIBRARY,
     FEATURES,
     ABOUT,

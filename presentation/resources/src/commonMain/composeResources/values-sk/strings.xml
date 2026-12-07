@@ -583,7 +583,6 @@
     <string name="settings_attachments_description">Prikladá k piesňam súbory, napríklad PDF s notami alebo nahrávku, a otvára ich priamo z piesne</string>
     <string name="settings_group_song_page">Čítanie</string>
     <string name="preferences_page_song">Pieseň</string>
-    <string name="preferences_page_playback">Prehrávanie</string>
     <string name="settings_group_diagrams">Diagramy</string>
     <string name="settings_group_chord_names">Názvy</string>
     <string name="settings_instrument">Nástroj</string>

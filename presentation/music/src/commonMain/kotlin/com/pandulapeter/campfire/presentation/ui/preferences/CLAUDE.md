@@ -10,10 +10,10 @@
 
 # :presentation — ui/preferences
 
-How the app looks and a song is read, played, clicked, and backed: four pages, each drawn identically as a Settings tab of its
+How the app looks and a song is read, played, clicked, and backed: five pages, each drawn identically as a Settings tab of its
 own name and as a page of the Preferences sheet (`dialogs/songDisplay/PreferencesSheet.kt`, `PreferencesContent`). **Never a second UI for the
-same setting**: a page is one component wherever it appears (the Playback page is `ui/metronome`'s
-`MetronomePlaybackSection` and `ui/backing`'s `BackingSection`; the Metronome tab's second section is the first alone).
+same setting**: a page is one component wherever it appears (the Metronome page is `ui/metronome`'s
+`MetronomePlaybackSection`, also the Metronome screen's second section, and the Backing page `ui/backing`'s `BackingSection`).
 
 ## Layout
 
@@ -31,10 +31,10 @@ same setting**: a page is one component wherever it appears (the Playback page i
   Tooltips switch; Language), **Song** (layout and, under pages, turn by; the Chords switch, i.e. lyrics only, section numbers; then Setlists, with the setlists
   feature (Confirm the next song, Keep scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own Metronome and Tuner, every switch that adds to
   song details' dock in one section), **Chords** (Diagrams: the instrument and tuning, degrees; Names: notation,
-  accidentals, chord names with a capo, capo keeps the key), **Playback** (Click: sound, volume, subdivision, tempo
-  change, visual beat, vibrate; then Backing tracks, the count-in and mixer, `BackingSection`, with that feature on;
-  named for both, as it holds either alone: the Click section stays with the metronome off, since a backing's click and
-  count-in play in it). Same order everywhere.
+  accidentals, chord names with a capo, capo keeps the key), **Metronome** (Click: sound, volume, subdivision, tempo
+  change, visual beat, vibrate; it stays with the metronome off while the backing tracks are on, since a backing's click
+  and count-in play in it), **Backing** (Backing tracks: the count-in and mixer, `BackingSection`, with that feature
+  on; the Backing screen's name and icon). Same order everywhere.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
   scrolls it to the top.
 - Nothing is typed into the Preferences, so the pinned buttons never meet the keyboard.
@@ -42,12 +42,14 @@ same setting**: a page is one component wherever it appears (the Playback page i
 ## Contexts (`PreferencesContext`, `preferencesPages`, tested)
 
 - A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has
-  every page, the Chords and Scales tabs General and Chords, the Backing screen General and Playback. A page whose
-  feature is off goes (Song with the songs; Playback in song details with the metronome or with the song's toolbar
-  metronome, the sheet's only click there, and on the Backing screen with the backing tracks); General and Chords
-  always stay.
+  every page but Backing (it plays no backing yet), the Chords and Scales tabs General and Chords, the Backing screen
+  General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page whose
+  feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's toolbar
+  metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with the
+  metronome off too; Backing with the backing tracks); General and Chords always stay.
 - The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' menu, General
-  from the read only mark, Playback from the Backing screen's top row (`ui/screens/backing`), Chords from the Chords
+  from the read only mark, Backing from the Backing screen's top row (`ui/screens/backing`), as its count-in and mix
+  are nowhere on that screen, Chords from the Chords
   and Scales tabs, whose way in is a one-button pill floating on the New button's spot (`PreferencesPill`, the list
   screens' `FloatingPill`), staying put while the page scrolls under it; their instrument line keeps its room, and the
   pinned search narrows by it as it arrives.

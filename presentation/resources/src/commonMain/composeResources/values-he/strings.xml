@@ -585,7 +585,6 @@
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="preferences_page_song">שיר</string>
-    <string name="preferences_page_playback">ניגון</string>
     <string name="settings_group_diagrams">דיאגרמות</string>
     <string name="settings_group_chord_names">שמות</string>
     <string name="settings_instrument">כלי נגינה</string>

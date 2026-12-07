@@ -16,8 +16,8 @@ import kotlin.test.assertEquals
 class PreferencesPagesTest {
 
     @Test
-    fun `song details shows every page - general first`() = assertEquals(
-        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.PLAYBACK),
+    fun `song details shows every page but the backing - general first`() = assertEquals(
+        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences()),
     )
 
@@ -39,23 +39,31 @@ class PreferencesPagesTest {
     }
 
     @Test
-    fun `the playback page goes with the song’s own click taken out of its toolbar`() = assertEquals(
+    fun `the metronome page goes with the song’s own click taken out of its toolbar`() = assertEquals(
         listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences().copy(isDockMetronomeEnabled = false)),
     )
 
     @Test
-    fun `the backing screen shows the general and the playback pages - the metronome switched off or not`() {
+    fun `the backing screen shows the general - the metronome - and the backing pages - the metronome switched off or not`() {
         listOf(testPreferences(), testPreferences().copy(isMetronomeEnabled = false, isDockMetronomeEnabled = false)).forEach { preferences ->
             assertEquals(
-                listOf(PreferencesPage.GENERAL, PreferencesPage.PLAYBACK),
+                listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING),
                 preferencesPages(context = PreferencesContext.BACKING, userPreferences = preferences),
             )
         }
     }
 
     @Test
-    fun `preferences not yet read show every page`() {
-        assertEquals(PreferencesPage.entries, preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = null))
+    fun `the backing page goes with the backing tracks`() = assertEquals(
+        listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME),
+        preferencesPages(context = PreferencesContext.BACKING, userPreferences = testPreferences().copy(areBackingTracksEnabled = false)),
+    )
+
+    @Test
+    fun `preferences not yet read show every page of the context`() {
+        PreferencesContext.entries.forEach { context ->
+            assertEquals(context.pages, preferencesPages(context = context, userPreferences = null))
+        }
     }
 }

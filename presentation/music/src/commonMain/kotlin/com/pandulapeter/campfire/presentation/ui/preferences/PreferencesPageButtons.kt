@@ -42,9 +42,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
+import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.settings_general
-import com.pandulapeter.campfire.presentation.resources.preferences_page_playback
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.connectedButtonShapes
@@ -162,11 +163,12 @@ private fun PreferencesPage.label() = stringResource(
         PreferencesPage.GENERAL -> Res.string.settings_general
         PreferencesPage.SONG -> Res.string.preferences_page_song
         PreferencesPage.CHORDS -> Res.string.chords
-        PreferencesPage.PLAYBACK -> Res.string.preferences_page_playback
+        PreferencesPage.METRONOME -> Res.string.metronome
+        PreferencesPage.BACKING -> Res.string.backing
     },
 )
 
-/** How much wider than each of the others the picked button is: enough for "Playback" beside its icon at 360dp. */
+/** How much wider than each of the others the picked button is: enough for "Metronome" beside its icon at 360dp. */
 private const val SELECTED_BUTTON_WEIGHT = 2.5f
 
 /** Material's 16dp at each side of a small button's content left the picked one's name too little room. */

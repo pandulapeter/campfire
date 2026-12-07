@@ -142,7 +142,7 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   built-ins and every distinct style found in the library (read with the song summaries), each named with the
   song it came from.
 - **Per device, never in the file:** volume per instrument kind and mutes (the cheap answer to "I play the bass part
-  myself"), in a Backing section after the metronome's Click section, on the tab and on the Preferences' Playback page.
+  myself"), on the Preferences' Backing page and its Settings tab.
 
 ### Where it is played: embedded, and a screen of its own
 
@@ -447,8 +447,8 @@ are as "One clock with the metronome" says, the engine stopping once both layers
 backing. `CampfireDestination.Backing` is the third screen allowed to play. Stored:
 `UserPreferences.areBackingTracksEnabled` (on; `FeatureSwitches`, `isEnabled`) and `backingMixer` (a volume and mute per
 `BackingMixKind`, `MetronomeController.updateBackingMixer`, debounced), drawn as the Backing tracks row of Settings →
-Features and `BackingSection` (the count-in, then a switch and a volume per kind) after the metronome's Click section,
-on the Preferences' Playback page (opened from the Backing screen's top row too). Breadcrumbs: start (style kind, signature, bars,
+Features and `BackingSection` (the count-in, then a switch and a volume per kind) as the Preferences' Backing page
+(which the Backing screen's top row opens the sheet on). Breadcrumbs: start (style kind, signature, bars,
 the bars counted in or joining), stop, why the engine ended it, and the count-in picked.
 
 - Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
@@ -532,6 +532,7 @@ iPhone, and laptop speakers.
   the grid's tempo is the song's, so `stop()` keeps the engine where the screen has a click of its own (`clickPattern()`
   is a song's) and `hasJoinedClick` decides only on the Backing screen; or stop both, which the joined case then needs
   too.
+- The Backing page joins song details' Preferences sheet (`PreferencesContext.SONG_DETAILS`) once a song plays a backing.
 - A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
   bar; the Features switch takes it away.
 

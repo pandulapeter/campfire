@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 
 /**
- * Settings' General, Song, Chords, and Playback tabs as one sheet over the screen it was opened from
+ * Settings' General, Song, Chords, Metronome, and Backing tabs as one sheet over the screen it was opened from
  * ([DialogType.Preferences]), with only the pages that change something there: the same rows, written at once as they are there, so the screen behind the sheet changes as a
  * switch is flipped. It opens on the page its caller names, as tall as that page; each page scrolls on its own above the
  * buttons that pick another ([PreferencesFrame]), which stay pinned at the bottom of the sheet.

@@ -545,7 +545,6 @@
     <string name="settings_attachments_description">Fájlok csatolása a dalokhoz, például a kotta PDF-je vagy egy felvétel, és megnyitásuk a dalból</string>
     <string name="settings_group_song_page">Olvasás</string>
     <string name="preferences_page_song">Dal</string>
-    <string name="preferences_page_playback">Lejátszás</string>
     <string name="settings_group_diagrams">Ábrák</string>
     <string name="settings_group_chord_names">Nevek</string>
     <string name="settings_instrument">Hangszer</string>

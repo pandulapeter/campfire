@@ -545,7 +545,6 @@
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
     <string name="settings_group_song_page">Lezen</string>
     <string name="preferences_page_song">Nummer</string>
-    <string name="preferences_page_playback">Afspelen</string>
     <string name="settings_group_diagrams">Diagrammen</string>
     <string name="settings_group_chord_names">Namen</string>
     <string name="settings_instrument">Instrument</string>

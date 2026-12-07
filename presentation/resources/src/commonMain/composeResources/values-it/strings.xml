@@ -545,7 +545,6 @@
     <string name="settings_attachments_description">Allega file alle canzoni, come un PDF dello spartito o una registrazione, e li apre dalla canzone</string>
     <string name="settings_group_song_page">Lettura</string>
     <string name="preferences_page_song">Canzone</string>
-    <string name="preferences_page_playback">Riproduzione</string>
     <string name="settings_group_diagrams">Diagrammi</string>
     <string name="settings_group_chord_names">Nomi</string>
     <string name="settings_instrument">Strumento</string>

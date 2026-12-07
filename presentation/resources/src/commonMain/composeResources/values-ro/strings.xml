@@ -586,7 +586,6 @@
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="preferences_page_song">Cântec</string>
-    <string name="preferences_page_playback">Redare</string>
     <string name="settings_group_diagrams">Diagrame</string>
     <string name="settings_group_chord_names">Nume</string>
     <string name="settings_instrument">Instrument</string>

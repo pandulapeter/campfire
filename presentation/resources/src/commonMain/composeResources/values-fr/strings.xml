@@ -548,7 +548,6 @@
     <string name="settings_attachments_description">Joint des fichiers aux chansons, comme un PDF de la partition ou un enregistrement, et les ouvre depuis la chanson</string>
     <string name="settings_group_song_page">Lecture</string>
     <string name="preferences_page_song">Chanson</string>
-    <string name="preferences_page_playback">Lecture</string>
     <string name="settings_group_diagrams">Diagrammes</string>
     <string name="settings_group_chord_names">Noms</string>
     <string name="settings_instrument">Instrument</string>

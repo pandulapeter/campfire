@@ -23,7 +23,7 @@
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.
 - **Preferences** (`ic_tune`, song details' menu entry's icon and name) is a button of the pill, not a menu of one
-  entry: the sheet (`PreferencesContext.BACKING`: General and the Playback page) opens on the Playback page, where the
+  entry: the sheet (`PreferencesContext.BACKING`: General, Metronome, and Backing) opens on the Backing page, where the
   backing's count-in and mix are; the dialog breadcrumb names it.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a

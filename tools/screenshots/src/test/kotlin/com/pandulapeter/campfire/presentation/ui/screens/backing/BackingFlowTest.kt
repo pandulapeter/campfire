@@ -74,7 +74,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_start
-import com.pandulapeter.campfire.presentation.resources.preferences_page_playback
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
@@ -191,7 +190,7 @@ internal class BackingFlowTest {
 
     @Test
     fun `two bars of count-in picked in the Settings reach a backing started from silence and a second start`() = runAppTest {
-        openSettingsTab(string(Res.string.preferences_page_playback))
+        openSettingsTab(string(Res.string.backing))
         val twoBars = hasText(pluralString(Res.plurals.backing_count_in_bars, 2)) and hasClickAction()
         onNode(twoBars).performScrollTo()
         tap(twoBars)
@@ -204,7 +203,7 @@ internal class BackingFlowTest {
         assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment?.countInBars)
 
         restart()
-        openSettingsTab(string(Res.string.preferences_page_playback))
+        openSettingsTab(string(Res.string.backing))
         onNode(twoBars).performScrollTo()
         onNode(twoBars).assertIsSelected()
     }
