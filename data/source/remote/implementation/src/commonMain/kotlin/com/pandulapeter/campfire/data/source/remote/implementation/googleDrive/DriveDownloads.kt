@@ -48,15 +48,17 @@ internal class DriveDownloads(
      */
     private suspend fun downloadById(id: String, maxSize: Long, tooLarge: (revision: String) -> Nothing): RemoteDocument {
         var currentId = id
-        var followed = 0
+        val followed = mutableSetOf(id)
         var mismatches = 0
         while (true) {
             val metadata = requests.get(currentId) ?: throw DriveApiException(HttpStatusCode.NotFound.value, "notFound")
             if (metadata.trashed) {
+                // A chain that comes back to a version already read has no live end: none of it stands.
                 val replacement = metadata.appProperties[DriveRequests.SUPERSEDED_BY]
-                if (replacement == null || followed >= MAXIMUM_REPLACEMENTS_FOLLOWED) throw DriveApiException(HttpStatusCode.NotFound.value, "trashed")
+                if (replacement == null || followed.size > MAXIMUM_REPLACEMENTS_FOLLOWED || !followed.add(replacement)) {
+                    throw DriveApiException(HttpStatusCode.NotFound.value, "trashed")
+                }
                 currentId = replacement
-                followed++
                 continue
             }
             val file = metadata.toDriveFile() ?: throw DriveApiException(HttpStatusCode.OK.value, "not a file")

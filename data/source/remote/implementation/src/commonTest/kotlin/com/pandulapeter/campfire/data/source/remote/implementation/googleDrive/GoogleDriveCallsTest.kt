@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteRe
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.SharedLinkResult
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.StaleTrash
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -166,6 +167,28 @@ class GoogleDriveCallsTest {
         drive.beforeRequest = {}
         assertEquals(expected = listOf("early"), actual = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.bytes!!.decodeToString() })
         assertEquals(expected = "early", actual = late.downloadDocument("shared-links.json")!!.bytes.decodeToString())
+    }
+
+    @Test
+    fun `a folder document written again after a lost race stands while listings still show the version withdrawn`() = runTest {
+        val late = drive.provider().also { it.list() }
+        val early = drive.provider().also { it.list() }
+        var raced = false
+        drive.beforeRequest = { request ->
+            if (!raced && request.path.startsWith("/upload")) {
+                raced = true
+                written(early.uploadDocument("shared-links.json", "early".encodeToByteArray(), expectedRevision = null))
+            }
+        }
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = late.uploadDocument("shared-links.json", "late".encodeToByteArray(), expectedRevision = null))
+        drive.beforeRequest = {}
+        drive.trashListingLag = 20
+        drive.staleTrashShows = StaleTrash.BEFORE_TRASH
+        val standing = late.downloadDocument("shared-links.json")!!
+        written(late.uploadDocument("shared-links.json", "late again".encodeToByteArray(), expectedRevision = standing.revision))
+        assertEquals(expected = "late again", actual = late.downloadDocument("shared-links.json")?.bytes?.decodeToString())
+        assertEquals(expected = "late again", actual = drive.provider().downloadDocument("shared-links.json")?.bytes?.decodeToString())
+        assertEquals(expected = listOf("late again"), actual = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.bytes!!.decodeToString() })
     }
 
     @Test

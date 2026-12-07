@@ -100,9 +100,12 @@ internal object DriveListing {
 /** A change [DriveListing] asks of Drive, best effort: one not made is asked again by the next listing. */
 internal sealed interface DriveRepair {
 
+    /** The file changed. */
+    val id: String
+
     /** Trashes a file, marking it as replaced by [supersededBy], whose version stands for it. */
-    data class Trash(val id: String, val supersededBy: String) : DriveRepair
+    data class Trash(override val id: String, val supersededBy: String) : DriveRepair
 
     /** Gives a newer version of a name the conflict copy's name it is listed under. */
-    data class Rename(val id: String, val name: String) : DriveRepair
+    data class Rename(override val id: String, val name: String) : DriveRepair
 }

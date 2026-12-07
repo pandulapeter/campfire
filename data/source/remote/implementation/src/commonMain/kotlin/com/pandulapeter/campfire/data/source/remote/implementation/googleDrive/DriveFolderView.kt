@@ -126,15 +126,30 @@ internal class DriveFolderView(
             }
         }
         val resolution = DriveListing.resolve(files.mapValues { it.value.values.toList() })
-        repair(resolution.repairs)
+        val roles = files.flatMap { (role, roleFiles) -> roleFiles.keys.map { it to role } }.toMap()
+        repair(resolution.repairs, roles)
         return resolution.listed.mapValues { (_, listed) -> listed.map { it.file.copy(name = it.name) } }
     }
 
-    private suspend fun repair(repairs: List<DriveRepair>) = repairs.forEach { repair ->
+    /**
+     * Each repair made is recorded as this process's own write, so that its next listing, inside Drive's lag, does not
+     * read the file it just trashed as live (and trash the newer version in its favour) or find a renamed one under its
+     * old name. A file is trashed in favour of another only while that other one is live: a listing may show a version
+     * that is in fact trashed as live, and trashing the live one for it would leave no version of the name standing.
+     */
+    private suspend fun repair(repairs: List<DriveRepair>, roles: Map<String, DriveRole>) = repairs.forEach { repair ->
         try {
+            val role = roles[repair.id]
             when (repair) {
-                is DriveRepair.Trash -> requests.update(id = repair.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to repair.supersededBy))
-                is DriveRepair.Rename -> requests.update(id = repair.id, name = repair.name)
+                is DriveRepair.Trash -> {
+                    if (requests.get(repair.supersededBy)?.trashed != false) return@forEach
+                    requests.update(id = repair.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to repair.supersededBy))
+                    if (role != null) trashed(role, repair.id)
+                }
+                is DriveRepair.Rename -> {
+                    val renamed = requests.update(id = repair.id, name = repair.name)?.toDriveFile()
+                    if (role != null && renamed != null) written(role, renamed)
+                }
             }
         } catch (exception: CancellationException) {
             throw exception
