@@ -40,11 +40,23 @@ internal object BackingStyleLines {
     }
 
     /** The line opening [style], already normalized, in place of the one [written] was read from, if any. */
-    fun write(style: BackingStyle, written: Header?): String {
-        val quoted = if ('"' in style.name) "'${style.name}'" else "\"${style.name}\""
-        val attributes = listOf("$NAME=$quoted", "$TIME=\"${style.beats}/${style.unit}\"") + written?.otherAttributes.orEmpty()
-        return attributes.joinToString(" ", prefix = "{$BACKING_STYLE: ", postfix = "}")
+    fun write(style: BackingStyle, written: Header?): String =
+        line(listOf(nameAttribute(style.name), "$TIME=\"${style.beats}/${style.unit}\"") + written?.otherAttributes.orEmpty())
+
+    /**
+     * The style line [value] was read from, named [name], already normalized: its `name` attribute rewritten where it
+     * stands (first where it has none), every other attribute kept as written, in order; a value of no attributes, which
+     * is the name alone, becomes the `name` attribute.
+     */
+    fun renamed(value: String?, name: String): String {
+        val attributes = attributesOf(value?.trim().orEmpty()) ?: return line(listOf(nameAttribute(name)))
+        val written = attributes.map { if (it.name == NAME) nameAttribute(name) else it.written }
+        return line(if (attributes.any { it.name == NAME }) written else listOf(nameAttribute(name)) + written)
     }
+
+    private fun nameAttribute(name: String) = "$NAME=" + if ('"' in name) "'$name'" else "\"$name\""
+
+    private fun line(attributes: List<String>) = attributes.joinToString(" ", prefix = "{$BACKING_STYLE: ", postfix = "}")
 
     /**
      * The attributes [value] is written as, each a name, an `=`, and a value in either quotes, whitespace between them;

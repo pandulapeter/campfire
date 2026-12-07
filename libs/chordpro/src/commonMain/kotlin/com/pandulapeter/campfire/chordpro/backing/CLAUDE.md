@@ -68,9 +68,16 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   normalized style, and a second identical write changes nothing.
 - `withStyle` writes over the first style of the name. Each track line is matched to the first unused track with the
   same name and instrument, the rest in order to the tracks left; a line still reading as its track is kept as written,
-  one that does not is rewritten in its own column, one left unmatched is dropped, and tracks left over go after the
-  last track line kept, in its column. The file's order of the tracks already written wins. An unchanged style is the
-  text itself, byte for byte.
+  one that does not is rewritten in its own column, and one left unmatched is dropped. The lines kept keep their places
+  as a set, each place taking the line of the track the style's order puts there (an unchanged order moves nothing, a
+  comment line among them stays), and a track left over goes in its column right after the line of the track before
+  it in the style, else before the first track line, else after the style line. An unchanged style is the text itself,
+  byte for byte.
+- `withStyleRenamed` rewrites only the `name` of the first style of the name, where it stands (a bare-name line becomes
+  `name="…"`), and the `{x_campfire_backing}` line where it names that style. A new name that is empty or already a
+  style's changes nothing, so a rename never hides one style behind another.
+- `withoutStyle` takes out every style of the name (style and track lines), so a shadowed one never takes its place,
+  and the `{x_campfire_backing}` line naming it, so the song never falls to a built-in of that id by surprise.
 - A new style is one block (`linesOf`: the style line, then its tracks, steps in one column), directly after the
   `{x_campfire_backing}` line, else at the end of the directives the song opens with
   (`ChordProHeaderLayout.headerEndIndex`), never appended after the lyrics, unless that place would take another

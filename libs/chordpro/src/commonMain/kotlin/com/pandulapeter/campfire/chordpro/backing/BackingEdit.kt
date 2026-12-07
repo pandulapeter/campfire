@@ -18,12 +18,15 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
  */
 internal class BackingEdit {
 
-    /** By the index of a line's first written line: how many it is written over, and what replaces them (null: nothing). */
-    private val replacements = mutableMapOf<Int, Pair<Int, String?>>()
+    /** By the index of a line's first written line: how many it is written over, and the lines replacing them. */
+    private val replacements = mutableMapOf<Int, Pair<Int, List<String>>>()
     private val insertions = mutableMapOf<Int, MutableList<String>>()
 
-    fun replace(line: ChordProLineScanner.ScannedLine, newLine: String?) {
-        replacements[line.index] = line.writtenLines.size to newLine
+    fun replace(line: ChordProLineScanner.ScannedLine, newLine: String?) = replace(line, listOfNotNull(newLine))
+
+    /** Puts [newLines] in place of [line], written lines of another line moved here among them. */
+    fun replace(line: ChordProLineScanner.ScannedLine, newLines: List<String>) {
+        replacements[line.index] = line.writtenLines.size to newLines
     }
 
     /** Adds [lines] before the written line at [index], after anything replacing the line above it. */
@@ -43,7 +46,7 @@ internal class BackingEdit {
             if (replacement == null) {
                 output += lines[index++]
             } else {
-                replacement.second?.let(output::add)
+                output += replacement.second
                 index += replacement.first
             }
         }

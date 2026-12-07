@@ -57,9 +57,10 @@ public object ChordProBacking {
      *
      * Each track line of the style is matched to the first unused track with the same name and instrument, the rest in
      * order to the tracks left; a line still reading as its track is kept as written, one that does not is rewritten in
-     * its own column, one left unmatched is dropped, and tracks left over are added after the last track line, in its
-     * column. Every other line is kept, so a style that did not change leaves the text as it was, byte for byte. The
-     * order of the tracks already written is the file's: a style that only reorders them changes nothing.
+     * its own column, and one left unmatched is dropped. The track lines kept are then put in the style's order among
+     * the places they stand in, and a track left over goes in its column right after the line of the track before it
+     * in the style (before the first track line, or after the style line, where none is before it). Every other line is
+     * kept, so a style that did not change leaves the text as it was, byte for byte.
      */
     public fun withStyle(text: String, style: BackingStyle): String {
         val normalized = style.normalized()
@@ -74,22 +75,46 @@ public object ChordProBacking {
         val matches = matchTracks(written.map { it.second }, normalized.tracks)
         val column = written.asReversed().firstNotNullOfOrNull { BackingTrackLines.stepsColumn(it.first.raw) }
             ?: ((normalized.tracks.maxOfOrNull(BackingTrackLines::headerEnd) ?: 0) + 1)
-        var lastKept: ChordProLineScanner.ScannedLine? = null
-        written.forEachIndexed { index, (line, track) ->
-            val match = matches[index]
-            when {
-                match == null -> edit.replace(line, null)
-                normalized.tracks[match] == track -> lastKept = line
-                else -> {
-                    edit.replace(line, BackingTrackLines.write(normalized.tracks[match], BackingTrackLines.stepsColumn(line.raw) ?: column))
-                    lastKept = line
-                }
+        writeTracks(edit, block, normalized, written, matches, column)
+        return edit.applyTo(text)
+    }
+
+    /**
+     * The track lines of [block] as [style] writes them, [written] being its lines that read as tracks and [matches] the
+     * index in the style's tracks each is matched to. The matched lines keep their places as a set, each place taking
+     * the line of the track the style's order puts there, so that an unchanged order moves nothing.
+     */
+    private fun writeTracks(
+        edit: BackingEdit,
+        block: Block,
+        style: BackingStyle,
+        written: List<Pair<ChordProLineScanner.ScannedLine, BackingTrack>>,
+        matches: List<Int?>,
+        column: Int,
+    ) {
+        val newLines = written.mapIndexed { index, (line, track) ->
+            matches[index]?.let { match ->
+                if (style.tracks[match] == track) line.writtenLines else listOf(BackingTrackLines.write(style.tracks[match], BackingTrackLines.stepsColumn(line.raw) ?: column))
             }
         }
-        val after = lastKept ?: block.styleLine
-        val added = normalized.tracks.indices.filter { it !in matches }
-        edit.insert(after.index + after.writtenLines.size, added.map { BackingTrackLines.write(normalized.tracks[it], column) })
-        return edit.applyTo(text)
+        val places = written.indices.filter { matches[it] != null }
+        val ordered = places.sortedBy { matches[it] }
+        places.forEachIndexed { position, place ->
+            val line = written[place].first
+            val newLine = newLines[ordered[position]].orEmpty()
+            if (newLine != line.writtenLines) edit.replace(line, newLine)
+        }
+        written.indices.filter { matches[it] == null }.forEach { edit.replace(written[it].first, newLine = null) }
+        val placed = ordered.mapNotNull { matches[it] }
+        style.tracks.indices.filter { it !in matches }.forEach { added ->
+            val before = placed.count { it < added }
+            val index = when {
+                before > 0 -> written[places[before - 1]].first.let { it.index + it.writtenLines.size }
+                places.isNotEmpty() -> written[places.first()].first.index
+                else -> block.styleLine.index + block.styleLine.writtenLines.size
+            }
+            edit.insert(index, listOf(BackingTrackLines.write(style.tracks[added], column)))
+        }
     }
 
     /**
@@ -115,6 +140,45 @@ public object ChordProBacking {
         if (typed != null && !hasWritten) kept.add(ChordProHeaderLayout.headerEndIndex(kept), newLine)
         return if (kept == lines) text else ChordProLines.joinLines(kept, text)
     }
+
+    /**
+     * [text] with the first style named [name] named [newName] instead, both as [BackingStyle.normalized] writes a name:
+     * the `name` of its style line rewritten where it stands, every other attribute and every other line kept as
+     * written, and the `{x_campfire_backing}` line renamed with it where it names that style. [text] itself where no
+     * style has that name, or the new one is empty or already a style's (its own included), so that a rename never
+     * hides one style behind another.
+     */
+    public fun withStyleRenamed(text: String, name: String, newName: String): String {
+        val typed = BackingNormalization.name(newName)
+        val blocks = blocksIn(text)
+        val block = blocks.firstOrNull { it.header.name == BackingNormalization.name(name) } ?: return text
+        if (typed.isEmpty() || blocks.any { it.header.name == typed }) return text
+        val edit = BackingEdit()
+        edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed))
+        val renamed = edit.applyTo(text)
+        return if (playedStyleName(text) == block.header.name) withStyleName(renamed, typed) else renamed
+    }
+
+    /**
+     * [text] without the styles named [name] (as [BackingStyle.normalized] writes it): each one's style line and track
+     * lines taken out, every other line kept as written. Every style of the name goes, not the first alone, since a
+     * later one would otherwise take its place, and a second call remove that too. Where the `{x_campfire_backing}` line
+     * names it, that line goes as well, so that the song never plays a built-in of that id instead by surprise; the
+     * caller names the next style.
+     */
+    public fun withoutStyle(text: String, name: String): String {
+        val normalized = BackingNormalization.name(name)
+        val removed = blocksIn(text).filter { it.header.name == normalized }
+        if (removed.isEmpty()) return text
+        val edit = BackingEdit()
+        removed.forEach { block -> (listOf(block.styleLine) + block.trackLines).forEach { edit.replace(it, newLine = null) } }
+        val without = edit.applyTo(text)
+        return if (playedStyleName(text) == normalized) withStyleName(without, null) else without
+    }
+
+    /** The name the first `{x_campfire_backing}` line of [text] holds, as [styleNameOf] reads it, or null for none. */
+    private fun playedStyleName(text: String) =
+        ChordProLineScanner.read(text).firstNotNullOfOrNull { line -> line.directive?.takeIf(::isStyleName)?.let(::styleNameOn) }
 
     /** Whether [directive] names the style a song plays, read as the parser reads it into [ChordProMetadata.custom]. */
     private fun isStyleName(directive: ChordProDirectives.Directive) =
