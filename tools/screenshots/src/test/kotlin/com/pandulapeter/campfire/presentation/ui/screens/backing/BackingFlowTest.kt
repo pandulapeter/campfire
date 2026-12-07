@@ -21,15 +21,25 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_bar
+import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step
+import com.pandulapeter.campfire.presentation.resources.backing_step_accent
+import com.pandulapeter.campfire.presentation.resources.backing_step_choice
+import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
+import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
+import com.pandulapeter.campfire.presentation.resources.metronome_level_normal
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
@@ -93,6 +103,28 @@ internal class BackingFlowTest {
         restart()
         openBacking()
         assertEquals("A", onNode(laneBar(2)).fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+    }
+
+    @Test
+    fun `a melodic cell picks its role from a dropdown and a drum cell toggles a hit with its accent a long press away`() = runAppTest {
+        openBacking()
+        // The first built-in, Boom-chuck: a bass row, then a guitar row; a kick added is the third.
+        val firstSteps = hasContentDescription(string(Res.string.backing_step, 1)) and hasClickAction()
+        fun stateOfRow(row: Int) = onAllNodes(firstSteps)[row].fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        onAllNodes(firstSteps)[0].performTouchInput { click() }
+        val third = string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")
+        tap(hasText(third) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfRow(0) == "3" }
+
+        tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_kick)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(firstSteps).fetchSemanticsNodes().size == 3 }
+        onAllNodes(firstSteps)[2].apply { performScrollTo() }.performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfRow(2) == string(Res.string.metronome_level_normal) }
+        onAllNodes(firstSteps)[2].performTouchInput { longClick() }
+        tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_accent), "X")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfRow(2) == string(Res.string.metronome_level_accent) }
+        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("kick") == true }
     }
 
     @Test

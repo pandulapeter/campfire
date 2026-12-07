@@ -104,36 +104,40 @@ internal fun spreadBars(bars: List<List<BackingStep>>, steps: Int, isDrum: Boole
     }
 }
 
+
 /**
- * What a tap makes of [step]: on a drum a rest, a hit, and an accent in turn; on another instrument a rest, the chord's
- * roles from the root to the octave, the whole chord struck, the chord held, and the sound before held on.
+ * What a cell's dropdown offers: on a drum a rest, a hit, and an accent; on another instrument a rest, the chord's roles
+ * from the root to the octave, the whole chord struck, the chord held, and the sound before held on.
  */
-internal fun BackingStep.cycled(isDrum: Boolean): BackingStep = if (isDrum) {
-    when (this) {
-        BackingStep.Hit(isAccent = false) -> BackingStep.Hit(isAccent = true)
-        BackingStep.Hit(isAccent = true) -> BackingStep.Rest
-        else -> BackingStep.Hit(isAccent = false)
-    }
-} else {
-    val index = MELODIC_CYCLE.indexOf(if (this is BackingStep.Hit) BackingStep.Hit(isAccent = false) else this)
-    MELODIC_CYCLE[(index + 1) % MELODIC_CYCLE.size]
+internal fun stepChoicesOf(isDrum: Boolean) = if (isDrum) DRUM_CHOICES else MELODIC_CHOICES
+
+/**
+ * Which of [stepChoicesOf] [step] is, marked in its dropdown: an accent on a melodic track is the whole chord, which a
+ * melodic step cannot accent; null for a step none of them is (a hold on a drum).
+ */
+internal fun stepChoiceOf(step: BackingStep, isDrum: Boolean): BackingStep? {
+    val choice = if (!isDrum && step is BackingStep.Hit) BackingStep.Hit(isAccent = false) else step
+    return choice.takeIf { it in stepChoicesOf(isDrum) }
 }
 
-private val MELODIC_CYCLE = listOf(BackingStep.Rest) + BackingRole.entries.map { BackingStep.Note(it) } +
+/** What a tap makes of a drum's [step]: a rest where it strikes, else a hit, the common edit in one tap. */
+internal fun drumStepTapped(step: BackingStep): BackingStep = if (step is BackingStep.Hit) BackingStep.Rest else BackingStep.Hit(isAccent = false)
+
+private val DRUM_CHOICES = listOf(BackingStep.Rest, BackingStep.Hit(isAccent = false), BackingStep.Hit(isAccent = true))
+
+private val MELODIC_CHOICES = listOf(BackingStep.Rest) + BackingRole.entries.map { BackingStep.Note(it) } +
     listOf(BackingStep.Hit(isAccent = false), BackingStep.Sustain, BackingStep.Hold)
 
 /**
- * [style] with the cell [step] of the grid's bar [bar] of track [track] cycled ([cycled]): that track written again at
+ * [style] with the cell [step] of the grid's bar [bar] of track [track] holding [value]: that track written again at
  * [grid]'s resolution, its own number of bars kept, every other track as it was, so that its line is kept as written.
  * Unchanged where the track is not editable.
  */
-internal fun BackingStyle.withCellCycled(grid: StepGrid, track: Int, bar: Int, step: Int): BackingStyle {
-    val gridTrack = grid.tracks.getOrNull(track) ?: return this
-    val bars = gridTrack.bars ?: return this
-    val instrument = gridTrack.instrument ?: return this
+internal fun BackingStyle.withCell(grid: StepGrid, track: Int, bar: Int, step: Int, value: BackingStep): BackingStyle {
+    val bars = grid.tracks.getOrNull(track)?.bars ?: return this
     val barIndex = bar % bars.size
     val edited = bars.mapIndexed { index, cells ->
-        if (index != barIndex) cells else cells.mapIndexed { cell, value -> if (cell == step) value.cycled(instrument.isDrum) else value }
+        if (index != barIndex) cells else cells.mapIndexed { cell, old -> if (cell == step) value else old }
     }
     return copy(tracks = tracks.mapIndexed { index, original -> if (index == track) original.copy(pattern = BackingPattern.Steps(edited)) else original })
 }

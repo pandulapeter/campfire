@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -38,11 +38,16 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_step
 import com.pandulapeter.campfire.presentation.resources.backing_track_locked
+import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
+import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 
 /**
  * A track's cells, every bar of the pattern one after another with a bar line between each two, and every beat's first
- * a shade apart so the beats can be counted; a tap cycles a cell (`cycled`). A track the grid cannot edit ([bars] null)
- * says so in place of its cells, and plays as written.
+ * a shade apart so the beats can be counted. A cell opens a dropdown of what it can hold ([stepChoicesOf]), but a drum's
+ * tap toggles a hit and a rest, the edit made most, its long press or right click opening the dropdown. A track the grid
+ * cannot edit ([bars] null) says so in place of its cells, and plays as written.
  */
 @Composable
 internal fun StepTrackCells(
@@ -52,7 +57,7 @@ internal fun StepTrackCells(
     beats: Int,
     stepWidth: Dp,
     litStep: LitStep?,
-    onCellTapped: (bar: Int, step: Int) -> Unit,
+    onCellChanged: (bar: Int, step: Int, value: BackingStep) -> Unit,
     lockedColor: Color,
 ) {
     if (bars == null) {
@@ -64,6 +69,7 @@ internal fun StepTrackCells(
         )
         return
     }
+    val isDrum = track.instrument?.isDrum == true
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -75,7 +81,8 @@ internal fun StepTrackCells(
                     width = stepWidth,
                     isBeatStart = index % stepsPerBeat == 0,
                     isLit = litStep == LitStep(bar = bar, step = index),
-                    onTapped = { onCellTapped(bar, index) },
+                    isDrum = isDrum,
+                    onChanged = { value -> onCellChanged(bar, index, value) },
                 )
             }
         }
@@ -97,7 +104,46 @@ private fun StepCell(
     width: Dp,
     isBeatStart: Boolean,
     isLit: Boolean,
-    onTapped: () -> Unit,
+    isDrum: Boolean,
+    onChanged: (BackingStep) -> Unit,
+) = OverflowMenu(
+    button = { open ->
+        CellMark(
+            modifier = Modifier
+                .size(width = width, height = CELL_HEIGHT)
+                .padding(2.dp)
+                .then(if (isDrum) Modifier.onContextClick(open) else Modifier)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = if (isDrum) ({ onChanged(drumStepTapped(step)) }) else open,
+                    onLongClick = open.takeIf { isDrum && !isDesktopPlatform },
+                ),
+            step = step,
+            number = number,
+            isBeatStart = isBeatStart,
+            isLit = isLit,
+        )
+    },
+) { select ->
+    val current = stepChoiceOf(step, isDrum)
+    stepChoicesOf(isDrum).forEach { choice ->
+        RadioListItem(
+            modifier = Modifier.width(STEP_MENU_WIDTH),
+            title = stepChoiceNameOf(choice, isDrum),
+            isSelected = choice == current,
+            onSelected = { select { if (choice != current) onChanged(choice) } },
+        )
+    }
+}
+
+/** A cell's look: filled while it sounds, the beat's first a shade apart, and the step lit while the playhead is on it. */
+@Composable
+private fun CellMark(
+    modifier: Modifier,
+    step: BackingStep,
+    number: Int,
+    isBeatStart: Boolean,
+    isLit: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val isSounding = step !is BackingStep.Rest && step !is BackingStep.Hold
@@ -115,11 +161,8 @@ private fun StepCell(
     val description = stepDescriptionOf(step)
     val name = stringResource(Res.string.backing_step, number)
     Box(
-        modifier = Modifier
-            .size(width = width, height = CELL_HEIGHT)
-            .padding(2.dp)
+        modifier = modifier
             .background(color = container, shape = CELL_SHAPE)
-            .clickable(role = Role.Button, onClickLabel = null, onClick = onTapped)
             .semantics {
                 contentDescription = name
                 stateDescription = description
@@ -138,3 +181,6 @@ private fun StepCell(
 }
 
 private val CELL_SHAPE = RoundedCornerShape(8.dp)
+
+/** As wide as the longest choice needs in any language, as the app's other choice menus are. */
+private val STEP_MENU_WIDTH = 240.dp

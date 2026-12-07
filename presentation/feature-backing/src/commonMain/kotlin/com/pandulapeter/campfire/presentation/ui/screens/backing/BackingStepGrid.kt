@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
@@ -58,7 +59,7 @@ internal fun BackingStepGrid(
     loop: BackingLoop?,
     scrollState: ScrollState,
     trackMix: BackingTrackMix,
-    onCellTapped: (track: Int, bar: Int, step: Int) -> Unit,
+    onCellChanged: (track: Int, bar: Int, step: Int, value: BackingStep) -> Unit,
     onTrackHeadClicked: (track: Int) -> Unit,
     onTrackAdded: (BackingInstrument) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
@@ -96,7 +97,7 @@ internal fun BackingStepGrid(
                         beats = grid.beats,
                         stepWidth = stepWidth,
                         litStep = litStep,
-                        onCellTapped = { bar, step -> onCellTapped(track.index, bar, step) },
+                        onCellChanged = { bar, step, value -> onCellChanged(track.index, bar, step, value) },
                         lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

@@ -786,6 +786,19 @@
     <string name="backing_bar_parts">Parts of the bar</string>
     <string name="backing_bar_halves">Two chords in this part</string>
     <string name="backing_bar_hold">Previous chord</string>
+    <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Rest</string>
+    <string name="backing_step_hit">Hit</string>
+    <string name="backing_step_accent">Accent</string>
+    <string name="backing_step_root">Root</string>
+    <string name="backing_step_third">Third</string>
+    <string name="backing_step_fifth">Fifth</string>
+    <string name="backing_step_seventh">Seventh</string>
+    <string name="backing_step_octave">Octave</string>
+    <string name="backing_step_chord">Whole chord</string>
+    <string name="backing_step_held_chord">Held chord</string>
+    <string name="backing_step_hold">Hold</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

@@ -784,6 +784,18 @@
     <string name="backing_bar_parts">Az ütem részei</string>
     <string name="backing_bar_halves">Két akkord ebben a részben</string>
     <string name="backing_bar_hold">Előző akkord</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Szünet</string>
+    <string name="backing_step_hit">Ütés</string>
+    <string name="backing_step_accent">Hangsúly</string>
+    <string name="backing_step_root">Alaphang</string>
+    <string name="backing_step_third">Terc</string>
+    <string name="backing_step_fifth">Kvint</string>
+    <string name="backing_step_seventh">Szeptim</string>
+    <string name="backing_step_octave">Oktáv</string>
+    <string name="backing_step_chord">Teljes akkord</string>
+    <string name="backing_step_held_chord">Kitartott akkord</string>
+    <string name="backing_step_hold">Kitartás</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Hangoló</string>

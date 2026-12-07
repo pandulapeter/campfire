@@ -784,6 +784,18 @@
     <string name="backing_bar_parts">Delen van de maat</string>
     <string name="backing_bar_halves">Twee akkoorden in dit deel</string>
     <string name="backing_bar_hold">Vorig akkoord</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Rust</string>
+    <string name="backing_step_hit">Slag</string>
+    <string name="backing_step_accent">Accent</string>
+    <string name="backing_step_root">Grondtoon</string>
+    <string name="backing_step_third">Terts</string>
+    <string name="backing_step_fifth">Kwint</string>
+    <string name="backing_step_seventh">Septiem</string>
+    <string name="backing_step_octave">Octaaf</string>
+    <string name="backing_step_chord">Heel akkoord</string>
+    <string name="backing_step_held_chord">Aangehouden akkoord</string>
+    <string name="backing_step_hold">Aanhouden</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

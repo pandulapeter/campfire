@@ -787,6 +787,18 @@
     <string name="backing_bar_parts">Parties de la mesure</string>
     <string name="backing_bar_halves">Deux accords dans cette partie</string>
     <string name="backing_bar_hold">Accord précédent</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Silence</string>
+    <string name="backing_step_hit">Frappe</string>
+    <string name="backing_step_accent">Accent</string>
+    <string name="backing_step_root">Fondamentale</string>
+    <string name="backing_step_third">Tierce</string>
+    <string name="backing_step_fifth">Quinte</string>
+    <string name="backing_step_seventh">Septième</string>
+    <string name="backing_step_octave">Octave</string>
+    <string name="backing_step_chord">Accord entier</string>
+    <string name="backing_step_held_chord">Accord tenu</string>
+    <string name="backing_step_hold">Tenir</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordeur</string>

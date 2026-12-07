@@ -825,6 +825,18 @@
     <string name="backing_bar_parts">חלקי התיבה</string>
     <string name="backing_bar_halves">שני אקורדים בחלק זה</string>
     <string name="backing_bar_hold">האקורד הקודם</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">הפסקה</string>
+    <string name="backing_step_hit">מכה</string>
+    <string name="backing_step_accent">הדגשה</string>
+    <string name="backing_step_root">צליל יסוד</string>
+    <string name="backing_step_third">טרצה</string>
+    <string name="backing_step_fifth">קווינטה</string>
+    <string name="backing_step_seventh">ספטימה</string>
+    <string name="backing_step_octave">אוקטבה</string>
+    <string name="backing_step_chord">אקורד שלם</string>
+    <string name="backing_step_held_chord">אקורד מוחזק</string>
+    <string name="backing_step_hold">החזקה</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">טיונר</string>

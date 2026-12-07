@@ -16,7 +16,7 @@
   time signature, and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for
   every key. The step grid scrolls under them, within the 360 × 640 dp budget.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
-  style by beats (`ui/backing`'s "The draft"), so the style pill then offers that meter's built-ins.
+  style by beats (`ui/backing`'s "The draft").
 - **The key** is the editor's text transposition stepper (`TextTranspositionControls`): it moves the draft's grid and
   `{key}` a semitone at a time, as the editor moves a file, never relabels; `?` only where the grid plays no chord.
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,
@@ -29,8 +29,7 @@
 
 ## The step grid
 
-- **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two, no bar chosen anywhere: a
-  two-bar pattern is simply wider. A row per track, its head pinned; a cell is at least 36 dp (a bar of eight at
+- **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head pinned; a cell is at least 36 dp (a bar of eight at
   360 dp), the rows scrolling sideways together, never paged. Cells show the style's tokens, an accent `X`, a rest `·`.
 - **One resolution for the whole style** (`gridResolutionOf`): eighths, triplets, or sixteenths of the beat, the coarsest
   the most tracks divide into. A coarser track is spread over it (`spreadBars`: holds after a melodic step, rests after
@@ -38,8 +37,9 @@
   line as it was.
 - **A track the grid cannot edit says so** ("not editable here") and plays as written: one on the strum row, one of an
   instrument Campfire does not play, or one whose steps do not divide into the resolution.
-- **A tap cycles a cell** (`cycled`): a drum through a hit, an accent, and a rest; another instrument through a rest,
-  `R 3 5 7 8`, the whole chord, the held chord, and a hold.
+- **A cell opens a dropdown** (`stepChoicesOf`, an `OverflowMenu`, the current choice marked): a rest, `R 3 5 7 8`, the
+  whole chord, the held chord, and a hold, each a word and its token. A drum's tap toggles a hit and a rest instead, its
+  long press or right click opening the dropdown (a rest, a hit, an accent).
 - **The playhead** is worked out from the last beat heard and the tempo (`litStepOf`), woken a step at a time and idle
   on the beat's last step (a loop per frame never lets a UI test idle); nothing per step comes from the audio thread.
   None in the count-in; the bar lit is the loop's bar round the longest pattern. The row never follows it, which would

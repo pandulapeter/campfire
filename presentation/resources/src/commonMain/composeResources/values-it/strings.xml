@@ -784,6 +784,18 @@
     <string name="backing_bar_parts">Parti della battuta</string>
     <string name="backing_bar_halves">Due accordi in questa parte</string>
     <string name="backing_bar_hold">Accordo precedente</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Pausa</string>
+    <string name="backing_step_hit">Colpo</string>
+    <string name="backing_step_accent">Accento</string>
+    <string name="backing_step_root">Fondamentale</string>
+    <string name="backing_step_third">Terza</string>
+    <string name="backing_step_fifth">Quinta</string>
+    <string name="backing_step_seventh">Settima</string>
+    <string name="backing_step_octave">Ottava</string>
+    <string name="backing_step_chord">Accordo intero</string>
+    <string name="backing_step_held_chord">Accordo tenuto</string>
+    <string name="backing_step_hold">Tenere</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordatore</string>

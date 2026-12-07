@@ -77,28 +77,31 @@ class StepGridTest {
     }
 
     @Test
-    fun `a drum cycles through a hit and an accent back to a rest`() {
-        assertEquals(hit, rest.cycled(isDrum = true))
-        assertEquals(BackingStep.Hit(isAccent = true), hit.cycled(isDrum = true))
-        assertEquals(rest, BackingStep.Hit(isAccent = true).cycled(isDrum = true))
-        assertEquals(hit, hold.cycled(isDrum = true))
+    fun `a drum’s tap toggles a hit and a rest and its dropdown adds the accent`() {
+        assertEquals(hit, drumStepTapped(rest))
+        assertEquals(rest, drumStepTapped(hit))
+        assertEquals(rest, drumStepTapped(BackingStep.Hit(isAccent = true)))
+        assertEquals(hit, drumStepTapped(hold))
+        assertEquals(listOf(rest, hit, BackingStep.Hit(isAccent = true)), stepChoicesOf(isDrum = true))
+        assertEquals(BackingStep.Hit(isAccent = true), stepChoiceOf(BackingStep.Hit(isAccent = true), isDrum = true))
+        assertNull(stepChoiceOf(hold, isDrum = true))
     }
 
     @Test
-    fun `a melodic step cycles through the roles the whole chord the held chord and a hold back to a rest`() {
-        val seen = generateSequence(rest as BackingStep) { it.cycled(isDrum = false) }.take(10).toList()
+    fun `a melodic dropdown offers the roles the whole chord the held chord and a hold after a rest`() {
         assertEquals(
-            listOf(rest) + BackingRole.entries.map { BackingStep.Note(it) } + listOf(hit, BackingStep.Sustain, hold, rest),
-            seen,
+            listOf(rest) + BackingRole.entries.map { BackingStep.Note(it) } + listOf(hit, BackingStep.Sustain, hold),
+            stepChoicesOf(isDrum = false),
         )
-        assertEquals(BackingStep.Sustain, BackingStep.Hit(isAccent = true).cycled(isDrum = false))
+        assertEquals(hit, stepChoiceOf(BackingStep.Hit(isAccent = true), isDrum = false))
+        assertEquals(root, stepChoiceOf(root, isDrum = false))
     }
 
     @Test
     fun `an edit writes the edited track at the grid resolution and leaves the others as they were`() {
         val original = style("bass: R . 5 .", "hat: x x x x x x x x")
         val grid = stepGridOf(original)
-        val edited = original.withCellCycled(grid, track = 0, bar = 0, step = 2)
+        val edited = original.withCell(grid, track = 0, bar = 0, step = 2, value = root)
         assertEquals(BackingPattern.Steps(listOf(listOf(root, hold, root, hold, BackingStep.Note(BackingRole.FIFTH), hold, rest, hold))), edited.tracks[0].pattern)
         assertSame(original.tracks[1], edited.tracks[1])
     }
@@ -106,7 +109,7 @@ class StepGridTest {
     @Test
     fun `an edit on the second page of a one bar track edits its one bar`() {
         val original = style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .")
-        val edited = original.withCellCycled(stepGridOf(original), track = 1, bar = 1, step = 2)
+        val edited = original.withCell(stepGridOf(original), track = 1, bar = 1, step = 2, value = root)
         assertEquals(1, (edited.tracks[1].pattern as BackingPattern.Steps).bars.size)
         assertEquals(root, (edited.tracks[1].pattern as BackingPattern.Steps).bars[0][2])
     }
@@ -114,6 +117,6 @@ class StepGridTest {
     @Test
     fun `a locked track is never edited`() {
         val original = BackingStyle(name = "Test", tracks = listOf(BackingTrack(name = null, instrument = "guitar", pattern = BackingPattern.Strum)))
-        assertEquals(original, original.withCellCycled(stepGridOf(original), track = 0, bar = 0, step = 0))
+        assertEquals(original, original.withCell(stepGridOf(original), track = 0, bar = 0, step = 0, value = root))
     }
 }

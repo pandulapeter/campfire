@@ -23,6 +23,18 @@ import com.pandulapeter.campfire.presentation.resources.backing_pad
 import com.pandulapeter.campfire.presentation.resources.backing_rest
 import com.pandulapeter.campfire.presentation.resources.backing_rim
 import com.pandulapeter.campfire.presentation.resources.backing_snare
+import com.pandulapeter.campfire.presentation.resources.backing_step_accent
+import com.pandulapeter.campfire.presentation.resources.backing_step_choice
+import com.pandulapeter.campfire.presentation.resources.backing_step_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
+import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_hit
+import com.pandulapeter.campfire.presentation.resources.backing_step_hold
+import com.pandulapeter.campfire.presentation.resources.backing_step_octave
+import com.pandulapeter.campfire.presentation.resources.backing_step_rest
+import com.pandulapeter.campfire.presentation.resources.backing_step_root
+import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
+import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.metronome_level_accent
@@ -54,6 +66,32 @@ internal fun stepDescriptionOf(step: BackingStep): String = when (step) {
     is BackingStep.Hit -> stringResource(if (step.isAccent) Res.string.metronome_level_accent else Res.string.metronome_level_normal)
     BackingStep.Hold, BackingStep.Sustain -> stringResource(Res.string.backing_hold)
     is BackingStep.Note -> stepMarkOf(step)
+}
+
+/**
+ * How a cell's dropdown names a choice ([stepChoicesOf]): a word, then the token the cell shows for it, so that the grid
+ * reads once the words are learned. A hit is the whole chord on a melodic track.
+ */
+@Composable
+internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String {
+    val name = when (step) {
+        BackingStep.Rest -> Res.string.backing_step_rest
+        is BackingStep.Hit -> when {
+            step.isAccent -> Res.string.backing_step_accent
+            isDrum -> Res.string.backing_step_hit
+            else -> Res.string.backing_step_chord
+        }
+        is BackingStep.Note -> when (step.role) {
+            BackingRole.ROOT -> Res.string.backing_step_root
+            BackingRole.THIRD -> Res.string.backing_step_third
+            BackingRole.FIFTH -> Res.string.backing_step_fifth
+            BackingRole.SEVENTH -> Res.string.backing_step_seventh
+            BackingRole.OCTAVE -> Res.string.backing_step_octave
+        }
+        BackingStep.Sustain -> Res.string.backing_step_held_chord
+        BackingStep.Hold -> Res.string.backing_step_hold
+    }
+    return stringResource(Res.string.backing_step_choice, stringResource(name), stepMarkOf(step))
 }
 
 /** The head of a track: its instrument's name, or the instrument as written where Campfire does not play it. */

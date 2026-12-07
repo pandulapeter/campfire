@@ -784,6 +784,18 @@
     <string name="backing_bar_parts">Partes del compás</string>
     <string name="backing_bar_halves">Dos acordes en esta parte</string>
     <string name="backing_bar_hold">Acorde anterior</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Silencio</string>
+    <string name="backing_step_hit">Golpe</string>
+    <string name="backing_step_accent">Acento</string>
+    <string name="backing_step_root">Fundamental</string>
+    <string name="backing_step_third">Tercera</string>
+    <string name="backing_step_fifth">Quinta</string>
+    <string name="backing_step_seventh">Séptima</string>
+    <string name="backing_step_octave">Octava</string>
+    <string name="backing_step_chord">Acorde completo</string>
+    <string name="backing_step_held_chord">Acorde sostenido</string>
+    <string name="backing_step_hold">Sostener</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>

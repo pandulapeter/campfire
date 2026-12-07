@@ -826,6 +826,18 @@
     <string name="backing_bar_parts">Părțile măsurii</string>
     <string name="backing_bar_halves">Două acorduri în această parte</string>
     <string name="backing_bar_hold">Acordul anterior</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Pauză</string>
+    <string name="backing_step_hit">Lovitură</string>
+    <string name="backing_step_accent">Accent</string>
+    <string name="backing_step_root">Fundamentală</string>
+    <string name="backing_step_third">Terță</string>
+    <string name="backing_step_fifth">Cvintă</string>
+    <string name="backing_step_seventh">Septimă</string>
+    <string name="backing_step_octave">Octavă</string>
+    <string name="backing_step_chord">Acord întreg</string>
+    <string name="backing_step_held_chord">Acord ținut</string>
+    <string name="backing_step_hold">Ține</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Acordor</string>

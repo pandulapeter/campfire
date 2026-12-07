@@ -134,9 +134,9 @@ fun BackingScreen(
                 loop = loop,
                 scrollState = scrollState,
                 trackMix = trackMix,
-                onCellTapped = { track, bar, step ->
+                onCellChanged = { track, bar, step, value ->
                     println("Backing step edited")
-                    changeStyle(style.withCellCycled(grid, track = track, bar = bar, step = step))
+                    changeStyle(style.withCell(grid, track = track, bar = bar, step = step, value = value))
                 },
                 onTrackHeadClicked = { openedTrack = it },
                 onTrackAdded = { instrument ->

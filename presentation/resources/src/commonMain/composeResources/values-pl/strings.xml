@@ -817,6 +817,18 @@
     <string name="backing_bar_parts">Części taktu</string>
     <string name="backing_bar_halves">Dwa akordy w tej części</string>
     <string name="backing_bar_hold">Poprzedni akord</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Pauza</string>
+    <string name="backing_step_hit">Uderzenie</string>
+    <string name="backing_step_accent">Akcent</string>
+    <string name="backing_step_root">Pryma</string>
+    <string name="backing_step_third">Tercja</string>
+    <string name="backing_step_fifth">Kwinta</string>
+    <string name="backing_step_seventh">Septyma</string>
+    <string name="backing_step_octave">Oktawa</string>
+    <string name="backing_step_chord">Cały akord</string>
+    <string name="backing_step_held_chord">Trzymany akord</string>
+    <string name="backing_step_hold">Trzymaj</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

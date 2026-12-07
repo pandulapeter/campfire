@@ -784,6 +784,18 @@
     <string name="backing_bar_parts">Taktteile</string>
     <string name="backing_bar_halves">Zwei Akkorde in diesem Teil</string>
     <string name="backing_bar_hold">Vorheriger Akkord</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Pause</string>
+    <string name="backing_step_hit">Schlag</string>
+    <string name="backing_step_accent">Akzent</string>
+    <string name="backing_step_root">Grundton</string>
+    <string name="backing_step_third">Terz</string>
+    <string name="backing_step_fifth">Quinte</string>
+    <string name="backing_step_seventh">Septime</string>
+    <string name="backing_step_octave">Oktave</string>
+    <string name="backing_step_chord">Ganzer Akkord</string>
+    <string name="backing_step_held_chord">Gehaltener Akkord</string>
+    <string name="backing_step_hold">Halten</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Stimmgerät</string>

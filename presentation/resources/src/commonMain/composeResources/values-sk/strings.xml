@@ -823,6 +823,18 @@
     <string name="backing_bar_parts">Časti taktu</string>
     <string name="backing_bar_halves">Dva akordy v tejto časti</string>
     <string name="backing_bar_hold">Predchádzajúci akord</string>
+    <string name="backing_step_choice">%1$s (%2$s)</string>
+    <string name="backing_step_rest">Pauza</string>
+    <string name="backing_step_hit">Úder</string>
+    <string name="backing_step_accent">Akcent</string>
+    <string name="backing_step_root">Základný tón</string>
+    <string name="backing_step_third">Tercia</string>
+    <string name="backing_step_fifth">Kvinta</string>
+    <string name="backing_step_seventh">Septima</string>
+    <string name="backing_step_octave">Oktáva</string>
+    <string name="backing_step_chord">Celý akord</string>
+    <string name="backing_step_held_chord">Držaný akord</string>
+    <string name="backing_step_hold">Držať</string>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Ladička</string>
