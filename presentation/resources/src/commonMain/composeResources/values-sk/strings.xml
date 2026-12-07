@@ -803,7 +803,6 @@
     <string name="backing_clap">Tlesknutie</string>
     <string name="backing_click_sound">Zapnúť metronóm</string>
     <string name="backing_click_silence">Stlmiť metronóm</string>
-    <string name="backing_bar">Takt %1$d</string>
     <string name="backing_step">Krok %1$d</string>
     <string name="backing_rest">pauza</string>
     <string name="backing_hold">držané</string>

@@ -806,7 +806,6 @@
     <string name="backing_clap">Bătaie din palme</string>
     <string name="backing_click_sound">Pornește clicul</string>
     <string name="backing_click_silence">Oprește sunetul clicului</string>
-    <string name="backing_bar">Măsura %1$d</string>
     <string name="backing_step">Pasul %1$d</string>
     <string name="backing_rest">pauză</string>
     <string name="backing_hold">ținut</string>

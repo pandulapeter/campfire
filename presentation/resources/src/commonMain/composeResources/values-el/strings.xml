@@ -765,7 +765,6 @@
     <string name="backing_clap">Παλαμάκια</string>
     <string name="backing_click_sound">Ενεργοποίηση κλικ</string>
     <string name="backing_click_silence">Σίγαση κλικ</string>
-    <string name="backing_bar">Μέτρο %1$d</string>
     <string name="backing_step">Βήμα %1$d</string>
     <string name="backing_rest">παύση</string>
     <string name="backing_hold">κρατημένο</string>

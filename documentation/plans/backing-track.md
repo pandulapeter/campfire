@@ -165,10 +165,11 @@ whatever they like.
   - **The playhead is drawn, not reported**: the engine reports beats as they are heard (with the loop's bar), and the
     lit step moves between them by the tempo, so no event per step crosses from the audio thread.
   - **At 360 dp**: a row per track with a head of the instrument alone (its mute, solo, volume, and instrument in a
-    sheet the head opens), one bar on screen at a time (a pattern's second bar a page beside it); eight steps fit
-    whole at 36 dp, and finer ones scroll sideways by the beat under pinned heads. One resolution for the whole
-    grid (eighths, triplets, sixteenths), a track written coarser shown spread over it and written back as it was
-    until edited; a track that does not divide into it is played and shown locked.
+    sheet the head opens), all of a pattern's bars in one sideways row (a bar line between them, so a two-bar
+    pattern is simply wider); eight steps fit whole at 36 dp, and the rest of the row scrolls sideways under pinned
+    heads, a plain scroll never paged. One resolution for the whole grid (eighths, triplets, sixteenths), a track
+    written coarser shown spread over it and written back as it was until edited; a track that does not divide into
+    it is played and shown locked.
   - **A style is a starting point**: picking a built-in or a library style loads a copy onto the grid (a groovebox's
     kit), never a link to it.
   - The tempo, time signature, and key, play / stop, and the click around the grid; within the pinned-height budget at
@@ -450,9 +451,9 @@ Ctrl / Cmd + its number, its own icon), gone with the Features switch. Its draft
 constructor parameter the view model has no room for). Pinned: the tempo (the song's tempo pill), the click (the
 backing's own, offered only while it plays, since a click alone there would count the Metronome tab's tempo), and play /
 stop; then the style picker (the 4/4 built-ins, each loaded as a copy, the draft written anew over the starting grid,
-as no writer takes a style out) and the bar shown. The step grid: one bar at a time, one resolution (the coarsest of
-eighths, triplets, and sixteenths the most tracks divide into), coarser tracks spread and written back as they were
-until edited, a track that cannot be edited (strum, unknown instrument, steps not dividing) shown so and played as
+as no writer takes a style out). The step grid: all of a pattern's bars in one sideways row, one resolution (the
+coarsest of eighths, triplets, and sixteenths the most tracks divide into), coarser tracks spread and written back as
+they were until edited, a track that cannot be edited (strum, unknown instrument, steps not dividing) shown so and played as
 written; a tap cycles a cell; the playhead is worked out from `heardBeat` and the tempo. Strings in all fourteen
 languages besides English. Left: the chord lane and the grid writer, the three style writers (track order, rename,
 remove), track add / remove / instrument / mute / solo / volume, the time signature and the key, and the UI test; the

@@ -765,7 +765,6 @@
     <string name="backing_clap">Battito di mani</string>
     <string name="backing_click_sound">Attiva il clic</string>
     <string name="backing_click_silence">Silenzia il clic</string>
-    <string name="backing_bar">Battuta %1$d</string>
     <string name="backing_step">Passo %1$d</string>
     <string name="backing_rest">pausa</string>
     <string name="backing_hold">tenuto</string>

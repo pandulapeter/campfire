@@ -765,7 +765,6 @@
     <string name="backing_clap">Clap</string>
     <string name="backing_click_sound">Play the click</string>
     <string name="backing_click_silence">Silence the click</string>
-    <string name="backing_bar">Bar %1$d</string>
     <string name="backing_step">Step %1$d</string>
     <string name="backing_rest">rest</string>
     <string name="backing_hold">held</string>

@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,21 +27,18 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
-import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The style the draft plays, named on a pill whose dropdown offers the built-ins of the grid's meter, and the bar of a
- * longer pattern the grid shows. A style picked is a copy loaded onto the draft, never a link to the built-in. Its name
+ * The style the draft plays, named on a pill whose dropdown offers the built-ins of the grid's meter. A style picked is a copy loaded onto the draft, never a link to the built-in. Its name
  * is the file's own, English for now.
  */
 @Composable
@@ -50,10 +46,7 @@ internal fun BackingStyleRow(
     modifier: Modifier = Modifier,
     style: BackingStyle?,
     timeSignature: TimeSignature,
-    bars: Int,
-    shownBar: Int,
     onStylePicked: (BackingStyle) -> Unit,
-    onBarShown: (Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -74,16 +67,6 @@ internal fun BackingStyleRow(
             timeSignature = timeSignature,
             onStylePicked = onStylePicked,
         )
-        if (bars > 1) {
-            Spacer(modifier = Modifier.width(12.dp))
-            SegmentedChoice(
-                modifier = Modifier.width(BAR_CHOICE_WIDTH * bars),
-                options = (0 until bars).map { it to stringResource(Res.string.backing_bar, it + 1) },
-                selected = shownBar,
-                shouldApplyPadding = false,
-                onSelected = onBarShown,
-            )
-        }
     }
 }
 
@@ -128,4 +111,3 @@ private suspend fun readBuiltInStyles() = BuiltInBackingStyles.ids.mapNotNull { 
 }
 
 private val MENU_WIDTH = 220.dp
-private val BAR_CHOICE_WIDTH = 88.dp

@@ -765,7 +765,6 @@
     <string name="backing_clap">Taps</string>
     <string name="backing_click_sound">Kattogás bekapcsolása</string>
     <string name="backing_click_silence">Kattogás némítása</string>
-    <string name="backing_bar">%1$d. ütem</string>
     <string name="backing_step">%1$d. lépés</string>
     <string name="backing_rest">szünet</string>
     <string name="backing_hold">kitartva</string>

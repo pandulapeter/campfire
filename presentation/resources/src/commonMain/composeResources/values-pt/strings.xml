@@ -766,7 +766,6 @@
     <string name="backing_clap">Palmas</string>
     <string name="backing_click_sound">Ativar o clique</string>
     <string name="backing_click_silence">Silenciar o clique</string>
-    <string name="backing_bar">Compasso %1$d</string>
     <string name="backing_step">Passo %1$d</string>
     <string name="backing_rest">pausa</string>
     <string name="backing_hold">sustentado</string>

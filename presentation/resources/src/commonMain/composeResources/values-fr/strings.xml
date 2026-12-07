@@ -768,7 +768,6 @@
     <string name="backing_clap">Claquement</string>
     <string name="backing_click_sound">Activer le clic</string>
     <string name="backing_click_silence">Couper le clic</string>
-    <string name="backing_bar">Mesure %1$d</string>
     <string name="backing_step">Pas %1$d</string>
     <string name="backing_rest">silence</string>
     <string name="backing_hold">tenu</string>

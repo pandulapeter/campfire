@@ -797,7 +797,6 @@
     <string name="backing_clap">Klaśnięcie</string>
     <string name="backing_click_sound">Włącz klik</string>
     <string name="backing_click_silence">Wycisz klik</string>
-    <string name="backing_bar">Takt %1$d</string>
     <string name="backing_step">Krok %1$d</string>
     <string name="backing_rest">pauza</string>
     <string name="backing_hold">trzymane</string>

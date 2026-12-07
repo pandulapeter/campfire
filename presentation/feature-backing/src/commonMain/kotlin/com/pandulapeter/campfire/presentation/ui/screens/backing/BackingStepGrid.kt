@@ -40,20 +40,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * The style's tracks as rows of cells, one bar of the grid at a time ([shownBar]): each row's head stays put while a bar
- * too fine for the width scrolls sideways under it, every row together, and the rows scroll down under the pinned
- * controls. The cell being heard is lit, worked out per frame from the last beat heard and the tempo, so that nothing
- * per step comes from the audio thread; it lights only on the bar shown.
+ * The style's tracks as rows of cells, every bar of the pattern one after another: each row's head stays put while a row
+ * too long for the width scrolls sideways under it, every row together (a plain scroll, never paged by the bar), and
+ * the rows scroll down under the pinned controls. The cell being heard is lit, worked out per frame from the last beat
+ * heard and the tempo, so that nothing per step comes from the audio thread. The row is not scrolled after the
+ * playhead: that would pull it away from a bar being edited while another plays.
  */
 @Composable
 internal fun BackingStepGrid(
     modifier: Modifier = Modifier,
     grid: StepGrid,
-    shownBar: Int,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
     scrollState: ScrollState,
-    onCellTapped: (track: Int, step: Int) -> Unit,
+    onCellTapped: (track: Int, bar: Int, step: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -61,7 +61,7 @@ internal fun BackingStepGrid(
     val horizontalScrollState = rememberScrollState()
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + 32.dp
-        val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, grid.steps)
+        val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, steps = grid.steps, bars = grid.bars)
         Column(
             modifier = Modifier
                 .fadingTopEdge(scrollState)
@@ -79,11 +79,11 @@ internal fun BackingStepGrid(
                     StepTrackCells(
                         modifier = Modifier.bounceHorizontalScroll(horizontalScrollState),
                         track = track,
-                        cells = track.cellsOf(shownBar),
+                        bars = track.rowOf(grid.bars),
                         beats = grid.beats,
                         stepWidth = stepWidth,
-                        litStep = litStep?.takeIf { it.bar == shownBar }?.step,
-                        onCellTapped = { step -> onCellTapped(track.index, step) },
+                        litStep = litStep,
+                        onCellTapped = { bar, step -> onCellTapped(track.index, bar, step) },
                         lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

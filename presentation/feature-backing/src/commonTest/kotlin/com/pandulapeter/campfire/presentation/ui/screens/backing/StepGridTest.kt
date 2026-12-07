@@ -65,11 +65,15 @@ class StepGridTest {
     }
 
     @Test
-    fun `a two bar pattern makes two pages and a one bar track comes round on both`() {
-        val grid = stepGridOf(style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . ."))
+    fun `a two bar pattern makes a row of two bars and a one bar track comes round on both`() {
+        val grid = stepGridOf(style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .", "theremin: x x"))
         assertEquals(2, grid.bars)
-        assertEquals(grid.tracks[1].cellsOf(0), grid.tracks[1].cellsOf(1))
-        assertEquals(hit, grid.tracks[0].cellsOf(1)?.get(2))
+        val kick = grid.tracks[0].rowOf(grid.bars)
+        val bass = grid.tracks[1].rowOf(grid.bars)
+        assertEquals(listOf(8, 8), kick?.map { it.size })
+        assertEquals(hit, kick?.get(1)?.get(2))
+        assertEquals(bass?.get(0), bass?.get(1))
+        assertNull(grid.tracks[2].rowOf(grid.bars))
     }
 
     @Test

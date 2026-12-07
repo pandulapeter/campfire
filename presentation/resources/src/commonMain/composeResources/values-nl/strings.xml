@@ -765,7 +765,6 @@
     <string name="backing_clap">Handklap</string>
     <string name="backing_click_sound">Klik aanzetten</string>
     <string name="backing_click_silence">Klik dempen</string>
-    <string name="backing_bar">Maat %1$d</string>
     <string name="backing_step">Stap %1$d</string>
     <string name="backing_rest">rust</string>
     <string name="backing_hold">aangehouden</string>

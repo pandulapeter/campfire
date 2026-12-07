@@ -16,7 +16,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
- * A style as the step grid draws it: every track at one resolution, [steps] cells a bar, over [bars] pages.
+ * A style as the step grid draws it: every track at one resolution, [steps] cells a bar, its [bars] one after another in
+ * one row.
  *
  * @param beats The beats of a bar, which the cells are grouped by.
  */
@@ -43,6 +44,9 @@ internal data class StepGridTrack(
 ) {
     /** The cells of the grid's bar [bar], the track's own pattern coming round as often as it fits. */
     fun cellsOf(bar: Int) = bars?.let { it[bar % it.size] }
+
+    /** The cells of each of the grid's [gridBars] bars, the row the track is drawn as, or null where it is not editable. */
+    fun rowOf(gridBars: Int) = bars?.let { own -> List(gridBars) { bar -> own[bar % own.size] } }
 }
 
 /**

@@ -13,9 +13,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,21 +40,22 @@ import com.pandulapeter.campfire.presentation.resources.backing_step
 import com.pandulapeter.campfire.presentation.resources.backing_track_locked
 
 /**
- * A track's cells in the bar shown, every beat's first a shade apart so the beats can be counted; a tap cycles a cell
- * (`cycled`). A track the grid cannot edit ([cells] null) says so in place of its cells, and plays as written.
+ * A track's cells, every bar of the pattern one after another with a bar line between each two, and every beat's first
+ * a shade apart so the beats can be counted; a tap cycles a cell (`cycled`). A track the grid cannot edit ([bars] null)
+ * says so in place of its cells, and plays as written.
  */
 @Composable
 internal fun StepTrackCells(
     modifier: Modifier = Modifier,
     track: StepGridTrack,
-    cells: List<BackingStep>?,
+    bars: List<List<BackingStep>>?,
     beats: Int,
     stepWidth: Dp,
-    litStep: Int?,
-    onCellTapped: (Int) -> Unit,
+    litStep: LitStep?,
+    onCellTapped: (bar: Int, step: Int) -> Unit,
     lockedColor: Color,
 ) {
-    if (cells == null) {
+    if (bars == null) {
         Text(
             modifier = modifier.height(CELL_HEIGHT).padding(top = 12.dp),
             text = stringResource(Res.string.backing_track_locked),
@@ -62,26 +65,37 @@ internal fun StepTrackCells(
         return
     }
     val isDrum = track.instrument?.isDrum == true
-    val stepsPerBeat = maxOf(1, cells.size / maxOf(1, beats))
     Row(modifier = modifier) {
-        cells.forEachIndexed { index, step ->
-            StepCell(
-                step = step,
-                index = index,
-                width = stepWidth,
-                isBeatStart = index % stepsPerBeat == 0,
-                isLit = index == litStep,
-                isDrum = isDrum,
-                onTapped = { onCellTapped(index) },
-            )
+        bars.forEachIndexed { bar, cells ->
+            if (bar > 0) BarLine()
+            val stepsPerBeat = maxOf(1, cells.size / maxOf(1, beats))
+            cells.forEachIndexed { index, step ->
+                StepCell(
+                    step = step,
+                    number = bar * cells.size + index + 1,
+                    width = stepWidth,
+                    isBeatStart = index % stepsPerBeat == 0,
+                    isLit = litStep == LitStep(bar = bar, step = index),
+                    isDrum = isDrum,
+                    onTapped = { onCellTapped(bar, index) },
+                )
+            }
         }
     }
 }
 
 @Composable
+private fun BarLine() = Box(
+    modifier = Modifier.size(width = BAR_LINE_WIDTH, height = CELL_HEIGHT).padding(vertical = 4.dp),
+    contentAlignment = Alignment.Center,
+) {
+    Box(modifier = Modifier.fillMaxHeight().width(2.dp).background(color = MaterialTheme.colorScheme.outlineVariant, shape = CELL_SHAPE))
+}
+
+@Composable
 private fun StepCell(
     step: BackingStep,
-    index: Int,
+    number: Int,
     width: Dp,
     isBeatStart: Boolean,
     isLit: Boolean,
@@ -102,7 +116,7 @@ private fun StepCell(
         else -> colors.onSurfaceVariant
     }
     val description = stepDescriptionOf(step)
-    val name = stringResource(Res.string.backing_step, index + 1)
+    val name = stringResource(Res.string.backing_step, number)
     Box(
         modifier = Modifier
             .size(width = width, height = CELL_HEIGHT)

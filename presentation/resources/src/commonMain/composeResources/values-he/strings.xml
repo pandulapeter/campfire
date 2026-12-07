@@ -805,7 +805,6 @@
     <string name="backing_clap">מחיאת כף</string>
     <string name="backing_click_sound">הפעלת המטרונום</string>
     <string name="backing_click_silence">השתקת המטרונום</string>
-    <string name="backing_bar">תיבה %1$d</string>
     <string name="backing_step">צעד %1$d</string>
     <string name="backing_rest">הפסקה</string>
     <string name="backing_hold">מוחזק</string>

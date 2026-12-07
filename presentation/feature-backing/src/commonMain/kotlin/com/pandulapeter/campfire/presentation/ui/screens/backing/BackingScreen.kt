@@ -16,10 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,9 +35,9 @@ import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 
 /**
  * The groovebox: the draft's backing played while it is edited on one surface. Pinned at the top, the tempo, the click,
- * and play and stop (on the New button's spot, as the Metronome's), then the style and the bar shown; under them the
- * step grid scrolls. Every edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays,
- * reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
+ * and play and stop (on the New button's spot, as the Metronome's), then the style; under them the step grid scrolls,
+ * every bar of the pattern in one row. Every edit is written into the draft's ChordPro text (`BackingDraftText`) and,
+ * while it plays, reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
  */
 @Composable
 fun BackingScreen(
@@ -73,9 +70,6 @@ fun BackingScreen(
     val bpm = remember(draft) { BackingDraftText.tempoOf(draft) }
     val timeSignature = remember(draft) { BackingDraftText.timeSignatureOf(draft) }
     val grid = remember(style) { style?.let(::stepGridOf) }
-    var chosenBar by rememberSaveable { mutableIntStateOf(0) }
-    // A style picked with fewer bars than the one before shows its last.
-    val shownBar = chosenBar.coerceAtMost((grid?.bars ?: 1) - 1)
     Column(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
@@ -95,26 +89,22 @@ fun BackingScreen(
         BackingStyleRow(
             style = style,
             timeSignature = timeSignature,
-            bars = grid?.bars ?: 1,
-            shownBar = shownBar,
             onStylePicked = { picked: BackingStyle ->
                 println("Backing style picked: built-in")
                 changeDraft(BackingDraftText.withStyle(draft, picked))
             },
-            onBarShown = { chosenBar = it },
             contentPadding = contentPadding.only(start = true, end = true),
         )
         if (style != null && grid != null) {
             BackingStepGrid(
                 modifier = Modifier.weight(1f),
                 grid = grid,
-                shownBar = shownBar,
                 heardBeat = player.heardBeat,
                 loop = loop,
                 scrollState = scrollState,
-                onCellTapped = { track, step ->
+                onCellTapped = { track, bar, step ->
                     println("Backing step edited")
-                    changeDraft(BackingDraftText.withEditedStyle(draft, style.withCellCycled(grid, track = track, bar = shownBar, step = step)))
+                    changeDraft(BackingDraftText.withEditedStyle(draft, style.withCellCycled(grid, track = track, bar = bar, step = step)))
                 },
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
             )

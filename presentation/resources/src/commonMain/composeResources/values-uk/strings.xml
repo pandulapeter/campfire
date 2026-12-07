@@ -806,7 +806,6 @@
     <string name="backing_clap">Оплески</string>
     <string name="backing_click_sound">Увімкнути клік</string>
     <string name="backing_click_silence">Вимкнути клік</string>
-    <string name="backing_bar">Такт %1$d</string>
     <string name="backing_step">Крок %1$d</string>
     <string name="backing_rest">пауза</string>
     <string name="backing_hold">утримано</string>

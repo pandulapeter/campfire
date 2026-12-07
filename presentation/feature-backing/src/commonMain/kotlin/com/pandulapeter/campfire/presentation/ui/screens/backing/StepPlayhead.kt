@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import androidx.compose.runtime.Immutable
 import kotlin.math.floor
 
-/** The cell the playhead lights: the grid's bar (its page) and the step in it. */
+/** The cell the playhead lights: the grid's bar and the step in it. */
 @Immutable
 internal data class LitStep(val bar: Int, val step: Int)
 

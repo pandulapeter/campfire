@@ -47,8 +47,14 @@ class StepPlayheadTest {
 
     @Test
     fun `eight steps fit whole beside the heads of a 360 dp phone and a wide window caps them`() {
-        assertEquals(36.dp, stepWidthOf(288.dp, 8))
-        assertEquals(36.dp, stepWidthOf(288.dp, 16))
-        assertEquals(56.dp, stepWidthOf(900.dp, 8))
+        assertEquals(36.dp, stepWidthOf(288.dp, steps = 8, bars = 1))
+        assertEquals(36.dp, stepWidthOf(288.dp, steps = 16, bars = 1))
+        assertEquals(56.dp, stepWidthOf(900.dp, steps = 8, bars = 1))
+    }
+
+    @Test
+    fun `a row of two bars shares the width with the bar line between them`() {
+        assertEquals(40.dp, stepWidthOf(648.dp, steps = 8, bars = 2))
+        assertEquals(36.dp, stepWidthOf(288.dp, steps = 8, bars = 2))
     }
 }

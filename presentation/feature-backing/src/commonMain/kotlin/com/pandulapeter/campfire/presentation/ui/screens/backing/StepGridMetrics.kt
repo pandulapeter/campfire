@@ -13,14 +13,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * How wide each of [steps] cells is in [available] width beside the heads: as wide as fits, between [MIN_STEP_WIDTH] (so
- * eight fit whole on a 360 dp phone, finer bars scrolling sideways) and [MAX_STEP_WIDTH] (so a wide window keeps them
- * cells rather than bars).
+ * How wide each of the [steps] cells of a bar is when [bars] of them stand in a row in [available] width beside the
+ * heads, a bar line between each two: as wide as fits, between [MIN_STEP_WIDTH] (so a bar of eight fits whole on a
+ * 360 dp phone, the rest of the row scrolling sideways) and [MAX_STEP_WIDTH] (so a wide window keeps them cells rather
+ * than bars).
  */
-internal fun stepWidthOf(available: Dp, steps: Int): Dp = (available / maxOf(1, steps)).coerceIn(MIN_STEP_WIDTH, MAX_STEP_WIDTH)
+internal fun stepWidthOf(available: Dp, steps: Int, bars: Int): Dp =
+    ((available - BAR_LINE_WIDTH * (maxOf(1, bars) - 1)) / maxOf(1, steps * bars)).coerceIn(MIN_STEP_WIDTH, MAX_STEP_WIDTH)
 
 internal val MIN_STEP_WIDTH = 36.dp
 internal val MAX_STEP_WIDTH = 56.dp
+
+/** The width of the gap a bar line is drawn in, between two bars of a row. */
+internal val BAR_LINE_WIDTH = 8.dp
 
 /** The width of a track's pinned head, beside its cells. */
 internal val TRACK_HEAD_WIDTH = 64.dp
