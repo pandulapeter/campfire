@@ -202,6 +202,24 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a folder document another device edited six times since this device listed is read in its last version`() = runTest {
+        val reader = drive.provider().also { it.list() }
+        val writer = drive.provider().also { it.list() }
+        var revision = written(writer.uploadDocument("shared-links.json", "0".encodeToByteArray(), expectedRevision = null))
+        reader.list()
+        repeat(6) { revision = written(writer.uploadDocument("shared-links.json", "${it + 1}".encodeToByteArray(), expectedRevision = revision)) }
+        val read = reader.downloadDocument("shared-links.json")
+        assertEquals(expected = "6" to revision, actual = read?.bytes?.decodeToString() to read?.revision)
+    }
+
+    @Test
+    fun `a folder document made since this device listed is read`() = runTest {
+        val reader = drive.provider().also { it.list() }
+        written(drive.provider().also { it.list() }.uploadDocument("library-moved.json", "moved".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = "moved", actual = reader.downloadDocument("library-moved.json")?.bytes?.decodeToString())
+    }
+
+    @Test
     fun `a folder document over the cap is refused with its revision`() = runTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.uploadDocument("preferences.json", ByteArray((LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE + 1).toInt()), expectedRevision = null))

@@ -97,6 +97,17 @@ internal class DriveFolderView(
     /** The id the name leads to in [role] as this process last listed or wrote it, without a request. */
     suspend fun namedId(role: DriveRole, name: String): String? = mutex.withLock { named[role]?.get(LibraryFiles.identityKey(name))?.id }
 
+    /**
+     * A newer version of a listed file, reached by following its versions: the name leads to it from now on, under the
+     * name it was listed by, where it still led to [from].
+     */
+    suspend fun followed(role: DriveRole, from: String, to: DriveFile) = mutex.withLock {
+        val names = named[role] ?: return@withLock
+        val (key, listed) = names.entries.firstOrNull { it.value.id == from } ?: return@withLock
+        names[key] = to.copy(name = listed.name)
+        seen[to.id] = role to listed.name
+    }
+
     /** What this process wrote, at once in the names and in the overlay. */
     suspend fun written(role: DriveRole, file: DriveFile) {
         overlay.written(role, file)

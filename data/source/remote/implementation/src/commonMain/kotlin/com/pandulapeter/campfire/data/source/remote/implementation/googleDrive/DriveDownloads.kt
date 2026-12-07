@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.hashing.Sha256
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncDocumentTooLargeException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDocument
 import io.ktor.http.HttpStatusCode
@@ -29,24 +30,33 @@ internal class DriveDownloads(
     /** A file over [maxSize], or one that is not whole, fails as that one file. */
     suspend fun download(role: DriveRole, name: String, maxSize: Long): RemoteDocument {
         val listed = view.fileNamed(role, name) ?: throw DriveApiException(HttpStatusCode.NotFound.value, "notListed")
-        return downloadById(listed.id, maxSize) { throw DriveApiException(HttpStatusCode.OK.value, "the file is larger than $maxSize bytes") }
+        return downloadById(role, listed.id, maxSize) { throw DriveApiException(HttpStatusCode.OK.value, "the file is larger than $maxSize bytes") }
     }
 
-    /** No document of the name, listed or found, is none; one over the limit is refused with its revision before its body. */
+    /**
+     * No document of the name, listed or found, is none; one over the limit is refused with its revision before its body.
+     * The id comes from the last listing, which may be long past (the watcher reads documents between runs): a name it
+     * lacks, or a chain of versions too long to follow, is looked for in a listing of the documents made now before the
+     * answer is none.
+     */
     suspend fun downloadDocument(name: String): RemoteDocument? {
-        val listed = view.fileNamed(DriveRole.Documents, name) ?: return null
-        return try {
-            downloadById(listed.id, maxDocumentSize) { revision -> throw SyncDocumentTooLargeException(revision = revision) }
-        } catch (exception: DriveApiException) {
-            if (exception.isNotFound) null else throw exception
-        }
+        val known = view.fileNamed(DriveRole.Documents, name)?.id
+        known?.let { id -> documentById(id)?.let { return it } }
+        val listed = view.listRole(DriveRole.Documents)[LibraryFiles.identityKey(name)]?.id ?: return null
+        return if (listed == known) null else documentById(listed)
+    }
+
+    private suspend fun documentById(id: String) = try {
+        downloadById(DriveRole.Documents, id, maxDocumentSize) { revision -> throw SyncDocumentTooLargeException(revision = revision) }
+    } catch (exception: DriveApiException) {
+        if (exception.isNotFound) null else throw exception
     }
 
     /**
      * A body that does not match the declared size or checksum (the file changed between the two requests, or the
      * transfer was cut) is read once more, and then fails this file: nothing is written, and the next run tries again.
      */
-    private suspend fun downloadById(id: String, maxSize: Long, tooLarge: (revision: String) -> Nothing): RemoteDocument {
+    private suspend fun downloadById(role: DriveRole, id: String, maxSize: Long, tooLarge: (revision: String) -> Nothing): RemoteDocument {
         var currentId = id
         val followed = mutableSetOf(id)
         var mismatches = 0
@@ -62,6 +72,7 @@ internal class DriveDownloads(
                 continue
             }
             val file = metadata.toDriveFile() ?: throw DriveApiException(HttpStatusCode.OK.value, "not a file")
+            if (currentId != id) view.followed(role, from = id, to = file)
             if (file.size > maxSize) tooLarge(file.revision)
             val bytes = when (val media = requests.media(currentId, declaredSize = file.size, maxSize = maxSize)) {
                 DriveRequests.Media.Gone -> throw DriveApiException(HttpStatusCode.NotFound.value, "notFound")
