@@ -200,8 +200,8 @@ whatever they like.
 - **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
   Backing screen is a third screen allowed to play.
 - **Last (step 10), after the backing in a song:** a song's grids played one after another, more drum sounds, parts and
-  fills by section (the groovebox's pattern slots and chaining, which the format's `part` leaves room for), swing, and
-  a tempo ramp for practice. Further instruments are not planned; an electric piano (FM) is built already, as the
+  fills by section (the groovebox's pattern slots and chaining, which the format's `part` leaves room for), and swing.
+  Not planned: a tempo ramp for practice, and further instruments; an electric piano (FM) is built already, as the
   keyboard's voice in the sheets (step 1).
 
 ## The foundations review
@@ -520,8 +520,6 @@ iPhone, and laptop speakers.
 - **Swing**: a style's `swing` (a share of the off-beat's delay, eighths or sixteenths, as the style's resolution
   says), written in the file since it is the music's; the arranger moves the off-beat steps, humanizing still only
   later. A control on the groovebox beside the time signature.
-- **A tempo ramp for practice** (per device, never in the file, like the mixer): from a start tempo to the song's, a few
-  bpm every so many loops, on the groovebox and in the song's tempo sheet; it ends at the target and holds.
 - Strings in every language, breadcrumbs, and UI tests: the grids played in order light each grid's bars, a part
   switched on the groovebox comes in on the next bar, a fill plays before a part changes, and swing moves only the
   off-beats.
@@ -539,5 +537,5 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
     hours. Fixes after the hand check: 30 to 60 minutes.
 - **The groovebox saved** (step 8): 1 to 1.5 hours more.
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it.
-- **Sections, fills, and feel** (step 10): 3 to 4.5 hours more, parts and fills the most of it (a format decision, the
+- **Sections, fills, and feel** (step 10): 2.5 to 4 hours more, parts and fills the most of it (a format decision, the
   arranger, and the groovebox's slots); the new drums need the owner's listening on top.
