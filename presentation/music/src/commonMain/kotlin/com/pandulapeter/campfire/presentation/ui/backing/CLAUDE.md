@@ -59,7 +59,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   capo put on moves the shapes down instead and only the file's `{capo}` counts.
 - A name only a shape explains (`G*`) is the chord of that shape's notes; one with neither is silence.
 - **Roles**: `R` is the chord's lowest note, a slash chord's bass; `3 5 7` are the chord's own, over its root; `8` is
-  `R` an octave up. A role the chord lacks is `R`, a missing seventh `8`. A bass plays one note, so its whole chord
+  the chord's root an octave above the one `3 5 7` are counted from, which over a slash chord is not `R`. A role the
+  chord lacks is `R`, a missing seventh `8`, but over a slash bass that is none of the chord's tones (`G/F`) that
+  bass's octave, the seventh heard. A bass plays one note, so its whole chord
   (`x`, `~`, `strum`) is `R`. Registers: a bass's root from E1, a guitar's roles from E2, a pad's from C3.
 - **Voice leading**: a pad's chord, and a guitar's with no shape, is the close inversion nearest the track's last one
   (the root position first); a guitar shape is played as fingered, an upstroke from its highest string.

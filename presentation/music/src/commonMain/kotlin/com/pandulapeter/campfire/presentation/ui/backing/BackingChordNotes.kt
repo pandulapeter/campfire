@@ -36,21 +36,24 @@ internal fun soundingChordOf(name: String, capo: Int, guitarVoicingOf: (String) 
 
 /**
  * The note [role] names of [chord], the root in the octave from [lowest] up: the root (a slash chord's bass, the chord's
- * lowest note), the third, the fifth, the seventh (a diminished seventh's double-flat one included), or the root an octave
- * up. A role the chord lacks plays the root, and a missing seventh the octave, so a style never plays a wrong note
- * or nothing on a chord it was not written for.
+ * lowest note), the third, the fifth, the seventh (a diminished seventh's double-flat one included), or the chord's own
+ * root an octave above the one the others are counted from, so a slash chord's root is heard over its bass. A role the
+ * chord lacks plays the root, and a missing seventh the octave, so a style never plays a wrong note or nothing on a chord
+ * it was not written for; except over a slash bass that is none of the chord's tones (G/F, C/Bb), which is the seventh
+ * heard and keeps its own octave.
  */
 internal fun roleNoteOf(chord: Chord, role: BackingRole, lowest: Int): Int {
     val bass = placed(chord.bass ?: chord.root, lowest)
     val root = placed(chord.root, lowest)
     val intervals = chord.intervals.map { it.mod(OCTAVE) }
     fun first(vararg candidates: Int) = candidates.firstOrNull { it in intervals }?.let { root + it }
+    val missingSeventh = if ((bass - root).mod(OCTAVE) in intervals) root + OCTAVE else bass + OCTAVE
     return when (role) {
         BackingRole.ROOT -> bass
         BackingRole.THIRD -> first(MAJOR_THIRD, MINOR_THIRD) ?: bass
         BackingRole.FIFTH -> first(FIFTH, DIMINISHED_FIFTH, AUGMENTED_FIFTH) ?: bass
-        BackingRole.SEVENTH -> first(MINOR_SEVENTH, MAJOR_SEVENTH) ?: seventhOfDiminished(intervals)?.let { root + it } ?: (bass + OCTAVE)
-        BackingRole.OCTAVE -> bass + OCTAVE
+        BackingRole.SEVENTH -> first(MINOR_SEVENTH, MAJOR_SEVENTH) ?: seventhOfDiminished(intervals)?.let { root + it } ?: missingSeventh
+        BackingRole.OCTAVE -> root + OCTAVE
     }
 }
 

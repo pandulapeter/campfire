@@ -78,7 +78,20 @@ class BackingArrangerTest {
     fun `each role plays its note on a seventh chord`() = assertEquals(listOf(31, 35, 38, 41, 43), roles("G7"))
 
     @Test
-    fun `a slash chord’s root is its bass and its other roles are the chord’s own`() = assertEquals(listOf(28, 40, 43, 40, 40), roles("C/E"))
+    fun `a slash chord’s root is its bass and its other roles and octave are the chord’s own`() =
+        assertEquals(listOf(28, 40, 43, 48, 48), roles("C/E"))
+
+    @Test
+    fun `a slash chord’s octave is its own root over the bass`() = assertEquals(
+        listOf(40, 55, 60, 52, 60, 55),
+        arrange(bars("| C/E |"), "guitar: R 5 8 3 8 5", time = "6/8").hits.map { it.hit.notes.single() },
+    )
+
+    @Test
+    fun `a missing seventh over a bass outside the chord is that bass`() {
+        assertEquals(41, roles("G/F")[3])
+        assertEquals(48, roles("C/E")[3])
+    }
 
     @Test
     fun `a role the chord lacks plays the root and a missing seventh the octave`() {
