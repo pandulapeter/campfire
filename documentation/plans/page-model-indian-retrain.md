@@ -9,8 +9,10 @@
 -->
 # Plan: retrain the page model with Indian songs
 
-**Status:** runs 1 and 2 (the plain gates) are done; runs 3 and 4 (the marked gates) are training (2026-12-07). The
-redump of 2026-12-06 changed no document. See "Results" below.
+**Status (2026-12-07):** the scope grew. Runs 1 and 2, the plain gates, are done. Runs 3 and 4, the marked gates, are
+training and now serve only as a reading, since the corpus changes before the gates that decide. Pages for every app
+language are being collected (below, "More pages in every language"). Once they are merged, all four gates run again
+on the bigger corpus, and the decision rests on those. The redump of 2026-12-06 changed no document.
 
 ## Why
 
@@ -44,6 +46,25 @@ well, Ultimate Guitar (about 90% of imports) gets no worse, and nothing ships on
     agreement.
   - The documents were dumped and aligned again: 1,600 labelled and 254 skipped, up from 1,567 and 287.
   - The Hindi song `koi_nahi_kar_sakega`'s refrain is now labelled a chorus in its expected `.cho`.
+
+## More pages in every language (2026-12-07)
+
+Hungarian fell in the plain gates (see "Results"), on sites with one to three pages each, where a retrain's result is a
+coin toss. The owner wants every app language to work as well as possible, Hungarian first among them. So before the
+deciding gates:
+
+- **Every app language reaches about 100 song pages**, and Hungarian 150. English (388) and Greek (109) are there
+  already. About 980 new pages, about 10% of them without a song, spread over each language's sites with none above a
+  quarter of its new pages.
+- **Staging:** each language is researched and collected in a staging corpus of its own,
+  `CampfirePageCorpus-incoming-<code>` (Hungarian's is `CampfirePageCorpus-incoming`). Each is then labelled
+  (`teacher.py prepare`, two independent runs by Claude in batches of about 30 pages, `teacher.py merge`) and merged
+  into the live corpus once nothing trains. Then the documents are made up, dumped, and aligned again (steps 3 to 5 of
+  `tools/page-model/CLAUDE.md`).
+- **The web page reader** joins a chord the site lifts out of its word, as on gitarkotta.com ("DSzázéves Akút"),
+  before the pages are collected for good.
+- **Then the four gates run again**, about 3 days on the corpus 70% larger. Hungarian is reported per site, right after
+  Ultimate Guitar. A small row is judged by the pages that flipped, not only by the 0.02 F1 bar, which fits big rows.
 
 ## Before training
 
