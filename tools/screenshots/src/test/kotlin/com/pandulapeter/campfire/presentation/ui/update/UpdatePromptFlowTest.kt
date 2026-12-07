@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.repository.api.UpdateCheckRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.app_update_later
 import com.pandulapeter.campfire.presentation.resources.app_update_new_version
+import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -26,11 +27,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /**
  * The update check's prompt on a desktop build, which has no store of its own to ask: a newer version the website names
  * is offered once the app is on screen, Later keeps it from being offered again however often the app starts that
- * day, and a prompt put away without an answer comes back with the next start.
+ * day, a prompt put away without an answer comes back with the next start, and Update puts it away as well, resting
+ * nothing.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class UpdatePromptFlowTest {
@@ -69,7 +72,7 @@ internal class UpdatePromptFlowTest {
     }
 
     @Test
-    fun `a prompt put away without an answer is offered again after a restart`() = runAppTest(
+    fun `a prompt put away without an answer is offered again after a restart, where Update puts it away resting nothing`() = runAppTest(
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
         extraFakes = listOf(answeringRepository),
@@ -84,6 +87,12 @@ internal class UpdatePromptFlowTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
         // Offered from the version stored with the day's answer, so the second start sends nothing.
         assertEquals(1, requests.size)
+
+        // Update opens the store's page and puts the prompt away for this run, resting nothing as Later does.
+        tap(hasText(string(Res.string.app_update_update)))
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        assertNull(storedDismissedVersion())
     }
 
     private fun AppTestScope.storedLatestVersion() =
