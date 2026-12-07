@@ -67,6 +67,20 @@ class MetronomePatternTest {
     )
 
     @Test
+    fun `a drum hit of no key the drums have sounds nothing`() {
+        fun drums(vararg keys: Int) = MetronomePattern(
+            bpm = 120,
+            volume = 0f,
+            accompaniment = Accompaniment(
+                tracks = listOf(AccompanimentTrack(listOf(AccompanimentHit(0, InstrumentHit(keys.toList(), 100, voice = InstrumentVoice.DRUMS))))),
+                bars = 1,
+            ),
+        )
+        assertFalse(drums(60, 61).canSound)
+        assertTrue(drums(60, 36).canSound)
+    }
+
+    @Test
     fun `a short list of beat levels is padded from the defaults`() = assertTrue(
         MetronomePattern(bpm = 120, timeSignature = TimeSignature(4, 4), beatLevels = listOf(MUTED)).canSound,
     )

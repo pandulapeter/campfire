@@ -40,6 +40,9 @@ internal class AccompanimentRenderer(private val sampleRate: Int) {
                 if (level <= 0f || hit.notes.isEmpty()) return@forEach
                 val key = hit.copy(level = 1f) to accompaniment.referencePitch
                 val sound = used.getOrPut(key) { sounds[key] ?: render(key.first, key.second) }
+                // A drum hit of keys the machine does not have renders nothing: kept, so it is not rendered again, but no
+                // hit of the loop, since there is nothing an output could play.
+                if (sound.samples.isEmpty()) return@forEach
                 val position = tick.toLong().mod(loopTicks).toInt()
                 beats[position / Accompaniment.TICKS_PER_BEAT] += AccompanimentLoop.Hit(position % Accompaniment.TICKS_PER_BEAT, sound, level * level)
             }
@@ -50,7 +53,7 @@ internal class AccompanimentRenderer(private val sampleRate: Int) {
             countInBars = accompaniment.countInBars.coerceAtLeast(0),
             beatsPerBar = beatsPerBar,
             beats = beats.map { hits -> hits.sortedBy { it.offsetTicks } },
-            sounds = used.values,
+            sounds = used.values.filter { it.samples.isNotEmpty() },
         )
     }
 

@@ -86,7 +86,7 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
-    fun `every drum is heard and rings its own length whatever the hit’s duration`() = listOf(36, 37, 38, 39, 42, 46).forEach { key ->
+    fun `every drum is heard and rings its own length whatever the hit’s duration`() = InstrumentVoice.DRUM_KEYS.forEach { key ->
         val short = render(InstrumentHit(notes = listOf(key), durationMillis = 50, voice = InstrumentVoice.DRUMS))
         val long = render(InstrumentHit(notes = listOf(key), durationMillis = 5_000, voice = InstrumentVoice.DRUMS))
         assertTrue(short.contentEquals(long), "$key")
@@ -101,8 +101,9 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
-    fun `a key that is no drum is silent`() =
-        assertEquals(0, render(InstrumentHit(notes = listOf(60), durationMillis = 500, voice = InstrumentVoice.DRUMS)).size)
+    fun `a key that is no drum is silent`() = ((0..127) - InstrumentVoice.DRUM_KEYS).forEach { key ->
+        assertEquals(0, render(InstrumentHit(notes = listOf(key), durationMillis = 500, voice = InstrumentVoice.DRUMS)).size, "$key")
+    }
 
     /**
      * The voices are deterministic, so their 16-bit samples are compared with what they were when they were last

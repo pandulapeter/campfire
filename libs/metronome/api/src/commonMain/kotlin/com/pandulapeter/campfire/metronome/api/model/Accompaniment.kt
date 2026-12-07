@@ -36,9 +36,17 @@ public data class Accompaniment(
     val countInBars: Int = 0,
 ) {
 
-    /** Whether any hit of the loop is ever heard: one with notes, at a level above zero, on a track above zero. */
+    /**
+     * Whether any hit of the loop is ever heard: one with notes, at a level above zero, on a track above zero, and on the
+     * drums with a key among [InstrumentVoice.DRUM_KEYS]. A note too high for its voice to play still counts.
+     */
     val canSound: Boolean
-        get() = tracks.any { track -> track.level > 0f && track.hits.any { it.hit.level > 0f && it.hit.notes.isNotEmpty() } }
+        get() = tracks.any { track -> track.level > 0f && track.hits.any { it.hit.level > 0f && it.hit.canSound() } }
+
+    private fun InstrumentHit.canSound() = when (voice) {
+        InstrumentVoice.DRUMS -> (notes + partners.filterNotNull()).any { it in InstrumentVoice.DRUM_KEYS }
+        else -> notes.isNotEmpty()
+    }
 
     public companion object {
 
