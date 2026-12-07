@@ -23,13 +23,18 @@ import kotlinx.coroutines.channels.Channel
  * tick and hit handed to the output is queued in [renderedTicks] or [renderedHits] for the engine to release once it is
  * heard.
  *
+ * An accompaniment is rendered where its pattern arrives - here and in [update], both on the engine's thread, never the
+ * output's - and its loop handed over whole; the hits are placed by the sequencer, a beat at a time.
+ *
  * @param pattern Null for a session that only plays previews and phrases.
  */
 internal class ClickStream(
     val sampleRate: Int,
     pattern: MetronomePattern?,
 ) {
-    private var sequencer = pattern?.let { MetronomeSequencer(sampleRate, it) }
+    private val renderer = AccompanimentRenderer(sampleRate)
+    private var unpreparedLoop = pattern?.let(renderer::loopOf)
+    private var sequencer = pattern?.let { MetronomeSequencer(sampleRate, it, unpreparedLoop) }
     private val mixer = ClickMixer(sampleRate)
     private val commands = Channel<Command>(Channel.UNLIMITED)
     val renderedTicks = Channel<MetronomeSequencer.Tick>(Channel.UNLIMITED)
@@ -40,11 +45,15 @@ internal class ClickStream(
         override fun hits(frame: Long, hits: List<RenderedHit>) = hits.forEach { mixer.addHit(frame + it.offsetFrames, it.samples, it.gain) }
 
         override fun fadeOutHits() = mixer.fadeOutHits()
+
+        override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) = mixer.addAccompaniment(frame, sound, gain)
+
+        override fun fadeOutAccompaniment(frame: Long) = mixer.fadeOutAccompaniment(frame)
     }
 
-    /** See [MetronomeSequencer.update]. */
+    /** See [MetronomeSequencer.update]. Renders the pattern's accompaniment, so it is called on the engine's thread. */
     fun update(pattern: MetronomePattern, barChangeId: Int?) {
-        commands.trySend(Command.Update(pattern, barChangeId))
+        commands.trySend(Command.Update(pattern, barChangeId, renderer.loopOf(pattern)))
     }
 
     fun preview(sound: MetronomeSound, level: BeatLevel) {
@@ -61,7 +70,10 @@ internal class ClickStream(
         commands.trySend(Command.FadeOutHits)
     }
 
-    /** Ends the clicks from the next pull, leaving a phrase to play on; the session then only plays phrases and previews. */
+    /**
+     * Ends the clicks and fades out their accompaniment from the next pull, leaving a phrase to play on; the session then
+     * only plays phrases and previews.
+     */
     fun stopClicks() {
         commands.trySend(Command.StopClicks)
     }
@@ -82,19 +94,29 @@ internal class ClickStream(
      * plus [hitLeadFrames], the time an output that has to copy a phrase's samples over first needs for that.
      */
     fun schedule(nowFrame: Long, untilFrame: Long, hitLeadFrames: Long = 0, sink: SoundSink) {
+        unpreparedLoop?.let { sink.prepare(it.sounds) }
+        unpreparedLoop = null
         while (true) {
             when (val command = commands.tryReceive().getOrNull() ?: break) {
-                is Command.Update -> sequencer?.update(command.pattern, command.barChangeId)
+                is Command.Update -> {
+                    command.loop?.let { sink.prepare(it.sounds) }
+                    if (sequencer?.update(command.pattern, command.barChangeId, command.loop) == true) sink.fadeOutAccompaniment(nowFrame)
+                }
                 is Command.Preview -> sink.click(nowFrame, command.sound, command.voice, 1f)
                 is Command.Hits -> startHits(command, nowFrame + hitLeadFrames, sink)
                 Command.FadeOutHits -> sink.fadeOutHits()
-                Command.StopClicks -> sequencer = null
+                Command.StopClicks -> {
+                    sequencer = null
+                    sink.fadeOutAccompaniment(nowFrame)
+                }
             }
         }
         // The volume is squared on its way to a gain, since the ear hears the square far closer to a straight line than
         // the amplitude itself: a slider at half is then about half as loud rather than barely quieter.
         sequencer?.ticksUntil(untilFrame)?.forEach { tick ->
+            if (tick.endsAccompaniment) sink.fadeOutAccompaniment(tick.frame)
             tick.voice?.let { voice -> sink.click(tick.frame, tick.sound, voice, tick.volume * tick.volume) }
+            tick.hits.forEach { sink.accompaniment(it.frame, it.sound, it.gain) }
             renderedTicks.trySend(tick)
         }
     }
@@ -110,9 +132,10 @@ internal class ClickStream(
 
     private sealed interface Command {
 
-        data class Update(
+        class Update(
             val pattern: MetronomePattern,
             val barChangeId: Int?,
+            val loop: AccompanimentLoop?,
         ) : Command
 
         data class Preview(

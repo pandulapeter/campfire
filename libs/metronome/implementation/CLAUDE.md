@@ -36,7 +36,8 @@ virtual time.
   purpose. `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from `SineTable`, `sin` being too slow
   per frame. Every voice has a golden checksum test like the clicks', a peak test on its largest hit, and a pitch test;
   a low string keeps the upper partials a phone speaker plays (tested). A 2.5 s six-note hit renders in about 1–6 ms on
-  the desktop (a held tone's four sines the most).
+  the desktop (a held tone's four sines the most). `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and
+  `DrumSynthesizer` (General MIDI keys; each drum scaled to a peak of its own) are the backing's voices.
 - A phrase is a layer of whichever session is open: mixed into a playing click's stream, else in one opened as a
   preview's (preview focus) and held 1.5 s after it is heard ending. Its hits are rendered whole on the engine's thread
   and handed to the stream, which reports each back (`HitEvent`) for the beats' release loop to release when heard.
@@ -46,6 +47,18 @@ virtual time.
 - **A stop fades** (`ClickMixer.HIT_FADE_SECONDS`, 20 ms) from the next frame rendered; what is already queued plays
   out, so nothing is cut. The click's `stop` under a phrase only ends the clicks and leaves the output to the phrase; a
   click's `start` takes the output from it (no sheet that plays one lets the click be started).
+
+## Accompaniment
+
+- The pattern's accompaniment is rendered by `ClickStream` on the engine's thread (`AccompanimentRenderer`: each distinct
+  hit once, its level a gain, never part of the render) into an `AccompanimentLoop` of beats. The sequencer hands a
+  beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never disagree; a loop comes and
+  goes with the timing (next beat, or the bar line), except that one taken away from the next beat fades at once.
+- **The reverb is per hit** (`Reverb.withTail`, Freeverb): it is linear and time-invariant, so a hit rendered with its
+  own tail is the shared reverb on the mix (tested), costs nothing per frame played, and needs no mixing on the web. Each
+  voice's send is `InstrumentSynthesizer.reverbSendOf`; phrases play dry.
+- The accompaniment is a layer of the mixer apart from the phrase's: each fades on its own, from a frame that may be in
+  the future (a bar line), and a closed hi-hat cuts an open one struck before it (5 ms).
 
 ## Engine
 
@@ -77,11 +90,13 @@ heard at start and stop); a stop flushes.
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
 - **Web**: a phrase's hits are copied into buffers of their own and scheduled 50 ms ahead, each through a gain node a
-  fade ramps on the context's clock. Clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by
-  `metronome-timer.js` in `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes
-  (or creates) the context on every press and key, before Compose sees it, installed only while
-  `Metronome.setStartable` says a screen can start a click, so the rest of the app never opens audio. A start always
-  resumes, since the previous stop's suspend may be in flight. An idle context is suspended 3 s after the last gesture.
+  fade ramps on the context's clock. An accompaniment's sounds are copied once per session as its loop arrives and
+  scheduled as a beat is (up to a beat past the 100 ms); the cut hi-hat and the backing's fade are ramps there too.
+  Clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by `metronome-timer.js` in
+  `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes (or creates) the context
+  on every press and key, before Compose sees it, installed only while `Metronome.setStartable` says a screen can start
+  a click, so the rest of the app never opens audio. A start always resumes, since the previous stop's suspend may be in
+  flight. An idle context is suspended 3 s after the last gesture.
 
 ## The click as the app plays it
 

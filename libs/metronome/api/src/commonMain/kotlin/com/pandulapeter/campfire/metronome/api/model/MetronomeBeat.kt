@@ -17,10 +17,13 @@ package com.pandulapeter.campfire.metronome.api.model
  * @param level How the beat sounds; a subdivision carries its beat's level, since a muted beat mutes its
  *   subdivisions too.
  * @param isSubdivision Whether it is one of the clicks between the beats rather than the beat itself.
+ * @param accompanimentBar The bar of the pattern's [Accompaniment] loop it falls in, from 0; null without one, and in its
+ *   count-in.
  */
 public data class MetronomeBeat(
     val beatIndex: Int,
     val barIndex: Long,
     val level: BeatLevel,
     val isSubdivision: Boolean,
+    val accompanimentBar: Int? = null,
 )

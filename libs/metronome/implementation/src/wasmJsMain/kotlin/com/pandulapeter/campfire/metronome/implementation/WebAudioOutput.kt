@@ -41,6 +41,13 @@ import kotlin.js.Promise
  * its moment, [HIT_LEAD_SECONDS] ahead so that the copying is over before the first is due. Each plays through a gain
  * node of its own, which is what a fade ramps down: the context schedules a hit that far ahead, and only a ramp on its
  * clock can end it without a step.
+ *
+ * An accompaniment's hits are scheduled the same way, on the context's clock as the stream places them, each beat's as
+ * the beat is scheduled (up to a beat beyond the clicks' 100 ms, which only means the context holds them longer). Its
+ * sounds are copied into buffers once per session, as its loop is handed over ([SoundSink.prepare]) rather than as the
+ * first hit is due, and replayed every time round the loop; a pad's long notes are buffers like any other. Nothing is
+ * mixed here, and nothing needs to be: the reverb is in every rendered sound already ([Reverb]). A closed hi-hat ramps
+ * down the open ones struck before it, and an ending accompaniment ramps down at its frame, as a phrase's hits do.
  */
 @Single
 internal class WebAudioOutput : AudioOutput {
@@ -75,6 +82,19 @@ internal class WebAudioOutput : AudioOutput {
             }
 
             override fun fadeOutHits() = fadeOutWebHits(ClickMixer.HIT_FADE_SECONDS)
+
+            override fun prepare(sounds: Collection<RenderedSound>) = sounds.forEach { sound ->
+                val key = backingKey(sound)
+                if (loadedVoices.add(key)) loadVoice(key, sound.samples)
+            }
+
+            override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) {
+                val key = backingKey(sound)
+                if (loadedVoices.add(key)) loadVoice(key, sound.samples)
+                playBacking(key, timeOf(frame), gain.toDouble(), sound.cutsOpenHat, sound.isOpenHat, ClickMixer.OPEN_HAT_CUT_SECONDS)
+            }
+
+            override fun fadeOutAccompaniment(frame: Long) = fadeOutWebBacking(startTime + frame.toDouble() / sampleRate, ClickMixer.HIT_FADE_SECONDS)
         }
         var isRunning = isContextRunning()
         job = scope.launch {
@@ -112,6 +132,9 @@ internal class WebAudioOutput : AudioOutput {
     /** A phrase's hits take the same keys as the last one's, whose sources hold their own buffers once started. */
     private fun hitKey(index: Int) = "hit-$index"
 
+    /** An accompaniment's sound keeps its key for the session, its stream's id being one per distinct sound. */
+    private fun backingKey(sound: RenderedSound) = "backing-${sound.id}"
+
     private fun timeOf(frame: Long) = maxOf(startTime + frame.toDouble() / sampleRate, contextTime())
 
     /**
@@ -132,7 +155,7 @@ internal class WebAudioOutput : AudioOutput {
 private fun installAudio(): Unit = js(
     """{
         if (window.__campfireMetronome) return;
-        var metronome = window.__campfireMetronome = { context: null, buffers: {}, sources: new Set(), hits: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
+        var metronome = window.__campfireMetronome = { context: null, buffers: {}, sources: new Set(), hits: [], backing: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
         metronome.onGesture = function () {
             if (!AudioContextType) return;
@@ -203,6 +226,8 @@ private fun closeContext(): Unit = js(
         metronome.sources.forEach(function (source) { try { source.stop(); } catch (error) {} });
         metronome.sources.clear();
         metronome.hits = [];
+        metronome.backing = [];
+        metronome.buffers = {};
         if (metronome.timer) metronome.timer.postMessage('stop');
         var waiting = metronome.waiting;
         metronome.waiting = null;
@@ -282,5 +307,61 @@ private fun fadeOutWebHits(fadeSeconds: Double): Unit = js(
             try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
         });
         metronome.hits = [];
+    }"""
+)
+
+/**
+ * Plays an accompaniment's hit at [time] through a gain node of its own, which a closed hi-hat ([cutsOpenHat]) ramps down
+ * on every open one ([isOpenHat]) struck before it, from its own moment, and which [fadeOutWebBacking] ramps down.
+ */
+private fun playBacking(key: String, time: Double, gain: Double, cutsOpenHat: Boolean, isOpenHat: Boolean, cutSeconds: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        if (cutsOpenHat) metronome.backing.forEach(function (other) {
+            if (!other.isOpenHat || other.start >= time || other.endsAt <= time) return;
+            other.gain.gain.setValueAtTime(other.level, time);
+            other.gain.gain.linearRampToValueAtTime(0, time + cutSeconds);
+            other.endsAt = time + cutSeconds;
+            try { other.source.stop(time + cutSeconds * 2); } catch (error) {}
+        });
+        var source = metronome.context.createBufferSource();
+        source.buffer = metronome.buffers[key];
+        var gainNode = metronome.context.createGain();
+        gainNode.gain.value = gain;
+        source.connect(gainNode);
+        gainNode.connect(metronome.context.destination);
+        var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat };
+        metronome.sources.add(source);
+        metronome.backing.push(hit);
+        source.onended = function () {
+            metronome.sources.delete(source);
+            metronome.backing = metronome.backing.filter(function (other) { return other !== hit; });
+        };
+        source.start(time);
+    }"""
+)
+
+/**
+ * Ramps the accompaniment down from [time], or from the earliest moment a ramp is sure to reach the audio thread in time
+ * if that is later (as [fadeOutWebHits] does), stopping hits that would start after it before they sound.
+ */
+private fun fadeOutWebBacking(time: Double, fadeSeconds: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        var context = metronome.context;
+        var at = Math.max(time, context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate);
+        metronome.backing.forEach(function (hit) {
+            if (hit.start >= at) {
+                try { hit.source.stop(); } catch (error) {}
+                return;
+            }
+            // A hi-hat already cut is left to its cut: setting its level again would bring it back.
+            if (hit.endsAt <= at) return;
+            hit.gain.gain.cancelScheduledValues(at);
+            hit.gain.gain.setValueAtTime(hit.level, at);
+            hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
+            try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}
+        });
+        metronome.backing = metronome.backing.filter(function (hit) { return hit.start < at; });
     }"""
 )

@@ -10,7 +10,9 @@
 # Plan: backing tracks
 
 **Status:** the first slice is built: the chord and scale sheets play their notes as one-shot phrases on the metronome
-engine, in the voice of the player's instrument (the parts of steps 1 and 3 marked done below). Step 1's spike is next. Asked for in
+engine, in the voice of the player's instrument; and the engine is done (step 3): a pattern carries a looped
+accompaniment beside its clicks, with drum and pad voices and a shared reverb, its voices' values unjudged by ear. Step
+1's listening and the format's verdict, and steps 2 and 4, are next. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -49,7 +51,10 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
     backing plays, the click follows the grid's stretch of the song (its `{tempo}` and `{time}`), not the page being
     read, so paging to the melody's tab changes nothing heard.
 - **Loops**: the grid in playing order (repeats, voltas, `%`, and `%%` expanded) after a one-bar count-in of clicks, even
-  with the clicks off, until stopped. The bar being heard is lit.
+  with the clicks off, until stopped. The bar being heard is lit. The count-in is the engine's (`Accompaniment.countInBars`,
+  bars of clicks from bar zero of the count that sound whatever `isClickSounding` says): only the running clock can sound
+  the clicks for exactly one bar and then stop them, which the arranger, handing over one pattern, cannot. The controller
+  asks for one bar when the backing starts from silence, none when it joins a playing click (whose bar is the count-in).
 - **It sounds what the song sounds**: transposition applied, and the capo raising the pitch unless Capo keeps the key is
   on (`ui/playing`). Guitar tracks are voiced from the guitar's standard-tuning shapes (the song's `{define}`, then the
   player's pick, then the app's first, as `ui/chords` orders them), else a close voicing of the chord's tones; the
@@ -172,11 +177,36 @@ of ratio 14, index 2.5 gone in 25 ms, a ring of 3 s at middle C scaled by the sq
 tone (the tuner's reference tone's harmonics) plays an instrument the app knows no sound of. A 2.5 s six-note hit
 renders in 1–6 ms on the desktop.
 
+**Also done, with step 3:** the backing's own voices and its room, every value picked by reasoning and **unjudged by
+ear** (the listening below decides them), each with a golden checksum:
+
+- **Pad** (`PadSynthesizer`): every note three PolyBLEP sawtooths at −8, 0, and +8 cents, seeded starting phases, one
+  cookbook low-pass at 1.8 kHz (Q 0.707), a linear 0.3 s attack and 0.8 s release, 0.5 a note shared by the square root
+  of the notes.
+- **Drums** (`DrumSynthesizer`, General MIDI keys in one `DRUMS` voice): a kick of a sine falling 150 → 50 Hz (30 ms)
+  dying over 0.15 s with a 2 ms click, peak 0.8; a snare of 185 and 330 Hz (50 ms) under differenced noise (80 ms),
+  0.65; closed and open hats of the analog machines' six squares (205.3–800 Hz) and noise twice differenced, dying over
+  20 ms and 0.2 s, 0.4; a rim of 1,700 and 480 Hz (10 ms), 0.5; a clap of noise band-passed at 1.2 kHz in three bursts
+  10 ms apart and a 0.1 s tail, 0.6. Each drum is scaled to its peak. A closed hat cuts an open one struck before it
+  over 5 ms, whole hits, so the arranger keeps each drum a hit of its own (a style's tracks already are).
+- **Reverb** (`Reverb`): Freeverb's mono half at room size 0.6 and damping 0.5, wet ×3, the tail cut at 1.5 s with a
+  0.25 s fade. Sends: pad 0.45, electric piano 0.3, plucked strings 0.25 (banjo 0.2), held tone 0.2, drums 0.15, bass
+  0.05; phrases play dry. It is applied per hit, not on the mix: a linear, time-invariant reverb of a sum is the sum of
+  the reverbs (tested), so each distinct hit is rendered once with its tail and replayed every time round the loop, the
+  stream stays the same however it is chunked, and the web plays the same room with no mixing of its own.
+- **Render cost** (the desktop, a warm JVM, 48 kHz; a dense four-track bar at 200 bpm: drums on every sixteenth with
+  kick, snare, clap, and rim, eighth-note bass, eighth-note five-string strums, and a four-note pad held for the bar):
+  dry, the six drums together 3–5 ms (14 ms cold), a bass note 0.1–0.3 ms, a strum 0.15–0.5 ms, the 1.2 s pad 1.1–1.4
+  ms (9 ms cold); the reverb about 1 ms a hit (1–2 ms for the 1.5 s tail plus the hit). The whole loop, ten distinct
+  sounds, renders in 16–18 ms (26 ms cold) before it starts; playing it mixes in 0.6–1.0 ms a second of audio. The S9 and
+  a wasm tab are still to be measured (below), where the loop's rendering at start, not the mixing, is the cost to watch.
+
 - The four voices and the reverb rendered on the desktop, then on the Galaxy S9's speaker, an iPhone's, and laptop
   speakers: how many harmonics a bass needs on a phone (the tuner's `ToneSynthesizer` met the same problem), how long a
   voice rings, how the pad and the reverb sound at phone volume.
-- The web output: each hit rendered to a buffer and scheduled on the `AudioContext` like a click, a pad's long notes
-  included, within the 100 ms lookahead.
+- The web output: built (step 3) as each distinct sound copied to a buffer once per session and each hit scheduled on
+  the `AudioContext` like a click, a pad's long notes included, a beat's hits as the beat is scheduled (up to a beat past
+  the 100 ms lookahead); still to be heard in a tab, the first copy of a long pad's buffer timed among them.
 - CPU with every track playing at 200 bpm, on the S9 and in a wasm tab with the screen off (no underrun).
 - The format in other apps: what the ChordPro reference implementation and the apps Campfire imports from do with an
   unknown `x_` environment (skip it, or print it as text); if one prints it, note it here.
@@ -200,16 +230,28 @@ format verdict.
 
 **Done:** the hit type (`InstrumentHit`, with a course's second strings), the pluck voices (the bass among them) and the
 electric piano, one-shot phrases mixed on the click's clock with a fade for a stop, hits reported as heard, and a
-phrase that stops as its last hit is heard while the engine keeps it sounding until it has rung out. The accompaniment
-is built on them: its tracks place `InstrumentHit`s by tick, and pad and drums are more `InstrumentVoice`s.
+phrase that stops as its last hit is heard while the engine keeps it sounding until it has rung out.
 
-- `MetronomePattern` gains an `accompaniment`: tracks of hits (tick offset, MIDI notes, duration, level, voice), looped,
-  plus whether the clicks sound. The API stays app-agnostic: no chord, grid, or style reaches it.
-- The voices, the reverb, and the mixer, seeded, with golden checksum tests as `ClickSynthesizer` has; the same samples
-  however the stream is chunked. `canSound` / `hasUnmutedBeat` count the accompaniment, so a backing with the clicks
-  muted is not stopped as silence. `beats` carries the accompaniment's bar index, for the lit bar.
-- Tests on virtual time: a backing started mid-click lands on the next bar; toggling either layer leaves the other alone;
-  a tempo change applies to both from the next beat.
+**Also done:** the accompaniment, built on them.
+
+- `MetronomePattern` has an `accompaniment` (`Accompaniment`: `AccompanimentTrack`s of `AccompanimentHit`s, each an
+  `InstrumentHit` at a tick, `TICKS_PER_BEAT` = 480 a click, wrapped into the loop; a level per track; `bars`; the
+  reference pitch; `countInBars`) and `isClickSounding`. Nothing of a chord, a grid, or a style reaches it; a hit's
+  duration stays in milliseconds, set by the arranger for the tempo. The loop's bars are counted with the click's, from
+  bar zero of a start or an update from the next bar, so a backing joining a playing click comes in on the next bar's
+  beat one, and an update from the next beat (a mixer change, a tempo step, the clicks toggled) keeps its place.
+- The sequencer hands a beat's hits out with its click, in that beat's tempo, so a tempo change reaches both on the same
+  beat. An accompaniment left out of an update from the next beat fades at once (its layer switched off); one left out
+  from the next bar plays to the bar line and fades there; muting the clicks touches no hit. The stop under a phrase
+  fades it with the clicks. `canSound` / `hasUnmutedBeat` count the accompaniment; `MetronomeBeat.accompanimentBar` is
+  the loop's bar (null in the count-in), for the lit bar.
+- Each distinct hit is rendered once on the engine's thread (its level a gain), its reverb included, and kept while the
+  loops after it use it. The drums, the pad, and the reverb are in step 1's note, with the render cost.
+- Tests: golden checksums for the new voices and the reverb, the reverb's linearity, the same samples however a dense
+  backing is chunked, the hi-hat's cut, a backing's fade from a later frame; on virtual time, a backing started mid-click
+  lands on the next bar, each layer toggles without the other, a tempo change reaches both from the next beat, a loop
+  wraps without a gap or a doubled hit, the count-in sounds with the clicks off, and the beats carry the loop's bar.
+- Left for the controller (step 6): stopping the engine once both layers are off (the engine stops only when asked).
 
 ### 4. The arranger (`:presentation:music`, `ui/backing`, pure)
 

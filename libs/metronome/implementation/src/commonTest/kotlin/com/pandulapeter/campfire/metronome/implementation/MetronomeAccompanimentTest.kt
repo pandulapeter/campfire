@@ -1,0 +1,158 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.metronome.implementation
+
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class MetronomeAccompanimentTest {
+
+    private val output = FakeAudioOutput()
+    private val click = MetronomePattern(bpm = 120)
+    private val backing = click.copy(accompaniment = hiHats(*EIGHTHS))
+
+    /** In the background scope, since the loop that releases what is heard never idles: time is advanced by amounts. */
+    private fun TestScope.engine() = MetronomeEngine(
+        output = output,
+        scope = backgroundScope,
+        dispatcher = StandardTestDispatcher(testScheduler),
+        createSilentOutput = { FakeAudioOutput() },
+    )
+
+    @Test
+    fun `a backing started while the click plays comes in on beat one of the next bar`() = runTest {
+        val engine = engine()
+        engine.start(click)
+        runCurrent()
+        val first = output.pull(fromBeat = 0, toBeat = 2)
+        engine.update(backing, fromNextBar = true)
+        runCurrent()
+        val rest = output.pull(fromBeat = 2, toBeat = 8)
+        assertEquals(emptyList(), first.hits)
+        assertEquals((0 until 8).map { 4 * BEAT_FRAMES + it * BEAT_FRAMES / 2 }, rest.hits)
+        assertEquals((0 until 8).map { it * BEAT_FRAMES }, first.clicks + rest.clicks)
+    }
+
+    @Test
+    fun `each layer turns on and off without the other noticing`() = runTest {
+        val engine = engine()
+        engine.start(backing)
+        runCurrent()
+        val both = output.pull(fromBeat = 0, toBeat = 4)
+        engine.update(backing.copy(isClickSounding = false), fromNextBar = false)
+        runCurrent()
+        val backingAlone = output.pull(fromBeat = 4, toBeat = 8)
+        engine.update(backing, fromNextBar = false)
+        runCurrent()
+        val clicksBack = output.pull(fromBeat = 8, toBeat = 12)
+        engine.update(click, fromNextBar = false)
+        runCurrent()
+        val clickAlone = output.pull(fromBeat = 12, toBeat = 16)
+        assertEquals((0 until 4).map { it * BEAT_FRAMES }, both.clicks)
+        assertEquals((0 until 8).map { it * BEAT_FRAMES / 2 }, both.hits)
+        assertEquals(emptyList(), backingAlone.clicks)
+        assertEquals((8 until 16).map { it * BEAT_FRAMES / 2 }, backingAlone.hits)
+        assertEquals((8 until 12).map { it * BEAT_FRAMES }, clicksBack.clicks)
+        assertEquals((16 until 24).map { it * BEAT_FRAMES / 2 }, clicksBack.hits)
+        assertEquals(listOf(12 * BEAT_FRAMES), clickAlone.fades)
+        assertEquals((12 until 16).map { it * BEAT_FRAMES }, clickAlone.clicks)
+        assertEquals(emptyList(), clickAlone.hits)
+    }
+
+    @Test
+    fun `a tempo change reaches the clicks and the backing from the next beat`() = runTest {
+        val engine = engine()
+        engine.start(backing)
+        runCurrent()
+        val before = output.pull(fromBeat = 0, toBeat = 1)
+        engine.update(backing.copy(bpm = 60), fromNextBar = false)
+        runCurrent()
+        val after = output.stream!!.pull(nowFrame = BEAT_FRAMES, untilFrame = 5 * BEAT_FRAMES)
+        assertEquals(listOf(0L, BEAT_FRAMES / 2), before.hits)
+        assertEquals(listOf(BEAT_FRAMES, 3 * BEAT_FRAMES), after.clicks)
+        assertEquals((0 until 4).map { BEAT_FRAMES + it * BEAT_FRAMES }, after.hits)
+    }
+
+    @Test
+    fun `the beats carry the bar of the loop and none in its count-in`() = runTest {
+        val engine = engine()
+        val beats = mutableListOf<MetronomeBeat>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { engine.beats.toList(beats) }
+        engine.start(click.copy(accompaniment = hiHats(0, bars = 2, countInBars = 1), isClickSounding = false))
+        runCurrent()
+        val pulled = output.pull(fromBeat = 0, toBeat = 16)
+        output.heardFrame = Long.MAX_VALUE
+        advanceTimeBy(RELEASE_STEP_MILLIS)
+        runCurrent()
+        assertEquals(List(4) { null } + List(4) { 0 } + List(4) { 1 } + List(4) { 0 }, beats.map { it.accompanimentBar })
+        assertEquals((0 until 4).map { it * BEAT_FRAMES }, pulled.clicks)
+        assertEquals(listOf(4 * BEAT_FRAMES, 12 * BEAT_FRAMES), pulled.hits)
+    }
+
+    @Test
+    fun `stopping the click under a phrase fades its backing too`() = runTest {
+        val engine = engine()
+        engine.start(backing)
+        runCurrent()
+        output.pull(fromBeat = 0, toBeat = 1)
+        engine.play(emptyList(), referencePitch = 440)
+        runCurrent()
+        engine.stop()
+        runCurrent()
+        val after = output.pull(fromBeat = 1, toBeat = 4)
+        assertEquals(listOf(BEAT_FRAMES), after.fades)
+        assertEquals(emptyList(), after.hits)
+    }
+
+    /** What the stream handed an output in one pull: the frames of its clicks, its hits, and its fades of the backing. */
+    private class Pulled(
+        val clicks: List<Long>,
+        val hits: List<Long>,
+        val fades: List<Long>,
+    )
+
+    private fun FakeAudioOutput.pull(fromBeat: Int, toBeat: Int) = stream!!.pull(nowFrame = fromBeat * BEAT_FRAMES, untilFrame = toBeat * BEAT_FRAMES)
+
+    private fun ClickStream.pull(nowFrame: Long, untilFrame: Long): Pulled {
+        val clicks = mutableListOf<Long>()
+        val hits = mutableListOf<Long>()
+        val fades = mutableListOf<Long>()
+        schedule(nowFrame = nowFrame, untilFrame = untilFrame, sink = object : SoundSink {
+            override fun click(frame: Long, sound: MetronomeSound, voice: ClickVoice, gain: Float) {
+                clicks += frame
+            }
+
+            override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) {
+                hits += frame
+            }
+
+            override fun fadeOutAccompaniment(frame: Long) {
+                fades += frame
+            }
+        })
+        return Pulled(clicks, hits, fades)
+    }
+
+    private companion object {
+        const val BEAT_FRAMES = FakeAudioOutput.SAMPLE_RATE / 2L
+        const val RELEASE_STEP_MILLIS = 21L
+    }
+}

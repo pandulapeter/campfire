@@ -9,8 +9,13 @@
  */
 package com.pandulapeter.campfire.metronome.api
 
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentHit
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel.MUTED
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel.NORMAL
+import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.Subdivision
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -69,5 +74,28 @@ class MetronomePatternTest {
     @Test
     fun `a long list of beat levels is cut to the bar`() = assertFalse(
         MetronomePattern(bpm = 120, timeSignature = TimeSignature(3, 4), beatLevels = listOf(MUTED, MUTED, MUTED, NORMAL)).canSound,
+    )
+
+    @Test
+    fun `a backing with its clicks off still sounds and is still felt`() {
+        val muted = listOf(MUTED, MUTED, MUTED, MUTED)
+        assertTrue(MetronomePattern(bpm = 120, accompaniment = backing, isClickSounding = false).canSound)
+        assertTrue(MetronomePattern(bpm = 120, beatLevels = muted, volume = 0f, accompaniment = backing).canSound)
+        assertTrue(MetronomePattern(bpm = 120, beatLevels = muted, accompaniment = backing).hasUnmutedBeat)
+    }
+
+    @Test
+    fun `clicks switched off sound nothing without a backing`() = assertFalse(MetronomePattern(bpm = 120, isClickSounding = false).canSound)
+
+    @Test
+    fun `a backing of muted tracks or silent hits sounds nothing`() {
+        val mutedTrack = backing.copy(tracks = backing.tracks.map { it.copy(level = 0f) })
+        val silentHits = Accompaniment(listOf(AccompanimentTrack(listOf(AccompanimentHit(0, InstrumentHit(notes = emptyList(), durationMillis = 100))))), bars = 1)
+        listOf(mutedTrack, silentHits).forEach { assertFalse(MetronomePattern(bpm = 120, accompaniment = it, isClickSounding = false).canSound) }
+    }
+
+    private val backing = Accompaniment(
+        tracks = listOf(AccompanimentTrack(listOf(AccompanimentHit(tick = 0, hit = InstrumentHit(notes = listOf(36), durationMillis = 100, voice = InstrumentVoice.DRUMS))))),
+        bars = 1,
     )
 }

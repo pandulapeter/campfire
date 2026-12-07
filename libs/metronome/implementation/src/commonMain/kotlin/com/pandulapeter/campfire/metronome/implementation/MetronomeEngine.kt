@@ -45,6 +45,10 @@ import kotlinx.coroutines.launch
  * hands it to the output, and the same loop that releases the beats releases them as they are heard. [phrase] stops as
  * the last hit is heard, but the phrase sounds on ([isPhraseSounding]) until it has rung out, which is what keeps the
  * output open and what [stopPhrase] still fades.
+ *
+ * An accompaniment is part of the pattern, not a call of its own: it comes and goes with [start] and [update], so a
+ * backing and its clicks share one session, one clock, and one stop, and either is switched off by an update that leaves
+ * it out (or mutes the clicks). The stream renders it as the pattern reaches it, on this thread.
  */
 internal class MetronomeEngine(
     private val output: AudioOutput,
@@ -276,7 +280,7 @@ internal class MetronomeEngine(
                     }
                 }
                 // A click stopped under a phrase leaves its last rendered ticks behind it, which nobody is to see.
-                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision))
+                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision, tick.accompanimentBar))
                 hasReleased = true
             }
             val nextFrame = listOfNotNull(pending.firstOrNull()?.frame, pendingHits.firstOrNull()?.let(::releaseFrameOf)).minOrNull()

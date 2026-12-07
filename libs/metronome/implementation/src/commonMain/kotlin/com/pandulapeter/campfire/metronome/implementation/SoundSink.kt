@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 
 /**
  * Where [ClickStream.schedule] hands what is due: the mixer for an output fed PCM, the audio clock for the web, nothing
- * for the silent output. Only the clicks are a must; an output that plays no phrase ignores the rest.
+ * for the silent output. Only the clicks are a must; an output that plays no phrase or accompaniment ignores the rest.
  */
 internal fun interface SoundSink {
 
@@ -24,4 +24,16 @@ internal fun interface SoundSink {
 
     /** Fades out every hit handed over so far, from the earliest moment the sink can. */
     fun fadeOutHits() = Unit
+
+    /**
+     * The sounds an accompaniment about to be placed plays, handed over before its first hit, for an output that copies
+     * each sound once before it is due rather than as its first hit is.
+     */
+    fun prepare(sounds: Collection<RenderedSound>) = Unit
+
+    /** An accompaniment's hit due at [frame]. */
+    fun accompaniment(frame: Long, sound: RenderedSound, gain: Float) = Unit
+
+    /** Fades out the accompaniment from [frame], or the earliest moment the sink can if that is later. */
+    fun fadeOutAccompaniment(frame: Long) = Unit
 }

@@ -17,11 +17,19 @@ no settings of its own.
   `fromNextBar`, after the current bar as beat one of a new count) and sound, volume, and accents from the next click.
   `setStartable` matters only to the web output, which needs a user gesture for audio.
 - The engine has no notion of what a click is played for: the screen holding the controls starts and stops it.
-- `MetronomePattern`: volume 0 keeps the click running silently for the visual beat, which is why there is no separate
-  mute. `canSound` / `hasUnmutedBeat` let the app stop a click it can no longer show, sound, or vibrate.
+- `MetronomePattern`: volume 0 keeps the click running silently for the visual beat; `isClickSounding` is the backing's
+  own switch for the clicks (off: they still count, and a count-in still sounds). `canSound` / `hasUnmutedBeat` let the
+  app stop a click it can no longer show, sound, or vibrate, and count an accompaniment, so a backing with its clicks
+  off is never taken for silence.
+- **An accompaniment** is the pattern's, not a call of its own: `AccompanimentHit`s (an `InstrumentHit` at a tick,
+  `Accompaniment.TICKS_PER_BEAT` a click, wrapped into the loop) in `AccompanimentTrack`s (a level each), looped over
+  `bars` counted with the click's bars, so it comes in with an update from the next bar and an update from the next beat
+  keeps its place. Its count-in (`countInBars`) is the engine's, since only the running clock can sound the clicks for
+  exactly one bar; the caller asks for one where nothing counted the player in. `beats` carry the loop's bar. No chord,
+  grid, or style reaches it, and a hit's duration is in milliseconds, set by the caller for the tempo.
 - **A phrase** (`play`) is hits played once beside the click: an `InstrumentHit` (MIDI notes struck together, how long
   they ring, a level, a voice) says nothing of when, so the one-shot `PhraseHit` places it in milliseconds and a looped
-  accompaniment will place the same type by tick. No chord, scale, or style reaches the engine. `phrase` reports a hit
+  accompaniment places the same type by tick. No chord, scale, or style reaches the engine. `phrase` reports a hit
   as heard, as `beats` does a click, its cue lead early, so a highlight that travels arrives as its note sounds.
 - Enum `id`s are stored settings; never change them. `TimeSignature` is written and parsed as `"7/8"`.
 - **The tempo counts the clicks of the bar**: 6/8 at 120 is six clicks a bar at 120 a minute; the unit only decides the

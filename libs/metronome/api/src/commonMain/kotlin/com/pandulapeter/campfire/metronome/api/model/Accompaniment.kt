@@ -1,0 +1,48 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.metronome.api.model
+
+/**
+ * Hits looped on the click's clock, beside the clicks and placed by them: a backing track as the engine knows it, with no
+ * notion of a chord, a grid, or a style. Whoever builds it decides every note; the engine only repeats [bars] bars of
+ * [tracks] for as long as the pattern carrying it plays.
+ *
+ * The loop's bars are counted with the click's ([MetronomeBeat.barIndex]): its first bar is bar zero of the count, which
+ * a start or an update from the next bar begins, so an accompaniment added to a playing click comes in with
+ * `Metronome.update(pattern, fromNextBar = true)`, on beat one of the next bar. An update from the next beat keeps the
+ * count, and with it the loop's place, which is how a changed mix or tempo carries on where it was.
+ *
+ * @param tracks The parts, each one instrument's hits; they all loop together.
+ * @param bars How many bars the loop is long, at least one, in the time signature of the pattern carrying it.
+ * @param referencePitch A4 in Hz, which every hit's notes sound at.
+ * @param countInBars Bars of clicks before the loop starts, counted from bar zero, sounding whether or not
+ *   [MetronomePattern.isClickSounding] is; no hit of the loop plays in them. Wanted where nothing counted the player in
+ *   (a backing started from silence), not where a click already did.
+ */
+public data class Accompaniment(
+    val tracks: List<AccompanimentTrack>,
+    val bars: Int,
+    val referencePitch: Int = 440,
+    val countInBars: Int = 0,
+) {
+
+    /** Whether any hit of the loop is ever heard: one with notes, at a level above zero, on a track above zero. */
+    val canSound: Boolean
+        get() = tracks.any { track -> track.level > 0f && track.hits.any { it.hit.level > 0f && it.hit.notes.isNotEmpty() } }
+
+    public companion object {
+
+        /**
+         * The resolution [AccompanimentHit.tick] counts in: ticks per click of the bar. Divisible by 2, 3, 4, 5, and 8, and
+         * fine enough for a hit moved a few milliseconds off the grid at any tempo the click plays.
+         */
+        public const val TICKS_PER_BEAT: Int = 480
+    }
+}

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
@@ -28,14 +29,23 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
  * id) waits for the bar being played to end, so that a band moving to another song or another stretch of one finishes
  * the bar it is in, and its first click is beat one of bar zero; every tick carries the id of the last such change it
  * was placed by, which is how the engine tells when one is heard.
+ *
+ * An accompaniment's loop is placed with the timing, a beat at a time: as a beat is handed out, so are the loop's hits
+ * within it, each in that beat's tempo, so a tempo change reaches clicks and hits on the same beat. A loop comes and goes
+ * with the timing too (a backing started from the next bar starts on its beat one), except that one taken away by a
+ * change from the next beat goes at once, a layer switched off rather than a timing changed.
  */
 internal class MetronomeSequencer(
     private val sampleRate: Int,
     pattern: MetronomePattern,
+    loop: AccompanimentLoop? = null,
 ) {
     private var pattern = pattern
     private var timing = pattern
+    private var loop = loop
     private var pendingTiming: MetronomePattern? = null
+    private var pendingLoop: AccompanimentLoop? = null
+    private var hasLoopEnded = false
     private var pendingBarChangeId: Int? = null
     private var appliedBarChangeId: Int? = null
     private var anchorFrame = 0L
@@ -44,13 +54,21 @@ internal class MetronomeSequencer(
     private var subdivisionIndex = 0
     private var barIndex = 0L
 
-    /** @param barChangeId Set for a change made from the next bar, null for one made from the next beat. */
-    fun update(pattern: MetronomePattern, barChangeId: Int?) {
+    /**
+     * @param barChangeId Set for a change made from the next bar, null for one made from the next beat.
+     * @param loop [pattern]'s accompaniment, rendered.
+     * @return Whether this took away a loop at once, whose hits still sounding are then to be faded.
+     */
+    fun update(pattern: MetronomePattern, barChangeId: Int?, loop: AccompanimentLoop? = null): Boolean {
         this.pattern = pattern
         pendingTiming = pattern
+        pendingLoop = loop
         // A change from the next beat made while one from the next bar waits waits with it: a tempo stepped on the song
         // being moved to is part of that move, not a change of its own that could bring it forward.
         if (barChangeId != null) pendingBarChangeId = barChangeId
+        if (barChangeId != null || loop != null || this.loop == null) return false
+        this.loop = null
+        return true
     }
 
     /** Hands out the ticks before [frame] that have not been handed out yet, in order. */
@@ -60,6 +78,9 @@ internal class MetronomeSequencer(
             if (subdivisionIndex == 0) applyPendingTiming()
             val tickFrame = nextTickFrame()
             if (tickFrame >= frame) break
+            val loop = loop
+            val isCountIn = loop != null && barIndex < loop.countInBars
+            val loopBar = if (loop == null || isCountIn) null else ((barIndex - loop.countInBars) % loop.bars).toInt()
             ticks += Tick(
                 frame = tickFrame,
                 beatIndex = beatIndex,
@@ -69,7 +90,13 @@ internal class MetronomeSequencer(
                 sound = pattern.sound,
                 volume = pattern.volume,
                 barChangeId = appliedBarChangeId,
+                // A count-in is the click's even where the clicks are off: it is what the player comes in by.
+                isSounding = pattern.isClickSounding || isCountIn,
+                accompanimentBar = loopBar,
+                hits = if (loop == null || loopBar == null || subdivisionIndex != 0) emptyList() else placeHits(loop, loopBar, tickFrame),
+                endsAccompaniment = hasLoopEnded,
             )
+            hasLoopEnded = false
             ticksSinceAnchor++
             subdivisionIndex++
             if (subdivisionIndex >= timing.subdivision.clicksPerBeat) {
@@ -84,6 +111,15 @@ internal class MetronomeSequencer(
         return ticks
     }
 
+    /** The hits of the beat starting at [beatFrame], each placed in this beat's tempo, which the timing keeps for it. */
+    private fun placeHits(loop: AccompanimentLoop, loopBar: Int, beatFrame: Long) = loop.hitsOfBeat(loopBar, beatIndex).map { hit ->
+        PlacedHit(
+            frame = beatFrame + hit.offsetTicks * sampleRate * SECONDS_PER_MINUTE / (timing.bpm.toLong() * Accompaniment.TICKS_PER_BEAT),
+            sound = hit.sound,
+            gain = hit.gain,
+        )
+    }
+
     private fun nextTickFrame() = anchorFrame + ticksSinceAnchor * sampleRate * SECONDS_PER_MINUTE / (timing.bpm * timing.subdivision.clicksPerBeat)
 
     private fun applyPendingTiming() {
@@ -94,6 +130,9 @@ internal class MetronomeSequencer(
         ticksSinceAnchor = 0
         timing = pending
         pendingTiming = null
+        if (loop != null && pendingLoop == null) hasLoopEnded = true
+        loop = pendingLoop
+        pendingLoop = null
         if (barChangeId != null) {
             beatIndex = 0
             barIndex = 0
@@ -110,6 +149,10 @@ internal class MetronomeSequencer(
      *
      * @param level The level of its beat; a subdivision carries its beat's, so that a muted beat mutes them too.
      * @param barChangeId The last change made from the next bar that placed it, null before the first.
+     * @param isSounding Whether the clicks sound: false where the pattern has them off, outside an accompaniment's count-in.
+     * @param accompanimentBar The bar of the accompaniment's loop it falls in; null without one, and in its count-in.
+     * @param hits The accompaniment's hits within its beat, handed out with the beat's own click.
+     * @param endsAccompaniment Whether a loop ended as its beat began, by a change that brought none.
      */
     data class Tick(
         val frame: Long,
@@ -120,16 +163,27 @@ internal class MetronomeSequencer(
         val sound: MetronomeSound,
         val volume: Float,
         val barChangeId: Int?,
+        val isSounding: Boolean = true,
+        val accompanimentBar: Int? = null,
+        val hits: List<PlacedHit> = emptyList(),
+        val endsAccompaniment: Boolean = false,
     ) {
         /** The voice that sounds, or null for a click that only counts. */
         val voice
             get() = when {
-                level == BeatLevel.MUTED -> null
+                !isSounding || level == BeatLevel.MUTED -> null
                 isSubdivision -> ClickVoice.SUBDIVISION
                 level == BeatLevel.ACCENT -> ClickVoice.ACCENT
                 else -> ClickVoice.NORMAL
             }
     }
+
+    /** An accompaniment's hit, placed at the [frame] it is struck. */
+    class PlacedHit(
+        val frame: Long,
+        val sound: RenderedSound,
+        val gain: Float,
+    )
 
     private companion object {
         const val SECONDS_PER_MINUTE = 60L
