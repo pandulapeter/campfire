@@ -1,0 +1,101 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+
+/**
+ * Deletions, and the two questions asked of the folder by id rather than of a listing: whether a file the listing left
+ * out is still there ([stillHolds]), and bringing back one deleted ([restoreDeleted]).
+ */
+internal class DriveDeletions(
+    private val requests: DriveRequests,
+    private val view: DriveFolderView,
+    private val logger: Logger,
+) {
+
+    /**
+     * One call a file, six at once (Drive trashed about eight a second so, refusing none): trash by the id in the
+     * expected revision, asking for the head in the answer. Gone, or trashed already, is deleted. A head that moved means
+     * the file changed since: it is taken out of the trash again and counted as deleted, as the contract says, for the
+     * next run to see as changed. A deletion can never destroy an edit made meanwhile, since an edit is another file.
+     */
+    suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> = coroutineScope {
+        val permits = Semaphore(PARALLEL_DELETIONS)
+        deletions.map { deletion -> async { permits.withPermit { deletion to deleteOne(deletion) } } }.awaitAll()
+            .mapNotNull { (deletion, failure) -> failure?.let { deletion to it } }.toMap()
+    }
+
+    private suspend fun deleteOne(deletion: RemoteDeletion): String? {
+        val role = DriveRole.Collection(deletion.kind)
+        val id = deletion.expectedRevision?.let(DriveRevision::idOf) ?: view.fileNamed(role, deletion.name)?.id ?: return null
+        return try {
+            val trashed = requests.update(id = id, trashed = true) ?: return null
+            val expectedHead = deletion.expectedRevision?.let(DriveRevision::headOf)
+            if (expectedHead != null && trashed.headRevisionId != expectedHead) {
+                requests.update(id = id, trashed = false)
+            } else {
+                view.trashed(role, id)
+            }
+            null
+        } catch (exception: DriveApiException) {
+            exception.reason.ifEmpty { "${exception.statusCode}" }
+        }
+    }
+
+    /**
+     * Held where the file is live under a folder of its collection, or trashed and superseded by a file that is: an edit
+     * whose new file the listing does not show yet. The song is there, in its next version, and must not be deleted here.
+     */
+    suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = coroutineScope {
+        val library = view.library()
+        files.map { deletion ->
+            async {
+                val revision = deletion.expectedRevision ?: return@async null
+                val folders = library.folderIds(DriveRole.Collection(deletion.kind))
+                var current = requests.get(DriveRevision.idOf(revision))
+                var followed = 0
+                while (current != null && current.trashed && followed < MAXIMUM_REPLACEMENTS_FOLLOWED) {
+                    current = current.appProperties[DriveRequests.SUPERSEDED_BY]?.let { requests.get(it) }
+                    followed++
+                }
+                deletion.takeIf { current != null && !current.trashed && current.parents.any { it in folders } }
+            }
+        }.awaitAll().filterNotNull().toSet()
+    }
+
+    /** The newest trashed file of the name in its collection's folders, taken back out; any refusal is "not restored". */
+    suspend fun restoreDeleted(role: DriveRole, name: String): Boolean = try {
+        val trashed = view.library().folderIds(role).flatMap { requests.children(it, trashed = true) }
+            .filter { !it.isFolder && LibraryFiles.isSameLibraryName(it.name, name) }
+        val newest = trashed.maxWithOrNull(DriveFolders.CREATION_ORDER)
+        val restored = newest?.let { requests.update(id = it.id, trashed = false) }?.toDriveFile()
+        restored?.let { view.written(role, it) }
+        restored != null
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: DriveApiException) {
+        logger.log("Could not restore a deleted Google Drive file: ${exception.message}")
+        false
+    }
+
+    private companion object {
+        const val PARALLEL_DELETIONS = 6
+        const val MAXIMUM_REPLACEMENTS_FOLLOWED = 5
+    }
+}

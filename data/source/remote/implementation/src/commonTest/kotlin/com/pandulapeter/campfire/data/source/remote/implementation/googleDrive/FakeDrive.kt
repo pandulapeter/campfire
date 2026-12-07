@@ -1,0 +1,226 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.hashing.Sha256
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Google Drive in memory, as the provider sees it through [handle]: files with ids, parents, and names that repeat,
+ * head revisions that move with content only, SHA-256 checksums, a trash, `appProperties`, generated ids whose second
+ * use is a 409, a change feed, and public permissions. One instance is one account's Drive, shared by every device a
+ * test connects to it, each through a client of its own.
+ *
+ * The knobs are what Drive may do, as measured (S6) or documented, and what the network may do on top:
+ * [listingLag] and [hiddenFromListings] for a listing that is older than the folder or leaves a file out,
+ * [missedBySearch] for a folder search that lags, [landsThenTimesOut] for a request that went through and whose answer
+ * never came, [answerInstead] for an error, and [beforeRequest] for another device's write between any two requests of
+ * one call. The direct operations ([create], [update], [delete]) are that other device, or the user in Drive's own app.
+ */
+internal class FakeDrive {
+
+    private val mutex = Mutex()
+    private val files = LinkedHashMap<String, FakeDriveFile>()
+    private val history = ArrayDeque<Map<String, FakeDriveFile>>()
+    private val changes = mutableListOf<String>()
+    private var clock = 0L
+    private var nextId = 0
+    private val generatedIds = mutableSetOf<String>()
+
+    /** Listings answer the folder as it was this many writes ago, at most [MAXIMUM_LAG]. */
+    var listingLag = 0
+
+    /** Files no listing shows, however current. */
+    val hiddenFromListings = mutableSetOf<String>()
+
+    /** Folders the `appProperties` search does not find. */
+    val missedBySearch = mutableSetOf<String>()
+
+    /** Files Drive has no checksum for. */
+    val withoutChecksum = mutableSetOf<String>()
+
+    /** Listing pages flagged `incompleteSearch`. */
+    var isListingIncomplete = false
+
+    /** Requests applied, and then answered by a timeout rather than their answer. */
+    var landsThenTimesOut: (FakeDriveRequest) -> Boolean = { false }
+
+    /** An error answered instead of applying the request, or null to apply it. */
+    var answerInstead: (FakeDriveRequest) -> FakeDriveError? = { null }
+
+    /** Runs before every request is applied, outside the lock, so that it may change the Drive itself. */
+    var beforeRequest: suspend (FakeDriveRequest) -> Unit = {}
+
+    /** Resumable uploads started: the file updated (null for a new one) and the metadata it was started with. */
+    val uploadSessions = mutableMapOf<String, Pair<String?, kotlinx.serialization.json.JsonObject>>()
+
+    /** Every request handled, in order. */
+    val requests = mutableListOf<FakeDriveRequest>()
+
+    suspend fun <T> locked(block: FakeDrive.() -> T) = mutex.withLock { block() }
+
+    // Reading
+
+    fun file(id: String) = files[id]
+
+    fun allFiles() = files.values.toList()
+
+    /** The live children of [parentId], as a listing answers them now or with its knobs, see [listingLag]. */
+    fun listedChildren(parentId: String, trashed: Boolean): List<FakeDriveFile> {
+        val state = if (listingLag > 0) history.getOrNull(history.size - 1 - listingLag) ?: emptyMap() else files
+        return state.values.filter { parentId in it.parents && it.trashed == trashed && it.id !in hiddenFromListings }
+    }
+
+    fun foldersMarked(value: String) = files.values.filter {
+        it.isFolder && !it.trashed && it.appProperties[CAMPFIRE_MARK] == value && it.id !in missedBySearch
+    }
+
+    /** The live files named [name] under [parentId], whatever any knob says. */
+    fun liveNamed(parentId: String, name: String) = files.values.filter { parentId in it.parents && !it.trashed && it.name == name }
+
+    fun changesFrom(token: Int) = changes.drop(token).map { id -> id to files[id] }
+
+    val startPageToken get() = changes.size
+
+    fun generateIds(count: Int) = List(count) { "gen" + (nextId++).toString().padStart(25, '0') }.also(generatedIds::addAll)
+
+    // Writing
+
+    /** A new file, or null where [id] is in use (Drive's 409). Its own trash flag is false, whatever its parent's. */
+    fun create(
+        name: String,
+        parentId: String?,
+        bytes: ByteArray?,
+        mimeType: String = if (bytes == null) FOLDER_MIME_TYPE else "text/plain",
+        appProperties: Map<String, String> = emptyMap(),
+        id: String? = null,
+    ): FakeDriveFile? {
+        val fileId = id ?: ("file" + (nextId++).toString().padStart(24, '0'))
+        if (fileId in files) return null
+        clock++
+        val file = FakeDriveFile(
+            id = fileId,
+            name = name,
+            mimeType = mimeType,
+            parents = listOfNotNull(parentId),
+            trashed = false,
+            bytes = bytes,
+            headRevisionId = bytes?.let { "head$clock" },
+            createdTime = timeOf(clock),
+            appProperties = appProperties,
+        )
+        write(file)
+        return file
+    }
+
+    /**
+     * Changes a file: its name, trash flag, `appProperties` (merged, a null value removing the key), parents, or content.
+     * Trashing a folder trashes what it holds, and taking it back out takes back what that trashed, as Drive does.
+     */
+    fun update(
+        id: String,
+        name: String? = null,
+        trashed: Boolean? = null,
+        appProperties: Map<String, String?> = emptyMap(),
+        addParents: List<String> = emptyList(),
+        removeParents: List<String> = emptyList(),
+        bytes: ByteArray? = null,
+    ): FakeDriveFile? {
+        val current = files[id] ?: return null
+        clock++
+        val updated = current.copy(
+            name = name ?: current.name,
+            trashed = trashed ?: current.trashed,
+            isTrashedWithParent = if (trashed != null) false else current.isTrashedWithParent,
+            appProperties = (current.appProperties + appProperties).mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
+            parents = (current.parents - removeParents.toSet() + addParents).distinct(),
+            bytes = bytes ?: current.bytes,
+            headRevisionId = if (bytes != null) "head$clock" else current.headRevisionId,
+        )
+        write(updated)
+        if (updated.isFolder && trashed != null && trashed != current.trashed) {
+            descendantsOf(id).forEach { child ->
+                when {
+                    trashed && !child.trashed -> write(child.copy(trashed = true, isTrashedWithParent = true))
+                    !trashed && child.isTrashedWithParent -> write(child.copy(trashed = false, isTrashedWithParent = false))
+                }
+            }
+        }
+        return updated
+    }
+
+    /** Deletes for good: false where there was no such file. */
+    fun delete(id: String): Boolean {
+        files.remove(id) ?: return false
+        changes += id
+        history += files.toMap()
+        trimHistory()
+        return true
+    }
+
+    fun share(id: String) = files[id]?.let { write(it.copy(isPublic = true)) } != null
+
+    private fun write(file: FakeDriveFile) {
+        files[file.id] = file
+        changes += file.id
+        history += files.toMap()
+        trimHistory()
+    }
+
+    private fun trimHistory() {
+        while (history.size > MAXIMUM_LAG + 1) history.removeFirst()
+    }
+
+    private fun descendantsOf(id: String): List<FakeDriveFile> = files.values.filter { id in it.parents }.flatMap { listOf(it) + descendantsOf(it.id) }
+
+    /** RFC 3339 in UTC with milliseconds, as Drive writes it, one millisecond a write. */
+    private fun timeOf(millis: Long): String {
+        val seconds = millis / 1000
+        fun Long.padded(length: Int) = toString().padStart(length, '0')
+        return "2026-12-07T${(seconds / 3600 % 24).padded(2)}:${(seconds / 60 % 60).padded(2)}:${(seconds % 60).padded(2)}.${(millis % 1000).padded(3)}Z"
+    }
+
+    companion object {
+        const val FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
+        const val CAMPFIRE_MARK = "campfire"
+        const val MAXIMUM_LAG = 64
+    }
+}
+
+/** One file of a [FakeDrive]: a folder where [bytes] is null. */
+internal data class FakeDriveFile(
+    val id: String,
+    val name: String,
+    val mimeType: String,
+    val parents: List<String>,
+    val trashed: Boolean,
+    val bytes: ByteArray?,
+    val headRevisionId: String?,
+    val createdTime: String,
+    val appProperties: Map<String, String>,
+    val isTrashedWithParent: Boolean = false,
+    val isPublic: Boolean = false,
+) {
+    val isFolder get() = bytes == null
+
+    val sha256 get() = bytes?.let(Sha256::hashToHex)
+}
+
+/** A request as [FakeDrive] read it: what its knobs are asked about. */
+internal data class FakeDriveRequest(
+    val method: String,
+    val path: String,
+    val parameters: Map<String, String>,
+    val fileId: String?,
+)
+
+/** An error answer in Drive's shape: `{"error":{"code":…,"errors":[{"reason":…}]}}`. */
+internal data class FakeDriveError(val status: Int, val reason: String)

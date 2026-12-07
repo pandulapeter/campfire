@@ -1,0 +1,192 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+/** Listing and uploading library files, versions being files. */
+class GoogleDriveFilesTest {
+
+    private val drive = FakeDrive()
+
+    @Test
+    fun `a first listing makes the library and its folders and lists nothing`() = runTest {
+        val listing = drive.provider().list()
+        assertTrue(listing.files.isEmpty())
+        val folders = drive.allFiles().filter { it.isFolder }.map { it.appProperties["campfire"] }.toSet()
+        assertEquals(expected = setOf("library", "songs", "setlists", "files", "shared"), actual = folders)
+    }
+
+    @Test
+    fun `a song uploaded by one device is listed and downloaded by another`() = runTest {
+        val first = drive.provider()
+        first.list()
+        val written = assertIs<RemoteWriteResult.Written>(first.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val second = drive.provider()
+        val listed = second.list().files.single()
+        assertEquals(expected = "song.cho", actual = listed.name)
+        assertEquals(expected = written.revision, actual = listed.revision)
+        assertEquals(expected = "v1", actual = second.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
+    }
+
+    @Test
+    fun `an edit makes a new file and trashes the old one marked as replaced by it`() = runTest {
+        val device = drive.provider()
+        device.list()
+        val first = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val second = written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = first))
+        val old = drive.file(DriveRevision.idOf(first))!!
+        val new = drive.file(DriveRevision.idOf(second))!!
+        assertTrue(old.trashed)
+        assertEquals(expected = new.id, actual = old.appProperties["supersededBy"])
+        assertEquals(expected = old.id, actual = new.appProperties["replaces"])
+        assertEquals(expected = listOf(second), actual = drive.provider().list().files.map { it.revision })
+    }
+
+    @Test
+    fun `an upload expecting a version another device replaced is a conflict and writes nothing`() = runTest {
+        val first = drive.provider().also { it.list() }
+        val second = drive.provider().also { it.list() }
+        val base = written(first.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        written(second.upload(SONGS, "song.cho", "theirs".encodeToByteArray(), expectedRevision = base))
+        val files = drive.allFiles().size
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = first.upload(SONGS, "song.cho", "mine".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = files, actual = drive.allFiles().size)
+    }
+
+    @Test
+    fun `an upload expecting a version another device deleted writes it again`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        drive.update(DriveRevision.idOf(base), trashed = true)
+        val again = written(device.upload(SONGS, "song.cho", "edited".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = null, actual = drive.file(DriveRevision.idOf(again))!!.appProperties["replaces"])
+        assertEquals(expected = listOf("edited"), actual = liveSongs())
+    }
+
+    @Test
+    fun `an upload expecting no file while one holds the name is a conflict`() = runTest {
+        val first = drive.provider().also { it.list() }
+        val second = drive.provider().also { it.list() }
+        written(first.upload(SONGS, "song.cho", "a".encodeToByteArray(), expectedRevision = null))
+        second.list()
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = second.upload(SONGS, "Song.cho", "b".encodeToByteArray(), expectedRevision = null))
+    }
+
+    @Test
+    fun `an edit stopped before the old version was trashed is finished by the next listing`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        drive.answerInstead = { request -> FakeDriveError(403, "insufficientFilePermissions").takeIf { request.method == "PATCH" && request.fileId == DriveRevision.idOf(base) } }
+        val edited = written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        drive.answerInstead = { null }
+        assertEquals(expected = listOf(edited), actual = drive.provider().list().files.map { it.revision })
+        assertTrue(drive.file(DriveRevision.idOf(base))!!.trashed)
+    }
+
+    @Test
+    fun `a create whose answer was lost and was sent again makes one file`() = runTest {
+        val device = drive.provider().also { it.list() }
+        var lost = false
+        drive.landsThenTimesOut = { request -> request.path.startsWith("/upload") && !lost.also { lost = true } }
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = listOf("v1"), actual = liveSongs())
+    }
+
+    @Test
+    fun `two devices editing one song at once keep both versions and number the later`() = runTest {
+        val first = drive.provider().also { it.list() }
+        val base = written(first.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        val second = drive.provider().also { it.list() }
+        // The second device checks the version before the first one trashes it, as two devices writing at the same moment do.
+        var raced = false
+        drive.beforeRequest = { request ->
+            if (!raced && request.method == "PATCH" && request.fileId == DriveRevision.idOf(base)) {
+                raced = true
+                written(second.upload(SONGS, "song.cho", "theirs".encodeToByteArray(), expectedRevision = base))
+            }
+        }
+        written(first.upload(SONGS, "song.cho", "mine".encodeToByteArray(), expectedRevision = base))
+        drive.beforeRequest = {}
+        val listing = drive.provider().list().files.associate { it.name to it.revision }
+        assertEquals(expected = setOf("song.cho", "song (2).cho"), actual = listing.keys)
+        assertEquals(expected = setOf("mine", "theirs"), actual = liveSongs().toSet())
+    }
+
+    @Test
+    fun `a writer outside Campfire changing the old version during an edit leaves both`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        drive.beforeRequest = { request ->
+            if (request.method == "PATCH" && request.fileId == DriveRevision.idOf(base) && drive.file(request.fileId)!!.bytes!!.decodeToString() == "base") {
+                drive.locked { update(request.fileId, bytes = "outside".encodeToByteArray()) }
+            }
+        }
+        written(device.upload(SONGS, "song.cho", "mine".encodeToByteArray(), expectedRevision = base))
+        drive.beforeRequest = {}
+        assertEquals(expected = setOf("outside", "mine"), actual = liveSongs().toSet())
+        assertEquals(expected = 2, actual = drive.provider().list().files.size)
+    }
+
+    @Test
+    fun `this device’s own writes are listed while the listing lags behind them`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val kept = written(device.upload(SONGS, "kept.cho", "k".encodeToByteArray(), expectedRevision = null))
+        val gone = written(device.upload(SONGS, "gone.cho", "g".encodeToByteArray(), expectedRevision = null))
+        device.list()
+        drive.listingLag = 1
+        val added = written(device.upload(SONGS, "added.cho", "a".encodeToByteArray(), expectedRevision = null))
+        device.delete(listOf(RemoteDeletion(SONGS, "gone.cho", gone)))
+        drive.listingLag = 2
+        assertEquals(expected = setOf(kept, added), actual = device.list().files.map { it.revision }.toSet())
+    }
+
+    @Test
+    fun `a listing Drive says is incomplete fails rather than leaving files out`() = runTest {
+        val device = drive.provider().also { it.list() }
+        drive.isListingIncomplete = true
+        assertFailsWith<SyncNetworkException> { device.list() }
+    }
+
+    @Test
+    fun `a name holding an apostrophe never reaches a query`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "don't stop.cho", "x".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = listOf("don't stop.cho"), actual = drive.provider().list().files.map { it.name })
+        assertTrue(drive.requests.none { it.parameters["q"].orEmpty().contains("don") })
+    }
+
+    @Test
+    fun `the listing’s hash is the hash the provider computes for the same bytes`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val bytes = "song".encodeToByteArray()
+        written(device.upload(SONGS, "song.cho", bytes, expectedRevision = null))
+        assertEquals(expected = device.contentHashOf(bytes), actual = device.list().files.single().contentHash)
+        assertNotEquals<String?>(illegal = null, actual = device.contentHashOf(bytes))
+    }
+
+    private fun liveSongs() = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.bytes!!.decodeToString() }
+
+    private companion object {
+        val SONGS = LibraryCollections.SONGS
+    }
+}
+
+internal fun written(result: RemoteWriteResult) = assertIs<RemoteWriteResult.Written>(result).revision

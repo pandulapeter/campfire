@@ -44,6 +44,10 @@
 - `MusicBrainzRemoteSource` and `ITunesRemoteSource` are built once each and shared by the cover search and details
   lists, so both share one `MusicBrainzRateLimiter`.
 
+## Google Drive (`googleDrive/`)
+
+Its own `CLAUDE.md`.
+
 ## Dropbox (`dropbox/`)
 
 - Every path is inside `Apps/Campfire Sync`: `/<collection id>/<name>`, folder documents at `/<name>`, never listed. A

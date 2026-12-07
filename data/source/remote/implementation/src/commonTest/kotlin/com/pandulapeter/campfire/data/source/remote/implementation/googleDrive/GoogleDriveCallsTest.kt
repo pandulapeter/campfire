@@ -1,0 +1,209 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncDocumentTooLargeException
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.SharedLinkResult
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Downloads, deletions, the questions asked by id, folder documents, and shared copies, each with Drive moving under it. */
+class GoogleDriveCallsTest {
+
+    private val drive = FakeDrive()
+
+    @Test
+    fun `a download of a version replaced since the listing fetches the replacement and its revision`() = runTest {
+        val reader = drive.provider().also { it.list() }
+        val writer = drive.provider().also { it.list() }
+        val base = written(writer.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        reader.list()
+        val edited = written(writer.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        val downloaded = reader.download(SONGS, "song.cho", maxSize = 100)
+        assertEquals(expected = "v2", actual = downloaded.bytes.decodeToString())
+        assertEquals(expected = edited, actual = downloaded.revision)
+    }
+
+    @Test
+    fun `a download whose file changes between its two requests reads it again`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val id = DriveRevision.idOf(written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null)))
+        var changed = false
+        drive.beforeRequest = { request ->
+            if (!changed && request.parameters["alt"] == "media") {
+                changed = true
+                drive.locked { update(id, bytes = "changed in between".encodeToByteArray()) }
+            }
+        }
+        assertEquals(expected = "changed in between", actual = device.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
+    }
+
+    @Test
+    fun `a file over the limit is refused before its body`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "song.cho", ByteArray(200), expectedRevision = null))
+        assertFailsWith<DriveApiException> { device.download(SONGS, "song.cho", maxSize = 100) }
+        assertTrue(drive.requests.none { it.parameters["alt"] == "media" })
+    }
+
+    @Test
+    fun `a deletion trashes the version it knew`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = emptyMap(), actual = device.delete(listOf(RemoteDeletion(SONGS, "song.cho", revision))))
+        assertTrue(drive.file(DriveRevision.idOf(revision))!!.trashed)
+    }
+
+    @Test
+    fun `a deletion of a file changed in place since leaves it and counts as done`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        drive.update(DriveRevision.idOf(revision), bytes = "outside".encodeToByteArray())
+        assertEquals(expected = emptyMap(), actual = device.delete(listOf(RemoteDeletion(SONGS, "song.cho", revision))))
+        assertFalse(drive.file(DriveRevision.idOf(revision))!!.trashed)
+    }
+
+    @Test
+    fun `a deletion racing another device’s edit leaves the edit standing`() = runTest {
+        val deleter = drive.provider().also { it.list() }
+        val editor = drive.provider().also { it.list() }
+        val base = written(deleter.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        editor.list()
+        written(editor.upload(SONGS, "song.cho", "edited".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = emptyMap(), actual = deleter.delete(listOf(RemoteDeletion(SONGS, "song.cho", base))))
+        assertEquals(expected = listOf("song.cho"), actual = drive.provider().list().files.map { it.name })
+    }
+
+    @Test
+    fun `a deletion of a file already gone is done`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        drive.delete(DriveRevision.idOf(revision))
+        assertEquals(expected = emptyMap(), actual = device.delete(listOf(RemoteDeletion(SONGS, "song.cho", revision))))
+    }
+
+    @Test
+    fun `the folder still holds a file a listing left out and one replaced by an edit but not one deleted`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val hidden = written(device.upload(SONGS, "hidden.cho", "h".encodeToByteArray(), expectedRevision = null))
+        val replaced = written(device.upload(SONGS, "edited.cho", "1".encodeToByteArray(), expectedRevision = null))
+        written(device.upload(SONGS, "edited.cho", "2".encodeToByteArray(), expectedRevision = replaced))
+        val deleted = written(device.upload(SONGS, "deleted.cho", "d".encodeToByteArray(), expectedRevision = null))
+        drive.update(DriveRevision.idOf(deleted), trashed = true)
+        drive.hiddenFromListings += DriveRevision.idOf(hidden)
+        val asked = listOf(RemoteDeletion(SONGS, "hidden.cho", hidden), RemoteDeletion(SONGS, "edited.cho", replaced), RemoteDeletion(SONGS, "deleted.cho", deleted))
+        assertEquals(expected = asked.take(2).toSet(), actual = drive.provider().stillHolds(asked))
+    }
+
+    @Test
+    fun `a deleted file is brought back from the trash`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.upload(FILES, "ab.jpg", "picture".encodeToByteArray(), expectedRevision = null))
+        device.delete(listOf(RemoteDeletion(FILES, "ab.jpg", revision)))
+        val other = drive.provider().also { it.list() }
+        assertTrue(other.restoreDeleted(FILES, "ab.jpg"))
+        assertEquals(expected = listOf("ab.jpg"), actual = other.list().files.map { it.name })
+        assertFalse(other.restoreDeleted(FILES, "never.jpg"))
+    }
+
+    @Test
+    fun `of two devices writing a folder document at once the later one withdraws and answers a conflict`() = runTest {
+        val late = drive.provider().also { it.list() }
+        val early = drive.provider().also { it.list() }
+        var raced = false
+        drive.beforeRequest = { request ->
+            if (!raced && request.path.startsWith("/upload")) {
+                raced = true
+                written(early.uploadDocument("shared-links.json", "early".encodeToByteArray(), expectedRevision = null))
+            }
+        }
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = late.uploadDocument("shared-links.json", "late".encodeToByteArray(), expectedRevision = null))
+        drive.beforeRequest = {}
+        assertEquals(expected = listOf("early"), actual = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.bytes!!.decodeToString() })
+        assertEquals(expected = "early", actual = late.downloadDocument("shared-links.json")!!.bytes.decodeToString())
+    }
+
+    @Test
+    fun `a folder document is listed by its revision and read again by it`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.uploadDocument("preferences.json", "{}".encodeToByteArray(), expectedRevision = null))
+        val other = drive.provider()
+        assertEquals(expected = mapOf("preferences.json" to revision), actual = other.list().documentRevisions)
+        assertEquals(expected = revision, actual = other.downloadDocument("preferences.json")!!.revision)
+        assertNull(other.downloadDocument("library-moved.json"))
+    }
+
+    @Test
+    fun `a folder document over the cap is refused with its revision`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.uploadDocument("preferences.json", ByteArray((LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE + 1).toInt()), expectedRevision = null))
+        assertEquals(expected = revision, actual = assertFailsWith<SyncDocumentTooLargeException> { drive.provider().also { it.list() }.downloadDocument("preferences.json") }.revision)
+    }
+
+    @Test
+    fun `a shared copy is updated in place and keeps its id`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val first = written(device.uploadSharedFile("share1", "zip1".encodeToByteArray(), expectedRevision = null))
+        val second = written(device.uploadSharedFile("share1", "zip2".encodeToByteArray(), expectedRevision = first))
+        assertEquals(expected = DriveRevision.idOf(first), actual = DriveRevision.idOf(second))
+        assertEquals(expected = listOf("share1"), actual = drive.provider().list().sharedFiles.map { it.shareId })
+    }
+
+    @Test
+    fun `a shared copy that is gone answers a conflict rather than a new file with a dead link`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val first = written(device.uploadSharedFile("share1", "zip1".encodeToByteArray(), expectedRevision = null))
+        device.deleteSharedFile("share1")
+        assertEquals(expected = RemoteWriteResult.Conflict, actual = device.uploadSharedFile("share1", "zip2".encodeToByteArray(), expectedRevision = first))
+        assertTrue(drive.allFiles().none { it.name == "share1.zip" })
+    }
+
+    @Test
+    fun `a link is the copy’s id and a domain refusing public links says so`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        assertEquals(expected = SharedLinkResult.Created(SyncProviderId.GOOGLE_DRIVE, listOf(DriveRevision.idOf(revision))), actual = device.createSharedLink("share1"))
+        assertTrue(drive.file(DriveRevision.idOf(revision))!!.isPublic)
+        drive.answerInstead = { request -> FakeDriveError(400, "invalidSharingRequest").takeIf { request.path.endsWith("/permissions") } }
+        assertEquals(expected = SharedLinkResult.NotPublic, actual = device.createSharedLink("share1"))
+    }
+
+    @Test
+    fun `a copy a listing leaves out is still there when asked about alone`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        drive.hiddenFromListings += DriveRevision.idOf(revision)
+        assertTrue(device.hasSharedFile("share1"))
+        device.deleteSharedFile("share1")
+        assertFalse(device.hasSharedFile("share1"))
+    }
+
+    @Test
+    fun `a share id that is not a plain name is refused before a request`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val before = drive.requests.size
+        assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = null) }
+        assertEquals(expected = before, actual = drive.requests.size)
+    }
+
+    private companion object {
+        val SONGS = LibraryCollections.SONGS
+        val FILES = LibraryCollections.FILES
+    }
+}

@@ -33,6 +33,11 @@ internal data class SyncCredentialsDocument(
     val displayName: String = "",
     val email: String = "",
     val pending: Pending? = null,
+    /**
+     * What a provider keeps beside its tokens, by keys of its own: Google Drive's folder ids, found again whenever they
+     * are missing, so an older version dropping them when it renews costs a search, never the connection.
+     */
+    val extras: Map<String, String> = emptyMap(),
 ) {
 
     @Serializable

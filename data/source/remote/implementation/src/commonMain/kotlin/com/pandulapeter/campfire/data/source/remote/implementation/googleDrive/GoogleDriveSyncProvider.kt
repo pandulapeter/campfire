@@ -1,0 +1,232 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.hashing.Sha256
+import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.model.sync.SyncAccount
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteListing
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.OAuthTokens
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsDocument
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
+import com.pandulapeter.campfire.data.source.remote.implementation.crypto.Pkce
+import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
+import com.pandulapeter.campfire.data.source.remote.implementation.network.SyncHttpTransport
+import com.pandulapeter.campfire.data.source.remote.implementation.network.urlEncode
+import kotlinx.coroutines.CancellationException
+
+/**
+ * Google Drive, seen through [SyncProvider]: a visible `Campfire` folder in the user's My Drive, under the `drive.file`
+ * scope alone, so the app sees nothing of Drive but what it made (and a file put into the folder by hand is invisible to
+ * it). Drive differs from Dropbox in four ways, all absorbed here so that the engine's rules hold unchanged: names
+ * repeat ([DriveListing]), nothing can be written on a condition (versions are files, [DriveUploads]), listings make no
+ * promise (the overlay, [DriveFolderView], and [stillHolds]), and there is no long poll ([DriveChangeFeed]).
+ *
+ * Authorization is OAuth 2.0 with PKCE and no server of Campfire's own. A disconnect only forgets: Google ends the grant
+ * of every client of the project when one token is revoked, which would disconnect the user's other devices.
+ */
+internal class GoogleDriveSyncProvider(
+    httpClientHolder: HttpClientHolder,
+    private val credentialsStore: SyncCredentialsStore,
+    private val configuration: GoogleDriveConfiguration,
+    private val logger: Logger,
+) : SyncProvider {
+
+    override val id = SyncProviderId.GOOGLE_DRIVE
+
+    override val redirect = configuration.redirect
+
+    private val tokens = OAuthTokens(
+        httpClientHolder = httpClientHolder,
+        credentialsStore = credentialsStore,
+        providerId = id,
+        tokenUrl = TOKEN_URL,
+        clientId = configuration.clientId,
+        clientSecret = configuration.clientSecret,
+        errors = GoogleDriveErrors,
+    )
+
+    private val requests = DriveRequests(httpClientHolder = httpClientHolder, http = SyncHttpTransport(tokens = tokens, errors = GoogleDriveErrors))
+
+    private val ids = DriveIds(requests)
+
+    private val view = DriveFolderView(
+        requests = requests,
+        folders = DriveFolders(requests = requests, ids = ids, credentialsStore = credentialsStore, providerId = id, collections = configuration.collections, logger = logger),
+        overlay = DriveOverlay(),
+        logger = logger,
+    )
+
+    private val uploads = DriveUploads(requests = requests, ids = ids, view = view, logger = logger)
+
+    private val downloads = DriveDownloads(requests = requests, view = view, maxDocumentSize = configuration.maxDocumentSize)
+
+    private val deletions = DriveDeletions(requests = requests, view = view, logger = logger)
+
+    private val changeFeed = DriveChangeFeed(requests = requests, view = view)
+
+    private val sharing = DriveSharing(requests = requests, ids = ids, view = view)
+
+    override suspend fun isConnected() = credentialsStore.load()?.takeIf { it.providerId == id.id }?.refreshToken?.isNotEmpty() == true
+
+    // Authorization
+
+    override fun buildAuthorizationRequest(redirectUri: String?): RemoteAuthorizationRequest {
+        val verifier = Pkce.createVerifier()
+        val state = Pkce.createState()
+        val url = buildString {
+            append("$AUTHORIZE_URL?client_id=${configuration.clientId.urlEncode()}")
+            append("&response_type=code")
+            append("&scope=${SCOPE.urlEncode()}")
+            // Without both, a second consent (another device, or after a disconnect) brings no refresh token.
+            append("&access_type=offline&prompt=consent")
+            append("&code_challenge=${Pkce.createChallenge(verifier).urlEncode()}")
+            append("&code_challenge_method=S256")
+            append("&state=${state.urlEncode()}")
+            if (redirectUri != null) append("&redirect_uri=${redirectUri.urlEncode()}")
+        }
+        return RemoteAuthorizationRequest(authorizationUrl = url, redirectUri = redirectUri, state = state, verifier = verifier)
+    }
+
+    /**
+     * The consent page lets the user untick the one permission asked for, and a token without it can do nothing: the
+     * connection then fails with a message and nothing is stored.
+     */
+    override suspend fun completeAuthorization(
+        response: RemoteAuthorizationResponse,
+        verifier: String,
+        redirectUri: String?,
+    ): SyncAccount {
+        val token = tokens.exchange(
+            buildString {
+                append("grant_type=authorization_code")
+                append("&code=${response.code.urlEncode()}")
+                append("&client_id=${configuration.clientId.urlEncode()}")
+                configuration.clientSecret?.let { append("&client_secret=${it.urlEncode()}") }
+                append("&code_verifier=${verifier.urlEncode()}")
+                if (redirectUri != null) append("&redirect_uri=${redirectUri.urlEncode()}")
+            },
+        )
+        if (SCOPE !in token.scope.split(' ')) throw SyncAuthorizationException("Google Drive was not given access to the app's files.")
+        val refreshToken = token.refreshToken ?: throw SyncAuthorizationException("Google Drive did not return a refresh token.")
+        credentialsStore.save(
+            SyncCredentialsDocument(
+                providerId = id.id,
+                accessToken = token.accessToken,
+                refreshToken = refreshToken,
+                expiresAt = tokens.expiryOf(token.expiresInSeconds),
+            ),
+        )
+        return loadAccount() ?: SyncAccount(providerId = id, id = "", displayName = SERVICE_NAME, email = null)
+    }
+
+    override suspend fun forgetStoredCredentials() {
+        credentialsStore.forget(id)
+    }
+
+    /** Forgets, and never revokes: see the class. Ending the grant everywhere is the user's, in their Google account. */
+    override suspend fun disconnect(): (suspend () -> Unit)? {
+        credentialsStore.forget(id)
+        return null
+    }
+
+    override suspend fun loadAccount(): SyncAccount? {
+        val credentials = credentialsStore.load()?.takeIf { it.providerId == id.id } ?: return null
+        return try {
+            val user = requests.about()
+            credentialsStore.update { current ->
+                current?.takeIf { it.providerId == id.id }?.copy(accountId = user.permissionId, displayName = user.displayName, email = user.emailAddress) to Unit
+            }
+            SyncAccount(providerId = id, id = user.permissionId, displayName = user.displayName.ifEmpty { user.emailAddress }, email = user.emailAddress.ifEmpty { null })
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: SyncAuthorizationException) {
+            logger.log("Google Drive no longer accepts the stored credentials: ${exception.message}")
+            null
+        } catch (exception: Exception) {
+            logger.log("Could not read the Google Drive account: ${exception.message}")
+            storedAccountOf(credentials)
+        }
+    }
+
+    override suspend fun storedAccount() = credentialsStore.load()?.takeIf { it.providerId == id.id && it.refreshToken.isNotEmpty() }?.let(::storedAccountOf)
+
+    private fun storedAccountOf(credentials: SyncCredentialsDocument): SyncAccount? {
+        val name = credentials.displayName.ifEmpty { credentials.email }.ifEmpty { return null }
+        return SyncAccount(providerId = id, id = credentials.accountId, displayName = name, email = credentials.email.ifEmpty { null })
+    }
+
+    // Files
+
+    override suspend fun list(): RemoteListing {
+        val cursor = requests.startPageToken()
+        val listed = view.list()
+        return RemoteListing(
+            files = listed.files.flatMap { (role, files) ->
+                if (role !is DriveRole.Collection) return@flatMap emptyList()
+                files.map { RemoteFile(kind = role.collection, name = it.name, revision = it.revision, contentHash = it.sha256Checksum, size = it.size) }
+            },
+            cursor = cursor,
+            documentRevisions = listed.files[DriveRole.Documents].orEmpty().associate { it.name to it.revision },
+            sharedFiles = listed.files[DriveRole.Shared].orEmpty().filter { it.name.endsWith(SHARED_FILE_EXTENSION) }.map {
+                RemoteSharedFile(shareId = it.name.removeSuffix(SHARED_FILE_EXTENSION), revision = it.revision, contentHash = it.sha256Checksum, size = it.size)
+            },
+        )
+    }
+
+    override suspend fun awaitChanges(cursor: String) = changeFeed.awaitChanges(cursor)
+
+    override suspend fun changesSince(cursor: String) = changeFeed.changesSince(cursor)
+
+    override suspend fun download(kind: SyncCollection, name: String, maxSize: Long) = downloads.download(DriveRole.Collection(kind), name, maxSize)
+
+    override suspend fun downloadDocument(name: String) = downloads.downloadDocument(name)
+
+    /** Plain SHA-256, the format of Drive's `sha256Checksum`. */
+    override fun contentHashOf(bytes: ByteArray) = Sha256.hashToHex(bytes)
+
+    override suspend fun upload(kind: SyncCollection, name: String, bytes: ByteArray, expectedRevision: String?) =
+        uploads.upload(DriveRole.Collection(kind), name, bytes, expectedRevision)
+
+    override suspend fun uploadDocument(name: String, bytes: ByteArray, expectedRevision: String?) = uploads.uploadDocument(name, bytes, expectedRevision)
+
+    override suspend fun delete(deletions: List<RemoteDeletion>) = this.deletions.delete(deletions)
+
+    override suspend fun stillHolds(files: List<RemoteDeletion>) = deletions.stillHolds(files)
+
+    override suspend fun restoreDeleted(kind: SyncCollection, name: String) = deletions.restoreDeleted(DriveRole.Collection(kind), name)
+
+    // Shared copies
+
+    override suspend fun uploadSharedFile(shareId: String, bytes: ByteArray, expectedRevision: String?) = sharing.upload(shareId, bytes, expectedRevision)
+
+    override suspend fun createSharedLink(shareId: String) = sharing.createLink(shareId)
+
+    override suspend fun deleteSharedFile(shareId: String) = sharing.delete(shareId)
+
+    override suspend fun hasSharedFile(shareId: String) = sharing.exists(shareId)
+
+    internal companion object {
+        const val AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+        const val TOKEN_URL = "https://oauth2.googleapis.com/token"
+        const val SCOPE = "https://www.googleapis.com/auth/drive.file"
+        const val SERVICE_NAME = "Google Drive"
+        const val SHARED_FILE_EXTENSION = ".zip"
+    }
+}

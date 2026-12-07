@@ -1,0 +1,88 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class GoogleDriveChangeFeedTest {
+
+    private val drive = FakeDrive()
+
+    @Test
+    fun `an edit is reported as the file with its revision and no deletion`() = runTest {
+        val device = drive.provider()
+        device.list()
+        val base = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val cursor = device.list().cursor!!
+        val edited = written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        val changes = device.changesSince(cursor)
+        assertEquals(expected = listOf("song.cho" to edited), actual = changes.files.map { it.name to it.revision })
+        assertTrue(changes.deletedFiles.isEmpty())
+    }
+
+    @Test
+    fun `a deletion is reported by name and a shared copy never`() = runTest {
+        val device = drive.provider()
+        device.list()
+        val song = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val copy = written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        val cursor = device.list().cursor!!
+        device.delete(listOf(RemoteDeletion(SONGS, "song.cho", song)))
+        device.uploadSharedFile("share1", "zip2".encodeToByteArray(), expectedRevision = copy)
+        device.deleteSharedFile("share1")
+        val changes = device.changesSince(cursor)
+        assertEquals(expected = listOf(RemoteChanges.DeletedFile(SONGS, "song.cho")), actual = changes.deletedFiles)
+        assertTrue(changes.files.isEmpty())
+    }
+
+    @Test
+    fun `a folder document is reported by its name`() = runTest {
+        val device = drive.provider()
+        val cursor = device.list().cursor!!
+        device.uploadDocument("shared-links.json", "{}".encodeToByteArray(), expectedRevision = null)
+        assertEquals(expected = setOf("shared-links.json"), actual = device.changesSince(cursor).documents)
+    }
+
+    @Test
+    fun `a file no listing knew deleted for good stops the feed`() = runTest {
+        val device = drive.provider()
+        val cursor = device.list().cursor!!
+        val stranger = drive.create(name = "x.cho", parentId = null, bytes = "x".encodeToByteArray())!!
+        drive.delete(stranger.id)
+        assertFailsWith<IllegalStateException> { device.changesSince(cursor) }
+    }
+
+    @Test
+    fun `waiting answers at another device’s change and gives up after a few quiet minutes`() = runTest {
+        val device = drive.provider()
+        val cursor = device.list().cursor!!
+        assertFalse(device.awaitChanges(cursor))
+        val other = drive.provider().also { it.list() }
+        written(other.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        assertTrue(device.awaitChanges(cursor))
+    }
+
+    @Test
+    fun `a cursor Drive no longer takes is answered as a change`() = runTest {
+        assertTrue(drive.provider().also { it.list() }.awaitChanges("999999"))
+    }
+
+    private companion object {
+        val SONGS = LibraryCollections.SONGS
+    }
+}

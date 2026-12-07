@@ -1,0 +1,38 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+
+# googleDrive
+
+Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only what it made), designed in
+`documentation/plans/google-drive-sync.md` (D3–D7). Not yet in `SyncProviders`: it joins with D2's sign-in.
+
+- **Folders are found by mark, never by name**: `appProperties.campfire` = `library`, a collection id, or `shared`, so
+  the user may rename or move them. Their ids are kept in the credentials' `extras` (`googleDrive.folder.*`) and
+  confirmed by id first, since a search may miss a new folder. Duplicates (two devices connecting at once) are all
+  read; their files move into the oldest, and an empty duplicate is trashed only once a day old, so a device still
+  writing into it is never lost.
+- **Versions are files**: Drive has no conditional write. An edit creates a new file (`replaces=<old id>`), then trashes
+  the old one marked `supersededBy=<new id>`; a revision is `<fileId>:<headRevisionId>`. A head that moved in between
+  (a writer outside Campfire) untrashes the old one, so both stand. Two Campfire devices editing at once both stand
+  too, and `DriveListing` numbers the later as a conflict copy (documents) or keeps the oldest (anything else).
+- **Names repeat in Drive**; `DriveListing` turns each folder into the unique names (folded by `LibraryFiles.identityKey`)
+  the engine expects, and the repairs it asks for are best effort: a failed one is asked again by the next listing.
+- **Listings make no promise** (S5): this process's own writes are laid over them for ten minutes (`DriveOverlay`),
+  `stillHolds` and shared copies are asked by id, never from a listing, and `incompleteSearch` fails the call.
+- **No name is ever put in a query** (`q`): folders are asked by mark or parent, and files are found in listings.
+- **Creates use generated ids** (`DriveIds`), so a create resent after a lost answer is a 409, read as created.
+- **Shared copies are updated in place**, the one exception to versions being files: the link is the file's id. A copy
+  gone answers a conflict, never a new file.
+- **The change feed polls** (`DriveChangeFeed`, every 30 s for four minutes): Drive has no long poll. A superseded
+  version's trash is no deletion, shared copies are never reported, and a trashed library folder is a document change,
+  so a run follows. A file deleted for good comes as its id alone; `DriveFolderView` remembers every id it saw.
+- **Disconnect never revokes**: Google ends every client's grant with one revocation, other devices' included.
+- Tests run the real provider over `FakeDrive` (`commonTest`), which answers the REST calls in Drive's own shapes and
+  can lag, hide, lose answers, and race a request (`beforeRequest`).
