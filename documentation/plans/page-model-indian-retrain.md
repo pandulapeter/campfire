@@ -9,8 +9,8 @@
 -->
 # Plan: retrain the page model with Indian songs
 
-**Status:** the corpus is ready and consistent with `main` (2026-12-06): 1,353 labelled pages and 1,600 labelled
-documents. Nothing is trained yet; start at "Training" below.
+**Status:** runs 1 and 2 (the plain gates) are done; runs 3 and 4 (the marked gates) are training (2026-12-07). The
+redump of 2026-12-06 changed no document. See "Results" below.
 
 ## Why
 
@@ -109,3 +109,29 @@ An Indian row that is weak because it has few pages needs more pages of that kin
 ## Results
 
 *Each run's scores against its baseline go here as they finish.*
+
+### Plain model: `gate-plain-indian-s7` and `-s11` against `gate-plain-greek`
+
+The pages and documents all three runs scored (1,914), with the `unsure` crop the app runs. Each new figure is the mean
+of the two seeds.
+
+| Group | Pages | F1, baseline → new | Song lines lost, baseline → new |
+|---|---|---|---|
+| Ultimate Guitar | 149 | 0.982 → 0.981 | 80 → 56 |
+| Documents | 894 | 0.944 → 0.944 | 281 → 218 |
+| English | 387 | 0.954 → 0.952 | 112 → 139 |
+| Hungarian | 48 | 0.948 → 0.910 | 8 → 14 |
+| Czech | 21 | 0.987 → 0.956 | 3 → 2.5 |
+| Polish | 22 | 0.841 → 0.880 | 10 → 13.5 |
+
+- **Ultimate Guitar and the documents hold up**, and lose fewer song lines. Every other row is within 0.02 F1 but
+  Hungarian and Czech, which fell by more, and Polish, which rose.
+- **Why Hungarian fell:** two pages account for most of it. Neither has a systemic cause. The pages where the model
+  sees no song at all, and so keeps everything, are 20 in the baseline and 16 and 23 on the new seeds.
+  - chordu.com's `bb06382f2ecb` is a grid of single chords, one per line. Both seeds call all of it clutter: 0.991 →
+    0.258.
+  - gitarkotta.com's `1e148544c6d7` has its chords glued into the words and its ő and ű garbled by the site's own font
+    (`viGzq`): 0.842 → 0.25.
+- **Why Czech fell:** one page, on one seed only (`0a736d9d5bd5`, a GitHub file, 0.973 and 0.096), and
+  kytaristka.cz's `ad470bed805a`, whose labels changed since the baseline (keeping everything: 0.524 → 0.385), so its
+  two scores do not compare.
