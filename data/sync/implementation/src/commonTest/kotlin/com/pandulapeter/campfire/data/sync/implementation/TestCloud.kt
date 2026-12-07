@@ -44,6 +44,13 @@ internal interface TestCloud {
     val isReentrant: Boolean
 
     /**
+     * Whether a new process of the app may list the folder older than what the device wrote before its last one ended,
+     * as Google Drive's provider may, whose memory of its own writes ([TestCloud]'s listing faults aside) is the
+     * process's. Otherwise a listing is never older than the device's last run, as `SyncFolder.list` promises.
+     */
+    val forgetsOwnWritesOnRestart: Boolean get() = false
+
+    /**
      * One device connecting: the stored connection, from which each call of the answer starts a process of the app, with
      * a provider of its own over the same credentials. Connecting again is a disconnect and a new connection.
      */

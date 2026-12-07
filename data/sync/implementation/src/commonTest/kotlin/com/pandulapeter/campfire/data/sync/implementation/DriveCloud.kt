@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriv
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.httpClient
 import io.ktor.client.plugins.api.createClientPlugin
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.TestTimeSource
 
@@ -40,9 +41,14 @@ import kotlin.time.TestTimeSource
  * any two of one call, which is where another device acts on Drive; the other hooks run before the provider's calls, as
  * [FakeSyncProvider]'s do. A listing fault is laid on the next listing's requests ([FakeDrive.listingLag] for a stale
  * one, [FakeDrive.hiddenFromListings] for a partial one), and a batch deletion pauses before one of its trash requests,
- * Drive's deletions being one request a file.
+ * Drive's deletions being one request a file. Given [faults], Drive also does on its own what it was measured doing
+ * ([DriveMeasuredFaults]), to every device's requests.
  */
-internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private val logger: Logger = Logger.Standard) : TestCloud {
+internal class DriveCloud(
+    private val dispatcher: CoroutineDispatcher,
+    private val logger: Logger = Logger.Standard,
+    faults: Random? = null,
+) : TestCloud {
 
     val drive = FakeDrive()
 
@@ -56,6 +62,8 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private v
     override val repeatsNames = true
 
     override val isReentrant = false
+
+    override val forgetsOwnWritesOnRestart = true
 
     override var onRequest: suspend (CloudRequest) -> Unit = {}
 
@@ -86,6 +94,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private v
     override val writes get() = drive.startPageToken
 
     private val devices = mutableMapOf<String, DriveDevice>()
+    private val measured = faults?.let { DriveMeasuredFaults(drive, it) }
 
     /**
      * The layout and the view of the Drive as of a number of writes: every request asks which file it is about, and
@@ -138,6 +147,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private v
     override fun elapse(duration: Duration) {
         time += duration
         drive.elapsed += duration
+        measured?.onElapsed()
     }
 
     override fun restoreNetwork() {
@@ -164,6 +174,7 @@ internal class DriveCloud(private val dispatcher: CoroutineDispatcher, private v
         drive.listingLag = device?.listingFault?.lag ?: 0
         drive.hiddenFromListings.clear()
         device?.listingFault?.hidden?.let(drive.hiddenFromListings::addAll)
+        measured?.before(request)
     }
 
     /** [list], faulted as [listingFault] asks, which it takes. */

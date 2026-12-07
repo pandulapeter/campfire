@@ -67,7 +67,12 @@ import kotlin.time.Instant
  *
  * What a user saved is a version no other save has, so that whether it survived is a question of its bytes alone.
  */
-internal class SyncSimulation(private val seed: Int, private val steps: Int, private val cloud: TestCloud) {
+internal class SyncSimulation(
+    private val seed: Int,
+    private val steps: Int,
+    private val cloud: TestCloud,
+    private val logger: Logger = QUIET,
+) {
 
     private val random = Random(seed)
     private val confirmsAbsences = cloud.confirmsAbsences
@@ -81,7 +86,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
      */
     private val stepTime = if (random.nextInt(4) == 0) 1.minutes else 2.seconds
     private val clocks = CLOCK_OFFSETS.shuffled(random).map { SkewedClock(world = { worldTime }, offset = it) }
-    private val devices = List(2 + random.nextInt(2)) { Device(naming = PLATFORMS.random(random), clock = clocks[it], logger = QUIET) }
+    private val devices = List(2 + random.nextInt(2)) { Device(naming = PLATFORMS.random(random), clock = clocks[it], logger = logger) }
 
     /** The files each device's editor named when its unsaved text last changed and the device held them. */
     private val drafts = mutableMapOf<Device, Set<SyncKey>>()
@@ -94,8 +99,12 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
     private var fault: Fault? = null
     private var faultCountdown = 0
 
-    /** How many writes the folder had taken when each device's last run ended, which no listing of its own goes behind. */
+    /**
+     * How many writes the folder had taken when each device's last run ended, which no listing of its own goes behind,
+     * unless its process ended since over a cloud whose provider [TestCloud.forgetsOwnWritesOnRestart] ([restarted]).
+     */
     private val seenWrites = mutableMapOf<Device, Int>()
+    private val restarted = mutableSetOf<Device>()
 
     /** Whether the running step's next batch deletion stops part way for another device's run, as Dropbox's may. */
     private var deletesInPieces = false
@@ -256,6 +265,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
      */
     private suspend fun reconnect(device: Device, described: String) {
         device.reconnect()
+        if (cloud.forgetsOwnWritesOnRestart) restarted += device
         log += "${device.label} $described"
     }
 
@@ -386,12 +396,15 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
         // known limit of a provider whose listings are whole, `run/CLAUDE.md`.
         val listingFault = if (fault == Fault.KILLED && !confirmsAbsences) null else when (random.nextInt(LISTING_FAULT_ODDS)) {
             0 -> FakeSyncProvider.ListingFault.Partial { random.nextInt(3) == 0 } to ", the first listing partial"
-            1 -> (1 + random.nextInt(4)).let {
-                FakeSyncProvider.ListingFault.Stale(writesAgo = it, notBefore = seenWrites[device] ?: 0) to ", the first listing $it writes behind"
+            // Counted in edits: one is two writes where versions are files, which a cloud that repeats names keeps.
+            1 -> ((1 + random.nextInt(4)) * if (cloud.repeatsNames) 2 else 1).let {
+                val notBefore = if (device in restarted) 0 else seenWrites[device] ?: 0
+                FakeSyncProvider.ListingFault.Stale(writesAgo = it, notBefore = notBefore) to ", the first listing $it writes behind"
             }
             else -> null
         }
         cloud.listingFault = listingFault?.first
+        restarted -= device
         val described = fault?.let { ", $it at request $faultCountdown" }.orEmpty() +
             (if (deletesInPieces) ", deleting in pieces" else "") + listingFault?.second.orEmpty()
         val result = runOn(scope, device, SyncDeletionPolicy.ASK, described)
@@ -443,7 +456,10 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
             log += "  ${device.label}'s run completed, killed before writing its index"
             attempt = Attempt.Killed
         }
-        if (attempt == Attempt.Killed) device.killed(random)
+        if (attempt == Attempt.Killed) {
+            device.killed(random)
+            if (cloud.forgetsOwnWritesOnRestart) restarted += device
+        }
         sharing.onRunEnded(device, isClean = attempt.isClean(device))
         fault = null
         device.library.onRead = {}
@@ -640,7 +656,11 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
     private suspend fun settle(scope: TestScope): Map<Device, Set<String>> {
         repeat(MAXIMUM_SETTLING_ROUNDS) {
             val before = worldState()
+            // A round a minute after the last, each run a step after the one before it: no service's listing lags behind
+            // the previous round, as the measured lags are seconds.
+            cloud.elapse(1.minutes)
             val failed = devices.associateWith { device ->
+                cloud.elapse(stepTime)
                 discardDraft(device)
                 prune(device)
                 var attempt = runOn(scope, device, SyncDeletionPolicy.ASK)
@@ -784,8 +804,8 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int, pri
         const val MAXIMUM_SETTLING_ROUNDS = 6
 
         /**
-         * What sync logs on the way, dropped: thousands of runs log megabytes, which the suite's report keeps and the
-         * slower targets print slowly. A failure prints the steps, which replay it with a logger of one's own.
+         * What sync logs on the way, dropped by default: thousands of runs log megabytes, which the suite's report keeps
+         * and the slower targets print slowly. A failure prints its seed, which replays it with a logger of one's own.
          */
         val QUIET = Logger {}
 

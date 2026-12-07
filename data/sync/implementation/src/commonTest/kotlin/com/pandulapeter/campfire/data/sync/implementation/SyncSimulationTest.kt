@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.minutes
 
@@ -56,10 +57,13 @@ class FakeProviderSyncSimulationTest : SyncSimulationTest() {
     )
 }
 
-/** Google Drive's real provider on the in-memory Drive, logging nothing, as the simulation's devices do. */
+/**
+ * Google Drive's real provider on the in-memory Drive, logging nothing, as the simulation's devices do, Drive's own
+ * lags drawn from the seed.
+ */
 class GoogleDriveSyncSimulationTest : SyncSimulationTest() {
 
     override val seeds = 1000
 
-    override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler), logger = {})
+    override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler), logger = {}, faults = Random(-seed))
 }
