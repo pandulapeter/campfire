@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -31,7 +32,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_step
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.tools
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
@@ -39,6 +43,8 @@ import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -103,6 +109,31 @@ internal class BackingFlowTest {
         tap(hasText(string(Res.string.tools)) and hasClickAction())
         val backing = string(Res.string.backing)
         assertTrue(onAllNodes((hasText(backing) or hasContentDescription(backing)) and hasClickAction()).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `a key moved at 360 dp keeps every chord of the lane in a bar that fits the row`() = runAppTest(
+        extraPreferences = mapOf("backingDraft" to JsonPrimitive(longChordsDraft())),
+    ) {
+        openBacking()
+        repeat(3) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
+        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{key: C}") == false }
+        waitForIdle()
+        val window =onRoot().fetchSemanticsNode().boundsInRoot
+        val bars = (1..3).map { number -> onNode(laneBar(number)).apply { performScrollTo() }.fetchSemanticsNode() }
+        val names = bars.map { bar -> bar.config[SemanticsProperties.StateDescription].split(' ', '~').filter { it.isNotEmpty() } }
+        assertEquals(listOf(3, 5, 1), names.map { it.size }, "A chord of the lane is gone: $names")
+        assertTrue(names.flatten().none { "…" in it }, "A chord of the lane is ellipsized: $names")
+        bars.forEach { bar -> assertTrue(bar.boundsInRoot.left >= window.left && bar.boundsInRoot.right <= window.right, "A bar overflows the row.") }
+        assertTrue(bars[1].boundsInRoot.width > bars[2].boundsInRoot.width, "A bar of four parts is no wider than a bar of one chord.")
+    }
+
+    /** A draft in C whose bars hold long names, parts, and halves, which a few semitones up lengthen further. */
+    private fun longChordsDraft(): String {
+        val text = "{key: C}\n{tempo: 120}\n{time: 4/4}\n\n{start_of_grid}\n" +
+            "| Cm7~Fsus4 . Ebmaj7 . | Bbdim7~Ebm7b5 . Gm7~Csus2 F7 | C . . . |\n{end_of_grid}\n"
+        val style = runBlocking { BuiltInBackingStyles.read(BuiltInBackingStyles.ids.first()) }
+        return BackingDraftText.withStyle(text, checkNotNull(style))
     }
 
     private fun AppTestScope.laneBar(number: Int) = hasContentDescription(string(Res.string.backing_bar, number)) and hasClickAction()

@@ -65,6 +65,8 @@
 - **Under the step grid** (`BackingChordLane`): the grid's written bars (`ChordLane`), a bar per cell, wrapping, then
   Add bar (holding the chord the lane ends on). Signs, repeats, and voltas stay as written. Chords drawn in the
   reader's notation, written in the standard one.
+- **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
+  only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.
 - **The bar lit is the one heard**: the beat's `accompanimentBar` round the heard bars, matched by `line` and `bar`
   (`litBarOf`), so a repeat lights its written bars on every pass.
 - **A bar's sheet** (`BackingBarSheet`, nothing to save): the bar's parts (1 to 4), the part picked, its halves

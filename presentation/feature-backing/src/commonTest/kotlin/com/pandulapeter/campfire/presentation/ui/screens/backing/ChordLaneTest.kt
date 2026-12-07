@@ -95,4 +95,13 @@ class ChordLaneTest {
         assertEquals("H7", laneCellTextOf(listOf("B7"), ChordNotation.GERMAN))
         assertEquals(HOLD_MARK, laneCellTextOf(emptyList(), ChordNotation.STANDARD))
     }
+
+    @Test
+    fun `a key moved keeps every cell and half and hold and sign of the lane`() {
+        val text = "{key: C}\n" + gridOf("|: C~G . Am7 Fsus4 | Bbmaj7 . . Ebm~Abm :| % | C#dim7~F#m7b5 . |")
+        val shapeOf = { moved: String -> chordLaneOf(moved)!!.bars.map { bar -> bar.cells.map { it.size } to bar.written.repeatedBars } }
+        (-11..11).forEach { semitones ->
+            assertEquals(shapeOf(text), shapeOf(BackingDraftText.withKeyMoved(text, semitones)), "Moved by $semitones")
+        }
+    }
 }

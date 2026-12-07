@@ -13,26 +13,30 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,7 +55,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The chord lane under the step grid: the draft's grid as written, a bar per cell wrapping onto as many rows as the width
- * needs, the bar being heard lit, then Add bar. A bar opens its sheet ([BackingBarSheet]).
+ * needs, the bar being heard lit, then Add bar. A bar is as wide as its names need ([laneBarLayoutOf]), so a name a
+ * transposition lengthens widens its bar rather than being cut. A bar opens its sheet ([BackingBarSheet]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,28 +72,50 @@ internal fun BackingChordLane(
         text = stringResource(Res.string.chords),
         contentPadding = PaddingValues(top = 24.dp, bottom = 8.dp),
     )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        // A bar added or removed, or a narrower window, moves the bars after it onto their places rather than jumping.
-        val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
-        bars.forEachIndexed { index, bar ->
-            LaneBar(
+    BoxWithConstraints {
+        val rowWidth = constraints.maxWidth.toFloat()
+        val textStyle = MaterialTheme.typography.labelLarge
+        val textMeasurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val metrics = remember(density) {
+            with(density) {
+                LaneBarMetrics(
+                    minBarWidth = LANE_BAR_MIN_WIDTH.toPx(),
+                    minCellWidth = LANE_CELL_MIN_WIDTH.toPx(),
+                    cellPadding = LANE_CELL_PADDING.toPx(),
+                    barPadding = LANE_BAR_PADDING.toPx(),
+                )
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            // A bar added or removed, or a narrower window, moves the bars after it onto their places rather than jumping.
+            val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+            bars.forEachIndexed { index, bar ->
+                val texts = laneBarTextsOf(bar, notation)
+                val layout = remember(texts, textStyle, rowWidth, metrics) {
+                    val widths = texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
+                    laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics)
+                }
+                LaneBar(
+                    modifier = placement,
+                    number = index + 1,
+                    texts = texts,
+                    layout = layout,
+                    isLit = index == litBar,
+                    onClick = { onBarClicked(index) },
+                )
+            }
+            CampfireIconButton(
                 modifier = placement,
-                number = index + 1,
-                texts = laneBarTextsOf(bar, notation),
-                isLit = index == litBar,
-                onClick = { onBarClicked(index) },
+                icon = painterResource(Res.drawable.ic_add),
+                label = stringResource(Res.string.backing_add_bar),
+                onClick = onBarAdded,
             )
         }
-        CampfireIconButton(
-            modifier = placement,
-            icon = painterResource(Res.drawable.ic_add),
-            label = stringResource(Res.string.backing_add_bar),
-            onClick = onBarAdded,
-        )
     }
 }
 
@@ -97,42 +124,49 @@ private fun LaneBar(
     modifier: Modifier,
     number: Int,
     texts: List<String>,
+    layout: LaneBarLayout,
     isLit: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val name = stringResource(Res.string.backing_bar, number)
     val chords = texts.filter { it.isNotEmpty() && it != HOLD_MARK }.joinToString(" ")
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelLarge.let { it.copy(fontSize = it.fontSize * layout.textScale, lineHeight = it.lineHeight * layout.textScale) }
     Row(
         modifier = modifier
-            .size(width = LANE_BAR_WIDTH, height = LANE_BAR_HEIGHT)
+            .heightIn(min = LANE_BAR_HEIGHT)
             .background(color = if (isLit) colors.primary else colors.surfaceContainerHigh, shape = LANE_BAR_SHAPE)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = name
                 stateDescription = chords
             }
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = LANE_BAR_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        texts.forEach { text ->
-            Box(modifier = Modifier.weight(1f).widthIn(min = 0.dp), contentAlignment = Alignment.Center) {
+        texts.zip(layout.cellWidths).forEach { (text, width) ->
+            Box(modifier = Modifier.width(with(density) { width.toDp() }), contentAlignment = Alignment.Center) {
                 Text(
                     modifier = Modifier.clearAndSetSemantics {},
                     text = text,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = style,
                     color = if (isLit) colors.onPrimary else colors.onSurface,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = if (layout.isWrapping) Int.MAX_VALUE else 1,
+                    softWrap = layout.isWrapping,
+                    // Each cell is measured to hold its name whole, so nothing is ever ellipsized away.
+                    overflow = TextOverflow.Visible,
                 )
             }
         }
     }
 }
 
-/** Four bars to a row at 360 dp, two chords in a bar still read whole. */
-private val LANE_BAR_WIDTH = 72.dp
+/** Four plain bars to a row at 360 dp; a bar whose names need more is wider. */
+private val LANE_BAR_MIN_WIDTH = 72.dp
 private val LANE_BAR_HEIGHT = 48.dp
+private val LANE_BAR_PADDING = 4.dp
+private val LANE_CELL_MIN_WIDTH = 16.dp
+private val LANE_CELL_PADDING = 2.dp
 private val LANE_BAR_SHAPE = RoundedCornerShape(8.dp)
