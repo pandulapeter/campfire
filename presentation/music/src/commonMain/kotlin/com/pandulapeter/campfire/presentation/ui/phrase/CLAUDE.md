@@ -20,4 +20,5 @@ reference pitch, the tuner switched on or not.
   highlight that travels (the scale's circle), never by a timer started at the tap.
 - A refusal (focus taken by a call) or the output going puts the button back to Play; each start, stop, and ending is a
   breadcrumb.
-- iOS plays it in the preview's ambient category, so the silent switch mutes it.
+- iOS plays it as a preview: the playback category mixed with others, so the silent switch never mutes a tap's notes
+  and the user's music keeps playing under them.

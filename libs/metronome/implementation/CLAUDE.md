@@ -48,7 +48,7 @@ virtual time.
 - `AudioOutputStart.Unavailable` (no device, refused `AudioContext`) swaps in `SilentAudioOutput` clocked by
   `TimeSource.Monotonic`, so the UI has one beat source. `Refused` (audio taken by a call) ends in `Stopped(reason)`.
 - A preview sounds only while stopped (a preview mixed into a playing click would be a doubled beat), holding the output
-  open 1.5 s after the last tap, with preview focus (Android transient duck, iOS ambient), not playback's.
+  open 1.5 s after the last tap, with preview focus (Android transient duck, iOS playback mixed with others), not playback's.
 
 ## Outputs
 

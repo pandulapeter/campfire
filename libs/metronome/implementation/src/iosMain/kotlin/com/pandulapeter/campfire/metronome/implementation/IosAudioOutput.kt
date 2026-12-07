@@ -28,12 +28,13 @@ import platform.AVFAudio.AVAudioFormat
 import platform.AVFAudio.AVAudioPCMBuffer
 import platform.AVFAudio.AVAudioPlayerNode
 import platform.AVFAudio.AVAudioSession
-import platform.AVFAudio.AVAudioSessionCategoryAmbient
+import platform.AVFAudio.AVAudioSessionCategoryOptionMixWithOthers
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionInterruptionNotification
 import platform.AVFAudio.AVAudioSessionInterruptionTypeBegan
 import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
 import platform.AVFAudio.AVAudioSessionMediaServicesWereResetNotification
+import platform.AVFAudio.AVAudioSessionModeDefault
 import platform.AVFAudio.AVAudioSessionRouteChangeNotification
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonKey
 import platform.AVFAudio.AVAudioSessionRouteChangeReasonOldDeviceUnavailable
@@ -60,8 +61,9 @@ import platform.darwin.dispatch_semaphore_wait
  * render block, which would run Kotlin/Native on the real-time audio thread, where a collection is a gap in the sound.
  *
  * The session is the playback category, so that the silent switch does not silence a metronome, and is active only
- * while a click plays, which is what the audio background mode is allowed for. A preview takes the ambient category
- * instead, which neither stops the user's music nor needs the background. The interruption, route change and reset
+ * while a click plays, which is what the audio background mode is allowed for. A preview or a phrase takes it mixed
+ * with others instead: asked for by a tap, it is heard whatever the silent switch says (as the tuner's tones are), yet
+ * never stops the user's music. The interruption, route change and reset
  * observers are here rather than in the Now Playing shell, so that the click stops whether or not any UI is around.
  */
 @Single
@@ -83,7 +85,12 @@ internal class IosAudioOutput : AudioOutput {
         val session = AVAudioSession.sharedInstance()
         val isActive = memScoped {
             val error = alloc<ObjCObjectVar<NSError?>>()
-            session.setCategory(if (isPreview) AVAudioSessionCategoryAmbient else AVAudioSessionCategoryPlayback, error.ptr) &&
+            session.setCategory(
+                AVAudioSessionCategoryPlayback,
+                AVAudioSessionModeDefault,
+                if (isPreview) AVAudioSessionCategoryOptionMixWithOthers else 0u,
+                error.ptr,
+            ) &&
                 session.setActive(true, error.ptr)
         }
         if (!isActive) return AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
