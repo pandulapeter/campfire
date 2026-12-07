@@ -1,0 +1,37 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+
+/**
+ * One `{start_of_grid}` … `{end_of_grid}` environment of a song as one grid to play, see [ChordProGrids].
+ *
+ * A bar of [bars] is matched to the bar the song view draws by [environment] (the drawn line's
+ * [ChordProLine.Grid.environment]), [GridPlayedBar.line] (its [ChordProLine.Grid.line]), and [GridPlayedBar.bar] (the
+ * bar's index among the bars [ChordProGridBars] reads on that line), which no cutting of the song into runs or sections
+ * changes.
+ */
+public data class PlayableGrid(
+    /** Which `{start_of_grid}` of the song this is, counted from 0: [ChordProLine.Grid.environment]. */
+    val environment: Int,
+    /** The label of the environment (`{start_of_grid: Intro}`), or null where it has none. */
+    val label: String?,
+    /** Every line of the environment, in order, whatever blank lines, directives, or sections stand among them. */
+    val lines: List<ChordProLine.Grid>,
+    /**
+     * The `{tempo}` and `{time}` in force at the grid's first line, as the file writes them, null where the song names
+     * none: a loop plays at one of each, so one written among the grid's lines changes nothing heard.
+     */
+    val tempo: String?,
+    val time: String?,
+    /** The grid's bars in the order they are heard, never empty: a grid where nothing sounds is no playable grid. */
+    val bars: List<GridPlayedBar>,
+)

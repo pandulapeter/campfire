@@ -782,7 +782,7 @@ class ChordProParserTest {
 
             assertEquals(3, blocks.size)
             assertEquals(
-                ChordProLine.Grid(listOf(GridToken.Bar("|"), GridToken.Chord("C"), GridToken.Beat, GridToken.Beat, GridToken.Beat, GridToken.Bar("|"))),
+                ChordProLine.Grid(listOf(GridToken.Bar("|"), GridToken.Chord("C"), GridToken.Beat, GridToken.Beat, GridToken.Beat, GridToken.Bar("|")), line = 1),
                 (blocks[2] as ChordProBlock.Section).lines.single(),
             )
         }

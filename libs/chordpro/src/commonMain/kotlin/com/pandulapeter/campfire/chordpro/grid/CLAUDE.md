@@ -40,3 +40,21 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
   (`GridStrumRows`). A stroke lasts its share of its cell. A bar a sign repeats keeps the strokes it was heard with
   unless its own row has some, laid over the bar it plays. A strum row with no chord line above plays nothing.
 - A volta is drawn as written (`|01` is `01.`); `|0` and a number past `Int` play as no volta.
+
+## A song's grids
+
+- **A grid is one `{start_of_grid}` … `{end_of_grid}` environment** (`ChordProGrids.gridsOf`, `PlayableGrid`): its lines
+  are gathered whatever blank lines, comments, breaks, `{transpose}`, `{tempo}`, or `{time}` stand among them, though
+  the song view cuts it into runs there, so a repeat across any of them plays as one. Two environments are two grids,
+  one where nothing sounds is not offered, and a recalled chorus adds none.
+- **One loop has one time signature and one tempo**: a grid plays at the `{tempo}` and `{time}` in force at its first
+  line (the model's plain strings, the header's where the body names none); one written inside it changes nothing
+  heard.
+- **A heard bar is matched to a drawn one** by the grid's `environment`, the bar's `line`, and its `bar`, which are the
+  drawn line's `ChordProLine.Grid.environment` and `line` (numbered by the parser over the environment, empty ones not
+  counted) and the bar's index on that line; no cutting into runs or sections changes them. A recalled chorus draws the
+  same lines again, so the bar lights in both.
+- **Chord names are the given song's**, never transposed here: given the song the song view draws (moved by
+  `ChordProTransposer.transpose`, which applies the song's `{transpose}`, mid-song ones included), they are the ones
+  drawn. The song view reads each run's bars by itself, so a `%%` covering the first bar after a blank line, and the
+  common bar length of an empty bar's width, are read per run there and per environment in playing.

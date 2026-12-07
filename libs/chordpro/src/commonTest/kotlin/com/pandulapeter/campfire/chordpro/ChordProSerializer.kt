@@ -225,6 +225,7 @@ object ChordProSerializer {
         var openEnvironment: String? = null
         var openEnvironmentLabel: String? = null
         var openEnvironmentSelector: String? = null
+        var openGridEnvironment: Int? = null
         var label = environmentLabel
         // Whether the environment that is open was opened for a comment and has had no line yet, which is then the
         // line that started it rather than one that starts another.
@@ -237,6 +238,7 @@ object ChordProSerializer {
                 add(environmentLabel?.let { "{start_of_$name: $it}" } ?: "{start_of_$name}")
                 openEnvironmentLabel = environmentLabel
                 openEnvironmentSelector = selector
+                openGridEnvironment = (line as? ChordProLine.Grid)?.environment
                 label = null
             }
             openEnvironment = environment
@@ -272,9 +274,9 @@ object ChordProSerializer {
             }
             val environment = lineEnvironmentName(line, openEnvironment)
             // A tab line that starts an environment of its own is written in one, even straight after another, and so
-            // is a grid line whose environment was labelled differently from the one before it.
+            // is a grid line of another environment than the one before it.
             val startsTab = line is ChordProLine.Tab && !line.continuesEnvironment && openEnvironment == "tab" && !isEnvironmentAwaitingLine
-            val startsGrid = line is ChordProLine.Grid && openEnvironment == "grid" && line.label != openEnvironmentLabel
+            val startsGrid = line is ChordProLine.Grid && openEnvironment == "grid" && (line.label != openEnvironmentLabel || line.environment != openGridEnvironment)
             val startsVerbatim = line is ChordProLine.Verbatim && environment != null && environment == openEnvironment && line.selector != openEnvironmentSelector
             if (line != ChordProLine.Blank) isEnvironmentAwaitingLine = false
             if (environment != openEnvironment || startsTab || startsGrid || startsVerbatim) {

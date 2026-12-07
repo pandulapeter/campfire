@@ -97,6 +97,13 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
 
     /** The margins the open grid's shape gives its lines ([GridShapes]), or null where it names none. */
     private var gridMargins: GridShapes.Margins? = null
+
+    /**
+     * The `{start_of_grid}`s read so far that hold a line, and the lines read in the one open; one that holds none leaves
+     * nothing in the song, so it numbers no grid either.
+     */
+    private var gridEnvironments = 0
+    private var gridLines = 0
     private val lineModeComments = mutableListOf<Int>()
 
     /**
@@ -142,6 +149,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
     fun openLineMode(mode: LineMode, label: String?, selector: String? = null, gridMargins: GridShapes.Margins? = null) {
         startLineMode(mode, label, selector, delegatedEnvironment = null)
         this.gridMargins = gridMargins
+        if (mode == LineMode.GRID) gridLines = 0
     }
 
     /**
@@ -340,7 +348,12 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         lines += when (lineMode) {
             LineMode.TAB -> ChordProLine.Tab(rawLine, continuesEnvironment = hasTabLine, label = lineModeLabel, selector = lineModeSelector)
                 .also { hasTabLine = true }
-            LineMode.GRID -> ChordProLine.Grid(ChordProTokens.parseGridTokens(trimmedLine, gridMargins), label = lineModeLabel)
+            LineMode.GRID -> ChordProLine.Grid(
+                tokens = ChordProTokens.parseGridTokens(trimmedLine, gridMargins),
+                label = lineModeLabel,
+                environment = if (gridLines == 0) gridEnvironments++ else gridEnvironments - 1,
+                line = gridLines++,
+            )
             LineMode.VERBATIM -> verbatimLine(rawLine)
             null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor)
         }

@@ -101,6 +101,14 @@ public sealed interface ChordProLine {
         val tokens: List<GridToken>,
         /** The label of the `{start_of_grid}` the line was written in, on every line of it. */
         val label: String? = null,
+        /**
+         * Which `{start_of_grid}` of the song the line was written in, counted from 0 in the order the file writes them,
+         * whatever blank lines, directives, or sections stand among its lines: what tells one grid from the next where
+         * the song is cut into runs and sections (`grid/`'s `ChordProGrids`).
+         */
+        val environment: Int = 0,
+        /** The line's place among the lines of its grid environment, from 0, strum rows counted and blank lines not. */
+        val line: Int = 0,
     ) : ChordProLine
 
     /**
