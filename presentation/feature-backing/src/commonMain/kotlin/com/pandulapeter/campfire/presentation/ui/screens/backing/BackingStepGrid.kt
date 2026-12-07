@@ -91,10 +91,13 @@ internal fun BackingStepGrid(
                         isHeard = trackMix.isHeard(track.index),
                         onClick = { onTrackHeadClicked(track.index) },
                     )
+                    val bars = track.rowOf(grid.bars)
                     StepTrackCells(
-                        modifier = Modifier.bounceHorizontalScroll(horizontalScrollState),
+                        // Every row scrolling sideways shares one state, whose range is that of the row measured last:
+                        // a locked row's short line, of no range, would leave the others unable to scroll.
+                        modifier = if (bars != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
                         track = track,
-                        bars = track.rowOf(grid.bars),
+                        bars = bars,
                         beats = grid.beats,
                         stepWidth = stepWidth,
                         litStep = litStep,

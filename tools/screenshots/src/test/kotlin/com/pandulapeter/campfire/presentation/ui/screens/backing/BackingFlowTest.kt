@@ -20,6 +20,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -42,6 +44,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -362,6 +365,27 @@ internal class BackingFlowTest {
         tap(hasText(BOOM_CHUCK) and hasClickAction())
         onNode(hasText(FOLK) and inMenu).assertExists()
         assertTrue(onAllNodes(hasText(string(Res.string.backing_style_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `a locked track as the last row leaves the rows scrolling sideways`() = runAppTest(
+        extraPreferences = mapOf("backingDraft" to JsonPrimitive(lockedLastDraft())),
+    ) {
+        openBacking()
+        val firstStep = onAllNodes(hasContentDescription(string(Res.string.backing_step, 1)) and hasClickAction())[0]
+        val leftBefore = firstStep.getBoundsInRoot().left
+        firstStep.performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertTrue(firstStep.getBoundsInRoot().left < leftBefore, "The rows did not scroll sideways.")
+    }
+
+    /** A draft whose style is a kick of two bars of eight steps, then a strummed guitar, which the grid cannot edit. */
+    private fun lockedLastDraft(): String {
+        val style = ChordProBacking.stylesIn(
+            "{x_campfire_style: name=\"Locked last\" time=\"4/4\"}\n" +
+                "{x_campfire_track: kick: x . . . x . . . | x . x . x . . .}\n{x_campfire_track: guitar: strum}",
+        ).single()
+        return BackingDraftText.withStyle(BackingDraftText.of(bpm = 120, style = null), style)
     }
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */
