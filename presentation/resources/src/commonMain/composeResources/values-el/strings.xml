@@ -749,7 +749,8 @@
     <string name="metronome_stopped_failed">Ο μετρονόμος σταμάτησε λόγω σφάλματος στην έξοδο ήχου.</string>
     <string name="metronome_stopped_silent">Ο μετρονόμος σταμάτησε όταν το Campfire έπαψε να φαίνεται στην οθόνη, αφού με μηδενική ένταση ή με όλους τους χτύπους σε σίγαση δεν ακουγόταν τίποτα.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Μετρονόμος</string>
+    <string name="metronome_notification_channel">Μετρονόμος και συνοδευτικά κομμάτια</string>
+    <string name="backing_notification_title">Συνοδευτικό κομμάτι</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Συνοδευτικά κομμάτια</string>

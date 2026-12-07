@@ -790,7 +790,8 @@
     <string name="metronome_stopped_failed">Metronomul s-a oprit pentru că ieșirea audio a dat eroare.</string>
     <string name="metronome_stopped_silent">Metronomul s-a oprit când Campfire a trecut în fundal, pentru că, cu volumul la zero sau cu toate bătăile amuțite, nu era nimic de auzit.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metronom</string>
+    <string name="metronome_notification_channel">Metronom și piste de acompaniament</string>
+    <string name="backing_notification_title">Pistă de acompaniament</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Piste de acompaniament</string>

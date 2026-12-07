@@ -786,7 +786,8 @@
     <string name="metronome_stopped_failed">Metronom se zastavil, protože selhal zvukový výstup.</string>
     <string name="metronome_stopped_silent">Metronom se zastavil, když Campfire zmizel z obrazovky, protože s nulovou hlasitostí nebo se všemi dobami ztlumenými nebylo nic slyšet.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metronom</string>
+    <string name="metronome_notification_channel">Metronom a doprovodné stopy</string>
+    <string name="backing_notification_title">Doprovodná stopa</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Doprovodné stopy</string>

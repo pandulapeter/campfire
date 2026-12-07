@@ -789,7 +789,8 @@
     <string name="metronome_stopped_failed">המטרונום נעצר כי פלט הקול נכשל.</string>
     <string name="metronome_stopped_silent">המטרונום נעצר כש־Campfire יצא מהמסך, כי עם עוצמת קול אפס או כשכל הפעמות מושתקות לא היה מה לשמוע.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">מטרונום</string>
+    <string name="metronome_notification_channel">מטרונום ורצועות ליווי</string>
+    <string name="backing_notification_title">רצועת ליווי</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">רצועות ליווי</string>

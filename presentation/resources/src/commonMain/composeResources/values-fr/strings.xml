@@ -752,7 +752,8 @@
     <string name="metronome_stopped_failed">Le métronome s\'est arrêté, car la sortie audio a échoué.</string>
     <string name="metronome_stopped_silent">Le métronome s\'est arrêté quand Campfire est passé en arrière-plan, car avec le volume à zéro ou tous les temps coupés, il n\'y avait rien à entendre.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Métronome</string>
+    <string name="metronome_notification_channel">Métronome et pistes d’accompagnement</string>
+    <string name="backing_notification_title">Piste d’accompagnement</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Pistes d’accompagnement</string>

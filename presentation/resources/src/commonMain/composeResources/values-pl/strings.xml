@@ -781,7 +781,8 @@
     <string name="metronome_stopped_failed">Metronom zatrzymał się z powodu awarii wyjścia dźwięku.</string>
     <string name="metronome_stopped_silent">Metronom zatrzymał się po ukryciu Campfire, bo przy zerowej głośności lub wszystkich uderzeniach wyciszonych nie było nic słychać.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metronom</string>
+    <string name="metronome_notification_channel">Metronom i podkłady</string>
+    <string name="backing_notification_title">Podkład</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Podkłady</string>

@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_notification_title
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.metronome_notification_channel
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
@@ -48,7 +49,12 @@ fun MetronomeNotificationEffect(
     val notification = pattern?.let {
         MetronomeNotification(
             channelName = stringResource(Res.string.metronome_notification_channel),
-            title = songTitle ?: stringResource(Res.string.metronome),
+            title = metronomeNotificationTitleOf(
+                pattern = it,
+                songTitle = songTitle,
+                metronomeTitle = stringResource(Res.string.metronome),
+                backingTitle = stringResource(Res.string.backing_notification_title),
+            ),
             body = "${stringResource(Res.string.song_details_tempo, it.bpm.toString())} $KEY_SEPARATOR ${it.timeSignature}",
             stopLabel = stringResource(Res.string.metronome_stop),
         )

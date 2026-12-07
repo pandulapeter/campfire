@@ -749,7 +749,8 @@
     <string name="metronome_stopped_failed">Das Metronom wurde angehalten, weil die Tonausgabe fehlgeschlagen ist.</string>
     <string name="metronome_stopped_silent">Das Metronom wurde angehalten, als Campfire in den Hintergrund ging, da bei Lautstärke null oder lauter stummen Schlägen nichts zu hören war.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metronom</string>
+    <string name="metronome_notification_channel">Metronom und Begleitspuren</string>
+    <string name="backing_notification_title">Begleitspur</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Begleitspuren</string>

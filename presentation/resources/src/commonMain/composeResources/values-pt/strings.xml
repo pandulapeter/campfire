@@ -750,7 +750,8 @@
     <string name="metronome_stopped_failed">O metrônomo parou porque a saída de som falhou.</string>
     <string name="metronome_stopped_silent">O metrônomo parou quando o Campfire saiu de vista, já que, com o volume no zero ou todos os tempos mudos, não havia nada para ouvir.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metrônomo</string>
+    <string name="metronome_notification_channel">Metrônomo e faixas de acompanhamento</string>
+    <string name="backing_notification_title">Faixa de acompanhamento</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Faixas de acompanhamento</string>

@@ -32,8 +32,8 @@ ever plays with no way on screen to stop it. Four rules stop it, and they are th
 
 Besides, a click that cannot sound (volume zero or every beat muted) is stopped three seconds after the app goes out of
 sight (the grace covers an Android activity recreation), and says so, so no background playback runs for silence; except
-on Android with Vibrate on and a click that is felt (`MetronomePattern.canBeFelt`; iOS has no background haptics).
-Only a sounding click is felt (`beatTapOf`, tested): a backing with its clicks off vibrates only with its count-in.
+on Android with Vibrate on and a click felt (`canBeFelt`; iOS has no background haptics). Only sounding clicks are felt
+(`beatTapOf`, tested): a backing with its clicks off vibrates only in its count-in.
 
 ### The backing (`ui/backing/BackingPlayer.kt`, tested)
 
@@ -62,6 +62,8 @@ clock with the metronome" rules:
   scale and chord sheets, which play through the engine (`ui/phrase`), may open the web's audio device
   (`Metronome.setStartable`).
 - A click that stops on its own is a snackbar naming why.
+- The notification names what is heard (`metronomeNotificationTitleOf`, tested): the song, else the backing while one
+  plays, else the metronome.
 - Space (tab) and M (tab and song, not an import preview) toggle it on desktop and web, under no dialog or menu, only on
   a held key's first press. T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
   its own screen, wherever its dock's tempo chip is.

@@ -749,7 +749,8 @@
     <string name="metronome_stopped_failed">De metronoom is gestopt omdat de geluidsuitvoer het niet meer deed.</string>
     <string name="metronome_stopped_silent">De metronoom is gestopt toen Campfire uit beeld ging, want met het volume op nul of elke tel gedempt was er niets te horen.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metronoom</string>
+    <string name="metronome_notification_channel">Metronoom en begeleidingstracks</string>
+    <string name="backing_notification_title">Begeleidingstrack</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Begeleidingstracks</string>

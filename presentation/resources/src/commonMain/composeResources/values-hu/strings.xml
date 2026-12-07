@@ -749,7 +749,8 @@
     <string name="metronome_stopped_failed">A metronóm leállt, mert a hangkimenet hibát jelzett.</string>
     <string name="metronome_stopped_silent">A metronóm leállt, amikor a Campfire a háttérbe került, mert nulla hangerőn vagy minden ütést elnémítva semmi sem hallatszott.</string>
     <!-- The channel of the notification a playing metronome keeps up, as the system's settings list it. -->
-    <string name="metronome_notification_channel">Metronóm</string>
+    <string name="metronome_notification_channel">Metronóm és kísérősávok</string>
+    <string name="backing_notification_title">Kísérősáv</string>
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Kísérősávok</string>

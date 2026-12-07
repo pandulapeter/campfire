@@ -31,7 +31,7 @@ fun interface MetronomeNotifier {
  * What a platform shows for a playing click, already translated, since the language chosen in the app is only visible
  * to the UI.
  *
- * @param title The song the click plays for, or the name of the metronome itself.
+ * @param title The song the click plays for, else the name of the backing track where one plays, else of the metronome.
  * @param body The tempo and the time signature, as "96 BPM · 4/4".
  */
 data class MetronomeNotification(
