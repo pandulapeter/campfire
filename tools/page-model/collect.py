@@ -46,7 +46,7 @@ HEADED_PAUSE_S = 4
 HUMAN_WAIT_S = 90
 ROBOTS_AGENT = "ClaudeBot"
 SCRIPT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "source", "remote", "implementation", "src", "commonMain", "kotlin", "com", "pandulapeter", "campfire", "data", "source", "remote", "implementation", "page", "PageSnapshotScript.kt")
-CHALLENGES = ("just a moment", "attention required", "access denied", "are you a robot", "verify you are human", "captcha", "403 error", "page forbidden", "too many requests", "access declined", "ob sie ein mensch sind", "serviço de segurança")
+CHALLENGES = ("just a moment", "attention required", "access denied", "are you a robot", "verify you are human", "captcha", "403 error", "page forbidden", "too many requests", "access declined", "ob sie ein mensch sind", "serviço de segurança", "un instant…")
 
 
 def snapshot_script():
