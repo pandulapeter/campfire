@@ -769,6 +769,14 @@
     <string name="backing_rest">silencio</string>
     <string name="backing_hold">sostenido</string>
     <string name="backing_track_locked">no se puede editar aquí</string>
+    <string name="backing_add_track">Añadir pista</string>
+    <string name="backing_track_mute">Silenciar</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Ajustes de la pista</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s compás</item>
+        <item quantity="other">%1$s compases</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Afinador</string>

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -28,28 +32,43 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
+import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The style the draft plays, named on a pill whose dropdown offers the built-ins of the grid's meter. A style picked is a copy loaded onto the draft, never a link to the built-in. Its name
- * is the file's own, English for now.
+ * What the draft is played as, in one pinned row: the style, named on a pill whose dropdown offers the built-ins of the
+ * grid's meter (a style picked is a copy loaded onto the draft, never a link to the built-in; its name is the file's
+ * own, English for now); the time signature, on a pill opening the shared picker in a sheet; and the key, on the
+ * editor's text transposition stepper, which moves the grid with it. The style pill gives up its width first.
  */
 @Composable
-internal fun BackingStyleRow(
+internal fun BackingSettingsRow(
     modifier: Modifier = Modifier,
     style: BackingStyle?,
     timeSignature: TimeSignature,
+    key: String?,
     onStylePicked: (BackingStyle) -> Unit,
+    onTimeSignatureChanged: (TimeSignature) -> Unit,
+    onKeyMoved: (semitones: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    var isTimeSignatureSheetOpen by remember { mutableStateOf(false) }
+    if (isTimeSignatureSheetOpen) {
+        BackingTimeSignatureSheet(
+            timeSignature = timeSignature,
+            onChange = onTimeSignatureChanged,
+            onDismiss = { isTimeSignatureSheetOpen = false },
+        )
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -66,6 +85,18 @@ internal fun BackingStyleRow(
             style = style,
             timeSignature = timeSignature,
             onStylePicked = onStylePicked,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        PickerChip(
+            text = timeSignature.toString(),
+            onClickLabel = stringResource(Res.string.metronome_time_signature),
+            onClick = { isTimeSignatureSheetOpen = true },
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        TextTranspositionControls(
+            key = key,
+            isEnabled = true,
+            onTransposed = onKeyMoved,
         )
     }
 }

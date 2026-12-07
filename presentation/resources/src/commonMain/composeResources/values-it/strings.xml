@@ -769,6 +769,14 @@
     <string name="backing_rest">pausa</string>
     <string name="backing_hold">tenuto</string>
     <string name="backing_track_locked">non modificabile qui</string>
+    <string name="backing_add_track">Aggiungi traccia</string>
+    <string name="backing_track_mute">Muto</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Impostazioni della traccia</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s battuta</item>
+        <item quantity="other">%1$s battute</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordatore</string>

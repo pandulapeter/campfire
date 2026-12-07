@@ -1,0 +1,73 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+
+/** The pattern lengths the step grid offers, in bars: a groovebox's pattern is one or two. */
+internal val PATTERN_BAR_COUNTS = listOf(1, 2)
+
+/**
+ * [style] with a track of [instrument] added after the others, silent until its cells are tapped: [grid]'s bars of
+ * rests at its resolution, so that it is drawn and edited like every other row.
+ */
+internal fun BackingStyle.withTrackAdded(grid: StepGrid, instrument: BackingInstrument) = copy(
+    tracks = tracks + BackingTrack(
+        name = null,
+        instrument = instrument.id,
+        pattern = BackingPattern.Steps(List(grid.bars) { List(grid.steps) { BackingStep.Rest } }),
+    ),
+)
+
+/** [style] without the track at [index]; unchanged where there is none. */
+internal fun BackingStyle.withTrackRemoved(index: Int) = copy(tracks = tracks.filterIndexed { trackIndex, _ -> trackIndex != index })
+
+/**
+ * [style] with the track at [index] played on [instrument], its name and steps kept where the new instrument reads
+ * them the same: a drum taking a melodic track's steps strikes where a note, a chord, or a held chord was struck and
+ * rests where one was held on, since a drum has no note to play and nothing to hold; a melodic track takes a drum's hits
+ * as the whole chord struck, as it reads them anyway.
+ */
+internal fun BackingStyle.withTrackInstrument(index: Int, instrument: BackingInstrument) = copy(
+    tracks = tracks.mapIndexed { trackIndex, track ->
+        if (trackIndex != index) return@mapIndexed track
+        val pattern = track.pattern
+        val steps = if (instrument.isDrum && pattern is BackingPattern.Steps) {
+            BackingPattern.Steps(pattern.bars.map { bar -> bar.map { step -> step.onDrum() } })
+        } else {
+            pattern
+        }
+        track.copy(instrument = instrument.id, pattern = steps)
+    },
+)
+
+private fun BackingStep.onDrum() = when (this) {
+    BackingStep.Rest, BackingStep.Hold -> BackingStep.Rest
+    is BackingStep.Hit -> this
+    is BackingStep.Note, BackingStep.Sustain -> BackingStep.Hit(isAccent = false)
+}
+
+/**
+ * [style] with every pattern of steps [bars] bars long: a longer one cut after its first [bars], a shorter one coming
+ * round again to fill them, so a pattern made two bars long plays as it did until its second bar is edited. A track on
+ * the strum row and one of no bar are kept as they are, and so is a pattern already that long, so its line stays as
+ * written.
+ */
+internal fun BackingStyle.withPatternBars(bars: Int) = copy(
+    tracks = tracks.map { track ->
+        val pattern = track.pattern as? BackingPattern.Steps ?: return@map track
+        if (pattern.bars.isEmpty() || pattern.bars.size == bars) return@map track
+        track.copy(pattern = BackingPattern.Steps(List(bars) { bar -> pattern.bars[bar % pattern.bars.size] }))
+    },
+)

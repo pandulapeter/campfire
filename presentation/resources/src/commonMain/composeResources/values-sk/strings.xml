@@ -807,6 +807,15 @@
     <string name="backing_rest">pauza</string>
     <string name="backing_hold">držané</string>
     <string name="backing_track_locked">tu sa nedá upraviť</string>
+    <string name="backing_add_track">Pridať stopu</string>
+    <string name="backing_track_mute">Stlmiť</string>
+    <string name="backing_track_solo">Sólo</string>
+    <string name="backing_track_settings">Nastavenia stopy</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s takt</item>
+        <item quantity="few">%1$s takty</item>
+        <item quantity="other">%1$s taktov</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Ladička</string>

@@ -58,7 +58,11 @@ internal fun stepDescriptionOf(step: BackingStep): String = when (step) {
 
 /** The head of a track: its instrument's name, or the instrument as written where Campfire does not play it. */
 @Composable
-internal fun trackNameOf(track: StepGridTrack): String = when (track.instrument) {
+internal fun trackNameOf(track: StepGridTrack): String = track.instrument?.let { instrumentNameOf(it) } ?: track.written
+
+/** An instrument's name, as a track's head and the instrument choices show it. */
+@Composable
+internal fun instrumentNameOf(instrument: BackingInstrument): String = when (instrument) {
     BackingInstrument.KICK -> stringResource(Res.string.backing_kick)
     BackingInstrument.SNARE -> stringResource(Res.string.backing_snare)
     BackingInstrument.HAT -> stringResource(Res.string.metronome_sound_hi_hat)
@@ -68,5 +72,4 @@ internal fun trackNameOf(track: StepGridTrack): String = when (track.instrument)
     BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
     BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
     BackingInstrument.PAD -> stringResource(Res.string.backing_pad)
-    null -> track.written
 }

@@ -1,0 +1,130 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_track_mute
+import com.pandulapeter.campfire.presentation.resources.backing_track_solo
+import com.pandulapeter.campfire.presentation.resources.settings_instrument
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
+import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
+import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
+
+/**
+ * What a track's head opens: its mute, solo, and volume (the session's, heard from the next beat and never written) and
+ * the instrument it plays on (written into the draft's style), with Remove in the header where the style keeps another
+ * track. Nothing to save: every change is made as it is picked, so the close button only closes it.
+ *
+ * @param instrument The instrument the track plays on, or null for one Campfire does not play, which none of the
+ *   choices is until one is picked.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun BackingTrackSheet(
+    title: String,
+    level: BackingTrackLevel,
+    instrument: BackingInstrument?,
+    canRemove: Boolean,
+    onLevelChanged: (BackingTrackLevel) -> Unit,
+    onInstrumentPicked: (BackingInstrument) -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) = CampfireBottomSheet(
+    title = title,
+    actions = if (canRemove) {
+        { close ->
+            BottomSheetConfirmButton(
+                // Ctrl / Cmd + S presses Save, Create, or Done, never a removal.
+                isSaveShortcut = false,
+                onClick = {
+                    onRemove()
+                    close()
+                },
+            ) { Text(stringResource(Res.string.song_file_remove)) }
+        }
+    } else {
+        null
+    },
+    onDismiss = onDismiss,
+) { contentPadding ->
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .fillMaxWidth()
+            .fadingTopEdge(scrollState, sheetContainerColor())
+            .bounceVerticalScroll(scrollState)
+            .padding(contentPadding)
+            .padding(top = 8.dp, bottom = 8.dp),
+    ) {
+        SwitchListItem(
+            title = stringResource(Res.string.backing_track_mute),
+            isChecked = level.isMuted,
+            onCheckedChange = { onLevelChanged(level.copy(isMuted = it)) },
+        )
+        SwitchListItem(
+            title = stringResource(Res.string.backing_track_solo),
+            isChecked = level.isSoloed,
+            onCheckedChange = { onLevelChanged(level.copy(isSoloed = it)) },
+        )
+        VolumeSlider(
+            volume = level.volume,
+            onVolumeChanged = { onLevelChanged(level.copy(volume = it)) },
+        )
+        Text(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            text = stringResource(Res.string.settings_instrument),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BackingInstrument.entries.forEach { choice ->
+                SelectableChip(
+                    isSelected = choice == instrument,
+                    role = Role.RadioButton,
+                    onClick = { if (choice != instrument) onInstrumentPicked(choice) },
+                ) { contentColor ->
+                    Text(
+                        text = instrumentNameOf(choice),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = contentColor,
+                    )
+                }
+            }
+        }
+    }
+}

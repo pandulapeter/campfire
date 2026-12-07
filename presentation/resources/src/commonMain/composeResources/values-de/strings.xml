@@ -769,6 +769,14 @@
     <string name="backing_rest">Pause</string>
     <string name="backing_hold">gehalten</string>
     <string name="backing_track_locked">hier nicht bearbeitbar</string>
+    <string name="backing_add_track">Spur hinzufügen</string>
+    <string name="backing_track_mute">Stumm</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Spureinstellungen</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s Takt</item>
+        <item quantity="other">%1$s Takte</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Stimmgerät</string>

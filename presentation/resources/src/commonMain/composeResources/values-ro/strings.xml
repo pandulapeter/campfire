@@ -810,6 +810,15 @@
     <string name="backing_rest">pauză</string>
     <string name="backing_hold">ținut</string>
     <string name="backing_track_locked">nu se poate edita aici</string>
+    <string name="backing_add_track">Adaugă o pistă</string>
+    <string name="backing_track_mute">Fără sunet</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Setările pistei</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s măsură</item>
+        <item quantity="few">%1$s măsuri</item>
+        <item quantity="other">%1$s de măsuri</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Acordor</string>

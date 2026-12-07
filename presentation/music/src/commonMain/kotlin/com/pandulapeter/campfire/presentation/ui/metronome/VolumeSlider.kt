@@ -23,8 +23,9 @@ import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import kotlin.math.roundToInt
 
+/** A volume from 0 to 1 in the click's steps, as the Playback section, the backing's mixer, and the Backing screen's tracks set one. */
 @Composable
-internal fun VolumeSlider(
+fun VolumeSlider(
     volume: Float,
     onVolumeChanged: (Float) -> Unit,
 ) {

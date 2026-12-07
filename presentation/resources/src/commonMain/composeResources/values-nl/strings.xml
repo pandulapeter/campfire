@@ -769,6 +769,14 @@
     <string name="backing_rest">rust</string>
     <string name="backing_hold">aangehouden</string>
     <string name="backing_track_locked">hier niet te bewerken</string>
+    <string name="backing_add_track">Spoor toevoegen</string>
+    <string name="backing_track_mute">Dempen</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Spoorinstellingen</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s maat</item>
+        <item quantity="other">%1$s maten</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

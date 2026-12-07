@@ -16,13 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -69,7 +73,21 @@ fun BackingScreen(
     val style = remember(draft) { BackingDraftText.styleOf(draft) }
     val bpm = remember(draft) { BackingDraftText.tempoOf(draft) }
     val timeSignature = remember(draft) { BackingDraftText.timeSignatureOf(draft) }
+    val key = remember(draft) { BackingDraftText.keyOf(draft) }
     val grid = remember(style) { style?.let(::stepGridOf) }
+    val trackMix by player.trackMix.collectAsStateWithLifecycle()
+    var openedTrack by remember { mutableStateOf<Int?>(null) }
+    val changeStyle = { edited: BackingStyle -> changeDraft(BackingDraftText.withEditedStyle(draft, edited)) }
+    val openedGridTrack = openedTrack?.let { grid?.tracks?.getOrNull(it) }
+    if (style != null && openedGridTrack != null) {
+        BackingTrackSheetHost(
+            track = openedGridTrack,
+            style = style,
+            player = player,
+            onStyleChanged = changeStyle,
+            onDismiss = { openedTrack = null },
+        )
+    }
     Column(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
@@ -86,12 +104,25 @@ fun BackingScreen(
             onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
             contentPadding = contentPadding.only(start = true, end = true),
         )
-        BackingStyleRow(
+        BackingSettingsRow(
             style = style,
             timeSignature = timeSignature,
+            key = key,
             onStylePicked = { picked: BackingStyle ->
                 println("Backing style picked: built-in")
+                // The mix was set for the tracks of the style replaced, which the picked one's need not match.
+                player.updateTrackMix { BackingTrackMix() }
                 changeDraft(BackingDraftText.withStyle(draft, picked))
+            },
+            onTimeSignatureChanged = { picked ->
+                if (picked != timeSignature) {
+                    println("Backing time signature changed: $picked")
+                    changeDraft(BackingDraftText.withTimeSignature(draft, picked))
+                }
+            },
+            onKeyMoved = { semitones ->
+                println("Backing key moved")
+                changeDraft(BackingDraftText.withKeyMoved(draft, semitones))
             },
             contentPadding = contentPadding.only(start = true, end = true),
         )
@@ -102,14 +133,63 @@ fun BackingScreen(
                 heardBeat = player.heardBeat,
                 loop = loop,
                 scrollState = scrollState,
+                trackMix = trackMix,
                 onCellTapped = { track, bar, step ->
                     println("Backing step edited")
-                    changeDraft(BackingDraftText.withEditedStyle(draft, style.withCellCycled(grid, track = track, bar = bar, step = step)))
+                    changeStyle(style.withCellCycled(grid, track = track, bar = bar, step = step))
+                },
+                onTrackHeadClicked = { openedTrack = it },
+                onTrackAdded = { instrument ->
+                    println("Backing track added: ${instrument.id}")
+                    changeStyle(style.withTrackAdded(grid, instrument))
+                },
+                onPatternBarsPicked = { bars ->
+                    println("Backing pattern made $bars bars long")
+                    changeStyle(style.withPatternBars(bars))
                 },
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true),
             )
         }
     }
+}
+
+/**
+ * The sheet of [track]: its mix is the player's for the session, its instrument and its removal are written into
+ * [style]. A track removed takes its place in the mix with it, so the tracks after it keep their own.
+ */
+@Composable
+private fun BackingTrackSheetHost(
+    track: StepGridTrack,
+    style: BackingStyle,
+    player: BackingPlayer,
+    onStyleChanged: (BackingStyle) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val trackMix by player.trackMix.collectAsStateWithLifecycle()
+    val level = trackMix.of(track.index)
+    BackingTrackSheet(
+        title = trackNameOf(track),
+        level = level,
+        instrument = track.instrument,
+        canRemove = style.tracks.size > 1,
+        onLevelChanged = { changed ->
+            when {
+                changed.isMuted != level.isMuted -> println(if (changed.isMuted) "Backing track muted" else "Backing track unmuted")
+                changed.isSoloed != level.isSoloed -> println(if (changed.isSoloed) "Backing track soloed" else "Backing track unsoloed")
+            }
+            player.updateTrackMix { withTrack(track.index) { changed } }
+        },
+        onInstrumentPicked = { instrument ->
+            println("Backing track instrument changed: ${instrument.id}")
+            onStyleChanged(style.withTrackInstrument(track.index, instrument))
+        },
+        onRemove = {
+            println("Backing track removed")
+            player.updateTrackMix { withoutTrack(track.index) }
+            onStyleChanged(style.withTrackRemoved(track.index))
+        },
+        onDismiss = onDismiss,
+    )
 }
 
 /**

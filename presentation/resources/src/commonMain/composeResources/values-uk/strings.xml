@@ -810,6 +810,15 @@
     <string name="backing_rest">пауза</string>
     <string name="backing_hold">утримано</string>
     <string name="backing_track_locked">тут не редагується</string>
+    <string name="backing_add_track">Додати доріжку</string>
+    <string name="backing_track_mute">Вимкнути звук</string>
+    <string name="backing_track_solo">Соло</string>
+    <string name="backing_track_settings">Налаштування доріжки</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s такт</item>
+        <item quantity="few">%1$s такти</item>
+        <item quantity="other">%1$s тактів</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Тюнер</string>

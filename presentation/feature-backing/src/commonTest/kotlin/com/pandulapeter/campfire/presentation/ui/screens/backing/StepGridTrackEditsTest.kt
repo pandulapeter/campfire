@@ -1,0 +1,78 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingRole
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class StepGridTrackEditsTest {
+
+    private val hit = BackingStep.Hit(isAccent = false)
+    private val root = BackingStep.Note(BackingRole.ROOT)
+    private val style = BackingStyle(
+        name = "Mine",
+        tracks = listOf(
+            BackingTrack(null, "kick", BackingPattern.Steps(listOf(listOf(hit, BackingStep.Rest, hit, BackingStep.Rest)))),
+            BackingTrack(null, "bass", BackingPattern.Steps(listOf(listOf(root, BackingStep.Hold, BackingStep.Sustain, BackingStep.Rest)))),
+            BackingTrack(null, "guitar", BackingPattern.Strum),
+        ),
+    ).normalized()
+
+    private fun draftWith(edited: BackingStyle) = BackingDraftText.withEditedStyle(BackingDraftText.of(bpm = 120, style = style), edited)
+
+    @Test
+    fun `an added track is a silent row at the grid’s resolution read back from the draft as written`() {
+        val grid = stepGridOf(style)
+        val added = style.withTrackAdded(grid, BackingInstrument.CLAP)
+        val read = BackingDraftText.styleOf(draftWith(added))!!
+        assertEquals(added, read)
+        assertEquals(List(grid.steps) { BackingStep.Rest }, stepGridOf(read).tracks.last().cellsOf(0))
+        assertEquals(BackingInstrument.CLAP, read.tracks.last().kind)
+    }
+
+    @Test
+    fun `a track removed leaves the draft and the others as they were`() {
+        val read = BackingDraftText.styleOf(draftWith(style.withTrackRemoved(0)))!!
+        assertEquals(style.tracks.drop(1), read.tracks)
+    }
+
+    @Test
+    fun `a melodic track moved onto a drum strikes where it struck and rests where it held`() {
+        val drummed = style.withTrackInstrument(1, BackingInstrument.SNARE)
+        assertEquals(BackingPattern.Steps(listOf(listOf(hit, BackingStep.Rest, hit, BackingStep.Rest))), drummed.tracks[1].pattern)
+        assertEquals("snare", BackingDraftText.styleOf(draftWith(drummed))!!.tracks[1].instrument)
+    }
+
+    @Test
+    fun `a drum moved onto a melodic instrument keeps its hits as chords struck`() {
+        val played = style.withTrackInstrument(0, BackingInstrument.PAD)
+        assertEquals(style.tracks[0].pattern, played.tracks[0].pattern)
+        assertEquals(BackingInstrument.PAD, played.tracks[0].kind)
+    }
+
+    @Test
+    fun `a pattern made two bars long plays its bar twice and made one bar long again is as it was`() {
+        val twoBars = style.withPatternBars(2)
+        val kick = (twoBars.tracks[0].pattern as BackingPattern.Steps).bars
+        assertEquals(2, kick.size)
+        assertEquals(kick[0], kick[1])
+        assertEquals(BackingPattern.Strum, twoBars.tracks[2].pattern)
+        assertEquals(2, stepGridOf(twoBars).bars)
+        assertEquals(style, twoBars.withPatternBars(1))
+        assertEquals(style, style.withPatternBars(1))
+    }
+}

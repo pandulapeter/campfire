@@ -769,6 +769,14 @@
     <string name="backing_rest">παύση</string>
     <string name="backing_hold">κρατημένο</string>
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
+    <string name="backing_add_track">Προσθήκη καναλιού</string>
+    <string name="backing_track_mute">Σίγαση</string>
+    <string name="backing_track_solo">Σόλο</string>
+    <string name="backing_track_settings">Ρυθμίσεις καναλιού</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s μέτρο</item>
+        <item quantity="other">%1$s μέτρα</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Κουρδιστήρι</string>

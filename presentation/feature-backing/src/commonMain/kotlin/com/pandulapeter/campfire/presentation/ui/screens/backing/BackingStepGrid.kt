@@ -31,8 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
@@ -44,7 +46,8 @@ import kotlinx.coroutines.flow.collectLatest
  * too long for the width scrolls sideways under it, every row together (a plain scroll, never paged by the bar), and
  * the rows scroll down under the pinned controls. The cell being heard is lit, worked out per frame from the last beat
  * heard and the tempo, so that nothing per step comes from the audio thread. The row is not scrolled after the
- * playhead: that would pull it away from a bar being edited while another plays.
+ * playhead: that would pull it away from a bar being edited while another plays. A head opens its track's sheet, and Add
+ * track and the pattern's length follow the rows ([StepGridFooter]).
  */
 @Composable
 internal fun BackingStepGrid(
@@ -53,7 +56,11 @@ internal fun BackingStepGrid(
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
     scrollState: ScrollState,
+    trackMix: BackingTrackMix,
     onCellTapped: (track: Int, bar: Int, step: Int) -> Unit,
+    onTrackHeadClicked: (track: Int) -> Unit,
+    onTrackAdded: (BackingInstrument) -> Unit,
+    onPatternBarsPicked: (Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -75,7 +82,11 @@ internal fun BackingStepGrid(
         ) {
             grid.tracks.forEach { track ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    StepTrackHead(track = track)
+                    StepTrackHead(
+                        track = track,
+                        isHeard = trackMix.isHeard(track.index),
+                        onClick = { onTrackHeadClicked(track.index) },
+                    )
                     StepTrackCells(
                         modifier = Modifier.bounceHorizontalScroll(horizontalScrollState),
                         track = track,
@@ -88,6 +99,11 @@ internal fun BackingStepGrid(
                     )
                 }
             }
+            StepGridFooter(
+                bars = grid.bars,
+                onTrackAdded = onTrackAdded,
+                onPatternBarsPicked = onPatternBarsPicked,
+            )
         }
     }
 }

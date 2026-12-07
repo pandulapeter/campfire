@@ -801,6 +801,15 @@
     <string name="backing_rest">pauza</string>
     <string name="backing_hold">trzymane</string>
     <string name="backing_track_locked">nie do edycji tutaj</string>
+    <string name="backing_add_track">Dodaj ścieżkę</string>
+    <string name="backing_track_mute">Wycisz</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Ustawienia ścieżki</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s takt</item>
+        <item quantity="few">%1$s takty</item>
+        <item quantity="other">%1$s taktów</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Tuner</string>

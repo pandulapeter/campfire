@@ -772,6 +772,14 @@
     <string name="backing_rest">silence</string>
     <string name="backing_hold">tenu</string>
     <string name="backing_track_locked">non modifiable ici</string>
+    <string name="backing_add_track">Ajouter une piste</string>
+    <string name="backing_track_mute">Muet</string>
+    <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_settings">Réglages de la piste</string>
+    <plurals name="backing_pattern_bars">
+        <item quantity="one">%1$s mesure</item>
+        <item quantity="other">%1$s mesures</item>
+    </plurals>
 
     <!-- Tuner screen, and the tuner sheet over a song -->
     <string name="tuner">Accordeur</string>
