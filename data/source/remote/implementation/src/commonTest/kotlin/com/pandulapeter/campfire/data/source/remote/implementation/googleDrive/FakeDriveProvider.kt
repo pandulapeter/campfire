@@ -13,31 +13,16 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.local.api.SyncCredentialsLocalSource
 import com.pandulapeter.campfire.data.source.remote.implementation.CAMPFIRE_OAUTH_REDIRECT
-import com.pandulapeter.campfire.data.source.remote.implementation.auth.StoredSyncCredentials
-import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
-import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.MockEngineConfig
-import kotlinx.coroutines.CoroutineDispatcher
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.httpClient
 import kotlinx.coroutines.Dispatchers
 
 /**
- * A [GoogleDriveSyncProvider] connected to [drive], as one device: each call makes a device of its own, with its own
+ * A Google Drive provider connected to [drive], as one device: each call makes a device of its own, with its own
  * credentials, folder view, and overlay, over the same Drive.
  */
-internal fun FakeDrive.provider(
-    storage: SyncCredentialsLocalSource = StoredSyncCredentials(driveCredentials()),
-    engineDispatcher: CoroutineDispatcher? = null,
-) = GoogleDriveSyncProvider(
-    httpClientHolder = HttpClientHolder(dispatcher = engineDispatcher ?: Dispatchers.Default) {
-        val engine = MockEngineConfig().apply {
-            if (engineDispatcher != null) dispatcher = engineDispatcher
-            addHandler { request -> handleDrive(this@provider, request) }
-        }
-        HttpClient(MockEngine(engine))
-    },
-    credentialsStore = SyncCredentialsStore(storage, Logger.Standard),
+internal fun FakeDrive.provider(storage: SyncCredentialsLocalSource = FakeDriveCredentials()) = googleDriveSyncProvider(
     configuration = GoogleDriveConfiguration(
         clientId = "test-client",
         clientSecret = null,
@@ -46,8 +31,8 @@ internal fun FakeDrive.provider(
         collections = LibraryCollections.all,
         maxDocumentSize = LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE,
     ),
+    credentials = storage,
     logger = Logger.Standard,
+    dispatcher = Dispatchers.Default,
+    createHttpClient = { httpClient() },
 )
-
-/** A stored Google Drive connection whose access token outlives any test. */
-internal fun driveCredentials() = """{"providerId":"googleDrive","accessToken":"access","refreshToken":"refresh","expiresAt":${Long.MAX_VALUE}}"""

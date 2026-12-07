@@ -489,10 +489,13 @@ The order of worth, highest first. A test is behaviour, not a mirror of the code
 2. **The engine's own tests over the real provider on `FakeDrive`**: `TwoDeviceSyncTest`'s cases and `SyncSimulation`
    (devices, kills, offline, listing faults) driving `GoogleDriveSyncProvider` instead of `FakeSyncProvider`, the
    simulation's promises unchanged: no saved version lost, every device converging, a shared link following renames
-   and stopping only on a stop. This is the test that decides whether Drive ships. Both suites take their provider as
-   a parameter after this; where the module rule (only `:app:*` see implementations) forbids the sync module's tests
-   the remote implementation, move the shared harness to a test fixture both reach rather than adding an exception to
-   the build logic. Run the simulation by hand with far more seeds before Phase 4.
+   and stopping only on a stop. This is the test that decides whether Drive ships. Both suites take their cloud as a
+   parameter after this, on every platform. The bridge is the future library's boundary, never a reach into internals
+   (`sync-library-extraction.md`): `FakeDrive` lives in `:data:source:remote:testing` (a module of its own, depending on
+   nothing of Campfire's beyond what extraction moves into `libs:sync:api`), and the provider is built through its one
+   public factory, `googleDriveSyncProvider`, which the app's wiring uses too; the sync module's tests depend on the
+   remote implementation, as `:data:source:local:implementation`'s already do. Run the simulation by hand with far
+   more seeds before Phase 4.
 3. **`DriveListing`**, exhaustively (pure): every rule of D4's step 4, chains of `replaces`, a restored file, three
    concurrent versions, duplicates differing only by case or Unicode form, a numbered name already taken, two devices'
    repairs agreeing.

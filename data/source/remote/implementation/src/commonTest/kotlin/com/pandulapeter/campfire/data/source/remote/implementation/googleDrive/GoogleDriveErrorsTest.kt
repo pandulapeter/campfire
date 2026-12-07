@@ -12,10 +12,12 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
-import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlinx.coroutines.test.runTest
 
 class GoogleDriveErrorsTest {
 

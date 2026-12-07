@@ -15,13 +15,15 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncDocumentTooLarg
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.SharedLinkResult
-import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /** Downloads, deletions, the questions asked by id, folder documents, and shared copies, each with Drive moving under it. */
 class GoogleDriveCallsTest {

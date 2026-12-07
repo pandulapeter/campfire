@@ -38,11 +38,21 @@ libs:sync:provider-core    network/SyncHttpTransport, Backoff, HttpClientHolder 
                            (OAuthTokens, SyncCredentialsStore and its document, PKCE, pending authorization, the four
                            platform authenticators, loopback listener, redirect), connectivity monitors. Ktor.
 libs:sync:provider-dropbox dropbox/ and its tests; the app key, document size cap, and collections passed in
+libs:sync:provider-google-drive
+                           googleDrive/ and its tests; its public surface is already only `googleDriveSyncProvider`
+                           and `GoogleDriveConfiguration` (client, secret, API key, redirect, collections, cap)
+libs:sync:testing          today's :data:source:remote:testing: FakeDrive, an in-memory Drive behind Ktor's MockEngine,
+                           with its client and connected credentials; a consumer's tests run sync against it offline
 libs:storage               (step X7, independent) FileStorage, SecretStore, their platform implementations and
                            contract tests, with the directories declared by the app
 ```
 
-`provider-core` is its own module because Drive needs every line of it. `storage` is `libs:storage`, not
+`provider-core` is its own module because Drive needs every line of it. **A provider's public surface is one factory
+function and its configuration** (Drive's `googleDriveSyncProvider`, built that way from the start): the class and
+everything it is built of stay internal, so the app's wiring and other modules' tests use what a consumer will. X5 gives
+Dropbox the same shape. Drive's build keys (`GOOGLE_DRIVE_KEYS`, generated per platform) stay Campfire's: the library
+takes the values, never a build script. Drive's `DriveListing` uses `conflictCopyName` and `LibraryFiles.identityKey`,
+both of which go to `api` with name identity in X2. `storage` is `libs:storage`, not
 `libs:sync:storage`: the engine needs only the ports in `api`, while `FileStorage` serves the whole app (imports,
 staging, exports, OPFS). Shared links stay in Campfire; a `libs:sync:shared-links` with `SharedCopyContents` as the
 app's payload builder is possible once a second app wants links.
@@ -107,8 +117,9 @@ blame follows.
   and catalogues use the same `HttpClientHolder`, so the app still builds one client. `AndroidSyncAuthenticator`'s
   `@Provided Context` is handed in by the adapter's `androidMain`. Done: Android and iOS sign-in, desktop loopback, and
   web redirect compile; the four `HttpClientFactory` actuals moved with their Ktor engines.
-- **X5. `libs:sync:provider-dropbox`.** Move `dropbox/` and its 12 test files. `DataRemoteSourceModule.syncProviders`
-  keeps its "no key, no provider" rule. Done: `DropboxAuthorizationTest` checks the same authorization URL.
+- **X5. `libs:sync:provider-dropbox` and `libs:sync:provider-google-drive`.** Move `dropbox/` and its 12 test files,
+  behind a `dropboxSyncProvider` factory as Drive's; move `googleDrive/` and its tests, and `:data:source:remote:testing`
+  whole to `libs:sync:testing`. `DataRemoteSourceModule.syncProviders` keeps its "no key, no provider" rule. Done: `DropboxAuthorizationTest` checks the same authorization URL.
 - **X6. Wiring and docs.** Drop X2's typealiases where only imports remain; `DataSyncModule` builds the engine, steps,
   and observer; `app:di` names no new module (none has Koin). One `CLAUDE.md` per new module, carrying the contract and
   invariant sections from today's files; the root `CLAUDE.md` module graph; and its Privacy section, which says
@@ -127,7 +138,8 @@ blame follows.
   `upgrade-5.2.0` / `upgrade-5.4.0` tests, read from their new modules, guard the rest.
 - **Test reach.** `TwoDeviceSyncTest` and `SyncSimulationTest` drive Campfire's whole wiring (`TestSyncRepository`,
   `FakeSyncCollaborators` with `SongRepository` and `UserPreferences`), and the plugin checks test configurations too,
-  so they stay in the adapter as the end-to-end proof; the engine gets its own generic two-device test with the second
+  so they stay in the adapter as the end-to-end proof, run over every provider (the fake one and Drive on `FakeDrive`,
+  through the public factory, as `google-drive-sync.md`'s D7.2 set them up); the engine gets its own generic two-device test with the second
   app.
 - **Platforms.** The iOS framework links the new modules through `app:di`; no Swift code names the moved types
   (checked: only Kotlin in `app/ios` calls `isSyncRedirect`).

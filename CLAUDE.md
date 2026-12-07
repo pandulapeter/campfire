@@ -74,6 +74,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
       data:source:local:api -> :implementation    files on Android/desktop/iOS, OPFS on web
         data:formats                  pure-Kotlin zip, PDF, and Word readers, the zip writer and its deflater
       data:source:remote:api -> :implementation   every network call
+      data:source:remote:testing  FakeDrive, an in-memory Google Drive for any module's tests
         data:model                    domain models
   libs:*                              code that knows nothing of the app: depends on other libs:* modules only
     chordpro                          dependency-free ChordPro parser, transposer, chords, tabs, scales, ABC reading

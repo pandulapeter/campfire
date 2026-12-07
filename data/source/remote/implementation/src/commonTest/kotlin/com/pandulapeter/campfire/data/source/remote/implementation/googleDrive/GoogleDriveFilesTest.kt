@@ -13,13 +13,15 @@ import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
-import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /** Listing and uploading library files, versions being files. */
 class GoogleDriveFilesTest {
@@ -135,8 +137,9 @@ class GoogleDriveFilesTest {
         val device = drive.provider().also { it.list() }
         val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
         drive.beforeRequest = { request ->
-            if (request.method == "PATCH" && request.fileId == DriveRevision.idOf(base) && drive.file(request.fileId)!!.bytes!!.decodeToString() == "base") {
-                drive.locked { update(request.fileId, bytes = "outside".encodeToByteArray()) }
+            val id = DriveRevision.idOf(base)
+            if (request.method == "PATCH" && request.fileId == id && drive.file(id)!!.bytes!!.decodeToString() == "base") {
+                drive.locked { update(id, bytes = "outside".encodeToByteArray()) }
             }
         }
         written(device.upload(SONGS, "song.cho", "mine".encodeToByteArray(), expectedRevision = base))

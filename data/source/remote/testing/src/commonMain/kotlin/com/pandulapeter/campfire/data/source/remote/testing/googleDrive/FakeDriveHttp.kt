@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+package com.pandulapeter.campfire.data.source.remote.testing.googleDrive
 
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -257,7 +257,7 @@ private fun error(status: Int, reason: String) = Answer(
 
 private const val API_PATH = "/drive/v3"
 private const val UPLOAD_PATH = "/upload/drive/v3"
-internal const val ACCOUNT_ID = "fake-permission-id"
+private const val ACCOUNT_ID = "fake-permission-id"
 private val FILE_PATH = Regex("^(/upload)?/drive/v3/files/([^/]+)")
 private val CHILDREN_QUERY = Regex("""'([^']+)' in parents and trashed = (true|false)""")
 private val MARK_QUERY = Regex("""appProperties has \{ key='campfire' and value='([^']+)' \} and trashed = false""")

@@ -14,12 +14,13 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirect
 
 /**
  * What a Google Drive provider is built with: this platform's OAuth client, the "Campfire Links" project's API key
- * shared links are downloaded with, the redirect, the collections, and the folder document cap.
+ * shared links are downloaded with, the redirect, the collections, and the folder document cap. Public with
+ * [googleDriveSyncProvider], the one way in from outside this module.
  *
  * @param clientSecret Sent with every exchange and renewal by the desktop's and the web's clients, which Google refuses
  *   without one (PKCE or not); null for iOS's.
  */
-internal data class GoogleDriveConfiguration(
+data class GoogleDriveConfiguration(
     val clientId: String,
     val clientSecret: String?,
     val apiKey: String,

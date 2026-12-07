@@ -12,12 +12,13 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteChanges
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
-import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class GoogleDriveChangeFeedTest {
 

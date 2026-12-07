@@ -10,12 +10,13 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
-import com.pandulapeter.campfire.data.source.remote.implementation.auth.StoredSyncCredentials
-import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
+import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class GoogleDriveFoldersTest {
 
@@ -32,7 +33,7 @@ class GoogleDriveFoldersTest {
 
     @Test
     fun `folders the search misses are found by the ids stored with the credentials`() = runTest {
-        val storage = StoredSyncCredentials(driveCredentials())
+        val storage = FakeDriveCredentials()
         written(drive.provider(storage).also { it.list() }.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
         drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
         assertEquals(expected = listOf("song.cho"), actual = drive.provider(storage).list().files.map { it.name })

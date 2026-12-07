@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
+package com.pandulapeter.campfire.data.source.remote.testing.googleDrive
 
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import kotlinx.coroutines.sync.Mutex
@@ -25,7 +25,7 @@ import kotlinx.coroutines.sync.withLock
  * never came, [answerInstead] for an error, and [beforeRequest] for another device's write between any two requests of
  * one call. The direct operations ([create], [update], [delete]) are that other device, or the user in Drive's own app.
  */
-internal class FakeDrive {
+class FakeDrive {
 
     private val mutex = Mutex()
     private val files = LinkedHashMap<String, FakeDriveFile>()
@@ -196,7 +196,7 @@ internal class FakeDrive {
 }
 
 /** One file of a [FakeDrive]: a folder where [bytes] is null. */
-internal data class FakeDriveFile(
+data class FakeDriveFile(
     val id: String,
     val name: String,
     val mimeType: String,
@@ -215,7 +215,7 @@ internal data class FakeDriveFile(
 }
 
 /** A request as [FakeDrive] read it: what its knobs are asked about. */
-internal data class FakeDriveRequest(
+data class FakeDriveRequest(
     val method: String,
     val path: String,
     val parameters: Map<String, String>,
@@ -223,4 +223,4 @@ internal data class FakeDriveRequest(
 )
 
 /** An error answer in Drive's shape: `{"error":{"code":…,"errors":[{"reason":…}]}}`. */
-internal data class FakeDriveError(val status: Int, val reason: String)
+data class FakeDriveError(val status: Int, val reason: String)

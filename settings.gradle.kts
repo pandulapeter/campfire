@@ -98,6 +98,7 @@ include(
     ":data:source:local:implementation",
     ":data:source:remote:api",
     ":data:source:remote:implementation",
+    ":data:source:remote:testing",
     ":data:sync:implementation",
     ":domain:api",
     ":domain:implementation",

@@ -34,5 +34,7 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   version's trash is no deletion, shared copies are never reported, and a trashed library folder is a document change,
   so a run follows. A file deleted for good comes as its id alone; `DriveFolderView` remembers every id it saw.
 - **Disconnect never revokes**: Google ends every client's grant with one revocation, other devices' included.
-- Tests run the real provider over `FakeDrive` (`commonTest`), which answers the REST calls in Drive's own shapes and
-  can lag, hide, lose answers, and race a request (`beforeRequest`).
+- **`googleDriveSyncProvider` is the one public way in**, for the app's wiring and other modules' tests alike; the class
+  and its parts stay internal (the provider's surface once it is a library, `sync-library-extraction.md`).
+- Tests run the real provider over `FakeDrive` (`:data:source:remote:testing`), which answers the REST calls in Drive's
+  own shapes and can lag, hide, lose answers, and race a request (`beforeRequest`).

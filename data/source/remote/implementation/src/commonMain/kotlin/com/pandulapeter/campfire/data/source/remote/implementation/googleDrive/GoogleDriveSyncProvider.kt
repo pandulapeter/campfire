@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.source.local.api.SyncCredentialsLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
@@ -29,7 +30,9 @@ import com.pandulapeter.campfire.data.source.remote.implementation.crypto.Pkce
 import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
 import com.pandulapeter.campfire.data.source.remote.implementation.network.SyncHttpTransport
 import com.pandulapeter.campfire.data.source.remote.implementation.network.urlEncode
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * Google Drive, seen through [SyncProvider]: a visible `Campfire` folder in the user's My Drive, under the `drive.file`
@@ -230,3 +233,24 @@ internal class GoogleDriveSyncProvider(
         const val SHARED_FILE_EXTENSION = ".zip"
     }
 }
+
+/**
+ * The one public way to a Google Drive provider: the app's wiring builds it here, and so do the tests of other modules,
+ * over `FakeDrive` (`:data:source:remote:testing`), so that the engine's own suites run against the real provider. The
+ * class stays internal, and so does everything it is built of, so this signature is all a consumer of the provider
+ * depends on: what the sync library extraction keeps public when the provider becomes a module of its own.
+ *
+ * @param createHttpClient Called once, on [dispatcher], for the client every request goes through.
+ */
+fun googleDriveSyncProvider(
+    configuration: GoogleDriveConfiguration,
+    credentials: SyncCredentialsLocalSource,
+    logger: Logger,
+    dispatcher: CoroutineDispatcher,
+    createHttpClient: () -> HttpClient,
+): SyncProvider = GoogleDriveSyncProvider(
+    httpClientHolder = HttpClientHolder(dispatcher = dispatcher, create = createHttpClient),
+    credentialsStore = SyncCredentialsStore(credentials, logger),
+    configuration = configuration,
+    logger = logger,
+)

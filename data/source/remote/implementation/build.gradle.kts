@@ -138,6 +138,7 @@ kotlin {
             }
         }
         commonTest.dependencies {
+            implementation(project(":data:source:remote:testing"))
             implementation(libs.ktor.client.mock)
         }
         androidMain {
