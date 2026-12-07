@@ -88,7 +88,9 @@ Both suites run over every cloud (`TestCloud`, a subclass each): the in-memory `
 real provider built through its public factory on `FakeDrive` (`DriveCloud`), each device with credentials and, per
 process, a provider of its own. Drive's folder is read from `FakeDrive` itself, never through a provider; its faults
 strike between the HTTP requests of a call (another device's run, an answer lost after the request landed, a refusal,
-the process ending), and its listing faults are the lag and the hidden files of that device's requests alone.
+the process ending), and its listing faults are the lag and the hidden files of that device's requests alone. No
+sharing action is taken inside a device's own request there: the provider holds a lock across some requests, which
+the action would wait for (`TestCloud.isReentrant`).
 
 The upgrade-5.2.0 test resources, here and in
 `:data:source:local:implementation`, are what the 5.2.0 release's own code wrote; never regenerate them with today's
