@@ -144,7 +144,7 @@ internal class FeatureDestinationsTest {
         assertFalse(songsOff.areSetlistsEnabled)
         assertEquals(CampfireDestination.Songs, CampfireDestination.TopLevel.home(features()))
         assertEquals(CampfireDestination.Metronome, CampfireDestination.TopLevel.home(songsOff))
-        assertEquals(CampfireDestination.Backing, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false)))
+        assertEquals(CampfireDestination.Tuner, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false)))
         assertEquals(CampfireDestination.Tuner, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false, areBackingTracksEnabled = false)))
         assertEquals(
             CampfireDestination.Settings,

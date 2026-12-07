@@ -65,7 +65,7 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
 
 ## The Tools item
 
-- A bar holds at most five items (`MAX_NAVIGATION_BAR_ITEMS`); with six or more screens on, Metronome, Backing, Tuner,
+- A bar holds at most five items (`MAX_NAVIGATION_BAR_ITEMS`); with six or more screens on, Metronome, Tuner, Backing,
   Chords, and Scales go behind one Tools item (`areToolsGrouped`, tested), on the bar and on any rail too short to show every
   item whole at the reader's text size (`railCapacityIn` repeats Material's item heights, paddings, and gaps per rail,
   so a rail spreads the tools out the moment they fit). Five or fewer screens never group, nor does a lone tool.

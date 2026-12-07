@@ -105,7 +105,7 @@ internal class NavigationBarItemsTest {
 
     @Test
     fun `the tools are grouped behind one item which never holds a tool alone`() {
-        assertEquals(listOf(Metronome, Backing, Tuner, Chords, Scales), CampfireDestination.TopLevel.tools)
+        assertEquals(listOf(Metronome, Tuner, Backing, Chords, Scales), CampfireDestination.TopLevel.tools)
         assertTrue(areToolsGrouped(NavigationChromeKind.BAR, all - Setlists, railCapacity = Int.MAX_VALUE))
         assertFalse(areToolsGrouped(NavigationChromeKind.BAR, listOf(Songs, Setlists, Scales, Settings), railCapacity = Int.MAX_VALUE))
     }

@@ -22,6 +22,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
+import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.scales
@@ -60,7 +62,8 @@ internal class FeaturesOffFlowTest {
         awaitHome(CampfireDestination.Tuner)
         listOf(Res.string.setlists, Res.string.songs, Res.string.metronome).forEach { assertNoItem(it) }
 
-        switchOff(Res.string.tuner, "isTunerEnabled", home = CampfireDestination.Chords)
+        switchOff(Res.string.tuner, "isTunerEnabled", home = CampfireDestination.Backing)
+        switchOff(Res.string.backing, "areBackingTracksEnabled", home = CampfireDestination.Chords, switchTitle = Res.string.backing_tracks)
         switchOff(Res.string.chords, "isChordLibraryEnabled", home = CampfireDestination.Scales)
         switchOff(Res.string.scales, "areScalesEnabled", home = null)
         awaitText(string(Res.string.settings_everything_off))
@@ -95,13 +98,19 @@ internal class FeaturesOffFlowTest {
     }
 
     /**
-     * Opens the screen named [title] where it is still a screen of its own, switches it off on Settings' Features tab,
-     * and leaves Settings: its item is gone, and the app is on [home], or on Settings where nothing else is left.
+     * Opens the screen named [title] where it is still a screen of its own, switches it off on Settings' Features tab
+     * (its row named [switchTitle] where the feature is named apart from its screen), and leaves Settings: its item is
+     * gone, and the app is on [home], or on Settings where nothing else is left.
      */
-    private fun AppTestScope.switchOff(title: StringResource, key: String, home: CampfireDestination?) {
+    private fun AppTestScope.switchOff(
+        title: StringResource,
+        key: String,
+        home: CampfireDestination?,
+        switchTitle: StringResource = title,
+    ) {
         if (onAllNodes(navigationItem(title)).fetchSemanticsNodes().isNotEmpty()) tap(navigationItem(title))
         openSettingsTab(string(Res.string.settings_features))
-        flip(switch(title))
+        flip(switch(switchTitle))
         waitForLibrary { stored(key) == false }
         if (home == null) return
         repeat(2) { pressBack() }
