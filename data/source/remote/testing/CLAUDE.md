@@ -16,8 +16,8 @@ Google Drive behind Ktor's `MockEngine`, a client for it per device (`httpClient
 
 - **Drive's own shapes**: answers and errors as Drive's (the spikes recorded them, `google-drive-sync.md`), so a test
   passing here fails the same way against the service. A request the fake does not know fails the test.
-- **Knobs for what Drive may do**: `listingLag`, `hiddenFromListings`, `missedBySearch`, `withoutChecksum`,
-  `isListingIncomplete`, `landsThenTimesOut`, `answerInstead`, and `beforeRequest`, which runs another device's write
-  between two requests of one call.
+- **Knobs for what Drive may do**: `listingLag`, `trashListingLag` with `staleTrashShows`, `hiddenFromListings`,
+  `missedBySearch`, `withoutChecksum`, `isListingIncomplete`, `landsThenTimesOut`, `answerInstead`, `elapsed`,
+  `emptyTrash`, and `beforeRequest`, which runs another device's write between two requests of one call.
 - Depends on nothing of Campfire's beyond what the sync library extraction moves into its api, so it moves whole
   (`libs:sync:testing`, `sync-library-extraction.md`).
