@@ -46,7 +46,8 @@ builds as separate apps); and the test strategy runs the engine's own simulation
 
 ## Decisions for the owner
 
-Each has a recommendation; none blocks the spikes. Answer before the phase named.
+**Answered** (2026-12-07): the owner accepted every recommendation below, O1–O6. O1 still stops the plan if S3 shows
+Google refusing the embedded secret.
 
 | # | Decision | Recommendation | Needed by |
 |---|---|---|---|
