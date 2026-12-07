@@ -16,7 +16,8 @@
 // chunk of its own) written as a chord row over its line instead of glued into the word or left a chunk a line, a
 // right-to-left sheet innerText reads out of its drawn order read again from where its characters are drawn
 // (PageDrawnLinesScript.kt), its title and address, and per line of it the structure marks the page model reads
-// (PageLineMarksScript.kt; a field the extension does not pass on yet). The three constants are written in here as one.
+// (PageLineMarksScript.kt; a field the extension does not pass on yet), all on the browser's own builtins whatever library
+// the page loads (PageBuiltinsScript.kt). The constants those files hold are written in here as one.
 function readPage() {
     // Built once for the read, before the functions at its end use them on every part of every chord line.
     const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
@@ -25,19 +26,11 @@ function readPage() {
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
     (document.head || document.documentElement).appendChild(shown);
-    // A modal open over the page as it loads (a consent form, a site's onboarding with a made-up song of its own) is no
-    // part of it, so it is left out of the read, unless it holds most of what the page says.
-    const modals = Array.prototype.filter.call(document.querySelectorAll('[aria-modal="true"]'), (element) => !element.parentElement || !element.parentElement.closest('[aria-modal="true"]'));
-    try { document.querySelectorAll(':modal').forEach((element) => { if (modals.indexOf(element) < 0) modals.push(element); }); } catch (unsupported) {}
-    if (modals.length && document.body) {
-        let modalText = 0;
-        // `innerText` of a closed modal, which is not rendered, is all its text.
-        for (const element of modals) if (element.getClientRects().length) modalText += (element.innerText || '').trim().length;
-        if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
-    }
     const sentinels = [];
     const lifted = [];
+    const builtins = nativeBuiltins();
     try {
+        hideModals(shown);
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
@@ -427,11 +420,84 @@ function readPage() {
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
-        shown.remove();
+        // Not remove(), which a library may replace on the page's elements (Prototype.js's, which throws).
+        if (shown.parentNode) shown.parentNode.removeChild(shown);
+        restoreBuiltins(builtins);
     }
 
     function restore(lifted) {
         for (const at of lifted.splice(0)) if (at.style === null) at.element.removeAttribute('style'); else at.element.setAttribute('style', at.style);
+    }
+
+    function nativeBuiltins() {
+        const replaced = [];
+        const names = ['Array', 'Object', 'String', 'Number', 'Function', 'Set', 'Map', 'RegExp', 'Math', 'JSON'];
+        const toText = Function.prototype.toString;
+        const isNative = (value) => { try { return /\{\s*\[native code\]\s*\}\s*$/.test(toText.call(value)); } catch (unreadable) { return false; } };
+        // Plain loops only until the builtins are the browser's again.
+        const touched = [];
+        for (let n = 0; n < names.length; n++) {
+            for (const prototype of [false, true]) {
+                const target = window[names[n]] && (prototype ? window[names[n]].prototype : window[names[n]]);
+                if (!target) continue;
+                const keys = Object.getOwnPropertyNames(target);
+                for (let k = 0; k < keys.length; k++) {
+                    const descriptor = Object.getOwnPropertyDescriptor(target, keys[k]);
+                    if (descriptor && typeof descriptor.value === 'function' && !isNative(descriptor.value)) { touched.push({name: names[n], prototype: prototype}); break; }
+                }
+            }
+        }
+        if (!touched.length) return replaced;
+        const frame = document.createElement('iframe');
+        frame.style.setProperty('display', 'none', 'important');
+        (document.body || document.documentElement).appendChild(frame);
+        try {
+            const own = frame.contentWindow;
+            if (!own) return replaced;
+            // The frame's own functions from here on: the page's are what is being replaced.
+            const ownNames = own.Object.getOwnPropertyNames;
+            const ownDescriptor = own.Object.getOwnPropertyDescriptor;
+            const define = own.Object.defineProperty;
+            for (let t = 0; t < touched.length; t++) {
+                const name = touched[t].name;
+                const target = touched[t].prototype ? window[name].prototype : window[name];
+                const source = own[name] && (touched[t].prototype ? own[name].prototype : own[name]);
+                if (!source) continue;
+                for (const key of ownNames(target)) {
+                    const descriptor = ownDescriptor(target, key);
+                    if (!descriptor || typeof descriptor.value !== 'function' || isNative(descriptor.value) || !descriptor.configurable) continue;
+                    const native = ownDescriptor(source, key);
+                    if (native && typeof native.value !== 'function') continue;
+                    if (!native && key !== 'toJSON') continue;
+                    replaced.push({target: target, key: key, descriptor: descriptor});
+                    if (native) define(target, key, native); else delete target[key];
+                }
+            }
+        } catch (refused) {
+            // A frame the page's policy keeps empty leaves the builtins as they are, those set already put back after the
+            // read too.
+        } finally {
+            // Not remove(), which a library may replace on the page's elements (Prototype.js's, which throws).
+            if (frame.parentNode) frame.parentNode.removeChild(frame);
+        }
+        return replaced;
+    }
+
+    function restoreBuiltins(replaced) {
+        for (let i = replaced.length - 1; i >= 0; i--) Object.defineProperty(replaced[i].target, replaced[i].key, replaced[i].descriptor);
+    }
+
+    function hideModals(shown) {
+        // A modal open over the page as it loads (a consent form, a site's onboarding with a made-up song of its own) is no
+        // part of it, so it is left out of the read, unless it holds most of what the page says.
+        const modals = Array.prototype.filter.call(document.querySelectorAll('[aria-modal="true"]'), (element) => !element.parentElement || !element.parentElement.closest('[aria-modal="true"]'));
+        try { document.querySelectorAll(':modal').forEach((element) => { if (modals.indexOf(element) < 0) modals.push(element); }); } catch (unsupported) {}
+        if (modals.length && document.body) {
+            let modalText = 0;
+            // `innerText` of a closed modal, which is not rendered, is all its text.
+            for (const element of modals) if (element.getClientRects().length) modalText += (element.innerText || '').trim().length;
+            if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
+        }
     }
 
     // A text's grapheme clusters. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and joined

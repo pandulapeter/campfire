@@ -164,6 +164,17 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a page whose library replaces the builtins is read on the browser’s own and gets its library’s back`() {
+        val read = readWithReplacedBuiltinsOf(
+            "$RAISED_STYLE<div aria-modal=\"true\">Accept cookies</div><div><span class=\"line\"><span class=\"up\">C</span>la la " +
+                "<span class=\"up\">G</span>la</span></div>" + "<div>Hello world, a page long enough for the modal to be hidden</div>",
+        )
+
+        assertTrue("C     G\nla la la\nHello world, a page long enough for the modal to be hidden" in read, read)
+        assertTrue("Accept cookies" !in read, read)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
@@ -189,6 +200,8 @@ private const val RAISED_STYLE = "<style>.line { display: block; padding-top: 1.
 
 private fun snapshotTextOf(html: String): String = snapshotTextOf(html, PAGE_SNAPSHOT_SCRIPT)
 
+private fun readWithReplacedBuiltinsOf(html: String): String = readWithReplacedBuiltinsOf(html, PAGE_SNAPSHOT_SCRIPT)
+
 private fun snapshotTextOf(html: String, script: String): String = js(
     """(() => {
         const holder = document.createElement('div');
@@ -197,6 +210,46 @@ private fun snapshotTextOf(html: String, script: String): String = js(
         try {
             return JSON.parse(eval(script)).text;
         } finally {
+            holder.remove();
+        }
+    })()"""
+)
+
+/**
+ * The snapshot's text, read on a page whose library replaces builtins as Prototype.js does (a `filter` that throws on a
+ * `NodeList`, an `Array.from` that reads a `Set` as empty, a `reduce` that does not reduce, a `toJSON` that has
+ * `JSON.stringify` encode an array as a text, and an element's `remove` that throws), or what went wrong: its marks not a
+ * list, or the library's builtins not back after.
+ */
+private fun readWithReplacedBuiltinsOf(html: String, script: String): String = js(
+    """(() => {
+        const holder = document.createElement('div');
+        holder.innerHTML = html;
+        document.body.appendChild(holder);
+        const library = {
+            filter: function (keep) { const kept = []; this.each((value) => { if (keep(value)) kept.push(value); }); return kept; },
+            from: function (iterable) { const length = (iterable && iterable.length) || 0; const all = []; for (let i = 0; i < length; i++) all.push(iterable[i]); return all; },
+            reduce: function () { return this.length > 1 ? this : this[0]; },
+            toJSON: function () { return 'a text'; },
+            remove: function () { throw new TypeError('not this way'); },
+        };
+        const before = {filter: Array.prototype.filter, from: Array.from, reduce: Array.prototype.reduce, remove: Element.prototype.remove};
+        Array.prototype.filter = library.filter;
+        Array.from = library.from;
+        Array.prototype.reduce = library.reduce;
+        Array.prototype.toJSON = library.toJSON;
+        Element.prototype.remove = library.remove;
+        try {
+            const snapshot = JSON.parse(eval(script));
+            if (!Array.isArray(snapshot.marks)) return 'marks: ' + JSON.stringify(snapshot.marks);
+            if (Array.prototype.filter !== library.filter || Array.from !== library.from || Array.prototype.reduce !== library.reduce || Array.prototype.toJSON !== library.toJSON) return 'not put back';
+            return snapshot.text.trim();
+        } finally {
+            Array.prototype.filter = before.filter;
+            Array.from = before.from;
+            Array.prototype.reduce = before.reduce;
+            delete Array.prototype.toJSON;
+            Element.prototype.remove = before.remove;
             holder.remove();
         }
     })()"""

@@ -62,7 +62,8 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * The parts of a page whose lines `innerText` reads in another order than they are drawn (a preformatted block set flush
  * right around right-to-left text, a grid of one character a box) are read again from their drawing
  * ([PAGE_DRAWN_LINES_SCRIPT]), whatever chords they hold. A character reference the page prints as text (`&#039;`,
- * `&quot;`: a site that escapes its text twice) is read as the character it names.
+ * `&quot;`: a site that escapes its text twice) is read as the character it names. The read runs on the browser's own
+ * builtins, whatever library the page loads ([PAGE_BUILTINS_SCRIPT]).
  *
  * Beside the text, `marks` holds one object per line of it, what the page model can learn of the line's structure that
  * `innerText` drops ([PAGE_LINE_MARKS_SCRIPT]).
@@ -76,19 +77,11 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
     (document.head || document.documentElement).appendChild(shown);
-    // A modal open over the page as it loads (a consent form, a site's onboarding with a made-up song of its own) is no
-    // part of it, so it is left out of the read, unless it holds most of what the page says.
-    const modals = Array.prototype.filter.call(document.querySelectorAll('[aria-modal="true"]'), (element) => !element.parentElement || !element.parentElement.closest('[aria-modal="true"]'));
-    try { document.querySelectorAll(':modal').forEach((element) => { if (modals.indexOf(element) < 0) modals.push(element); }); } catch (unsupported) {}
-    if (modals.length && document.body) {
-        let modalText = 0;
-        // `innerText` of a closed modal, which is not rendered, is all its text.
-        for (const element of modals) if (element.getClientRects().length) modalText += (element.innerText || '').trim().length;
-        if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
-    }
     const sentinels = [];
     const lifted = [];
+    const builtins = nativeBuiltins();
     try {
+        hideModals(shown);
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
@@ -478,7 +471,9 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
-        shown.remove();
+        // Not remove(), which a library may replace on the page's elements (Prototype.js's, which throws).
+        if (shown.parentNode) shown.parentNode.removeChild(shown);
+        restoreBuiltins(builtins);
     }
 
     function restore(lifted) {
@@ -493,6 +488,8 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             return code < 0x20 || (code >= 0x7F && code < 0xA0) || (code >= 0xD800 && code < 0xE000) || code > 0x10FFFF ? whole : String.fromCodePoint(code);
         });
     }
+$PAGE_BUILTINS_SCRIPT
+$PAGE_MODALS_SCRIPT
 $PAGE_COLUMNS_SCRIPT
 $PAGE_LINE_MARKS_SCRIPT
 $PAGE_DRAWN_LINES_SCRIPT

@@ -171,9 +171,11 @@ cannot tell from no answer.
   however the read ends. Nothing read is `UNREACHABLE` where the load failed for the network (`PageLook.isUnreachable`)
   or the page was still loading with nothing readable at 20 s; else `UNREADABLE` (a
   bot check, an error page, a page loaded with no text). An `http` address is read by its `https` form.
-- The script is one constant built of four (`$PAGE_COLUMNS_SCRIPT`, `$PAGE_LINE_MARKS_SCRIPT`, and
-  `$PAGE_DRAWN_LINES_SCRIPT` written into `PAGE_SNAPSHOT_SCRIPT`, for the files' size): `tools/page-model/collect.py`
-  writes them in the same way, and the iOS share extension's `PageText.js` holds them all as one function.
+- The script is one constant built of six (`$PAGE_BUILTINS_SCRIPT`, `$PAGE_MODALS_SCRIPT`, `$PAGE_COLUMNS_SCRIPT`,
+  `$PAGE_LINE_MARKS_SCRIPT`, and `$PAGE_DRAWN_LINES_SCRIPT` written into `PAGE_SNAPSHOT_SCRIPT`, for the files' size):
+  `tools/page-model/collect.py` writes them in the same way, and the iOS share extension's `PageText.js` holds them all
+  as one function. It runs on the browser's own builtins for the read, whatever library the page loads replaces
+  (Prototype.js's), taken from a blank frame only where one is replaced (`PageBuiltinsScript.kt`).
 - Android: a `WebView` attached to no window, laid out at the screen's size, scripts on, no file or content access,
   pictures not loaded, third-party cookies refused; navigations and every subresource (a service worker's too, through
   the process-wide `ServiceWorkerClient` set with the first view) refused off a public `https` host (`data:` and
