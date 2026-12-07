@@ -81,8 +81,8 @@ class FakeDrive {
     /** Runs before every request is applied, outside the lock, so that it may change the Drive itself. */
     var beforeRequest: suspend (FakeDriveRequest) -> Unit = {}
 
-    /** Resumable uploads started: the file updated (null for a new one) and the metadata it was started with. */
-    val uploadSessions = mutableMapOf<String, Pair<String?, kotlinx.serialization.json.JsonObject>>()
+    /** Resumable uploads started, by session id. */
+    val uploadSessions = mutableMapOf<String, FakeDriveUploadSession>()
 
     /** Every request handled, in order. */
     val requests = mutableListOf<FakeDriveRequest>()
@@ -266,6 +266,16 @@ data class FakeDriveFile(
 
     val sha256 get() = bytes?.let(Sha256::hashToHex)
 }
+
+/**
+ * A resumable upload as it was started: the file it updates (null for a new one), the metadata, and the `fields` its
+ * answer is to carry, which Drive takes from the request that starts the session.
+ */
+data class FakeDriveUploadSession(
+    val fileId: String?,
+    val metadata: kotlinx.serialization.json.JsonObject,
+    val fields: String?,
+)
 
 /** A request as [FakeDrive] read it: what its knobs are asked about. */
 data class FakeDriveRequest(

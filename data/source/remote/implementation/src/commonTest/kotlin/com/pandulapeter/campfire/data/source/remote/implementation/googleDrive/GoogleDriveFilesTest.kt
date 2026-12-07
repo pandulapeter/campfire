@@ -126,6 +126,26 @@ class GoogleDriveFilesTest {
     }
 
     @Test
+    fun `a file too large for one request is uploaded in a session and listed with its revision`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val bytes = ByteArray(6_000_000) { it.toByte() }
+        val revision = written(device.upload(FILES, "ab.pdf", bytes, expectedRevision = null))
+        val listed = drive.provider().list().files.single()
+        assertEquals(expected = revision to device.contentHashOf(bytes), actual = listed.revision to listed.contentHash)
+    }
+
+    @Test
+    fun `a shared copy too large for one request is updated in place in a session`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val first = written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        val bytes = ByteArray(6_000_000) { it.toByte() }
+        val second = written(device.uploadSharedFile("share1", bytes, expectedRevision = first))
+        assertEquals(expected = DriveRevision.idOf(first), actual = DriveRevision.idOf(second))
+        assertEquals(expected = listOf(second), actual = drive.provider().list().sharedFiles.map { it.revision })
+        assertTrue(drive.file(DriveRevision.idOf(second))!!.bytes!!.contentEquals(bytes))
+    }
+
+    @Test
     fun `a create whose answer was lost and was sent again makes one file`() = runTest {
         val device = drive.provider().also { it.list() }
         var lost = false
@@ -237,6 +257,7 @@ class GoogleDriveFilesTest {
 
     private companion object {
         val SONGS = LibraryCollections.SONGS
+        val FILES = LibraryCollections.FILES
     }
 }
 

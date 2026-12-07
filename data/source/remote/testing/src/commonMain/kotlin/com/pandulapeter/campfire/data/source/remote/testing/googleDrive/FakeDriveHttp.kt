@@ -78,14 +78,16 @@ private fun FakeDrive.route(request: HttpRequestData, described: FakeDriveReques
                 },
             )
         described.method == "GET" && id != null && parameters["alt"] == "media" -> media(id, anonymous = !authorized)
-        described.method == "GET" && id != null -> file(id)?.let { ok(jsonOf(it)) } ?: notFound()
-        described.method == "POST" && path == "$API_PATH/files" -> createFrom(JsonObject(Json.parseToJsonElement(request.text()).jsonObject), bytes = null)
-        described.method == "POST" && path == "$UPLOAD_PATH/files" && parameters["uploadType"] == "multipart" -> multipart(request).let { (metadata, bytes) -> createFrom(metadata, bytes) }
+        described.method == "GET" && id != null -> file(id)?.let { ok(jsonOf(it, parameters["fields"])) } ?: notFound()
+        described.method == "POST" && path == "$API_PATH/files" ->
+            createFrom(JsonObject(Json.parseToJsonElement(request.text()).jsonObject), bytes = null, fields = parameters["fields"])
+        described.method == "POST" && path == "$UPLOAD_PATH/files" && parameters["uploadType"] == "multipart" ->
+            multipart(request).let { (metadata, bytes) -> createFrom(metadata, bytes, fields = parameters["fields"]) }
         described.method == "POST" && path == "$UPLOAD_PATH/files" && parameters["uploadType"] == "resumable" -> startSession(request, fileId = null)
         described.method == "PATCH" && path.startsWith("$UPLOAD_PATH/files/") && parameters["uploadType"] == "resumable" -> startSession(request, fileId = id)
         described.method == "PUT" && path == "$UPLOAD_PATH/files" -> finishSession(parameters.getValue("upload_id"), request.bytes())
         described.method == "PATCH" && path.startsWith("$UPLOAD_PATH/files/") ->
-            multipart(request).let { (_, bytes) -> update(id!!, bytes = bytes)?.let { ok(jsonOf(it)) } ?: notFound() }
+            multipart(request).let { (_, bytes) -> update(id!!, bytes = bytes)?.let { ok(jsonOf(it, parameters["fields"])) } ?: notFound() }
         described.method == "PATCH" && id != null -> patch(id, request.text(), parameters)
         described.method == "DELETE" && id != null -> if (delete(id)) Answer(204, "") else notFound()
         described.method == "POST" && path.endsWith("/permissions") && id != null ->
@@ -150,7 +152,7 @@ private fun FakeDrive.media(id: String, anonymous: Boolean): Answer {
     return Answer(200, file.bytes ?: return error(403, "fileNotDownloadable"), headersOf("Content-Length", file.bytes.size.toString()))
 }
 
-private fun FakeDrive.createFrom(metadata: JsonObject, bytes: ByteArray?): Answer {
+private fun FakeDrive.createFrom(metadata: JsonObject, bytes: ByteArray?, fields: String?): Answer {
     val created = create(
         id = metadata["id"]?.jsonPrimitive?.contentOrNull,
         name = metadata.getValue("name").jsonPrimitive.content,
@@ -159,7 +161,7 @@ private fun FakeDrive.createFrom(metadata: JsonObject, bytes: ByteArray?): Answe
         mimeType = metadata["mimeType"]?.jsonPrimitive?.content ?: "application/octet-stream",
         appProperties = metadata["appProperties"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }.orEmpty(),
     ) ?: return error(409, "fileIdInUse")
-    return ok(jsonOf(created))
+    return ok(jsonOf(created, fields))
 }
 
 private fun FakeDrive.patch(id: String, body: String, parameters: Map<String, String>): Answer {
@@ -172,19 +174,23 @@ private fun FakeDrive.patch(id: String, body: String, parameters: Map<String, St
         addParents = parameters["addParents"]?.split(',').orEmpty(),
         removeParents = parameters["removeParents"]?.split(',').orEmpty(),
     ) ?: return notFound()
-    return ok(jsonOf(updated))
+    return ok(jsonOf(updated, parameters["fields"]))
 }
 
 private fun FakeDrive.startSession(request: HttpRequestData, fileId: String?): Answer {
     val sessionId = "session${uploadSessions.size}"
-    uploadSessions[sessionId] = fileId to Json.parseToJsonElement(request.text()).jsonObject
+    uploadSessions[sessionId] = FakeDriveUploadSession(
+        fileId = fileId,
+        metadata = Json.parseToJsonElement(request.text()).jsonObject,
+        fields = request.url.parameters["fields"],
+    )
     return Answer(200, "", headersOf("Location", "https://www.googleapis.com$UPLOAD_PATH/files?uploadType=resumable&upload_id=$sessionId"))
 }
 
 private fun FakeDrive.finishSession(sessionId: String, bytes: ByteArray): Answer {
-    val (fileId, metadata) = uploadSessions.getValue(sessionId)
-    if (fileId != null) return update(fileId, bytes = bytes)?.let { ok(jsonOf(it)) } ?: notFound()
-    return createFrom(metadata, bytes)
+    val session = uploadSessions.getValue(sessionId)
+    if (session.fileId != null) return update(session.fileId, bytes = bytes)?.let { ok(jsonOf(it, session.fields)) } ?: notFound()
+    return createFrom(session.metadata, bytes, session.fields)
 }
 
 /** The metadata and the media of a `multipart/related` body, the boundary read from its content type. */
@@ -206,8 +212,18 @@ private fun HttpRequestData.bytes() = (body as? OutgoingContent.ByteArrayContent
 
 private fun HttpRequestData.text() = bytes().decodeToString()
 
+/**
+ * The file in Drive's shape, as a single file's answer carries it: only the top-level fields [fields] names, Drive's
+ * default ones where it names none. A listing's and the change feed's entries are written whole, by the overload
+ * without a mask.
+ */
+private fun FakeDrive.jsonOf(file: FakeDriveFile, fields: String?) = JsonObject(
+    jsonOf(file).filterKeys { it in (fields?.split(',')?.map { field -> field.trim() } ?: DEFAULT_FIELDS) },
+)
+
 private fun FakeDrive.jsonOf(file: FakeDriveFile) = with(file) {
     buildJsonObject {
+    put("kind", "drive#file")
     put("id", id)
     put("name", name)
     put("mimeType", mimeType)
@@ -258,6 +274,7 @@ private fun error(status: Int, reason: String) = Answer(
 private const val API_PATH = "/drive/v3"
 private const val UPLOAD_PATH = "/upload/drive/v3"
 private const val ACCOUNT_ID = "fake-permission-id"
+private val DEFAULT_FIELDS = listOf("kind", "id", "name", "mimeType")
 private val FILE_PATH = Regex("^(/upload)?/drive/v3/files/([^/]+)")
 private val CHILDREN_QUERY = Regex("""'([^']+)' in parents and trashed = (true|false)""")
 private val MARK_QUERY = Regex("""appProperties has \{ key='campfire' and value='([^']+)' \} and trashed = false""")

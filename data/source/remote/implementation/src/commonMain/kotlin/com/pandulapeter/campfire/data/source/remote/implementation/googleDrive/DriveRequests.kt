@@ -105,7 +105,9 @@ internal class DriveRequests(
 
     /**
      * A new file under the generated [id], in one request up to [MULTIPART_LIMIT] and in a resumable upload above it, both
-     * inside one retried call: a resent start of an upload whose file landed meets the 409 too.
+     * inside one retried call: a resent start of an upload whose file landed meets the 409 too. An answer naming no head
+     * or checksum is completed by reading the file by its id: the bytes have landed, and failing would leave their
+     * outcome unknown.
      */
     suspend fun createFile(
         id: String,
@@ -117,16 +119,18 @@ internal class DriveRequests(
         val metadata = metadataOf(id = id, name = name, parentId = parentId, mimeType = mimeTypeOf(name), appProperties = appProperties)
         return create(id, browserTimeoutMillis = uploadBrowserTimeoutMillis(bytes.size)) {
             if (bytes.size <= MULTIPART_LIMIT) multipart("$UPLOAD_URL/files", metadata, bytes, post = true) else resumable("$UPLOAD_URL/files", metadata, bytes, post = true)
-        }
+        }.completed()
     }
 
-    /** Replaces a file's content in place, keeping its id (and so a shared copy's link). */
+    /** Replaces a file's content in place, keeping its id (and so a shared copy's link); its answer completed as a create's. */
     suspend fun updateContent(id: String, bytes: ByteArray): DriveFileResource {
         val metadata = buildJsonObject { }
         return call(uploadBrowserTimeoutMillis(bytes.size)) {
             if (bytes.size <= MULTIPART_LIMIT) multipart("$UPLOAD_URL/files/$id", metadata, bytes, post = false) else resumable("$UPLOAD_URL/files/$id", metadata, bytes, post = false)
-        }.decoded(DriveFileResource.serializer())
+        }.decoded(DriveFileResource.serializer()).completed()
     }
+
+    private suspend fun DriveFileResource.completed() = if (headRevisionId == null || sha256Checksum == null) get(id) ?: this else this
 
     /**
      * Changes a file's metadata: its name, its trash flag, and its `appProperties` (merged into the ones it has), and moves
@@ -260,10 +264,14 @@ internal class DriveRequests(
         return if (post) post(url, configure) else patch(url, configure)
     }
 
-    /** Starts an upload session and sends the whole file into it; a failed start answers its own failure. */
+    /**
+     * Starts an upload session and sends the whole file into it; a failed start answers its own failure. The fields the
+     * answer carries are asked for where Google's guide asks for them, as the session starts, and again with the bytes.
+     */
     private suspend fun HttpClientScope.resumable(url: String, metadata: JsonObject, bytes: ByteArray, post: Boolean): HttpResponse {
         val configure: HttpRequestBuilder.() -> Unit = {
             parameter("uploadType", "resumable")
+            parameter("fields", FILE_FIELDS)
             header("X-Upload-Content-Type", "application/octet-stream")
             header("X-Upload-Content-Length", bytes.size.toString())
             contentType(ContentType.Application.Json)
@@ -330,8 +338,8 @@ internal class DriveRequests(
         /** Drive's largest page. */
         const val PAGE_SIZE = 1000
 
-        /** Drive takes a file with its metadata in one request up to 5 MB. */
-        const val MULTIPART_LIMIT = 5 * 1024 * 1024
+        /** Drive takes a file with its metadata in one request up to 5 MB, decimal. */
+        const val MULTIPART_LIMIT = 5_000_000
 
         const val RPC_BROWSER_TIMEOUT_MILLIS = 60_000L
         const val LISTING_BROWSER_TIMEOUT_MILLIS = 120_000L
