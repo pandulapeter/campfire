@@ -136,7 +136,9 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - **Every Gradle build goes through `.github/scripts/gradlew_retrying.sh`**, which runs it again (up to three times,
   a minute apart, then two) when its output names a failed download: Maven Central answers the runners' shared
   addresses with 429 now and then, which Gradle does not retry. The runs again read Google's mirror of it
-  instead. Any other failure ends the step at once.
+  instead. A daemon that died under it is run again at once, the JVM's crash report summarized in the log first.
+  Any other failure ends the step at once. `ios-release` links the framework through it before `xcodebuild`, whose
+  build phase starts Gradle on its own.
 - **The jobs that start a release build are bounded** (`timeout-minutes`, about twice their longest run), and the steps
   that drive the app more tightly, so that a hang fails the step and its screen is still uploaded (a job that times out
   is cancelled, its `if: failure()` steps skipped); raise a bound when a job's usual time grows, rather than removing it.

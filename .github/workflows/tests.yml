@@ -575,15 +575,20 @@ jobs:
         with:
           build-cache: ios-release
           kotlin-native: 'true'
+      # Linked before Xcode asks for it, whose build phase then finds it up to date: Xcode starts Gradle on its own, where
+      # a daemon that crashed (once, on a commit that linked on a laptop) is not run again. Sampled for swap: the release
+      # link inside the Gradle daemon and LLVM beside it may outgrow the runner's 7 GB, and a build that swaps takes
+      # several times as long without saying why.
+      - name: Link the iOS release framework for the simulator
+        run: >-
+          bash .github/scripts/with_memory_samples.sh
+          bash .github/scripts/gradlew_retrying.sh :app:ios:linkReleaseFrameworkIosSimulatorArm64
       # By the target, as app/ios/CLAUDE.md says (no scheme is checked in); arm64 alone, since there is no Intel
       # simulator target. Signed to run locally rather than with the team's identity, which needs a profile: the
       # simulator takes the entitlements (the Keychain's, the App Group's) from that ad hoc signature, and without them
       # the app logs failed Keychain reads, which the start below counts.
-      # Sampled for swap: the release link inside the Gradle daemon (up to its 6 GB heap) and LLVM beside it may outgrow
-      # the runner's 7 GB, and a build that swaps takes several times as long without saying why.
       - name: Build the iOS release for the simulator
         run: >-
-          bash .github/scripts/with_memory_samples.sh
           xcodebuild -project app/ios/iosApp/iosApp.xcodeproj -target iosApp -configuration Release
           -sdk iphonesimulator -arch arm64 SYMROOT="$RUNNER_TEMP/ios-build" OBJROOT="$RUNNER_TEMP/ios-objects"
           CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
