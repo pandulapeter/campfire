@@ -15,7 +15,8 @@
 - Synced through `preferences.json`, never exported: `chordVoicings`, `tagColors` (never pruned when a tag's last song
   goes), and the per-song transpositions, tempos, capos, and `beatLevels`. Local only: `instrument`/`tunings`,
   `toolCapo` (a neck's, like the instrument), `areScaleNoteNamesShown`, `foldedSections` (one reader's choice),
-  `tunerSettings`, `backingMixer` (one room's mix, never in a song's file), `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old
+  `tunerSettings`, `backingMixer` (one room's mix, never in a song's file), `backingDraft` (the Backing screen's ChordPro text until
+  it is saved as a song), `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old
   installations skip onboarding), `demoLibraryContentHashes` (sync prefers the cloud's copy of an untouched demo
   file), `songOpens` / `isSpreadTheWordShown` (asked once per device), and `updateCheck` (the day the update check
   last had an answer, once per installation and UTC day, the version it named, and the version dismissed and when). Song filters are never stored.

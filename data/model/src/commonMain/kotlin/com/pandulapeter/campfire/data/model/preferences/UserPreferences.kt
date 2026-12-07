@@ -65,10 +65,7 @@ data class UserPreferences(
      * the microphone; [tunerSettings] stays as it was.
      */
     val isTunerEnabled: Boolean = true,
-    /**
-     * Multiplier applied to the text size of the song details screen, [DEFAULT_FONT_SCALE] being the default, and
-     * never outside [MIN_FONT_SCALE] to [MAX_FONT_SCALE].
-     */
+    /** Multiplies song details' text size: [DEFAULT_FONT_SCALE] by default, never outside [MIN_FONT_SCALE] to [MAX_FONT_SCALE]. */
     val fontScale: Float,
     val sortingMode: SortingMode,
     val setlistSortingMode: SetlistSortingMode,
@@ -185,6 +182,8 @@ data class UserPreferences(
     val areBackingTracksEnabled: Boolean = true,
     /** The backing's volume and mute per instrument kind. Never exported or synced, and never in a file: one device's mix. */
     val backingMixer: BackingMixer = BackingMixer(),
+    /** The Backing screen's ChordPro text, or null before anything was changed there. Never exported or synced. */
+    val backingDraft: String? = null,
     /**
      * Whether song details' dock holds a way to the tuner (its tuner pill, or its tuner button). Off, the tuner is still
      * reached from the song's menu and the Playing sheet; the Tuner tab is [isTunerEnabled]'s.
