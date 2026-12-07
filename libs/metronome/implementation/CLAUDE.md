@@ -63,7 +63,8 @@ virtual time.
   own tail is the shared reverb on the mix (tested), costs nothing per frame played, and needs no mixing on the web. Each
   voice's send is `InstrumentSynthesizer.reverbSendOf`; phrases play dry.
 - The accompaniment is a layer of the mixer apart from the phrase's: each fades on its own, from a frame that may be in
-  the future (a bar line), and a closed hi-hat cuts an open one struck before it (5 ms).
+  the future (a bar line), and a closed hi-hat cuts an open one struck before it (5 ms): the renderer makes the open hat
+  of a drum hit a sound of its own, at its share of the hit's peak, so the cut leaves the rest.
 
 ## Engine
 

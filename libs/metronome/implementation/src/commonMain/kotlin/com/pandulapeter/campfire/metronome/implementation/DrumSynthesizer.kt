@@ -63,6 +63,9 @@ internal object DrumSynthesizer {
         return output
     }
 
+    /** How many drums [keys] strike, which share a hit's peak by its square root. */
+    fun drumCountOf(keys: List<Int>) = keys.mapNotNull(::drumOf).distinct().size
+
     private fun drumOf(key: Int) = when (key) {
         35, 36 -> Drum.KICK
         37 -> Drum.RIM
