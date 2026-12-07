@@ -29,7 +29,8 @@ virtual time.
 
 - `PluckSynthesizer` is the plucked string (Karplus–Strong, seeded noise, an all-pass tuning it to a fraction of a
   sample), its sound a `PluckVoice` of numbers: guitar, ukulele, mandolin, banjo, bass, and pizzicato are sets of them
-  in its companion, plus a course's second string (a hit's `partners`: later, detuned, quieter) and body modes struck
+  in its companion (the bass's own low-pass in the loop, its delay taken out of the period, is what keeps it from
+  sounding like a guitar played low), plus a course's second string (a hit's `partners`: later, detuned, quieter) and body modes struck
   with each hit (the banjo's head, the violin's knock). `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and
   modulator pairs, decaying indices), `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on
   purpose. `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from `SineTable`, `sin` being too slow

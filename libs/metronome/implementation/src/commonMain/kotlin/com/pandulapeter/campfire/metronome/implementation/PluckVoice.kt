@@ -19,6 +19,10 @@ package com.pandulapeter.campfire.metronome.implementation
  *   with a node there are missing, which is most of what tells a string near the bridge from one over the sound hole.
  * @param ringSeconds How long the fundamental takes to fall by 60 dB. The upper partials die sooner, as on a string, by
  *   the loop's own low-pass.
+ * @param damping How much more the string loses its upper partials than the loop's average alone takes, from 0 (none,
+ *   a steel string's long twang) towards 1: a one-pole low-pass in the loop, whose coefficient is `1 - damping`. A heavy,
+ *   wound string loses everything over a kilohertz or so within a tenth of a second, which is most of what tells a bass
+ *   from a guitar played low.
  * @param releaseSeconds How long a damped string takes to fall silent once its hit's duration is over.
  * @param attackSeconds The ramp a string starts with: a millisecond for a pick, a few for a finger's softer attack.
  * @param gain The peak of one string; a hit of several strings shares it out by the square root of their count, since
@@ -30,6 +34,7 @@ internal data class PluckVoice(
     val brightness: Double,
     val pickPosition: Double,
     val ringSeconds: Double,
+    val damping: Double,
     val releaseSeconds: Double,
     val attackSeconds: Double,
     val gain: Float,
@@ -70,6 +75,7 @@ internal data class PluckVoice(
             brightness = 0.6,
             pickPosition = 0.13,
             ringSeconds = 3.0,
+            damping = 0.0,
             releaseSeconds = 0.08,
             attackSeconds = 0.001,
             gain = 0.5f,
@@ -82,6 +88,7 @@ internal data class PluckVoice(
             brightness = 0.3,
             pickPosition = 0.22,
             ringSeconds = 1.5,
+            damping = 0.0,
             releaseSeconds = 0.06,
             attackSeconds = 0.004,
             gain = 0.55f,
@@ -94,6 +101,7 @@ internal data class PluckVoice(
             brightness = 0.85,
             pickPosition = 0.09,
             ringSeconds = 1.1,
+            damping = 0.0,
             releaseSeconds = 0.05,
             attackSeconds = 0.001,
             gain = 0.5f,
@@ -109,6 +117,7 @@ internal data class PluckVoice(
             brightness = 0.95,
             pickPosition = 0.05,
             ringSeconds = 1.2,
+            damping = 0.0,
             releaseSeconds = 0.05,
             attackSeconds = 0.0005,
             gain = 0.45f,
@@ -120,16 +129,19 @@ internal data class PluckVoice(
         )
 
         /**
-         * A finger on a long, heavy string: darker than the guitar and ringing longer. Still struck bright enough to keep
-         * the partials over 300 Hz that a phone's speaker turns into the note (`PluckSynthesizerTest`).
+         * A finger on a long, heavy, wound string: a round pluck whose top end the string loses within a tenth of a
+         * second, leaving the low partials ringing long, louder than the guitar for the top end it loses. The damping
+         * stops short of a bare fundamental: it spares the few hundred hertz over 300 Hz that a phone's speaker turns
+         * into the note (`InstrumentSynthesizerTest`).
          */
         val BASS = PluckVoice(
-            brightness = 0.45,
+            brightness = 0.3,
             pickPosition = 0.2,
             ringSeconds = 5.0,
+            damping = 0.6,
             releaseSeconds = 0.12,
-            attackSeconds = 0.002,
-            gain = 0.55f,
+            attackSeconds = 0.004,
+            gain = 0.7f,
             course = GUITAR.course,
             body = NO_BODY,
         )
@@ -142,6 +154,7 @@ internal data class PluckVoice(
             brightness = 0.3,
             pickPosition = 0.3,
             ringSeconds = 0.6,
+            damping = 0.0,
             releaseSeconds = 0.04,
             attackSeconds = 0.002,
             gain = 0.55f,

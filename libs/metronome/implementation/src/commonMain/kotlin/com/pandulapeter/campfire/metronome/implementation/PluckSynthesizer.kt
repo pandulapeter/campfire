@@ -11,8 +11,10 @@ package com.pandulapeter.campfire.metronome.implementation
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -79,24 +81,32 @@ internal object PluckSynthesizer {
         sampleRate: Int,
         seed: Int,
     ) {
-        // The loop's delay is the line, half a sample of the average, and the all-pass's fraction, which is kept between
-        // 0.1 and 1.1 samples, where its delay is flat enough over the partials that matter.
-        val period = sampleRate / frequency
+        // The loop's delay is the line, half a sample of the average, the damping low-pass's delay at the fundamental, and
+        // the all-pass's fraction, which is kept between 0.1 and 1.1 samples, where its delay is flat enough over the
+        // partials that matter. The low-pass's loss at the fundamental is given back, so the voice's ring stays its own,
+        // though never past a loop gain of one, at which the line's offset would grow on a high string.
+        val omega = 2 * PI * frequency / sampleRate
+        val lowPass = 1 - voice.damping
+        val lowPassDelay = atan2(voice.damping * sin(omega), 1 - voice.damping * cos(omega)) / omega
+        val lowPassGain = lowPass / hypot(1 - voice.damping * cos(omega), voice.damping * sin(omega))
+        val period = sampleRate / frequency - lowPassDelay
         val length = floor(period - 0.5 - MIN_FRACTION).toInt().coerceAtLeast(2)
         val fraction = period - 0.5 - length
         val allPass = (1 - fraction) / (1 + fraction)
-        val loss = 10.0.pow(-3.0 / (frequency * voice.ringSeconds))
+        val loss = (10.0.pow(-3.0 / (frequency * voice.ringSeconds)) / lowPassGain).coerceAtMost(1.0)
         val line = excitation(length, voice, seed)
         var position = 0
         var previous = 0.0
+        var damped = 0.0
         var allPassInput = 0.0
         var allPassOutput = 0.0
         for (frame in startFrame until output.size) {
             val sample = line[position]
             val averaged = loss * 0.5 * (sample + previous)
+            if (lowPass < 1) damped += lowPass * (averaged - damped) else damped = averaged
             previous = sample
-            allPassOutput = allPass * (averaged - allPassOutput) + allPassInput
-            allPassInput = averaged
+            allPassOutput = allPass * (damped - allPassOutput) + allPassInput
+            allPassInput = damped
             line[position] = allPassOutput
             position = if (position + 1 == length) 0 else position + 1
             output[frame] += (gain * envelope.at(frame, startFrame) * sample).toFloat()

@@ -52,6 +52,15 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
+    fun `a bass string sounds at its pitch through its damping`() {
+        // A2 at 110 Hz repeats every 436.36 samples at 48 kHz: the damping low-pass's delay is taken out of the loop.
+        val samples = render(InstrumentHit(notes = listOf(45), durationMillis = 1_000, voice = InstrumentVoice.BASS))
+        val window = samples.copyOfRange(SAMPLE_RATE / 5, SAMPLE_RATE / 5 + 4_000)
+        val lag = (400..470).maxBy { lag -> (0 until window.size - lag).sumOf { (window[it] * window[it + lag]).toDouble() } }
+        assertEquals(436, lag)
+    }
+
+    @Test
     fun `a low bass string keeps upper partials a phone speaker can play`() {
         // A phone's speaker plays nothing under about 300 Hz, so a low E (41 Hz) is heard by its partials over that.
         val samples = render(InstrumentHit(notes = listOf(28), durationMillis = 1_000, voice = InstrumentVoice.BASS))
@@ -117,7 +126,7 @@ class InstrumentSynthesizerTest {
             InstrumentVoice.UKULELE to 8723023495985360840,
             InstrumentVoice.MANDOLIN to -8158516119995374220,
             InstrumentVoice.BANJO to 6468104510582041287,
-            InstrumentVoice.BASS to 4848501846495718703,
+            InstrumentVoice.BASS to -5216820355473955886,
             InstrumentVoice.PIZZICATO to -7564332311700554032,
             InstrumentVoice.ELECTRIC_PIANO to -6085005019843516486,
             InstrumentVoice.TONE to 5485270897190920404,
