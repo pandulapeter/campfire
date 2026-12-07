@@ -232,6 +232,24 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `Czech minor chords and chords raised between spaced words are written in a chord row over their words`() {
+        val text = snapshotTextOf(
+            """
+            <style>.akord { color: rgb(184, 48, 0); vertical-align: super; } sup.c { color: blue; display: inline-block; }</style>
+            <pre>1. <span class="akord">C</span>Slunce je zlatou skobou <span class="akord">Ami</span>na vobloze</pre>
+            <p>V doli <sup class="c">A<span class="tip"></span></sup> nách – kvitne  <sup class="c">E</sup> kvet<br>jeho  <sup class="c">C#mi</sup> jas</p>
+            <p>znova a  <sup class="c">G#mi7</sup>  <sup class="c">H</sup> rád</p>
+            """.trimIndent(),
+        )
+
+        assertTrue("   C                       Ami\n1. Slunce je zlatou skobou na vobloze" in text, text)
+        // A chord set into a word with a space each side leaves the word as the page splits it, with one space.
+        assertTrue("       A             E\nV doli nách – kvitne kvet\n     C#mi\njeho jas" in text, text)
+        // Two chords over one gap.
+        assertTrue("        G#mi7 H\nznova a rád" in text, text)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"

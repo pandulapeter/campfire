@@ -43,7 +43,10 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * itself, its name capitalized, glued into a word and told from it only by its color (red letters inside the lyric, a
  * `<pre>`'s too), is written in a chord row as a raised one is, unless a chord's name is glued to it (it is then the
  * letter a chord is sung on, marked); one in brackets only where others are inlaid without them, since brackets alone are
- * ChordPro, which the import reads as it is.
+ * ChordPro, which the import reads as it is. So is one set as a superscript in its color with a space each side, before
+ * a word or inside one (hudba.zoznam.sk), two sharing a gap too, whose words then keep one of the two spaces. A name
+ * holding a Czech minor (`Ami`) is a chord's, and an element whose children hold no text (a chord's empty tooltip) holds
+ * its name alone.
  *
  * A page that sets each word or syllable as a block or a flex item of its own, a chord stacked over one in a box of its
  * own (lecarnetdenotes.com), reaches `innerText` a chunk a line. A chord's name whose middle sits above the top of the
@@ -72,8 +75,10 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *
  * Beside the text, `marks` holds one object per line of it, what the page model can learn of the line's structure that
  * `innerText` drops ([PAGE_LINE_MARKS_SCRIPT]).
+ *
+ * Not a constant: the script is past the 64 KB a constant string may hold on the JVM.
  */
-internal const val PAGE_SNAPSHOT_SCRIPT = """
+internal val PAGE_SNAPSHOT_SCRIPT = """
 (() => {
     // Built once for the read, before the functions at its end use them on every part of every chord line.
     const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
@@ -87,7 +92,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
     const builtins = nativeBuiltins();
     try {
         hideModals(shown);
-        const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
+        const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|mi|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
         // A box set apart from the flow inside an inline one (a chord in an absolutely positioned box over a zero-width
@@ -155,14 +160,22 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         };
         // The text node beside an element, after it or before it, where nothing stands between them in the text (no
         // whitespace, no line break, no block): what innerText glues to it.
-        const glued = (element, back) => {
+        // Where spaced, the text node beside it past the spaces of its line.
+        const glued = (element, back, spaced) => {
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
             walker.currentNode = back ? element : (element.lastChild || element);
             for (let node = back ? walker.previousNode() : walker.nextNode(); node; node = back ? walker.previousNode() : walker.nextNode()) {
                 if (element.contains(node) || node.contains(element)) continue;
                 if (node.nodeType !== 3) { if (node.nodeName === 'BR' || !isInline(node)) return null; continue; }
-                if (!node.textContent.length) continue;
-                return /\s/.test(back ? node.textContent.slice(-1) : node.textContent[0]) || block(node.parentElement) !== block(element) ? null : node;
+                const text = node.textContent;
+                if (!text.length) continue;
+                if (spaced) {
+                    const between = back ? text.slice(text.trimEnd().length) : text.slice(0, text.length - text.trimStart().length);
+                    if (between.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace)) return null;
+                    if (!text.trim()) continue;
+                    return block(node.parentElement) !== block(element) ? null : node;
+                }
+                return /\s/.test(back ? text.slice(-1) : text[0]) || block(node.parentElement) !== block(element) ? null : node;
             }
             return null;
         };
@@ -201,15 +214,24 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         // setting its chords in red letters inside the lyric, some in brackets), would reach innerText glued into the word.
         // Its name starts with a capital, and nothing glued to it is a chord's name or a token as short in an element of
         // its own: a page marking the letter a raised chord falls on (Sol or Ré, then a highlighted g) draws the lyric's.
+        // A raised one set apart from the words by spaces on both sides too (a chord dropped between two words, or into one
+        // with a space each side), one of which is then left out of the words.
         const inlaid = [];
+        const spaced = new Set();
         const isChordName = (text) => { const match = text.length <= 12 && chord.exec(text); return Boolean(match) && match[0] === text; };
+        const isSuper = (at) => /^(super|text-top)$/.test(getComputedStyle(at).verticalAlign);
         const isInlaid = (element) => {
             const name = element.textContent.trim().replace(/^\[(.+)\]$/, '$1');
             if (!/^[A-Z]/.test(name) || !isChordName(name)) return false;
             const color = getComputedStyle(element).color;
-            const sides = [glued(element, false), glued(element, true)];
-            if (sides.some((node) => node && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
-            return sides.some((node, back) => node !== null && /\p{L}/u.test(back ? node.textContent.slice(-1) : node.textContent[0]) && getComputedStyle(node.parentElement).color !== color);
+            const raised = isSuper(element);
+            const sides = [glued(element, false, raised), glued(element, true, raised)];
+            // One raised between spaced words may stand beside another raised one (two chords over one gap).
+            if (sides.some((node) => node && !(raised && isSuper(node.parentElement)) && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
+            const letter = (node, back) => (back ? node.textContent.trimEnd().slice(-1) : node.textContent.trimStart()[0]);
+            if (!sides.some((node, back) => node !== null && /\p{L}/u.test(letter(node, back)) && getComputedStyle(node.parentElement).color !== color)) return false;
+            if (raised && !glued(element, false) && !glued(element, true)) spaced.add(element);
+            return true;
         };
         // A chord's name set in flex items of their own laid out in a row (a root, then its quality, beside invisible marks),
         // which innerText reads an item a line, stands whole over its chunk in the box holding them. One root, then its
@@ -228,6 +250,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         };
         const wholeBox = (element) => { const glyphs = document.createRange(); glyphs.selectNodeContents(element); return glyphs.getBoundingClientRect(); };
         const stackedIn = (element, row) => { for (let at = element; at && at !== row.parentElement; at = at.parentElement) if (stacked.has(at)) return at; return null; };
+        const holdsText = (element) => { for (let at = element.firstElementChild; at; at = at.nextElementSibling) if (at.textContent.trim()) return true; return false; };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
         const isRaised = (element, box, blockOf) => {
@@ -236,7 +259,8 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             return (isOver(box, after) && isOver(box, before)) || (isOver(box, after) && isAt(box, after, false)) || (isOver(box, before) && isAt(box, before, true));
         };
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
-            if (element.childElementCount || element.closest('ruby, script, style, noscript, textarea')) continue;
+            // An element whose children hold no text (a chord's empty tooltip) holds its name alone too.
+            if ((element.childElementCount && (element.childElementCount > 2 || element.textContent.length > 40 || holdsText(element))) || element.closest('ruby, script, style, noscript, textarea')) continue;
             // A <pre>'s chord row over its lyric is written as it is drawn already; only a chord inlaid in its words is not.
             if (element.closest('pre')) { if (isInlaid(element)) inlaid.push(element); continue; }
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
@@ -318,7 +342,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
                     at.style.setProperty('display', 'inline', 'important');
                 }
                 const open = document.createTextNode('\uE000');
-                const close = document.createTextNode('\uE001');
+                const close = document.createTextNode(spaced.has(element) ? '\uE006\uE001' : '\uE001');
                 element.insertBefore(open, element.firstChild);
                 element.appendChild(close);
                 sentinels.push(open, close);

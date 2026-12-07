@@ -37,9 +37,12 @@ internal const val PAGE_CHORD_ROWS_SCRIPT = """
                 lastCluster = clusters.length ? clusters[clusters.length - 1] : '';
                 words += part;
             };
+            // A chord raised between two spaced words (\uE006) leaves one of the two spaces.
+            let spaced = false;
             line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
-                if (index % 2 === 0) { append(part); return; }
-                const name = part.trim().replace(/^\[(.+)\]$/, '$1');
+                if (index % 2 === 0) { append(spaced && /^\s/.test(part) && (!words || /\s$/.test(words)) ? part.slice(1) : part); spaced = false; return; }
+                spaced = part.includes('\uE006');
+                const name = part.replace(/\uE006/g, '').trim().replace(/^\[(.+)\]$/, '$1');
                 if (!name) return;
                 placed.push({at: words.length, name: name});
                 chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;
@@ -58,6 +61,6 @@ internal const val PAGE_CHORD_ROWS_SCRIPT = """
             if (below.newBlock) below.newBlock = 0;
             marks.push(mark, below);
         }
-        return {text: written.join('\n').replace(/[\uE000\uE001\uE004\uE005]/g, ''), marks: marks};
+        return {text: written.join('\n').replace(/[\uE000\uE001\uE004\uE005\uE006]/g, ''), marks: marks};
     }
 """

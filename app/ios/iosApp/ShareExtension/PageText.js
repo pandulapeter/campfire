@@ -31,7 +31,7 @@ function readPage() {
     const builtins = nativeBuiltins();
     try {
         hideModals(shown);
-        const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
+        const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|mi|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
         // A box set apart from the flow inside an inline one (a chord in an absolutely positioned box over a zero-width
@@ -99,14 +99,22 @@ function readPage() {
         };
         // The text node beside an element, after it or before it, where nothing stands between them in the text (no
         // whitespace, no line break, no block): what innerText glues to it.
-        const glued = (element, back) => {
+        // Where spaced, the text node beside it past the spaces of its line.
+        const glued = (element, back, spaced) => {
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
             walker.currentNode = back ? element : (element.lastChild || element);
             for (let node = back ? walker.previousNode() : walker.nextNode(); node; node = back ? walker.previousNode() : walker.nextNode()) {
                 if (element.contains(node) || node.contains(element)) continue;
                 if (node.nodeType !== 3) { if (node.nodeName === 'BR' || !isInline(node)) return null; continue; }
-                if (!node.textContent.length) continue;
-                return /\s/.test(back ? node.textContent.slice(-1) : node.textContent[0]) || block(node.parentElement) !== block(element) ? null : node;
+                const text = node.textContent;
+                if (!text.length) continue;
+                if (spaced) {
+                    const between = back ? text.slice(text.trimEnd().length) : text.slice(0, text.length - text.trimStart().length);
+                    if (between.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace)) return null;
+                    if (!text.trim()) continue;
+                    return block(node.parentElement) !== block(element) ? null : node;
+                }
+                return /\s/.test(back ? text.slice(-1) : text[0]) || block(node.parentElement) !== block(element) ? null : node;
             }
             return null;
         };
@@ -145,15 +153,24 @@ function readPage() {
         // setting its chords in red letters inside the lyric, some in brackets), would reach innerText glued into the word.
         // Its name starts with a capital, and nothing glued to it is a chord's name or a token as short in an element of
         // its own: a page marking the letter a raised chord falls on (Sol or Ré, then a highlighted g) draws the lyric's.
+        // A raised one set apart from the words by spaces on both sides too (a chord dropped between two words, or into one
+        // with a space each side), one of which is then left out of the words.
         const inlaid = [];
+        const spaced = new Set();
         const isChordName = (text) => { const match = text.length <= 12 && chord.exec(text); return Boolean(match) && match[0] === text; };
+        const isSuper = (at) => /^(super|text-top)$/.test(getComputedStyle(at).verticalAlign);
         const isInlaid = (element) => {
             const name = element.textContent.trim().replace(/^\[(.+)\]$/, '$1');
             if (!/^[A-Z]/.test(name) || !isChordName(name)) return false;
             const color = getComputedStyle(element).color;
-            const sides = [glued(element, false), glued(element, true)];
-            if (sides.some((node) => node && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
-            return sides.some((node, back) => node !== null && /\p{L}/u.test(back ? node.textContent.slice(-1) : node.textContent[0]) && getComputedStyle(node.parentElement).color !== color);
+            const raised = isSuper(element);
+            const sides = [glued(element, false, raised), glued(element, true, raised)];
+            // One raised between spaced words may stand beside another raised one (two chords over one gap).
+            if (sides.some((node) => node && !(raised && isSuper(node.parentElement)) && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
+            const letter = (node, back) => (back ? node.textContent.trimEnd().slice(-1) : node.textContent.trimStart()[0]);
+            if (!sides.some((node, back) => node !== null && /\p{L}/u.test(letter(node, back)) && getComputedStyle(node.parentElement).color !== color)) return false;
+            if (raised && !glued(element, false) && !glued(element, true)) spaced.add(element);
+            return true;
         };
         // A chord's name set in flex items of their own laid out in a row (a root, then its quality, beside invisible marks),
         // which innerText reads an item a line, stands whole over its chunk in the box holding them. One root, then its
@@ -172,6 +189,7 @@ function readPage() {
         };
         const wholeBox = (element) => { const glyphs = document.createRange(); glyphs.selectNodeContents(element); return glyphs.getBoundingClientRect(); };
         const stackedIn = (element, row) => { for (let at = element; at && at !== row.parentElement; at = at.parentElement) if (stacked.has(at)) return at; return null; };
+        const holdsText = (element) => { for (let at = element.firstElementChild; at; at = at.nextElementSibling) if (at.textContent.trim()) return true; return false; };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
         const isRaised = (element, box, blockOf) => {
@@ -180,7 +198,8 @@ function readPage() {
             return (isOver(box, after) && isOver(box, before)) || (isOver(box, after) && isAt(box, after, false)) || (isOver(box, before) && isAt(box, before, true));
         };
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
-            if (element.childElementCount || element.closest('ruby, script, style, noscript, textarea')) continue;
+            // An element whose children hold no text (a chord's empty tooltip) holds its name alone too.
+            if ((element.childElementCount && (element.childElementCount > 2 || element.textContent.length > 40 || holdsText(element))) || element.closest('ruby, script, style, noscript, textarea')) continue;
             // A <pre>'s chord row over its lyric is written as it is drawn already; only a chord inlaid in its words is not.
             if (element.closest('pre')) { if (isInlaid(element)) inlaid.push(element); continue; }
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
@@ -262,7 +281,7 @@ function readPage() {
                     at.style.setProperty('display', 'inline', 'important');
                 }
                 const open = document.createTextNode('\uE000');
-                const close = document.createTextNode('\uE001');
+                const close = document.createTextNode(spaced.has(element) ? '\uE006\uE001' : '\uE001');
                 element.insertBefore(open, element.firstChild);
                 element.appendChild(close);
                 sentinels.push(open, close);
@@ -406,9 +425,12 @@ function readPage() {
                 lastCluster = clusters.length ? clusters[clusters.length - 1] : '';
                 words += part;
             };
+            // A chord raised between two spaced words (\uE006) leaves one of the two spaces.
+            let spaced = false;
             line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
-                if (index % 2 === 0) { append(part); return; }
-                const name = part.trim().replace(/^\[(.+)\]$/, '$1');
+                if (index % 2 === 0) { append(spaced && /^\s/.test(part) && (!words || /\s$/.test(words)) ? part.slice(1) : part); spaced = false; return; }
+                spaced = part.includes('\uE006');
+                const name = part.replace(/\uE006/g, '').trim().replace(/^\[(.+)\]$/, '$1');
                 if (!name) return;
                 placed.push({at: words.length, name: name});
                 chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;
@@ -427,7 +449,7 @@ function readPage() {
             if (below.newBlock) below.newBlock = 0;
             marks.push(mark, below);
         }
-        return {text: written.join('\n').replace(/[\uE000\uE001\uE004\uE005]/g, ''), marks: marks};
+        return {text: written.join('\n').replace(/[\uE000\uE001\uE004\uE005\uE006]/g, ''), marks: marks};
     }
 
     // The run a stacked chord stands in: its highest ancestor no taller than the chord and its chunk (with room to
@@ -588,7 +610,7 @@ function readPage() {
         const MONO = 'pre,code,kbd,samp,tt';
         // A raised chord's sentinels are no character the reader sees: they neither count toward a line nor stand between
         // two words.
-        const isGap = (character) => /[\s\uE000\uE001\uE004]/.test(character);
+        const isGap = (character) => /[\s\uE000\uE001\uE004\uE006]/.test(character);
         const styles = new Map();
         const style = (element) => {
             let found = styles.get(element);

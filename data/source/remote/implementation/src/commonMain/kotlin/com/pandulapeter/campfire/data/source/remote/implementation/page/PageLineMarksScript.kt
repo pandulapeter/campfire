@@ -36,7 +36,7 @@ internal const val PAGE_LINE_MARKS_SCRIPT = """
         const MONO = 'pre,code,kbd,samp,tt';
         // A raised chord's sentinels are no character the reader sees: they neither count toward a line nor stand between
         // two words.
-        const isGap = (character) => /[\s\uE000\uE001\uE004]/.test(character);
+        const isGap = (character) => /[\s\uE000\uE001\uE004\uE006]/.test(character);
         const styles = new Map();
         const style = (element) => {
             let found = styles.get(element);

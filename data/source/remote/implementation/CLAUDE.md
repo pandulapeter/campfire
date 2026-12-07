@@ -158,7 +158,7 @@ cannot tell from no answer.
 - `OffscreenPageSource` is the common loop over a platform's `OffscreenBrowser`: a look (`PAGE_SNAPSHOT_SCRIPT`:
   `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what it
   skips, and a chord drawn above its syllable (or only colored in the word) written as a chord row over its line, not
-  glued into the word (raised inline or over a zero-width anchor) or left a chunk a line (stacked over a block or flex item of its
+  glued into the word (raised inline, between spaced words, or over a zero-width anchor) or left a chunk a line (stacked over a block or flex item of its
   own, or its name set in flex items of its own in a row), its column counted as `Graphemes` counts a display's, and chords drawn apart in boxes of their own
   over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`), a right-to-left sheet
   `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a box) read again from where
@@ -172,9 +172,10 @@ cannot tell from no answer.
   however the read ends. Nothing read is `UNREACHABLE` where the load failed for the network (`PageLook.isUnreachable`)
   or the page was still loading with nothing readable at 20 s; else `UNREADABLE` (a
   bot check, an error page, a page loaded with no text). An `http` address is read by its `https` form.
-- The script is one constant built of eight (`$PAGE_BUILTINS_SCRIPT`, `$PAGE_MODALS_SCRIPT`, `$PAGE_CHORD_ROWS_SCRIPT`,
+- The script is built of eight parts (`$PAGE_BUILTINS_SCRIPT`, `$PAGE_MODALS_SCRIPT`, `$PAGE_CHORD_ROWS_SCRIPT`,
   `$PAGE_STACKED_RUNS_SCRIPT`, `$PAGE_COLUMNS_SCRIPT`, `$PAGE_LINE_MARKS_SCRIPT`, and `$PAGE_DRAWN_LINES_SCRIPT` written
-  into `PAGE_SNAPSHOT_SCRIPT`, for the files' size):
+  into `PAGE_SNAPSHOT_SCRIPT`, for the files' size), and is a value, not a constant, being past the 64 KB the JVM allows
+  a constant string:
   `tools/page-model/collect.py` writes them in the same way, and the iOS share extension's `PageText.js` holds them all
   as one function. It runs on the browser's own builtins for the read, whatever library the page loads replaces
   (Prototype.js's), taken from a blank frame only where one is replaced (`PageBuiltinsScript.kt`).

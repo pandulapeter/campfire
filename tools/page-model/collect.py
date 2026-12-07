@@ -48,7 +48,7 @@ def snapshot_script():
     for name in sorted(os.listdir(folder)):
         with open(os.path.join(folder, name), encoding="utf-8") as file:
             source = file.read()
-        for match in re.finditer(r'const val (\w+) = """(.*?)"""', source, re.S):
+        for match in re.finditer(r'(?:const )?val (\w+) = """(.*?)"""', source, re.S):
             constants[match.group(1)] = match.group(2)
     return re.sub(r"\$([A-Z_]+)\b", lambda match: constants[match.group(1)], constants["PAGE_SNAPSHOT_SCRIPT"])
 
