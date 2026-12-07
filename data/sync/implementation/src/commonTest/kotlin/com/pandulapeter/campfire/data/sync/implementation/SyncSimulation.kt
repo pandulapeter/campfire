@@ -20,7 +20,6 @@ import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.sync.implementation.run.DeletionGuard
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
-import com.pandulapeter.campfire.data.sync.implementation.shared.registry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -40,8 +39,8 @@ import kotlin.time.Instant
  * do: songs and setlists created, edited, renamed, and deleted, under names that differ only by case or Unicode form
  * too; runs on any device, some of them stopped, failed, or raced part way by a save or by another device's run. Every
  * step checks what sync promises at all times, and the end lets every device sync until nothing moves and checks that
- * they all hold one library. Odd seeds stand a service with exact names in for Dropbox, and every other pair of seeds a
- * provider that confirms an absence before the engine acts on it (`SyncFolder.stillHolds`), as Drive's must. Each device's file system
+ * they all hold one library. The folder is [cloud]'s, whatever service that is ([SyncSimulationTest] runs each), every
+ * device with providers of its own, a process killed starting another. Each device's file system
  * compares names as one of the platforms' does ([PLATFORMS]), so one library meets case-sensitive and case-insensitive,
  * composing and decomposing devices at once. Items are shared and stopped too, setlists naming songs of the pool, and
  * the shared links checked ([SimulatedSharing]);
@@ -66,11 +65,10 @@ import kotlin.time.Instant
  *
  * What a user saved is a version no other save has, so that whether it survived is a question of its bytes alone.
  */
-internal class SyncSimulation(private val seed: Int, private val steps: Int) {
+internal class SyncSimulation(private val seed: Int, private val steps: Int, private val cloud: TestCloud) {
 
     private val random = Random(seed)
-    private val confirmsAbsences = seed / 2 % 2 != 0
-    private val cloud = FakeSyncProvider(ignoresCase = seed % 2 == 0, resolvesListedNames = seed % 2 != 0, confirmsAbsences = confirmsAbsences)
+    private val confirmsAbsences = cloud.confirmsAbsences
 
     /** The true time, a minute later at every step; no device's clock tells it. */
     private var worldTime = TEST_NOW
@@ -117,12 +115,14 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
     /** The songs and setlists each device's run under way deleted, here and in the folder, by their folded names. */
     private val deletedByRun = mutableMapOf<Device, RunDeletions>()
 
+    /** Whether a fault ended the running device's process inside a request, which ends its run as a kill does. */
+    private var killedInRequest = false
+
     init {
-        cloud.onList = { onRequest(key = null) }
-        cloud.onDownload = { key ->
-            onRequest(key)
+        cloud.onRequest = { request ->
+            onRequest(request)
             // Lets the run's other transfers go first now and then, so that they finish in another order.
-            if (random.nextInt(3) == 0) yield()
+            if (request.key != null && random.nextInt(3) == 0) yield()
         }
         cloud.onUpload = { key -> dueFault(canRunElsewhere = false)?.let { strike(it, key) } }
         cloud.onDelete = {
@@ -164,6 +164,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
                     roll < 50 -> userStep(device)
                     else -> syncStep(scope, device)
                 }
+                awaitBackground()
                 checkAlways()
             }
             log += "-- every device syncs until nothing moves"
@@ -213,9 +214,10 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         // then moved to a name it had not sent, whose old name another device has deleted since.
         device.library.files.values.forEach { saved -= it.decodeToString() }
         // And any file the device alone held, which a song held elsewhere may name: one whose upload failed, say.
-        val elsewhere = (devices.filter { it !== device }.map { it.library.files } + cloud.files.mapValues { it.value.first } + cloud.deletedFiles)
+        val view = cloud.view()
+        val elsewhere = devices.filter { it !== device }.flatMap { it.library.files.toList() } + view.files.map { (key, file) -> key to file.bytes } + view.deleted
         lostOutsideSync += device.library.files.filter { (key, _) ->
-            key.kind == LibraryCollections.FILES && elsewhere.none { files -> files[key]?.let { isIntact(key, it) } == true }
+            key.kind == LibraryCollections.FILES && elsewhere.none { (other, bytes) -> other == key && isIntact(key, bytes) }
         }.keys.map { it.name }
         device.library.files.clear()
         // The editor's text still names its files, but they went with the folder, which no promise of sync's covers.
@@ -328,11 +330,12 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
     private fun damageFolderFile() {
         // Never the one intact copy that is sure to stay: what only the folder held, a writer outside Campfire destroys
         // for good, and a device keeps its copy only while one of its songs, or its editor, names it.
-        val kept = devices.map { device -> device.library.files.filterKeys { it.name in device.namedPictures() + device.heldPictures } } + cloud.deletedFiles
-        val key = cloud.files.keys.filter { key ->
-            key.kind == LibraryCollections.FILES && kept.any { files -> files[key]?.let { isIntact(key, it) } == true }
+        val view = cloud.view()
+        val kept = devices.flatMap { device -> device.library.files.filterKeys { it.name in device.namedPictures() + device.heldPictures }.toList() } + view.deleted
+        val (key, file) = view.files.filter { (key, _) ->
+            key.kind == LibraryCollections.FILES && kept.any { (other, bytes) -> other == key && isIntact(key, bytes) }
         }.randomOrNull(random) ?: return
-        val bytes = cloud.files.getValue(key).first
+        val bytes = file.bytes
         val damaged = if (random.nextBoolean()) bytes.reversedArray() + 0 else bytes.reversedArray()
         if (damaged.contentEquals(bytes)) return
         cloud.writeElsewhere(key, damaged)
@@ -420,6 +423,12 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         running = null
         runningDevice = null
         actor = null
+        cloud.restoreNetwork()
+        if (killedInRequest) {
+            killedInRequest = false
+            log += "  ${device.label}'s process ends inside a request"
+            attempt = Attempt.Killed
+        }
         if (fault == Fault.KILLED && (attempt as? Attempt.Ended)?.result is SyncEngine.Result.Completed && random.nextBoolean()) {
             log += "  ${device.label}'s run completed, killed before writing its index"
             attempt = Attempt.Killed
@@ -438,10 +447,10 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         return attempt
     }
 
-    /** A request that can suspend, about the file [key] where it is about one. */
-    private suspend fun onRequest(key: SyncKey?) {
+    /** A request that can suspend. */
+    private suspend fun onRequest(request: CloudRequest) {
         val due = dueFault(canRunElsewhere = true) ?: return
-        if (due != Fault.ANOTHER_DEVICE_SYNCS) return strike(due, key)
+        if (due != Fault.ANOTHER_DEVICE_SYNCS) return strike(due, request.key, request)
         runElsewhere()
     }
 
@@ -497,15 +506,22 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         return pending
     }
 
-    /** What [fault] does to the run, whose request is about the file [key] where it is about one. */
-    private suspend fun strike(fault: Fault, key: SyncKey?) {
+    /**
+     * What [fault] does to the run, whose request is about the file [key] where it is about one. Inside one of a service's
+     * own HTTP requests ([request]), whose failures the provider retries, the network fails it by the cloud's means: it
+     * lands and its answer is lost with the device offline from then, or the service refuses it; and the process ending
+     * stops the run there, once the request landed.
+     */
+    private suspend fun strike(fault: Fault, key: SyncKey?, request: CloudRequest? = null) {
         if (fault != Fault.SAVE_DURING_RUN && fault != Fault.ANOTHER_DEVICE_SYNCS) sharing.onFault()
         when (fault) {
-            Fault.OFFLINE -> throw SyncNetworkException("Offline")
-            Fault.REFUSED -> throw IllegalStateException("Refused")
+            Fault.OFFLINE -> request?.dropConnection?.invoke() ?: throw SyncNetworkException("Offline")
+            Fault.REFUSED -> request?.refuse?.invoke() ?: throw IllegalStateException("Refused")
             Fault.STOPPED -> running?.cancel()
             Fault.KILLED -> if (random.nextBoolean()) {
-                throw ProcessKilled()
+                if (request?.dropConnection == null) throw ProcessKilled()
+                killedInRequest = true
+                running?.cancel()
             } else {
                 runningDevice!!.library.let { library ->
                     library.onWrite = { throw ProcessKilled() }
@@ -573,14 +589,15 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
 
     /** What holds between any two steps: no saved version is gone from everywhere, and no name is held twice. */
     private fun checkAlways() {
-        val everywhere = devices.flatMap { it.library.files.values } + cloud.files.values.map { it.first }
+        val view = cloud.view()
+        val everywhere = devices.flatMap { it.library.files.values } + view.files.map { it.second.bytes }
         val held = everywhere.mapTo(mutableSetOf()) { it.decodeToString() }
         check(held.containsAll(saved)) { "Saved versions lost from every device and the folder: ${saved - held}" }
         // The folder's history counts: a picture whose only song is a conflict copy a run left on one device, unsent,
         // may be deleted everywhere else meanwhile, and that device's next completed run asks it back from there.
         // Only an intact copy counts: a damaged one in the folder is no picture of anybody's.
-        val heldPictures = (devices.flatMap { it.library.files.entries } + cloud.files.mapValues { it.value.first }.entries + cloud.deletedFiles.entries)
-            .filter { (key, bytes) -> key.kind == LibraryCollections.FILES && isIntact(key, bytes) }.mapTo(mutableSetOf()) { it.key.name }
+        val heldPictures = (devices.flatMap { it.library.files.toList() } + view.files.map { (key, file) -> key to file.bytes } + view.deleted)
+            .filter { (key, bytes) -> key.kind == LibraryCollections.FILES && isIntact(key, bytes) }.mapTo(mutableSetOf()) { it.first.name }
         val namedBySaved = saved.flatMapTo(mutableSetOf()) { namedIn(it) } - lostOutsideSync
         check(heldPictures.containsAll(namedBySaved)) { "Pictures saved songs name lost from every device, the folder, and its history: ${namedBySaved - heldPictures}" }
         devices.forEach { device ->
@@ -589,7 +606,9 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
             val lost = drafts[device].orEmpty().filter { it !in device.library.files }
             check(lost.isEmpty()) { "${device.label} lost files its editor's unsaved text names: ${lost.map { it.name }}" }
         }
-        (devices.map { it.label to it.library.files.keys } + ("cloud" to cloud.files.keys)).forEach { (label, keys) ->
+        // A cloud that repeats names while devices write holds each once only settled, which [checkSettled] checks.
+        val folder = if (cloud.repeatsNames) emptyList() else listOf("cloud" to view.files.map { it.first })
+        (devices.map { it.label to it.library.files.keys } + folder).forEach { (label, keys) ->
             val twice = keys.groupBy { it.folded() }.filterValues { it.size > 1 }
             check(twice.isEmpty()) { "$label holds one name in several spellings: ${twice.values}" }
         }
@@ -601,6 +620,13 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
      * deletion here is one a user made. A library that settles does so in a few rounds; one that does not is a bug. What
      * each device's run of the last round named as failed is returned.
      */
+    /**
+     * Lets what the sharing actions started without waiting finish between steps. Over a provider that suspends on its
+     * requests (Google Drive's) that work outlives the action's turn, and a step's checks would see it half done. Never
+     * from inside a run's hook, where it could wait on what the run itself holds while the run waits on the hook.
+     */
+    private suspend fun awaitBackground() = devices.forEach { it.awaitBackground() }
+
     private suspend fun settle(scope: TestScope): Map<Device, Set<String>> {
         repeat(MAXIMUM_SETTLING_ROUNDS) {
             val before = worldState()
@@ -612,6 +638,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
                 if (question != null) {
                     attempt = runOn(scope, device, answers(device, question.direction).first())
                 }
+                awaitBackground()
                 checkAlways()
                 ((attempt as? Attempt.Ended)?.result as? SyncEngine.Result.Completed)?.summary?.failed.orEmpty().toSet()
             }
@@ -625,9 +652,12 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         // A damaged copy that no device holds intact stays in the folder, which no device can replace, nor deletes, since
         // a song on another device may name it: a failure of the runs of every device whose songs name it, and of no
         // other run, nothing else failing once settled. No device holds it, so the library is compared without it.
-        val intact = cloud.files.filter { (key, file) -> key.kind != LibraryCollections.FILES || isIntact(key, file.first) }
-        val damaged = cloud.files.keys.filter { it !in intact }.mapTo(mutableSetOf()) { it.name }
-        val folder = intact.entries.associate { (key, file) -> key.folded() to file.first.decodeToString() }
+        val view = cloud.view()
+        val twice = view.files.groupBy { it.first.folded() }.filterValues { it.size > 1 }
+        check(twice.isEmpty()) { "The folder settled holding one name several times: ${twice.keys}" }
+        val intact = view.files.filter { (key, file) -> key.kind != LibraryCollections.FILES || isIntact(key, file.bytes) }
+        val damaged = view.files.filter { it !in intact }.mapTo(mutableSetOf()) { it.first.name }
+        val folder = intact.associate { (key, file) -> key.folded() to file.bytes.decodeToString() }
         devices.forEach { device ->
             val library = device.library.files.entries.associate { (key, bytes) -> key.folded() to bytes.decodeToString() }
             check(library == folder) { "${device.label} settled on another library than the folder's" }
@@ -635,8 +665,8 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
             check(failed[device] == reported) { "${device.label} settled reporting ${failed[device]} as failed, not the damaged copies its songs name, $reported" }
         }
         check(folder.values.containsAll(saved)) { "Saved versions lost: ${saved - folder.values.toSet()}" }
-        val named = intact.filterKeys { it.kind == LibraryCollections.SONGS }.values.flatMapTo(mutableSetOf()) { namedIn(it.first.decodeToString()) }
-        val pictures = intact.keys.filter { it.kind == LibraryCollections.FILES }.mapTo(mutableSetOf()) { it.name }
+        val named = intact.filter { it.first.kind == LibraryCollections.SONGS }.flatMapTo(mutableSetOf()) { namedIn(it.second.bytes.decodeToString()) }
+        val pictures = intact.filter { it.first.kind == LibraryCollections.FILES }.mapTo(mutableSetOf()) { it.first.name }
         check(pictures.all { it in named }) { "Settled with pictures no song names: ${pictures - named}" }
         // A song may name a picture that is nowhere, where the only device holding it lost its library folder after the
         // song went up: what sync promises is every picture of a version nobody replaced, deleted, or lost.
@@ -649,8 +679,10 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
     private suspend fun stopEverythingSettled() {
         val device = devices.random(random)
         log += "${device.label} " + sharing.stopEverything(device)
-        check(cloud.sharedFiles.isEmpty()) { "Stop sharing everything left the copies ${cloud.sharedFiles.keys}" }
-        check(cloud.registry().links.isEmpty()) { "Stop sharing everything left the shares ${cloud.registry().links.map { it.shareId }}" }
+        awaitBackground()
+        val view = cloud.view()
+        check(view.sharedFiles.isEmpty()) { "Stop sharing everything left the copies ${view.sharedFiles.keys}" }
+        check(view.registry().links.isEmpty()) { "Stop sharing everything left the shares ${view.registry().links.map { it.shareId }}" }
     }
 
     /**
@@ -659,7 +691,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
      */
     private fun worldState() = devices.map { it.library.files.entries.associate { (key, bytes) -> key.path to bytes.decodeToString() } } +
         devices.map { it.indexState } +
-        listOf(cloud.files.entries.associate { (key, file) -> key.path to file.first.decodeToString() + "@" + file.second }) +
+        listOf(cloud.view().files.map { (key, file) -> key.path + "=" + file.bytes.decodeToString() + "@" + file.revision }.sorted()) +
         listOf(sharing.state().associateWith { "" })
 
     private fun describeWorld() = buildString {
@@ -668,7 +700,7 @@ internal class SyncSimulation(private val seed: Int, private val steps: Int) {
         devices.forEach { device ->
             appendLine("${device.label} (${device.library.naming}): ${device.library.files.entries.joinToString { (key, bytes) -> "${key.name}=${bytes.decodeToString()}" }}")
         }
-        appendLine("Cloud: ${cloud.files.entries.joinToString { (key, file) -> "${key.name}=${file.first.decodeToString()}" }}")
+        appendLine("Cloud: ${cloud.view().files.joinToString { (key, file) -> "${key.name}=${file.bytes.decodeToString()}" }}")
         appendLine("Saved: ${saved.sorted()}")
         append(sharing.describe())
     }

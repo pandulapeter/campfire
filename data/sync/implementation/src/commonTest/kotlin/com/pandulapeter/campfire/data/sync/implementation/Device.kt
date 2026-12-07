@@ -28,10 +28,12 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksMirr
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRegistry
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRepositoryImpl
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRunEndingException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlin.random.Random
 import kotlin.test.assertIs
 import kotlin.time.Clock
@@ -76,12 +78,16 @@ internal class Device(
     var areSharedCopiesSettled = true
         private set
 
+    /** The parent of what a sharing action starts without waiting for it, which [awaitBackground] waits for. */
+    private val background = SupervisorJob()
+
     /**
      * What the mirror, the journal, and the sharing actions use. Unconfined, so that what a sharing action applies
-     * without waiting (`SharedLinksJournalApplier.applySoon`) runs in the caller's turn, as a test can replay it.
+     * without waiting (`SharedLinksJournalApplier.applySoon`) runs in the caller's turn, as a test can replay it, up to
+     * its first request that suspends (any of Google Drive's), after which [awaitBackground] lets it finish.
      */
     private val environment = SyncEnvironment(
-        context = Dispatchers.Unconfined,
+        context = Dispatchers.Unconfined + background,
         timeSource = TimeSource.Monotonic,
         clock = clock,
         computation = Dispatchers.Unconfined,
@@ -92,12 +98,35 @@ internal class Device(
     private val registry = SharedLinksRegistry(mirror, environment)
     private val sharedLinksJournal = SharedLinksJournal(sharedLinks, environment)
     private var sharingRepository: SharedLinksRepositoryImpl? = null
+    private var sharingProvider: SyncProvider? = null
 
-    /** The sharing actions against [cloud], connected; one repository per device, as the app has one. */
-    fun sharing(cloud: FakeSyncProvider) = sharingRepository ?: SharedLinksRepositoryImpl(
-        syncProviders = SyncProviders(listOf(cloud)) { cloud.id },
+    /** Each cloud's stored connection, and the provider of the process running now over it. */
+    private val connections = mutableMapOf<TestCloud, () -> SyncProvider>()
+    private val providers = mutableMapOf<TestCloud, SyncProvider>()
+
+    /** The clouds of the in-memory folders the tests hand over as they are, by folder. */
+    private val fakeClouds = mutableMapOf<FakeSyncProvider, FakeCloud>()
+
+    private fun cloudOf(provider: FakeSyncProvider) = fakeClouds.getOrPut(provider) { FakeCloud(provider) }
+
+    /** This process's provider for [cloud], connecting first where the device never has. */
+    private fun providerFor(cloud: TestCloud) = providers.getOrPut(cloud) { connections.getOrPut(cloud) { cloud.connect() }() }
+
+    /**
+     * The sharing actions against [cloud], connected; one repository per device's process, as the app has one, built
+     * again over a new process's provider.
+     */
+    fun sharing(cloud: TestCloud) = providerFor(cloud).let { provider ->
+        sharingRepository?.takeIf { sharingProvider === provider } ?: newSharing(provider).also {
+            sharingRepository = it
+            sharingProvider = provider
+        }
+    }
+
+    private fun newSharing(provider: SyncProvider) = SharedLinksRepositoryImpl(
+        syncProviders = SyncProviders(listOf(provider)) { provider.id },
         stateHolder = SyncStateHolder(Logger.Standard).apply {
-            update { SyncState.Connected(account = TEST_ACCOUNT, progress = null, lastSyncedAt = null, lastOutcome = null) }
+            update { SyncState.Connected(account = TEST_ACCOUNT.copy(providerId = provider.id), progress = null, lastSyncedAt = null, lastOutcome = null) }
         },
         mirror = mirror,
         registry = registry,
@@ -107,29 +136,43 @@ internal class Device(
         builder = SharedCopyBuilder(library, sharedContents),
         contents = sharedContents,
         libraryFileLocalSource = library,
-    ).also { sharingRepository = it }
+    )
+
+    /** Waits for what the sharing actions started without waiting, so that nothing of this device's runs on unseen. */
+    suspend fun awaitBackground() {
+        while (true) {
+            // The repositories' own scopes are the children, and what they launch theirs.
+            val running = background.children.flatMap { it.children }.toList()
+            if (running.isEmpty()) return
+            running.forEach { it.join() }
+        }
+    }
 
     /** The library by file name, as text. */
     val contents get() = library.files.entries.associate { (key, bytes) -> key.name to bytes.decodeToString() }
 
     /** A run that must complete, after which the index is kept and the synced preferences and shared copies settled. */
-    suspend fun sync(cloud: FakeSyncProvider, deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK) {
+    suspend fun sync(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK) {
         assertIs<SyncEngine.Result.Completed>(attempt(cloud, deletionPolicy))
     }
+
+    suspend fun sync(cloud: FakeSyncProvider, deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK) = sync(cloudOf(cloud), deletionPolicy)
+
+    suspend fun attempt(cloud: FakeSyncProvider, deletionPolicy: SyncDeletionPolicy) = attempt(cloudOf(cloud), deletionPolicy)
 
     /**
      * A run however it ends, keeping the index the way `SyncRunner` does: a completed run's, with the synced preferences
      * and the shared copies settled after it, and otherwise the last one the engine reported, so that a run that stops,
      * fails or asks first keeps the files it did move. Every index the run reported is kept in [writtenIndexes] as well.
      */
-    suspend fun attempt(cloud: FakeSyncProvider, deletionPolicy: SyncDeletionPolicy): SyncEngine.Result {
+    suspend fun attempt(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy): SyncEngine.Result {
         var reported: (() -> SyncIndexDocument)? = null
         writtenIndexes.clear()
         writtenIndexes += index
         val result = try {
             synchronize(
                 local = library,
-                provider = cloud,
+                provider = providerFor(cloud),
                 document = index,
                 setlistComparison = DayBlindSetlistComparison,
                 lock = lock,
@@ -160,22 +203,24 @@ internal class Device(
 
     /**
      * The app killed during or right after the last [attempt], before it wrote the index it ended with: what the next
-     * launch finds is one of the [writtenIndexes], picked by [random], which the launch marks as finished.
+     * launch finds is one of the [writtenIndexes], picked by [random], which the launch marks as finished, in a process
+     * of its own over the stored connections.
      */
     fun killed(random: Random) {
         index = writtenIndexes.random(random).markedAsFinished()
+        providers.clear()
     }
 
     /**
      * The preferences and the shared copies after a completed run, failing as `SyncRunner`'s steps fail: what ends a run
      * ends it with the engine's index kept, and anything else is that step's problem alone.
      */
-    private suspend fun settle(cloud: FakeSyncProvider, completed: SyncEngine.Result.Completed) {
+    private suspend fun settle(cloud: TestCloud, completed: SyncEngine.Result.Completed) {
         val unchanged = preferencesSync?.unchangedIn(index, accountIdOf(cloud), completed.documentRevisions)
         index = completed.index
         val settled = afterRun {
             preferencesSync?.synchronize(
-                provider = cloud,
+                provider = providerFor(cloud),
                 base = completed.index.syncedPreferences,
                 unchanged = unchanged,
                 keptFileNames = completed.summary.failed,
@@ -195,7 +240,7 @@ internal class Device(
                 logger = Logger.Standard,
                 buildNumber = buildNumber,
             ).synchronize(
-                folder = cloud,
+                folder = providerFor(cloud),
                 index = completed.index.toIndex(LibraryCollections.all),
                 sharedFiles = completed.sharedFiles,
                 registryRevision = completed.documentRevisions[SharedLinksFormat.NAME],
@@ -224,6 +269,8 @@ internal class Device(
     /** Disconnecting and connecting the same account again, which forgets the index, the mirror, and the journal. */
     suspend fun reconnect() {
         index = SyncIndexDocument()
+        connections.clear()
+        providers.clear()
         mirror.clear()
         sharedLinksJournal.clear()
     }
@@ -241,9 +288,9 @@ internal class Device(
     suspend fun journal(entry: SharedLinksJournal.Entry) = sharedLinksJournal.append(listOf(entry))
 
     /** A run whatever it comes to; only [sync] keeps what a completed one leaves. */
-    suspend fun syncResult(cloud: FakeSyncProvider, deletionPolicy: SyncDeletionPolicy) = synchronize(
+    suspend fun syncResult(cloud: TestCloud, deletionPolicy: SyncDeletionPolicy) = synchronize(
         local = library,
-        provider = cloud,
+        provider = providerFor(cloud),
         document = index,
         setlistComparison = DayBlindSetlistComparison,
         lock = lock,
@@ -252,5 +299,5 @@ internal class Device(
     )
 
     /** The same person's account on whichever service [cloud] is, filed as [ACCOUNT_ID] is on Dropbox. */
-    private fun accountIdOf(cloud: FakeSyncProvider) = "${cloud.id.id}:${ACCOUNT_ID.substringAfter(':')}"
+    private fun accountIdOf(cloud: TestCloud) = "${cloud.id.id}:${ACCOUNT_ID.substringAfter(':')}"
 }

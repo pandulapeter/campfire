@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksEntry
-import com.pandulapeter.campfire.data.sync.implementation.shared.registry
 import kotlinx.coroutines.flow.first
 import kotlin.random.Random
 
@@ -39,7 +38,7 @@ import kotlin.random.Random
  *   and the files those songs name (each the folder's bytes), compared as whole sets, or is orphaned where the folder
  *   has no such item.
  */
-internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val random: Random) {
+internal class SimulatedSharing(private val cloud: TestCloud, private val random: Random) {
 
     /** The items a user deleted, by kind and folded name, which is what may stop a share of them. */
     private val deletedNames = mutableSetOf<String>()
@@ -99,7 +98,7 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
 
     /** Stop sharing everything, pressed on [device]: every share and copy there is now. */
     suspend fun stopEverything(device: Device): String {
-        val shareIds = cloud.registry().links.map { it.shareId } + cloud.sharedFiles.keys
+        val shareIds = cloud.view().registry().links.map { it.shareId } + cloud.view().sharedFiles.keys
         stoppedByUser += shareIds
         stopping += shareIds
         // What it meets is deleted whatever was uploaded before, a leftover included.
@@ -119,7 +118,7 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
         return "stops sharing everything: ${failure ?: "stopped"}"
     }
 
-    private fun isUnlisted(shareId: String) = cloud.registry().links.none { it.shareId == shareId }
+    private fun isUnlisted(shareId: String) = cloud.view().registry().links.none { it.shareId == shareId }
 
     /** Whether a stop noted for [device]'s next run waits in its journal, which a disconnect would forget. */
     suspend fun hasPendingStops(device: Device) = device.sharing(cloud).hasPendingStops.first()
@@ -152,19 +151,19 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
 
     /** Records the names the list gives its shares now, and checks that none stopped without a user stopping it. */
     fun observe() {
-        val links = cloud.registry().links
+        val links = cloud.view().registry().links
         links.forEach { namesOf.getOrPut(it.shareId) { mutableSetOf() } += it.folded() }
         namesOf.forEach { (shareId, names) ->
             val isListed = links.any { it.shareId == shareId }
-            val isCopied = shareId in cloud.sharedFiles
+            val isCopied = shareId in cloud.view().sharedFiles
             verify((isListed && isCopied) || shareId in stoppedByUser || names.any { it in deletedNames }) {
                 "Share $shareId of ${names.joinToString()} stopped (listed: $isListed, copy: $isCopied) though nobody stopped it or deleted its item"
             }
         }
         links.filter { it.copyMissing }.forEach { entry ->
-            verify(entry.shareId !in cloud.sharedFiles) { "Share ${entry.shareId} of ${entry.fileName} is marked dead while its copy is there" }
+            verify(entry.shareId !in cloud.view().sharedFiles) { "Share ${entry.shareId} of ${entry.fileName} is marked dead while its copy is there" }
         }
-        stopped.keys.filter { it in cloud.sharedFiles && it !in stopping }.forEach { shareId ->
+        stopped.keys.filter { it in cloud.view().sharedFiles && it !in stopping }.forEach { shareId ->
             val leftover = leftovers[shareId] ?: throw AssertionError("The stopped share $shareId still has its copy")
             verify(leftover.isUnderWay || !leftover.isClean) { "The stopped share $shareId has its copy back after the run that uploaded it ended cleanly" }
         }
@@ -182,9 +181,10 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
      * within the budgets, so the files the songs name all belong in the copy.
      */
     fun checkSettled() {
-        val folder = cloud.files.filter { (key, file) -> key.kind != LibraryCollections.FILES || isIntact(key, file.first) }
-            .entries.associate { (key, file) -> key.folded() to (key to file.first.decodeToString()) }
-        cloud.registry().links.filterNot { it.copyMissing }.forEach { entry ->
+        val view = cloud.view()
+        val folder = view.files.filter { (key, file) -> key.kind != LibraryCollections.FILES || isIntact(key, file.bytes) }
+            .associate { (key, file) -> key.folded() to (key to file.bytes.decodeToString()) }
+        cloud.view().registry().links.filterNot { it.copyMissing }.forEach { entry ->
             val item = folder[entry.folded()]?.second
             if (item == null) {
                 verify(entry.state == SharedLinksEntry.STATE_ORPHANED) { "Share ${entry.shareId} of the missing ${entry.fileName} is ${entry.state}" }
@@ -203,7 +203,7 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
             val expected = (listOf(entry.fileName to item) + songs + files).toMap()
             // A file whose folder copy is damaged past repair (`run/CLAUDE.md`) no device holds, so a copy built since
             // lacks it, while one built before keeps the intact file.
-            val copy = entriesOf(cloud.sharedFiles.getValue(entry.shareId).first.decodeToString()).filterNot { (name, text) ->
+            val copy = entriesOf(view.copyOf(entry.shareId)).filterNot { (name, text) ->
                 val file = name.removePrefix(IMAGES_FOLDER)
                 name.startsWith(IMAGES_FOLDER) && IMAGES_FOLDER + file !in expected && file in named &&
                     isIntact(SyncKey(kind = LibraryCollections.FILES, name = file), text.encodeToByteArray())
@@ -213,13 +213,13 @@ internal class SimulatedSharing(private val cloud: FakeSyncProvider, private val
     }
 
     /** The list and the copies, for telling whether a round of runs moved anything. */
-    fun state() = cloud.registry().links.map { "${it.shareId}=${it.fileName}/${it.state}/${it.copyMissing}" } +
-        cloud.sharedFiles.entries.map { (shareId, file) -> "$shareId@${file.second}" }
+    fun state() = cloud.view().registry().links.map { "${it.shareId}=${it.fileName}/${it.state}/${it.copyMissing}" } +
+        cloud.view().sharedFiles.entries.map { (shareId, file) -> "$shareId@${file.revision}" }
 
-    fun describe() = "Shares: " + cloud.registry().links.joinToString { entry ->
+    fun describe() = "Shares: " + cloud.view().registry().links.joinToString { entry ->
         "${entry.shareId}=${entry.fileName} (${entry.state}${if (entry.copyMissing) ", copy missing" else ""}): " +
-            cloud.sharedFiles[entry.shareId]?.first?.decodeToString()?.substringAfter('\n')
-    } + "\nCopies: " + cloud.sharedFiles.keys.sorted().joinToString()
+            cloud.view().sharedFiles[entry.shareId]?.bytes?.decodeToString()?.substringAfter('\n')
+    } + "\nCopies: " + cloud.view().sharedFiles.keys.sorted().joinToString()
 
     /**
      * Fails the simulation even where it is checked inside a request the app's code makes, whose failures that code

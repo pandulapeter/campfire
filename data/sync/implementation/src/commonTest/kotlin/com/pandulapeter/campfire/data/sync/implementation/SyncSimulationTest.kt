@@ -9,27 +9,57 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation
 
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * [SyncSimulation] over a fixed list of seeds, so that a failure names a seed that replays it step by step. Run with
- * many more seeds by hand when sync changes; the ones here keep the suite to a few seconds.
+ * [SyncSimulation] over a fixed list of seeds, on every cloud a subclass names, so that a failure names a seed that
+ * replays it step by step. Run with many more seeds by hand when sync changes; the ones here keep the suite to a few
+ * seconds.
  *
- * The seeds run on one thread with no virtual delays, so the whole list is CPU time against `runTest`'s wall-clock
- * timeout; a few seconds on a developer machine is more than its default minute on a busy two-core CI runner.
+ * The seeds run on one thread with no virtual delays but the providers' own, so the whole list is CPU time against
+ * `runTest`'s wall-clock timeout; a few seconds on a developer machine is more than its default minute on a busy
+ * two-core CI runner.
  */
-class SyncSimulationTest {
+abstract class SyncSimulationTest {
+
+    /** How many seeds a run takes, fewer where each costs more. */
+    abstract val seeds: Int
+
+    /** The cloud the simulation of [seed] syncs with, on the test's scheduler. */
+    internal abstract fun TestScope.cloudOf(seed: Int): TestCloud
 
     @Test
     fun `random edits and runs on several devices never lose a saved version and settle on one library`() =
         runTest(timeout = 10.minutes) {
-            (1..SEEDS).forEach { seed -> SyncSimulation(seed = seed, steps = STEPS).run(this) }
+            (1..seeds).forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed)).run(this) }
         }
 
     private companion object {
-        const val SEEDS = 1000
         const val STEPS = 60
     }
+}
+
+/**
+ * The in-memory folder: odd seeds stand a service with exact names in for Dropbox, and every other pair of seeds a
+ * provider that confirms an absence before the engine acts on it (`SyncFolder.stillHolds`).
+ */
+class FakeProviderSyncSimulationTest : SyncSimulationTest() {
+
+    override val seeds = 1000
+
+    override fun TestScope.cloudOf(seed: Int) = FakeCloud(
+        FakeSyncProvider(ignoresCase = seed % 2 == 0, resolvesListedNames = seed % 2 != 0, confirmsAbsences = seed / 2 % 2 != 0),
+    )
+}
+
+/** Google Drive's real provider on the in-memory Drive. */
+class GoogleDriveSyncSimulationTest : SyncSimulationTest() {
+
+    override val seeds = 1000
+
+    override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler))
 }

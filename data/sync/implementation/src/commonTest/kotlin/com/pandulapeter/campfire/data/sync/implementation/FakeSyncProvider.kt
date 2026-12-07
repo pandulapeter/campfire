@@ -67,7 +67,7 @@ internal class FakeSyncProvider(
     private val account: SyncAccount? = null,
     private val ignoresCase: Boolean = false,
     private val resolvesListedNames: Boolean = false,
-    private val confirmsAbsences: Boolean = false,
+    val confirmsAbsences: Boolean = false,
     override val id: SyncProviderId = SyncProviderId.DROPBOX,
     override val redirect: OAuthRedirectConfiguration = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
 ) : SyncProvider {
@@ -78,6 +78,9 @@ internal class FakeSyncProvider(
     var listCount = 0
 
     var onList: suspend () -> Unit = {}
+
+    /** Runs before a listing (with null) and before a download (with its file), ahead of [onList] and [onDownload]. */
+    var onRequest: suspend (SyncKey?) -> Unit = {}
 
     var connected = true
 
@@ -150,6 +153,7 @@ internal class FakeSyncProvider(
     override suspend fun storedAccount() = null
 
     override suspend fun list(): RemoteListing {
+        onRequest(null)
         onList()
         val fault = listingFault.also { listingFault = null }
         val folder = when (fault) {
@@ -228,6 +232,7 @@ internal class FakeSyncProvider(
     override suspend fun download(kind: SyncCollection, name: String, maxSize: Long): RemoteDocument {
         val key = SyncKey(kind = kind, name = name)
         downloadCounts[key] = (downloadCounts[key] ?: 0) + 1
+        onRequest(key)
         onDownload(key)
         val (bytes, revision) = files.getValue(stored(key))
         val size = sizes[key] ?: bytes.size.toLong()

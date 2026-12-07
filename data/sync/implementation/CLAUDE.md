@@ -82,7 +82,15 @@ stop holding while another device's run uploads the copy (`SimulatedSharing`), a
 song's ever lost, while an editor's unsaved text holds some, a writer outside Campfire overwrites folder copies, and
 every device's clock is off in its own way; no device may hold a file whose bytes are not what its name says. A
 failure prints its seed and steps (share ids aside, which are random), and a change to sync is worth a run by hand with
-far more seeds (and a longer `runTest` timeout). The upgrade-5.2.0 test resources, here and in
+far more seeds (and a longer `runTest` timeout).
+
+Both suites run over every cloud (`TestCloud`, a subclass each): the in-memory `FakeSyncProvider`, and Google Drive's
+real provider built through its public factory on `FakeDrive` (`DriveCloud`), each device with credentials and, per
+process, a provider of its own. Drive's folder is read from `FakeDrive` itself, never through a provider; its faults
+strike between the HTTP requests of a call (another device's run, an answer lost after the request landed, a refusal,
+the process ending), and its listing faults are the lag and the hidden files of that device's requests alone.
+
+The upgrade-5.2.0 test resources, here and in
 `:data:source:local:implementation`, are what the 5.2.0 release's own code wrote; never regenerate them with today's
 code, which would agree with itself whatever it reads. Further fixtures follow `data/CLAUDE.md`'s Stored formats
 rule.

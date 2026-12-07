@@ -51,5 +51,11 @@ kotlin {
                 implementation(libs.kotlin.serialization.json)
             }
         }
+        // The engine's end-to-end suites run over every cloud: Google Drive's through its public factory, on the
+        // in-memory Drive (TwoDeviceSyncTest, SyncSimulationTest).
+        commonTest.dependencies {
+            implementation(project(":data:source:remote:implementation"))
+            implementation(project(":data:source:remote:testing"))
+        }
     }
 }
