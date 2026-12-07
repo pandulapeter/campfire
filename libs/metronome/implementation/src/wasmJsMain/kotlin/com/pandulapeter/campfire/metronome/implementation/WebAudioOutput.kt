@@ -224,18 +224,46 @@ internal class WebAudioOutput : AudioOutput {
     }
 }
 
-private fun installAudio(): Unit = js(
+internal fun installAudio(): Unit = js(
     """{
         if (window.__campfireMetronome) return;
         var metronome = window.__campfireMetronome = { context: null, master: null, buffers: {}, sources: new Set(), hits: [], backing: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
-        // The level a backing hit's damping has brought it to at a time, which a cut or a fade ramps down from: setting
-        // its full level there would raise a sound already dying away.
+        // The level a backing hit's gain is at at a time, which a cut or a fade ramps down from: setting its full level
+        // there would raise a sound already dying away. That is the last ramp down's line where one was scheduled, else
+        // the damping's: a straight line, or the room's exponential and the straight line it is faded out along.
         metronome.levelAt = function (hit, time) {
+            if (hit.rampTo !== undefined && time > hit.rampFrom) {
+                return time >= hit.rampTo ? 0 : hit.rampLevel * (1 - (time - hit.rampFrom) / (hit.rampTo - hit.rampFrom));
+            }
             if (!(hit.dampAt >= 0) || time <= hit.dampAt) return hit.level;
-            if (time >= hit.dampAt + hit.dampSeconds) return 0;
-            if (hit.dampTimeConstant >= 0) return hit.level * Math.exp(-(time - hit.dampAt) / hit.dampTimeConstant);
-            return hit.level * (1 - (time - hit.dampAt) / hit.dampSeconds);
+            var dampEnd = hit.dampAt + hit.dampSeconds;
+            if (time >= dampEnd) return 0;
+            if (hit.dampTimeConstant < 0) return hit.level * (1 - (time - hit.dampAt) / hit.dampSeconds);
+            var exponential = function (at) { return hit.level * Math.exp(-(at - hit.dampAt) / hit.dampTimeConstant); };
+            if (hit.fadeAt !== undefined && time > hit.fadeAt) return exponential(hit.fadeAt) * (dampEnd - time) / (dampEnd - hit.fadeAt);
+            return exponential(time);
+        };
+        // Ramps a backing hit's gain to zero over the given seconds from a time, continuing the curve up to it. Cancelling
+        // from that time removes a straight ramp ending after it, and the gain would hold the level before that ramp (its
+        // full level, or where the ramp began) up to the time and then step: so where the time falls inside a straight
+        // segment (the damping's, the room's fade, an earlier ramp down) the segment is ended there with a ramp of its own.
+        // Decided from the times kept on the hit, since an earlier ramp down leaves a ramp, not a set value, before it.
+        metronome.rampDown = function (hit, at, seconds) {
+            var level = metronome.levelAt(hit, at);
+            var isInsideRamp;
+            if (hit.rampTo !== undefined && at > hit.rampFrom) {
+                isInsideRamp = at < hit.rampTo;
+            } else {
+                var dampEnd = hit.dampAt + hit.dampSeconds;
+                isInsideRamp = hit.dampAt >= 0 && at > hit.dampAt && at < dampEnd && (hit.dampTimeConstant < 0 || (hit.fadeAt !== undefined && at > hit.fadeAt));
+            }
+            hit.gain.gain.cancelScheduledValues(at);
+            if (isInsideRamp) hit.gain.gain.linearRampToValueAtTime(level, at); else hit.gain.gain.setValueAtTime(level, at);
+            hit.gain.gain.linearRampToValueAtTime(0, at + seconds);
+            hit.rampFrom = at;
+            hit.rampLevel = level;
+            hit.rampTo = at + seconds;
         };
         metronome.onGesture = function () {
             if (!AudioContextType) return;

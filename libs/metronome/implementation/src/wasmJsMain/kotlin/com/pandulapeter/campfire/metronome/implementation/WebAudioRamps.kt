@@ -54,9 +54,7 @@ internal fun playBacking(
         var metronome = window.__campfireMetronome;
         if (cutsOpenHat) metronome.backing.forEach(function (other) {
             if (!other.isOpenHat || other.start >= time || other.endsAt <= time) return;
-            other.gain.gain.cancelScheduledValues(time);
-            other.gain.gain.setValueAtTime(metronome.levelAt(other, time), time);
-            other.gain.gain.linearRampToValueAtTime(0, time + cutSeconds);
+            metronome.rampDown(other, time, cutSeconds);
             other.endsAt = time + cutSeconds;
             try { other.source.stop(time + cutSeconds * 2); } catch (error) {}
         });
@@ -66,8 +64,10 @@ internal fun playBacking(
         gainNode.gain.value = gain;
         source.connect(gainNode);
         gainNode.connect(metronome.master);
-        var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat, dampAt: dampAt, dampSeconds: dampSeconds, dampTimeConstant: dampTimeConstant };
+        var hit = { source: source, gain: gainNode, level: gain, start: time, endsAt: time + source.buffer.duration, isOpenHat: isOpenHat, dampAt: -1, dampSeconds: dampSeconds, dampTimeConstant: dampTimeConstant };
+        // A damping that would end after the sound does is never scheduled, so the hit's level is not taken to follow it.
         if (dampAt >= 0 && dampAt + dampSeconds < hit.endsAt) {
+            hit.dampAt = dampAt;
             hit.endsAt = dampAt + dampSeconds;
             gainNode.gain.setValueAtTime(gain, dampAt);
             if (dampTimeConstant < 0) {
@@ -77,6 +77,7 @@ internal fun playBacking(
                 if (isFinite(dampTimeConstant)) gainNode.gain.setTargetAtTime(0, dampAt, dampTimeConstant);
                 gainNode.gain.setValueAtTime(metronome.levelAt(hit, fadeAt), fadeAt);
                 gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
+                hit.fadeAt = fadeAt;
             }
         }
         metronome.sources.add(source);
@@ -107,9 +108,7 @@ internal fun fadeOutWebBacking(time: Double, fadeSeconds: Double): Unit = js(
             }
             // A hi-hat already cut is left to its cut: setting its level again would bring it back.
             if (hit.endsAt <= at) return;
-            hit.gain.gain.cancelScheduledValues(at);
-            hit.gain.gain.setValueAtTime(metronome.levelAt(hit, at), at);
-            hit.gain.gain.linearRampToValueAtTime(0, at + fadeSeconds);
+            metronome.rampDown(hit, at, fadeSeconds);
             // So that a closed hi-hat after it finds it ended, and does not set its level again.
             hit.endsAt = at + fadeSeconds;
             try { hit.source.stop(at + fadeSeconds * 2); } catch (error) {}

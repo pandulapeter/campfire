@@ -129,7 +129,10 @@ heard at start and stop); a stop flushes only once its fade has been heard.
   the session's clock starts, every later one before the clock is read for that pull), freed once neither the playing
   loop nor one coming in uses them, and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut
   hi-hat, and the backing's fade are ramps there too, each from the level the others left. A click or a backing hit more
-  than 5 ms past (a stalled tab) is dropped, never played late in a burst.
+  than 5 ms past (a stalled tab) is dropped, never played late in a burst. Tested in headless Chrome
+  (`wasmJsBrowserTest`): the ramps rendered on an `OfflineAudioContext`, the scheduling on a real one, which
+  `gradle/karma.config.d/audio.js` launches Chrome without its autoplay policy for; the tests share one page, so each
+  puts back what it set of `window.__campfireMetronome`.
   Clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by `metronome-timer.js` in
   `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes (or creates) the context
   on every press and key, before Compose sees it, installed only while `Metronome.setStartable` says a screen can start

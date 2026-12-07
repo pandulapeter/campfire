@@ -1,0 +1,108 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
+package com.pandulapeter.campfire.metronome.implementation
+
+import kotlinx.coroutines.await
+import kotlinx.coroutines.test.runTest
+import kotlin.js.Promise
+import kotlin.math.exp
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/**
+ * The backing's ramps on an `OfflineAudioContext`, which no autoplay policy holds back and which renders the same every
+ * time: a buffer of ones played through a hit's gain node renders that gain, so the output is the gain curve itself.
+ */
+class WebAudioRampsTest {
+
+    @Test
+    fun `a backing fading halfway through a hit’s release never rises above the release’s line`() = runTest {
+        val samples = render {
+            playBacking(key = ONES, time = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.5, dampSeconds = 1.0, dampTimeConstant = -1.0)
+            fadeOutWebBacking(time = 1.0, fadeSeconds = 0.2)
+        }
+        assertRampedDown(samples, rampAt = 1.0, rampSeconds = 0.2) { time -> if (time <= 0.5) 1.0 else 1 - (time - 0.5) }
+    }
+
+    @Test
+    fun `a backing fading inside the room’s tail fade ramps down from where the tail fade has reached`() = runTest {
+        val timeConstant = 0.5
+        val samples = render {
+            playBacking(key = ONES, time = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = false, cutSeconds = 0.0, dampAt = 0.2, dampSeconds = 1.0, dampTimeConstant = timeConstant, fadeSeconds = 0.25)
+            fadeOutWebBacking(time = 1.05, fadeSeconds = 0.2)
+        }
+        val fadeLevel = exp(-(0.95 - 0.2) / timeConstant)
+        assertRampedDown(samples, rampAt = 1.05, rampSeconds = 0.2) { time ->
+            when {
+                time <= 0.2 -> 1.0
+                time <= 0.95 -> exp(-(time - 0.2) / timeConstant)
+                else -> fadeLevel * (1.2 - time) / 0.25
+            }
+        }
+    }
+
+    @Test
+    fun `a closed hat cutting an open one mid-fade ramps it down from where the fade has reached`() = runTest {
+        val samples = render {
+            playBacking(key = ONES, time = 0.0, gain = 1.0, cutsOpenHat = false, isOpenHat = true, cutSeconds = 0.0, dampAt = -1.0, dampSeconds = 0.0, dampTimeConstant = -1.0)
+            fadeOutWebBacking(time = 0.5, fadeSeconds = 0.5)
+            playBacking(key = ZEROS, time = 0.75, gain = 1.0, cutsOpenHat = true, isOpenHat = false, cutSeconds = 0.1, dampAt = -1.0, dampSeconds = 0.0, dampTimeConstant = -1.0)
+        }
+        assertRampedDown(samples, rampAt = 0.75, rampSeconds = 0.1) { time -> if (time <= 0.5) 1.0 else 1 - (time - 0.5) / 0.5 }
+    }
+
+    /** Renders what [schedule] plays on a fresh offline context of [SECONDS], with a buffer of ones and one of zeros. */
+    private suspend fun render(schedule: () -> Unit): List<Double> = withMetronomeFieldsRestored {
+        openOfflineContext(SAMPLE_RATE, SECONDS)
+        schedule()
+        val rendered = renderOffline().await<JsAny>()
+        List(SAMPLE_RATE * SECONDS) { renderedSampleAt(rendered, it) }
+    }
+
+    /**
+     * Asserts that [samples] never rise above the [curve] the gain followed up to [rampAt], nor after it above the line
+     * from where that curve had reached down to silence over [rampSeconds].
+     */
+    private fun assertRampedDown(samples: List<Double>, rampAt: Double, rampSeconds: Double, curve: (time: Double) -> Double) {
+        val rampLevel = curve(rampAt)
+        samples.forEachIndexed { index, sample ->
+            val time = index.toDouble() / SAMPLE_RATE
+            val line = if (time <= rampAt) curve(time) else rampLevel * (1 - (time - rampAt) / rampSeconds)
+            assertTrue(sample <= maxOf(0.0, line) + TOLERANCE, "The gain is $sample at $time s, above its line's $line")
+        }
+    }
+
+    private companion object {
+        const val SAMPLE_RATE = 8000
+        const val SECONDS = 2
+        const val TOLERANCE = 0.002
+        const val ONES = "ones"
+        const val ZEROS = "zeros"
+    }
+}
+
+private fun openOfflineContext(sampleRate: Int, seconds: Int): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        metronome.context = new OfflineAudioContext(1, sampleRate * seconds, sampleRate);
+        metronome.master = metronome.context.createGain();
+        metronome.master.connect(metronome.context.destination);
+        metronome.backing = [];
+        var ones = metronome.context.createBuffer(1, sampleRate * seconds, sampleRate);
+        ones.getChannelData(0).fill(1);
+        metronome.buffers = { ones: ones, zeros: metronome.context.createBuffer(1, sampleRate * seconds, sampleRate) };
+    }"""
+)
+
+private fun renderOffline(): Promise<JsAny> = js("window.__campfireMetronome.context.startRendering().then(function (buffer) { return buffer.getChannelData(0); })")
+
+private fun renderedSampleAt(rendered: JsAny, index: Int): Double = js("rendered[index]")
