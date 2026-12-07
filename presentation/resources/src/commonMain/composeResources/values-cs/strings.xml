@@ -1324,6 +1324,7 @@
     <string name="song_details_chord_letters">%1$s, tedy %2$s</string>
     <string name="song_details_chord_degree">%1$s, stupeň %2$s</string>
     <string name="song_details_chord_shape_choose">Vybrat hmat akordu – %1$s</string>
+    <string name="song_details_chord_play">Přehrát akord</string>
     <string name="song_details_chord_shape_capo">Hmat %1$s, kapodastr %2$s</string>
     <string name="song_details_chord_sounding_capo">Zní jako %1$s, kapodastr %2$s</string>
     <string name="song_details_capo_shapes">%1$s (hmaty %2$s)</string>

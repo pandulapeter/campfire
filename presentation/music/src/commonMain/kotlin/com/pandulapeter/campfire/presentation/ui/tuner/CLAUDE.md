@@ -20,8 +20,6 @@ What the Tuner tab and song details' tuner sheet share.
 - **Nothing of the tuner outlives its screen** (`metronome/SoundLifetime.kt`): it stops whenever the top of the back
   stack changes, whenever the tuner sheet is no longer the visible dialog, and on exit; `TunerListeningEffect` follows the screen's lifecycle (app hidden, screen locked, required update drawn over),
   so the recording indicator is lit exactly while a tuner shows.
-- The scale sheet's play steps through its notes as tones, each replacing the last; it ends with its sheet and with
-  `stopTuner`; a note the platform refuses ends the run.
 
 ### Microphone permission
 

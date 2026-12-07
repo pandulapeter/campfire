@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.presentation.ui.chords.ScaleChipRow
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 
 /**
  * A chord of the Chords tab with every way it can be played, the song's chord sheet ([ChordShapeSheet]) with no song
@@ -44,11 +45,12 @@ import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
  * it, named under the title as the song's sheet names them (`G shape, capo 2`), and the one picked is stored for the
  * shape's chord ([SongChord.shapeChord]). The tuning is the one the tab drew the chord for, which nothing can change while the sheet covers the tab; an
  * instrument without shapes, which leaves the tab nothing to draw, closes it. It ends in the scales to play over the
- * chord ([ScaleChipRow]), each opening the scale sheet over it.
+ * chord ([ScaleChipRow]), each opening the scale sheet over it. Its header plays the marked shape, as the song's does.
  */
 @Composable
 fun ChordReferenceSheet(
     preferencesController: PreferencesController,
+    phrasePlayer: PhrasePlayer,
     dialogHost: DialogHost,
     dialog: DialogType.ChordReference,
 ) {
@@ -63,6 +65,9 @@ fun ChordReferenceSheet(
     CampfireBottomSheet(
         title = textResource(Res.string.song_details_chord_shape_choose, chord.name),
         subtitle = chordNoteNames(chord, notation),
+        actions = (selection.shape ?: shapes.firstOrNull())?.let { shape ->
+            { ChordPlayButton(phrasePlayer = phrasePlayer, shape = shape, tuning = tuning, capo = chord.capo) }
+        },
         onDismiss = { dialogHost.dismissSheet(dialog) },
     ) { contentPadding ->
         key(chord.shapeChord.id, tuning) {

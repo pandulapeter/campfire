@@ -15,13 +15,13 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 
 /**
  * Sound and listening end with what they were started on: the click with its screen, the tuner with its tab or the
- * song its sheet is over, a scale with its sheet. The view model registers [onBackStackChanged] with the navigator and
+ * song its sheet is over, a scale or a chord with its sheet. The view model registers [onBackStackChanged] with the navigator and
  * [onBeforeDialogChange] with the dialog host.
  */
 class SoundLifetime(
     private val metronome: Metronome,
     private val stopTuner: () -> Unit,
-    private val stopScale: () -> Unit,
+    private val stopPhrase: () -> Unit,
     private val dismissTunerSheet: () -> Unit,
 ) {
 
@@ -48,7 +48,11 @@ class SoundLifetime(
         if (dialogType is DialogType.Export || dialogType is DialogType.Tuner) metronome.stop()
         // The tuner sheet listens for as long as it is up and not a moment longer, as the Tuner tab does.
         if (previousDialog is DialogType.Tuner && dialogType !is DialogType.Tuner) stopTuner()
-        // A scale plays only under the sheet that shows it: closed, or covered by a chord's sheet, it stops.
-        if (previousDialog is DialogType.Scale && dialogType != previousDialog) stopScale()
+        // A scale or a chord plays only under the sheet that shows it: closed, or covered by another sheet (a chord's over
+        // a scale's, a scale's over a chord's), it stops.
+        if (previousDialog.playsPhrase && dialogType != previousDialog) stopPhrase()
     }
 }
+
+/** Whether this is a sheet that plays its notes: a scale's, or a chord's, from a song or the Chords tab. */
+internal val DialogType?.playsPhrase get() = this is DialogType.Scale || this is DialogType.ChordShape || this is DialogType.ChordReference

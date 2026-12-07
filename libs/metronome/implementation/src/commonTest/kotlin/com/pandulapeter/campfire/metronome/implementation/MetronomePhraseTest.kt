@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -64,7 +65,7 @@ class MetronomePhraseTest {
         assertEquals(PhrasePlayback.Playing(cuedHit = 1), engine.phrase.value)
         output.heardFrame = FRAMES_PER_SECOND
         advanceTimeBy(30)
-        assertEquals(PhrasePlayback.Stopped(), engine.phrase.value)
+        assertEquals(null, (engine.phrase.value as PhrasePlayback.Stopped).reason)
         assertEquals(0, output.stopCount)
         advanceTimeBy(2_000)
         assertEquals(1, output.stopCount)
@@ -89,7 +90,7 @@ class MetronomePhraseTest {
         output.heardFrame = FRAMES_PER_SECOND
         advanceTimeBy(30)
         assertEquals(1, fades)
-        assertEquals(PhrasePlayback.Stopped(), engine.phrase.value)
+        assertEquals(null, (engine.phrase.value as PhrasePlayback.Stopped).reason)
     }
 
     @Test
@@ -108,12 +109,26 @@ class MetronomePhraseTest {
     }
 
     @Test
+    fun `a second refusal is told as the first was`() = runTest {
+        output.result = AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
+        val engine = engine()
+        val endings = mutableListOf<PhrasePlayback>()
+        backgroundScope.launch { engine.phrase.collect { endings += it } }
+        runCurrent()
+        repeat(2) {
+            engine.play(hits, referencePitch = 440)
+            runCurrent()
+        }
+        assertEquals(listOf(null, MetronomeStopReason.AUDIO_REFUSED, MetronomeStopReason.AUDIO_REFUSED), endings.map { (it as PhrasePlayback.Stopped).reason })
+    }
+
+    @Test
     fun `a refused output ends the phrase with its reason`() = runTest {
         output.result = AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
         val engine = engine()
         engine.play(hits, referencePitch = 440)
         runCurrent()
-        assertEquals(PhrasePlayback.Stopped(MetronomeStopReason.AUDIO_REFUSED), engine.phrase.value)
+        assertEquals(MetronomeStopReason.AUDIO_REFUSED, (engine.phrase.value as PhrasePlayback.Stopped).reason)
     }
 
     /** Lets the stream hand the phrase over from frame zero, and answers the frames its hits were placed at. */

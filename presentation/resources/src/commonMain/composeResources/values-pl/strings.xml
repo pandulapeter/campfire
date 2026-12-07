@@ -1319,6 +1319,7 @@
     <string name="song_details_chord_letters">%1$s, czyli %2$s</string>
     <string name="song_details_chord_degree">%1$s, stopień %2$s</string>
     <string name="song_details_chord_shape_choose">Wybierz chwyt akordu – %1$s</string>
+    <string name="song_details_chord_play">Zagraj akord</string>
     <string name="song_details_chord_shape_capo">Chwyt %1$s, kapodaster %2$s</string>
     <string name="song_details_chord_sounding_capo">Brzmi jak %1$s, kapodaster %2$s</string>
     <string name="song_details_capo_shapes">%1$s (chwyty %2$s)</string>

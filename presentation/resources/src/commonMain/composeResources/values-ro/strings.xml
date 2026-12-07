@@ -1328,6 +1328,7 @@
     <string name="song_details_chord_letters">%1$s, adică %2$s</string>
     <string name="song_details_chord_degree">%1$s, treapta %2$s</string>
     <string name="song_details_chord_shape_choose">Alege poziția acordului - %1$s</string>
+    <string name="song_details_chord_play">Redă acordul</string>
     <string name="song_details_chord_shape_capo">Poziție %1$s, capodastru %2$s</string>
     <string name="song_details_chord_sounding_capo">Sună ca %1$s, capodastru %2$s</string>
     <string name="song_details_capo_shapes">%1$s (poziții de %2$s)</string>

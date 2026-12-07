@@ -1282,6 +1282,7 @@
     <string name="song_details_chord_letters">%1$s, δηλαδή %2$s</string>
     <string name="song_details_chord_degree">%1$s, βαθμίδα %2$s</string>
     <string name="song_details_chord_shape_choose">Επιλογή σχήματος συγχορδίας - %1$s</string>
+    <string name="song_details_chord_play">Αναπαραγωγή της συγχορδίας</string>
     <string name="song_details_chord_shape_capo">Σχήμα %1$s, καπό %2$s</string>
     <string name="song_details_chord_sounding_capo">Ακούγεται ως %1$s, καπό %2$s</string>
     <string name="song_details_capo_shapes">%1$s (σχήματα %2$s)</string>

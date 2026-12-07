@@ -44,7 +44,7 @@ public interface Tuner {
 
     /**
      * Plays [note] (a MIDI note number) at [referencePitch] until [stopTone], replacing a tone that already sounds. A tone
-     * the platform will not play is never shown as [TunerState.tone] and counts in [TunerState.refusedTones].
+     * the platform will not play is never shown as [TunerState.tone].
      */
     public fun playTone(note: Int, referencePitch: Int)
 

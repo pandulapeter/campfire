@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -78,6 +79,9 @@ class MetronomeController(
 
     /** One item per click as it is heard, which the flash and the haptics are driven from and nothing else. */
     val metronomeBeats = metronome.beats
+
+    /** What the scale and chord sheets play, on the same engine and clock as the click. */
+    val phrasePlayer = PhrasePlayer(scope = scope, metronome = metronome, userPreferences = userPreferences)
 
     /**
      * The song each song details screen's pager is heading for, by [CampfireDestination.SongDetails.id]: its target page
@@ -328,12 +332,17 @@ class MetronomeController(
         }
     }
 
-    /** Tells the engine whether a screen that can start a click is on top, see [isMetronomeStartable]. */
+    /**
+     * Tells the engine whether a screen that can start a click is on top ([isMetronomeStartable]), or a sheet that plays
+     * its notes through the engine is shown (a scale's or a chord's, whatever the switches).
+     */
     private fun startStartableRule() = scope.launch {
         // Where the web's audio output listens for the presses that allow a page's audio to start, so that tapping
         // around the rest of the app never opens the audio device; a no-op on the other platforms. The screen
         // composes before the tap that starts a click, so the listener is there in time.
-        combine(snapshotFlow { backStack.lastOrNull() }, userPreferences, ::isMetronomeStartable).distinctUntilChanged().collect(metronome::setStartable)
+        combine(snapshotFlow { backStack.lastOrNull() }, userPreferences, dialogHost.visibleDialog) { top, preferences, dialog ->
+            isMetronomeStartable(top, preferences) || dialog.playsPhrase
+        }.distinctUntilChanged().collect(metronome::setStartable)
     }
 
     /** Stops a song's click as its toolbar's metronome is switched off over it, which takes away the way to stop it. */

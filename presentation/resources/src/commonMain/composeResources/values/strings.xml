@@ -1282,6 +1282,7 @@
     <string name="song_details_chord_letters">%1$s, that is %2$s</string>
     <string name="song_details_chord_degree">%1$s, degree %2$s</string>
     <string name="song_details_chord_shape_choose">Choose chord shape - %1$s</string>
+    <string name="song_details_chord_play">Play the chord</string>
     <string name="song_details_chord_shape_capo">%1$s shape, capo %2$s</string>
     <string name="song_details_chord_sounding_capo">Sounds as %1$s, capo %2$s</string>
     <string name="song_details_capo_shapes">%1$s (%2$s shapes)</string>

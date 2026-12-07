@@ -170,6 +170,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   `chordpro/scales`, `ui/screens/scales`.
 - The metronome is timed by sample count, never a timer, and no click outlives its screen: `libs/metronome/implementation`.
 - The tuner asks for the microphone only on a tap, listens only while on screen, and keeps nothing: `ui/tuner`.
+- The scale and chord sheets play their notes once, plucked on the metronome's clock, and stop with their sheet:
+  `ui/phrase`.
 - `abc` blocks are drawn as notation by the bundled abc2svg, run locally: `ui/notation`, `libs/abc`.
 
 ### The app

@@ -62,6 +62,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.presentation.ui.chords.ScaleChipRow
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.shapeCapoFor
 import com.pandulapeter.campfire.presentation.ui.playing.shapeNamesOf
@@ -85,7 +86,8 @@ import kotlinx.coroutines.withContext
  * chord, which every song played as a G draws. A tuning other than the standard one is named under the title, so
  * that a shape is never read for the wrong strings, and a chord the song defines for standard tuning, which such a
  * tuning does not draw, says so and offers to show the definition, named as standard tuning while it is shown. It ends
- * in the scales to play over the chord as it sounds there, each opening the scale sheet over it.
+ * in the scales to play over the chord as it sounds there, each opening the scale sheet over it. Its header plays the
+ * marked shape ([ChordPlayButton]).
  */
 @Composable
 fun ChordShapeSheet(
@@ -94,6 +96,7 @@ fun ChordShapeSheet(
     preferencesController: PreferencesController,
     overrides: PlayingOverrides,
     songRenderer: SongRenderer,
+    phrasePlayer: PhrasePlayer,
     dialogHost: DialogHost,
     dialog: DialogType.ChordShape,
 ) {
@@ -161,6 +164,9 @@ fun ChordShapeSheet(
         // The notes rather than the song: the sheet is only ever opened from that song's page, and the notes say what the
         // shapes below have in common, which a line scrolled away with them would stop saying.
         subtitle = chordNoteNames(shownChord, notation),
+        actions = (selection?.shape ?: shapes?.firstOrNull())?.let { shape ->
+            { ChordPlayButton(phrasePlayer = phrasePlayer, shape = shape, tuning = shownTuning, capo = shownChord.capo) }
+        },
         onDismiss = { dialogHost.dismissSheet(dialog) },
     ) { contentPadding ->
         // The grid's own state (the marked shape, the scroll) is never handed to another chord, nor kept between the

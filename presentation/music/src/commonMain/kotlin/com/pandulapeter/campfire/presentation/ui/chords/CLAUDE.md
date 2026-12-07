@@ -92,5 +92,8 @@ PDF's.
   what it sounds as where the title names the shape (`Sounds as A, capo 2`), the capo alone in a numbering; every shape
   is drawn above the capo, a pick stored for the shape's chord. Its scales open with the capo. The Chords tab's sheet
   does the same under the tabs' capo.
+- **Both chord sheets' headers play the marked shape** (`ui/phrase`): as it sounds on the player's strings above the
+  capo (`soundingNotes`: strum order, re-entrant strings where the diagram draws them, muted ones left out, a keyboard
+  low to high), string by string and then together, left to ring (`ChordPhrase.kt`). No string is lit while it plays.
 - Both chord sheets end in the scales on the chord's root holding its tones, while Scales and Scale suggestions are on.
   **One hop only**: a chord sheet from a scale sheet offers no scales, a scale sheet from a chord sheet no chords.

@@ -60,8 +60,8 @@ internal class AndroidToneOutput(
         // the mark, so either the new tone's onLost is called or the focus is asked for again here, which a call refuses.
         this.onLost = onLost
         fadeOutTrack()
-        // A held focus is kept from one tone to the next (a scale): giving it back between notes resumes and pauses
-        // another app's music.
+        // A held focus is kept from one tone to the next (another string picked): giving it back between the two resumes
+        // and pauses another app's music.
         if (focusRequest == null || isFocusLost) {
             abandonFocus()
             isFocusLost = false

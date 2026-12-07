@@ -1286,6 +1286,7 @@
     <string name="song_details_chord_letters">%1$s, soit %2$s</string>
     <string name="song_details_chord_degree">%1$s, degré %2$s</string>
     <string name="song_details_chord_shape_choose">Choisir le doigté - %1$s</string>
+    <string name="song_details_chord_play">Jouer l\'accord</string>
     <string name="song_details_chord_shape_capo">Doigté de %1$s, capo %2$s</string>
     <string name="song_details_chord_sounding_capo">Sonne comme %1$s, capo %2$s</string>
     <string name="song_details_capo_shapes">%1$s (doigtés de %2$s)</string>

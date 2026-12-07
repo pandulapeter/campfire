@@ -1282,6 +1282,7 @@
     <string name="song_details_chord_letters">%1$s, cioè %2$s</string>
     <string name="song_details_chord_degree">%1$s, grado %2$s</string>
     <string name="song_details_chord_shape_choose">Scegli la diteggiatura - %1$s</string>
+    <string name="song_details_chord_play">Suona l\'accordo</string>
     <string name="song_details_chord_shape_capo">Diteggiatura di %1$s, capotasto %2$s</string>
     <string name="song_details_chord_sounding_capo">Suona come %1$s, capotasto %2$s</string>
     <string name="song_details_capo_shapes">%1$s (diteggiature di %2$s)</string>

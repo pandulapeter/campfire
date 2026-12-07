@@ -1,0 +1,47 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.dialogs.instrument
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.model.ChordTuning
+import com.pandulapeter.campfire.chordpro.model.ChordVoicing
+import com.pandulapeter.campfire.chordpro.voicings.soundingNotes
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_chord_play
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayButton
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
+
+/**
+ * A chord sheet's header button playing [shape], the one the songs draw the chord with (the one marked in the grid), as
+ * it sounds: on [tuning]'s strings above [capo], string by string and then together ([PhrasePlayer.toggleChord]). The
+ * chord sounds only while its sheet can be seen, so the app going out of sight stops it, as it does a scale.
+ */
+@Composable
+internal fun ChordPlayButton(
+    phrasePlayer: PhrasePlayer,
+    shape: ChordVoicing,
+    tuning: ChordTuning,
+    capo: Int,
+) {
+    val isPlaying by phrasePlayer.isChordPlaying.collectAsStateWithLifecycle()
+    val notes = remember(shape, tuning, capo) { shape.soundingNotes(tuning, capo) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { phrasePlayer.stop() }
+    PhrasePlayButton(
+        isPlaying = isPlaying,
+        label = stringResource(Res.string.song_details_chord_play),
+        onTogglePlaying = { phrasePlayer.toggleChord(notes) },
+    )
+}

@@ -45,7 +45,8 @@ nothing heard is kept beyond the window being read.
 
 Every input turns voice processing off (gain control and noise suppression remove a held note) and none starts
 Bluetooth SCO. Every tone fades over 10 ms, sample-accurately, and **nothing audible is ever cut**: an output stops
-only once its fade has been played (the scale sheet replaces a tone every quarter second).
+only once its fade has been played. The tones are the tuner's alone; the scale and chord sheets play through the
+metronome engine.
 
 - **Android**: `AudioRecord`, `UNPROCESSED` where available else `VOICE_RECOGNITION`; silenced by a call is busy. Tone:
   static `AudioTrack` with loop points and a `VolumeShaper` under transient focus (loss ends it), held while one tone

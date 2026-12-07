@@ -26,9 +26,10 @@
   from a chord sheet, this one has no chord rows, so dialogs never stack deeper than two.
 - The neck gives the dots the room: rows about a fret tall, a narrow open column; inlays stay faint and small.
 - Play (balanced by an empty space so the formula stays centered) plays the scale once up, root to octave over middle
-  C, through the tuner's reference tones at its reference pitch, the tuner switched on or not. It stops the metronome
-  (iOS shares the audio session), stops when the sheet closes or is covered and on ON_STOP, and the web's gesture rule
-  counts the sheet as a tone screen.
+  C, plucked on the metronome engine (`ui/phrase`) at the tuner's reference pitch, the tuner switched on or not; a
+  playing click goes on under it. It stops when the sheet closes or is covered and on ON_STOP, and the web's gesture
+  rule (`Metronome.setStartable`) counts the sheet.
 - The degree sounding gets a circle in the formula, sized for the widest degree, sliding degree to degree (back to the
   first for the octave), growing in at the start and fading out at the end; the neck is left alone. The circle moves
-  first and each note sounds as it arrives (`SCALE_NOTE_LEAD_MILLIS`), so the circle seems to play it.
+  first and each note sounds as it arrives: each degree is cued `SCALE_NOTE_LEAD_MILLIS` before its note is heard, by
+  the output's playback position, so the circle seems to play it.

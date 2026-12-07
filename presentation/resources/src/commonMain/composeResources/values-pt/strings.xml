@@ -1283,6 +1283,7 @@
     <string name="song_details_chord_letters">%1$s, ou seja, %2$s</string>
     <string name="song_details_chord_degree">%1$s, grau %2$s</string>
     <string name="song_details_chord_shape_choose">Escolher formato do acorde - %1$s</string>
+    <string name="song_details_chord_play">Tocar o acorde</string>
     <string name="song_details_chord_shape_capo">Formato de %1$s, capotraste %2$s</string>
     <string name="song_details_chord_sounding_capo">Soa como %1$s, capotraste %2$s</string>
     <string name="song_details_capo_shapes">%1$s (formatos de %2$s)</string>

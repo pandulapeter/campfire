@@ -14,8 +14,8 @@ import org.koin.core.annotation.Single
 /**
  * An `AudioBufferSourceNode` looping the tone, through a gain node that ramps it in and out, in the context the input
  * uses too ([WebTunerAudio]). The loop is copied into its buffer a sample at a time, once per tone, before the tone it
- * replaces is touched: the copy takes long enough that fading the old one out first would leave a gap between the notes
- * of a scale, so the two crossfade at one scheduled moment instead.
+ * replaces is touched: the copy takes long enough that fading the old one out first would leave a gap between one
+ * string's tone and the next, so the two crossfade at one scheduled moment instead.
  */
 @Single
 internal class WebToneOutput : ToneOutput {

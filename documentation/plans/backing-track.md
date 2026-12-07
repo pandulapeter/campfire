@@ -9,7 +9,8 @@
 -->
 # Plan: backing tracks
 
-**Status:** not started; step 1 is a spike on the sound and the file format. Asked for in
+**Status:** the first slice is built: the chord and scale sheets play their notes as one-shot phrases on the metronome
+engine, in the plucked guitar voice (the parts of steps 1 and 3 marked done below). Step 1's spike is next. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -129,6 +130,18 @@ whatever they like.
 - Delegated environments (`abc`, `ly`, `svg`) as `ChordProLine.Verbatim` runs: the model for the backing environment.
 - The engine: `Metronome` / `MetronomePattern` (`:libs:metronome:api`), `ClickMixer` and `ClickSynthesizer`
   (`:libs:metronome:implementation`); the web output schedules each sound on the `AudioContext` clock.
+- **The hit and its voices**: `InstrumentHit` (MIDI notes struck together, how long they ring in milliseconds, a level,
+  an `InstrumentVoice`), placed in time apart from it (`PhraseHit`, milliseconds from a phrase's start). The plucked
+  string is `PluckSynthesizer`, its sound a `PluckVoice` of parameters (`GUITAR`); `InstrumentSynthesizer` maps a voice
+  to one. `ClickMixer.addHit` mixes a rendered hit at a frame and `fadeOutHits` ends them without a cut.
+- **One-shot playback and heard events**: `Metronome.play(hits, referencePitch, cueLeadMillis)` / `stopPhrase`, a layer
+  of whichever session is open (a playing click's, or one opened as a preview's). The stream reports each hit it hands
+  the output (`HitEvent`) and the beats' release loop releases it when heard, as `PhrasePlayback.Playing.cuedHit`, a
+  cue lead early; the lit bar is meant to come back the same way.
+- **The player**: `ui/phrase/PhrasePlayer` (`:presentation:music`), the scale and chord sheets' one controller (stop,
+  lifecycle, refusal, breadcrumbs); `ui/chords/ChordPhrase.kt` and `ui/scales/ScaleTones.kt` build their phrases.
+- **Shape to notes**: `ChordVoicing.soundingNotes(tuning, capo)` (`:libs:chordpro`), strings in strum order, muted ones
+  left out, the capo raising every string, keys low to high.
 - What a click plays for: `ui/metronome/MetronomeContext.kt` (`:presentation:music`), tested; the song's click lives in
   its dock (`ui/screens/songDetails/dock`); the Metronome tab is `:presentation:feature-metronome`, the template for the
   Backing screen's place in the navigation.
@@ -139,6 +152,13 @@ whatever they like.
 ## Steps
 
 ### 1. Spike: the sound and the format
+
+**Done:** the guitar voice, as the chord and scale sheets play it, `PluckVoice.GUITAR`: brightness 0.6 (the
+excitation's one-pole low-pass), pick position 0.13, the fundamental's ring 3 s to −60 dB, a damping release of 80 ms,
+one string's peak 0.5 shared by the square root of a hit's string count. Renders a six-string strum of 2.5 s in a few
+milliseconds on the desktop. On phone speakers: a Karplus–Strong low string keeps its partials over 300 Hz for long
+(the loop's average takes the top off slowly on a long string, and a test checks a low E's), so no added harmonics were
+needed; that is reasoning and a test, still to be judged by ear on the S9 and an iPhone. The spike starts from it.
 
 - The four voices and the reverb rendered on the desktop, then on the Galaxy S9's speaker, an iPhone's, and laptop
   speakers: how many harmonics a bass needs on a phone (the tuner's `ToneSynthesizer` met the same problem), how long a
@@ -166,6 +186,10 @@ format verdict.
 
 ### 3. The engine (`:libs:metronome`)
 
+**Done:** the hit type (`InstrumentHit`), the pluck voice, one-shot phrases mixed on the click's clock with a fade for a
+stop, and hits reported as heard. The accompaniment is built on them: its tracks place `InstrumentHit`s by tick, and
+bass, pad, and drums are more `InstrumentVoice`s (the bass a `PluckVoice` of its own).
+
 - `MetronomePattern` gains an `accompaniment`: tracks of hits (tick offset, MIDI notes, duration, level, voice), looped,
   plus whether the clicks sound. The API stays app-agnostic: no chord, grid, or style reaches it.
 - The voices, the reverb, and the mixer, seeded, with golden checksum tests as `ClickSynthesizer` has; the same samples
@@ -177,7 +201,7 @@ format verdict.
 ### 4. The arranger (`:presentation:music`, `ui/backing`, pure)
 
 - Playing order + style + time signature + voicings + transposition and capo → the accompaniment; voice leading and
-  humanizing here.
+  humanizing here. A guitar track's notes come from `ChordVoicing.soundingNotes`, as the chord sheet's do.
 - Tests: each role on major, minor, seventh, and slash chords, a pattern longer than the grid, voice leading across a
   progression, a capo with and without Capo keeps the key, the same input giving the same hits.
 

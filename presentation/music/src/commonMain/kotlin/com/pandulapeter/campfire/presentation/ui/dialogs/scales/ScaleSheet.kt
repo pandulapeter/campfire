@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -65,10 +61,10 @@ import com.pandulapeter.campfire.presentation.resources.scales_play
 import com.pandulapeter.campfire.presentation.resources.scales_relative_minor
 import com.pandulapeter.campfire.presentation.resources.scales_sevenths
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
-import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
-import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayButton
+import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
@@ -79,7 +75,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
 import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
-import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.scales.ScaleDiagram
 import com.pandulapeter.campfire.presentation.ui.scales.ScaleDiagramGeometry
@@ -99,7 +94,7 @@ import org.jetbrains.compose.resources.painterResource
  * One scale in one key, titled with both and the notes spelled under the title: the scale on the player's instrument,
  * its notes labelled with their degrees or their names, the formula and the steps, what it is a mode of and its other
  * names, and for a seven-note scale the chords it stacks into, each opening that chord's sheet over this one. Beside the
- * formula, a button plays the scale once up through the tuner's reference tones. Opened from a capoed song, the neck dims
+ * formula, a button plays the scale once up, plucked at the tuner's reference pitch. Opened from a capoed song, the neck dims
  * the frets below its capo and the chords are the shapes fingered above it ([DialogType.Scale.capo]).
  *
  * The instrument, the tuning and the notation are read from the preferences as it is drawn, never from the screen it was
@@ -109,8 +104,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun ScaleSheet(
     preferencesController: PreferencesController,
-    tunerController: TunerController,
-    stopMetronome: () -> Unit,
+    phrasePlayer: PhrasePlayer,
     dialogHost: DialogHost,
     dialog: DialogType.Scale,
 ) {
@@ -123,10 +117,10 @@ fun ScaleSheet(
     val root = ChordProChords.parse(rootName)?.root ?: 0
     val geometry = remember(scale, root, strings, instrument, dialog.capo) { scaleDiagramGeometryOf(scale, root, strings, instrument, dialog.capo) }
     val labels = userPreferences.scaleLabels
-    val playingScaleNote by tunerController.playingScaleNote.collectAsStateWithLifecycle()
-    // A scale sounds only while its sheet can be seen, as the tuner's tones do (TunerListeningEffect): out of sight the
-    // run would play on, and a hidden web tab stretches each of its notes to a second.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { tunerController.stopScale() }
+    val playingScaleNote by phrasePlayer.playingScaleNote.collectAsStateWithLifecycle()
+    // A scale sounds only while its sheet can be seen, as the tuner's tones do (TunerListeningEffect): out of sight it
+    // would play on with nothing to stop it.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { phrasePlayer.stop() }
     CampfireBottomSheet(
         title = scaleTitle(scale, rootName, notation),
         subtitle = shownScaleNoteNames(scale, rootName, notation).joinToString(" ").isolatedLeftToRight(),
@@ -164,13 +158,7 @@ fun ScaleSheet(
             ScaleFormula(
                 scale = scale,
                 playingNote = playingScaleNote,
-                onTogglePlaying = {
-                    // The tones and the click share one audio session on iOS, which the tones reconfigure for the tuner,
-                    // so the two never sound together: a scale played over a song's metronome stops the click, as opening
-                    // the tuner sheet does.
-                    stopMetronome()
-                    tunerController.toggleScale(scaleToneNotes(scale, root))
-                },
+                onTogglePlaying = { phrasePlayer.toggleScale(scaleToneNotes(scale, root)) },
             )
             ScaleRelations(scale = scale, rootName = rootName, notation = notation)
             val tuning = userPreferences?.chordTuning()
@@ -306,39 +294,11 @@ private fun ScaleFormula(
             textAlign = TextAlign.Center,
         )
     }
-    ScalePlayButton(
+    PhrasePlayButton(
         isPlaying = playingNote != null,
+        label = stringResource(Res.string.scales_play),
         onTogglePlaying = onTogglePlaying,
     )
-}
-
-/** The Tuner tab's reference tone toggle, here playing the scale once up and turning back to Play when it ends. */
-@Composable
-private fun ScalePlayButton(
-    isPlaying: Boolean,
-    onTogglePlaying: () -> Unit,
-) {
-    val description = stringResource(Res.string.scales_play)
-    CampfireTooltip(label = description) {
-        FilledIconToggleButton(
-            modifier = Modifier.size(NEW_ITEM_BUTTON_SIZE),
-            checked = isPlaying,
-            onCheckedChange = { onTogglePlaying() },
-            colors = IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) {
-            PlayStopMark(
-                modifier = Modifier.semantics { contentDescription = description },
-                isPlaying = isPlaying,
-                size = 20.dp,
-                color = LocalContentColor.current,
-            )
-        }
-    }
 }
 
 /**

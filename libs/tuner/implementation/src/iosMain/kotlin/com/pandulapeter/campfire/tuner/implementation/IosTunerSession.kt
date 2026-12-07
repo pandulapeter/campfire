@@ -37,7 +37,7 @@ import platform.Foundation.NSLock
  * takes `playback`, which the built-in speaker plays markedly louder than `measurement`, and which is never a recording
  * category without the permission, whose touching is what makes the system ask on its own. The input joining a tone
  * switches the category, which reconfigures the route and so ends that tone; the screens start listening before any
- * tone can be played, and the scale sheet never listens, so that is accepted rather than given a second path.
+ * tone can be played, so that is accepted rather than given a second path.
  *
  * The input takes and gives it back from the tuner's one confined coroutine, but the tones give it back from their feed
  * thread or a system notification once they have faded out, so the count is kept under a lock.

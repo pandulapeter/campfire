@@ -13,10 +13,15 @@ package com.pandulapeter.campfire.metronome.api.model
 public sealed interface PhrasePlayback {
 
     /**
+     * Not a data class: every ending is an event of its own, so that a second refusal reaches a collector of the state
+     * as the first did, rather than being taken for the same value and dropped.
+     *
      * @param reason Why the phrase ended (or did not start) on its own, the click's reasons; null once it has played out
      *   or was stopped on purpose.
      */
-    public data class Stopped(val reason: MetronomeStopReason? = null) : PhrasePlayback
+    public class Stopped(public val reason: MetronomeStopReason? = null) : PhrasePlayback {
+        override fun toString(): String = "Stopped($reason)"
+    }
 
     /**
      * @param cuedHit The index of the last of the phrase's hits whose cue has reached the ear: a hit is cued its play's

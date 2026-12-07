@@ -194,12 +194,11 @@ private fun CampfireDialog(
 
         is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo -> SongPlayingDialog(viewModel = viewModel, dialog = dialog)
 
-        is DialogType.ChordReference -> ChordReferenceSheet(preferencesController = preferencesController, dialogHost = dialogHost, dialog = dialog)
+        is DialogType.ChordReference -> ChordReferenceSheet(preferencesController, viewModel.metronomeController.phrasePlayer, dialogHost, dialog)
 
         is DialogType.Scale -> ScaleSheet(
             preferencesController = preferencesController,
-            tunerController = viewModel.tunerController,
-            stopMetronome = viewModel.metronomeController::stopMetronome,
+            phrasePlayer = viewModel.metronomeController.phrasePlayer,
             dialogHost = dialogHost,
             dialog = dialog,
         )
@@ -392,6 +391,7 @@ private fun SongPlayingDialog(
             preferencesController = viewModel.preferencesController,
             overrides = viewModel.overrides,
             songRenderer = viewModel.songRenderer,
+            phrasePlayer = viewModel.metronomeController.phrasePlayer,
             dialogHost = viewModel.dialogHost,
             dialog = dialog,
         )

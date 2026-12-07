@@ -1325,6 +1325,7 @@
     <string name="song_details_chord_letters">%1$s, כלומר %2$s</string>
     <string name="song_details_chord_degree">%1$s, דרגה %2$s</string>
     <string name="song_details_chord_shape_choose">בחירת צורת אקורד - %1$s</string>
+    <string name="song_details_chord_play">השמעת האקורד</string>
     <string name="song_details_chord_shape_capo">צורת %1$s, קאפו %2$s</string>
     <string name="song_details_chord_sounding_capo">נשמע כ־%1$s, קאפו %2$s</string>
     <string name="song_details_capo_shapes">%1$s (צורות %2$s)</string>

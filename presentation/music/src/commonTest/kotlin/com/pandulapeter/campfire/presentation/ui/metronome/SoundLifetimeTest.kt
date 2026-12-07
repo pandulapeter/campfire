@@ -43,14 +43,14 @@ class SoundLifetimeTest {
 
     private val metronome = RecordingMetronome()
     private var tunerStops = 0
-    private var scaleStops = 0
+    private var phraseStops = 0
 
     private fun soundLifetime(scope: CoroutineScope): Pair<Navigator, DialogHost> {
         val dialogHost = DialogHost(scope)
         val soundLifetime = SoundLifetime(
             metronome = metronome,
             stopTuner = { tunerStops++ },
-            stopScale = { scaleStops++ },
+            stopPhrase = { phraseStops++ },
             dismissTunerSheet = { dialogHost.dismissSheet(DialogType.Tuner) },
         )
         dialogHost.addBeforeDialogChange(soundLifetime::onBeforeDialogChange)
@@ -123,9 +123,21 @@ class SoundLifetimeTest {
     fun `covering the scale sheet with a chord’s sheet stops the scale`() = runTest {
         val (_, dialogHost) = soundLifetime(backgroundScope)
         dialogHost.showDialog(DialogType.Scale(scaleId = "major", rootName = "C"))
-        assertEquals(0, scaleStops)
+        assertEquals(0, phraseStops)
         dialogHost.showDialog(DialogType.ChordReference(SongChord(name = "C", chord = Chord(root = 0, intervals = listOf(0, 4, 7)))))
-        assertEquals(1, scaleStops)
+        assertEquals(1, phraseStops)
+    }
+
+    @Test
+    fun `closing a chord’s sheet stops its chord and covering it with a scale’s does too`() = runTest {
+        val (_, dialogHost) = soundLifetime(backgroundScope)
+        val chordSheet = DialogType.ChordReference(SongChord(name = "C", chord = Chord(root = 0, intervals = listOf(0, 4, 7))))
+        dialogHost.showDialog(chordSheet)
+        dialogHost.dismissSheet(chordSheet)
+        assertEquals(1, phraseStops)
+        dialogHost.showDialog(chordSheet)
+        dialogHost.showDialog(DialogType.Scale(scaleId = "major", rootName = "C"))
+        assertEquals(2, phraseStops)
     }
 
     @Test
