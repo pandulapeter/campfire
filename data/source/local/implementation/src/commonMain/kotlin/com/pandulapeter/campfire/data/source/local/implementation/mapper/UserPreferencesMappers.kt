@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
+import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -83,6 +84,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     isDockTunerEnabled = isDockTunerEnabled,
     areBackingTracksEnabled = areBackingTracksEnabled,
     backingMixer = BackingMixer(channels = backingMixer.filterKeys { it.isNotBlank() }.mapValues { (_, channel) -> channel.toModel() }),
+    backingCountInBars = backingCountInBars.coerceIn(BackingCountIn.BARS),
     backingDraft = backingDraft.takeIf { it.isNotBlank() },
     instrument = instrument(),
     tunings = tunings().filterValues { it.isNotBlank() },
@@ -164,6 +166,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isDockTunerEnabled = isDockTunerEnabled,
     areBackingTracksEnabled = areBackingTracksEnabled,
     backingMixer = backingMixer.channels.mapValues { (_, channel) -> BackingChannelDocument(volume = channel.volume, isMuted = channel.isMuted) },
+    backingCountInBars = backingCountInBars,
     backingDraft = backingDraft.orEmpty(),
     instrument = instrument.id,
     tunings = tunings,

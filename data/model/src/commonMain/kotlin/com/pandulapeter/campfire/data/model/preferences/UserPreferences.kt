@@ -93,9 +93,8 @@ data class UserPreferences(
      */
     val isCoverArtEnabled: Boolean,
     /**
-     * Whether the Edit song details form offers to look the song up in MusicBrainz and the iTunes Search API. Off, the
-     * button is gone and nothing is ever asked of either catalogue for a song's details; the cover search is
-     * [isCoverArtEnabled]'s.
+     * Whether the Edit song details form offers to look the song up in MusicBrainz and the iTunes Search API. Off, the button is
+     * gone and nothing is ever asked of either catalogue for a song's details; the cover search is [isCoverArtEnabled]'s.
      */
     val isSongDetailsLookupEnabled: Boolean = true,
     /**
@@ -188,6 +187,8 @@ data class UserPreferences(
     val areBackingTracksEnabled: Boolean = true,
     /** The backing's volume and mute per instrument kind. Never exported or synced, and never in a file: one device's mix. */
     val backingMixer: BackingMixer = BackingMixer(),
+    /** The bars a backing started from silence is counted in with, see [BackingCountIn]. Never exported or synced, like the mix. */
+    val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
     /** The Backing screen's ChordPro text, or null before anything was changed there. Never exported or synced. */
     val backingDraft: String? = null,
     /**

@@ -184,7 +184,7 @@ No document type leaves this module.
   carry; fields are only added (`data/CLAUDE.md`, Stored formats).
 - `UserPreferencesDocumentFormat` falls back to field-by-field reading: a bad entry costs that entry, not the map. Such
   a file is copied to `preferences.json.bad` before anything can save over it. Text size, metronome volume and tempo,
-  tuner reference pitch, the tools' capo, and stored tempos and capos are clamped or dropped to range on read.
+  tuner reference pitch, the tools' capo, the backing's count-in, and stored tempos and capos are clamped or dropped to range on read.
 - A document with no `instrument` key is migrated once from the older tuner and chord keys (read, never written); one
   with an `instrument` key (even unknown, read as guitar with its tunings kept) never reads them.
 - Setlists: invalid `tempo` / `capo` → null rather than failing the setlist; `capo` 0 is a value (removing the song's
