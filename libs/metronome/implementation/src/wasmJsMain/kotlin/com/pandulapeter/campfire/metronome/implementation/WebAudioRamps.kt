@@ -78,7 +78,6 @@ internal fun playBacking(
                 gainNode.gain.setValueAtTime(metronome.levelAt(hit, fadeAt), fadeAt);
                 gainNode.gain.linearRampToValueAtTime(0, hit.endsAt);
             }
-            source.stop(hit.endsAt);
         }
         metronome.sources.add(source);
         metronome.backing.push(hit);
@@ -87,6 +86,8 @@ internal fun playBacking(
             metronome.backing = metronome.backing.filter(function (other) { return other !== hit; });
         };
         source.start(time);
+        // After the start: a source asked to stop before it was started throws, which would end the scheduling loop.
+        if (hit.endsAt < time + source.buffer.duration) source.stop(hit.endsAt);
     }"""
 )
 
