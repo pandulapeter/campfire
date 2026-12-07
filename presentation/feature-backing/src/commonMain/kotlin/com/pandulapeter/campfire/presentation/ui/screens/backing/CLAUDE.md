@@ -47,6 +47,10 @@
 
 ## The step grid
 
+- **A sequencer in every language**: the rows, heads included, and the chord lane's bars run from the left even in
+  Hebrew (`LayoutDirection.Ltr` around each row and the lane's `FlowRow`), as the playhead, the chord names, and the
+  file read; the heads' names, the cells' dropdowns, the locked line, Add bar's tooltip, the footer, menus, and sheets
+  keep the app's direction.
 - **All of a pattern's bars in one sideways row** (`rowOf`), a bar line between each two. A row per track, its head pinned; a cell is at least 36 dp (a bar of eight at
   360 dp), the rows scrolling sideways together, never paged. Cells show the style's tokens, an accent `X`, a rest `·`.
 - **One resolution for the whole style** (`gridResolutionOf`): eighths, triplets, or sixteenths of the beat, the coarsest

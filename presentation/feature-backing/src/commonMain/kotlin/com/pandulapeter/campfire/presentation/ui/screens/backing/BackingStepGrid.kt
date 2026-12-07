@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,8 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
@@ -45,12 +48,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * The style's tracks as rows of cells, every bar of the pattern one after another: each row's head stays put while a row
- * too long for the width scrolls sideways under it, every row together (a plain scroll, never paged by the bar), and
- * the rows scroll down under the pinned controls. The cell being heard is lit, worked out per frame from the last beat
- * heard and the tempo, so that nothing per step comes from the audio thread. The row is not scrolled after the
- * playhead: that would pull it away from a bar being edited while another plays. A head opens its track's sheet, and Add
- * track and the pattern's length follow the rows ([StepGridFooter]), then [chordLane], scrolling with them.
+ * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
+ * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
+ * every row together (a plain scroll, never paged by the bar), and the rows scroll down under the pinned controls. The
+ * cell being heard is lit, worked out per frame from the last beat heard and the tempo, so that nothing per step comes
+ * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
+ * while another plays. A head opens its track's sheet, and Add track and the pattern's length follow the rows
+ * ([StepGridFooter]), then [chordLane], scrolling with them.
  */
 @Composable
 internal fun BackingStepGrid(
@@ -85,26 +89,17 @@ internal fun BackingStepGrid(
                 ),
         ) {
             grid.tracks.forEach { track ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    StepTrackHead(
-                        track = track,
-                        isHeard = trackMix.isHeard(track.index),
-                        onClick = { onTrackHeadClicked(track.index) },
-                    )
-                    val bars = track.rowOf(grid.bars)
-                    StepTrackCells(
-                        // Every row scrolling sideways shares one state, whose range is that of the row measured last:
-                        // a locked row's short line, of no range, would leave the others unable to scroll.
-                        modifier = if (bars != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
-                        track = track,
-                        bars = bars,
-                        beats = grid.beats,
-                        stepWidth = stepWidth,
-                        litStep = litStep,
-                        onCellChanged = { bar, step, change -> onCellChanged(track.index, bar, step, change) },
-                        lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                StepGridRow(
+                    track = track,
+                    grid = grid,
+                    stepWidth = stepWidth,
+                    litStep = litStep,
+                    isHeard = trackMix.isHeard(track.index),
+                    horizontalScrollState = horizontalScrollState,
+                    appDirection = layoutDirection,
+                    onHeadClicked = { onTrackHeadClicked(track.index) },
+                    onCellChanged = { bar, step, change -> onCellChanged(track.index, bar, step, change) },
+                )
             }
             StepGridFooter(
                 bars = grid.bars,
@@ -114,6 +109,44 @@ internal fun BackingStepGrid(
             )
             chordLane()
         }
+    }
+}
+
+/**
+ * One track's row: its head on the left and its steps running rightwards in every language, as a sequencer's time does
+ * and as the playhead, the chord names, and the ChordPro steps read; the head's name, the cells' dropdowns, and a locked
+ * row's line are in the app's direction ([appDirection]).
+ */
+@Composable
+private fun StepGridRow(
+    track: StepGridTrack,
+    grid: StepGrid,
+    stepWidth: Dp,
+    litStep: LitStep?,
+    isHeard: Boolean,
+    horizontalScrollState: ScrollState,
+    appDirection: LayoutDirection,
+    onHeadClicked: () -> Unit,
+    onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
+) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+            StepTrackHead(track = track, isHeard = isHeard, onClick = onHeadClicked)
+        }
+        val bars = track.rowOf(grid.bars)
+        StepTrackCells(
+            // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
+            // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction.
+            modifier = if (bars != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
+            track = track,
+            bars = bars,
+            beats = grid.beats,
+            stepWidth = stepWidth,
+            litStep = litStep,
+            appDirection = appDirection,
+            onCellChanged = onCellChanged,
+            lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

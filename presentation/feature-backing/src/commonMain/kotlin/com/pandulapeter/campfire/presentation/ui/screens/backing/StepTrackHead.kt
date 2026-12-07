@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -33,7 +34,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 /**
  * A track's pinned head: its instrument alone, cut short rather than wrapped, so every row keeps one height, opening the
  * track's sheet (its mute, solo, volume, and instrument). A track the mix silences, muted or left out of a solo, is
- * drawn faded, so what is heard can be read off the grid.
+ * drawn faded, so what is heard can be read off the grid. Always on the left of its row, its steps running rightwards
+ * in every language, so its gap before the steps is on its right.
  */
 @Composable
 internal fun StepTrackHead(
@@ -50,7 +52,7 @@ internal fun StepTrackHead(
         modifier = modifier
             .width(TRACK_HEAD_WIDTH)
             .height(CELL_HEIGHT)
-            .padding(end = 4.dp)
+            .absolutePadding(right = 4.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(onClickLabel = stringResource(Res.string.backing_track_settings), role = Role.Button, onClick = onClick)
             .padding(horizontal = 4.dp),

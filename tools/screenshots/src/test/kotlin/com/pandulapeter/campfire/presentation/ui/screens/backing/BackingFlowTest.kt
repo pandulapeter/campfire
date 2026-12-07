@@ -45,6 +45,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -83,6 +84,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.openSettingsTab
@@ -386,6 +388,29 @@ internal class BackingFlowTest {
                 "{x_campfire_track: kick: x . . . x . . . | x . x . x . . .}\n{x_campfire_track: guitar: strum}",
         ).single()
         return BackingDraftText.withStyle(BackingDraftText.of(bpm = 120, style = null), style)
+    }
+
+    @Test
+    fun `time runs from the left on the Backing screen in Hebrew`() = runAppTest(appearance = TestAppearance(language = AppLanguage.HEBREW)) {
+        openBacking()
+        fun step(number: Int) = onAllNodes(hasContentDescription(string(Res.string.backing_step, number)) and hasClickAction())[0]
+        val head = onAllNodes(isTrackHead())[0].getBoundsInRoot()
+        val first = step(1).getBoundsInRoot()
+        assertTrue(head.right <= first.left, "A head is not left of its steps.")
+        assertTrue(first.right <= step(2).getBoundsInRoot().left, "Step 1 is not left of step 2.")
+        assertTrue(onNode(laneBar(1)).getBoundsInRoot().right <= onNode(laneBar(2)).getBoundsInRoot().left, "Bar 1 is not left of bar 2.")
+
+        step(1).performTouchInput { swipeLeft() }
+        waitForIdle()
+        assertTrue(step(1).getBoundsInRoot().left < first.left, "The rows did not scroll forward from bar 1.")
+
+        step(2).performTouchInput { click() }
+        val third = string(Res.string.backing_step_choice, string(Res.string.backing_step_third), "3")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(third)).fetchSemanticsNodes().isNotEmpty() }
+        // The choice's radio button leads it, on its right in Hebrew, so its words end short of the item's right edge.
+        val item = onNode(hasText(third) and hasClickAction()).getBoundsInRoot()
+        val words = onNode(hasText(third) and !hasClickAction(), useUnmergedTree = true).getBoundsInRoot()
+        assertTrue(words.right < item.right - 24.dp, "The step's dropdown is not laid out from the right.")
     }
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */

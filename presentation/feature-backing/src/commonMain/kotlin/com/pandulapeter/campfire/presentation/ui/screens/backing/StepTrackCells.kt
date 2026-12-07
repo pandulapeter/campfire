@@ -22,9 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -47,7 +50,8 @@ import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
  * A track's cells, every bar of the pattern one after another with a bar line between each two, and every beat's first
  * a shade apart so the beats can be counted. A cell opens a dropdown of what it can hold ([stepChoicesOf]), but a drum's
  * tap toggles a hit and a rest, the edit made most, its long press or right click opening the dropdown. A track the grid
- * cannot edit ([bars] null) says so in place of its cells, and plays as written.
+ * cannot edit ([bars] null) says so in place of its cells, and plays as written. Laid out left to right by its row, the
+ * cells' dropdowns and the locked line take [appDirection] back.
  */
 @Composable
 internal fun StepTrackCells(
@@ -57,16 +61,19 @@ internal fun StepTrackCells(
     beats: Int,
     stepWidth: Dp,
     litStep: LitStep?,
+    appDirection: LayoutDirection,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     lockedColor: Color,
 ) {
     if (bars == null) {
-        Text(
-            modifier = modifier.height(CELL_HEIGHT).padding(top = 12.dp),
-            text = stringResource(Res.string.backing_track_locked),
-            style = MaterialTheme.typography.bodyMedium,
-            color = lockedColor,
-        )
+        CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+            Text(
+                modifier = modifier.height(CELL_HEIGHT).padding(top = 12.dp),
+                text = stringResource(Res.string.backing_track_locked),
+                style = MaterialTheme.typography.bodyMedium,
+                color = lockedColor,
+            )
+        }
         return
     }
     val isDrum = track.instrument?.isDrum == true
@@ -75,15 +82,17 @@ internal fun StepTrackCells(
             if (bar > 0) BarLine()
             val stepsPerBeat = maxOf(1, cells.size / maxOf(1, beats))
             cells.forEachIndexed { index, step ->
-                StepCell(
-                    step = step,
-                    number = bar * cells.size + index + 1,
-                    width = stepWidth,
-                    isBeatStart = index % stepsPerBeat == 0,
-                    isLit = litStep == LitStep(bar = bar, step = index),
-                    isDrum = isDrum,
-                    onChanged = { change -> onCellChanged(bar, index, change) },
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+                    StepCell(
+                        step = step,
+                        number = bar * cells.size + index + 1,
+                        width = stepWidth,
+                        isBeatStart = index % stepsPerBeat == 0,
+                        isLit = litStep == LitStep(bar = bar, step = index),
+                        isDrum = isDrum,
+                        onChanged = { change -> onCellChanged(bar, index, change) },
+                    )
+                }
             }
         }
     }

@@ -27,10 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +41,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
@@ -56,7 +59,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The chord lane under the step grid: the draft's grid as written, a bar per cell wrapping onto as many rows as the width
  * needs, the bar being heard lit, then Add bar. A bar is as wide as its names need ([laneBarLayoutOf]), so a name a
- * transposition lengthens widens its bar rather than being cut. A bar opens its sheet ([BackingBarSheet]).
+ * transposition lengthens widens its bar rather than being cut. A bar opens its sheet ([BackingBarSheet]). The bars run
+ * from the left in every language, as the step grid's time does, Add bar's tooltip and the title in the app's direction.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -72,6 +76,7 @@ internal fun BackingChordLane(
         text = stringResource(Res.string.chords),
         contentPadding = PaddingValues(top = 24.dp, bottom = 8.dp),
     )
+    val appDirection = LocalLayoutDirection.current
     BoxWithConstraints {
         val rowWidth = constraints.maxWidth.toFloat()
         val textStyle = MaterialTheme.typography.labelLarge
@@ -87,34 +92,38 @@ internal fun BackingChordLane(
                 )
             }
         }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            // A bar added or removed, or a narrower window, moves the bars after it onto their places rather than jumping.
-            val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
-            bars.forEachIndexed { index, bar ->
-                val texts = laneBarTextsOf(bar, notation)
-                val layout = remember(texts, textStyle, rowWidth, metrics) {
-                    val widths = texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
-                    laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                // A bar added or removed, or a narrower window, moves the bars after it onto their places rather than jumping.
+                val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+                bars.forEachIndexed { index, bar ->
+                    val texts = laneBarTextsOf(bar, notation)
+                    val layout = remember(texts, textStyle, rowWidth, metrics) {
+                        val widths = texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
+                        laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics)
+                    }
+                    LaneBar(
+                        modifier = placement,
+                        number = index + 1,
+                        texts = texts,
+                        layout = layout,
+                        isLit = index == litBar,
+                        onClick = { onBarClicked(index) },
+                    )
                 }
-                LaneBar(
-                    modifier = placement,
-                    number = index + 1,
-                    texts = texts,
-                    layout = layout,
-                    isLit = index == litBar,
-                    onClick = { onBarClicked(index) },
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+                    CampfireIconButton(
+                        modifier = placement,
+                        icon = painterResource(Res.drawable.ic_add),
+                        label = stringResource(Res.string.backing_add_bar),
+                        onClick = onBarAdded,
+                    )
+                }
             }
-            CampfireIconButton(
-                modifier = placement,
-                icon = painterResource(Res.drawable.ic_add),
-                label = stringResource(Res.string.backing_add_bar),
-                onClick = onBarAdded,
-            )
         }
     }
 }
