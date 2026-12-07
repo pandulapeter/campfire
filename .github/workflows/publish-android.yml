@@ -188,12 +188,14 @@ jobs:
       - name: Build release APK
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           python3 .github/scripts/write_local_properties.py \
             campfire.dropbox.appKey=DROPBOX_APP_KEY \
+            campfire.googleDrive.apiKey=GOOGLE_DRIVE_API_KEY \
             campfire.android.keyAlias=ANDROID_KEY_ALIAS \
             campfire.android.keyPassword=ANDROID_KEY_PASSWORD \
             campfire.android.keystoreFile=:release.keystore \

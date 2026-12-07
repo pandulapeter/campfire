@@ -151,8 +151,15 @@ jobs:
       - name: Build the package
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_ID }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET }}
         run: |
-          python .github/scripts/write_local_properties.py campfire.dropbox.appKey=DROPBOX_APP_KEY
+          python .github/scripts/write_local_properties.py \
+            campfire.dropbox.appKey=DROPBOX_APP_KEY \
+            campfire.googleDrive.apiKey=GOOGLE_DRIVE_API_KEY \
+            campfire.googleDrive.desktopClientId=GOOGLE_DRIVE_DESKTOP_CLIENT_ID \
+            campfire.googleDrive.desktopClientSecret=GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET
           export SKIKO_RENDER_API=SOFTWARE_FAST
           bash .github/scripts/gradlew_retrying.sh :app:desktop:packageReleaseMsix
           ./gradlew --stop

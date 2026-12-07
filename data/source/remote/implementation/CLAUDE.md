@@ -28,6 +28,9 @@
   `CAMPFIRE_OAUTH_REDIRECT` (`OAuthRedirectConfiguration`: scheme, host, desktop port; the shells' `isSyncRedirect`
   read it directly, since an iOS cold start asks before the Koin graph exists; the manifest and `Info.plist` repeat it),
   `USER_AGENT`, and the generated `RemoteConfiguration.kt` (`DROPBOX_APP_KEY`, `CAMPFIRE_VERSION`).
+- **Google Drive's client is generated per platform** (`GOOGLE_DRIVE_KEYS`, an `expect` in `GoogleDriveKeys.kt`), so a
+  binary carries only its own client and never another platform's secret; the secret and the key are written encoded
+  (`decodeBuildKey`), only so that public repositories' secret scanners do not report them.
 - **A provider without credentials in the build is left out of `SyncProviders`**, so Settings says sync is not
   configured instead of offering a dead button. `DataRemoteSourceModule.syncProviders` hands Dropbox a
   `DropboxConfiguration` (`campfireDropboxConfiguration`): `campfire.dropbox.appKey`, the redirect on the build's

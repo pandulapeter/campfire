@@ -80,8 +80,17 @@ jobs:
       - name: Build web distribution
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          GOOGLE_DRIVE_WEB_API_KEY: ${{ secrets.GOOGLE_DRIVE_WEB_API_KEY }}
+          GOOGLE_DRIVE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_WEB_CLIENT_ID }}
+          GOOGLE_DRIVE_WEB_CLIENT_SECRET: ${{ secrets.GOOGLE_DRIVE_WEB_CLIENT_SECRET }}
         run: |
-          python3 .github/scripts/write_local_properties.py campfire.dropbox.appKey=DROPBOX_APP_KEY
+          python3 .github/scripts/write_local_properties.py \
+            campfire.dropbox.appKey=DROPBOX_APP_KEY \
+            campfire.googleDrive.apiKey=GOOGLE_DRIVE_API_KEY \
+            campfire.googleDrive.webApiKey=GOOGLE_DRIVE_WEB_API_KEY \
+            campfire.googleDrive.webClientId=GOOGLE_DRIVE_WEB_CLIENT_ID \
+            campfire.googleDrive.webClientSecret=GOOGLE_DRIVE_WEB_CLIENT_SECRET
           bash .github/scripts/gradlew_retrying.sh :app:web:wasmJsBrowserDistribution
       - name: Check out the website repository
         uses: actions/checkout@v7

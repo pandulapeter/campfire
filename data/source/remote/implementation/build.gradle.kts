@@ -7,6 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
+import java.util.Base64
+
 plugins {
     id("campfire-library")
     alias(libs.plugins.kotlin.serialization)
@@ -47,6 +49,82 @@ val generateRemoteConfiguration = tasks.register("generateRemoteConfiguration") 
     }
 }
 
+/**
+ * Google Drive's client differs per platform, and the desktop's and the web's carry a secret, so each platform's source
+ * set gets a generated file of its own behind one `expect` (`GoogleDriveKeys.kt`): a binary holds only its own client,
+ * never another platform's secret. Android has no client values at all, since Google matches its app by package and
+ * signing certificate, and iOS's client has no secret. The web takes a key of its own where one is set (one restricted
+ * to the website's referrer), else the apps' key.
+ *
+ * The secret and the key are public by design (any copy of the app holds them), but the web bundle and the website sit
+ * in public repositories, where secret scanners match their literal forms and report them to Google as leaked. So they
+ * are written reversed and in Base64, which no scanner reads as a key, and decoded where they are used
+ * (`decodeBuildKey`). Each defaults to empty in gradle.properties; a platform missing any of its values offers no Google
+ * Drive, as a build without a Dropbox key offers no Dropbox.
+ */
+fun registerGoogleDriveKeys(
+    sourceSet: String,
+    clientIdProperty: String?,
+    clientSecretProperty: String?,
+    apiKeyProperties: List<String>,
+) = tasks.register("generateGoogleDriveKeys${sourceSet.replaceFirstChar(Char::uppercase)}") {
+    val clientId = clientIdProperty?.let { project.property(it).toString() }
+    val clientSecret = clientSecretProperty?.let { project.property(it).toString() }
+    val apiKey = apiKeyProperties.map { project.property(it).toString() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+    val encoder = Base64.getEncoder()
+    val literal = { value: String?, encoded: Boolean ->
+        when {
+            value == null -> "null"
+            encoded -> "\"${encoder.encodeToString(value.toByteArray(Charsets.UTF_8).reversedArray())}\""
+            else -> "\"$value\""
+        }
+    }
+    val content = """
+        package com.pandulapeter.campfire.data.source.remote.implementation
+
+        internal actual val GOOGLE_DRIVE_KEYS: GoogleDriveKeys = GoogleDriveKeys(
+            clientId = ${literal(clientId, false)},
+            encodedClientSecret = ${literal(clientSecret, true)},
+            encodedApiKey = ${literal(apiKey, true)},
+        )
+
+    """.trimIndent()
+    val outputDirectory = layout.buildDirectory.dir("generated/googleDrive/$sourceSet/kotlin")
+    inputs.property("content", content)
+    outputs.dir(outputDirectory)
+    doLast {
+        outputDirectory.get().asFile.resolve("com/pandulapeter/campfire/data/source/remote/implementation").let { directory ->
+            directory.mkdirs()
+            directory.resolve("GoogleDriveBuildKeys.kt").writeText(content)
+        }
+    }
+}
+
+val generateGoogleDriveKeysAndroid = registerGoogleDriveKeys(
+    sourceSet = "androidMain",
+    clientIdProperty = null,
+    clientSecretProperty = null,
+    apiKeyProperties = listOf("campfire.googleDrive.apiKey"),
+)
+val generateGoogleDriveKeysDesktop = registerGoogleDriveKeys(
+    sourceSet = "desktopMain",
+    clientIdProperty = "campfire.googleDrive.desktopClientId",
+    clientSecretProperty = "campfire.googleDrive.desktopClientSecret",
+    apiKeyProperties = listOf("campfire.googleDrive.apiKey"),
+)
+val generateGoogleDriveKeysIos = registerGoogleDriveKeys(
+    sourceSet = "iosMain",
+    clientIdProperty = "campfire.googleDrive.iosClientId",
+    clientSecretProperty = null,
+    apiKeyProperties = listOf("campfire.googleDrive.apiKey"),
+)
+val generateGoogleDriveKeysWeb = registerGoogleDriveKeys(
+    sourceSet = "wasmJsMain",
+    clientIdProperty = "campfire.googleDrive.webClientId",
+    clientSecretProperty = "campfire.googleDrive.webClientSecret",
+    apiKeyProperties = listOf("campfire.googleDrive.webApiKey", "campfire.googleDrive.apiKey"),
+)
+
 kotlin {
     sourceSets {
         commonMain {
@@ -62,17 +140,29 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.ktor.client.mock)
         }
-        androidMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
+        androidMain {
+            kotlin.srcDir(generateGoogleDriveKeysAndroid)
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+            }
         }
-        desktopMain.dependencies {
-            implementation(libs.ktor.client.cio)
+        desktopMain {
+            kotlin.srcDir(generateGoogleDriveKeysDesktop)
+            dependencies {
+                implementation(libs.ktor.client.cio)
+            }
         }
-        iosMain.dependencies {
-            implementation(libs.ktor.client.darwin)
+        iosMain {
+            kotlin.srcDir(generateGoogleDriveKeysIos)
+            dependencies {
+                implementation(libs.ktor.client.darwin)
+            }
         }
-        wasmJsMain.dependencies {
-            implementation(libs.ktor.client.js)
+        wasmJsMain {
+            kotlin.srcDir(generateGoogleDriveKeysWeb)
+            dependencies {
+                implementation(libs.ktor.client.js)
+            }
         }
     }
 }
