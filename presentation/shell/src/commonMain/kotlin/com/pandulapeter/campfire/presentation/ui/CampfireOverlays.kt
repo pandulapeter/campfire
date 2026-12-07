@@ -53,6 +53,7 @@ internal fun BoxScope.CampfireOverlays(
         modifier = Modifier.align(Alignment.BottomStart),
         backStack = viewModel.navigator.backStack,
         tools = groupedTools,
+        toolScreens = chromeLayers.toolScreens,
         destinations = viewModel.preferencesController.topLevelDestinations.collectAsStateWithLifecycle().value,
         railWidth = railWidth,
         contentPadding = shellContentPadding,

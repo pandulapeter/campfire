@@ -38,13 +38,15 @@ import androidx.compose.ui.unit.toSize
  * parallax and its scrim, instead of a copy of them composed into that screen on every push and pop. Each part is
  * composed and laid out once, where it always is ([NavigationChromeScaffold], [SharedToolsButtonGroup]), records what it
  * draws on every frame it is drawn ([recordedInto]), and is put out of the window meanwhile ([coveredChrome]), where it
- * is still drawn, so still recorded, which keeps the metronome's beat and a selection's morph live in every copy.
+ * is still drawn, so still recorded, which keeps the metronome's beat and a selection's morph live in every copy. The
+ * tool screens draw the tools' group on a swap too, which [toolScreens] tells them and the group.
  */
 @Stable
 internal class ChromeLayers(
     val chrome: RecordedLayer,
     val outgoingChrome: RecordedLayer,
     val toolsButtonGroup: RecordedLayer,
+    val toolScreens: ToolScreenTransitions,
 )
 
 @Composable
@@ -57,6 +59,7 @@ internal fun rememberChromeLayers(): ChromeLayers {
             chrome = RecordedLayer(chrome),
             outgoingChrome = RecordedLayer(outgoingChrome),
             toolsButtonGroup = RecordedLayer(toolsButtonGroup),
+            toolScreens = ToolScreenTransitions(),
         )
     }
 }

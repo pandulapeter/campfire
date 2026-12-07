@@ -40,7 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  * ([SharedToolsButtonGroup]), so that its selection morphs from one tool to the next while the screens fade through
  * under it; only while the screens draw the chrome as their own (a card dealt over them, see [CampfireScreens]) does this
  * draw the group's last recording ([ChromeLayers]) in that room, which moves with the screen and is covered as the room
- * closes over it.
+ * closes over it, and so does it while this screen is swapped with a screen of no tool ([ChromeLayers.toolScreens]), so that the group
+ * fades with the page, along a back gesture too.
  * Under the buttons the room keeps what [contentPadding] keeps at the bottom without the keyboard (the window's inset
  * where no navigation bar stands there), read while measuring: with the keyboard counted, the room would open by its
  * height while it closes.
@@ -48,11 +49,13 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 @Composable
 internal fun ToolScreenFrame(
     tools: List<CampfireDestination.TopLevel>,
-    buttonGroup: RecordedLayer,
+    chromeLayers: ChromeLayers,
     isButtonGroupDrawn: () -> Boolean,
     contentPadding: PaddingValues,
     content: @Composable () -> Unit,
 ) = Column(modifier = Modifier.fillMaxSize()) {
+    val toolScreens = chromeLayers.toolScreens
+    toolScreens.Register()
     val isKeyboardUp by rememberIsKeyboardUp()
     // The expressive spring overshoots its target, which would open the room past the group or below nothing.
     val roomFraction = animateFloatAsState(
@@ -79,6 +82,6 @@ internal fun ToolScreenFrame(
                 layout(placeable.width, height) { placeable.placeRelative(0, 0) }
             }
             .clipToBounds()
-            .drawBehind { if (isButtonGroupDrawn()) drawLayer(buttonGroup.layer) },
+            .drawBehind { if (isButtonGroupDrawn() || toolScreens.isSwappingWithOtherScreen) drawLayer(chromeLayers.toolsButtonGroup.layer) },
     )
 }

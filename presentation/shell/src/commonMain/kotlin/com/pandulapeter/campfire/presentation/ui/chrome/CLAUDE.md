@@ -80,4 +80,5 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   It leaves while the keyboard is up (`rememberIsKeyboardUp`), the search and its results needing the room.
 - One `SharedToolsButtonGroup` is laid over all tool screens so its selection morphs; under a card or the export screen
   it records out of the window and the tool screen's room draws it, like the chrome (in place it would take a song's
-  bottom taps).
+  bottom taps). It does the same while one tool screen swaps with a screen of no tool (`ToolScreenTransitions`), so it
+  fades with that page, a back gesture included; it never fades by itself on navigation.

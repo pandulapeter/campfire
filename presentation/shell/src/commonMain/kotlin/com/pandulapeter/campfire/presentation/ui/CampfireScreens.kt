@@ -205,7 +205,7 @@ internal fun CampfireScreens(
     val toolScreen: @Composable (@Composable () -> Unit) -> Unit = { content ->
         ToolScreenFrame(
             tools = groupedTools,
-            buttonGroup = chromeLayers.toolsButtonGroup,
+            chromeLayers = chromeLayers,
             isButtonGroupDrawn = chromeInScreens,
             contentPadding = shellContentPadding,
             content = content,
