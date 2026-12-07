@@ -120,6 +120,7 @@ public object ChordProGridPlayback {
         private var lastChord: String? = null
 
         fun play(bars: List<FlatBar>): List<GridPlayedBar> {
+            val largestEndingFrom = largestEndingsOf(bars)
             val repeats = ArrayDeque<Repeat>()
             var returningTo = -1
             var implicitStart = 0
@@ -140,7 +141,7 @@ public object ChordProGridPlayback {
                 if (bar.closesRepeat) {
                     // A `:|` with no `|:` before it goes back to the grid's start, or to just after the last repeat.
                     val closed = repeats.lastOrNull() ?: Repeat(implicitStart).also { repeats.addLast(it) }
-                    if (isRepeatedAgain(closed, bars, position)) {
+                    if (isRepeatedAgain(closed, bars[position], largestEndingFrom[position + 1])) {
                         closed.pass++
                         returningTo = closed.start
                         position = closed.start
@@ -157,15 +158,28 @@ public object ChordProGridPlayback {
             return heard
         }
 
-        /** Whether the repeat [closed] at [position] goes round once more: by its count, by an ending still to come, or once. */
-        private fun isRepeatedAgain(closed: Repeat, bars: List<FlatBar>, position: Int): Boolean {
-            bars[position].count?.let { return closed.pass < it }
-            val laterEndings = mutableListOf<Int>()
-            for (index in position + 1 until bars.size) {
-                laterEndings += bars[index].ending ?: break
-                if (bars[index].isLastEnding) break
+        /**
+         * Whether the repeat [closed] at [bar] goes round once more: by its count, by an ending still to come (one of the
+         * endings right after it, the largest of which is [largestEndingAfter], numbered past this pass), or once.
+         */
+        private fun isRepeatedAgain(closed: Repeat, bar: FlatBar, largestEndingAfter: Int): Boolean {
+            bar.count?.let { return closed.pass < it }
+            return if (largestEndingAfter > 0) largestEndingAfter > closed.pass else closed.pass < 2
+        }
+
+        /**
+         * For each position, the largest ending of the run of endings starting there (up to the first bar of none or the
+         * first last ending, which it includes), 0 where the bar there has none, one past the end included. Built in one
+         * backward pass rather than scanned from every closing bar, since a line of nothing but closing voltas would
+         * otherwise be scanned to its end at each of them. A volta is numbered 1 or more, so 0 is no ending.
+         */
+        private fun largestEndingsOf(bars: List<FlatBar>): IntArray {
+            val largest = IntArray(bars.size + 1)
+            for (index in bars.indices.reversed()) {
+                val ending = bars[index].ending ?: continue
+                largest[index] = if (bars[index].isLastEnding) ending else maxOf(ending, largest[index + 1])
             }
-            return if (laterEndings.isNotEmpty()) laterEndings.any { it > closed.pass } else closed.pass < 2
+            return largest
         }
 
         private fun hear(bar: FlatBar, next: FlatBar?) {

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.GridStroke
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,6 +24,15 @@ class ChordProGridPlaybackTest {
     private fun heard(vararg lines: String) = play(*lines).map { bar -> bar.chords.joinToString(" ") { it.name ?: "-" } }
 
     private fun chord(name: String?, cells: Double) = GridPlayedChord(name, cells)
+
+    @Test
+    fun `a long run of closing voltas is played in time proportional to its length`() {
+        assertTakesTimeInProportion(
+            wholeSize = 16_000,
+            inputOf = { size -> gridTokens("|1 C " + ":|1 C ".repeat(size) + ":|") },
+            read = { ChordProGridPlayback.barsOf(it) },
+        )
+    }
 
     @Test
     fun `a chord lasts until the next one and a dot or a slash lengthens it`() {
