@@ -64,8 +64,8 @@ enum class TabChromeElement {
     NEW_BUTTON,
 
     /**
-     * The list screens' search pill, open or closed, and what stands on its spot on the Tuner tab: the reference pitch's
-     * pill (a row lower on a narrow line).
+     * The list screens' search pill, open or closed, and what stands on its spot on the tools: the Tuner's reference
+     * pitch pill (a row lower on a narrow line) and the Backing screen's pill of the click and the Preferences.
      */
     SEARCH_PILL,
 
@@ -84,7 +84,7 @@ enum class TabChromeElement {
 
 /**
  * What a part of a tab holds where it differs from tab to tab (the parts on the New button's spot, and the Tuner's
- * reference pitch on the search pill's, whose pill holds none), so that a matched
+ * reference pitch and the Backing screen's click on the search pill's, whose pill holds none), so that a matched
  * pair holding the same thing crosses as one and a pair holding different things scales and fades, see [SharedTabChrome].
  */
 enum class TabChromeContent {
@@ -93,6 +93,7 @@ enum class TabChromeContent {
     PLAY,
     STOP,
     REFERENCE_PITCH,
+    CLICK,
 }
 
 /**

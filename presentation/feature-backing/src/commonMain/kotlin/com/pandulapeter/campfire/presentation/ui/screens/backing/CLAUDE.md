@@ -12,10 +12,14 @@
 - **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
   Settings → Features. Nothing on it writes into the library: its
   state is the draft (`ui/backing`'s "The draft"), kept on the device.
-- **Pinned**: the tempo (the song's tempo pill), Preferences, the click, and play and stop on the New button's spot;
-  then the style, time signature, and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for
-  every key. The step grid scrolls under them, within the 360 × 640 dp budget.
-- **Preferences** (`ic_tune`, song details' menu entry's icon and name) is a button of the top row, not a menu of one
+- **Pinned**: the tempo (the song's tempo pill), then at the end the list screens' layout: a `FloatingPill` of the
+  click and Preferences on the search pill's spot, play and stop on the New button's; then the style, time signature,
+  and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for every key. The
+  step grid scrolls under them, within the 360 × 640 dp budget (the pill is no taller than the play button).
+- **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
+  screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
+  Scales); play and stop is the New button part, as the Metronome's.
+- **Preferences** (`ic_tune`, song details' menu entry's icon and name) is a button of the pill, not a menu of one
   entry: the sheet (`PreferencesContext.BACKING`: General and the Playback page) opens on the Playback page, where the
   backing's count-in and mix are; the dialog breadcrumb names it.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
@@ -26,7 +30,8 @@
   the loop keeping its place.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), offered only while one plays: a click
   started alone here would count the Metronome tab's tempo, not the draft's. Its mark moves with the beats heard
-  (`rememberMetronomeIconBeat`), silent ones too.
+  (`rememberMetronomeIconBeat`), silent ones too. On the pill it is primary while sounding, the pill's quiet color while
+  silent, and dimmed and disabled (as a pill's disabled action, keeping its place) while none plays; the color animates.
 - **The style picker** is a dropdown of the built-ins of the grid's meter, each named by its file's English
   `name`; picking one loads a copy, never a link.
 

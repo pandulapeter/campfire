@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,15 +20,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -37,11 +44,15 @@ import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
-import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
+import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_GAP
+import com.pandulapeter.campfire.presentation.ui.components.appBar.PillIconButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
+import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.NEW_BUTTON_Z_INDEX
+import com.pandulapeter.campfire.presentation.ui.components.tabChrome.SEARCH_PILL_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeContent
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeElement
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.drawnContainerColor
@@ -54,10 +65,10 @@ import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The Backing screen's pinned row: the draft's tempo on the song's own tempo pill (Tap and a typed number included), the
- * Preferences (with the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has), the
- * click under the backing, and play and stop at the window's end on the New button's spot, as the Metronome tab's. The
- * Preferences are a button of the row rather than an overflow menu of one entry, and take no height of their own.
+ * The Backing screen's pinned row: the draft's tempo on the song's own tempo pill (Tap and a typed number included), then
+ * at the window's end what the list screens have there: a floating pill of the click under the backing and the
+ * Preferences (with the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has) on the
+ * search pill's spot, and play and stop on the New button's, as the Metronome tab's. A tab swap carries both over.
  *
  * @param isClickToggleEnabled Whether a backing is on the engine, the only time its clicks are this button's to sound:
  *   a click started alone here would count the Metronome tab's tempo rather than the draft's, so none is offered.
@@ -98,18 +109,14 @@ internal fun BackingControls(
             onReset = null,
         )
         Spacer(modifier = Modifier.weight(1f))
-        CampfireIconButton(
-            icon = painterResource(Res.drawable.ic_tune),
-            label = stringResource(Res.string.settings_preferences),
-            onClick = onPreferencesClicked,
+        BackingPill(
+            isClickEnabled = isClickToggleEnabled,
+            isClickSounding = isClickSounding,
+            clickBeat = clickBeat,
+            onClickToggled = onClickToggled,
+            onPreferencesClicked = onPreferencesClicked,
         )
-        ClickToggle(
-            isEnabled = isClickToggleEnabled,
-            isSounding = isClickSounding,
-            beat = clickBeat,
-            onToggled = onClickToggled,
-        )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
         PlayStopButton(
             isPlaying = isPlaying,
             onPlayStop = onPlayStop,
@@ -117,6 +124,47 @@ internal fun BackingControls(
     }
 }
 
+/**
+ * The click and the Preferences on one [FloatingPill], standing where the list screens' search pill does, so that a tab
+ * swap morphs one into the other (and into the Tuner's reference pitch), see `SharedTabChrome`.
+ */
+@Composable
+private fun BackingPill(
+    isClickEnabled: Boolean,
+    isClickSounding: Boolean,
+    clickBeat: MetronomeIconBeat,
+    onClickToggled: () -> Unit,
+    onPreferencesClicked: () -> Unit,
+) = FloatingPill(
+    sharedTabChrome = rememberSharedTabChrome(
+        element = TabChromeElement.SEARCH_PILL,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        content = TabChromeContent.CLICK,
+    ),
+    sharedTabChromeZIndex = SEARCH_PILL_Z_INDEX,
+) {
+    ClickToggle(
+        isEnabled = isClickEnabled,
+        isSounding = isClickSounding,
+        beat = clickBeat,
+        onToggled = onClickToggled,
+    )
+    val label = stringResource(Res.string.settings_preferences)
+    PillIconButton(
+        modifier = Modifier.overlappingAction(),
+        tooltip = label,
+        onClick = onPreferencesClicked,
+    ) {
+        Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = label)
+    }
+}
+
+/**
+ * The click's button on the pill: its mark in the primary color while the clicks sound, in the pill's quieter one while
+ * they are silent, and dimmed as a disabled action of a pill is while no backing plays. The mark draws the color itself,
+ * animated, rather than the button's disabled color, which would change in one frame.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ClickToggle(
     isEnabled: Boolean,
@@ -125,14 +173,24 @@ private fun ClickToggle(
     onToggled: () -> Unit,
 ) {
     val label = stringResource(if (isSounding) Res.string.backing_click_silence else Res.string.backing_click_sound)
-    CampfireTooltip(label = label) {
-        FilledTonalIconToggleButton(
-            checked = isSounding && isEnabled,
-            enabled = isEnabled,
-            onCheckedChange = { onToggled() },
-        ) {
-            MetronomeIcon(beat = beat, contentDescription = label)
-        }
+    val quietColor = LocalContentColor.current
+    val tint by animateColorAsState(
+        targetValue = when {
+            !isEnabled -> quietColor.copy(alpha = DISABLED_CLICK_ALPHA)
+            isSounding -> MaterialTheme.colorScheme.primary
+            else -> quietColor
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+    )
+    PillIconButton(
+        modifier = Modifier
+            .overlappingAction()
+            .semantics { toggleableState = ToggleableState(isSounding && isEnabled) },
+        tooltip = label,
+        enabled = isEnabled,
+        onClick = onToggled,
+    ) {
+        MetronomeIcon(beat = beat, contentDescription = label, tint = tint)
     }
 }
 
@@ -162,3 +220,6 @@ private fun PlayStopButton(
         }
     }
 }
+
+/** How opaque a disabled icon is drawn, as Material's icon buttons draw theirs. */
+private const val DISABLED_CLICK_ALPHA = 0.38f

@@ -48,11 +48,15 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabC
  * tabs are swapped the pill (a node as tall as the pill, its buttons reaching past its top and bottom) is drawn over
  * both screens, morphing into the other tab's part or scaling on its own, and the presses drawn under it, which nothing
  * is pressing then, are left behind.
+ *
+ * @param sharedTabChromeZIndex Where the pill is drawn among the other parts while two tabs swap: that of the spot it
+ *   stands on, the New button's or the search pill's.
  */
 @Composable
 fun FloatingPill(
     modifier: Modifier = Modifier,
     sharedTabChrome: SharedTabChrome? = null,
+    sharedTabChromeZIndex: Float = NEW_BUTTON_Z_INDEX,
     content: @Composable RowScope.() -> Unit,
 ) {
     val pill = remember { SearchPill() }
@@ -89,7 +93,7 @@ fun FloatingPill(
             SearchPillPresses(modifier = Modifier.matchParentSize(), pill = pill, closedBounds = bounds, openProgress = { 0f })
             Box(
                 modifier = Modifier
-                    .sharedTabChrome(chrome = sharedTabChrome, zIndex = NEW_BUTTON_Z_INDEX, isContainerDrawnOutsideSwaps = false)
+                    .sharedTabChrome(chrome = sharedTabChrome, zIndex = sharedTabChromeZIndex, isContainerDrawnOutsideSwaps = false)
                     .overflowingPill(overflow, FIELD_HEIGHT),
             ) {
                 // The actions of a top app bar are drawn in a quieter color than its content, as the bar's own are.

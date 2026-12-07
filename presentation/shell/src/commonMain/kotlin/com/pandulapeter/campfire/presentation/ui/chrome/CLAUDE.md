@@ -28,7 +28,8 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   top level screen gets a `TabChromeScope` of its entry's visibility, and
   the specs mark the swap (`TabChrome.swap`, snapshot state: none for cards, so they move with their screen as before).
   The New button's spot is one part on every tab filling it: New, the Preferences pill, the Metronome's play button,
-  the Tuner's reference tone; the search pill's is the Tuner's reference pitch too. Both copies draw in the overlay, never by Compose's shared bounds: their own rectangles (root
+  the Tuner's reference tone, the Backing's play button; the search pill's is the Tuner's reference pitch and the
+  Backing's pill of the click and Preferences too. Both copies draw in the overlay, never by Compose's shared bounds: their own rectangles (root
   coordinates, read while drawing) and the opened copy's `presence` make **one travelling rectangle**, so they never
   part, a reversed swap included. Only the left copy draws the container (the opened one reaches the overlay a frame
   late), its color going from its own to the other's; the icons ride it, clipped, the same one (`TabChromeContent`)
