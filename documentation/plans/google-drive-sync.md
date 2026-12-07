@@ -356,9 +356,11 @@ this step's tests. The redirects per platform:
   3. The folders are the union of 1 and 2. None at all: create the library and its folders, and store the ids.
 - **Several folders for one role are one folder.** Two devices connecting together, or a search that lagged, make
   duplicates. The provider reads the union of all of them, writes into the oldest (`createdTime`, then id), and tidies:
-  it moves the others' children into the oldest (`addParents` / `removeParents`, idempotent, ids unchanged) and trashes
-  a duplicate only once it is empty **and a day old**, so a device still writing into it under an id it resolved before
-  the merge is still read. Names doubled by a merge are D4's duplicates.
+  it moves the others' children into the oldest (`addParents` / `removeParents`, idempotent, ids unchanged; a collection
+  folder that is written into but sits in a duplicate library moves too, or that library would never empty) and trashes
+  a duplicate only where a listing already showed it empty, it is still empty when asked again just before, **and the
+  newest file the listing saw is a day newer than it** (Drive's own times, never the device's clock), so a device still
+  writing into it under an id it resolved before the merge is still read. Names doubled by a merge are D4's duplicates.
 - **A library trashed by the user in Drive** is no library: a new one is made, the listing is empty, E1 finds every
   indexed file gone, and the deletion guard asks, as it does when Dropbox's folder is deleted. Restored later, it is a
   duplicate and merges.
@@ -366,6 +368,21 @@ this step's tests. The redirects per platform:
   adding files to it by hand (O2).
 
 ### D4. Files: the `SyncFolder` contract
+
+**Done** (2026-12-07): `DriveFolderView`, `DriveListing`, `DriveOverlay`, `DriveUploads`, `DriveDownloads`,
+`DriveDeletions`, `DriveRequests`, `GoogleDriveErrors`. Built otherwise than first written, the text below following
+the code:
+
+- a `trashed = false` listing's entries that say `trashed` are dropped, every file of a name listed more than once is
+  confirmed by id, and a repair trashes a file in favour of another only while that other is live when asked (S6: a
+  listing still shows a trashed file for seconds);
+- the listing's own repairs are recorded as this process's writes, as uploads and deletions are;
+- an upload expecting a version a device deleted still answers `Conflict` when another live file holds the name, and a
+  new version keeps the spelling of the file it replaces;
+- `stillHolds` answers a file only while the name it was asked under still leads to it (a conflict copy numbered aside
+  is not held), and holds one that is live under a folder of its role this device never found;
+- `restoreDeleted` writes the trashed bytes as a new file rather than untrashing (a device's index may still hold the
+  old revision, which it would never download again).
 
 One pure function does the thinking, and it is where the tests go: `DriveListing` takes everything the folders hold
 (id, name, parent role, head, checksum, size, created, `replaces`, `supersededBy`) and answers the listing the engine
@@ -442,12 +459,15 @@ Dropbox's `hasSharedFile` reasoning applies: **`hasSharedFile` is overridden** t
 plus the copy's `files.get`, never the default (a copy missing from a listing would mark its share dead for good).
 
 **`restoreDeleted(kind, name)`**: the role's trashed children (single-parent, `trashed = true`), matched by folded
-name here, the newest untrashed. Any refusal is "not restored".
+name here; the newest one a device deleted (no `supersededBy`), else the newest, is written again as a new file under
+its own spelling. Any refusal is "not restored".
 
 **Folder documents** (`downloadDocument` / `uploadDocument`): versions are files here too, and since a duplicate
 cannot be numbered, the upload ends by **looking again**: after the create and the trash it lists the library's
-documents, and if a live file of that name older than its own is there (another device wrote at the same moment), it
-trashes its own and answers `Conflict`, which is what the registry's and the preferences' retry loops are written for.
+documents, and if a live file of that name older than its own is there (another device wrote at the same moment), its
+own is trashed (by the listing's repair) and it answers `Conflict`, which is what the registry's and the preferences'
+retry loops are written for. A look that fails is `SyncNetworkException`: the write landed, its standing unknown. A
+read follows `supersededBy` from the id the last listing gave, and lists the documents again before answering "none".
 Where the listing lags and both stand, the next read keeps the oldest: the loser's edit is lost (see Accepted edges).
 A document over the cap throws `SyncDocumentTooLargeException` with its revision before the body.
 
@@ -472,8 +492,10 @@ one scope covers sync and links. Per-call bounds in the browser as `DropboxTrans
   **nothing under `shared/`, ever**.
   - **An edit is a new file and a trash of the old under one name: report the file and drop the deletion**, or every
     own edit reads as another device's deletion and starts a run on every device in front.
-  - `removed` (no file in the answer): an id the last listing knew as a shared copy is ignored, one it knew as a
-    library file is that file's deletion, and an unknown one throws, which the watcher answers with a run.
+  - `removed` (no file in the answer) is that file's deletion only while the name it was last listed under still
+    leads to that id (the user deleted a song for good in Drive); every other one is ignored. Campfire only ever
+    trashes a library file, and a trash is a change of its own first; what Drive removes routinely is its 30-day-old
+    trash, where every edit leaves a version (O4), and other devices' stopped copies, and neither may start a run.
 - A change to `shared-links.json` alone is reported as a document, so `SyncRemoteWatcher` refreshes the mirror without
   a run, as with Dropbox.
 
@@ -498,6 +520,15 @@ and the import's answer to a copy flagged as abusive.
   nothing: harmless; say so in that KDoc and in `shared/CLAUDE.md`.
 
 ### D7. Tests
+
+**Done** (2026-12-07): items 1–4 and 6, and item 5's feed and error mapper (401 renewal, 429, and 5xx among them).
+The Drive run of the simulation has Drive's measured faults as its norm (three listings in four still showing files
+trashed seconds ago, in either reading of S6; a folder search missing a new folder; a lost answer resent inside the
+call; trash purges; the overlay's window expiring), and judges a settled folder from `FakeDrive`'s own files: one live
+file per name, no live file outside the folders, nothing in a duplicate folder, and **no version only in the trash**
+(every trashed file was deleted by a device or leads through `supersededBy` to a live one, without a cycle). 10,000
+seeds by hand pass. Left: item 5's token sources and D2's list; and with P3, shares reaching Drive in the simulation
+(a link is refused until then, so its checks that a registry entry names its one public copy by id cannot fail yet).
 
 The order of worth, highest first. A test is behaviour, not a mirror of the code.
 
@@ -632,7 +663,8 @@ app can touch only its own folder); the consent clicks are the owner's.
   cases the design exists for and read the folder afterwards through the API: both devices creating one name at once;
   both editing one song at once; an edit against a deletion, both orders; a process killed between an upload's create
   and its trash; a share made on two devices at once; 300 songs deleted on one while the other syncs; a first upload of
-  3,000 songs (time it against Dropbox's); the library folder renamed, then trashed, then restored in Drive.
+  3,000 songs (time it against Dropbox's); the library folder renamed, then trashed, then restored in Drive; and the
+  five measurements the review left ("Review, 2026-12-07").
 - **Sign-in on each platform once**: Android emulator (debug app, then with a second Google account on the device),
   iOS simulator, desktop, and the web on `localhost:8080`, each ending in a completed run; then a token left to expire
   (an hour) and a run after it; then the grant removed in the Google account and the app's answer.
@@ -642,6 +674,52 @@ app can touch only its own folder); the consent clicks are the owner's.
   Phases 1 and 2 can land on `main` as they are done.
 - After the release the owner watches two pages for a week: the Links project's quota and the main project's error
   rate. Nothing in the app reports either.
+
+## Review, 2026-12-07
+
+Five independent reads of the provider (the contract, `FakeDrive` against Drive's documentation and the spikes,
+concurrency and folders, the tests, this plan against the code), each finding reproduced by a failing test before its
+fix. Fixed, and now in the text above: a version trashed moments ago read as live from a lagging listing (the fresh
+edit numbered aside, or a folder document's newest version trashed, up to a cycle of trashed versions with none
+standing); the duplicate folders' day measured by the device's clock, and a duplicate trashed in the pass that emptied
+it; runs started on every device by Drive's trash purge and by a stopped copy; a document read from a stale id as
+"none"; a connection stored before its account was known; uploads over 5 MB naming no revision; `stillHolds` asking
+about a whole library at once; and smaller contract breaches (spelling, a copy's `Conflict`, validation before any
+request).
+
+**For the owner.** A library the user trashes in Drive and restores weeks later merges as the *older* duplicate, and
+the oldest file keeps a name: every song edited since comes back in its old version beside the current one (numbered,
+nothing lost), but `preferences.json` and `shared-links.json` cannot be numbered, so the restored, older ones win and
+the current ones go to the trash (`supersededBy`, restorable): preferences roll back and shares made since leave the
+list, their links working on. Options: keep (rare, and what the user restored); or let the folder document of the
+library this device was writing into win over one from another library folder. Not decided here, since it changes
+which version stands.
+
+**Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
+
+- what a listing's stale entry says after a trash: today's metadata (`trashed: true`) or the old (S6 counted only that
+  it was listed);
+- a resumable upload's last answer: whether it carries the `fields` asked for (sent on both requests; a miss is read
+  back by id), and whether the browser may read the session's `Location` header;
+- whether a purged trash reaches a `drive.file` app's change feed as `removed` (ignored either way);
+- whether a 0-byte file has a `headRevisionId` and a checksum (without them it is listed nowhere and uploaded again
+  every run);
+- whether ids generated for one account are refused by another (they are dropped on every account change regardless).
+
+**Left, where it belongs:**
+
+- D2: `about.get` at sign-in is asked once, so a rate limit there reads as a refusal; and the folder view, the
+  overlay, and the names kept in memory are not cleared when another account connects in the same process (the next
+  `list` replaces them; a call before it would use the old account's ids).
+- P3: `hasSharedFile` knows a copy's id only from this process's listings and writes, so a fresh process whose listing
+  hides a copy (S6: after a folder merge's move) answers "gone" and the share is marked dead for good; give it the id
+  the registry entry stores, which P3 adds.
+- The engine, not Drive's: a picture or attachment listed without a hash cannot be found damaged
+  (`ImageTransfers.settleWithCopyHere` reads no hash as intact), so a damaged folder copy is never replaced. Drive gave
+  every file a checksum (S7), so the simulation leaves that fault off pictures
+  (`DriveMeasuredFaults.CHECKSUMS_MISSED_ON_CONTENT_FILES`); an engine rule to change only with the owner.
+- A collection file's `download` follows `supersededBy` five steps and then fails that file for the run, without
+  listing again as documents do; the next run's listing has the new id.
 
 ## Order and working rules
 
