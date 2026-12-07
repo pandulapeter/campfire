@@ -142,6 +142,15 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a restored file keeps the spelling it was deleted under`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val revision = written(device.upload(FILES, "AB.jpg", "picture".encodeToByteArray(), expectedRevision = null))
+        device.delete(listOf(RemoteDeletion(FILES, "AB.jpg", revision)))
+        assertTrue(device.restoreDeleted(FILES, "ab.jpg"))
+        assertEquals(expected = listOf("AB.jpg"), actual = drive.provider().list().files.map { it.name })
+    }
+
+    @Test
     fun `a deleted file is brought back from the trash`() = runTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.upload(FILES, "ab.jpg", "picture".encodeToByteArray(), expectedRevision = null))

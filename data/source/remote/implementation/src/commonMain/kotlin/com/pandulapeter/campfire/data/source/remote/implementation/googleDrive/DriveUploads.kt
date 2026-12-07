@@ -49,9 +49,11 @@ internal class DriveUploads(
             }
         }
         if (replaced == null && holdsLive(role, name, library)) return RemoteWriteResult.Conflict
+        // The version replaced keeps its spelling, as SyncFolder asks: the engine may address it by a local name
+        // differing only by case or Unicode form.
         val created = requests.createFile(
             id = ids.next(),
-            name = name,
+            name = replaced?.name ?: name,
             parentId = library.target(role).id,
             bytes = bytes,
             appProperties = replaced?.let { mapOf(DriveRequests.REPLACES to it.id) }.orEmpty(),
@@ -65,11 +67,21 @@ internal class DriveUploads(
      * Writes a folder document as a library file, then **looks again**: a document cannot be numbered, so of two written
      * at once the older stands, and the newer one's writer trashes its own and answers a conflict, which the registry's
      * and the preferences' retries are written for. Where the listing lags and both stand, the next read keeps the older.
+     * The write has landed by the look: a look that fails leaves its outcome unknown, which only [SyncNetworkException]
+     * says.
      */
     suspend fun uploadDocument(name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
         val written = upload(DriveRole.Documents, name, bytes, expectedRevision)
         if (written !is RemoteWriteResult.Written) return written
-        val standing = view.listRole(DriveRole.Documents)[LibraryFiles.identityKey(name)]
+        val standing = try {
+            view.listRole(DriveRole.Documents)[LibraryFiles.identityKey(name)]
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: SyncNetworkException) {
+            throw exception
+        } catch (exception: Exception) {
+            throw SyncNetworkException("Google Drive could not be asked whether a written document stands: ${exception.message}", exception)
+        }
         return if (standing == null || standing.id == DriveRevision.idOf(written.revision)) written else RemoteWriteResult.Conflict
     }
 

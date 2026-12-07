@@ -94,6 +94,27 @@ class GoogleDriveFilesTest {
     }
 
     @Test
+    fun `an edit asked for under another spelling of the name keeps the spelling the file has`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "Song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        assertEquals(expected = listOf("Song.cho"), actual = drive.provider().list().files.map { it.name })
+    }
+
+    @Test
+    fun `a folder document whose write landed and whose look again failed is a write of unknown outcome`() = runTest {
+        val device = drive.provider().also { it.list() }
+        var uploaded = false
+        drive.answerInstead = { request ->
+            if (request.path.startsWith("/upload")) uploaded = true
+            FakeDriveError(403, "insufficientFilePermissions").takeIf { uploaded && request.parameters["q"] != null }
+        }
+        assertFailsWith<SyncNetworkException> { device.uploadDocument("preferences.json", "{}".encodeToByteArray(), expectedRevision = null) }
+        drive.answerInstead = { null }
+        assertEquals(expected = listOf("{}"), actual = liveSongs())
+    }
+
+    @Test
     fun `an edit stopped before the old version was trashed is finished by the next listing`() = runTest {
         val device = drive.provider().also { it.list() }
         val base = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))

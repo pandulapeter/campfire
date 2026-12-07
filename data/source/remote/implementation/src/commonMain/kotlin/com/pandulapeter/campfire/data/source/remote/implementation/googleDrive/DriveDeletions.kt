@@ -102,7 +102,7 @@ internal class DriveDeletions(
             .maxWithOrNull(DriveFolders.CREATION_ORDER)
         val media = newest?.let { requests.media(it.id, declaredSize = it.size?.toLongOrNull() ?: 0, maxSize = kind.maxSize) }
         val restored = (media as? DriveRequests.Media.Read)?.let { read ->
-            requests.createFile(id = ids.next(), name = name, parentId = library.target(role).id, bytes = read.bytes).toDriveFile()
+            requests.createFile(id = ids.next(), name = newest.name, parentId = library.target(role).id, bytes = read.bytes).toDriveFile()
         }
         restored?.let { view.written(role, it) }
         restored != null
