@@ -1677,6 +1677,7 @@
     <string name="shortcut_song_step_nudge">Rolar um pouco para cima ou para baixo</string>
     <string name="shortcut_song_neighbours">Música anterior ou próxima do repertório</string>
     <string name="shortcut_metronome">Iniciar ou parar o clique</string>
+    <string name="shortcut_backing_play">Iniciar ou parar a base</string>
     <string name="shortcut_tap_tempo">Marcar o andamento com toques</string>
     <string name="shortcut_tuner">Abrir o afinador</string>
     <string name="shortcut_find_step">Resultado seguinte ou anterior</string>

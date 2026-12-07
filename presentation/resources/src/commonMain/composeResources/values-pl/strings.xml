@@ -1724,6 +1724,7 @@
     <string name="shortcut_song_step_nudge">Przewiń trochę w górę lub w dół</string>
     <string name="shortcut_song_neighbours">Poprzednia lub następna piosenka z setlisty</string>
     <string name="shortcut_metronome">Włącz lub wyłącz klik</string>
+    <string name="shortcut_backing_play">Włącz lub wyłącz podkład</string>
     <string name="shortcut_tap_tempo">Wystukaj tempo</string>
     <string name="shortcut_tuner">Otwórz tuner</string>
     <string name="shortcut_find_step">Następne lub poprzednie trafienie</string>

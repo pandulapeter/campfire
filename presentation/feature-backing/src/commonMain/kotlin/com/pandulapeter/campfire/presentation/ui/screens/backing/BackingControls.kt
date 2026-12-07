@@ -51,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTT
 import com.pandulapeter.campfire.presentation.ui.components.appBar.PillIconButton
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.NEW_BUTTON_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.SEARCH_PILL_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeContent
@@ -201,7 +202,7 @@ private fun PlayStopButton(
     onPlayStop: () -> Unit,
 ) {
     val label = stringResource(if (isPlaying) Res.string.metronome_stop else Res.string.metronome_start)
-    CampfireTooltip(label = label) {
+    CampfireTooltip(label = label, shortcut = KeyShortcut.METRONOME) {
         val colors = IconButtonDefaults.filledIconButtonColors()
         val chrome = rememberSharedTabChrome(
             element = TabChromeElement.NEW_BUTTON,

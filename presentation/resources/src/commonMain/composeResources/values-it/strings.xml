@@ -1676,6 +1676,7 @@
     <string name="shortcut_song_step_nudge">Scorri un po\' su o giù</string>
     <string name="shortcut_song_neighbours">Canzone precedente o successiva della scaletta</string>
     <string name="shortcut_metronome">Avvia o ferma il clic</string>
+    <string name="shortcut_backing_play">Avvia o ferma la base</string>
     <string name="shortcut_tap_tempo">Batti il tempo</string>
     <string name="shortcut_tuner">Apri l\'accordatore</string>
     <string name="shortcut_find_step">Risultato successivo o precedente</string>

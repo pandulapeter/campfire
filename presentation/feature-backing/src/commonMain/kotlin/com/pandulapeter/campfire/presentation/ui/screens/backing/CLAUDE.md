@@ -13,7 +13,8 @@
   Settings → Features. Nothing on it writes into the library: its
   state is the draft (`ui/backing`'s "The draft"), kept on the device.
 - **Pinned**: the tempo (the song's tempo pill), then at the end the list screens' layout: a `FloatingPill` of the
-  click and Preferences on the search pill's spot, play and stop on the New button's; then the style, time signature,
+  click and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
+  `toggleMetronomeByKey`); then the style, time signature,
   and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for every key. The
   step grid scrolls under them, within the 360 × 640 dp budget (the pill is no taller than the play button).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list

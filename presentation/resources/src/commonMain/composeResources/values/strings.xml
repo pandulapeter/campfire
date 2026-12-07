@@ -1679,6 +1679,7 @@
     <string name="shortcut_song_step_nudge">Scroll up or down a little</string>
     <string name="shortcut_song_neighbours">Previous or next song of the setlist</string>
     <string name="shortcut_metronome">Start or stop the click</string>
+    <string name="shortcut_backing_play">Start or stop the backing</string>
     <string name="shortcut_tap_tempo">Tap the tempo</string>
     <string name="shortcut_tuner">Open the tuner</string>
     <string name="shortcut_find_step">Next or previous match</string>

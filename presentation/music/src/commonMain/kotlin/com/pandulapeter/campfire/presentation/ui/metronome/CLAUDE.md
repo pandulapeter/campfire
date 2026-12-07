@@ -72,8 +72,9 @@ clock with the metronome" rules:
 - A click that stops on its own is a snackbar naming why.
 - The notification names what is heard (`metronomeNotificationTitleOf`, tested): the song, else the backing while one
   plays, else the metronome.
-- M (tab and song, not an import preview) toggles it on desktop and web, under no dialog or menu, only on a held key's
-  first press (never Space, which a focused button takes as its press). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
+- M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen the backing (the
+  Shortcuts sheet's Backing group), under no dialog or menu, only on a held key's first press (never Space, which a
+  focused button takes as its press). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
   its own screen, wherever its dock's tempo chip is.
 
 ### The panel and the song's tempo chip

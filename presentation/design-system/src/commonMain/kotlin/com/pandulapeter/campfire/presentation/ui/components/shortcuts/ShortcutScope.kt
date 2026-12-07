@@ -29,6 +29,9 @@ enum class ShortcutScope {
     /** The click, on a song and on the Metronome tab. */
     METRONOME,
 
+    /** The Backing screen, while it is on top. */
+    BACKING,
+
     /** The song editor and its search. */
     EDITOR,
 

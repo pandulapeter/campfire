@@ -1676,6 +1676,7 @@
     <string name="shortcut_song_step_nudge">Een stukje omhoog of omlaag scrollen</string>
     <string name="shortcut_song_neighbours">Vorig of volgend nummer van de setlist</string>
     <string name="shortcut_metronome">De klik starten of stoppen</string>
+    <string name="shortcut_backing_play">De begeleiding starten of stoppen</string>
     <string name="shortcut_tap_tempo">Tempo tikken</string>
     <string name="shortcut_tuner">Tuner openen</string>
     <string name="shortcut_find_step">Volgende of vorige overeenkomst</string>

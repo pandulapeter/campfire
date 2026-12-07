@@ -1730,6 +1730,7 @@
     <string name="shortcut_song_step_nudge">Posunout kousek nahoru nebo dolů</string>
     <string name="shortcut_song_neighbours">Předchozí nebo další píseň setlistu</string>
     <string name="shortcut_metronome">Spustit nebo zastavit klikání</string>
+    <string name="shortcut_backing_play">Spustit nebo zastavit doprovod</string>
     <string name="shortcut_tap_tempo">Vyťukat tempo</string>
     <string name="shortcut_tuner">Otevřít ladičku</string>
     <string name="shortcut_find_step">Další nebo předchozí shoda</string>

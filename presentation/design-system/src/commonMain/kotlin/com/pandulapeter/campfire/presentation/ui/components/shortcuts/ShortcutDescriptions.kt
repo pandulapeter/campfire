@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.components.shortcuts
 
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.shortcut_back
+import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.shortcut_edit
 import com.pandulapeter.campfire.presentation.resources.shortcut_export_setlist
 import com.pandulapeter.campfire.presentation.resources.shortcut_find
@@ -97,7 +99,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     }
     KeyShortcut.SONG_SWITCH_UP -> Res.string.shortcut_song_neighbours
     KeyShortcut.SONG_HOME -> Res.string.song_details_back_to_top
-    KeyShortcut.METRONOME -> Res.string.shortcut_metronome
+    KeyShortcut.METRONOME -> if (scope == ShortcutScope.BACKING) Res.string.shortcut_backing_play else Res.string.shortcut_metronome
     KeyShortcut.TAP_TEMPO -> Res.string.shortcut_tap_tempo
     KeyShortcut.TUNER -> Res.string.shortcut_tuner
     KeyShortcut.PREVIEW_PAGE_UP -> Res.string.shortcut_preview_turn
@@ -138,6 +140,7 @@ val ShortcutScope.title
         ShortcutScope.LISTS -> Res.string.shortcut_group_lists
         ShortcutScope.SONG -> Res.string.shortcut_group_song
         ShortcutScope.METRONOME -> Res.string.shortcut_group_metronome
+        ShortcutScope.BACKING -> Res.string.backing
         ShortcutScope.EDITOR -> Res.string.shortcut_group_editor
         ShortcutScope.PRINT_PREVIEW -> Res.string.shortcut_group_print_preview
     }

@@ -27,6 +27,7 @@ fun shortcutFeatures(preferencesController: PreferencesController): ShortcutFeat
         areSongsEnabled = userPreferences?.areSongsEnabled != false,
         isMetronomeEnabled = userPreferences?.isMetronomeEnabled != false,
         isTunerEnabled = userPreferences?.isTunerEnabled != false,
+        areBackingTracksEnabled = userPreferences?.areBackingTracksEnabled != false,
         isReadOnly = isReadOnly,
         songStep = when {
             userPreferences?.songLayout == SongLayout.CONTINUOUS -> SongStep.NUDGE

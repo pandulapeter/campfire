@@ -203,21 +203,33 @@ class MetronomeController(
 
     /**
      * The keyboard's way to [toggleMetronome], asked from the desktop window and the web page: M on the Metronome tab and on
-     * the song details screen, while nothing is drawn over either and no tempo is being typed. Pedals
-     * send only arrows, so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
+     * the song details screen, and on the Backing screen the backing's play and stop instead, as M is the play button's
+     * key wherever it is; while nothing is drawn over any of them and no tempo is being typed. Pedals send only arrows,
+     * so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
      */
     fun toggleMetronomeByKey(): Boolean {
         val overlayState = dialogHost.overlayState
         if (dialogHost.visibleDialog.value != null || overlayState.isAnyMenuOpen || overlayState.isValueBeingTyped) return false
-        val isAccepted = when (val top = backStack.lastOrNull()) {
-            CampfireDestination.Metronome -> true
+        when (val top = backStack.lastOrNull()) {
+            CampfireDestination.Metronome -> toggleMetronome()
             // A preview shows no metronome, so nothing would be on screen to stop the click with.
-            is CampfireDestination.SongDetails -> top.importPreview == null && userPreferences.value?.let { it.isMetronomeEnabled && it.isDockMetronomeEnabled } != false
-            else -> false
+            is CampfireDestination.SongDetails -> {
+                if (top.importPreview != null || userPreferences.value?.let { it.isMetronomeEnabled && it.isDockMetronomeEnabled } == false) return false
+                toggleMetronome()
+            }
+            CampfireDestination.Backing -> {
+                if (!FeatureSwitches.of(userPreferences.value).areBackingTracksEnabled) return false
+                toggleBacking()
+            }
+            else -> return false
         }
-        if (!isAccepted) return false
-        toggleMetronome()
         return true
+    }
+
+    /** Plays the Backing screen's draft, or stops the backing playing. */
+    private fun toggleBacking() {
+        println("Keyboard: backing")
+        if (backingPlayer.isPlaying.value) backingPlayer.stop() else backingDraft.text.value?.let(backingPlayer::start)
     }
 
     /**

@@ -1682,6 +1682,7 @@
     <string name="shortcut_song_step_nudge">Défiler un peu vers le haut ou vers le bas</string>
     <string name="shortcut_song_neighbours">Chanson précédente ou suivante de la setlist</string>
     <string name="shortcut_metronome">Lancer ou arrêter le clic</string>
+    <string name="shortcut_backing_play">Lancer ou arrêter l\'accompagnement</string>
     <string name="shortcut_tap_tempo">Taper le tempo</string>
     <string name="shortcut_tuner">Ouvrir l\'accordeur</string>
     <string name="shortcut_find_step">Résultat suivant ou précédent</string>

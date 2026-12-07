@@ -1737,6 +1737,7 @@
     <string name="shortcut_song_step_nudge">Трохи прокрутити вгору або вниз</string>
     <string name="shortcut_song_neighbours">Попередня або наступна пісня сетлиста</string>
     <string name="shortcut_metronome">Запустити або зупинити клацання</string>
+    <string name="shortcut_backing_play">Запустити або зупинити акомпанемент</string>
     <string name="shortcut_tap_tempo">Відстукати темп</string>
     <string name="shortcut_tuner">Відкрити тюнер</string>
     <string name="shortcut_find_step">Наступний або попередній збіг</string>

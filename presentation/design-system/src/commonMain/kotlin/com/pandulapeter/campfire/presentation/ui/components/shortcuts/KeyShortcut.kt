@@ -118,10 +118,11 @@ enum class KeyShortcut(
     SONG_SWITCH_RIGHT(KeyChord.plain(Key.DirectionRight, "→", shift = KeyChord.Shift.REQUIRED), ShortcutScope.SONG),
 
     /**
-     * Starts and stops the click, on a song and on the Metronome tab alike. Not Space, which a focused button takes as its
-     * press, and a click on the tab leaves a beat, a chip or the navigation rail focused.
+     * Starts and stops the click, on a song and on the Metronome tab alike, and on the Backing screen the backing. Not
+     * Space, which a focused button takes as its press, and a click on the tab leaves a beat, a chip or the navigation
+     * rail focused.
      */
-    METRONOME(KeyChord.plain(Key.M, "M"), ShortcutScope.METRONOME),
+    METRONOME(KeyChord.plain(Key.M, "M"), ShortcutScope.METRONOME, alsoIn = setOf(ShortcutScope.BACKING)),
 
     /** Taps the tempo: the Metronome tab's Tap segment, and on a song wherever its dock's tempo chip is, which [METRONOME] starts. */
     TAP_TEMPO(KeyChord.plain(Key.T, "T"), ShortcutScope.METRONOME),

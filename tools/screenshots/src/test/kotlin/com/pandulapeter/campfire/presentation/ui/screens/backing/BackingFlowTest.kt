@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -31,8 +32,11 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -63,9 +67,12 @@ import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -252,6 +259,23 @@ internal class BackingFlowTest {
         mainClock.autoAdvance = true
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         assertTrue(onAllNodes(laneBar(4)).fetchSemanticsNodes().isEmpty(), "The last bar was not removed.")
+    }
+
+    @Test
+    fun `M plays and stops the Backing screen’s draft`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
+        // A desktop window's rail lists every main screen, the tools among them.
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        onRoot().performKeyInput { pressKey(Key.M) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        onRoot().performKeyInput { pressKey(Key.M) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
+
+        val play = string(Res.string.metronome_start)
+        onNode(hasContentDescription(play) and hasClickAction()).performMouseInput { enter(center) }
+        val tooltip = hasText(play, substring = true) and hasText(keys(KeyShortcut.METRONOME), substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** A draft in C whose bars hold long names, parts, and halves, which a few semitones up lengthen further. */

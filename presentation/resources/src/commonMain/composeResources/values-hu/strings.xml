@@ -1675,6 +1675,7 @@
     <string name="shortcut_song_step_nudge">Görgetés kicsit felfelé vagy lefelé</string>
     <string name="shortcut_song_neighbours">A lista előző vagy következő dala</string>
     <string name="shortcut_metronome">A kattogás indítása vagy leállítása</string>
+    <string name="shortcut_backing_play">A kíséret indítása vagy leállítása</string>
     <string name="shortcut_tap_tempo">Tempó megadása koppintással</string>
     <string name="shortcut_tuner">A hangoló megnyitása</string>
     <string name="shortcut_find_step">Következő vagy előző találat</string>

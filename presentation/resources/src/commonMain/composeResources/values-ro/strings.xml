@@ -1737,6 +1737,7 @@
     <string name="shortcut_song_step_nudge">Derulează puțin în sus sau în jos</string>
     <string name="shortcut_song_neighbours">Cântecul anterior sau următor din listă</string>
     <string name="shortcut_metronome">Pornește sau oprește metronomul</string>
+    <string name="shortcut_backing_play">Pornește sau oprește acompaniamentul</string>
     <string name="shortcut_tap_tempo">Bate tempoul</string>
     <string name="shortcut_tuner">Deschide acordorul</string>
     <string name="shortcut_find_step">Potrivirea următoare sau anterioară</string>

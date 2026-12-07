@@ -1676,6 +1676,7 @@
     <string name="shortcut_song_step_nudge">Μικρή κύλιση πάνω ή κάτω</string>
     <string name="shortcut_song_neighbours">Προηγούμενο ή επόμενο τραγούδι της setlist</string>
     <string name="shortcut_metronome">Έναρξη ή διακοπή του μετρονόμου</string>
+    <string name="shortcut_backing_play">Έναρξη ή διακοπή της συνοδείας</string>
     <string name="shortcut_tap_tempo">Ορισμός του τέμπο με χτυπήματα</string>
     <string name="shortcut_tuner">Άνοιγμα του κουρδιστηριού</string>
     <string name="shortcut_find_step">Επόμενο ή προηγούμενο αποτέλεσμα</string>

@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.shortcuts
 
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
+import com.pandulapeter.campfire.presentation.resources.shortcut_metronome
 import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +25,7 @@ class ShortcutListingTest {
         areSongsEnabled = true,
         isMetronomeEnabled = true,
         isTunerEnabled = true,
+        areBackingTracksEnabled = true,
         isReadOnly = false,
         songStep = SongStep.NUDGE,
     )
@@ -90,7 +94,7 @@ class ShortcutListingTest {
     @Test
     fun `a feature switched off takes its keys and read only mode every key whose control it hides`() {
         val withoutSongs = listed(AppBuild.WINDOWS, everything.copy(areSongsEnabled = false))
-        assertEquals(listOf(ShortcutScope.APP, ShortcutScope.MAIN_SCREENS, ShortcutScope.METRONOME), withoutSongs.map { it.scope })
+        assertEquals(listOf(ShortcutScope.APP, ShortcutScope.MAIN_SCREENS, ShortcutScope.METRONOME, ShortcutScope.BACKING), withoutSongs.map { it.scope })
         assertFalse(ShortcutScope.METRONOME in listed(AppBuild.WINDOWS, everything.copy(isMetronomeEnabled = false)).map { it.scope })
         val tunerOff = listed(AppBuild.WINDOWS, everything.copy(isTunerEnabled = false)).flatMap { group -> group.rows.flatMap { it.shortcuts } }
         assertFalse(KeyShortcut.TUNER in tunerOff)
@@ -137,5 +141,21 @@ class ShortcutListingTest {
     fun `a song’s step keys say what they move it by in each layout`() {
         val descriptions = SongStep.entries.map { KeyShortcut.SONG_UP.descriptionIn(ShortcutScope.SONG, everything.copy(songStep = it)) }
         assertEquals(SongStep.entries.size, descriptions.toSet().size)
+    }
+
+    @Test
+    fun `the backing group lists M only with the backing tracks on`() {
+        val backing = listed(AppBuild.WINDOWS).single { it.scope == ShortcutScope.BACKING }
+        assertTrue(backing.rows.any { KeyShortcut.METRONOME in it.shortcuts })
+        assertFalse(ShortcutScope.BACKING in listed(AppBuild.WINDOWS, everything.copy(areBackingTracksEnabled = false)).map { it.scope })
+        val withoutMetronome = listed(AppBuild.WINDOWS, everything.copy(isMetronomeEnabled = false)).map { it.scope }
+        assertFalse(ShortcutScope.METRONOME in withoutMetronome)
+        assertTrue(ShortcutScope.BACKING in withoutMetronome)
+    }
+
+    @Test
+    fun `M says what it does in the backing group and in the metronome group`() {
+        assertEquals(Res.string.shortcut_backing_play, KeyShortcut.METRONOME.descriptionIn(ShortcutScope.BACKING, everything))
+        assertEquals(Res.string.shortcut_metronome, KeyShortcut.METRONOME.descriptionIn(ShortcutScope.METRONOME, everything))
     }
 }
