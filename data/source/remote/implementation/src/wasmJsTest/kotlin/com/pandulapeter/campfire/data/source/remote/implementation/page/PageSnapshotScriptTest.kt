@@ -71,6 +71,45 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `chords glued into the words of their line and told from them by their color alone are written in a chord row over it`() {
+        val text = snapshotTextOf(
+            """
+            <style>.chord { color: red; }</style>
+            <pre>Intro: <span class="chord"><a>D</a> <a>A</a></span>
+
+            <span class="chord"><a>D</a></span>Százéves <span class="chord"><a>A</a></span>kút, magas<span class="chord"> <a>Hm</a></span>fák
+            <span class="chord"><a>G</a></span>Nézd amit <span class="chord">[F#7]</span>látsz</pre>
+            <div><span class="chord">C</span>Tiszta vi<span class="chord">G</span>zé</div>
+            <p><b>A</b>lma és <b>E</b>gy</p>
+            """.trimIndent(),
+        )
+
+        assertTrue("Intro: D A\n" in text, text)
+        assertTrue("D        A          Hm\nSzázéves kút, magas fák\nG         F#7\nNézd amit látsz" in text, text)
+        assertTrue("C        G\nTiszta vizé" in text, text)
+        // A letter set apart in the word's own color is no chord.
+        assertTrue("\nAlma és Egy" in text, text)
+    }
+
+    @Test
+    fun `colored chords in brackets alone and a colored letter a raised chord is sung on stay in their words`() {
+        val text = snapshotTextOf(
+            """
+            $RAISED_STYLE
+            <style>.chord { color: red; } u { color: blue; }</style>
+            <p>Am<span class="chord">[G]</span>azing grace, how <span class="chord">[C]</span>sweet the <span class="chord">[G]</span>sound</p>
+            <div><span class="line">Il navi<span class="up">G</span><u>D</u>uait en <span class="up">C</span><u>E</u>re</span></div>
+            <p><span class="chord">Ré</span><u>D</u>es bateaux</p>
+            """.trimIndent(),
+        )
+
+        // Brackets alone are ChordPro, which the import reads as it is.
+        assertTrue("Am[G]azing grace, how [C]sweet the [G]sound" in text, text)
+        assertTrue("       G        C\nIl naviDuait en Ere" in text, text)
+        assertTrue("\nRéDes bateaux" in text, text)
+    }
+
+    @Test
     fun `a stacked chord row read from the right counts its columns by grapheme clusters`() {
         // The joiner after the second letter is no column of its own, as the chord sheet's reading counts it.
         val word = "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645"

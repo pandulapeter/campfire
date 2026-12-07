@@ -190,9 +190,7 @@ function readPage() {
         // A lifted box is one chord whatever it holds, a name set in two elements (a root and its quality) included.
         const lifts = new Set();
         const chordBox = (element) => {
-            const name = element.textContent.trim();
-            const match = name.length <= 12 && chord.exec(name);
-            if (!match || match[0] !== name) return null;
+            if (!isChordName(element.textContent.trim())) return null;
             const glyphs = document.createRange();
             glyphs.selectNodeContents(element);
             const box = glyphs.getBoundingClientRect();
@@ -252,6 +250,20 @@ function readPage() {
             const level = Math.min(before.bottom, after.bottom) - Math.max(before.top, after.top) >= Math.min(before.height, after.height) / 2;
             return level && gap > (parseFloat(style.fontSize) || 16) * 0.2;
         };
+        // A chord drawn in the line rather than over it, glued into a word and told from it only by its color (a page
+        // setting its chords in red letters inside the lyric, some in brackets), would reach innerText glued into the word.
+        // Its name starts with a capital, and nothing glued to it is a chord's name or a token as short in an element of
+        // its own: a page marking the letter a raised chord falls on (Sol or Ré, then a highlighted g) draws the lyric's.
+        const inlaid = [];
+        const isChordName = (text) => { const match = text.length <= 12 && chord.exec(text); return Boolean(match) && match[0] === text; };
+        const isInlaid = (element) => {
+            const name = element.textContent.trim().replace(/^\[(.+)\]$/, '$1');
+            if (!/^[A-Z]/.test(name) || !isChordName(name)) return false;
+            const color = getComputedStyle(element).color;
+            const sides = [glued(element, false), glued(element, true)];
+            if (sides.some((node) => node && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
+            return sides.some((node, back) => node !== null && /\p{L}/u.test(back ? node.textContent.slice(-1) : node.textContent[0]) && getComputedStyle(node.parentElement).color !== color);
+        };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
         const isRaised = (element, box, blockOf) => {
@@ -260,12 +272,15 @@ function readPage() {
             return (isOver(box, after) && isOver(box, before)) || (isOver(box, after) && isAt(box, after, false)) || (isOver(box, before) && isAt(box, before, true));
         };
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
-            if (element.childElementCount || element.closest('pre, ruby, script, style, noscript, textarea')) continue;
+            if (element.childElementCount || element.closest('ruby, script, style, noscript, textarea')) continue;
+            // A <pre>'s chord row over its lyric is written as it is drawn already; only a chord inlaid in its words is not.
+            if (element.closest('pre')) { if (isInlaid(element)) inlaid.push(element); continue; }
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
             const box = chordBox(element);
-            if (!box) continue;
+            if (!box) { if (isInlaid(element)) inlaid.push(element); continue; }
             names.push(element);
             if (isRaised(element, box, block)) { raised.push(element); continue; }
+            if (isInlaid(element)) { inlaid.push(element); continue; }
             const under = below(element);
             if (!under || block(under.node.parentElement) === block(element) || !isOver(box, under.box)) continue;
             // A chunk read from the right starts at its right edge; a chord centred over a chunk of one line stands over it
@@ -276,6 +291,9 @@ function readPage() {
             const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(box, under.box, false);
             if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(element, under.box.bottom - box.top);
         }
+        // A name in brackets is a chord set as ChordPro sets it, which the import reads as it is, unless the page inlays
+        // its other chords without them.
+        if (inlaid.some((element) => !element.textContent.trim().startsWith('['))) raised.push(...inlaid);
         for (const name of names) for (let at = name.parentElement; at; at = at.parentElement) namesIn.set(at, (namesIn.get(at) || 0) + 1);
         // A chord in a lifted box is raised in the line of its anchor, unless the run of stacked chunks it stands in is
         // written again below (which leaves out what it holds).
@@ -385,7 +403,7 @@ function readPage() {
             };
             line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
                 if (index % 2 === 0) { append(part); return; }
-                const name = part.trim();
+                const name = part.trim().replace(/^\[(.+)\]$/, '$1');
                 if (!name) return;
                 placed.push({at: words.length, name: name});
                 chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;

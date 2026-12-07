@@ -36,10 +36,14 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * the box on a line of its own; a run of stacked chunks (below) it stands in, where written again, writes it instead. Where the page has two or more, each line holding them is written
  * as a chord row, every chord at the column of the character it was drawn over, above the line's words, which is the
  * shape the import reads a chord sheet in: columns counted as `:libs:chordpro`'s `Graphemes` counts a monospace
- * display's (`clusterWidth`), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
+ * display's (`clusterWidth`, [PAGE_COLUMNS_SCRIPT]), so a chord after a vowel sign or a wide character stays over its syllable. A ruby's reading
  * and a `<pre>`'s text are never taken for one. Chords set side by side in boxes of their own with nothing between them
  * in the text (a row of chords over no lyric, as Czech songbooks set an intro) would reach `innerText` glued into one
- * word (`CCCG7`): where a gap is drawn between two on one line, a space is written between them.
+ * word (`CCCG7`): where a gap is drawn between two on one line, a space is written between them. A chord drawn in the line
+ * itself, its name capitalized, glued into a word and told from it only by its color (red letters inside the lyric, a
+ * `<pre>`'s too), is written in a chord row as a raised one is, unless a chord's name is glued to it (it is then the
+ * letter a chord is sung on, marked); one in brackets only where others are inlaid without them, since brackets alone are
+ * ChordPro, which the import reads as it is.
  *
  * A page that sets each word or syllable as a block or a flex item of its own, a chord stacked over one in a box of its
  * own (lecarnetdenotes.com), reaches `innerText` a chunk a line. A chord's name whose middle sits above the top of the
@@ -237,9 +241,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         // A lifted box is one chord whatever it holds, a name set in two elements (a root and its quality) included.
         const lifts = new Set();
         const chordBox = (element) => {
-            const name = element.textContent.trim();
-            const match = name.length <= 12 && chord.exec(name);
-            if (!match || match[0] !== name) return null;
+            if (!isChordName(element.textContent.trim())) return null;
             const glyphs = document.createRange();
             glyphs.selectNodeContents(element);
             const box = glyphs.getBoundingClientRect();
@@ -299,6 +301,20 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             const level = Math.min(before.bottom, after.bottom) - Math.max(before.top, after.top) >= Math.min(before.height, after.height) / 2;
             return level && gap > (parseFloat(style.fontSize) || 16) * 0.2;
         };
+        // A chord drawn in the line rather than over it, glued into a word and told from it only by its color (a page
+        // setting its chords in red letters inside the lyric, some in brackets), would reach innerText glued into the word.
+        // Its name starts with a capital, and nothing glued to it is a chord's name or a token as short in an element of
+        // its own: a page marking the letter a raised chord falls on (Sol or Ré, then a highlighted g) draws the lyric's.
+        const inlaid = [];
+        const isChordName = (text) => { const match = text.length <= 12 && chord.exec(text); return Boolean(match) && match[0] === text; };
+        const isInlaid = (element) => {
+            const name = element.textContent.trim().replace(/^\[(.+)\]$/, '$1');
+            if (!/^[A-Z]/.test(name) || !isChordName(name)) return false;
+            const color = getComputedStyle(element).color;
+            const sides = [glued(element, false), glued(element, true)];
+            if (sides.some((node) => node && (isChordName(node.parentElement.textContent.trim()) || (isInline(node.parentElement) && /^\S{1,4}$/.test(node.parentElement.textContent.trim()))))) return false;
+            return sides.some((node, back) => node !== null && /\p{L}/u.test(back ? node.textContent.slice(-1) : node.textContent[0]) && getComputedStyle(node.parentElement).color !== color);
+        };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
         const isAt = (box, line, back) => Math.abs((back ? line.right : line.left) - box.left) <= box.height;
         const isRaised = (element, box, blockOf) => {
@@ -307,12 +323,15 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             return (isOver(box, after) && isOver(box, before)) || (isOver(box, after) && isAt(box, after, false)) || (isOver(box, before) && isAt(box, before, true));
         };
         for (const element of document.body ? document.body.querySelectorAll('*') : []) {
-            if (element.childElementCount || element.closest('pre, ruby, script, style, noscript, textarea')) continue;
+            if (element.childElementCount || element.closest('ruby, script, style, noscript, textarea')) continue;
+            // A <pre>'s chord row over its lyric is written as it is drawn already; only a chord inlaid in its words is not.
+            if (element.closest('pre')) { if (isInlaid(element)) inlaid.push(element); continue; }
             for (let at = element; at.parentElement && (isInline(at) || isLifted(at)); at = at.parentElement) if (isLifted(at)) { lifts.add(at); break; }
             const box = chordBox(element);
-            if (!box) continue;
+            if (!box) { if (isInlaid(element)) inlaid.push(element); continue; }
             names.push(element);
             if (isRaised(element, box, block)) { raised.push(element); continue; }
+            if (isInlaid(element)) { inlaid.push(element); continue; }
             const under = below(element);
             if (!under || block(under.node.parentElement) === block(element) || !isOver(box, under.box)) continue;
             // A chunk read from the right starts at its right edge; a chord centred over a chunk of one line stands over it
@@ -323,6 +342,9 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(box, under.box, false);
             if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(element, under.box.bottom - box.top);
         }
+        // A name in brackets is a chord set as ChordPro sets it, which the import reads as it is, unless the page inlays
+        // its other chords without them.
+        if (inlaid.some((element) => !element.textContent.trim().startsWith('['))) raised.push(...inlaid);
         for (const name of names) for (let at = name.parentElement; at; at = at.parentElement) namesIn.set(at, (namesIn.get(at) || 0) + 1);
         // A chord in a lifted box is raised in the line of its anchor, unless the run of stacked chunks it stands in is
         // written again below (which leaves out what it holds).
@@ -432,7 +454,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             };
             line.split(/[\uE000\uE005]([^\uE001]*)\uE001/).forEach((part, index) => {
                 if (index % 2 === 0) { append(part); return; }
-                const name = part.trim();
+                const name = part.trim().replace(/^\[(.+)\]$/, '$1');
                 if (!name) return;
                 placed.push({at: words.length, name: name});
                 chords = chords.padEnd(chords.length && chords.length >= wordsColumn ? chords.length + 1 : wordsColumn) + name;
@@ -463,29 +485,6 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
         for (const at of lifted.splice(0)) if (at.style === null) at.element.removeAttribute('style'); else at.element.setAttribute('style', at.style);
     }
 
-    // A text's grapheme clusters. Where a web view has no Intl.Segmenter, a cluster is a letter with the marks and joined
-    // characters after it.
-    function clustersOf(text) {
-        if (segmenter) return Array.from(segmenter.segment(text), (part) => part.segment);
-        const clusters = [];
-        for (const character of text) {
-            const last = clusters.length ? clusters[clusters.length - 1] : '';
-            if (last && (/[\p{M}\u200C\u200D\uFE0F\u{1F3FB}-\u{1F3FF}]/u.test(character) || last.endsWith('\u200D'))) clusters[clusters.length - 1] += character; else clusters.push(character);
-        }
-        return clusters;
-    }
-
-    // As Graphemes counts a cluster: as wide as its letters and spacing marks (a vowel sign drawn beside its consonant one,
-    // as typed chord sheets count it, and Thai and Lao's am one; a mark drawn over or under a letter, a joiner, and a
-    // Hangul vowel or final jamo none, and an East Asian wide character two), an emoji two where drawn as one, and a mark
-    // with no letter before it one.
-    function clusterWidth(cluster) {
-        if (/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(cluster)) return /[\uFE0F\u{1F000}-\u{1FFFF}]/u.test(cluster) || wideCharacter.test(cluster) ? 2 : 1;
-        let letters = 0;
-        for (const character of cluster) letters += wideCharacter.test(character) ? 2 : noColumn.test(character) ? 0 : 1;
-        return letters || (/^\p{M}/u.test(cluster) ? 1 : 0);
-    }
-
     function decodeReferences(text) {
         const named = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00A0'};
         return text.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|(amp|lt|gt|quot|apos|nbsp));/g, (whole, decimal, hex, name) => {
@@ -494,6 +493,7 @@ internal const val PAGE_SNAPSHOT_SCRIPT = """
             return code < 0x20 || (code >= 0x7F && code < 0xA0) || (code >= 0xD800 && code < 0xE000) || code > 0x10FFFF ? whole : String.fromCodePoint(code);
         });
     }
+$PAGE_COLUMNS_SCRIPT
 $PAGE_LINE_MARKS_SCRIPT
 $PAGE_DRAWN_LINES_SCRIPT
 })()
