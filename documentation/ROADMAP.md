@@ -13,6 +13,8 @@ What's planned for Campfire, grouped by area.
 
 ## In progress
 - Fast scroller glitch when the scrollable area is too small (fresh install for example on a mobile device)
+- Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
+  tapping / clicking on the field should bring up a confirmation step.
 - **Google Drive sync**, as a second provider beside Dropbox. The spikes passed, and the provider's folders, files,
   change feed, and shared copies are on `main`, offered nowhere yet; sign-in is next, then the picker, the strings, and
   the new link format.
