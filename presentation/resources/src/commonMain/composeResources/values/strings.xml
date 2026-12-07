@@ -562,6 +562,8 @@
     <string name="settings_group_legal">Legal</string>
     <string name="settings_confirm_next_song">Confirm the next song</string>
     <string name="settings_confirm_next_song_description">In a setlist, a step past the end of a song first shows which one comes next, and only the step after it goes there</string>
+    <string name="settings_auto_scroll_through_setlist">Keep scrolling through the setlist</string>
+    <string name="settings_auto_scroll_through_setlist_description">In one column, a song scrolling by itself keeps scrolling as the setlist moves on to the next one. It never moves on by itself</string>
     <string name="settings_number_sections">Number sections</string>
     <string name="settings_number_sections_description">Tell apart repeated sections that have no name of their own, such as Verse 1 and Verse 2</string>
     <string name="settings_song_layout">Layout</string>

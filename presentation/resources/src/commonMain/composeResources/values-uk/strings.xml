@@ -603,6 +603,8 @@
     <string name="settings_group_legal">Правова інформація</string>
     <string name="settings_confirm_next_song">Підтверджувати наступну пісню</string>
     <string name="settings_confirm_next_song_description">У сетлисті крок за кінець пісні спершу показує, яка йде далі, і лише наступний крок переходить до неї</string>
+    <string name="settings_auto_scroll_through_setlist">Прокручувати весь сетлист</string>
+    <string name="settings_auto_scroll_through_setlist_description">В одну колонку пісня, що прокручується сама, прокручується й далі, коли сетлист переходить до наступної. Сам він ніколи не переходить далі</string>
     <string name="settings_number_sections">Нумерувати частини</string>
     <string name="settings_number_sections_description">Розрізняти повторювані частини без власної назви, наприклад «Куплет 1» і «Куплет 2»</string>
     <string name="settings_song_layout">Компонування</string>

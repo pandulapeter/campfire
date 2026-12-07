@@ -161,8 +161,9 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 ### Reading and playing
 
 - A song is read in pages (by the page or the column) or in one column scrolling by itself, every line reachable by
-  pedal alone; it starts at its first line, its chords, scales, and tempo being in the dock: `ui/screens/songDetails`
-  (`dock`, `stepping`, `autoScroll`), `ui/songView`.
+  pedal alone; it starts at its first line, its chords, scales, and tempo being in the dock; scrolling by itself, it
+  plays on through a setlist but never moves on by itself: `ui/screens/songDetails` (`dock`, `stepping`, `autoScroll`),
+  `ui/songView`.
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
 - One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,

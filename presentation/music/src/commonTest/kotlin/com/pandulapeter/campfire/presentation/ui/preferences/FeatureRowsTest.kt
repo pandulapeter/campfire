@@ -25,14 +25,14 @@ class FeatureRowsTest {
             assertTrue(isChordDegreesSwitchShown(preferences))
             assertTrue(areChordSpellingRowsShown(preferences))
             assertTrue(areSongCapoRowsShown(preferences))
-            assertTrue(isNextSongConfirmationSwitchShown(preferences))
+            assertTrue(isSetlistsSectionShown(preferences))
         }
     }
 
     @Test
-    fun `the next song confirmation goes with the setlists and with the songs they need`() {
-        assertFalse(isNextSongConfirmationSwitchShown(testPreferences().copy(areSetlistsEnabled = false)))
-        assertFalse(isNextSongConfirmationSwitchShown(testPreferences().copy(areSongsEnabled = false)))
+    fun `the setlists section goes with the setlists and with the songs they need`() {
+        assertFalse(isSetlistsSectionShown(testPreferences().copy(areSetlistsEnabled = false)))
+        assertFalse(isSetlistsSectionShown(testPreferences().copy(areSongsEnabled = false)))
     }
 
     @Test

@@ -75,8 +75,9 @@ internal class CurrentSongPage {
 
 /**
  * The [SongDetailsSteps] of a pager ([pagerState]) through [songs], the one on screen being [currentSong]; [cover] is
- * what covers the screen, which a song scrolling by itself stops or pauses under, and [isNextSongAsked] whether a step
- * past a song's end waits for a second press (a setlist's, outside an import preview).
+ * what covers the screen, which a song scrolling by itself stops or pauses under, and [isSetlist] whether the songs are
+ * a setlist's (outside an import preview), where, as the Preferences say, a step past a song's end waits for a second
+ * press and a song scrolling by itself plays on into the next one.
  */
 @Composable
 internal fun rememberSongDetailsSteps(
@@ -87,7 +88,7 @@ internal fun rememberSongDetailsSteps(
     cover: AutoScrollCover,
     playback: AutoScrollPlayback,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
-    isNextSongAsked: Boolean,
+    isSetlist: Boolean,
 ): SongDetailsSteps {
     val canPage = songs.size > 1
     val coroutineScope = rememberCoroutineScope()
@@ -108,6 +109,9 @@ internal fun rememberSongDetailsSteps(
         cover = cover,
         playback = playback,
         currentPage = pagerState.currentPage,
+        settledPage = { pagerState.settledPage },
+        lastPage = songs.lastIndex,
+        isPlayedThroughSetlist = isSetlist && userPreferences?.shouldAutoScrollThroughSetlist != false,
         songFileName = currentSong?.fileName,
         writeSpeed = writeSpeed,
     )
@@ -118,7 +122,7 @@ internal fun rememberSongDetailsSteps(
     val canStepBackInSong = if (isContinuous) autoScrolling.scroller?.canNudge(-1) == true else currentPageStepper?.canStepBack == true
     val canStepForwardInSong = if (isContinuous) autoScrolling.scroller?.canNudge(1) == true else currentPageStepper?.canStepForward == true
     val nextSongConfirmation = rememberNextSongConfirmation(
-        isAsked = isNextSongAsked,
+        isAsked = isSetlist && userPreferences?.shouldConfirmNextSong != false,
         targetPage = pagerState.targetPage,
         canStepForwardInSong = canStepForwardInSong,
     )

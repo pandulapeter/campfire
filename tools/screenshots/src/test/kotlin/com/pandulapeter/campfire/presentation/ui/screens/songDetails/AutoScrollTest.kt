@@ -28,6 +28,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.semantics.SemanticsProperties
+import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_section_collapse
@@ -142,6 +147,64 @@ internal class AutoScrollTest {
         }
     }
 
+    @Test
+    fun `a song scrolling by itself plays on into the next song of a setlist`() = runAppTest(
+        window = TestWindow.PHONE,
+        setlists = listOf(TWO_SONGS_SETLIST),
+        songLayout = SongLayout.CONTINUOUS,
+    ) {
+        assertTrue(playedIntoNextSong() > 0f, "The next song of the setlist stood still after moving on to it while playing.")
+    }
+
+    @Test
+    fun `with Keep scrolling through the setlist off the next song waits at its top`() = runAppTest(
+        window = TestWindow.PHONE,
+        setlists = listOf(TWO_SONGS_SETLIST),
+        songLayout = SongLayout.CONTINUOUS,
+        extraPreferences = mapOf("shouldAutoScrollThroughSetlist" to JsonPrimitive(false)),
+    ) {
+        assertEquals(0f, playedIntoNextSong(), "The next song of the setlist played with the switch off.")
+    }
+
+    /**
+     * Opens the setlist's first song, plays it, moves on to the next with Shift + Down, and answers how far that one has
+     * scrolled a while later.
+     */
+    private fun AppTestScope.playedIntoNextSong(): Float {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        // A setlist's row is numbered, which its text starts with.
+        tap(hasText(FIRST_SETLIST_SONG_TITLE, substring = true) and hasClickAction())
+        waitUntil(timeoutMillis = OPEN_MILLIS) { songViewport() != null }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            assertTrue(onScreenScroll() > 0f, "The setlist's first song did not play.")
+            onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionDown) } }
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            val arrived = onScreenScroll()
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            val moved = onScreenScroll() - arrived
+            // Stopped before the clock is handed back, so that no frame loop is left running.
+            if (moved > 0f) onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            return moved
+        } finally {
+            mainClock.advanceTimeByFrame()
+            mainClock.autoAdvance = true
+        }
+    }
+
+    /** The scroll of the song on screen, of the setlist's songs the pager composes beside one another. */
+    private fun AppTestScope.onScreenScroll(): Float {
+        val window = onRoot().fetchSemanticsNode().boundsInRoot
+        return onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .filter { it.children.isNotEmpty() && songPieces(it, 0f).isNotEmpty() }
+            .single { it.boundsInRoot.left >= window.left && it.boundsInRoot.right <= window.right && !it.boundsInRoot.isEmpty }
+            .scroll()
+    }
+
     private fun AppTestScope.scroll() = checkNotNull(songViewport()).scroll()
 
     /** The pieces of the song in the order they are read, and which of them is the topmost one wholly on screen. */
@@ -181,6 +244,11 @@ internal class AutoScrollTest {
             }
     }
 }
+
+/** The demo songs in the order they are sung, Home on the Range first, so that it has one to move on to. */
+private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
+private const val FIRST_SETLIST_SONG_TITLE = "Home on the Range"
+private const val OPEN_MILLIS = 10_000L
 
 /** A chord of the song that is not its key, so that only its diagram in the dock is named by it alone. */
 private const val DOCK_CHORD = "C"

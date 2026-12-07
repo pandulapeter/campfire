@@ -48,7 +48,14 @@ the next share a height, so any motion takes away what is still to be read.
   song until the reader is back in place, then plays on.
 - Step keys, tap halves, and step actions nudge four chorded lines, at most a page (smoothly, playing or not); a press
   mid-nudge nudges on from where it is headed. Past either end they go on to the setlist's neighbour as a step does.
-- It stops only when asked, at the song's end, on another page, with the layout back to pages, under anything drawn over
+- **Through a setlist** (Preferences' Keep scrolling through the setlist, `shouldAutoScrollThroughSetlist`, a setlist
+  only, never an import preview) it plays on as the pager moves on to the next song, by a step past the end, a swipe, the
+  pager bar, or Shift + Down, the next song playing from its top at its own pace and speed; at a song's end it waits,
+  still playing (the countdown at none), for the setlist to move on, but never moves on itself; the last song's end
+  stops it as before. Onward is counted from the settled page (`playsOnTo`, tested), so a step back stops it and a swipe
+  onward let go of keeps playing. Breadcrumb: `Auto scroll: played on to the next song`.
+- It stops only when asked, at the song's end (but within a setlist played through), on another page (but onward
+  through one), with the layout back to pages, under anything drawn over
   the screen, or on `ON_STOP` (another app, a minimised window, a hidden tab); it never starts by itself, nor again once
   what covered it has gone. **A chord's or a scale's sheet only pauses it** (`AutoScrollCover`, tested: over song
   details they open only from the dock, and one opened from another is still one): it plays on once the sheet is put

@@ -28,8 +28,8 @@ same setting**: a page is one component wherever it appears (the Metronome page 
   is the only one. Settings has no buttons: its own tab row picks the page, as nested navigation (tabs over buttons) read
   as two.
 - Pages: **General** (read only mode, `PerformanceSection`, only while the songs are on; Appearance, ending with the
-  Tooltips switch; Language), **Song** (layout and, under pages, turn by; the Chords switch, i.e. lyrics only, section numbers; last Confirm the next song,
-  with the setlists; then Dock (song details' dock): diagrams, scale suggestions, and the dock's own Metronome and Tuner, every switch that adds to
+  Tooltips switch; Language), **Song** (layout and, under pages, turn by; the Chords switch, i.e. lyrics only, section numbers; then Setlists, with the setlists
+  feature (Confirm the next song, Keep scrolling through the setlist); then Dock (song details' dock): diagrams, scale suggestions, and the dock's own Metronome and Tuner, every switch that adds to
   song details' dock in one section), **Chords** (Diagrams: the instrument and tuning, degrees; Names: notation,
   accidentals, chord names with a capo, capo keeps the key), **Metronome** (sound, volume, subdivision, tempo change, visual
   beat, vibrate; then the backing's mixer, `BackingMixerSection`, with the Backing tracks feature on). Same order everywhere.
@@ -94,5 +94,8 @@ another preference takes what it adds:
   than hides. Under it while pages are picked, **Turn by** (`pageTurn`, asked under the layout question's cards while
   pages are picked there): a page, or a column at a time, the song a strip sliding sideways, stepped by a row of
   buttons along the bottom (`songView/grid`, `screens/songDetails/stepping`).
-- **Confirm the next song** (`shouldConfirmNextSong`, on by default), last in the section, under either layout: a setlist's step
-  past a song's end first names the next one (`screens/songDetails`, `NextSongConfirmation`); hidden with the setlists.
+- **Setlists** (a section of its own, gone with its heading with the Setlists feature, `isSetlistsSectionShown`): how a
+  setlist moves on to its next song. **Confirm the next song** (`shouldConfirmNextSong`, on by default), under either
+  layout: a setlist's step past a song's end first names the next one (`screens/songDetails`, `NextSongConfirmation`).
+  **Keep scrolling through the setlist** (`shouldAutoScrollThroughSetlist`, on by default), disabled while pages are
+  picked: a song scrolling by itself plays on into the next one (`screens/songDetails/autoScroll`).

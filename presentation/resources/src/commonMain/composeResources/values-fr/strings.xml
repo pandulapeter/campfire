@@ -565,6 +565,8 @@
     <string name="settings_group_legal">Mentions légales</string>
     <string name="settings_confirm_next_song">Confirmer la chanson suivante</string>
     <string name="settings_confirm_next_song_description">Dans une setlist, un pas au-delà de la fin d\'une chanson indique d\'abord la suivante, et seul le pas d\'après y passe</string>
+    <string name="settings_auto_scroll_through_setlist">Défiler à travers la setlist</string>
+    <string name="settings_auto_scroll_through_setlist_description">Sur une colonne, une chanson qui défile toute seule continue de défiler quand la setlist passe à la suivante. Elle ne passe jamais à la suivante d’elle-même</string>
     <string name="settings_number_sections">Numéroter les sections</string>
     <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas de nom propre, comme Couplet 1 et Couplet 2</string>
     <string name="settings_song_layout">Mise en page</string>

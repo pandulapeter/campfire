@@ -562,6 +562,8 @@
     <string name="settings_group_legal">Νομικά</string>
     <string name="settings_confirm_next_song">Επιβεβαίωση επόμενου τραγουδιού</string>
     <string name="settings_confirm_next_song_description">Σε μια λίστα, ένα βήμα πέρα από το τέλος ενός τραγουδιού δείχνει πρώτα ποιο ακολουθεί, και μόνο το επόμενο βήμα πηγαίνει σε αυτό</string>
+    <string name="settings_auto_scroll_through_setlist">Κύλιση σε όλη τη λίστα</string>
+    <string name="settings_auto_scroll_through_setlist_description">Σε μία στήλη, ένα τραγούδι που κυλά μόνο του συνεχίζει να κυλά όταν η λίστα περνά στο επόμενο. Ποτέ δεν προχωρά μόνη της</string>
     <string name="settings_number_sections">Αρίθμηση μερών</string>
     <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
     <string name="settings_song_layout">Διάταξη</string>

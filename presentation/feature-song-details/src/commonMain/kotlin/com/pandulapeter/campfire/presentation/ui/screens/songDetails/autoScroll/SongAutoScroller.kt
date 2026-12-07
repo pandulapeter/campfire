@@ -92,19 +92,20 @@ internal class SongAutoScroller(
 
     /**
      * Scrolls the song at [speedPercent] of its own pace, frame by frame, for as long as it is not cancelled, returning
-     * once it has reached the end. A frame in which anything else moves the song - a finger, a fling, a nudge - is left
+     * once it has reached the end, unless [holdsAtEnd]: then it waits there, still playing, for a setlist to move on to
+     * the next song, and plays on from wherever the reader scrolls back up to meanwhile. A frame in which anything else moves the song - a finger, a fling, a nudge - is left
      * to that, and so is one longer than [MAX_FRAME_SECONDS], so that a stall is never made up for with a jump. A frame
      * in which a new layout is still to be followed is skipped too, since the reader is put back on their place in it
      * first ([RowSnapFlingBehavior.isFollowingLayout]).
      */
-    suspend fun play(speedPercent: () -> Int) {
+    suspend fun play(speedPercent: () -> Int, holdsAtEnd: () -> Boolean) {
         var lastFrame = withFrameNanos { it }
         while (true) {
             val frame = withFrameNanos { it }
             val seconds = ((frame - lastFrame) / NANOS_PER_SECOND).coerceAtMost(MAX_FRAME_SECONDS)
             lastFrame = frame
             val currentTrack = track ?: continue
-            if (!scrollState.canScrollForward) return
+            if (!scrollState.canScrollForward) if (holdsAtEnd()) continue else return
             if (scrollState.isScrollInProgress || flingBehavior.isFollowingLayout) continue
             val speed = currentTrack.speedAt(readingLineAt(scrollState.value).toFloat(), secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent()))
             scrollState.dispatchRawDelta(speed * seconds)

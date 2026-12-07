@@ -562,6 +562,8 @@
     <string name="settings_group_legal">Note legali</string>
     <string name="settings_confirm_next_song">Conferma la canzone successiva</string>
     <string name="settings_confirm_next_song_description">In una scaletta, un passo oltre la fine di una canzone mostra prima quale viene dopo, e solo il passo successivo ci va</string>
+    <string name="settings_auto_scroll_through_setlist">Continua a scorrere nella scaletta</string>
+    <string name="settings_auto_scroll_through_setlist_description">In una colonna, una canzone che scorre da sola continua a scorrere quando la scaletta passa alla successiva. Non passa mai avanti da sola</string>
     <string name="settings_number_sections">Numera le sezioni</string>
     <string name="settings_number_sections_description">Distingui le sezioni ripetute che non hanno un nome proprio, come Strofa 1 e Strofa 2</string>
     <string name="settings_song_layout">Layout</string>

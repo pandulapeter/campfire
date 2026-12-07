@@ -237,6 +237,8 @@ class PreferencesController(
 
     fun setNextSongConfirmationEnabled(value: Boolean) = changeUserPreferences { copy(shouldConfirmNextSong = value) }
 
+    fun setAutoScrollThroughSetlistEnabled(value: Boolean) = changeUserPreferences { copy(shouldAutoScrollThroughSetlist = value) }
+
     /** Picking a layout also answers the question the first song opened asks about it. */
     fun setSongLayout(value: SongLayout) = changeUserPreferences { copy(songLayout = value, isSongLayoutChosen = true) }
 

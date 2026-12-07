@@ -563,6 +563,8 @@
     <string name="settings_group_legal">Informações legais</string>
     <string name="settings_confirm_next_song">Confirmar a próxima música</string>
     <string name="settings_confirm_next_song_description">Em um repertório, um passo além do fim de uma música mostra primeiro qual vem a seguir, e só o passo seguinte passa para ela</string>
+    <string name="settings_auto_scroll_through_setlist">Continuar a rolar pelo repertório</string>
+    <string name="settings_auto_scroll_through_setlist_description">Numa coluna, uma música que rola sozinha continua a rolar quando o repertório passa para a seguinte. Nunca avança sozinho</string>
     <string name="settings_number_sections">Numerar seções</string>
     <string name="settings_number_sections_description">Diferencia seções repetidas que não têm nome próprio, como Estrofe 1 e Estrofe 2</string>
     <string name="settings_song_layout">Layout</string>

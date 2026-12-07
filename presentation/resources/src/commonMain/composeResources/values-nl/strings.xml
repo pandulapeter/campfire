@@ -562,6 +562,8 @@
     <string name="settings_group_legal">Juridisch</string>
     <string name="settings_confirm_next_song">Volgend nummer bevestigen</string>
     <string name="settings_confirm_next_song_description">In een setlist laat een stap voorbij het einde van een nummer eerst zien welk nummer volgt, en pas de stap daarna gaat ernaartoe</string>
+    <string name="settings_auto_scroll_through_setlist">Doorscrollen door de setlist</string>
+    <string name="settings_auto_scroll_through_setlist_description">In één kolom blijft een nummer dat vanzelf scrolt doorscrollen wanneer de setlist naar het volgende gaat. Hij gaat nooit vanzelf verder</string>
     <string name="settings_number_sections">Secties nummeren</string>
     <string name="settings_number_sections_description">Onderscheid herhaalde secties zonder eigen naam, zoals Couplet 1 en Couplet 2</string>
     <string name="settings_song_layout">Indeling</string>

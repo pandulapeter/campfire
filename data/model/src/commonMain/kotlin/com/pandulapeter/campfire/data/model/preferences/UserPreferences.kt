@@ -129,6 +129,12 @@ data class UserPreferences(
      */
     val shouldConfirmNextSong: Boolean = true,
     /**
+     * Whether a song laid out in [SongLayout.CONTINUOUS] that is scrolling by itself goes on scrolling as a setlist moves
+     * on to the next song, and at its end waits for that rather than stopping, so a set is played through without a
+     * press on the play button between songs. It never moves on by itself. Never exported or synced.
+     */
+    val shouldAutoScrollThroughSetlist: Boolean = true,
+    /**
      * Whether the sections a song gives no name of their own are numbered by their kind where it has several of one
      * ("Verse 1", "Verse 2"), the way the files of a library were once written by hand. Off, they are headed by the
      * plain name of their kind.

@@ -28,6 +28,9 @@ import com.pandulapeter.campfire.presentation.resources.settings_dock_metronome_
 import com.pandulapeter.campfire.presentation.resources.settings_dock_tuner_description
 import com.pandulapeter.campfire.presentation.resources.settings_group_dock
 import com.pandulapeter.campfire.presentation.resources.settings_chords_description
+import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.settings_auto_scroll_through_setlist
+import com.pandulapeter.campfire.presentation.resources.settings_auto_scroll_through_setlist_description
 import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_song
 import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_song_description
 import com.pandulapeter.campfire.presentation.resources.page_turn_column
@@ -56,7 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
  * they are picked; then whether a reader sees the chords at all (how they are drawn and written is the Chords page's), how
- * the song's sections are named, and last whether a step leaving a song in a setlist waits for the next one; then what the dock
+ * the song's sections are named; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
  * is set to is still what the songs will open with once that is back; a row whose Feature is off is hidden instead.
@@ -67,10 +70,18 @@ fun SongPreferencesPage(
     preferencesController: PreferencesController,
 ) {
     SongPageSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    // With no setlists nothing moves on to a next song, so the section goes with its heading.
+    AnimatedVisibility(
+        visible = isSetlistsSectionShown(userPreferences),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        SetlistsSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    }
     DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
 }
 
-/** How a song is laid out and turned, whether its chords are shown, how its sections are named, and whether a setlist waits. */
+/** How a song is laid out and turned, whether its chords are shown, and how its sections are named. */
 @Composable
 private fun SongPageSection(
     userPreferences: UserPreferences?,
@@ -122,15 +133,33 @@ private fun SongPageSection(
         isChecked = userPreferences?.shouldNumberSections == true,
         onCheckedChange = preferencesController::setSectionNumberingEnabled,
     )
+}
+
+/**
+ * How a setlist moves from one song to the next: whether a step past a song's end first names the next one, and whether a
+ * song scrolling by itself keeps scrolling into it. With the Setlists feature off the section goes with its heading
+ * ([isSetlistsSectionShown]).
+ */
+@Composable
+private fun SetlistsSection(
+    userPreferences: UserPreferences?,
+    preferencesController: PreferencesController,
+) = SettingsSection(title = stringResource(Res.string.setlists)) {
     // Every layout steps on to the next song of a setlist, so the switch stays whichever is picked.
-    AnimatedSettingsRow(isVisible = isNextSongConfirmationSwitchShown(userPreferences)) {
-        SwitchListItem(
-            title = stringResource(Res.string.settings_confirm_next_song),
-            description = stringResource(Res.string.settings_confirm_next_song_description),
-            isChecked = userPreferences?.shouldConfirmNextSong != false,
-            onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
-        )
-    }
+    SwitchListItem(
+        title = stringResource(Res.string.settings_confirm_next_song),
+        description = stringResource(Res.string.settings_confirm_next_song_description),
+        isChecked = userPreferences?.shouldConfirmNextSong != false,
+        onCheckedChange = preferencesController::setNextSongConfirmationEnabled,
+    )
+    // Only one column scrolls by itself, so with pages picked the switch waits for it, disabled.
+    SwitchListItem(
+        title = stringResource(Res.string.settings_auto_scroll_through_setlist),
+        description = stringResource(Res.string.settings_auto_scroll_through_setlist_description),
+        isChecked = userPreferences?.shouldAutoScrollThroughSetlist != false,
+        isEnabled = userPreferences?.songLayout == SongLayout.CONTINUOUS,
+        onCheckedChange = preferencesController::setAutoScrollThroughSetlistEnabled,
+    )
 }
 
 /**

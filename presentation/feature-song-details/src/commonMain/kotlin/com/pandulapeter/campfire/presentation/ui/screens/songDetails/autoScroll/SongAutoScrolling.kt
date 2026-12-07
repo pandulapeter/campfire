@@ -35,6 +35,8 @@ import kotlinx.coroutines.launch
  * is playing, and the speed it plays at, the one stored for the song (`UserPreferences.autoScrollSpeeds`) or the one the
  * slider is being dragged to. It plays only once asked, and stops only when asked, at the end of the song, on another
  * song, with the app out of sight, or with the song laid out in pages again: a drag or a pedal only moves the reader.
+ * Played through a setlist ([isPlayedThroughSetlist]), it plays on into the next song as the setlist moves on to it, and
+ * waits at a song's end for that rather than stopping, but for the last song's; it never moves on by itself.
  * A speed dragged to is written once the drag ends, except on an import preview's page, which is no song of the library
  * yet: there it holds for as long as the page is read, and becomes the song's once the preview is imported as it.
  */
@@ -63,6 +65,17 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
 
     /** The speed the song on screen plays at, in percent of its own pace. */
     val speed get() = song?.let { (fileName, stored) -> draggedSpeed?.takeIf { it.first == fileName }?.second ?: stored } ?: SongLayout.DEFAULT_AUTO_SCROLL_SPEED
+
+    /**
+     * Whether playing goes on as the setlist moves on to its next song (`UserPreferences.shouldAutoScrollThroughSetlist`,
+     * in a setlist), and [hasNextSong] whether there is one to move on to from the song on screen, both written by
+     * [rememberSongAutoScrolling].
+     */
+    internal var isPlayedThroughSetlist = false
+    internal var hasNextSong = false
+
+    /** Whether reaching the song's end leaves it playing, waiting there for the setlist to move on. */
+    internal val holdsAtEnd get() = isPlayedThroughSetlist && hasNextSong
 
     /** Whether playing was paused under a dock's sheet ([pauseUnderSheet]), to go on once it is put away; any other stop forgets it. */
     private var isPausedUnderSheet = false
@@ -96,6 +109,20 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
         isPausedUnderSheet = false
         isPlaying = scroller?.canPlay == true
         println("Auto scroll: played on after a sheet")
+    }
+
+    /**
+     * Follows the pager onto [page], heading away from [settledPage], the one it last came to rest on: a step on to the
+     * next song played through the setlist keeps playing, the new page handing up its scroller to play; any other move
+     * stops it. Counted from the settled page, so a swipe onward let go of before it gets there plays on too.
+     */
+    fun followPage(page: Int, settledPage: Int) {
+        if (isPlaying && playsOnTo(page = page, settledPage = settledPage, isPlayedThroughSetlist = isPlayedThroughSetlist)) {
+            isPausedUnderSheet = false
+            if (page != settledPage) println("Auto scroll: played on to the next song")
+            return
+        }
+        pause()
     }
 
     /** Moves the song a little in [direction], answering false where it is already at that end. */
@@ -140,8 +167,16 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
 }
 
 /**
+ * Whether a song playing goes on playing as the pager moves to [page] from [settledPage], the page it last came to rest on:
+ * only played through a setlist, and only onward, so a step back to the song before stops it. The page it is already on
+ * counts as onward, which is where a swipe onward let go of before it got there comes back to.
+ */
+internal fun playsOnTo(page: Int, settledPage: Int, isPlayedThroughSetlist: Boolean) = isPlayedThroughSetlist && page >= settledPage
+
+/**
  * The [SongAutoScrolling] of a song details screen, playing [songFileName]'s page at its stored speed while the songs
- * are laid out in one column. The page being changed ([currentPage]), anything drawn over the screen ([cover]: a sheet, a
+ * are laid out in one column. The page being changed ([currentPage]) but onward through a setlist with
+ * [isPlayedThroughSetlist], whose step from [settledPage] it plays on through, anything drawn over the screen ([cover]: a sheet, a
  * dialog, another screen) but a chord's or a scale's sheet, which only pauses it until it is put away, and the app leaving it (`ON_STOP`, which a window minimised or a tab hidden
  * also is) stop it, as the song being laid out in pages again does: nobody reads a song moving under something else.
  * So does the first step back while it plays, before a second one leaves the screen: the back gesture, which it answers
@@ -154,6 +189,9 @@ internal fun rememberSongAutoScrolling(
     cover: AutoScrollCover,
     playback: AutoScrollPlayback,
     currentPage: Int,
+    settledPage: () -> Int,
+    lastPage: Int,
+    isPlayedThroughSetlist: Boolean,
     songFileName: String?,
     writeSpeed: (songFileName: String, speed: Int) -> Unit,
 ): SongAutoScrolling {
@@ -162,12 +200,15 @@ internal fun rememberSongAutoScrolling(
     val coroutineScope = rememberCoroutineScope()
     val autoScrolling = remember(coroutineScope) { SongAutoScrolling(coroutineScope) }
     autoScrolling.writeSpeed = writeSpeed
+    autoScrolling.isPlayedThroughSetlist = isPlayedThroughSetlist && isContinuous
+    autoScrolling.hasNextSong = currentPage < lastPage
     // Handed over while composing, so that the frame the preview becomes its song in already plays, and shows, that speed.
     autoScrolling.followImportedPreview(songFileName)
     autoScrolling.song = songFileName?.let { it to storedSpeed }
     // Only a speed handed over from a preview is still unwritten as another song comes on screen.
     LaunchedEffect(songFileName) { autoScrolling.writeDraggedSpeed() }
-    LaunchedEffect(currentPage, isContinuous) { autoScrolling.pause() }
+    LaunchedEffect(isContinuous) { autoScrolling.pause() }
+    LaunchedEffect(currentPage) { autoScrolling.followPage(page = currentPage, settledPage = settledPage()) }
     LaunchedEffect(cover) {
         when (cover) {
             AutoScrollCover.NONE -> autoScrolling.resumeAfterSheet()
@@ -197,7 +238,7 @@ internal fun rememberSongAutoScrolling(
     val scroller = autoScrolling.scroller
     LaunchedEffect(autoScrolling.isPlaying, scroller) {
         if (!autoScrolling.isPlaying || scroller == null) return@LaunchedEffect
-        scroller.play { autoScrolling.speed }
+        scroller.play(speedPercent = { autoScrolling.speed }, holdsAtEnd = { autoScrolling.holdsAtEnd })
         autoScrolling.pause()
     }
     return autoScrolling

@@ -562,6 +562,8 @@
     <string name="settings_group_legal">Jogi információk</string>
     <string name="settings_confirm_next_song">Következő dal megerősítése</string>
     <string name="settings_confirm_next_song_description">Egy listában a dal végén túli lépés először csak megmutatja a következőt, és csak az utána jövő lépés lapoz oda</string>
+    <string name="settings_auto_scroll_through_setlist">Görgetés a lista egészén át</string>
+    <string name="settings_auto_scroll_through_setlist_description">Egy oszlopban a magától görgő dal után a következő is tovább görög, amikor a lista továbblép rá. Magától sosem lép tovább</string>
     <string name="settings_number_sections">Szakaszok számozása</string>
     <string name="settings_number_sections_description">A saját név nélküli, ismétlődő szakaszok sorszámot kapnak, például Versszak 1 és Versszak 2</string>
     <string name="settings_song_layout">Elrendezés</string>

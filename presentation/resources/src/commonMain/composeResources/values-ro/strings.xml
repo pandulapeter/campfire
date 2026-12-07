@@ -603,6 +603,8 @@
     <string name="settings_group_legal">Informații legale</string>
     <string name="settings_confirm_next_song">Confirmă melodia următoare</string>
     <string name="settings_confirm_next_song_description">Într-o listă, un pas dincolo de finalul unei melodii arată întâi care urmează și abia pasul următor trece la ea</string>
+    <string name="settings_auto_scroll_through_setlist">Derulare prin toată lista</string>
+    <string name="settings_auto_scroll_through_setlist_description">Pe o coloană, o melodie care se derulează singură continuă să se deruleze când lista trece la următoarea. Nu trece niciodată mai departe singură</string>
     <string name="settings_number_sections">Numerotează secțiunile</string>
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_song_layout">Aspect</string>

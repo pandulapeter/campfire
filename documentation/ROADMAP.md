@@ -24,9 +24,6 @@ What's planned for Campfire, grouped by area.
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Plan: [backing-track.md](plans/backing-track.md)
-- **Auto scroll through a setlist**: a song scrolling by itself keeps playing when the setlist moves on to the next
-  song (by a swipe or a step past the end), never moving on by itself at a song's end
-  ([#17](https://github.com/pandulapeter/campfire/issues/17)).
 - **A lead-in before auto scroll**: a song started from its top holds still while the lines above the reading line
   are played at its pace, so nothing moves before it is read and a written intro is waited out; the countdown includes
   the hold and the button shows playing throughout, so it never looks stuck. It works from the song's pace and needs no

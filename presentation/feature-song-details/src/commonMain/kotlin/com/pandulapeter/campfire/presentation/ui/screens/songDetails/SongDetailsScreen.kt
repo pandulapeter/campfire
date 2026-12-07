@@ -165,7 +165,7 @@ fun SongDetailsScreen(
         cover = autoScrollCoverOf(visibleDialog, holders.navigator.backStack.lastOrNull()),
         playback = holders.navigator.autoScrollPlayback,
         writeSpeed = holders.preferencesController::setAutoScrollSpeed,
-        isNextSongAsked = destination.setlistFileName != null && !isImportPreview && userPreferences?.shouldConfirmNextSong != false,
+        isSetlist = destination.setlistFileName != null && !isImportPreview,
     )
 
     // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
