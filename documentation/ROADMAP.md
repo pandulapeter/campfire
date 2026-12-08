@@ -23,7 +23,8 @@ What's planned for Campfire, grouped by area.
   Hungarian 150): both models gated over two seeds each (about 3 days on the GPU), shipped only if Ultimate Guitar and
   every language hold up and the Indian pages crop well.
   Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
-- **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
+- **Backing tracks**: a synthesized band (drums, bass, plucked strings, keys, mallets, and a pad) playing a grid's
+  chords in any style, on the metronome's
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
   loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
