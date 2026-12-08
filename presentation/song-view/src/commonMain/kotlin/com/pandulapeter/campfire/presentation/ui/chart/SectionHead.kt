@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,20 +51,24 @@ import com.pandulapeter.campfire.presentation.ui.components.DragHandle
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import org.jetbrains.compose.resources.painterResource
 
-/** A section, head and bars, lifted off the lane while it is dragged, as a setlist's row is. */
+/**
+ * A section, head and bars, lifted off the lane while it is dragged, as a setlist's row is.
+ *
+ * At rest the card is the page's own background rather than clear: a shadow is drawn under the whole shape, so under a
+ * fill still fading in from clear the first frames of the lift would show it through the card, its rim around the
+ * section reading as a border. Opaque from the first frame, only the card's edge casts it. The fill is a progress
+ * rather than an animated color, so it follows a theme change at once instead of chasing it.
+ */
 @Composable
 internal fun DraggedSection(
     isDragging: Boolean,
     content: @Composable () -> Unit,
 ) {
     val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp)
-    val color by animateColorAsState(
-        if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0f),
-        MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
+    val lift by animateFloatAsState(if (isDragging) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec())
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = color,
+        color = lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift),
         shadowElevation = elevation,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) { content() }
