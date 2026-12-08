@@ -84,10 +84,14 @@
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar and no confirmation of a style pick.
 - **Edit backing** (`EditBackingScreen`, route `song/…/backing`, from the song's menu) is the same workbench
-  (`BackingWorkbench`) on a song: its title in a bar with back and Save, its menu New groove and Preferences alone, the
-  key shown, the sections unmoved, the tempo the song's override (`ui/backing`, `SongBacking`). Save asks first where
-  the file changed (Save over it, or Cancel); back with changes asks Save, Discard, or Cancel. Breadcrumbs: opened,
-  saved, discarded, and each question's answer.
+  (`BackingWorkbench`) on a song: its title in a bar with back and Save, its menu Save as new… (the song's style as a
+  groove, the song untouched), New groove, and Preferences, the key shown, the sections unmoved, the tempo the song's
+  override (`ui/backing`, `SongBacking`). Save asks first where the file changed (Save over it, or Cancel); back with
+  changes asks Save, Discard, or Cancel. A song with chords but no grid opens on **Chart from chords**
+  (`ChartFromChordsSheet`): its sung sections, recalls included, each a switch, each line's chords with a bars stepper
+  (1 to 8) from bars per chord (1, 2, or 4); Create writes a chart above the first section into the working text,
+  dismissing keeps the empty Verse. Breadcrumbs: opened, the sheet offered, created, or skipped, saved, discarded, and
+  each question's answer.
 
 ## The step grid
 

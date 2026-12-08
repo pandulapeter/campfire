@@ -41,7 +41,9 @@ The editor's Shortcuts rows and its control row.
   value (one line, no braces), since it stays part of the song. Tempo and Time signature go into the header while it has
   none of their kind, else at the caret's line as a change.
 - Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding, not
-  music), added to the grid the caret is in. **In a grid the second row holds what its rows are made of** (strokes in a
+  music), added to the grid the caret is in. Its menu also holds Chart from chords (the chords of the section at the caret, a
+  bar each and a row per line, written after it; nothing where it has none) and Backing style (the first built-in of
+  the song's meter as a style of its own; where the song names one, the caret put on that line; gone with Backing tracks). **In a grid the second row holds what its rows are made of** (strokes in a
   strum row), since brackets and markup mean nothing there.
 - **Named section** ends the sections' group: the shared picker (`ui/sections`' `SectionPickerSheet`, the Backing
   section sheet's too) on Verse, the kind written as the environment and an optional name of the section's own as its

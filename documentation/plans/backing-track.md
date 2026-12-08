@@ -26,8 +26,8 @@ on the groovebox and to work on the groove of a song that has its chords already
 shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, grooves in
 the library's data layer (storage, sync, export, import, backup, and Delete library), the Visual / Text toggle
 with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
-songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, and Edit backing. Next: Chart from chords, before the backing in a song (step 9), then
-fills and feel (step 10). No release ships until the feature is whole. Asked for in
+songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
+from chords: step 8 is done. Next: the backing in a song (step 9), then fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -588,7 +588,14 @@ next start where unsaved), Save with `expectedText` (Save over it, or Cancel), S
 out, a built-in used unchanged named alone (`SongBackingText`), a song with no grid opening on one empty Verse of four
 bars (`startingChartOf`, the seam Chart from chords fills), sections added after the last grid's enclosing environment,
 the tempo the song's override, its menu New groove and the Preferences alone, and UI tests (Discard, Save keeping every
-other line, the changed file, a second start). **Next:** Chart from chords.
+other line, the changed file, a second start). Chart from chords (`ChordProChartFromChords` in `:libs:chordpro`): a
+song with chords but no grid opens Edit backing on its sheet (the sung sections, recalls included, each a switch; each
+line's chords with a bars stepper of 1 to 8 from bars per chord, 1, 2, or 4, defaulting to 2; Create writes one
+labelled grid per section, a row per line, above the first section into the working text, only Save writing the file;
+dismissing keeps the empty Verse), the editor's Grid menu's Chart from chords (the section at the caret, a bar per
+chord, after it, one undo step) and Backing style (the first built-in of the song's meter, or the caret put on the song's own style
+line), Save as new… on Edit backing (Ctrl/Cmd+Shift+S, the song's style kept as a groove, the song untouched), a
+song deleted under Edit backing dropping its working text, and UI tests. **Next:** step 9.
 
 **The owner's rulings after the third hand check (2026-12-08):**
 
