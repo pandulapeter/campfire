@@ -22,9 +22,9 @@ internal class RenameGrooveUseCaseImpl(
 
     /** Renamed in the file's own text, so a style written by hand or by a later version keeps every other byte. */
     override suspend operator fun invoke(fileName: String, name: String): Groove? {
-        val groove = grooveRepository.loadGroove(fileName) ?: return null
-        val style = ChordProBacking.stylesIn(groove.text).firstOrNull() ?: return null
-        if (name.isBlank()) return groove
-        return grooveRepository.renameGroove(fileName, ChordProBacking.withStyleRenamed(groove.text, style.name, name))
+        if (name.isBlank()) return grooveRepository.loadGroove(fileName)?.takeIf { ChordProBacking.stylesIn(it.text).isNotEmpty() }
+        return grooveRepository.renameGroove(fileName) { text ->
+            ChordProBacking.stylesIn(text).firstOrNull()?.let { style -> ChordProBacking.withStyleRenamed(text, style.name, name) }
+        }
     }
 }

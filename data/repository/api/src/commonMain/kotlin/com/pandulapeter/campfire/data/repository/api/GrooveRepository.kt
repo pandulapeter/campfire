@@ -48,11 +48,15 @@ interface GrooveRepository {
     suspend fun saveGroove(fileName: String, text: String): Groove
 
     /**
-     * Writes [text], whose style carries a new name, for the groove stored under [fileName], moving its file to the name
-     * that name gives (see `GrooveLocalSource.renameGroove`), so the groove that comes back may have another `fileName`.
-     * Null when there is no such groove, in which case nothing is written.
+     * Reads the groove stored under [fileName] under the write lock, writes what [rename] makes of its text, and moves
+     * the file to the name its style's new name gives (see `GrooveLocalSource.renameGroove`), so the groove that comes
+     * back may have another `fileName`. Null where there is no such file or [rename] gives null, and nothing is written.
+     *
+     * [rename] runs holding the write lock and `LibraryFileLock`, neither of them reentrant, so that a sync download
+     * cannot land between the read and the write: it must only compute, never call this repository or anything else that
+     * takes them, which is why it is not `suspend`. One that throws leaves the file and the cache as they were.
      */
-    suspend fun renameGroove(fileName: String, text: String): Groove?
+    suspend fun renameGroove(fileName: String, rename: (text: String) -> String?): Groove?
 
     /** See `GrooveLocalSource.parseGroove`. */
     suspend fun parseGroove(text: String): Groove?

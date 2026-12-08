@@ -68,6 +68,15 @@ class GrooveUseCasesTest {
     }
 
     @Test
+    fun `a rename to a blank name answers the groove unchanged and writes nothing`() = runTest {
+        val saved = SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null)
+        val before = repository.files.toMap()
+
+        assertEquals(saved, RenameGrooveUseCaseImpl(repository)(saved.fileName, " "))
+        assertEquals(before, repository.files)
+    }
+
+    @Test
     fun `a deleted groove is gone and a read of it finds nothing`() = runTest {
         val saved = SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null)
 

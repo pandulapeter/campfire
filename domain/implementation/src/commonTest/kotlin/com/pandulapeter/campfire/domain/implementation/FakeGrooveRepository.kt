@@ -42,8 +42,8 @@ internal class FakeGrooveRepository(
         return grooveOf(fileName, text)
     }
 
-    override suspend fun renameGroove(fileName: String, text: String): Groove? {
-        if (fileName !in files) return null
+    override suspend fun renameGroove(fileName: String, rename: (text: String) -> String?): Groove? {
+        val text = rename(files[fileName] ?: return null) ?: return null
         files.remove(fileName)
         return saveGroove(freeName(desiredName(text)), text)
     }

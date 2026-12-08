@@ -75,12 +75,15 @@ internal class GrooveRepositoryImpl(
         grooveLocalSource.saveGroove(fileName, text).also(::written)
     }
 
-    override suspend fun renameGroove(fileName: String, text: String) = writing {
-        if (grooveLocalSource.loadGroove(fileName) == null) {
+    override suspend fun renameGroove(fileName: String, rename: (text: String) -> String?) = writing {
+        val groove = grooveLocalSource.loadGroove(fileName)
+        if (groove == null) {
             dropFromCache(fileName)
             null
         } else {
-            grooveLocalSource.renameGroove(fileName, text).also { renamed -> written(renamed, replacing = fileName) }
+            rename(groove.text)?.let { text ->
+                grooveLocalSource.renameGroove(fileName, text).also { renamed -> written(renamed, replacing = fileName) }
+            }
         }
     }
 

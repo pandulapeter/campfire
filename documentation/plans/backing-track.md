@@ -607,8 +607,11 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
 
 - **Grooves are saved in the library** (`library/grooves/`, below; the data layer built), so a groove is a thing of its own, used by any
   song. The groove being edited is named over the step grid, **with a `*` while it differs from its saved version**
-  (a built-in's or the library's, normalized); **Save** writes it over the library groove it came from, and a built-in is
-  never written: its Save is **Save as new…** (a name sheet), which the menu also offers for any groove. **Leaving the
+  (a built-in's or the library's, normalized); **Save** writes it over the library groove it came from (Save over a library
+  groove passes the text the screen opened it with, and the repository writes only where the file still holds it,
+  checked and written under the write lock, as the song editor's every write passes `expectedText` to
+  `SaveSongContentUseCase`; where the file changed meanwhile it asks first, as Edit backing's Save does, and never
+  writes over a sync download silently), and a built-in is never written: its Save is **Save as new…** (a name sheet), which the menu also offers for any groove. **Leaving the
   Backing screen asks nothing**, a groove unsaved included: the `*` marks it and the draft keeps it; only Edit backing
   on a song asks on leaving (below).
 - **The groove's origin is kept beside the draft**, since the draft is only ChordPro text: a library groove's file name

@@ -35,7 +35,7 @@ class GrooveRepositoryImplTest {
         repository.saveGroove(created.fileName, "Folk")
         assertEquals(listOf("Folk"), names())
 
-        val renamed = repository.renameGroove(created.fileName, "Waltz")
+        val renamed = repository.renameGroove(created.fileName) { "Waltz" }
         assertEquals("waltz.groove", renamed?.fileName)
         assertEquals(listOf("Waltz"), names())
 
@@ -46,8 +46,29 @@ class GrooveRepositoryImplTest {
 
     @Test
     fun `a rename of a groove that is gone writes nothing`() = runTest {
-        assertNull(repository.renameGroove("folk.groove", "Waltz"))
+        assertNull(repository.renameGroove("folk.groove") { "Waltz" })
         assertEquals(emptyMap(), localSource.files)
+    }
+
+    @Test
+    fun `a rename renames the text the file holds when it is read under the lock`() = runTest {
+        val created = repository.createGroove("Folk kick")
+        localSource.files[created.fileName] = "Folk kick bass"
+        val given = mutableListOf<String>()
+
+        val renamed = repository.renameGroove(created.fileName) { text -> text.replace("Folk", "Waltz").also { given += text } }
+
+        assertEquals(listOf("Folk kick bass"), given)
+        assertEquals(mapOf("waltz kick bass.groove" to "Waltz kick bass"), localSource.files)
+        assertEquals("waltz kick bass.groove", renamed?.fileName)
+    }
+
+    @Test
+    fun `a rename whose change gives nothing writes nothing`() = runTest {
+        repository.createGroove("Folk")
+
+        assertNull(repository.renameGroove("folk.groove") { null })
+        assertEquals(mapOf("folk.groove" to "Folk"), localSource.files)
     }
 
     @Test
