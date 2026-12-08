@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -179,7 +181,8 @@ internal class BackingSectionsTest {
         val first = string(Res.string.backing_section_untitled, 1)
         fun sections() = draft()?.let { ChordProGridSections.sectionsOf(it) }.orEmpty()
         openSheetOf(first)
-        tap(hasText("2") and hasClickAction() and inSheet)
+        tap(choice(2))
+        onNode(choice(2)).assertIsSelected()
         waitForLibrary { sections().singleOrNull()?.passes == 2 }
         tap(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
         waitForLibrary { sections().map { it.passes } == listOf(2, 2) }
@@ -195,7 +198,8 @@ internal class BackingSectionsTest {
         val firstBar = hasContentDescription(string(Res.string.backing_bar, 1)) and hasClickAction() and !inSheet
         onNode(firstBar).performScrollTo()
         tap(firstBar)
-        tap(hasText("2") and hasClickAction() and inSheet)
+        tap(choice(2))
+        onNode(choice(2)).assertIsSelected()
         waitForLibrary { sections().first().bars.first().cells.size == 2 }
         tap(hasText(string(Res.string.backing_bar_halves)) and inSheet)
         waitForLibrary { sections().first().bars.first().cells.any { it.size == 2 } }
@@ -217,7 +221,7 @@ internal class BackingSectionsTest {
         val written = hasText(string(Res.string.backing_section_repeats_written)) and inSheet
         onNode(written).performScrollTo()
         onNode(written).assertExists()
-        assertTrue(onAllNodes(hasText("2") and hasClickAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The sheet offered how many times it plays.")
+        assertTrue((1..4).all { onAllNodes(choice(it)).fetchSemanticsNodes().isEmpty() }, "The sheet offered how many times it plays.")
     }
 
     /** A section's name on the lane. */
@@ -226,6 +230,9 @@ internal class BackingSectionsTest {
     /** The pencil of the section named [name], which opens its sheet. */
     private fun AppTestScope.editButton(name: String): SemanticsMatcher =
         hasContentDescription(text(Res.string.backing_section_edit, name)) and hasClickAction() and !inSheet
+
+    /** The segment of a sheet's number choice (the times a section plays, a bar's parts) reading [count]. */
+    private fun choice(count: Int) = hasText(count.toString()) and isSelectable() and inSheet
 
     /** The title of the sheet of the section named [name]. */
     private fun sheetTitle(name: String) = hasText(name) and isHeading() and inSheet
