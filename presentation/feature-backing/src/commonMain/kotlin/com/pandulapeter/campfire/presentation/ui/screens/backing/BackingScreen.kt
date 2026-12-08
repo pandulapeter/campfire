@@ -46,12 +46,12 @@ import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 
 /**
- * The groovebox: the draft's backing played while it is edited. Pinned at the top, the tempo, a floating pill of Undo,
- * Redo, the click, and the Preferences (opened on the page of the backing's count-in and mix) on the search pill's spot,
- * and play and stop (on the New button's spot, as the Metronome's); under them one page of two parts, the groove (its
- * step grid) over the chart (the tempo, the key, and the sections), each with a preview of the ChordPro it writes. Every
- * edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the
- * next beat, the loop keeping its place. Nothing here writes into the library.
+ * The groovebox: the draft's backing played while it is edited. Pinned at the top, the style and the time signature, a
+ * floating pill of Undo, Redo, the click, and the Preferences (opened on the page of the backing's count-in and mix) on
+ * the search pill's spot, and play and stop (on the New button's spot, as the Metronome's); under them one page of two
+ * parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), each with a preview of the
+ * ChordPro it writes. Every edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays,
+ * reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
  */
 @Composable
 fun BackingScreen(
