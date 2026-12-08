@@ -634,11 +634,12 @@ Nothing to add if every gate passes: both providers do everything, and the UI ne
   the next connection's first completed run takes the note it finds as dismissed and crosses the mark off.
 - **Strings**: each of the 16 keys naming Dropbox has a `_google_drive` twin, chosen by `providerString`; the two
   sentences shown before a choice (`onboarding_sync_message`, `share_not_connected`) also have an `_any` form naming
-  both, used only where the build offers both. New: `settings_sync_google_drive_folder` (O2, under Drive's Connect)
-  and `settings_sync_disconnect_stop_sharing`. Polish, Czech, Slovak, and Ukrainian name the service as Google's own UI
+  both, used only where the build offers both. New: `settings_sync_folder` and its twin (a line under each Connect where
+  the build offers two, Drive's always, O2), the connected row's and the Disconnect confirmation's twins (the service
+  named in every build), and `settings_sync_disconnect_stop_sharing`. Polish, Czech, Slovak, and Ukrainian name the service as Google's own UI
   does (Dysk Google, Disk Google, Google Диск), inflected. A share's messages name the provider of its link (P3's
   `SharedLink.Readable.provider`).
-- **UI tests**: `SyncProviderPickerTest` (two services, one, a failed connection), the onboarding's and the Link tab's
+- **UI tests**: `SyncProviderPickerTest` (two services, one, a failed connection, a connected Drive account), the onboarding's and the Link tab's
   two-service tests, and `SharedLinksTest` (both Connect rows; the confirmation's choice and Move).
   `disconnectedSyncDefinitionsOffering` and `connectedSyncFakesOffering` list both.
 

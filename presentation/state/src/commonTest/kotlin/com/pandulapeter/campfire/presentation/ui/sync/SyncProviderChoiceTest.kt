@@ -56,4 +56,12 @@ class SyncProviderChoiceTest {
         assertEquals(Res.string.onboarding_sync_message, offered(listOf(SyncProviderId.DROPBOX)))
         assertEquals(Res.string.onboarding_sync_message_google_drive, offered(listOf(SyncProviderId.GOOGLE_DRIVE)))
     }
+
+    @Test
+    fun `a Connect is described for both services where the build offers both and else only for Drive`() {
+        assertEquals(true, SyncProviderId.DROPBOX.isFolderDescribed(both))
+        assertEquals(true, SyncProviderId.GOOGLE_DRIVE.isFolderDescribed(both))
+        assertEquals(false, SyncProviderId.DROPBOX.isFolderDescribed(listOf(SyncProviderId.DROPBOX)))
+        assertEquals(true, SyncProviderId.GOOGLE_DRIVE.isFolderDescribed(listOf(SyncProviderId.GOOGLE_DRIVE)))
+    }
 }

@@ -29,7 +29,7 @@ import org.koin.dsl.module
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_any
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
-import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
+import com.pandulapeter.campfire.presentation.resources.settings_sync_folder_google_drive
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,7 +73,7 @@ internal class OnboardingSyncFlowTest {
             }
             onNode(hasText(string(Res.string.onboarding_sync_message_any))).assertIsDisplayed()
             onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertIsDisplayed()
-            onNode(hasText(string(Res.string.settings_sync_google_drive_folder))).assertExists()
+            onNode(hasText(string(Res.string.settings_sync_folder_google_drive))).assertExists()
             tap(connectDrive)
 
             waitUntilShown(hasText(string(Res.string.settings_sync_connecting)))

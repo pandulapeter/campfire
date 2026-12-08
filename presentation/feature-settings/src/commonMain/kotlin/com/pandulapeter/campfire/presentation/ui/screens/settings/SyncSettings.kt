@@ -41,7 +41,6 @@ import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_cancel
 import com.pandulapeter.campfire.presentation.resources.settings_sync_conflicts
-import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as
 import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_locally
 import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_remotely
 import com.pandulapeter.campfire.presentation.resources.settings_sync_deletions_pending
@@ -80,6 +79,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.withSyncCounts
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
+import com.pandulapeter.campfire.presentation.ui.sync.connectedAsLabel
 import com.pandulapeter.campfire.presentation.ui.sync.stage
 import kotlin.time.ExperimentalTime
 import kotlin.reflect.KClass
@@ -135,7 +135,7 @@ private fun ColumnScope.ConnectedSyncSettings(
 ) {
     CampfireListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(textResource(Res.string.settings_sync_connected_as, syncState.account.displayName)) },
+        headlineContent = { Text(textResource(syncState.account.providerId.connectedAsLabel, syncState.account.displayName)) },
         supportingContent = {
             AnimatedContent(
                 targetState = syncState,
@@ -201,7 +201,7 @@ private fun ColumnScope.ConnectedSyncSettings(
         title = stringResource(Res.string.settings_sync_disconnect),
         icon = painterResource(Res.drawable.ic_cloud_off),
         isEmphasized = false,
-        onClick = { showDialog(DialogType.DisconnectSync(syncState.account.displayName)) },
+        onClick = { showDialog(DialogType.DisconnectSync(accountName = syncState.account.displayName, providerId = syncState.account.providerId)) },
     )
 }
 

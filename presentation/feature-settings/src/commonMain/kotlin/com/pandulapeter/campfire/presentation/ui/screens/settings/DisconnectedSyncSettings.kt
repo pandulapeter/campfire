@@ -19,12 +19,13 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_cloud
 import com.pandulapeter.campfire.presentation.resources.ic_cloud_off
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
-import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.sync.connectLabel
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
+import com.pandulapeter.campfire.presentation.ui.sync.folderDescription
+import com.pandulapeter.campfire.presentation.ui.sync.isFolderDescribed
 import com.pandulapeter.campfire.presentation.ui.sync.providersToConnect
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import org.jetbrains.compose.resources.painterResource
@@ -49,9 +50,7 @@ internal fun ColumnScope.DisconnectedSyncSettings(
         AnimatedSettingsRow(value = provider.takeIf { it in providersToConnect }) { shown ->
             ActionListItem(
                 title = stringResource(shown.connectLabel),
-                // Drive's own scope sees only what Campfire made, so a song dropped into the folder from elsewhere is not
-                // synced: said before connecting rather than found out.
-                description = if (shown == SyncProviderId.GOOGLE_DRIVE) stringResource(Res.string.settings_sync_google_drive_folder) else null,
+                description = if (shown.isFolderDescribed(syncProviders)) stringResource(shown.folderDescription) else null,
                 icon = painterResource(Res.drawable.ic_cloud),
                 onClick = { onConnectSyncProvider(shown, completionPage) },
             )

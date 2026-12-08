@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.ui.chords.model.SongChord
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
@@ -91,7 +92,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.RemoveSongCoverArt(song = song, target = target) to overSong,
         DialogType.RemoveSongFile(song = song, target = target, source = TOUR_PICTURE, name = TOUR_PICTURE, isPicture = true) to overSong,
         DialogType.SongDetailsLookup(song = song, target = target, values = emptyMap(), draft = emptyMap(), formFillCount = 0) to overSong,
-        DialogType.DisconnectSync(accountName = TOUR_ACCOUNT) to emptyList(),
+        DialogType.DisconnectSync(accountName = TOUR_ACCOUNT, providerId = SyncProviderId.DROPBOX) to emptyList(),
         DialogType.ClearCoverArtCache to emptyList(),
         DialogType.DeleteLibrary to emptyList(),
         DialogType.UnsavedChanges to editor,

@@ -23,7 +23,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
-import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_move_hint
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_pending_stops
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_shared_links
@@ -32,6 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
+import com.pandulapeter.campfire.presentation.ui.sync.disconnectConfirmation
 
 /**
  * Disconnecting the account sync runs against, which says what becomes of the links shared from it. Where the build
@@ -61,7 +61,7 @@ fun DisconnectSyncConfirmation(
     ConfirmationDialog(
         title = stringResource(Res.string.settings_sync_disconnect),
         // The shares stay in the cloud folder and keep serving their last copies, which nothing updates any more.
-        text = textResource(Res.string.settings_sync_disconnect_confirmation, dialog.accountName) +
+        text = textResource(dialog.providerId.disconnectConfirmation, dialog.accountName) +
             (if (hasShares) " " + stringResource(Res.string.settings_sync_disconnect_shared_links) else "") +
             // Deletions not yet told to the account's list are forgotten with it, leaving any of their links working.
             if (shareLinkController.hasPendingStops.collectAsStateWithLifecycle().value) {

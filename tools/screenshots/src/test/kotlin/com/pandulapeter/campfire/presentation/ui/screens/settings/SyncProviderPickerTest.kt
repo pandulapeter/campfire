@@ -14,6 +14,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
+import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
@@ -22,10 +23,13 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
-import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_google_drive
+import com.pandulapeter.campfire.presentation.resources.settings_sync_folder
+import com.pandulapeter.campfire.presentation.resources.settings_sync_folder_google_drive
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
@@ -38,20 +42,22 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Settings' Connect in a build offering one service and in one offering both: a row each, Drive's saying its folder is
- * Campfire's own, and a failed connection offering only its own service and Disconnect, which brings both back.
+ * Settings' Connect in a build offering one service and in one offering both: a row each, both saying where their folder
+ * is (Drive's that it is Campfire's own), a failed connection offering only its own service and Disconnect, which brings
+ * both back, and the connected account named with its service.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SyncProviderPickerTest {
 
     @Test
-    fun `a build offering both services connects either and says what Drive’s folder is`() {
+    fun `a build offering both services connects either and says where each one’s folder is`() {
         val repository = ConnectingSyncRepository(isConnected = false, availableProviders = bothSyncProviders)
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
             openSettingsTab(string(Res.string.settings_library))
 
             onNode(connect(Res.string.settings_sync_connect_dropbox)).assertExists()
-            onNode(hasText(string(Res.string.settings_sync_google_drive_folder), substring = true)).assertExists()
+            onNode(hasText(string(Res.string.settings_sync_folder), substring = true)).assertExists()
+            onNode(hasText(string(Res.string.settings_sync_folder_google_drive), substring = true)).assertExists()
             onNode(connect(Res.string.settings_sync_connect_google_drive)).performScrollTo()
             tap(connect(Res.string.settings_sync_connect_google_drive))
 
@@ -68,7 +74,8 @@ internal class SyncProviderPickerTest {
 
             onNode(connect(Res.string.settings_sync_connect_dropbox)).assertExists()
             onNode(hasText(string(Res.string.settings_sync_connect_google_drive))).assertDoesNotExist()
-            onNode(hasText(string(Res.string.settings_sync_google_drive_folder), substring = true)).assertDoesNotExist()
+            onNode(hasText(string(Res.string.settings_sync_folder), substring = true)).assertDoesNotExist()
+            onNode(hasText(string(Res.string.settings_sync_folder_google_drive), substring = true)).assertDoesNotExist()
         }
     }
 
@@ -92,6 +99,31 @@ internal class SyncProviderPickerTest {
             waitUntilShown(connect(Res.string.settings_sync_connect_dropbox))
             onNode(connect(Res.string.settings_sync_connect_google_drive)).assertExists()
             assertEquals(false, repository.disconnectedAsMove)
+        }
+    }
+
+    @Test
+    fun `a connected account is named with its service in the section and in the Disconnect confirmation`() {
+        val repository = ConnectingSyncRepository(
+            isConnected = true,
+            availableProviders = bothSyncProviders,
+            initialState = SyncState.Connected(
+                account = SyncAccount(providerId = SyncProviderId.GOOGLE_DRIVE, id = "test", displayName = "Someone", email = null),
+                progress = null,
+                lastSyncedAt = null,
+                lastOutcome = null,
+            ),
+        )
+        runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+            openSettingsTab(string(Res.string.settings_library))
+
+            onNode(hasText(text(Res.string.settings_sync_connected_as_google_drive, "Someone"))).assertExists()
+            val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()
+            onNode(disconnect).performScrollTo()
+            tap(disconnect)
+
+            val confirmation = text(Res.string.settings_sync_disconnect_confirmation_google_drive, "Someone")
+            waitUntilShown(hasText(confirmation, substring = true))
         }
     }
 

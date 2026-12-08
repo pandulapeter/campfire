@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLink
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.state.online.SongDetailsLookupController
@@ -263,7 +264,7 @@ sealed interface DialogType {
      * Asked before the connected account is forgotten. Nothing is deleted either way, but reconnecting means
      * going through the consent page again, which is not something to end up in by mistapping a list row.
      */
-    data class DisconnectSync(val accountName: String) : DialogType
+    data class DisconnectSync(val accountName: String, val providerId: SyncProviderId) : DialogType
     /** Asked before the copies of the covers are deleted, which costs a download of each one shown again. */
     data object ClearCoverArtCache : DialogType
     /**

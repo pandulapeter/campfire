@@ -73,14 +73,15 @@ import com.pandulapeter.campfire.presentation.resources.share_scope_missing_goog
 import com.pandulapeter.campfire.presentation.resources.share_stopping
 import com.pandulapeter.campfire.presentation.resources.share_too_large
 import com.pandulapeter.campfire.presentation.resources.share_too_large_to_update
-import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
 import com.pandulapeter.campfire.presentation.ui.share.QrCodeImage
 import com.pandulapeter.campfire.presentation.ui.share.leftOutAttachmentsText
 import com.pandulapeter.campfire.presentation.ui.share.sharedOnText
-import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderButton
+import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderOption
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
+import com.pandulapeter.campfire.presentation.ui.sync.folderDescription
+import com.pandulapeter.campfire.presentation.ui.sync.isFolderDescribed
 import com.pandulapeter.campfire.presentation.ui.sync.offeredProvidersString
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
@@ -187,9 +188,9 @@ private fun LinkMessage(
 }
 
 /**
- * What a shared link needs, with Drive's line saying its folder is Campfire's own before it is connected, and, where the
- * build offers two services, a button for each, of equal weight and in the build's order: the floating button would make
- * one of them the way to share ([linkActionOf]).
+ * What a shared link needs and, where the build offers two services, a button for each, of equal weight and in the build's
+ * order, each with its folder's line under it: the floating button would make one of them the way to share
+ * ([linkActionOf]). With one service its folder's line, Drive's saying the folder is Campfire's own, follows the message.
  */
 @Composable
 private fun NotConnected(
@@ -198,15 +199,22 @@ private fun NotConnected(
     onConnect: (SyncProviderId) -> Unit,
 ) = Column(horizontalAlignment = if (isInList) Alignment.Start else Alignment.CenterHorizontally) {
     val message = stringResource(notConnectedMessageOf(state.providers))
-    val driveFolder = if (SyncProviderId.GOOGLE_DRIVE in state.providers) stringResource(Res.string.settings_sync_google_drive_folder) else null
-    LinkMessage(text = listOfNotNull(message, driveFolder).joinToString(separator = "\n\n"), isInList = isInList)
+    val folder = state.providers.singleOrNull()?.takeIf { it.isFolderDescribed(state.providers) }?.let { stringResource(it.folderDescription) }
+    LinkMessage(text = listOfNotNull(message, folder).joinToString(separator = "\n\n"), isInList = isInList)
     if (state.providers.size > 1) {
         FlowRow(
             modifier = Modifier.padding(horizontal = if (isInList) 16.dp else 24.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, if (isInList) Alignment.Start else Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            state.providers.forEach { provider -> ConnectSyncProviderButton(provider = provider, onClick = { onConnect(provider) }) }
+            state.providers.forEach { provider ->
+                ConnectSyncProviderOption(
+                    provider = provider,
+                    offered = state.providers,
+                    horizontalAlignment = if (isInList) Alignment.Start else Alignment.CenterHorizontally,
+                    onClick = { onConnect(provider) },
+                )
+            }
         }
     }
 }

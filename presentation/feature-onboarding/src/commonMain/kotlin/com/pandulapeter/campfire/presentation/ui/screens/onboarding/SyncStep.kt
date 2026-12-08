@@ -44,11 +44,10 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_any
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_google_drive
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_title
-import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
-import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
 import com.pandulapeter.campfire.presentation.localization.textResource
-import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderButton
+import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderOption
+import com.pandulapeter.campfire.presentation.ui.sync.connectedAsLabel
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
 import com.pandulapeter.campfire.presentation.ui.sync.offeredProvidersString
 import com.pandulapeter.campfire.presentation.ui.sync.providersToConnect
@@ -104,12 +103,13 @@ internal fun SyncStep(
             when (state) {
                 SyncState.Disconnected, is SyncState.ConnectionFailed -> DisconnectedContent(
                     providers = state.providersToConnect(syncProviders),
+                    offered = syncProviders,
                     failure = state as? SyncState.ConnectionFailed,
                     onConnect = { provider -> onConnect(provider, completionPage) },
                 )
 
                 is SyncState.Connecting -> ConnectingContent(onCancel = onCancel)
-                is SyncState.Connected -> ConnectedContent(accountName = state.account.displayName)
+                is SyncState.Connected -> ConnectedContent(providerId = state.account.providerId, accountName = state.account.displayName)
             }
         }
     }
@@ -117,21 +117,21 @@ internal fun SyncStep(
 
 /**
  * A failed connection offers only its own service, whose credentials are still stored; Settings is where they are
- * forgotten to pick the other one.
+ * forgotten to pick the other one. Each button has its folder's line under it as Settings' row does ([offered] decides).
  */
 @Composable
 private fun DisconnectedContent(
     providers: List<SyncProviderId>,
+    offered: List<SyncProviderId>,
     failure: SyncState.ConnectionFailed?,
     onConnect: (SyncProviderId) -> Unit,
 ) {
-    providers.forEach { provider -> ConnectSyncProviderButton(provider = provider, onClick = { onConnect(provider) }) }
-    if (SyncProviderId.GOOGLE_DRIVE in providers) {
-        Text(
-            text = stringResource(Res.string.settings_sync_google_drive_folder),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+    providers.forEach { provider ->
+        ConnectSyncProviderOption(
+            provider = provider,
+            offered = offered,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            onClick = { onConnect(provider) },
         )
     }
     failure?.let {
@@ -164,6 +164,7 @@ private fun ConnectingContent(
 
 @Composable
 private fun ConnectedContent(
+    providerId: SyncProviderId,
     accountName: String,
 ) = Surface(
     shape = MaterialTheme.shapes.large,
@@ -179,7 +180,7 @@ private fun ConnectedContent(
             contentDescription = null,
         )
         Text(
-            text = textResource(Res.string.settings_sync_connected_as, accountName),
+            text = textResource(providerId.connectedAsLabel, accountName),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
