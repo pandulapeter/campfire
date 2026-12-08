@@ -283,6 +283,7 @@ internal class DriveCloud(
             redirect = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
             collections = LibraryCollections.all,
             maxDocumentSize = LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE,
+            documentMerges = DataSyncModule.folderDocumentMerges(),
         )
     }
 }

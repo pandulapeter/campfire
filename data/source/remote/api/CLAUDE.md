@@ -35,6 +35,8 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
   `library-moved.json`), never among `list`'s files; same conflict rule as `upload`; one too large throws
   `SyncDocumentTooLargeException` with its revision. `list` names every top-level document's revision in
   `documentRevisions`, whatever its name: a document is read only when listed, and an older app ignores a name it lacks.
+  A service that can hold two versions of one at once merges those the app names (`FolderDocumentMerges`, handed in
+  when it is built) rather than keeping one.
 - Only `SyncRunEndingException`s (authorization, network, storage full — the last only from uploads) end a run; anything
   else is one file's problem. `SyncScopeMissingException` (a connection made before a permission was asked for) is
   deliberately neither run-ending nor an authorization failure, since the files still sync; only connecting again fixes

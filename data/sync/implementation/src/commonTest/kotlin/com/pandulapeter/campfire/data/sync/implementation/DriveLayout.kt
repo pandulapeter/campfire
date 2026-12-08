@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveFile
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksFormat
+import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksMerge
 
 /**
  * The Campfire library in [drive] as it is now, read the way the provider lays it out (the provider's
@@ -47,7 +48,7 @@ internal class DriveLayout(private val drive: FakeDrive) {
     fun view() = CloudView(
         files = collections.keys.flatMap { kind -> liveFiles(kind).map { SyncKey(kind = kind, name = it.name) to it.stored() } },
         deleted = collections.flatMap { (kind, folders) -> childrenOf(folders, trashed = true).map { SyncKey(kind = kind, name = it.name) to it.bytes!! } },
-        documents = standing(childrenOf(libraries, trashed = false)).mapValues { it.value.stored() },
+        documents = documents(),
         sharedFiles = sharedCopies().mapValues { it.value.stored() },
     )
 
@@ -105,6 +106,23 @@ internal class DriveLayout(private val drive: FakeDrive) {
             }
         }
         return problems
+    }
+
+    /**
+     * Each folder document as it stands, but the list of shares, where several versions are live (two library folders),
+     * as the provider's merges will leave it: what any live version names is still shared.
+     */
+    private fun documents(): Map<String, StoredFile> {
+        val live = childrenOf(libraries, trashed = false)
+        return standing(live).mapValues { (name, standing) ->
+            val others = live.filter { LibraryFiles.isSameLibraryName(it.name, name) && it.id != standing.id }
+            val bytes = if (LibraryFiles.isSameLibraryName(name, SharedLinksFormat.NAME)) {
+                others.fold(standing.bytes!!) { kept, other -> SharedLinksMerge.merge(kept, other.bytes!!) ?: kept }
+            } else {
+                standing.bytes!!
+            }
+            StoredFile(bytes = bytes, revision = standing.stored().revision)
+        }
     }
 
     private fun sharedCopies() = standing(childrenOf(foldersMarked(SHARED_MARK, inside = libraries), trashed = false))

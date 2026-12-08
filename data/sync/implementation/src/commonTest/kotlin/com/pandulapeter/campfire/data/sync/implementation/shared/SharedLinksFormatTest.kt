@@ -43,6 +43,31 @@ class SharedLinksFormatTest {
     }
 
     @Test
+    fun `the stopped shares are written only where there are any and read back`() {
+        val document = SharedLinksDocument(stopped = listOf("aaaaaaaaaaaaaaaa"))
+
+        assertEquals(document, readable(SharedLinksFormat.encode(document)))
+        assertFalse("stopped" in Json.parseToJsonElement(SharedLinksFormat.encode(SharedLinksDocument())).jsonObject)
+    }
+
+    @Test
+    fun `stopped shares read as the ids among them and none where they are no list`() {
+        assertEquals(emptyList<String>(), readable("""{ "version": 1, "links": [], "stopped": "aaaaaaaaaaaaaaaa" }""").stopped)
+        assertEquals(listOf("b"), readable("""{ "version": 1, "links": [], "stopped": [ 1, "b" ] }""").stopped)
+    }
+
+    @Test
+    fun `a list notes the shares an edit takes out of it and keeps the newest of them`() {
+        val before = SharedLinksDocument(links = listOf("a", "b", "c").map { SharedLinksEntry(shareId = it) }, stopped = List(SharedLinksDocument.MAX_STOPPED) { "old$it" })
+
+        val after = before.copy(links = before.links.drop(2)).withStopsSince(before)
+
+        assertEquals(listOf("a", "b"), after.stopped.takeLast(2))
+        assertEquals(SharedLinksDocument.MAX_STOPPED, after.stopped.size)
+        assertEquals("old2", after.stopped.first())
+    }
+
+    @Test
     fun `what is written reads back the same`() {
         val document = SharedLinksDocument(
             links = listOf(

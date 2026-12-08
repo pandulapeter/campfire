@@ -30,6 +30,13 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
  * - Different bytes elsewhere are trashed: a content file is named by its bytes (another one under that name is damaged,
  *   and the engine replaces a damaged copy from an intact side), and a folder document or a shared copy cannot be
  *   numbered (a document's writer looks again after writing, and the later one withdraws).
+ * - A **folder document with a merge** ([mergedNames]) keeps its other versions instead, while they hold anything the
+ *   kept one lacks: [DriveRepair.Merge] writes that into a new version of the kept one, marked as holding them
+ *   ([DriveFile.merged]), and a later listing keeps that version, orders the ones it names after it, finds they hold
+ *   nothing more, and trashes them. Two library folders each written by devices that saw only their own make two live
+ *   versions that are both current, and trashing either would lose what only it holds. The mark only orders: a version
+ *   is trashed only once the kept one is read to hold all of it, so a mark that is wrong (an edit of the merged version
+ *   that lost to another device's) loses nothing.
  * - While the library has several folders, a **folder document** written since the newest of them was made comes before
  *   any older one. A library the user trashed and restored weeks later is the oldest folder, and its documents the
  *   oldest files; the devices meanwhile wrote into a library made after the trash, so their preferences and shares
@@ -45,8 +52,9 @@ internal object DriveListing {
     /**
      * @param newestLibraryCreated The creation time of the newest library folder where there are several (null where
      *   there is one): the folder documents written since come first.
+     * @param mergedNames The folder documents with a merge, by [LibraryFiles.identityKey].
      */
-    fun resolve(children: Map<DriveRole, List<DriveFile>>, newestLibraryCreated: String?): Resolution {
+    fun resolve(children: Map<DriveRole, List<DriveFile>>, newestLibraryCreated: String?, mergedNames: Set<String>): Resolution {
         val repairs = mutableListOf<DriveRepair>()
         val listed = children.mapValues { (role, files) ->
             val order = if (role == DriveRole.Documents && newestLibraryCreated != null) {
@@ -54,12 +62,12 @@ internal object DriveListing {
             } else {
                 CREATION_ORDER
             }
-            resolveRole(role, files.distinctBy { it.id }.sortedWith(order), repairs)
+            resolveRole(role, files.distinctBy { it.id }.sortedWith(order), repairs, mergedNames.takeIf { role == DriveRole.Documents }.orEmpty())
         }
         return Resolution(listed = listed, repairs = repairs)
     }
 
-    private fun resolveRole(role: DriveRole, ordered: List<DriveFile>, repairs: MutableList<DriveRepair>): List<ListedFile> {
+    private fun resolveRole(role: DriveRole, ordered: List<DriveFile>, repairs: MutableList<DriveRepair>, mergedNames: Set<String>): List<ListedFile> {
         val replacedBy = HashMap<String, DriveFile>()
         ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
         val current = ordered.filter { file ->
@@ -71,20 +79,34 @@ internal object DriveListing {
         val takenKeys = groups.keys.toHashSet()
         val isNumbered = (role as? DriveRole.Collection)?.collection?.role == SyncCollection.Role.DOCUMENT
         return groups.keys.sorted().flatMap { key ->
-            val group = groups.getValue(key)
+            val isMerged = key in mergedNames
+            val group = groups.getValue(key).let { group ->
+                if (isMerged) {
+                    val named = group.flatMapTo(hashSetOf()) { it.merged }
+                    group.sortedBy { it.id in named }
+                } else {
+                    group
+                }
+            }
             val kept = mutableListOf<DriveFile>()
+            val toMerge = mutableListOf<DriveFile>()
             // Equal bytes only where Drive gave a checksum: without one, two files cannot be shown to be one.
             val keptByBytes = HashMap<Pair<String, Long>, DriveFile>()
             group.forEach { file ->
                 val bytes = file.sha256Checksum?.let { it to file.size }
-                val same = bytes?.let(keptByBytes::get) ?: kept.firstOrNull()?.takeUnless { isNumbered }
-                if (same == null) {
+                // Of two versions written from one, the later is a writer's that lost the race and withdraws: no merge.
+                val sameBase = kept.firstOrNull()?.takeIf { isMerged && file.replaces != null && it.replaces == file.replaces }
+                val same = bytes?.let(keptByBytes::get) ?: sameBase ?: kept.firstOrNull()?.takeUnless { isNumbered || isMerged }
+                if (same == null && isMerged && kept.isNotEmpty()) {
+                    toMerge += file
+                } else if (same == null) {
                     kept += file
                     if (bytes != null) keptByBytes[bytes] = file
                 } else {
                     repairs += DriveRepair.Trash(id = file.id, supersededBy = same.id)
                 }
             }
+            if (toMerge.isNotEmpty()) repairs += DriveRepair.Merge(id = kept.first().id, others = toMerge.map { it.id })
             // Every name of a group folds alike, and so do its numbered names: the search for a free number goes on from
             // where the last one stopped.
             var number = 2
@@ -131,4 +153,7 @@ internal sealed interface DriveRepair {
 
     /** Gives a newer version of a name the conflict copy's name it is listed under. */
     data class Rename(override val id: String, val name: String) : DriveRepair
+
+    /** Brings into the folder document [id], the version kept, what its [others] hold that it lacks ([DriveDocumentMerger]). */
+    data class Merge(override val id: String, val others: List<String>) : DriveRepair
 }

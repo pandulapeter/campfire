@@ -20,16 +20,33 @@ import kotlinx.serialization.json.JsonElement
  * `shared-links.json` at the root of the cloud folder: the account's list of shared links, which every device connected
  * to it reads and edits. [unknownFields] keep what a later version adds at the top, as each entry's do, so that this
  * version's edit does not drop them; a change that a version cannot safely ignore raises [version] instead.
+ *
+ * @param stopped The ids of the shares that left the list, oldest first, at most [MAX_STOPPED] ([SharedLinksRegistry]
+ *   adds them): a version of the list written before their stop, still standing beside this one (two Google Drive library
+ *   folders), is merged into it without them ([SharedLinksMerge]). A version without it keeps it as an unknown member.
  */
 internal data class SharedLinksDocument(
     val version: Int = SharedLinksFormat.VERSION,
     val links: List<SharedLinksEntry> = emptyList(),
+    val stopped: List<String> = emptyList(),
     val unknownFields: Map<String, JsonElement> = emptyMap(),
 ) {
 
     /** The entry of the library file [fileName] of [kind], under any case or Unicode form of the name. */
     fun entryFor(kind: SharedLinkKind, fileName: String) = links.firstOrNull {
         it.kind == kind.id && LibraryFiles.isSameLibraryName(it.fileName, fileName)
+    }
+
+    /** This list with the shares of [previous] it no longer names added to [stopped], the oldest dropped past the bound. */
+    fun withStopsSince(previous: SharedLinksDocument): SharedLinksDocument {
+        val listed = links.mapTo(hashSetOf()) { it.shareId }
+        val gone = previous.links.map { it.shareId }.filter { it !in listed && it !in stopped }.distinct()
+        return if (gone.isEmpty()) this else copy(stopped = (stopped + gone).takeLast(MAX_STOPPED))
+    }
+
+    companion object {
+        /** Far more stops than a list written before them would ever be merged back across. */
+        const val MAX_STOPPED = 1_000
     }
 }
 

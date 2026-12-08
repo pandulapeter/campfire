@@ -22,7 +22,9 @@ import org.koin.core.annotation.Single
  * Edited only as operations: read, change, and write back against the revision that was read, and on a conflict
  * (another device, or a run, wrote in between) all of it again with what that wrote, up to [MAX_ATTEMPTS] times. That
  * needs no lock, the run's included, and no merge: each change is small and idempotent, so applying it again to the
- * newer list is always right. Service failures are thrown, as the folder throws them.
+ * newer list is always right. Every share an edit takes out of the list is noted in its `stopped`, so that a merge with
+ * a version written before ([SharedLinksMerge]) never brings it back. Service failures are thrown, as the folder throws
+ * them.
  */
 @Single
 internal class SharedLinksRegistry(
@@ -87,8 +89,8 @@ internal class SharedLinksRegistry(
                 is Read.Readable -> read
                 is Read.FromNewerVersion -> return Edit.FromNewerVersion(read.version)
             }
-            val (document, result) = change(read.document)
-            if (document == null) return Edit.Done(result)
+            val (changed, result) = change(read.document)
+            val document = changed?.withStopsSince(read.document) ?: return Edit.Done(result)
             when (val written = folder.uploadDocument(SharedLinksFormat.NAME, SharedLinksFormat.encode(document).encodeToByteArray(), read.revision)) {
                 is RemoteWriteResult.Written -> {
                     mirror.saveWritten(sinceClear, written.revision, document)

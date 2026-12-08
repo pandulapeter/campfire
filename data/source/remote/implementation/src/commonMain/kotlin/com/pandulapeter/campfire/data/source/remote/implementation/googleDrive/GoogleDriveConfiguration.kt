@@ -10,12 +10,14 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.library.SyncCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncConnection
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 
 /**
  * What a Google Drive provider is built with: this platform's OAuth client, the "Campfire Links" project's API key
- * shared links are downloaded with, the redirect, the collections, and the folder document cap. Public with
+ * shared links are downloaded with, the redirect, the collections, the folder document cap, and how the folder documents
+ * that two library folders each hold a version of are merged. Public with
  * [googleDriveSyncProvider], the one way in from outside this module.
  *
  * @param clientId Unused on Android, where Google matches the app by its package and signing certificate.
@@ -31,4 +33,5 @@ data class GoogleDriveConfiguration(
     val redirect: OAuthRedirectConfiguration?,
     val collections: SyncCollections,
     val maxDocumentSize: Long,
+    val documentMerges: FolderDocumentMerges,
 )

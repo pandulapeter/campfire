@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.remote.implementation
 
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,11 +32,11 @@ class CampfireGoogleDriveConfigurationTest {
 
     @Test
     fun `android has no redirect and signs in through the platform`() =
-        assertNull(campfireGoogleDriveConfiguration(ANDROID).redirect)
+        assertNull(campfireGoogleDriveConfiguration(ANDROID, FolderDocumentMerges.None).redirect)
 
     @Test
     fun `a client with a secret sends it`() =
-        assertEquals(expected = "secret", actual = campfireGoogleDriveConfiguration(DESKTOP).clientSecret)
+        assertEquals(expected = "secret", actual = campfireGoogleDriveConfiguration(DESKTOP, FolderDocumentMerges.None).clientSecret)
 
     @Test
     fun `nothing is offered while the build does not offer google drive`() {

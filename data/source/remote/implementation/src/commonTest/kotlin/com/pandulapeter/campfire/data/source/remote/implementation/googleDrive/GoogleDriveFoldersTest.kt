@@ -133,7 +133,7 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
-    fun `a library restored from the trash keeps its songs beside the current ones and its documents give way`() = runTest {
+    fun `a library restored from the trash keeps its songs beside the current ones - its preferences give way and its shares are merged`() = runTest {
         val device = drive.provider().also { it.list() }
         val song = written(device.upload(SONGS, "song.cho", "before".encodeToByteArray(), expectedRevision = null))
         val preferences = written(device.uploadDocument("preferences.json", "before".encodeToByteArray(), expectedRevision = null))
@@ -150,11 +150,47 @@ class GoogleDriveFoldersTest {
         val songs = other.list().files.map { it.name }.toSet()
         assertEquals(expected = setOf("song.cho", "song (2).cho"), actual = songs)
         assertEquals(expected = setOf("before", "after"), actual = songs.map { other.download(SONGS, it, maxSize = 100).bytes.decodeToString() }.toSet())
-        listOf("preferences.json", "shared-links.json").forEach { name ->
-            assertEquals(expected = "after", actual = other.downloadDocument(name)!!.bytes.decodeToString())
+        other.list()
+        mapOf("preferences.json" to "after", "shared-links.json" to "after\nbefore").forEach { (name, expected) ->
+            assertEquals(expected = expected, actual = other.downloadDocument(name)!!.bytes.decodeToString())
             val versions = drive.allFiles().filter { it.name == name && !it.trashed }
-            assertEquals(expected = listOf("after"), actual = versions.map { it.bytes!!.decodeToString() })
+            assertEquals(expected = listOf(expected), actual = versions.map { it.bytes!!.decodeToString() })
         }
+    }
+
+    @Test
+    fun `two libraries each with a list of shares keep both lists merged into one - the other version going once that stands`() = runTest {
+        val first = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val second = drive.provider().also { it.list() }
+        written(first.uploadDocument("shared-links.json", "first".encodeToByteArray(), expectedRevision = null))
+        written(first.uploadDocument("preferences.json", "first".encodeToByteArray(), expectedRevision = null))
+        written(second.uploadDocument("shared-links.json", "second".encodeToByteArray(), expectedRevision = null))
+        written(second.uploadDocument("preferences.json", "second".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        val third = drive.provider()
+        third.list()
+        // The merged version is written, and the other one stays live until a listing finds the merge standing.
+        assertEquals(expected = 2, actual = drive.allFiles().count { it.name == "shared-links.json" && !it.trashed })
+        third.list()
+        val lists = drive.allFiles().filter { it.name == "shared-links.json" && !it.trashed }
+        assertEquals(expected = listOf("first\nsecond"), actual = lists.map { it.bytes!!.decodeToString() })
+        assertEquals(expected = "first\nsecond", actual = drive.provider().downloadDocument("shared-links.json")!!.bytes.decodeToString())
+        assertEquals(expected = 1, actual = drive.allFiles().count { it.name == "preferences.json" && !it.trashed })
+    }
+
+    @Test
+    fun `a list of shares that holds all the other one does trashes it without writing`() = runTest {
+        val first = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val second = drive.provider().also { it.list() }
+        written(first.uploadDocument("shared-links.json", "one\ntwo".encodeToByteArray(), expectedRevision = null))
+        written(second.uploadDocument("shared-links.json", "two".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        val writes = drive.allFiles().size
+        drive.provider().list()
+        assertEquals(expected = writes, actual = drive.allFiles().size)
+        assertEquals(expected = listOf("one\ntwo"), actual = drive.allFiles().filter { it.name == "shared-links.json" && !it.trashed }.map { it.bytes!!.decodeToString() })
     }
 
     private companion object {

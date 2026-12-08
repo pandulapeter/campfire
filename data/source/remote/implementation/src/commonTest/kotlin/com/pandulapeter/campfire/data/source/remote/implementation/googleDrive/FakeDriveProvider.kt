@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.local.api.SyncCredentialsLocalSource
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import com.pandulapeter.campfire.data.source.remote.implementation.CAMPFIRE_OAUTH_REDIRECT
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
@@ -35,10 +36,25 @@ internal fun FakeDrive.provider(
         redirect = CAMPFIRE_OAUTH_REDIRECT,
         collections = LibraryCollections.all,
         maxDocumentSize = LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE,
+        documentMerges = LINE_MERGES,
     ),
     credentials = storage,
     logger = Logger.Standard,
     dispatcher = Dispatchers.Default,
     timeSource = timeSource,
     createHttpClient = { httpClient() },
+)
+
+/**
+ * `shared-links.json` merged as a set of lines, standing in for the sync engine's merge of the shares: the kept version's
+ * lines, then those of the other it lacks; null where it lacks none.
+ */
+internal val LINE_MERGES = FolderDocumentMerges(
+    mapOf(
+        "shared-links.json" to FolderDocumentMerges.Merge { kept, other ->
+            val keptLines = kept.decodeToString().lines()
+            val added = other.decodeToString().lines().filter { it !in keptLines }
+            if (added.isEmpty()) null else (keptLines + added).joinToString("\n").encodeToByteArray()
+        },
+    ),
 )

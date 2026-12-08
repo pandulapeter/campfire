@@ -18,7 +18,9 @@ import com.pandulapeter.campfire.data.sync.implementation.shared.SharedCopyBuild
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedCopyStep
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedCopyContents
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedCopySync
+import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksFormat
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksJournal
+import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksMerge
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksMirror
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksRegistry
 import com.pandulapeter.campfire.data.model.Logger
@@ -28,6 +30,7 @@ import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
 import com.pandulapeter.campfire.data.source.local.api.SetlistComparison
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.core.annotation.ComponentScan
@@ -131,4 +134,11 @@ object DataSyncModule {
     @Single
     internal fun syncRunSteps(libraryMovedNotes: LibraryMovedNotes, sharedCopyStep: SharedCopyStep): SyncRunSteps =
         SyncRunSteps(all = listOf(libraryMovedNotes, sharedCopyStep))
+
+    /**
+     * The folder documents a provider merges where it holds two versions of one (Google Drive's two library folders): the
+     * shared links, by share id. The preferences keep one version, the provider's.
+     */
+    @Single
+    internal fun folderDocumentMerges(): FolderDocumentMerges = FolderDocumentMerges(mapOf(SharedLinksFormat.NAME to SharedLinksMerge))
 }

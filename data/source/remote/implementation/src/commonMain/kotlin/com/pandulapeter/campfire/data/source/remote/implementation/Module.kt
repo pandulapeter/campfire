@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.CoverArtSearchRemoteSources
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.SongDetailsSearchRemoteSources
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.PlatformAuthorization
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
@@ -51,6 +52,7 @@ object DataRemoteSourceModule {
      *
      * @param scheme The scheme of the build the shell says it is, which Dropbox's redirect is called back on.
      * @param platformAuthorization Android's Identity Services, which Google Drive signs in through there; none elsewhere.
+     * @param folderDocumentMerges The sync engine's, which Google Drive merges two library folders' documents with.
      */
     @Single
     internal fun syncProviders(
@@ -58,6 +60,7 @@ object DataRemoteSourceModule {
         credentialsStore: SyncCredentialsStore,
         platformAuthorization: PlatformAuthorization,
         logger: Logger,
+        folderDocumentMerges: FolderDocumentMerges,
         @Provided scheme: SyncRedirectScheme,
     ): SyncProviders = SyncProviders(
         all = buildList {
@@ -76,7 +79,7 @@ object DataRemoteSourceModule {
                     GoogleDriveSyncProvider(
                         httpClientHolder = httpClientHolder,
                         credentialsStore = credentialsStore,
-                        configuration = campfireGoogleDriveConfiguration(GOOGLE_DRIVE_KEYS),
+                        configuration = campfireGoogleDriveConfiguration(GOOGLE_DRIVE_KEYS, folderDocumentMerges),
                         logger = logger,
                         timeSource = TimeSource.Monotonic,
                         platformAuthorization = platformAuthorization,

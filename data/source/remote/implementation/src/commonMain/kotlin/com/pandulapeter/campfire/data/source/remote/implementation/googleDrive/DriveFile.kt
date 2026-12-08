@@ -19,6 +19,8 @@ import com.pandulapeter.campfire.data.model.library.SyncCollection
  * @param supersededBy The id of the file that replaced this one (`appProperties.supersededBy`), set in the call that
  *   trashes it. A live file carrying it was taken back out of the trash by hand.
  * @param createdTime Drive's RFC 3339 time, always in UTC with milliseconds, so that its text sorts as the time does.
+ * @param merged The other versions of a folder document this one was written to hold all of (`appProperties.merged`),
+ *   which [DriveListing] orders after it.
  */
 internal data class DriveFile(
     val id: String,
@@ -29,6 +31,7 @@ internal data class DriveFile(
     val createdTime: String,
     val replaces: String? = null,
     val supersededBy: String? = null,
+    val merged: List<String> = emptyList(),
 ) {
 
     /** What the engine stores for this version: opaque to it, and naming the file itself, see [DriveRevision]. */

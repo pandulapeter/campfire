@@ -10,21 +10,23 @@
 package com.pandulapeter.campfire.data.source.remote.implementation
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.source.remote.implementation.googleDrive.GoogleDriveConfiguration
 
 /**
  * What Campfire registered with Google: this platform's client from the build ([GoogleDriveKeys]), its redirect, and the
- * library's collections with its folder document cap. Android has no client id, and so no redirect: it signs in through
+ * library's collections with its folder document cap and the merges of its folder documents (the sync engine's). Android has no client id, and so no redirect: it signs in through
  * Google's Identity Services.
  */
-internal fun campfireGoogleDriveConfiguration(keys: GoogleDriveKeys) = GoogleDriveConfiguration(
+internal fun campfireGoogleDriveConfiguration(keys: GoogleDriveKeys, documentMerges: FolderDocumentMerges) = GoogleDriveConfiguration(
     clientId = keys.clientId.orEmpty(),
     clientSecret = keys.clientSecret,
     apiKey = keys.apiKey,
     redirect = keys.clientId?.let(::googleDriveRedirect),
     collections = LibraryCollections.all,
     maxDocumentSize = LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE,
+    documentMerges = documentMerges,
 )
 
 /**

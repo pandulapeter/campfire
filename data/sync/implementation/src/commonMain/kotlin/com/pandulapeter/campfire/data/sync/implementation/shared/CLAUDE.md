@@ -15,7 +15,12 @@
   device. An entry names its service and link parts in `provider` and `parts`, both absent for Dropbox's (`fileId` and
   `rlkey`, as older versions read them). A Google Drive link is not made yet (`SERVICES_MAKING_LINKS`).
   - Edited only as operations (`SharedLinksRegistry.edit`): read, change, write against the revision read, and on a
-    conflict all again, up to 3 times. No lock (not even the run's), no merge, no base in the index.
+    conflict all again, up to 3 times. No lock (not even the run's), no base in the index.
+  - Every share an edit takes out (a stop, a replaced dead share) is noted in `stopped` (the newest 1,000), an unknown
+    member to older versions. A Google Drive with two library folders holds two current lists; its provider merges them
+    by share id through `SharedLinksMerge` (`FolderDocumentMerges`, bound in `DataSyncModule`): every entry of either
+    stays but those either's `stopped` names, so a merge never brings a stopped share back; for an id in both the kept
+    list's entry stands (the provider's order, a library made later first), `copyMissing` sticking.
   - Unknown members are kept through edits; a higher `version` is neither shown nor edited. One that does not decode, is
     past the bounds checked before parsing, or is too large to download counts as empty, and only a sharing action
     writes over it.

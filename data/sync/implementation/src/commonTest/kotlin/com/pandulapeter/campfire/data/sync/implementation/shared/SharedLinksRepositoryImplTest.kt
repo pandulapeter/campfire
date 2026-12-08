@@ -334,6 +334,7 @@ class SharedLinksRepositoryImplTest {
 
         assertEquals(setOf(kept.shareId), provider.sharedFiles.keys)
         assertEquals(listOf(kept.shareId), registry(provider).links.map { it.shareId })
+        assertEquals(listOf(stopped.shareId), registry(provider).stopped)
         assertEquals(listOf(kept.shareId), repository.shares.first().map { it.shareId })
     }
 

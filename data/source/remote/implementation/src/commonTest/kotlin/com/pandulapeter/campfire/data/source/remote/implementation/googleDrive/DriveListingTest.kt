@@ -146,6 +146,7 @@ class DriveListingTest {
         val resolution = DriveListing.resolve(
             mapOf(DriveRole.Documents to listOf(file("late", "shared-links.json", time = 2, bytes = "b"), file("early", "shared-links.json", time = 1, bytes = "a"))),
             newestLibraryCreated = null,
+            mergedNames = emptySet(),
         )
         assertEquals(expected = listOf("early"), actual = resolution.listed.getValue(DriveRole.Documents).map { it.file.id })
         assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "late", supersededBy = "early")), actual = resolution.repairs)
@@ -173,6 +174,30 @@ class DriveListingTest {
         val resolution = resolveDocuments(documents = listOf(file("restored", "preferences.json", time = 1)), newestLibraryCreated = 3)
         assertEquals(expected = listOf("preferences.json" to "restored"), actual = resolution.documents())
         assertTrue(resolution.repairs.isEmpty())
+    }
+
+    @Test
+    fun `a folder document with a merge keeps its other versions for the merge and trashes only an equal one`() {
+        val resolution = resolveDocuments(
+            documents = listOf(
+                file("other", "Shared-Links.json", time = 1, bytes = "other"),
+                file("kept", "shared-links.json", time = 5, bytes = "kept"),
+                file("same", "shared-links.json", time = 6, bytes = "kept"),
+                file("preferences", "preferences.json", time = 1, bytes = "a"),
+                file("later", "preferences.json", time = 6, bytes = "b"),
+            ),
+            newestLibraryCreated = 3,
+            mergedNames = setOf("shared-links.json"),
+        )
+        assertEquals(expected = setOf("preferences.json" to "later", "shared-links.json" to "kept"), actual = resolution.documents().toSet())
+        assertEquals(
+            expected = setOf(
+                DriveRepair.Merge(id = "kept", others = listOf("other")),
+                DriveRepair.Trash(id = "same", supersededBy = "kept"),
+                DriveRepair.Trash(id = "preferences", supersededBy = "later"),
+            ),
+            actual = resolution.repairs.toSet(),
+        )
     }
 
     @Test
@@ -208,7 +233,7 @@ class DriveListingTest {
                 },
             )
         },
-        read = { DriveListing.resolve(it, newestLibraryCreated = null) },
+        read = { DriveListing.resolve(it, newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     @Test
@@ -219,18 +244,19 @@ class DriveListingTest {
                 SONGS to List(size) { index -> file(id = "id$index", name = "song.cho", time = index.toLong(), bytes = "${index / 2}") },
             )
         },
-        read = { DriveListing.resolve(it, newestLibraryCreated = null) },
+        read = { DriveListing.resolve(it, newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     private fun resolve(
         songs: List<DriveFile> = emptyList(),
         setlists: List<DriveFile> = emptyList(),
         files: List<DriveFile> = emptyList(),
-    ) = DriveListing.resolve(mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files), newestLibraryCreated = null)
+    ) = DriveListing.resolve(mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files), newestLibraryCreated = null, mergedNames = emptySet())
 
-    private fun resolveDocuments(documents: List<DriveFile>, newestLibraryCreated: Long?) = DriveListing.resolve(
+    private fun resolveDocuments(documents: List<DriveFile>, newestLibraryCreated: Long?, mergedNames: Set<String> = emptySet()) = DriveListing.resolve(
         children = mapOf(DriveRole.Documents to documents),
         newestLibraryCreated = newestLibraryCreated?.let(::timeOf),
+        mergedNames = mergedNames,
     )
 
     private fun DriveListing.Resolution.songs() = listed.getValue(SONGS).map { it.name to it.file.id }

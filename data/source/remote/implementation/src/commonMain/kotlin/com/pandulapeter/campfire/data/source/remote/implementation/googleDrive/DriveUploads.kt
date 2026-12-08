@@ -35,7 +35,11 @@ internal class DriveUploads(
      * trashed with no replacement) is written again as a new file, as Dropbox writes an update over a deleted file;
      * one replaced, changed, or renamed since is a conflict.
      */
-    suspend fun upload(role: DriveRole, name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
+    suspend fun upload(role: DriveRole, name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult =
+        write(role, name, bytes, expectedRevision)?.let { RemoteWriteResult.Written(it.revision) } ?: RemoteWriteResult.Conflict
+
+    /** [upload]'s new version, or null for a conflict. */
+    private suspend fun write(role: DriveRole, name: String, bytes: ByteArray, expectedRevision: String?): DriveFile? {
         val library = view.library()
         val replaced = if (expectedRevision == null) {
             null
@@ -44,11 +48,11 @@ internal class DriveUploads(
             when {
                 old == null || old.trashed && old.appProperties[DriveRequests.SUPERSEDED_BY] == null -> null
                 old.trashed || old.headRevisionId != DriveRevision.headOf(expectedRevision) || !LibraryFiles.isSameLibraryName(old.name, name) ->
-                    return RemoteWriteResult.Conflict
+                    return null
                 else -> old
             }
         }
-        if (replaced == null && holdsLive(role, name, library)) return RemoteWriteResult.Conflict
+        if (replaced == null && holdsLive(role, name, library)) return null
         // The version replaced keeps its spelling, as SyncFolder asks: the engine may address it by a local name
         // differing only by case or Unicode form.
         val created = requests.createFile(
@@ -56,23 +60,28 @@ internal class DriveUploads(
             name = replaced?.name ?: name,
             parentId = library.target(role).id,
             bytes = bytes,
-            appProperties = replaced?.let { mapOf(DriveRequests.REPLACES to it.id) }.orEmpty(),
+            // A merged document's mark goes on with its edits, which hold what it held: until the versions it names are
+            // trashed, the listing keeps ordering them after it.
+            appProperties = replaced?.let { old ->
+                mapOf(DriveRequests.REPLACES to old.id) + old.appProperties[DriveRequests.MERGED]?.let { mapOf(DriveRequests.MERGED to it) }.orEmpty()
+            }.orEmpty(),
         ).toDriveFile() ?: throw SyncNetworkException("Google Drive's answer to an upload named no revision.")
         view.written(role, created)
         if (replaced != null) supersede(role, replaced, created)
-        return RemoteWriteResult.Written(created.revision)
+        return created
     }
 
     /**
      * Writes a folder document as a library file, then **looks again**: a document cannot be numbered, so of two written
-     * at once the older stands, and the newer one's writer trashes its own and answers a conflict, which the registry's
-     * and the preferences' retries are written for. Where the listing lags and both stand, the next read keeps the older.
-     * The write has landed by the look: a look that fails leaves its outcome unknown, which only [SyncNetworkException]
-     * says.
+     * at once from one version (both replacing it, or both new) the older stands, and the newer one's writer trashes its
+     * own and answers a conflict, which the registry's and the preferences' retries are written for. Where the listing
+     * lags and both stand, the next read keeps the older. A version standing that was written from another one (the other
+     * library folder's, where there are two) leaves this one written: a document with a merge is merged into it by the
+     * next listing ([DriveListing]), and any other keeps one of the two, as without the look. The write has landed by the
+     * look: a look that fails leaves its outcome unknown, which only [SyncNetworkException] says.
      */
     suspend fun uploadDocument(name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
-        val written = upload(DriveRole.Documents, name, bytes, expectedRevision)
-        if (written !is RemoteWriteResult.Written) return written
+        val written = write(DriveRole.Documents, name, bytes, expectedRevision) ?: return RemoteWriteResult.Conflict
         val standing = try {
             view.listRole(DriveRole.Documents)[LibraryFiles.identityKey(name)]
         } catch (exception: CancellationException) {
@@ -82,7 +91,21 @@ internal class DriveUploads(
         } catch (exception: Exception) {
             throw SyncNetworkException("Google Drive could not be asked whether a written document stands: ${exception.message}", exception)
         }
-        return if (standing == null || standing.id == DriveRevision.idOf(written.revision)) written else RemoteWriteResult.Conflict
+        if (standing == null || standing.id == written.id || standing.replaces != written.replaces) return RemoteWriteResult.Written(written.revision)
+        withdraw(written, standing)
+        return RemoteWriteResult.Conflict
+    }
+
+    /** Trashes a document version that lost a race, superseded by the one that stands; else the next listing does. */
+    private suspend fun withdraw(written: DriveFile, standing: DriveFile) {
+        try {
+            requests.update(id = written.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to standing.id))
+            view.trashed(DriveRole.Documents, written.id)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            logger.log("Could not trash a Google Drive document that lost a race: ${exception.message}")
+        }
     }
 
     /**

@@ -63,11 +63,14 @@ internal object SharedLinksFormat {
             is JsonArray -> value
             else -> return Decoded.Unreadable
         }
+        // Stops are only ever a guard against a merge bringing a share back, so a malformed list of them reads as none.
+        val stopped = (root[STOPPED_KEY] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content }
         return Decoded.Readable(
             SharedLinksDocument(
                 version = version,
                 // An entry that is no entry names no copy that can be stopped or followed, so it is dropped.
                 links = links.mapNotNull { (it as? JsonObject)?.let(::decodeEntry) },
+                stopped = stopped,
                 unknownFields = root - KNOWN_KEYS,
             ),
         )
@@ -79,7 +82,7 @@ internal object SharedLinksFormat {
         document.unknownFields + mapOf(
             VERSION_KEY to JsonPrimitive(document.version),
             LINKS_KEY to JsonArray(document.links.map(::encodeEntry)),
-        ),
+        ) + if (document.stopped.isEmpty()) emptyMap() else mapOf(STOPPED_KEY to JsonArray(document.stopped.map { JsonPrimitive(it) })),
     )
 
     private fun decodeEntry(element: JsonObject) = try {
@@ -96,7 +99,8 @@ internal object SharedLinksFormat {
 
     private const val VERSION_KEY = "version"
     private const val LINKS_KEY = "links"
-    private val KNOWN_KEYS = setOf(VERSION_KEY, LINKS_KEY)
+    private const val STOPPED_KEY = "stopped"
+    private val KNOWN_KEYS = setOf(VERSION_KEY, LINKS_KEY, STOPPED_KEY)
     private val ENTRY_KEYS = setOf("shareId", "kind", "fileName", "title", "fileId", "rlkey", "sharedAt", "state", "built", "copyMissing", "leftOutAttachments", "provider", "parts")
 
     private val json = Json {

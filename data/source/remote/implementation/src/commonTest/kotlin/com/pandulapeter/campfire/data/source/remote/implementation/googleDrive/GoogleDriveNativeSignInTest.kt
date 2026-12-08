@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.FolderDocumentMerges
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.PlatformAuthorization
@@ -135,6 +136,7 @@ class GoogleDriveNativeSignInTest {
             redirect = null,
             collections = LibraryCollections.all,
             maxDocumentSize = LibraryCollections.MAX_FOLDER_DOCUMENT_SIZE,
+            documentMerges = FolderDocumentMerges.None,
         ),
         logger = Logger.Standard,
         timeSource = time,

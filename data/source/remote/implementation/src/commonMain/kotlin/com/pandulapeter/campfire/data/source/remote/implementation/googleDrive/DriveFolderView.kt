@@ -30,6 +30,7 @@ internal class DriveFolderView(
     private val requests: DriveRequests,
     private val folders: DriveFolders,
     private val overlay: DriveOverlay,
+    private val merger: DriveDocumentMerger,
     private val logger: Logger,
 ) {
 
@@ -57,7 +58,7 @@ internal class DriveFolderView(
         val children = found.folders.mapValues { (role, roleFolders) ->
             if (role == DriveRole.Documents) found.documents else roleFolders.flatMap { folderChildren[it.id].orEmpty() }
         }
-        val listed = resolve(found, children)
+        val listed = resolve(found, children, isMerging = true)
         mutex.withLock {
             library = found
             named.clear()
@@ -98,7 +99,9 @@ internal class DriveFolderView(
         } else {
             found.folderIds(role).flatMap { requests.children(it, trashed = false) }
         }
-        val files = resolve(found, mapOf(role to raw)).getValue(role).associateByTo(mutableMapOf()) { LibraryFiles.identityKey(it.name) }
+        // No merge here: a writer looking again must first withdraw a version that lost a race (DriveUploads), which a merge
+        // would otherwise take in.
+        val files = resolve(found, mapOf(role to raw), isMerging = false).getValue(role).associateByTo(mutableMapOf()) { LibraryFiles.identityKey(it.name) }
         mutex.withLock { remember(role, files) }
         return files.toMap()
     }
@@ -147,7 +150,7 @@ internal class DriveFolderView(
         mutex.withLock { named[role]?.values?.removeAll { it.id == id } }
     }
 
-    private suspend fun resolve(found: DriveLibrary, children: Map<DriveRole, List<DriveFileResource>>): Map<DriveRole, List<DriveFile>> {
+    private suspend fun resolve(found: DriveLibrary, children: Map<DriveRole, List<DriveFileResource>>, isMerging: Boolean): Map<DriveRole, List<DriveFile>> {
         val files = children.mapValues { (_, resources) -> resources.mapNotNull { it.toDriveFile() }.associateByTo(LinkedHashMap()) { it.id } }
         overlay.recent().filter { it.role in files }.forEach { entry ->
             val roleFiles = files.getValue(entry.role)
@@ -181,9 +184,10 @@ internal class DriveFolderView(
         val resolution = DriveListing.resolve(
             children = files.mapValues { it.value.values.toList() },
             newestLibraryCreated = libraries.takeIf { it.size > 1 }?.maxOf { it.createdTime },
+            mergedNames = merger.mergedNames,
         )
         val roles = files.flatMap { (role, roleFiles) -> roleFiles.keys.map { it to role } }.toMap()
-        repair(resolution.repairs, roles)
+        repair(resolution.repairs.filter { isMerging || it !is DriveRepair.Merge }, roles, found)
         return resolution.listed.mapValues { (_, listed) -> listed.map { it.file.copy(name = it.name) } }
     }
 
@@ -193,12 +197,12 @@ internal class DriveFolderView(
      * old name. A file is trashed in favour of another only while that other one is live: a listing may show a version
      * that is in fact trashed as live, and trashing the live one for it would leave no version of the name standing.
      */
-    private suspend fun repair(repairs: List<DriveRepair>, roles: Map<String, DriveRole>) = coroutineScope {
+    private suspend fun repair(repairs: List<DriveRepair>, roles: Map<String, DriveRole>, found: DriveLibrary) = coroutineScope {
         val permits = Semaphore(DriveFolders.PARALLEL_CHANGES)
-        repairs.map { repair -> async { permits.withPermit { repairOne(repair, roles[repair.id]) } } }.awaitAll()
+        repairs.map { repair -> async { permits.withPermit { repairOne(repair, roles[repair.id], found) } } }.awaitAll()
     }
 
-    private suspend fun repairOne(repair: DriveRepair, role: DriveRole?) {
+    private suspend fun repairOne(repair: DriveRepair, role: DriveRole?, found: DriveLibrary) {
         try {
             when (repair) {
                 is DriveRepair.Trash -> {
@@ -209,6 +213,11 @@ internal class DriveFolderView(
                 is DriveRepair.Rename -> {
                     val renamed = requests.update(id = repair.id, name = repair.name)?.toDriveFile()
                     if (role != null && renamed != null) written(role, renamed)
+                }
+                is DriveRepair.Merge -> {
+                    val merged = merger.merge(repair, parentId = found.target(DriveRole.Documents).id)
+                    merged.written?.let { written(DriveRole.Documents, it) }
+                    merged.trashed.forEach { trashed(DriveRole.Documents, it) }
                 }
             }
         } catch (exception: CancellationException) {

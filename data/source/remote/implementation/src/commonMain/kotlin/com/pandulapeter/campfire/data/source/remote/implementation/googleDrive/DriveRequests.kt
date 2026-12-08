@@ -346,6 +346,15 @@ internal class DriveRequests(
         /** The `appProperties` key a replaced version is marked with as it is trashed, naming its replacement. */
         const val SUPERSEDED_BY = "supersededBy"
 
+        /**
+         * The `appProperties` key a merged folder document's version names the versions it holds all of with
+         * (comma-separated), carried on to the versions that replace it ([DriveDocumentMerger]).
+         */
+        const val MERGED = "merged"
+
+        /** What Drive allows a property, its key and its value together, in UTF-8 bytes. */
+        const val MAX_PROPERTY_SIZE = 124
+
         const val ABOUT_FIELDS = "user(permissionId,displayName,emailAddress)"
 
         const val FILE_FIELDS = "id,name,mimeType,parents,trashed,headRevisionId,sha256Checksum,size,createdTime,appProperties"

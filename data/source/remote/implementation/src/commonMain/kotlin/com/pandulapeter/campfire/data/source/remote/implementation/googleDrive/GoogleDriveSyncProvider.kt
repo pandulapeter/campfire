@@ -101,6 +101,7 @@ internal class GoogleDriveSyncProvider(
         requests = requests,
         folders = DriveFolders(requests = requests, ids = ids, credentialsStore = credentialsStore, providerId = id, collections = configuration.collections, logger = logger),
         overlay = DriveOverlay(timeSource),
+        merger = DriveDocumentMerger(requests = requests, ids = ids, merges = configuration.documentMerges, maxDocumentSize = configuration.maxDocumentSize),
         logger = logger,
     )
 
