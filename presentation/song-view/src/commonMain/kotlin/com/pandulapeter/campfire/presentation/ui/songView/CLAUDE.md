@@ -60,6 +60,9 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   colours from the scheme. Read aloud as chords and beats (`gridLineDescription`), never bar characters.
   A drawn bar is the heard one with the same grid environment, line, and bar index (`:libs:chordpro`'s `grid/`).
 - A paragraph holding only one tab or grid run is headed "Tab" / "Grid" (screen and PDF).
+- **A grid's backing** (song details alone, `LocalGridBacking`): a grid heading that plays a chord has a play chip and
+  a groove chip after it, as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
+  unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarLight`).
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is placed
   right before it is decoded; it is fitted to `LocalSongImageRoom`, the page's room less a row gap (a rest shows that
   much of a row), which joins the measurements' keys only in a song holding a picture. Selecting it opens the viewer;

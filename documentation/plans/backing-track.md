@@ -27,8 +27,8 @@ shared with the editor, Groove over Chart on one page, Undo and Redo, patterns o
 the library's data layer (storage, sync, export, import, backup, and Delete library), the Visual / Text toggle
 with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
-from chords: step 8 is done. A groove per section is built too (step 9's first item, in the song's one meter and
-tempo). Next: the backing in a song (step 9), then fills and feel (step 10). No release ships until the feature is whole. Asked for in
+from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
+tempo; a song's grids played, lit, and regrooved on its screen). Next: fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -736,7 +736,7 @@ song deleted under Edit backing dropping its working text, and UI tests. **Next:
   **Save as song…**, **Start over** (the starting draft, undoable), and Preferences. Save as song asks for a title and
   writes the draft with a `{title}` (a style still equal to a built-in's written as `{x_campfire_backing: <id>}` alone),
   then opens the song in song details; the draft stays the groovebox's.
-- **Edit backing** on a song (its menu until step 9 gives it a place in the dock) opens the groovebox on the song: its
+- **Edit backing** on a song (its menu, and the groove picker opened on a song in step 9) opens the groovebox on the song: its
   title over it, a back arrow, and Save. The working text is the song's whole file, every writer keeping every line it
   does not edit, so the groovebox changes only the grids, the style, and `{time}`; it is kept in one slot of its
   own, like the editor's draft (surviving a restart), never in the groovebox's slot. Save writes the file and asks first where the file
@@ -815,23 +815,26 @@ section while practicing it.
     with the read and with it taken out: start until listed 0.16 s both [0.14–0.20, 0.15–0.21], import until listed
     13.15 s and 13.22 s). The benchmark's songs hold no style, so it is the case-blind search of every file; a song
     with a style is walked again, the one cost left to it.
-- The grid's play button, the lit bar (animated), the key, the dock sheet's mixer section, Edit backing in the dock.
-- To settle in this step: Chart from chords writes grids above the song's first section, which the song view then
-  draws, adding pages against the rule that a song reads in the fewest pages; whether a chart is drawn as written or
-  can be folded while reading.
-- To settle in this step: Performance mode hides the Tempo sheet, so the mixer there is out of reach on stage (muting
-  the guitar to play it oneself is the issue's second use); and the count-in is seen only as the click icon's mark,
-  where a pickup wants the beat counted on the play button.
-- To settle in this step, the owner's: **Stop of a song's backing under sounding clicks.** The backing's Stop keeps the
-  engine only where the backing joined a click already playing (`BackingPlayer.hasJoinedClick`), so a song's click
-  started before the backing plays on, while the same click sounded from the dock's tempo chip after the backing
-  started stops with it. Recommended: the clicks play on whichever came first, since the dock offers their own stop and
-  the grid's tempo is the song's, so `stop()` keeps the engine where the screen has a click of its own (`clickPattern()`
-  is a song's) and `hasJoinedClick` decides only on the Backing screen; or stop both, which the joined case then needs
-  too.
-- The Backing page joins song details' Preferences sheet (`PreferencesContext.SONG_DETAILS`) once a song plays a backing.
-- A UI test (`tools/screenshots`): a grid's play button starts the engine with the expected accompaniment and lights a
-  bar; the Features switch takes it away.
+- **Built: the backing on a song's screen** (the owner's ruling of 2026-12-08: keep it simple, no groove editor
+  there). Every grid heading that plays a chord (a header pill, a lone grid's name, a grid run's fold row) has two chips
+  after it, as tall as the heading so no page is added: **play / stop** (the whole song's grids, one song at a time,
+  `SongBackingPlayback`) and **the groove** that grid plays (its own filled, the song's outlined, else "Automatic"),
+  which opens the groove picker ("Song's groove" first; Edit backing in its header) and writes the pick into the file
+  at once (`withSectionGroove` through `SongTextStore.editSongText`, no undo: song writes have none). The play mark is a
+  spinner from the tap to the first beat (arranging and rendering take 0.3 to 0.65 s), the count-in's beat number,
+  then Stop; the Backing screen's Play has the same marks (`BackingPlayMark`). The bar heard is lit in the song view,
+  crossfading bar to bar, read only by the line's drawing. The song's transposition, capo (`backingPitchOf`), and
+  per-device tempo apply, heard from the next beat as they or the text change. A song paged away from stops; Edit
+  backing and other screens stop it (`SoundLifetime`); pedal stepping and auto scroll are untouched.
+- **Settled**: the dock got no play button (its chip widths are measured into the page budget); the grid's head is
+  where it is read. Read only mode keeps play and hides the groove chips (a lone unlabelled grid is named, chevron-less,
+  to hold its play chip); the Backing page (count-in and mix) is on song details' Preferences in every mode while
+  Backing tracks is on. Grids are drawn as written; a chart from chords folds as any grid does, nothing folds by
+  itself. Stop under sounding clicks: the clicks play on whichever came first (`stop()` keeps the engine where the clicks
+  sound on a song, `isClickOfItsOwn`; `hasJoinedClick` decides on the Backing screen). The song-wide groove is changed by
+  Edit backing alone. Not reached: a lone unnamed grid row inside a lyrics section and a whole-grid section on a card
+  have no chips; a backing is stopped from another page only by paging back (no key); a library groove picked for a
+  section is not marked in the picker when it is reopened.
 
 ### 10. Fills and feel
 

@@ -40,6 +40,12 @@ rules are `ui/metronome/CLAUDE.md`'s).
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
   `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
 
+- **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
+  text at the song's pitch and per-device tempo (`sourceOf`), updated from the next beat, let go of however the player
+  stops. `songGridBackingOf` names each grid's groove and finds the loop's bar among the drawn ones; a section's groove
+  picked there is written at once (`SongSectionGrooves`, `SongBackingText.withSectionGroove`). The play mark
+  (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
+
 ## The draft
 
 - **The Backing screen's state is one ChordPro text** (`BackingDraftText`): `{key}`, `{tempo}`, `{time}`, its sections

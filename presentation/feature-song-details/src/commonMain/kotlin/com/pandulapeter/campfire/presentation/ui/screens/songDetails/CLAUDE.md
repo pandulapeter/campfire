@@ -142,6 +142,12 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   it matters (the layout over the next song screen, the chord names over the next song: once per song, or uncovering
   the screen would ask again at once).
 
+## A song's backing
+
+With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids play the song's backing
+and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
+picker (`SongGroovePickerHost`) offers Edit backing; read only mode only plays.
+
 ## Keeping the display on
 
 `Modifier.keepScreenOn()` on the root: a song is read with both hands on the instrument. On the web a Screen Wake Lock

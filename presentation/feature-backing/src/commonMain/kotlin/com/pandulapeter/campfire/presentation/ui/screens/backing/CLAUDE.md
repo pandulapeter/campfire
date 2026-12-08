@@ -72,6 +72,8 @@
   the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
   close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).
+- **Play shows the wait for the first beat** (a spinner while the loop is arranged and rendered, then the count-in's
+  beat number, then Stop; `BackingPlayMark`, shared with a song's grids).
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,
   the loop keeping its place.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), always available: while the backing

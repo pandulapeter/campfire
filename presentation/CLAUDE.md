@@ -60,7 +60,7 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
   while the songs are on; with the songs off it is off in effect, `isReadOnlyInEffect`, the preference kept). Song
   details' bar shows a mark while it is on, opening the Preferences on General.
 - Hides every way to change the library: both "New" buttons, song menus (and their long press / right click), setlist
-  header actions, reorder handles and row menus, "Add to setlist", "Choose songs", Edit backing, and Edit song file, which is every way into
+  header actions, reorder handles and row menus, "Add to setlist", "Choose songs", Edit backing, a grid's groove chip (its play chip stays), and Edit song file, which is every way into
   the editor, and the Playing and Tempo sheets the dock's chips open. Search, sorting, filters, text size, and the chords switch stay.
 - Folds nothing: every section is shown whole and no fold toggle is offered, so nothing goes missing on stage; the
   saved folds are kept, and come back once the mode is off.
