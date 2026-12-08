@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -222,5 +223,20 @@ class MetronomeContextTest {
         assertTrue(isSongClickRemoved(songDetails, testPreferences().copy(isMetronomeEnabled = false)))
         assertFalse(isSongClickRemoved(CampfireDestination.Metronome, testPreferences().copy(isDockMetronomeEnabled = false)))
         assertFalse(isSongClickRemoved(songDetails, preferences = null))
+    }
+
+    @Test
+    fun `only a click playing for no song and under no backing of its own is the Metronome tab’s`() {
+        val click = MetronomePattern(bpm = 100)
+        val backing = click.copy(accompaniment = Accompaniment(tracks = emptyList(), bars = 1))
+        val song = MetronomeContext.Song("a.cho", setlistFileName = null)
+        val standalone = MetronomeContext.Standalone
+        assertTrue(isMetronomeTabClickOf(MetronomePlayback.Playing(click), standalone, hasBackingJoinedClick = false))
+        assertFalse(isMetronomeTabClickOf(MetronomePlayback.Stopped(), standalone, hasBackingJoinedClick = false))
+        assertFalse(isMetronomeTabClickOf(MetronomePlayback.Playing(click), song, hasBackingJoinedClick = false))
+        assertFalse(isMetronomeTabClickOf(MetronomePlayback.Playing(backing), standalone, hasBackingJoinedClick = false))
+        // A backing joining the tab's click waits for the next bar, and its stop leaves the click playing on.
+        assertTrue(isMetronomeTabClickOf(MetronomePlayback.Playing(click, pendingPattern = backing), standalone, hasBackingJoinedClick = true))
+        assertTrue(isMetronomeTabClickOf(MetronomePlayback.Playing(backing), standalone, hasBackingJoinedClick = true))
     }
 }

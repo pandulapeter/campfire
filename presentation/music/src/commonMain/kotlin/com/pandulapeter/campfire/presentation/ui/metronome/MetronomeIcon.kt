@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -138,22 +139,32 @@ class MetronomeIconBeat(
  * move while the visual beat is wanted ([isEnabled], the "Animate on the beat" switch the other visual beats follow);
  * otherwise, and once the click stops, the pendulum goes back to where the mark is drawn at rest.
  *
+ * [isFollowed] says which playing click the mark follows (the navigation's only the Metronome tab's own, see
+ * [MetronomeController.isMetronomeTabClick]); for any other the mark comes to rest as it does once the click stops.
+ *
  * The beats are not gated on the composed playback, as the beat row's are not: the first beat can be heard before the
  * composition knows the click plays, and the engine emits no beat while it does not. For the same reason the tempo is
- * read from [playback] as the beat arrives, since the swing it starts needs its length.
+ * read from [playback] as the beat arrives, since the swing it starts needs its length, and [isFollowed] is asked then
+ * too.
  */
 @Composable
 fun rememberMetronomeIconBeat(
     playback: StateFlow<MetronomePlayback>,
     beats: Flow<MetronomeBeat>,
     isEnabled: Boolean,
+    isFollowed: (MetronomePlayback) -> Boolean = { true },
 ): MetronomeIconBeat {
     val swing = remember { Animatable(0f) }
     val pulse = remember { Animatable(0f) }
-    val isPlaying = playback.collectAsStateWithLifecycle().value is MetronomePlayback.Playing
+    val playbackState = playback.collectAsStateWithLifecycle()
+    val currentIsFollowed by rememberUpdatedState(isFollowed)
+    // Derived, so that what isFollowed reads besides the playback (the back stack) is followed as well.
+    val isPlaying by remember(playbackState) {
+        derivedStateOf { playbackState.value.let { it is MetronomePlayback.Playing && currentIsFollowed(it) } }
+    }
     val shouldMove by rememberUpdatedState(isEnabled)
     LaunchedEffect(playback, beats) {
-        beats.filter { !it.isSubdivision }.collectLatest { beat ->
+        beats.filter { !it.isSubdivision && currentIsFollowed(playback.value) }.collectLatest { beat ->
             val bpm = (playback.value as? MetronomePlayback.Playing)?.pattern?.bpm
             if (shouldMove) coroutineScope {
                 launch {

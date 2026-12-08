@@ -87,8 +87,9 @@ clock with the metronome" rules:
   shows the bar, play / stop in place) ends it, and its number opens the Tempo sheet, where the stepper, Tap, and the
   song's accents are; with the chords off the dock is a panel of its own. Nothing about it is a preference. Performance
   mode keeps play / stop; its number opens nothing.
-- The pulsing mark (the navigation's Metronome icon) tints from a table of filters at 32 pulse steps, keyed on its two colors, so a playing click makes no
-  filter per frame. Not a second draw at the pulse's alpha: that blends in sRGB where `lerp` mixes in Oklab.
+- **The navigation's Metronome icon swings for the tab's own click only** (`isMetronomeTabClickOf`, tested; one a
+  backing joined too), never a song's or the Backing screen's. It tints from 32 cached filters keyed on its two colors,
+  never a second draw at the pulse's alpha (sRGB, not `lerp`'s Oklab).
 
 ### Accents
 

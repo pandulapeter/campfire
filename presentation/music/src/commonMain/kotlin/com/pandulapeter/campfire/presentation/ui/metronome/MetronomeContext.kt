@@ -63,6 +63,17 @@ internal fun metronomeContextOf(
 }
 
 /**
+ * Whether [playback] is the Metronome tab's own click, which the navigation's Metronome icon swings for: a click playing
+ * for no song (a song's is its dock's) and with no backing laid over it (the Backing screen's), except one the backing
+ * joined ([hasBackingJoinedClick]), which was the tab's before the backing came in and plays on after it stops. The
+ * context tells the tab's click from a song's because a click stops with the screen it is played from.
+ */
+internal fun isMetronomeTabClickOf(playback: MetronomePlayback, context: MetronomeContext, hasBackingJoinedClick: Boolean): Boolean {
+    val playing = playback as? MetronomePlayback.Playing ?: return false
+    return context == MetronomeContext.Standalone && (hasBackingJoinedClick || (playing.pendingPattern ?: playing.pattern).accompaniment == null)
+}
+
+/**
  * Whether a back stack change leaves the screen a click (and a backing with it) is played from: the new top holds no
  * metronome, or it is another screen than the one that was on top - a song opened over the Metronome tab, or over
  * another song.

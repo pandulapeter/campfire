@@ -164,7 +164,10 @@ internal fun CampfireContent(
     }
 }
 
-/** The beat the chrome's metronome icon shows, the setting derived so that a change of the tempo composes nothing here. */
+/**
+ * The beat the chrome's metronome icon shows, the setting derived so that a change of the tempo composes nothing here:
+ * the Metronome tab's own click only, never a song's dock click or the Backing screen's, whose own marks move instead.
+ */
 @Composable
 private fun rememberChromeMetronomeBeat(metronomeController: MetronomeController): MetronomeIconBeat {
     val metronomeSettings = metronomeController.metronomeSettings.collectAsStateWithLifecycle()
@@ -173,5 +176,6 @@ private fun rememberChromeMetronomeBeat(metronomeController: MetronomeController
         playback = metronomeController.metronomePlayback,
         beats = metronomeController.metronomeBeats,
         isEnabled = isVisualBeatEnabled,
+        isFollowed = metronomeController::isMetronomeTabClick,
     )
 }

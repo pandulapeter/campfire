@@ -92,6 +92,16 @@ class MetronomeController(
     /** One item per click as it is heard, which the flash and the haptics are driven from and nothing else. */
     val metronomeBeats = metronome.beats
 
+    /**
+     * Whether [playback] is the Metronome tab's own click, not a song's dock click or the Backing screen's, see
+     * [isMetronomeTabClickOf]. Reads [metronomeContext], so a derived state that calls it follows the back stack too.
+     */
+    fun isMetronomeTabClick(playback: MetronomePlayback) = isMetronomeTabClickOf(
+        playback = playback,
+        context = metronomeContext,
+        hasBackingJoinedClick = backingPlayer.hasJoinedClick,
+    )
+
     /** What the scale and chord sheets play, on the same engine and clock as the click. */
     val phrasePlayer = PhrasePlayer(scope = scope, metronome = metronome, userPreferences = userPreferences)
 

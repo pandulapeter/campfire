@@ -78,8 +78,13 @@ class BackingPlayer(
      */
     private var isClickChosen = false
 
-    /** Whether the loop on the engine came in over a click already playing, which then outlives the backing's stop. */
-    private var hasJoinedClick = false
+    /**
+     * Whether the loop on the engine came in over a click already playing, which then outlives the backing's stop: the
+     * Metronome tab's click still, as far as the navigation's Metronome icon is concerned. Set before the engine is handed
+     * the loop, so a reader woken by the engine's playback sees it.
+     */
+    var hasJoinedClick = false
+        private set
 
     /**
      * Whether the clicks sound under the backing that plays, the click's own layer; while none does, whether they will
