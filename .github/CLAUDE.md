@@ -210,9 +210,10 @@ locales are filled in from the language), Play's `update-priority`, a `submit` a
 - `publish-web.yml` `rsync --delete`s the distribution over `app/` of the `campfire-website` repository
   (https://campfire-songbook.com/app/), a folder that holds only the distribution (`app/daily/build.json`, the copy the
   web app asks on its first launch of each UTC day, among it).
-- **`live-versions.yml`** (hourly, as far as GitHub keeps to it, by hand, and after every `publish-all.yml` run, from
-  which it starts itself again every 20 minutes, as `finish-release.yml` does, until every channel serves the latest
-  release or that release is a week old: scheduled runs came about three a day) writes every entry of
+- **`live-versions.yml`** (hourly, as far as GitHub keeps to it, and by hand, asking once; and a chain started by every
+  `publish-all.yml` run or the `chain` input, since scheduled runs came about three a day and Apple's review takes
+  days: one run asks every 20 minutes for five hours, then starts the next, until every channel serves the latest
+  release or that release is a week old, in a concurrency group of its own so it never holds up the others) writes every entry of
   `latest/versions.json`, and `latest/<platform>/<versionName>.json` (the platform's entry) for every platform but the
   web (whose own `app/build.json` check is its update check) and every tag from 5.0.0 on. **Requests stay apart**: the
   website only ever requests `versions.json`, the apps only their own `<platform>/<versionName>.json`, once a UTC day,
