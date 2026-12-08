@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
@@ -21,10 +22,11 @@ internal object GridSectionLabels {
      * The start directive [name] (as written) with [value] (as written) labelling its grid [label], or no label where that
      * is null or blank. An attribute value keeps its other attributes, the label's replaced where it stands or added
      * after them; the older form's shape (`{start_of_grid 1+4x2+4 Intro}`) becomes a `shape` attribute beside it; a value
-     * that is a label alone (`{sog: Verse}`) is replaced. A label is quoted with whichever quote it does not hold.
+     * that is a label alone (`{sog: Verse}`) is replaced. A label is written as a directive's value may hold it
+     * ([ChordProDirectiveValues.name]: one line, no braces), quoted with whichever quote it does not hold.
      */
     fun directiveOf(name: String, value: String?, label: String?): String {
-        val wanted = label?.trim()?.takeIf { it.isNotEmpty() }?.let { "label=" + quoted(it) }
+        val wanted = ChordProDirectiveValues.name(label)?.let { "label=" + quoted(it) }
         val trimmed = value?.trim().orEmpty()
         val written = when {
             trimmed.isEmpty() -> wanted.orEmpty()

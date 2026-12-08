@@ -16,9 +16,8 @@ public object ChordProSectionStarts {
 
     /**
      * The `{start_of_<environment>}` line opening a section, naming it [label] (`{start_of_verse: label="Verse 2, quiet"}`)
-     * where that is not null or blank, as a `{start_of_grid}` is labelled; the label as a directive's value may hold it
-     * ([ChordProDirectiveValues.name]: one line, no braces).
+     * where that is not null or blank, as a `{start_of_grid}` is labelled ([GridSectionLabels.directiveOf]), the label
+     * as a directive's value may hold it ([ChordProDirectiveValues.name]: one line, no braces).
      */
-    public fun startOf(environment: String, label: String?): String =
-        GridSectionLabels.directiveOf("start_of_$environment", null, ChordProDirectiveValues.name(label))
+    public fun startOf(environment: String, label: String?): String = GridSectionLabels.directiveOf("start_of_$environment", null, label)
 }

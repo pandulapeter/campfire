@@ -104,6 +104,12 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a label typed with a line break or braces is written on the start line alone`() {
+        val relabelled = ChordProGridSections.withLabel(chart("A" to "| G |"), 0, "Verse\n{quiet}")
+        assertEquals(chart("Verse quiet" to "| G |"), relabelled)
+    }
+
+    @Test
     fun `a bar appended fills the last row to four bars then starts a row inside the section’s repeat`() {
         val text = chart("Verse" to "|: G | C | D :|")
         val four = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("G")))
