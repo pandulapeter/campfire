@@ -98,12 +98,15 @@ internal class InMemorySyncProvider : SyncProvider {
     override suspend fun upload(kind: SyncCollection, name: String, bytes: ByteArray, expectedRevision: String?) =
         write(files, kind to name, bytes, expectedRevision)
 
-    override suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> = synchronized(this) {
-        deletions.forEach { deletion ->
-            val key = deletion.kind to deletion.name
-            if (deletion.expectedRevision == null || files[key]?.second == deletion.expectedRevision) files -= key
+    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
+        synchronized(this) {
+            deletions.forEach { deletion ->
+                val key = deletion.kind to deletion.name
+                if (deletion.expectedRevision == null || files[key]?.second == deletion.expectedRevision) files -= key
+            }
         }
-        emptyMap()
+        onFinished(deletions.size)
+        return emptyMap()
     }
 
     override suspend fun restoreDeleted(kind: SyncCollection, name: String) = synchronized(this) { (kind to name) in files }

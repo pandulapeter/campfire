@@ -1470,6 +1470,7 @@
     <string name="settings_sync_cancel">Sync stoppen</string>
     <string name="settings_sync_progress">Synchronisiere {completed} von {total}…</string>
     <string name="settings_sync_preparing">Suche nach Änderungen…</string>
+    <string name="settings_sync_checking">Prüfe {completed} von {total} Dateien…</string>
     <string name="settings_sync_interrupted">Die letzte Synchronisierung wurde vor dem Ende gestoppt. Was bereits übertragen war, wurde behalten.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Die Datei, die du synchronisiert hattest, ist nicht mehr im Cloud-Ordner. Auch hier löschen, oder behalten und erneut hochladen?</item>

@@ -44,9 +44,9 @@ internal class DriveDeletions(
      * stands live with the same mark (`DriveUploads`), so only the look first can. A deletion can never destroy an edit
      * made meanwhile, since an edit is another file.
      */
-    suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> = coroutineScope {
+    suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> = coroutineScope {
         val permits = Semaphore(PARALLEL_DELETIONS)
-        deletions.map { deletion -> async { permits.withPermit { deletion to deleteOne(deletion) } } }.awaitAll()
+        deletions.map { deletion -> async { permits.withPermit { deletion to deleteOne(deletion).also { onFinished(1) } } } }.awaitAll()
             .mapNotNull { (deletion, failure) -> failure?.let { deletion to it } }.toMap()
     }
 
@@ -82,7 +82,7 @@ internal class DriveDeletions(
      * collection's while it is live and marked as it. As many at once as deletions go: a library folder lost makes this
      * every file of the library.
      */
-    suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = coroutineScope {
+    suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> = coroutineScope {
         val library = view.library()
         val permits = Semaphore(PARALLEL_DELETIONS)
         val foldersAsked = FoldersAsked()
@@ -104,7 +104,7 @@ internal class DriveDeletions(
                     val isHeld = current != null && !current.trashed && listedName != null && LibraryFiles.isSameLibraryName(listedName, deletion.name) &&
                         current.parents.any { it in folders || foldersAsked.isFolderOf(deletion.kind, it) }
                     deletion.takeIf { isHeld }
-                }
+                }.also { onAnswered(1) }
             }
         }.awaitAll().filterNotNull().toSet()
     }

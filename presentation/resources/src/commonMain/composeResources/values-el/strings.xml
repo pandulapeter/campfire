@@ -1470,6 +1470,7 @@
     <string name="settings_sync_cancel">Διακοπή συγχρονισμού</string>
     <string name="settings_sync_progress">Συγχρονισμός: {completed} από {total}…</string>
     <string name="settings_sync_preparing">Αναζήτηση αλλαγών…</string>
+    <string name="settings_sync_checking">Έλεγχος αρχείων: {completed} από {total}…</string>
     <string name="settings_sync_interrupted">Ο τελευταίος συγχρονισμός διακόπηκε πριν ολοκληρωθεί. Όσα είχαν ήδη μεταφερθεί κρατήθηκαν.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Το αρχείο που είχες συγχρονίσει δεν υπάρχει πια στον φάκελο στο cloud. Να διαγραφεί και εδώ ή να κρατηθεί και να ανέβει ξανά;</item>

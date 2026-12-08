@@ -76,10 +76,15 @@ sealed interface SyncState {
 /**
  * How far along a run is. [total] is the number of files the plan turned out to need, which is only known once the
  * library and the remote folder have both been listed - so a run starts [isPreparing] with nothing to count yet.
+ *
+ * @param isChecking Whether the counts are of files the folder is asked about one by one before the plan is final
+ *   (files its listing left out, which a service whose listings may be wrong confirms gone before any is deleted here)
+ *   rather than of the plan's files: minutes for a large library, with nothing moved yet.
  */
 data class SyncProgress(
     val completed: Int = 0,
     val total: Int = 0,
+    val isChecking: Boolean = false,
 ) {
 
     val isPreparing get() = total == 0

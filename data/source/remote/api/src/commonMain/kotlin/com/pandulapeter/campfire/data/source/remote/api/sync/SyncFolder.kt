@@ -124,8 +124,16 @@ interface SyncFolder {
      * delete one file after the other as fast as the service allows.
      *
      * Throws what the other calls throw for a run that cannot go on; one file's refusal is an entry in the answer.
+     *
+     * [onFinished] is told, as they finish, how many more of [deletions] are settled (deleted, counted as deleted, or
+     * refused), each once, all of them by the time the answer comes: a large deletion takes minutes, and the person
+     * watching sees its count move with it. A service whose bulk call answers only when it ends tells it per part it
+     * sends. It reports progress only; what happened to each file is the answer's.
      */
-    suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String>
+    suspend fun delete(
+        deletions: List<RemoteDeletion>,
+        onFinished: suspend (count: Int) -> Unit = {},
+    ): Map<RemoteDeletion, String>
 
     /**
      * Brings back, from the service's own history of deleted files, the last content the folder held under this name,
@@ -151,8 +159,14 @@ interface SyncFolder {
      * listings may leave a file out (an eventually consistent search, a paging fault) must answer, or a run that lists
      * wrongly deletes the file here, and one killed before its index is saved then deletes the folder's copy too, as this
      * device's own deletion; it says so with [confirmsAbsences]. Throws what the other calls throw.
+     *
+     * [onAnswered] is told, as they are answered, how many more of [files] are, each once: a library folder lost asks
+     * about every file of the library, minutes of requests on a service that answers one file at a time.
      */
-    suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = emptySet()
+    suspend fun stillHolds(
+        files: List<RemoteDeletion>,
+        onAnswered: suspend (count: Int) -> Unit = {},
+    ): Set<RemoteDeletion> = emptySet()
 
     /**
      * Whether [stillHolds] answers truthfully, which a service whose listings may be wrong must. The engine then also

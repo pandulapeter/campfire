@@ -24,11 +24,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.pandulapeter.campfire.CampfireMainActivity
 import com.pandulapeter.campfire.R
+import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
 import com.pandulapeter.campfire.presentation.ui.platform.BackgroundNotificationScheduler
-import com.pandulapeter.campfire.presentation.ui.platform.withSyncCounts
+import com.pandulapeter.campfire.presentation.ui.platform.syncProgressBody
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,6 +61,7 @@ class CampfireSyncService : Service() {
     private var words: Words? = null
     private var completed = 0
     private var total = 0
+    private var isChecking = false
     private val scheduler = BackgroundNotificationScheduler(
         scope = scope,
         updateInterval = 500.milliseconds,
@@ -75,6 +77,7 @@ class CampfireSyncService : Service() {
         val title: String,
         val preparingBody: String,
         val progressBodyFormat: String,
+        val checkingBodyFormat: String,
         val stopLabel: String,
     )
 
@@ -103,10 +106,12 @@ class CampfireSyncService : Service() {
                 if (isChainedRun) {
                     completed = 0
                     total = 0
+                    isChecking = false
                 }
                 val wasPreparing = total == 0
                 completed = progress.completed
                 total = progress.total
+                isChecking = progress.isChecking
                 // The counts are this service's own business: the activity hands them over only when it starts the
                 // service, and once it is gone this is the only thing still talking.
                 scheduler.requestUpdate(immediately = isChainedRun || (wasPreparing && total != 0))
@@ -130,6 +135,7 @@ class CampfireSyncService : Service() {
                 words = intent?.toWords() ?: return START_NOT_STICKY
                 completed = intent.getIntExtra(EXTRA_COMPLETED, completed)
                 total = intent.getIntExtra(EXTRA_TOTAL, total)
+                isChecking = intent.getBooleanExtra(EXTRA_IS_CHECKING, isChecking)
                 val notification = buildNotification() ?: return START_NOT_STICKY
                 ServiceCompat.startForeground(
                     this,
@@ -204,17 +210,19 @@ class CampfireSyncService : Service() {
         title = getStringExtra(EXTRA_TITLE).orEmpty(),
         preparingBody = getStringExtra(EXTRA_PREPARING_BODY).orEmpty(),
         progressBodyFormat = getStringExtra(EXTRA_PROGRESS_BODY_FORMAT).orEmpty(),
+        checkingBodyFormat = getStringExtra(EXTRA_CHECKING_BODY_FORMAT).orEmpty(),
         stopLabel = getStringExtra(EXTRA_STOP_LABEL).orEmpty(),
     )
 
     private fun buildNotification(): Notification? {
         val words = words ?: return null
         // Indeterminate until both sides have been listed, which is also when there is nothing to count yet.
-        val body = if (total == 0) {
-            words.preparingBody
-        } else {
-            words.progressBodyFormat.withSyncCounts(completed, total)
-        }
+        val body = syncProgressBody(
+            progress = SyncProgress(completed = completed, total = total, isChecking = isChecking),
+            preparingBody = words.preparingBody,
+            progressBodyFormat = words.progressBodyFormat,
+            checkingBodyFormat = words.checkingBodyFormat,
+        )
         createChannel(words.channelName)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_sync)
@@ -273,9 +281,11 @@ class CampfireSyncService : Service() {
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_PREPARING_BODY = "preparingBody"
         private const val EXTRA_PROGRESS_BODY_FORMAT = "progressBodyFormat"
+        private const val EXTRA_CHECKING_BODY_FORMAT = "checkingBodyFormat"
         private const val EXTRA_STOP_LABEL = "stopLabel"
         private const val EXTRA_COMPLETED = "completed"
         private const val EXTRA_TOTAL = "total"
+        private const val EXTRA_IS_CHECKING = "isChecking"
 
         fun intent(
             context: Context,
@@ -283,17 +293,19 @@ class CampfireSyncService : Service() {
             title: String,
             preparingBody: String,
             progressBodyFormat: String,
+            checkingBodyFormat: String,
             stopLabel: String,
-            completed: Int,
-            total: Int,
+            progress: SyncProgress,
         ) = Intent(context, CampfireSyncService::class.java)
             .putExtra(EXTRA_CHANNEL_NAME, channelName)
             .putExtra(EXTRA_TITLE, title)
             .putExtra(EXTRA_PREPARING_BODY, preparingBody)
             .putExtra(EXTRA_PROGRESS_BODY_FORMAT, progressBodyFormat)
+            .putExtra(EXTRA_CHECKING_BODY_FORMAT, checkingBodyFormat)
             .putExtra(EXTRA_STOP_LABEL, stopLabel)
-            .putExtra(EXTRA_COMPLETED, completed)
-            .putExtra(EXTRA_TOTAL, total)
+            .putExtra(EXTRA_COMPLETED, progress.completed)
+            .putExtra(EXTRA_TOTAL, progress.total)
+            .putExtra(EXTRA_IS_CHECKING, progress.isChecking)
 
         /** Takes the notification down because the run is over. Never cancels anything - see onStartCommand. */
         fun dismissIntent(context: Context) = Intent(context, CampfireSyncService::class.java).setAction(ACTION_DISMISS)

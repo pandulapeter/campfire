@@ -1523,6 +1523,7 @@
     <string name="settings_sync_cancel">עצירת הסנכרון</string>
     <string name="settings_sync_progress">מסנכרן {completed} מתוך {total}…</string>
     <string name="settings_sync_preparing">מחפש שינויים…</string>
+    <string name="settings_sync_checking">בודק {completed} מתוך {total} קבצים…</string>
     <string name="settings_sync_interrupted">הסנכרון האחרון נעצר לפני שהסתיים. כל מה שכבר הועבר נשמר.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">הקובץ שסונכרן נעלם מתיקיית הענן. למחוק אותו גם כאן, או לשמור אותו ולהעלות אותו שוב?</item>

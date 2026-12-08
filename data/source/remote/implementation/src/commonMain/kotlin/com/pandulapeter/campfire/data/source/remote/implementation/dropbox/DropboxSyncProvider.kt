@@ -349,8 +349,8 @@ internal class DropboxSyncProvider(
         return RemoteWriteResult.Written(metadata.rev.ifEmpty { throw SyncNetworkException("Dropbox's answer named no revision.") })
     }
 
-    override suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> =
-        deletions.chunked(DELETE_BATCH_LIMIT).fold(emptyMap()) { failures, batch -> failures + deleteBatch(batch) }
+    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> =
+        deletions.chunked(DELETE_BATCH_LIMIT).fold(emptyMap()) { failures, batch -> failures + deleteBatch(batch, onFinished) }
 
     /**
      * One `delete_batch` job. Dropbox takes a lock on the whole app folder for every write, so single deletions sent
@@ -358,9 +358,10 @@ internal class DropboxSyncProvider(
      * file a second; a job takes the lock once and removes about seven a second. It is not atomic - the files go one
      * after another while it runs - so it shortens the time the folder spends half deleted rather than removing it.
      * Its entries can still be turned away as busy, and those go again in a job of their own after the same wait
-     * [DropboxTransport.request] would give a single write.
+     * [DropboxTransport.request] would give a single write. A job names its outcomes only once it has ended, so that is
+     * when they count as finished.
      */
-    private suspend fun deleteBatch(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> {
+    private suspend fun deleteBatch(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
         val failures = mutableMapOf<RemoteDeletion, String>()
         var pending = deletions
         var attempt = 0
@@ -382,6 +383,7 @@ internal class DropboxSyncProvider(
                     else -> failures[deletion] = reason
                 }
             }
+            onFinished(pending.size - busy.size)
             if (busy.isNotEmpty()) {
                 delay(exponentialBackoffSeconds(attempt) * 1000L + Random.nextLong(SyncHttpTransport.RETRY_JITTER_MILLIS))
                 attempt++

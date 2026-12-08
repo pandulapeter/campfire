@@ -194,7 +194,12 @@ internal class SyncEngine(
                 referencing = references.keys,
             )
             // Before the deletion guard counts them, so that a listing that was wrong raises no question either.
-            val plan = planned.operations.withoutDeletionsTheFolderDenies(provider = provider, index = planningIndex, logger = logger)
+            val plan = planned.operations.withoutDeletionsTheFolderDenies(
+                provider = provider,
+                index = planningIndex,
+                logger = logger,
+                onProgress = onProgress,
+            )
             if (planned.holdsDeletionsBack) asksForFollowUp = true
             logger.log("Sync: pass ${pass + 1}, ${remote.size} files in the folder and ${local.size} here: ${plan.describedForLog()}")
             // Which is what most runs find, so nothing below this costs anything on an ordinary launch.
@@ -292,7 +297,10 @@ internal class SyncEngine(
         var summary = SyncSummary()
         val unresolved = mutableSetOf<SyncKey>()
         var completed = 0
-        // Whichever request finishes first writes to all four of those, so the merging is done in one place.
+        // Remote deletions the provider has reported finished whose operations are not recorded yet: they are recorded
+        // only once the whole call answers, minutes later for a large deletion, and the count moves with them meanwhile.
+        var deletionsReportedAhead = 0
+        // Whichever request finishes first writes to all of those, so the merging is done in one place.
         val results = Mutex()
         val permits = Semaphore(CONCURRENT_TRANSFERS)
         val largeFilePermit = Semaphore(1)
@@ -304,7 +312,8 @@ internal class SyncEngine(
             summary = summary.plus(outcome.summary)
             if (outcome.isUnresolved) unresolved += operation.key
             completed++
-            run.onProgress(SyncProgress(completed = completed, total = plan.size))
+            if (operation is SyncOperation.DeleteRemote && deletionsReportedAhead > 0) deletionsReportedAhead--
+            run.onProgress(SyncProgress(completed = (completed + deletionsReportedAhead).coerceAtMost(plan.size), total = plan.size))
             run.onIndexChanged {
                 SyncIndexDocument.of(
                     providerId = run.provider.id.id,
@@ -319,7 +328,14 @@ internal class SyncEngine(
 
         plan.groupBy { it.order }.entries.sortedBy { it.key }.forEach { (_, group) ->
             group.filterIsInstance<SyncOperation.DeleteRemote>().takeIf { it.isNotEmpty() }
-                ?.let { deleteRemotely(pass, it) }?.forEach { (operation, outcome) -> record(operation, outcome) }
+                ?.let { deletions ->
+                    deleteRemotely(pass, deletions) { count ->
+                        results.withLock {
+                            deletionsReportedAhead = (deletionsReportedAhead + count).coerceAtMost(deletions.size)
+                            run.onProgress(SyncProgress(completed = (completed + deletionsReportedAhead).coerceAtMost(plan.size), total = plan.size))
+                        }
+                    }
+                }?.forEach { (operation, outcome) -> record(operation, outcome) }
             val pictureDeletions = group.filter { it is SyncOperation.DeleteLocal && it.isImage }
             imageTransfers.deleteLocally(pass, pictureDeletions).forEach { (operation, outcome) -> record(operation, outcome) }
             group.filterNot { it is SyncOperation.DeleteRemote || it in pictureDeletions }.map { operation ->
@@ -344,7 +360,7 @@ internal class SyncEngine(
             }
             is SyncOperation.DeleteLocal -> documentTransfers.deleteLocally(pass, operation)
 
-            is SyncOperation.DeleteRemote -> deleteRemotely(pass, listOf(operation)).single().second
+            is SyncOperation.DeleteRemote -> deleteRemotely(pass, listOf(operation), onFinished = {}).single().second
 
             is SyncOperation.Forget -> OperationOutcome(removals = setOf(operation.key))
         }
@@ -357,15 +373,17 @@ internal class SyncEngine(
      * All of a pass's remote deletions go to the provider in one call rather than [CONCURRENT_TRANSFERS] at a time:
      * another device that lists the folder while they are under way decides from what it sees gone whether to ask
      * before following, so the shorter they take, the less of a large deletion reaches it unasked (see
-     * [SyncFolder.delete]). What ends a run ends it here too; anything else fails the files it was about.
+     * [SyncFolder.delete]). What ends a run ends it here too; anything else fails the files it was about. [onFinished]
+     * is the provider's count of deletions finished, for the progress alone.
      */
     private suspend fun deleteRemotely(
         pass: SyncPass,
         operations: List<SyncOperation.DeleteRemote>,
+        onFinished: suspend (count: Int) -> Unit,
     ): List<Pair<SyncOperation, OperationOutcome>> {
         val deletions = operations.associateBy { RemoteDeletion(kind = it.key.kind, name = it.key.name, expectedRevision = it.revision) }
         val failures = try {
-            pass.run.provider.delete(deletions.keys.toList())
+            pass.run.provider.delete(deletions.keys.toList(), onFinished)
         } catch (exception: Exception) {
             if (exception.endsTheRun) throw exception
             deletions.keys.associateWith { exception.message.orEmpty() }

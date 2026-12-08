@@ -1471,6 +1471,7 @@
     <string name="settings_sync_cancel">Parar de sincronizar</string>
     <string name="settings_sync_progress">Sincronizando {completed} de {total}…</string>
     <string name="settings_sync_preparing">Procurando alterações…</string>
+    <string name="settings_sync_checking">Verificando {completed} de {total} arquivos…</string>
     <string name="settings_sync_interrupted">A última sincronização foi interrompida antes de terminar. O que já tinha sido transferido foi mantido.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">O arquivo que você tinha sincronizado não está mais na pasta na nuvem. Excluí-lo aqui também, ou mantê-lo e enviá-lo de novo?</item>

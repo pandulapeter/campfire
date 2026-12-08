@@ -211,15 +211,18 @@ internal class DriveCloud(
     /**
      * [delete] of [deletions] with the names in [refusedDeletions] refused, paused as [deletionPause] asks, which it
      * takes, and every song, setlist, or file it trashed told to [onDeleted]: one live when its trash was asked and
-     * trashed as a deletion now, not as an edit's old version, nor taken back out as one changed meanwhile.
+     * trashed as a deletion now, not as an edit's old version, nor taken back out as one changed meanwhile. The refused
+     * ones are told to [onFinished] here, the rest by the provider [delete] calls.
      */
     suspend fun deleting(
         device: DriveDevice,
         deletions: List<RemoteDeletion>,
+        onFinished: suspend (count: Int) -> Unit,
         delete: suspend (List<RemoteDeletion>) -> Map<RemoteDeletion, String>,
     ): Map<RemoteDeletion, String> {
         onDelete()
         val (refused, rest) = deletions.partition { it.name in refusedDeletions }
+        if (refused.isNotEmpty()) onFinished(refused.size)
         val layout = layout()
         val targets = rest.flatMap { deletion ->
             val key = SyncKey(kind = deletion.kind, name = deletion.name)

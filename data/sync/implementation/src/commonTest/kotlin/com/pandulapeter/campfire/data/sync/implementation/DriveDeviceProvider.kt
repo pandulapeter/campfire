@@ -39,7 +39,8 @@ internal class DriveDeviceProvider(
         return delegate.upload(kind, name, bytes, expectedRevision)
     }
 
-    override suspend fun delete(deletions: List<RemoteDeletion>) = cloud.deleting(device, deletions) { delegate.delete(it) }
+    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit) =
+        cloud.deleting(device, deletions, onFinished) { delegate.delete(it, onFinished) }
 
     override suspend fun uploadDocument(name: String, bytes: ByteArray, expectedRevision: String?): RemoteWriteResult {
         cloud.onUploadDocument(name)

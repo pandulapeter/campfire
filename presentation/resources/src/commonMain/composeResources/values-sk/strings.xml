@@ -1523,6 +1523,7 @@
     <string name="settings_sync_cancel">Zastaviť synchronizáciu</string>
     <string name="settings_sync_progress">Synchronizuje sa {completed} z {total}…</string>
     <string name="settings_sync_preparing">Hľadajú sa zmeny…</string>
+    <string name="settings_sync_checking">Kontrolujú sa súbory: {completed} z {total}…</string>
     <string name="settings_sync_interrupted">Posledná synchronizácia sa zastavila skôr, než sa dokončila. Všetko, čo sa už preniesť stihlo, zostalo zachované.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Súbor, ktorý si mal synchronizovaný, zmizol z priečinka v cloude. Odstrániť ho aj tu, alebo ho ponechať a znova nahrať?</item>

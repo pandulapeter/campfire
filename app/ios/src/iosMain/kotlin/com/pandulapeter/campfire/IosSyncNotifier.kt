@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.platform.SyncNotification
 import com.pandulapeter.campfire.presentation.ui.platform.BackgroundNotificationScheduler
 import com.pandulapeter.campfire.presentation.ui.platform.SyncNotifier
-import com.pandulapeter.campfire.presentation.ui.platform.withSyncCounts
+import com.pandulapeter.campfire.presentation.ui.platform.syncProgressBody
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -188,11 +188,12 @@ class IosSyncNotifier(
         val content = UNMutableNotificationContent().apply {
             setTitle(words.title)
             setBody(
-                if (progress.isPreparing) {
-                    words.preparingBody
-                } else {
-                    words.progressBodyFormat.withSyncCounts(progress.completed, progress.total)
-                }
+                syncProgressBody(
+                    progress = progress,
+                    preparingBody = words.preparingBody,
+                    progressBodyFormat = words.progressBodyFormat,
+                    checkingBodyFormat = words.checkingBodyFormat,
+                ),
             )
             // The counterpart of the Android channel's silence and low importance: a passive notification is added
             // to the list without lighting the screen up. A sync is something to be able to look at, not something

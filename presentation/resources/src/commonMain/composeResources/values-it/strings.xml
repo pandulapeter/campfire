@@ -1470,6 +1470,7 @@
     <string name="settings_sync_cancel">Interrompi la sincronizzazione</string>
     <string name="settings_sync_progress">Sincronizzazione di {completed} su {total}…</string>
     <string name="settings_sync_preparing">Ricerca delle modifiche…</string>
+    <string name="settings_sync_checking">Controllo di {completed} file su {total}…</string>
     <string name="settings_sync_interrupted">L\'ultima sincronizzazione è stata interrotta prima della fine. Quanto era già stato trasferito è stato conservato.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Il file che avevi sincronizzato non è più nella cartella cloud. Eliminarlo anche qui, o tenerlo e caricarlo di nuovo?</item>

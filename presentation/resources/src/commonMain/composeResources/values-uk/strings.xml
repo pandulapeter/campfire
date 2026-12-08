@@ -1526,6 +1526,7 @@
     <string name="settings_sync_cancel">Зупинити синхронізацію</string>
     <string name="settings_sync_progress">Синхронізація: {completed} з {total}…</string>
     <string name="settings_sync_preparing">Пошук змін…</string>
+    <string name="settings_sync_checking">Перевірка файлів: {completed} з {total}…</string>
     <string name="settings_sync_interrupted">Останню синхронізацію зупинено до завершення. Усе, що вже було передано, збережено.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">%1$d з %2$d синхронізованих файлів зник із хмарної папки. Видалити його і тут чи залишити й вивантажити знову?</item>

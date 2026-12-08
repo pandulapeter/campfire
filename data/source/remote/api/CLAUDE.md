@@ -22,6 +22,8 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
 - Revisions are **opaque strings**, never parsed. Every run lists the whole folder (correct after an interrupted run).
 - A listing must be whole; a service that cannot promise it answers `stillHolds`, which the engine asks by revision
   before deleting here what a listing left out (Dropbox's listings are whole, so it keeps the default: none).
+- `delete` and `stillHolds` report how many files are settled as they go (`onFinished`, `onAnswered`), each once, for
+  the progress alone: a large deletion or a lost folder's questions take minutes. The answers still decide.
 - `download` returns the revision it actually fetched, which may be newer than the listing's. `upload` takes the
   expected revision and returns `RemoteWriteResult.Conflict` rather than overwriting.
 - `contentHashOf` hashes in the service's own format, keeping service hashes out of the engine.

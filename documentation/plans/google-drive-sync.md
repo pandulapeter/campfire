@@ -243,6 +243,9 @@ a short listing through while under half the documents are missing. Close both, 
   which providers it remains for (those whose listings are whole).
 - Tests: a `SyncEngine` case (a listing leaving out a file the folder holds deletes nothing and asks nothing; one
   leaving out a whole collection likewise), and the simulation by hand with many seeds, as its CLAUDE.md asks.
+- Live (2026-12-08), 2,700 absences took ~3 minutes before the guard asked, and again after the answer. Both are counted
+  on screen ("Checking 120 of 2,700 files…"); the second is kept, since the answer may come hours later and a file
+  re-created meanwhile, left out by a lagging listing, would be deleted here on a reused answer.
 
 ### E2. One provider at a time, made explicit
 

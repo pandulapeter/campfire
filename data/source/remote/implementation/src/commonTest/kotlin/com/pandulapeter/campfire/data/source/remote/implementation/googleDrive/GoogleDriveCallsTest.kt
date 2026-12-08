@@ -94,6 +94,21 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `every file deleted or asked about is counted as it is answered`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val deletions = (1..3).map { number ->
+            val name = "song_$number.cho"
+            RemoteDeletion(SONGS, name, written(device.upload(SONGS, name, "$number".encodeToByteArray(), expectedRevision = null)))
+        }
+        val answered = mutableListOf<Int>()
+        device.stillHolds(deletions) { answered += it }
+        val finished = mutableListOf<Int>()
+        device.delete(deletions + RemoteDeletion(SONGS, "never.cho", expectedRevision = null)) { finished += it }
+        assertEquals(expected = listOf(1, 1, 1), actual = answered)
+        assertEquals(expected = listOf(1, 1, 1, 1), actual = finished)
+    }
+
+    @Test
     fun `a deletion of a file changed in place since leaves it and counts as done`() = runTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))

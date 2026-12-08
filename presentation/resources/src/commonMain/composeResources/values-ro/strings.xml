@@ -1526,6 +1526,7 @@
     <string name="settings_sync_cancel">Oprește sincronizarea</string>
     <string name="settings_sync_progress">Se sincronizează {completed} din {total}…</string>
     <string name="settings_sync_preparing">Se caută modificări…</string>
+    <string name="settings_sync_checking">Se verifică fișierele: {completed} din {total}…</string>
     <string name="settings_sync_interrupted">Ultima sincronizare a fost oprită înainte să se încheie. Tot ce fusese deja transferat a fost păstrat.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Fișierul sincronizat a dispărut din dosarul din cloud. Îl ștergi și de aici sau îl păstrezi și îl încarci din nou?</item>

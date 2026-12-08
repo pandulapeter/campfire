@@ -128,7 +128,7 @@ class SyncEngineAbsenceTest {
         val library = librarySongs(10)
         val local = FakeLibraryFileLocalSource(files = library)
         val provider = object : SyncFolder by FakeSyncProvider(files = library - song(3)) {
-            override suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = error("Refused")
+            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> = error("Refused")
         }
 
         val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, syncedIndexOf(library)))
@@ -141,7 +141,7 @@ class SyncEngineAbsenceTest {
     fun `a folder that cannot be reached when asked ends the run`() = runTest {
         val library = librarySongs(10)
         val provider = object : SyncFolder by FakeSyncProvider(files = library - song(3)) {
-            override suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = throw SyncNetworkException("Offline")
+            override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> = throw SyncNetworkException("Offline")
         }
 
         assertFailsWith<SyncNetworkException> { synchronize(FakeLibraryFileLocalSource(files = library), provider, syncedIndexOf(library)) }

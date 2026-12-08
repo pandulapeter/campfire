@@ -38,14 +38,17 @@ fun interface SyncNotifier {
  * the user picked is only visible to the UI - a notification built from Android resources would follow the system's
  * language instead, and would be in the wrong one for anybody who changed it in the app.
  *
- * The words are handed over as the sentence taken apart - [preparingBody] and [progressBodyFormat] - rather than as the
- * text to show right now, because the notification outlives the UI that resolved them: on Android the run and its
- * notification carry on after the app is swiped away, and on iOS the composition stops as soon as the app is in the
- * background, so from that point there is nothing left to send a new text as the count goes up. Handing the shell the
- * pieces lets it keep the text moving on its own, still in the language chosen in the app.
+ * The words are handed over as the sentence taken apart - [preparingBody], [progressBodyFormat], and
+ * [checkingBodyFormat] - rather than as the text to show right now, because the notification outlives the UI that
+ * resolved them: on Android the run and its notification carry on after the app is swiped away, and on iOS the
+ * composition stops as soon as the app is in the background, so from that point there is nothing left to send a new
+ * text as the count goes up. Handing the shell the pieces lets it keep the text moving on its own, still in the
+ * language chosen in the app.
  *
  * @param preparingBody What to say before there is anything to count.
  * @param progressBodyFormat The sentence to put the two counts into, filled in with [withSyncCounts].
+ * @param checkingBodyFormat The same for the files the folder is asked about before anything moves
+ *   ([SyncProgress.isChecking]).
  * @param stopLabel The label of the action that stops it, where the platform can offer one.
  * @param progress How far the run had got when this was handed over, which is what a platform that starts showing it
  *   at that moment starts from.
@@ -55,9 +58,22 @@ data class SyncNotification(
     val title: String,
     val preparingBody: String,
     val progressBodyFormat: String,
+    val checkingBodyFormat: String,
     val stopLabel: String,
     val progress: SyncProgress,
 )
+
+/** What a run's notification says of [progress], in the words a [SyncNotification] hands over. */
+fun syncProgressBody(
+    progress: SyncProgress,
+    preparingBody: String,
+    progressBodyFormat: String,
+    checkingBodyFormat: String,
+) = when {
+    progress.isPreparing -> preparingBody
+    progress.isChecking -> checkingBodyFormat.withSyncCounts(progress.completed, progress.total)
+    else -> progressBodyFormat.withSyncCounts(progress.completed, progress.total)
+}
 
 /**
  * Puts the two counts into the sentence that carries them.

@@ -292,9 +292,9 @@ internal class GoogleDriveSyncProvider(
 
     override suspend fun uploadDocument(name: String, bytes: ByteArray, expectedRevision: String?) = uploads.uploadDocument(name, bytes, expectedRevision)
 
-    override suspend fun delete(deletions: List<RemoteDeletion>) = this.deletions.delete(deletions)
+    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit) = this.deletions.delete(deletions, onFinished)
 
-    override suspend fun stillHolds(files: List<RemoteDeletion>) = deletions.stillHolds(files)
+    override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit) = deletions.stillHolds(files, onAnswered)
 
     override suspend fun restoreDeleted(kind: SyncCollection, name: String) = deletions.restoreDeleted(kind, name)
 

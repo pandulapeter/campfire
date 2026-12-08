@@ -84,11 +84,14 @@ class DropboxDeletionTest {
             }
         }
 
-        assertEquals(expected = emptyMap(), actual = provider.delete(songDeletions(2)))
+        val finished = mutableListOf<Int>()
+        assertEquals(expected = emptyMap(), actual = provider.delete(songDeletions(2)) { finished += it })
         assertEquals(
             expected = listOf(listOf("/songs/song_1.cho", "/songs/song_2.cho"), listOf("/songs/song_2.cho"), listOf("/songs/song_2.cho")),
             actual = sentPaths,
         )
+        // The file deleted at once is finished with the first job, the busy one only with the job that took it.
+        assertEquals(expected = listOf(1, 0, 1), actual = finished)
     }
 
     @Test
@@ -101,7 +104,9 @@ class DropboxDeletionTest {
         }
         val deletions = songDeletions(DropboxSyncProvider.DELETE_BATCH_LIMIT + 1)
 
-        assertEquals(expected = emptyMap(), actual = provider.delete(deletions))
+        val finished = mutableListOf<Int>()
+        assertEquals(expected = emptyMap(), actual = provider.delete(deletions) { finished += it })
+        assertEquals(expected = sentPaths.map { it.size }, actual = finished)
         assertTrue(sentPaths.all { it.size <= DropboxSyncProvider.DELETE_BATCH_LIMIT }, "A job was sent ${sentPaths.maxOf { it.size }} files.")
         assertEquals(expected = deletions.map { "/songs/${it.name}" }, actual = sentPaths.flatten())
     }

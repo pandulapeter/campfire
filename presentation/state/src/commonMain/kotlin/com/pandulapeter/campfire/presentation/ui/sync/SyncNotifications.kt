@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_sync_cancel
+import com.pandulapeter.campfire.presentation.resources.settings_sync_checking
 import com.pandulapeter.campfire.presentation.resources.settings_sync_notification_channel
 import com.pandulapeter.campfire.presentation.resources.settings_sync_notification_title
 import com.pandulapeter.campfire.presentation.resources.settings_sync_preparing
@@ -56,11 +57,12 @@ fun rememberSyncNotifications(syncState: StateFlow<SyncState>): (SyncProgress) -
     val stopLabel = stringResource(Res.string.settings_sync_cancel)
     val preparing = stringResource(Res.string.settings_sync_preparing)
     val progressBodyFormat = stringResource(Res.string.settings_sync_progress)
+    val checkingBodyFormat = stringResource(Res.string.settings_sync_checking)
     // "Nothing to show" is only ever said after something was shown from here. Said on the first frame of every
     // composition, it would reach the Android shell as "stop the service" whenever the app was opened onto a run
     // that was already going in the background, and the service takes that as the user's request to stop the run.
     var hasShownNotification by remember { mutableStateOf(false) }
-    val show = remember(syncNotifier, channelName, title, stopLabel, preparing, progressBodyFormat) {
+    val show = remember(syncNotifier, channelName, title, stopLabel, preparing, progressBodyFormat, checkingBodyFormat) {
         { progress: SyncProgress ->
             hasShownNotification = true
             syncNotifier.onSyncNotificationChanged(
@@ -69,6 +71,7 @@ fun rememberSyncNotifications(syncState: StateFlow<SyncState>): (SyncProgress) -
                     title = title,
                     preparingBody = preparing,
                     progressBodyFormat = progressBodyFormat,
+                    checkingBodyFormat = checkingBodyFormat,
                     stopLabel = stopLabel,
                     progress = progress,
                 ),

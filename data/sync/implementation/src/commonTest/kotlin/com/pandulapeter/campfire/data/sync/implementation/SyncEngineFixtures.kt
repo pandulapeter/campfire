@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -97,6 +98,7 @@ internal suspend fun synchronize(
     onLocalFileChanged: suspend (SyncKey) -> Unit = {},
     deletionPolicy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     heldPictures: () -> Set<String> = { emptySet() },
+    onProgress: (SyncProgress) -> Unit = {},
 ) = SyncEngine(
     libraryFileLocalSource = local,
     libraryFileLock = lock,
@@ -112,7 +114,7 @@ internal suspend fun synchronize(
     provider = provider,
     document = document,
     accountId = accountId,
-    onProgress = {},
+    onProgress = onProgress,
     onIndexChanged = onIndexChanged,
     onLocalFileChanged = onLocalFileChanged,
     deletionPolicy = deletionPolicy,

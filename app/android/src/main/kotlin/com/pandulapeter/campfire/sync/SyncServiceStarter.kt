@@ -82,6 +82,7 @@ internal class SyncServiceStarter(private val activity: Activity) {
             notification.title,
             notification.preparingBody,
             notification.progressBodyFormat,
+            notification.checkingBodyFormat,
             notification.stopLabel,
         )
         if (words == lastSyncServiceWords && (CampfireSyncService.isRunning || hasStartedSyncServiceSinceLeaving)) return
@@ -94,9 +95,9 @@ internal class SyncServiceStarter(private val activity: Activity) {
                     title = notification.title,
                     preparingBody = notification.preparingBody,
                     progressBodyFormat = notification.progressBodyFormat,
+                    checkingBodyFormat = notification.checkingBodyFormat,
                     stopLabel = notification.stopLabel,
-                    completed = notification.progress.completed,
-                    total = notification.progress.total,
+                    progress = notification.progress,
                 ),
             )
             lastSyncServiceWords = words

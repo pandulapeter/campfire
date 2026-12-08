@@ -55,7 +55,8 @@
     nothing remembers the question about this device but its proportion, which the files moved would dilute until a later
     run deleted the rest unasked.
   - Remote deletions go to `SyncProvider.delete` in one call, so the folder is half deleted (what another device's guard
-    sees) as briefly as possible.
+    sees) as briefly as possible. The count moves as the provider reports deletions finished (`onFinished`: Drive per
+    file, Dropbox per job), though each is recorded only once the call answers.
   - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling,
     2026-11-18): Dropbox carries a batch out at a few files a second, so such a device sees pieces, each judged alone
     against an index the earlier ones shrank. Live, the followers took 12 and 14 songs, then were asked about the rest
@@ -69,7 +70,10 @@
 - **A listing that is wrong** (partial, or older than the folder), which Dropbox's never was (measured): before the
   deletion guard counts, every deletion here is asked of the folder by the revision the index knows
   (`SyncFolder.stillHolds`, `AbsenceCheck.kt`), and what it still holds leaves the plan, its index entry kept, so a
-  wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. Dropbox answers none without a
+  wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. A provider that confirms absences
+  is counted as it answers (`SyncProgress.isChecking`: Drive ~15 files a second), and asked again by the run an answer
+  to the guard's question starts, never answered from the run that asked: the answer may come hours later, and a file
+  re-created meanwhile that a lagging listing leaves out would be deleted here. Dropbox answers none without a
   request, so there a file a listing left out would be deleted here, within the guard: a song comes back from the folder
   at the next run, but a picture only this device held is lost. So a provider whose listings may leave files out must
   confirm absences, and `SyncSimulation` leaves files out only of such a provider's listings. **Known limit, for a provider whose listings are whole**: where the app is killed in that run and the index

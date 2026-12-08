@@ -20,6 +20,7 @@
   background run would stop the Android service.
 - A run on every ON_START but the first (the launch's run is the restore's); the folder watched while STARTED.
 - The window's progress bar (`ui/progress`) is the only sign of a run outside Settings, for every run with files to
-  transfer, automatic ones included.
+  transfer or absences to confirm (`SyncProgress.isChecking`, "Checking 120 of 2,700 files…" in Settings and the
+  notifications), automatic ones included.
 - On a first run the stored credentials are forgotten inside `startRestoring`'s coroutine,
   before `restore` reads them.

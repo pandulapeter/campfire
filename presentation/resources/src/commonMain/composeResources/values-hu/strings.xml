@@ -1469,6 +1469,7 @@
     <string name="settings_sync_cancel">Szinkronizálás leállítása</string>
     <string name="settings_sync_progress">Szinkronizálás: {completed} / {total}…</string>
     <string name="settings_sync_preparing">Változások keresése…</string>
+    <string name="settings_sync_checking">Fájlok ellenőrzése: {completed} / {total}…</string>
     <string name="settings_sync_interrupted">Az előző szinkronizálás félbeszakadt. Ami addig átkerült, az megmaradt.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">A szinkronizált fájlod eltűnt a felhőmappából. Itt is töröljük, vagy megtartod és újra feltöltöd?</item>

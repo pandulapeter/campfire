@@ -1519,6 +1519,7 @@
     <string name="settings_sync_cancel">Zastavit synchronizaci</string>
     <string name="settings_sync_progress">Synchronizace {completed} z {total}…</string>
     <string name="settings_sync_preparing">Hledání změn…</string>
+    <string name="settings_sync_checking">Kontrola souborů: {completed} z {total}…</string>
     <string name="settings_sync_interrupted">Poslední synchronizace byla zastavena před dokončením. Vše, co se už stihlo přenést, zůstalo zachováno.</string>
     <plurals name="settings_sync_deletions_pending">
         <item quantity="one">Synchronizovaný soubor zmizel ze složky v cloudu. Smazat ho i tady, nebo ho zachovat a znovu nahrát?</item>

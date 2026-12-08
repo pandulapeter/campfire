@@ -292,7 +292,7 @@ internal class FakeSyncProvider(
         return RemoteWriteResult.Written(revision)
     }
 
-    override suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> {
+    override suspend fun delete(deletions: List<RemoteDeletion>, onFinished: suspend (count: Int) -> Unit): Map<RemoteDeletion, String> {
         deleteCalls += deletions
         onDelete()
         val (refused, deleted) = deletions.partition { it.name in refusedDeletions }
@@ -310,7 +310,9 @@ internal class FakeSyncProvider(
                 listedSpellings -= target.foldedForResolving()
                 feed.value += target.path
             }
+            onFinished(1)
         }
+        if (refused.isNotEmpty()) onFinished(refused.size)
         return refused.associateWith { "refused" }
     }
 
@@ -325,10 +327,10 @@ internal class FakeSyncProvider(
 
     val stillHoldsCalls = mutableListOf<List<RemoteDeletion>>()
 
-    override suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> {
+    override suspend fun stillHolds(files: List<RemoteDeletion>, onAnswered: suspend (count: Int) -> Unit): Set<RemoteDeletion> {
         stillHoldsCalls += files
         if (!confirmsAbsences) return emptySet()
-        return files.filterTo(mutableSetOf()) { stored(SyncKey(kind = it.kind, name = it.name)) in this.files }
+        return files.filterTo(mutableSetOf()) { stored(SyncKey(kind = it.kind, name = it.name)) in this.files }.also { onAnswered(files.size) }
     }
 
     override suspend fun restoreDeleted(kind: SyncCollection, name: String): Boolean {

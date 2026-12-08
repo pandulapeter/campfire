@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_cancel
+import com.pandulapeter.campfire.presentation.resources.settings_sync_checking
 import com.pandulapeter.campfire.presentation.resources.settings_sync_conflicts
 import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_locally
 import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_remotely
@@ -75,7 +76,7 @@ import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.ui.components.rememberElapsed
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.platform.withSyncCounts
+import com.pandulapeter.campfire.presentation.ui.platform.syncProgressBody
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
@@ -212,7 +213,7 @@ private fun ColumnScope.ConnectedSyncSettings(
  * read.
  */
 private val SyncState.Connected.statusKey: Pair<KClass<*>?, Any?>
-    get() = progress?.let { SyncProgress::class to it.isPreparing } ?: (outcomeKey to lastSyncedAt)
+    get() = progress?.let { SyncProgress::class to (it.isPreparing to it.isChecking) } ?: (outcomeKey to lastSyncedAt)
 
 private val SyncState.Connected.outcomeKey: KClass<out SyncOutcome>?
     get() = when (val outcome = lastOutcome) {
@@ -285,11 +286,12 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
 }
 
 @Composable
-private fun SyncProgress.text() = if (isPreparing) {
-    stringResource(Res.string.settings_sync_preparing)
-} else {
-    stringResource(Res.string.settings_sync_progress).withSyncCounts(completed, total)
-}
+private fun SyncProgress.text() = syncProgressBody(
+    progress = this,
+    preparingBody = stringResource(Res.string.settings_sync_preparing),
+    progressBodyFormat = stringResource(Res.string.settings_sync_progress),
+    checkingBodyFormat = stringResource(Res.string.settings_sync_checking),
+)
 
 /**
  * How long ago the last run finished, in the words anybody would use ("15 minutes ago", "Yesterday") rather than as a
