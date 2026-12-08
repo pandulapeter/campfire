@@ -1,0 +1,85 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_actions
+import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
+import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
+import com.pandulapeter.campfire.presentation.resources.backing_start_over
+import com.pandulapeter.campfire.presentation.resources.ic_duplicate
+import com.pandulapeter.campfire.presentation.resources.ic_refresh
+import com.pandulapeter.campfire.presentation.resources.ic_save
+import com.pandulapeter.campfire.presentation.resources.ic_songs
+import com.pandulapeter.campfire.presentation.resources.ic_tune
+import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
+import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import org.jetbrains.compose.resources.painterResource
+
+/**
+ * The transport pill's last button, a three-dot menu now that it holds more than the Preferences: Save (Ctrl / Cmd + S,
+ * Save as new… where the groove has no library file to write over), Save as new…, Save as song…, Start over (the
+ * starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu: the pill
+ * has no room for more buttons.
+ */
+@Composable
+internal fun BackingMenu(
+    modifier: Modifier = Modifier,
+    onSave: () -> Unit,
+    onSaveAsNew: () -> Unit,
+    onSaveAsSong: () -> Unit,
+    onStartOver: () -> Unit,
+    onPreferencesClicked: () -> Unit,
+) = ActionsMenu(
+    modifier = modifier,
+    contentDescription = stringResource(Res.string.backing_actions),
+    isAfterButton = true,
+    isOnPill = true,
+) {
+    listOf(
+        ActionsMenuItem(
+            title = stringResource(Res.string.save),
+            icon = painterResource(Res.drawable.ic_save),
+            shortcut = KeyShortcut.SAVE,
+            isAlwaysInMenu = true,
+            onClick = onSave,
+        ),
+        ActionsMenuItem(
+            title = stringResource(Res.string.backing_save_as_new),
+            icon = painterResource(Res.drawable.ic_duplicate),
+            isAlwaysInMenu = true,
+            onClick = onSaveAsNew,
+        ),
+        ActionsMenuItem(
+            title = stringResource(Res.string.backing_save_as_song),
+            icon = painterResource(Res.drawable.ic_songs),
+            isAlwaysInMenu = true,
+            onClick = onSaveAsSong,
+        ),
+        ActionsMenuItem(
+            title = stringResource(Res.string.backing_start_over),
+            icon = painterResource(Res.drawable.ic_refresh),
+            isAlwaysInMenu = true,
+            onClick = onStartOver,
+        ),
+        ActionsMenuItem(
+            title = stringResource(Res.string.settings_preferences),
+            icon = painterResource(Res.drawable.ic_tune),
+            isAlwaysInMenu = true,
+            onClick = onPreferencesClicked,
+        ),
+    )
+}

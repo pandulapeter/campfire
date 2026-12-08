@@ -16,16 +16,21 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.backing_groove
+import com.pandulapeter.campfire.presentation.resources.backing_groove_edited
+import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 
 /**
- * The groove, the page's first part: the step grid, its style picked and its time signature set in the pinned controls
+ * The groove, the page's first part: the step grid, headed by the groove's name, `*` beside it while it differs from the
+ * version picked or saved ([grooveName]); its style picked and its time signature set in the pinned controls
  * ([BackingSettingsRow]). A head opens its track's sheet, which the screen hosts ([onTrackHeadClicked]).
  */
 @Composable
 internal fun BackingGroovePart(
     modifier: Modifier = Modifier,
+    grooveName: GrooveName?,
     grid: StepGrid?,
     player: BackingPlayer,
     edits: BackingEdits,
@@ -33,7 +38,11 @@ internal fun BackingGroovePart(
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier,
-    title = stringResource(Res.string.backing_groove),
+    title = when {
+        grooveName == null -> stringResource(Res.string.backing_groove)
+        grooveName.isEdited -> textResource(Res.string.backing_groove_edited, grooveName.name)
+        else -> textResource(Res.string.backing_groove_titled, grooveName.name)
+    },
     contentPadding = contentPadding,
 ) {
     if (grid != null) {

@@ -49,7 +49,7 @@ enum class KeyShortcut(
     REPLACE(KeyChord.command(Key.R, "R"), ShortcutScope.EDITOR),
 
     /** Saves a sheet or the editor; on song details and a setlist, Share or export. */
-    SAVE(KeyChord.command(Key.S, "S"), ShortcutScope.APP, alsoIn = setOf(ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.EDITOR)),
+    SAVE(KeyChord.command(Key.S, "S"), ShortcutScope.APP, alsoIn = setOf(ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.EDITOR, ShortcutScope.BACKING)),
     EDIT(KeyChord.command(Key.E, "E"), ShortcutScope.SONG),
     PASTE(KeyChord.command(Key.V, "V"), ShortcutScope.LISTS),
     ZOOM_IN(KeyChord.command(Key.Equals, "+", alternates = setOf(Key.Plus, Key.NumPadAdd)), ShortcutScope.SONG),

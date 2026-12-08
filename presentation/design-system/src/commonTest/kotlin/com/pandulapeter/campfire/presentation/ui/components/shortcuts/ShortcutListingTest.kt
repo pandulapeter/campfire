@@ -53,8 +53,8 @@ class ShortcutListingTest {
         val groups = listed(AppBuild.WINDOWS)
         fun scopesOf(shortcut: KeyShortcut) = groups.filter { group -> group.rows.any { shortcut in it.shortcuts } }.map { it.scope }
         assertEquals(listOf(ShortcutScope.MAIN_SCREENS, ShortcutScope.EDITOR), scopesOf(KeyShortcut.FIND))
-        assertEquals(listOf(ShortcutScope.APP, ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.EDITOR), scopesOf(KeyShortcut.SAVE))
-        assertEquals(4, ShortcutScope.entries.mapNotNull { KeyShortcut.SAVE.descriptionIn(it, everything) }.toSet().size)
+        assertEquals(listOf(ShortcutScope.APP, ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.BACKING, ShortcutScope.EDITOR), scopesOf(KeyShortcut.SAVE))
+        assertEquals(5, ShortcutScope.entries.mapNotNull { KeyShortcut.SAVE.descriptionIn(it, everything) }.toSet().size)
         val readOnly = listed(AppBuild.WINDOWS, everything.copy(isReadOnly = true))
         assertTrue(readOnly.single { it.scope == ShortcutScope.SONG }.rows.any { KeyShortcut.SAVE in it.shortcuts })
         assertTrue(readOnly.filter { it.scope == ShortcutScope.LISTS }.none { group -> group.rows.any { KeyShortcut.SAVE in it.shortcuts } })

@@ -39,7 +39,9 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
@@ -62,11 +64,11 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * The groovebox: the draft's backing played while it is edited. Pinned at the top, the choice of Visual, one page of two
  * parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), or Text, the whole draft typed
- * into ([BackingViewToggle]), then a floating pill of Undo, Redo, the click, and the Preferences (opened on the page of
- * the backing's count-in and mix) on the search pill's spot, and play and stop (on the New button's spot, as the
+ * into ([BackingViewToggle]), then a floating pill of Undo, Redo, the click, and the menu ([BackingMenu]: saving the
+ * groove, Start over, and the Preferences) on the search pill's spot, and play and stop (on the New button's spot, as the
  * Metronome's); under them the style and the time signature, given the whole width. Every edit is written into the
  * draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping
- * its place. Nothing here writes into the library.
+ * its place. Only the menu's saves write into the library ([BackingGrooves]).
  */
 @Composable
 fun BackingScreen(
@@ -96,8 +98,6 @@ fun BackingScreen(
     // The draft is read with the preferences, which the launch screen waits for, so this is never seen in practice.
     val draft = text ?: return
     val edits = remember(controller) { BackingEdits(draft = controller.backingDraft, player = player) }
-    val canUndo by controller.backingDraft.canUndo.collectAsStateWithLifecycle()
-    val canRedo by controller.backingDraft.canRedo.collectAsStateWithLifecycle()
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     // Held here as well as written, so that a pick shows at once rather than once the preferences come back.
     var isTextShown by remember { mutableStateOf(userPreferences?.isBackingTextShown == true) }
@@ -119,22 +119,19 @@ fun BackingScreen(
             onDismiss = { openedTrack = null },
         )
     }
+    val grooves = holders.backingGrooves
+    val origin by controller.backingDraft.origin.collectAsStateWithLifecycle()
+    GrooveSavingHost(grooves = grooves)
     Column(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
     ) {
-        BackingControls(
-            modifier = Modifier.padding(top = NEW_ITEM_BUTTON_TOP_INSET),
+        BackingTopControls(
+            holders = holders,
             isPlaying = isPlaying,
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
-            canUndo = canUndo,
-            canRedo = canRedo,
-            onUndo = { controller.undoBacking() },
-            onRedo = { controller.redoBacking() },
-            onClickToggled = player::toggleClick,
             onPlayStop = { if (isPlaying) player.stop() else player.start(settled) },
-            onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
         ) {
             BackingViewToggle(
@@ -153,6 +150,8 @@ fun BackingScreen(
                 bottom = 4.dp,
             ),
             style = style,
+            origin = origin,
+            grooves = grooves,
             timeSignature = reading.timeSignature,
             player = player,
             edits = edits,
@@ -174,6 +173,7 @@ fun BackingScreen(
                 BackingVisualPage(
                     scrollState = scrollState,
                     sectionDragScroll = sectionDragScroll,
+                    grooveName = rememberGrooveName(grooves = grooves, style = style, origin = origin),
                     grid = grid,
                     reading = reading,
                     player = player,
@@ -195,6 +195,7 @@ fun BackingScreen(
 private fun BackingVisualPage(
     scrollState: ScrollState,
     sectionDragScroll: SectionDragScroll,
+    grooveName: GrooveName?,
     grid: StepGrid?,
     reading: BackingDraftReading,
     player: BackingPlayer,
@@ -211,6 +212,7 @@ private fun BackingVisualPage(
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
 ) {
     BackingGroovePart(
+        grooveName = grooveName,
         grid = grid,
         player = player,
         edits = edits,
@@ -234,24 +236,28 @@ private fun BackingVisualPage(
 
 /**
  * The style and time signature pills, the pinned row under the transport, each pick written into the draft; a style
- * picked clears the session's mix.
+ * picked clears the session's mix, and its breadcrumb names the picker's tab, never the style.
  */
 @Composable
 private fun StyleControls(
     modifier: Modifier,
     style: BackingStyle?,
+    origin: GrooveOrigin?,
+    grooves: BackingGrooves,
     timeSignature: TimeSignature,
     player: BackingPlayer,
     edits: BackingEdits,
 ) = BackingSettingsRow(
     modifier = modifier,
     style = style,
+    origin = origin,
+    choices = grooves.choices.collectAsStateWithLifecycle().value,
     timeSignature = timeSignature,
-    onStylePicked = { picked: BackingStyle ->
-        println("Backing style picked: built-in")
+    onGroovePicked = { picked, tab ->
+        println("Backing style picked: ${tab.name.lowercase()}")
         // The mix was set for the tracks of the style replaced, which the picked one's need not match.
         player.updateTrackMix { BackingTrackMix() }
-        edits.change { current -> BackingDraftText.withStyle(current, picked) }
+        edits.pick(picked)
     },
     onTimeSignatureChanged = { picked, opening ->
         if (picked != timeSignature) {
@@ -323,5 +329,48 @@ private fun rememberClickBeat(controller: MetronomeController, isClickSounding: 
         playback = controller.metronomePlayback,
         beats = controller.metronomeBeats,
         isEnabled = isClickSounding && isVisualBeatEnabled,
+    )
+}
+
+/**
+ * The pinned transport: the [viewToggle], then the pill of Undo, Redo, the click, and the menu ([BackingMenu]), and play
+ * and stop.
+ */
+@Composable
+private fun BackingTopControls(
+    holders: BackingHolders,
+    isPlaying: Boolean,
+    isClickSounding: Boolean,
+    clickBeat: MetronomeIconBeat,
+    onPlayStop: () -> Unit,
+    contentPadding: PaddingValues,
+    viewToggle: @Composable () -> Unit,
+) {
+    val controller = holders.metronomeController
+    val grooves = holders.backingGrooves
+    val canUndo by controller.backingDraft.canUndo.collectAsStateWithLifecycle()
+    val canRedo by controller.backingDraft.canRedo.collectAsStateWithLifecycle()
+    BackingControls(
+        modifier = Modifier.padding(top = NEW_ITEM_BUTTON_TOP_INSET),
+        isPlaying = isPlaying,
+        isClickSounding = isClickSounding,
+        clickBeat = clickBeat,
+        canUndo = canUndo,
+        canRedo = canRedo,
+        onUndo = { controller.undoBacking() },
+        onRedo = { controller.redoBacking() },
+        onClickToggled = controller.backingPlayer::toggleClick,
+        onPlayStop = onPlayStop,
+        contentPadding = contentPadding,
+        menu = {
+            BackingMenu(
+                onSave = grooves::save,
+                onSaveAsNew = grooves::saveAsNew,
+                onSaveAsSong = grooves::saveAsSong,
+                onStartOver = grooves::startOver,
+                onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
+            )
+        },
+        viewToggle = viewToggle,
     )
 }

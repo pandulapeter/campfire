@@ -1770,4 +1770,29 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s und %2$s</string>
     <string name="list_with_last">%1$s und %2$s</string>
+    <!-- Backing grooves: the picker and saving -->
+    <string name="backing_style_built_in">Mitgeliefert</string>
+    <string name="backing_style_yours">Eigene</string>
+    <string name="backing_style_from_songs">Aus Liedern</string>
+    <string name="backing_style_yours_empty">Noch kein Rhythmus gespeichert. Speichere einen über das Menü, um ihn hier zu finden.</string>
+    <string name="backing_style_yours_none_for_meter">Keiner deiner Rhythmen ist im %1$s-Takt geschrieben.</string>
+    <string name="backing_style_songs_empty">Kein Lied der Bibliothek hat einen eigenen Stil.</string>
+    <string name="backing_style_songs_none_for_meter">Kein Stil eines Liedes ist im %1$s-Takt geschrieben.</string>
+    <string name="backing_save_as_new">Als neu speichern…</string>
+    <string name="backing_save_as_song">Als Lied speichern…</string>
+    <string name="backing_start_over">Neu beginnen</string>
+    <string name="backing_save_as_new_title">Als neuen Rhythmus speichern</string>
+    <string name="backing_save_as_song_title">Als Lied speichern</string>
+    <string name="backing_groove_name">Name</string>
+    <string name="backing_groove_name_taken_title">„%1$s“ gibt es schon</string>
+    <string name="backing_groove_name_taken">Deine Bibliothek hat schon einen Rhythmus dieses Namens. Ersetze ihn oder wähle einen anderen Namen.</string>
+    <string name="backing_groove_another_name">Anderer Name</string>
+    <string name="backing_groove_changed_title">Der Rhythmus hat sich geändert</string>
+    <string name="backing_groove_changed">„%1$s“ wurde inzwischen per Synchronisierung von einem anderen Gerät geändert. Überschreibe ihn oder behalte beide, indem du deinen als neu speicherst.</string>
+    <string name="backing_groove_save_over">Überschreiben</string>
+    <string name="backing_groove_saved">Rhythmus gespeichert</string>
+    <string name="backing_groove_titled">Rhythmus · %1$s</string>
+    <string name="backing_groove_edited">Rhythmus · %1$s *</string>
+    <string name="shortcut_backing_save">Den Rhythmus speichern</string>
+    <string name="backing_actions">Rhythmus-Aktionen</string>
 </resources>

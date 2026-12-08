@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
+import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
@@ -281,9 +282,10 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `the Preferences button opens the sheet on the count-in and the mix`() = runAppTest {
+    fun `the menu’s Preferences open the sheet on the count-in and the mix`() = runAppTest {
         openBacking()
-        tap(hasContentDescription(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.backing_actions)) and hasClickAction())
+        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction() and hasAnyAncestor(isPopup()))
         val inSheet = hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_count_in)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText(pluralString(Res.plurals.backing_count_in_bars, 2)) and hasClickAction() and inSheet).performScrollTo().assertExists()
@@ -387,10 +389,11 @@ internal class BackingFlowTest {
     ) {
         val backing = string(Res.string.backing)
         tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
-        val inMenu = hasAnyAncestor(isPopup())
-        tap(hasText(BOOM_CHUCK) and hasClickAction())
-        onNode(hasText(BOOM_CHUCK) and isSelected() and inMenu).assertExists("The built-in played unchanged is not marked.")
-        tap(hasText(BOOM_CHUCK) and hasClickAction() and inMenu)
+        val inSheet = hasAnyAncestor(isDialog())
+        tap(stylePill(BOOM_CHUCK))
+        onNode(hasText(BOOM_CHUCK) and isSelected() and inSheet).assertExists("The built-in played unchanged is not marked.")
+        tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
         val bass = step(string(Res.string.instrument_bass), 1)
         val third = string(Res.string.backing_step_third)
@@ -398,10 +401,10 @@ internal class BackingFlowTest {
         onNode(bass).performTouchInput { click() }
         tap(hasText(string(Res.string.backing_step_choice, third, "3")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == third }
-        tap(hasText(BOOM_CHUCK) and hasClickAction())
-        assertTrue(onAllNodes(isSelected() and inMenu).fetchSemanticsNodes().isEmpty(), "An edited style is marked as the built-in.")
-        tap(hasText(FOLK) and hasClickAction() and inMenu)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK }
+        tap(stylePill(BOOM_CHUCK))
+        assertTrue(onAllNodes(hasText(BOOM_CHUCK) and isSelected() and inSheet).fetchSemanticsNodes().isEmpty(), "An edited style is marked as the built-in.")
+        tap(hasText(FOLK) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK && onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == BOOM_CHUCK && stateOfFirstRow() == third }
@@ -449,27 +452,26 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `the style menu says no built-in fits in two four`() = runAppTest {
+    fun `the style picker says no built-in fits in two four`() = runAppTest {
         openBacking()
         val inSheet = hasAnyAncestor(isDialog())
-        val inMenu = hasAnyAncestor(isPopup())
-        val noneFits = hasText(string(Res.string.backing_style_none_for_meter, "2/4")) and inMenu
+        val noneFits = hasText(string(Res.string.backing_style_none_for_meter, "2/4")) and inSheet
         tap(hasText("4/4") and hasClickAction())
         tap(hasText("2/4") and hasClickAction() and inSheet)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        tap(hasText(BOOM_CHUCK) and hasClickAction())
+        tap(stylePill(BOOM_CHUCK))
         onNode(noneFits).assertExists()
-        assertTrue(onAllNodes(hasText(FOLK) and inMenu).fetchSemanticsNodes().isEmpty(), "A built-in of another meter is listed.")
+        assertTrue(onAllNodes(hasText(FOLK) and inSheet).fetchSemanticsNodes().isEmpty(), "A built-in of another meter is listed.")
         pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inMenu).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
         tap(hasText("2/4") and hasClickAction())
         tap(hasText("4/4") and hasClickAction() and inSheet)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        tap(hasText(BOOM_CHUCK) and hasClickAction())
-        onNode(hasText(FOLK) and inMenu).assertExists()
+        tap(stylePill(BOOM_CHUCK))
+        onNode(hasText(FOLK) and inSheet).assertExists()
         assertTrue(onAllNodes(hasText(string(Res.string.backing_style_none_for_meter, "4/4"))).fetchSemanticsNodes().isEmpty())
     }
 
@@ -612,9 +614,12 @@ internal class BackingFlowTest {
         } and hasClickAction()
     }
 
-    /** Scrolls the Backing screen's page to its part named [name], the groove or the chart. */
+    /** The style pill, named [style], never the picker's row of that name over it. */
+    private fun stylePill(style: String) = hasText(style) and hasClickAction() and !hasAnyAncestor(isDialog())
+
+    /** Scrolls the Backing screen's page to its part named [name], the groove (headed by its name too) or the chart. */
     private fun AppTestScope.scrollToPart(name: StringResource) {
-        onNode(hasText(string(name))).performScrollTo()
+        onNode(hasText(string(name), substring = true)).performScrollTo()
         waitForIdle()
     }
 

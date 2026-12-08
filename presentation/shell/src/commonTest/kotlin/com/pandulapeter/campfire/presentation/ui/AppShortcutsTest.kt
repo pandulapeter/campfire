@@ -72,7 +72,7 @@ class AppShortcutsTest {
         assertNull(shortcut(Key.N, isCtrlOrMeta = true, isShift = true))
         assertEquals(AppShortcut.SelectAllSongs, shortcut(Key.A, isCtrlOrMeta = true))
         assertNull(shortcut(Key.A, isCtrlOrMeta = true, isShift = true))
-        assertEquals(AppShortcut.ExportSetlist, shortcut(Key.S, isCtrlOrMeta = true))
+        assertEquals(AppShortcut.Save, shortcut(Key.S, isCtrlOrMeta = true))
     }
 
     @Test

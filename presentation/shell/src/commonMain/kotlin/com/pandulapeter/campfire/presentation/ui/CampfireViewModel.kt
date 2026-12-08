@@ -94,6 +94,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.state.ModeEndings
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -411,6 +412,16 @@ class CampfireViewModel(
         pendingWrites = pendingWrites,
     )
 
+    internal val backingGrooves: BackingGrooves = BackingGrooves(
+        scope = viewModelScope,
+        draft = metronomeController.backingDraft,
+        player = metronomeController.backingPlayer,
+        songs = libraryState.songsByFileName,
+        useCases = libraryUseCases,
+        messageSink = messageSink,
+        openSong = navigator::openSong,
+    )
+
     internal val songPickerState: SongPickerState = SongPickerState(
         scope = viewModelScope,
         savedStateStore = savedStateStore,
@@ -721,18 +732,6 @@ class CampfireViewModel(
     suspend fun settleSynchronizationBeforeExit() = appExitController.settleSynchronizationBeforeExit()
 
     // Songs
-
-    /** See [SongSelection.showSetlists]. */
-    internal fun showSelectionSetlists() = songSelection.showSetlists(sortedSongs(), dialogHost::showDialog)
-
-    internal fun showSelectionTags() = songSelection.showTags(sortedSongs(), dialogHost::showDialog)
-
-    internal fun showSelectionLanguages() = songSelection.showLanguages(sortedSongs(), dialogHost::showDialog)
-
-    /** See [SongSelection.export]. */
-    internal fun exportSelection() = songSelection.export(sortedSongs(), libraryState.songsByFileName.value, dialogHost::showDialog)
-
-    private fun sortedSongs() = libraryState.screenData.value.data?.sortedSongs.orEmpty()
 
     /** Puts the song details lookup up over [dialog], the metadata form, which holds [draft] at the moment. */
     fun showSongDetailsLookup(dialog: DialogType.SongMetadata, draft: Map<ChordProMetadataFields.Field, String>) = dialogHost.showDialog(

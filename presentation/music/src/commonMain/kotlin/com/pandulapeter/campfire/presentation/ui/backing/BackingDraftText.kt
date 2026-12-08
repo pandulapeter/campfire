@@ -44,6 +44,16 @@ object BackingDraftText {
         return ChordProBacking.withStyle(ChordProBacking.withStyleName(withoutOwn, style.name), style)
     }
 
+    /**
+     * [text] as a song titled [title], every line of the draft kept, but a style equal to the built-in [builtInId]
+     * names, which the song names alone (`{x_campfire_backing: <id>}`), as a built-in picked in a song is named.
+     */
+    fun asSong(text: String, title: String, builtInId: String?): String {
+        val style = styleOf(text)
+        val named = if (style == null || builtInId == null) text else ChordProBacking.withStyleName(ChordProBacking.withoutStyle(text, style.name), builtInId)
+        return ChordProMetadataFields.set(named, mapOf(ChordProMetadataFields.Field.TITLE to title))
+    }
+
     /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */
     fun withEditedStyle(text: String, style: BackingStyle) = ChordProBacking.withStyle(text, style)
 

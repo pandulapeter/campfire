@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.ui.input.key.Key
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -74,8 +75,8 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.SELECT_ALL
     }
 
-    /** Ctrl / Cmd + S on the setlists screen, see [exportSetlistByKey]. */
-    data object ExportSetlist : AppShortcut {
+    /** Ctrl / Cmd + S on the setlists screen ([exportSetlistByKey]) and the Backing screen ([saveBackingByKey]). */
+    data object Save : AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE
     }
 
@@ -109,7 +110,7 @@ internal fun appShortcutOf(shortcut: KeyShortcut): AppShortcut? = when (shortcut
     KeyShortcut.PASTE -> AppShortcut.PasteSong
     KeyShortcut.NEW -> AppShortcut.NewItem
     KeyShortcut.SELECT_ALL -> AppShortcut.SelectAllSongs
-    KeyShortcut.SAVE -> AppShortcut.ExportSetlist
+    KeyShortcut.SAVE -> AppShortcut.Save
     KeyShortcut.SHORTCUTS, KeyShortcut.SHORTCUTS_QUESTION_MARK -> AppShortcut.ShowKeyboardShortcuts(shortcut)
     else -> if (shortcut in KeyShortcut.screens) AppShortcut.SelectScreen(shortcut) else null
 }
@@ -131,7 +132,7 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
     }
     AppShortcut.NewItem -> newItemByKey()
     AppShortcut.SelectAllSongs -> selectAllSongsByKey()
-    AppShortcut.ExportSetlist -> exportSetlistByKey()
+    AppShortcut.Save -> if (top == CampfireDestination.Backing) saveBackingByKey() else exportSetlistByKey()
     is AppShortcut.SelectScreen -> selectScreenByKey(shortcut.keyShortcut)
     // A field types the `?` from an event after its key-down on the desktop and on iOS, so the key-down reaches here.
     is AppShortcut.ShowKeyboardShortcuts -> if (shortcut.keyShortcut == KeyShortcut.SHORTCUTS_QUESTION_MARK && dialogHost.overlayState.isTextBeingTyped) false else showKeyboardShortcutsByKey()
@@ -169,6 +170,18 @@ internal fun CampfireViewModel.undoBackingByKey(isRedo: Boolean): Boolean {
     if (top != CampfireDestination.Backing || !isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println(if (isRedo) "Keyboard: backing redo" else "Keyboard: backing undo")
     return if (isRedo) metronomeController.redoBacking() else metronomeController.undoBacking()
+}
+
+/**
+ * The Backing screen's Save of its groove ([BackingGrooves.save]), under the rules of its undo ([undoBackingByKey]); a
+ * sheet over it hears its own Ctrl / Cmd + S first.
+ */
+private fun CampfireViewModel.saveBackingByKey(): Boolean {
+    val overlayState = dialogHost.overlayState
+    if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
+    println("Keyboard: backing save")
+    backingGrooves.save()
+    return true
 }
 
 /**

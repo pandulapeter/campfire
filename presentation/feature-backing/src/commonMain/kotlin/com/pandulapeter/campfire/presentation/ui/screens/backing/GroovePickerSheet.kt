@@ -1,0 +1,149 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_style
+import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
+import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
+import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_style_songs_empty
+import com.pandulapeter.campfire.presentation.resources.backing_style_songs_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_style_yours
+import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
+import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
+import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
+import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
+import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
+import com.pandulapeter.campfire.presentation.ui.backing.fits
+import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
+
+/**
+ * The style pill's sheet: the grooves of the grid's meter in three tabs, the built-ins, the library's own (Yours), and
+ * the styles the library's songs define (From songs), each saying so in a line where none is of the meter. Only the
+ * tabs are pinned under the header; the list scrolls. A groove picked is a copy loaded onto the draft, and closes the
+ * sheet. The sheet opens on the tab of the groove the draft came from; a groove is marked only while the draft plays it
+ * as picked from there, unchanged ([GrooveChoice.isPlayed]).
+ *
+ * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
+ */
+@Composable
+internal fun GroovePickerSheet(
+    choices: GrooveChoices?,
+    style: BackingStyle?,
+    origin: GrooveOrigin?,
+    timeSignature: TimeSignature,
+    onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
+    onDismiss: () -> Unit,
+) = CampfireBottomSheet(
+    title = stringResource(Res.string.backing_style),
+    onDismiss = onDismiss,
+) { contentPadding ->
+    CountAsOverlay()
+    var tab by remember { mutableStateOf(openingTabOf(choices, style, origin)) }
+    SegmentedChoice(
+        modifier = Modifier.padding(bottom = 8.dp),
+        options = listOf(
+            GroovePickerTab.BUILT_IN to stringResource(Res.string.backing_style_built_in),
+            GroovePickerTab.YOURS to stringResource(Res.string.backing_style_yours),
+            GroovePickerTab.FROM_SONGS to stringResource(Res.string.backing_style_from_songs),
+        ),
+        selected = tab,
+        onSelected = { tab = it },
+    )
+    val scrollState = rememberScrollState()
+    val sheet = this
+    Column(
+        modifier = Modifier
+            .weight(1f, fill = false)
+            .fillMaxWidth()
+            .fadingTopEdge(scrollState, sheetContainerColor())
+            .bounceVerticalScroll(scrollState)
+            .padding(contentPadding),
+    ) {
+        if (choices != null) {
+            val all = when (tab) {
+                GroovePickerTab.BUILT_IN -> choices.builtIns
+                GroovePickerTab.YOURS -> choices.yours
+                GroovePickerTab.FROM_SONGS -> choices.fromSongs
+            }
+            val fitting = all.filter { it.style.fits(timeSignature) }
+            if (fitting.isEmpty()) {
+                GroovePickerLine(text = emptyLineOf(tab = tab, isEmpty = all.isEmpty(), timeSignature = timeSignature))
+            }
+            fitting.forEach { choice ->
+                RadioListItem(
+                    title = choice.style.name,
+                    description = choice.description,
+                    isSelected = choice.isPlayed(style, origin),
+                    onSelected = {
+                        onPicked(choice, tab)
+                        sheet.close()
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** The line a tab shows in place of its list: that it holds nothing yet, or nothing of the grid's meter. */
+@Composable
+private fun emptyLineOf(tab: GroovePickerTab, isEmpty: Boolean, timeSignature: TimeSignature) = when (tab) {
+    GroovePickerTab.BUILT_IN -> stringResource(Res.string.backing_style_none_for_meter, timeSignature.toString())
+    GroovePickerTab.YOURS -> if (isEmpty) {
+        stringResource(Res.string.backing_style_yours_empty)
+    } else {
+        stringResource(Res.string.backing_style_yours_none_for_meter, timeSignature.toString())
+    }
+    GroovePickerTab.FROM_SONGS -> if (isEmpty) {
+        stringResource(Res.string.backing_style_songs_empty)
+    } else {
+        stringResource(Res.string.backing_style_songs_none_for_meter, timeSignature.toString())
+    }
+}
+
+@Composable
+private fun GroovePickerLine(text: String) = Text(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = LIST_ITEM_KEYLINE, vertical = 8.dp),
+    text = text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+/** The tab of the groove the draft came from: a library groove's Yours, a song's style From songs, else Built-in. */
+private fun openingTabOf(choices: GrooveChoices?, style: BackingStyle?, origin: GrooveOrigin?) = when {
+    origin is GrooveOrigin.Library -> GroovePickerTab.YOURS
+    origin == null && choices?.fromSongs?.any { it.isPlayed(style, null) } == true -> GroovePickerTab.FROM_SONGS
+    else -> GroovePickerTab.BUILT_IN
+}

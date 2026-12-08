@@ -162,7 +162,7 @@ internal class BackingTextTest {
     private fun draftField() = hasSetTextAction() and hasText("{start_of_grid", substring = true)
 
     private fun AppTestScope.isGone(title: StringResource) =
-        onAllNodes(hasText(string(title))).fetchSemanticsNodes().isEmpty()
+        onAllNodes(hasText(string(title), substring = true)).fetchSemanticsNodes().isEmpty()
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

@@ -24,8 +24,9 @@ for a while and is happy with how it sounds (the listening of steps 1 and 5, don
 ask: named sections with repeat marks instead of one endless row of bars, and the easiest way both to write a new song
 on the groovebox and to work on the groove of a song that has its chords already). Built: sections, section kinds
 shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, grooves in
-the library's data layer (storage, sync, export, import, backup, and Delete library), and the Visual / Text toggle
-with its problems drawn, and steps per beat on the step grid. Next: saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
+the library's data layer (storage, sync, export, import, backup, and Delete library), the Visual / Text toggle
+with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
+songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over. Next: Edit backing and Chart from chords, before the backing in a song (step 9), then
 fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
@@ -572,8 +573,12 @@ player taking every grid, the click toggle chosen before Play too), sections dra
 chart (read as every song's key is), Undo and Redo (the pill's buttons and Ctrl/Cmd+Z, Shift+Z or Y, over 50 in-memory
 texts), Groove over Chart on one page, the Visual / Text toggle (the draft in a file of its own, typing one undo step
 per run and heard once it rests; its problems drawn, their reasons on hover), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
-`SectionPickerSheet`, the first hand check's fixes, and steps per beat (the second hand check's, below). **Next:**
-saving.
+`SectionPickerSheet`, the first hand check's fixes, steps per beat (the second hand check's, below), and saving: the
+groove picker a sheet of three tabs (the built-ins, the library's grooves, their namesakes told apart by file name, and
+the styles songs define, read at scan time into `Song.backingStyles`), the groove's origin beside the draft
+(`preferences/backing-draft-origin.json`) named over the step grid with its `*`, Save (Ctrl/Cmd+S; over a changed file
+it asks first, checked under the write lock), Save as new… (Replace or another name on a name taken), Save as song…,
+and Start over in the pill's three-dot menu. **Next:** Edit backing and Chart from chords.
 
 **The owner's rulings after the second hand check (2026-12-08):**
 

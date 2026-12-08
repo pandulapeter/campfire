@@ -10,10 +10,10 @@
 # :presentation — ui/screens/backing
 
 - **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
-  Settings → Features. Nothing on it writes into the library: its
-  state is the draft (`ui/backing`'s "The draft"), kept on the device.
+  Settings → Features. Its state is the draft (`ui/backing`'s "The draft"), kept on the device; only the menu's saves
+  write into the library (`BackingGrooves`, below).
 - **Pinned**: the Visual / Text choice, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the
-  click, and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
+  click, and the menu on the search pill's spot, play and stop on the New button's (M on a keyboard,
   `toggleMetronomeByKey`); neither moves for the choice. Under them, full width, the style and time signature pills
   (`BackingSettingsRow`), the style's giving up its width first. All within the 360 × 640 dp budget.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
@@ -29,9 +29,20 @@
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.
-- **Preferences** (`ic_tune`, song details' menu entry's icon and name) is a button of the pill, not a menu of one
-  entry: the sheet (`PreferencesContext.BACKING`: General, Metronome, and Backing) opens on the Backing page, where the
-  backing's count-in and mix are; the dialog breadcrumb names it.
+- **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): Save (Ctrl / Cmd + S,
+  `saveBackingByKey`, under Undo's rules), Save as new…, Save as song…, Start over (the starting draft, one undo step,
+  the mix cleared), and Preferences (`ic_tune`, song details' entry's icon and name), whose sheet
+  (`PreferencesContext.BACKING`: General, Metronome, and Backing) opens on the Backing page, where the count-in and mix
+  are.
+- **Saving** (`BackingGrooves`, `GrooveSavingHost`): Save writes over the library groove the draft came from, only where
+  its file still holds the text it was taken with (else it asks: Save over it, Save as new…, or Cancel); a built-in's,
+  a song's style's, or one whose file sync deleted or renamed is Save as new… instead. Save as new… asks a name
+  (`GrooveNameSheet`), and on a name a groove has (`LibraryFiles.isSameLibraryName`) Replace, Another name, or Cancel;
+  the draft's style takes the name, one undo step. Save as song… asks a title and opens the song written
+  (`BackingDraftText.asSong`); the draft stays. A snackbar says a groove was saved. Breadcrumbs: each save by its kind,
+  each question asked, and Start over.
+- **The groove's name** heads the Groove part ("Groove · Folk"), `*` beside it while the style differs from the version
+  picked or saved (`isGrooveEdited`, normalized), none for a song's style, which has no saved version.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
   meter browsed and put back loses no step.
@@ -51,11 +62,13 @@
   next one (the session's choice). It never starts a click alone, which would count the Metronome tab's tempo, not the
   draft's. Its mark, never the navigation's, moves with the beats while the clicks sound. On the pill it is primary
   while sounding or chosen and the pill's quiet color otherwise.
-- **The style picker** is a dropdown of the built-ins of the grid's meter, each named by its file's English
-  `name`; picking one loads a copy, never a link. A built-in is marked only while the draft plays it unchanged
-  (`normalized()`): an edited or refitted copy marks none, and picking that built-in again is the reset. Where no
-  built-in is of the meter (2/4, 5/4, 12/8), the dropdown says so in a line, once the built-ins are read; none is
-  refitted.
+- **The style picker** is a sheet (`GroovePickerSheet`) of three tabs, each listing only the grid's meter: Built-in
+  (each named by its file's English `name`), Yours (the library's grooves by name, namesakes told apart by their file
+  names), and From songs (the distinct styles songs define, by the first title, but those equal to a built-in or one of
+  yours; read at scan time, `Song.backingStyles`). It opens on the tab the draft's groove came from. A pick loads a
+  copy, never a link, and sets the draft's origin (none for a song's). A row is marked only while the draft plays it
+  unchanged and from there: an edited or refitted copy marks none, and picking it again is the reset. A tab with none
+  of the meter says so in a line, once the built-ins are read; none is refitted. Breadcrumb: the tab picked from.
 - **Undo and Redo** (the pill's buttons, the editor's icons and names, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar and no confirmation of a style pick.
@@ -110,7 +123,7 @@
 - **A pattern is 1, 2, 4, or 8 bars** (a pill beside Add track, under the rows, its dropdown offering those; the pill
   names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
   one keeps its first bars.
-- Breadcrumbs: a style picked (by its kind), a cell edited, the time signature, a key move, a track added (its
+- Breadcrumbs: a style picked (by its tab), a cell edited, the time signature, a key move, a track added (its
   instrument), removed, re-instrumented, muted, or soloed, the steps per beat, and the pattern's length, never what a
   cell holds; no volume.
 

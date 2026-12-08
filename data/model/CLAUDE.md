@@ -18,6 +18,8 @@ storage and `:app:desktop` must agree on (a debug `run`'s is a sibling, `app/des
 - `Song` is metadata read at scan time: its first `{tempo}`, `{time}`, and readable `{capo}` are there so a metronome
   paged to the next setlist song has them before its text loads; `capoChartKey` (`chordsKey`) lets lists name the
   sounding key without the text. `canUpdateFileName` is computed once per scan because every row asks.
+  `backingStyles` is the style blocks a song defines (a groove file's form), read only from a file naming
+  `x_campfire_style`, so the groove picker's From songs reads no file when opened.
 - **`Setlist.unknownFields`** (and each entry's) keep members this version does not know, so a later version's field
   survives this one's save.
 - `SongLanguage.UNKNOWN` (`und`, which `:libs:chordpro` reads as no language, so no song carries it) groups songs

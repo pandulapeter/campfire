@@ -37,6 +37,9 @@ sealed interface Message {
     data object AlreadyInLibrary : Message
     data object ExportFailed : Message
     data object PdfSaved : Message
+
+    /** The Backing screen's groove written into the library, by Save, Save as new, or Replace. */
+    data object GrooveSaved : Message
     data object SongExported : Message
     data object SongsExported : Message
     data object SetlistExported : Message

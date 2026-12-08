@@ -1770,4 +1770,29 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s και %2$s</string>
     <string name="list_with_last">%1$s και %2$s</string>
+    <!-- Backing grooves: the picker and saving -->
+    <string name="backing_style_built_in">Ενσωματωμένα</string>
+    <string name="backing_style_yours">Δικά σας</string>
+    <string name="backing_style_from_songs">Από τραγούδια</string>
+    <string name="backing_style_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένοι ρυθμοί. Αποθηκεύστε έναν από το μενού για να τον βρείτε εδώ.</string>
+    <string name="backing_style_yours_none_for_meter">Κανένας από τους ρυθμούς σας δεν είναι γραμμένος σε %1$s.</string>
+    <string name="backing_style_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του στυλ.</string>
+    <string name="backing_style_songs_none_for_meter">Κανένα στυλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>
+    <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
+    <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
+    <string name="backing_start_over">Από την αρχή</string>
+    <string name="backing_save_as_new_title">Αποθήκευση ως νέου ρυθμού</string>
+    <string name="backing_save_as_song_title">Αποθήκευση ως τραγουδιού</string>
+    <string name="backing_groove_name">Όνομα</string>
+    <string name="backing_groove_name_taken_title">Το «%1$s» υπάρχει ήδη</string>
+    <string name="backing_groove_name_taken">Η βιβλιοθήκη σας έχει ήδη ρυθμό με αυτό το όνομα. Αντικαταστήστε τον ή επιλέξτε άλλο όνομα.</string>
+    <string name="backing_groove_another_name">Άλλο όνομα</string>
+    <string name="backing_groove_changed_title">Ο ρυθμός άλλαξε</string>
+    <string name="backing_groove_changed">Το «%1$s» άλλαξε από τότε που το επιλέξατε, μέσω συγχρονισμού από άλλη συσκευή. Αποθηκεύστε από πάνω ή κρατήστε και τα δύο αποθηκεύοντας το δικό σας ως νέο.</string>
+    <string name="backing_groove_save_over">Αποθήκευση από πάνω</string>
+    <string name="backing_groove_saved">Ο ρυθμός αποθηκεύτηκε</string>
+    <string name="backing_groove_titled">Ρυθμός · %1$s</string>
+    <string name="backing_groove_edited">Ρυθμός · %1$s *</string>
+    <string name="shortcut_backing_save">Αποθήκευση του ρυθμού</string>
+    <string name="backing_actions">Ενέργειες ρυθμού</string>
 </resources>

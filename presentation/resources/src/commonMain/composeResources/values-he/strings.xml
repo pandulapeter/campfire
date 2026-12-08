@@ -1830,4 +1830,29 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s ו־%2$s</string>
     <string name="list_with_last">%1$s ו־%2$s</string>
+    <!-- Backing grooves: the picker and saving -->
+    <string name="backing_style_built_in">מובנים</string>
+    <string name="backing_style_yours">שלך</string>
+    <string name="backing_style_from_songs">משירים</string>
+    <string name="backing_style_yours_empty">עדיין לא נשמרו קצבים. שמירת קצב מהתפריט תציג אותו כאן.</string>
+    <string name="backing_style_yours_none_for_meter">אף אחד מהקצבים שלך לא כתוב במשקל %1$s.</string>
+    <string name="backing_style_songs_empty">לאף שיר בספרייה אין סגנון משלו.</string>
+    <string name="backing_style_songs_none_for_meter">אף סגנון של שיר לא כתוב במשקל %1$s.</string>
+    <string name="backing_save_as_new">שמירה כחדש…</string>
+    <string name="backing_save_as_song">שמירה כשיר…</string>
+    <string name="backing_start_over">התחלה מחדש</string>
+    <string name="backing_save_as_new_title">שמירה כקצב חדש</string>
+    <string name="backing_save_as_song_title">שמירה כשיר</string>
+    <string name="backing_groove_name">שם</string>
+    <string name="backing_groove_name_taken_title">“%1$s” כבר קיים</string>
+    <string name="backing_groove_name_taken">בספרייה שלך כבר יש קצב בשם הזה. אפשר להחליף אותו או לבחור שם אחר.</string>
+    <string name="backing_groove_another_name">שם אחר</string>
+    <string name="backing_groove_changed_title">הקצב השתנה</string>
+    <string name="backing_groove_changed">“%1$s” השתנה מאז שבחרת בו, בסנכרון ממכשיר אחר. אפשר לשמור מעליו, או לשמור את שלך כחדש ולהשאיר את שניהם.</string>
+    <string name="backing_groove_save_over">שמירה מעליו</string>
+    <string name="backing_groove_saved">הקצב נשמר</string>
+    <string name="backing_groove_titled">קצב · %1$s</string>
+    <string name="backing_groove_edited">קצב · %1$s *</string>
+    <string name="shortcut_backing_save">שמירת הקצב</string>
+    <string name="backing_actions">פעולות קצב</string>
 </resources>

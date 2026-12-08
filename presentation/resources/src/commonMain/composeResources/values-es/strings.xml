@@ -1770,4 +1770,29 @@
     <!-- A list in a sentence: two items, and the last of three or more. -->
     <string name="list_of_two">%1$s y %2$s</string>
     <string name="list_with_last">%1$s y %2$s</string>
+    <!-- Backing grooves: the picker and saving -->
+    <string name="backing_style_built_in">Incluidos</string>
+    <string name="backing_style_yours">Tuyos</string>
+    <string name="backing_style_from_songs">De canciones</string>
+    <string name="backing_style_yours_empty">Aún no has guardado ningún ritmo. Guarda uno desde el menú para encontrarlo aquí.</string>
+    <string name="backing_style_yours_none_for_meter">Ninguno de tus ritmos está escrito en %1$s.</string>
+    <string name="backing_style_songs_empty">Ninguna canción de la biblioteca tiene un estilo propio.</string>
+    <string name="backing_style_songs_none_for_meter">Ningún estilo de canción está escrito en %1$s.</string>
+    <string name="backing_save_as_new">Guardar como nuevo…</string>
+    <string name="backing_save_as_song">Guardar como canción…</string>
+    <string name="backing_start_over">Empezar de nuevo</string>
+    <string name="backing_save_as_new_title">Guardar como ritmo nuevo</string>
+    <string name="backing_save_as_song_title">Guardar como canción</string>
+    <string name="backing_groove_name">Nombre</string>
+    <string name="backing_groove_name_taken_title">«%1$s» ya existe</string>
+    <string name="backing_groove_name_taken">Tu biblioteca ya tiene un ritmo con este nombre. Reemplázalo o elige otro nombre.</string>
+    <string name="backing_groove_another_name">Otro nombre</string>
+    <string name="backing_groove_changed_title">El ritmo ha cambiado</string>
+    <string name="backing_groove_changed">«%1$s» ha cambiado desde que lo elegiste, por la sincronización desde otro dispositivo. Guarda encima o conserva ambos guardando el tuyo como nuevo.</string>
+    <string name="backing_groove_save_over">Guardar encima</string>
+    <string name="backing_groove_saved">Ritmo guardado</string>
+    <string name="backing_groove_titled">Ritmo · %1$s</string>
+    <string name="backing_groove_edited">Ritmo · %1$s *</string>
+    <string name="shortcut_backing_save">Guardar el ritmo</string>
+    <string name="backing_actions">Acciones del ritmo</string>
 </resources>

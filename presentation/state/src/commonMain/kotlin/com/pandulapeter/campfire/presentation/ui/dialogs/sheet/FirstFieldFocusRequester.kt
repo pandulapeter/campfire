@@ -27,7 +27,7 @@ import androidx.compose.ui.focus.focusRequester
  *   ways it is opened.
  */
 @Composable
-internal fun rememberFirstFieldFocusRequester(isFocused: Boolean = true): FocusRequester {
+fun rememberFirstFieldFocusRequester(isFocused: Boolean = true): FocusRequester {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (isFocused) focusRequester.requestFocus() }
     return focusRequester

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
@@ -27,6 +28,11 @@ internal class BackingEdits(
     /** Writes what [change] makes of the draft, one undo step with the edit before it where both name [merge]. */
     fun change(merge: Any? = null, change: (String) -> String) {
         draft.update(merge = merge, change = change)?.let(player::update)
+    }
+
+    /** Loads a copy of [choice]'s style onto the draft, its origin the draft's, one undo step with it ([BackingDraft.pick]). */
+    fun pick(choice: GrooveChoice) {
+        draft.pick(choice.origin) { current -> BackingDraftText.withStyle(current, choice.style) }?.let(player::update)
     }
 
     /** Makes [text], typed on the Text side, the draft, heard once typing rests, a run of typing one undo step ([BackingDraft.type]). */

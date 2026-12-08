@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.shortcut_back
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
+import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save
 import com.pandulapeter.campfire.presentation.resources.shortcut_context_menu
 import com.pandulapeter.campfire.presentation.resources.shortcut_edit
 import com.pandulapeter.campfire.presentation.resources.shortcut_export_setlist
@@ -76,6 +77,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
         ShortcutScope.LISTS -> Res.string.shortcut_export_setlist
         ShortcutScope.SONG -> Res.string.share_or_export
         ShortcutScope.EDITOR -> Res.string.save
+        ShortcutScope.BACKING -> Res.string.shortcut_backing_save
         else -> Res.string.shortcut_save
     }
     KeyShortcut.EDIT -> Res.string.shortcut_edit

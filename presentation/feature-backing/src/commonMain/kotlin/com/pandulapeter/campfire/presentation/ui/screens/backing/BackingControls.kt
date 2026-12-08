@@ -42,11 +42,9 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_click_silence
 import com.pandulapeter.campfire.presentation.resources.backing_click_sound
 import com.pandulapeter.campfire.presentation.resources.ic_redo
-import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.ic_undo
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
-import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
@@ -72,9 +70,9 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The Backing screen's top pinned row: the Visual / Text choice ([viewToggle]) at its start, then at the window's end
- * what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and the Preferences (with
- * the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has) on the search pill's spot,
- * and play and stop on the New button's, as the Metronome tab's. A tab swap carries both over, so neither moves for what
+ * what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and the screen's menu
+ * ([menu], a three-dot button: saving, Start over, and the Preferences) on the search pill's spot, and play and stop on
+ * the New button's, as the Metronome tab's. A tab swap carries both over, so neither moves for what
  * stands before them. The style and the time signature are a row of their own under it ([BackingSettingsRow]).
  *
  * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
@@ -94,8 +92,8 @@ internal fun BackingControls(
     onRedo: () -> Unit,
     onClickToggled: () -> Unit,
     onPlayStop: () -> Unit,
-    onPreferencesClicked: () -> Unit,
     contentPadding: PaddingValues,
+    menu: @Composable () -> Unit,
     viewToggle: @Composable () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -121,7 +119,7 @@ internal fun BackingControls(
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
             onClickToggled = onClickToggled,
-            onPreferencesClicked = onPreferencesClicked,
+            menu = menu,
         )
         Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
         PlayStopButton(
@@ -132,7 +130,7 @@ internal fun BackingControls(
 }
 
 /**
- * Undo, Redo, the click, and the Preferences on one [FloatingPill], standing where the list screens' search pill does, so
+ * Undo, Redo, the click, and the [menu] on one [FloatingPill], standing where the list screens' search pill does, so
  * that a tab swap morphs one into the other (and into the Tuner's reference pitch), see `SharedTabChrome`. Undo and Redo
  * are the editor's, each disabled while it has nothing to do.
  */
@@ -145,7 +143,7 @@ private fun BackingPill(
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     onClickToggled: () -> Unit,
-    onPreferencesClicked: () -> Unit,
+    menu: @Composable () -> Unit,
 ) = FloatingPill(
     sharedTabChrome = rememberSharedTabChrome(
         element = TabChromeElement.SEARCH_PILL,
@@ -161,14 +159,7 @@ private fun BackingPill(
         beat = clickBeat,
         onToggled = onClickToggled,
     )
-    val label = stringResource(Res.string.settings_preferences)
-    PillIconButton(
-        modifier = Modifier.overlappingAction(),
-        tooltip = label,
-        onClick = onPreferencesClicked,
-    ) {
-        Icon(painter = painterResource(Res.drawable.ic_tune), contentDescription = label)
-    }
+    menu()
 }
 
 /** Undo or Redo on the pill, with its keys in its tooltip. */

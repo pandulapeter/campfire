@@ -194,4 +194,22 @@ class BackingDraftTextTest {
         val back = BackingDraftText.withTimeSignature(waltz, TimeSignature(4, 4), from = bass)
         assertEquals(bass, BackingDraftText.styleOf(back))
     }
+
+    @Test
+    fun `a draft saved as a song is titled and keeps its own style`() {
+        val text = BackingDraftText.of(bpm = 96, style = folk)
+        val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInId = null)
+        val metadata = ChordProParser.parse(song).metadata
+        assertEquals("Campfire blues", metadata.title)
+        assertEquals(folk.normalized(), BackingDraftText.styleOf(song))
+        assertEquals(96, BackingDraftText.tempoOf(song))
+    }
+
+    @Test
+    fun `a draft saved as a song names a built-in it still plays by its id alone`() {
+        val text = BackingDraftText.of(bpm = 120, style = folk)
+        val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInId = "folk")
+        assertEquals("folk", ChordProBacking.styleNameOf(ChordProParser.parse(song).metadata))
+        assertTrue(ChordProBacking.stylesIn(song).isEmpty())
+    }
 }
