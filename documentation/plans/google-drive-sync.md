@@ -808,16 +808,49 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
    the listing's hash; with a copy updated in place, its id keeps the missing checksum, so the simulation never
    settles (5 of 3,000 seeds, "still changing"). Options: take the copy as current when its revision is the one this
    build wrote, or accept the uploads (Drive gave every file a checksum in S7; the fault is the simulation's caution).
-3. **A rename onto a name the other side remembers with the same content loses that content** (seeds 24062 and 32307
-   of 50,000, both before and after the restored library's rule). In 24062 a stale listing still showed a file trashed
-   seconds before under the name a device renamed its song back to, with the same bytes: the run took it as already in
-   the folder and uploaded nothing, and the next run, the trash now confirmed, deleted the device's only copy. In 32307
-   a setlist renamed onto a name the index held with the same bytes read as unchanged, so the other side's version
-   replaced it while the rename's deletion of the old name went through. Renames reach sync as a delete and a create,
-   and content decides, so the engine cannot tell either from an unchanged file; a fix (asking `stillHolds` before
-   taking a listed file as the local one's twin, or keeping a deletion's content until the create is in the folder) is
-   an engine rule. Dropbox's simulation never hits it, Drive's stale trash makes it reachable.
-4. **Seed 31350** never settles (before the restored library's rule as well), not diagnosed.
+3. **Diagnosed (2026-12-08), three causes, one of them in the released engine.** Each seed traced with the engine's
+   index and Drive's files after every run; nothing changed.
+   - **32307: the engine's, and Dropbox's users have it (5.8.2).** B held `gig` (v1) in step, renamed it to
+     `rehearsal`, and ran while the folder held `rehearsal` = v1 (A's same rename) and a new `Gig` = v5 (A's other
+     file, folding to `gig`). Edit beats deletion made it download `Gig`; the disk write failed, so the index kept
+     `Gig` = v1. B then renamed `rehearsal` back to `Gig`: its local `Gig` matched that stale entry, read as unchanged,
+     and the plan downloaded v5 over it while deleting `rehearsal` (v1) from the folder as the rename's other half.
+     A's next run followed the deletion. v1 was only in the trash: a real loss, not a strict check. No Drive fault is
+     involved, and case folding isn't needed either. The same five steps with plain names (S, R) lose v1 on the
+     Dropbox-like `FakeSyncProvider` with this engine and with 5.8.2's (scenario run by hand, not committed). The
+     ingredients are one failed download and a rename back, so it is rare. The Dropbox simulation, seeds 1,001 to
+     100,000 run by hand, never hit it. **Rule:** the mirror image of the planner's "a pass never deletes one version on
+     both sides". A remote deletion of bytes that the same plan overwrites locally (a download over a local file the
+     index calls unchanged, holding those bytes under another name) brings the deleted file back down instead. That is
+     pure `SyncPlanner`, with no request, and B ends with `Gig` = v5 and `rehearsal` = v1, as A has them.
+   - **24062: Drive's listing goes back in time.** C renamed `HALLELUJAH` to `Café`, trashing `HALLELUJAH`. A
+     downloaded `Café`, renamed it to `HALLELUJAH`, and synced about 20 s after C's trash. Its earlier listings had
+     already left the trashed file out, but this one showed it again (the 30 s lag, one listing in sixteen), with the
+     same bytes. The planner read the two as a first meeting in step, uploaded nothing, and deleted `Café` from the
+     folder. A's next run, the trash now confirmed by `stillHolds`, deleted A's only copy. So v1 was only in the trash:
+     a real loss. `run/CLAUDE.md` already puts such a listing outside `SyncFolder.list`'s contract ("never older than
+     what this device last read"). Drive's overlay keeps that promise only for the device's own writes. The Dropbox
+     simulation's stale listings never go behind the device's last run, and Dropbox's listings were current when
+     measured, so Dropbox users are not exposed. **Rule:** a first-meeting twin (no index entry, same bytes on both
+     sides) whose bytes the same plan deletes remotely under another name is asked of `stillHolds` before it is
+     recorded, and uploaded if the folder no longer holds it. That is one request per such rename on Drive, and
+     nothing on Dropbox, which answers no absences. The provider-side alternative would make Drive's listings
+     monotonic: check by id a listed file that the process's previous listing left out although it was older. That
+     covers no restarted process, though.
+   - **31350 (never settles): the Drive provider's deletion, not the engine.** A writer outside Campfire overwrote
+     attachment `339cb…` (file 201). C replaced the damaged copy (new file 006, and 201 trashed with
+     `supersededBy` = 006). Then A, having pruned the attachment, ran on a stale listing (the simulation's own fault,
+     within the contract) and deleted 201 by the revision its index knew. `DriveDeletions.deleteOne` trashes and then
+     compares heads. The head had moved (the outside write), so it took 201 back out of the trash, although C had
+     trashed it already. A live 201 carrying `supersededBy` reads as restored by the user. As the oldest it keeps the
+     name, so every run after that, C uploads an intact copy, the next listing trashes it in favour of the damaged 201,
+     and A and B fail the file for good. Nothing saved is lost. **Fix, in the provider:** an answer that shows the file
+     trashed already (`supersededBy` set, or `trashed` asked first) counts as deleted and is never taken out of the
+     trash, as `deleteOne`'s KDoc already says. Drive only.
+   - Also found, not this mechanism: Dropbox simulation seed 31953 loses a picture (`44f53bd737577450.png`) after two
+     partial first listings and a refused upload: a song deleted locally by a partial listing and the picture pruned.
+     Dropbox's listings were never partial when measured, so the simulation's fault exceeds Dropbox's. Not traced
+     further.
 
 ## Order and working rules
 
