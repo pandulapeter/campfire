@@ -22,6 +22,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
+import io.ktor.http.decodeURLQueryComponent
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -52,11 +53,16 @@ internal suspend fun MockRequestHandleScope.handleDrive(drive: FakeDrive, reques
 }
 
 private fun FakeDrive.route(request: HttpRequestData, described: FakeDriveRequest): Answer {
-    val authorized = request.headers["Authorization"]?.startsWith("Bearer ") == true
+    val authorization = request.headers["Authorization"]
+    val authorized = authorization?.startsWith("Bearer ") == true
     val path = described.path
     val parameters = described.parameters
     val id = described.fileId
-    if (described.method == "POST" && path == "/token") return token()
+    if (described.method == "POST" && path == "/token") {
+        tokenRequests += request.text().split('&').associate { it.substringBefore('=').decodeURLQueryComponent() to it.substringAfter('=').decodeURLQueryComponent() }
+        return token()
+    }
+    if (authorized && authorization.removePrefix("Bearer ") in refusedTokens) return error(401, "authError")
     if (!authorized && !(path.startsWith(API_PATH + "/files/") && parameters["alt"] == "media" && parameters["key"] != null)) {
         return error(if (parameters["alt"] == "media") 403 else 401, "authError")
     }

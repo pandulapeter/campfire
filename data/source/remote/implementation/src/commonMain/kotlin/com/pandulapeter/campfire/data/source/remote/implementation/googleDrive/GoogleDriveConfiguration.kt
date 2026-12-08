@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.library.SyncCollections
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncConnection
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 
 /**
@@ -17,14 +18,17 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirect
  * shared links are downloaded with, the redirect, the collections, and the folder document cap. Public with
  * [googleDriveSyncProvider], the one way in from outside this module.
  *
+ * @param clientId Unused on Android, where Google matches the app by its package and signing certificate.
  * @param clientSecret Sent with every exchange and renewal by the desktop's and the web's clients, which Google refuses
  *   without one (PKCE or not); null for iOS's.
+ * @param redirect Null on Android, which signs in through Google's Identity Services instead ([SyncConnection.redirect]),
+ *   with no redirect of its own.
  */
 data class GoogleDriveConfiguration(
     val clientId: String,
     val clientSecret: String?,
     val apiKey: String,
-    val redirect: OAuthRedirectConfiguration,
+    val redirect: OAuthRedirectConfiguration?,
     val collections: SyncCollections,
     val maxDocumentSize: Long,
 )

@@ -36,6 +36,9 @@ internal class DriveOverlay(private val timeSource: TimeSource.WithComparableMar
         entries.values.toList()
     }
 
+    /** Forgets every write: another account's folder is not this one's. */
+    suspend fun forget() = mutex.withLock { entries.clear() }
+
     private suspend fun record(entry: Entry) = mutex.withLock {
         entries.remove(entry.id)
         entries[entry.id] = entry

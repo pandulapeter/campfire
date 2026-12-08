@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.implementation.network.BrowserCallTimeout
 import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
@@ -207,9 +208,16 @@ internal class DriveRequests(
     suspend fun about() = call { get("$API_URL/about") { parameter("fields", ABOUT_FIELDS) } }
         .decoded(DriveAbout.serializer()).user
 
-    /** [about], asked with a token not stored yet: a sign-in's, before anything of it is kept. Sent once. */
-    suspend fun aboutWith(accessToken: String) = driveTransport {
-        HttpClientScope(httpClientHolder.client(), accessToken, RPC_BROWSER_TIMEOUT_MILLIS).get("$API_URL/about") { parameter("fields", ABOUT_FIELDS) }
+    /**
+     * [about], asked with a token not stored yet: a sign-in's, before anything of it is kept. Retried like any call, so a
+     * rate limit or a moment of Drive's trouble is waited out rather than failing the sign-in; a refusal of the token is
+     * final, there being nothing to renew it from.
+     */
+    suspend fun aboutWith(accessToken: String) = SyncHttpTransport(
+        tokens = { refused -> if (refused == null) accessToken else throw SyncAuthorizationException("Google Drive refused the new token.") },
+        errors = GoogleDriveErrors,
+    ).request { token ->
+        HttpClientScope(httpClientHolder.client(), token, RPC_BROWSER_TIMEOUT_MILLIS).get("$API_URL/about") { parameter("fields", ABOUT_FIELDS) }
     }.decoded(DriveAbout.serializer()).user
 
     /**

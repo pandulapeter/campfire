@@ -26,10 +26,11 @@ import kotlin.time.TimeSource
 internal fun FakeDrive.provider(
     storage: SyncCredentialsLocalSource = FakeDriveCredentials(),
     timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+    clientSecret: String? = null,
 ) = googleDriveSyncProvider(
     configuration = GoogleDriveConfiguration(
         clientId = "test-client",
-        clientSecret = null,
+        clientSecret = clientSecret,
         apiKey = "test-key",
         redirect = CAMPFIRE_OAUTH_REDIRECT,
         collections = LibraryCollections.all,

@@ -11,7 +11,7 @@
 # googleDrive
 
 Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only what it made), designed in
-`documentation/plans/google-drive-sync.md` (D3–D7). Not yet in `SyncProviders`: it joins with D2's sign-in.
+`documentation/plans/google-drive-sync.md` (D3–D7). Not yet in `SyncProviders`: it joins with D2's wiring.
 
 - **Folders are found by mark, never by name**: `appProperties.campfire` = `library`, a collection id, or `shared`, so
   the user may rename or move them. Their ids are kept in the credentials' `extras` (`googleDrive.folder.*`) and
@@ -47,7 +47,15 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   so a run follows. A file deleted for good comes as its id alone (`DriveFolderView` remembers every id it saw): a
   deletion only while its last listed name still leads to it, else ignored, since Drive purges replaced versions from
   the trash and other devices' stopped copies routinely, and Campfire itself only ever trashes.
-- **Disconnect never revokes**: Google ends every client's grant with one revocation, other devices' included.
+- **Disconnect never revokes**: Google ends every client's grant with one revocation, other devices' included. It
+  forgets the credentials and clears Android's cached token, and sends nothing.
+- **Sign-in** (`documentation/plans/google-drive-sync.md`, D2): iOS, the desktop, and the web take a consent page with
+  PKCE, `access_type=offline` and `prompt=consent` (without both a second consent brings no refresh token), the secret
+  in the exchange and every renewal on the desktop and the web, none on iOS. Android has no redirect: Identity Services
+  grants a token (`completeNativeAuthorization`), the account is stored without a refresh token and pinned by its email
+  for every later token (`PlatformTokens`). Either way the answer must name `drive.file` and the account is read
+  (`about.get`, retried like any call) before anything is stored, and a connection made or ended forgets this process's
+  folders, names, ids, and overlay, which belong to the account before.
 - **`googleDriveSyncProvider` is the one public way in**, for the app's wiring and other modules' tests alike; the class
   and its parts stay internal (the provider's surface once it is a library, `sync-library-extraction.md`).
 - Tests run the real provider over `FakeDrive` (`:data:source:remote:testing`), which answers the REST calls in Drive's

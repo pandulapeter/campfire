@@ -17,6 +17,7 @@ import java.net.Socket
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** The desktop listens on the port the provider's redirect names, whichever app or service it is configured for. */
@@ -30,6 +31,20 @@ class DesktopSyncAuthenticatorTest {
         assertEquals(expected = "http://127.0.0.1:$port", actual = authenticator.prepareRedirectUri(redirect))
         assertTrue(runCatching { Socket("127.0.0.1", port).close() }.isSuccess, "Nothing listens on the configured port.")
         // A browser that cannot be opened ends the authorization at once, which releases the port.
+        authenticator.authorize("https://example.com/authorize", redirect, AuthorizationCompletionPage(title = "Done", message = "Close this tab."))
+        Unit
+    }
+
+    @Test
+    fun `listens on a port the system picks where any loopback port will do`() = runBlocking {
+        // Google's desktop clients take any loopback port: a redirect of no scheme of its own, as Google Drive's is.
+        val redirect = OAuthRedirectConfiguration(scheme = "com.googleusercontent.apps.test", host = "", desktopPort = 0, path = "/oauth2redirect")
+        val authenticator = DesktopSyncAuthenticator(systemBrowser = { false }, logger = Logger.Standard)
+        val uri = assertNotNull(authenticator.prepareRedirectUri(redirect))
+        val port = uri.substringAfterLast(':').toInt()
+        assertEquals(expected = "http://127.0.0.1:$port", actual = uri)
+        assertTrue(port > 0)
+        assertTrue(runCatching { Socket("127.0.0.1", port).close() }.isSuccess, "Nothing listens on the port the URI names.")
         authenticator.authorize("https://example.com/authorize", redirect, AuthorizationCompletionPage(title = "Done", message = "Close this tab."))
         Unit
     }

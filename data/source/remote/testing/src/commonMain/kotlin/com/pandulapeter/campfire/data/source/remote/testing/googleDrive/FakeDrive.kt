@@ -71,6 +71,12 @@ class FakeDrive {
     /** The scopes the token endpoint says a code was granted, space separated: the user may untick the one asked for. */
     var grantedScope = "https://www.googleapis.com/auth/drive.file"
 
+    /** Access tokens Drive answers 401 to, as it does an expired one. */
+    val refusedTokens = mutableSetOf<String>()
+
+    /** The forms sent to the token endpoint, decoded, in order: an exchange's or a renewal's parameters. */
+    val tokenRequests = mutableListOf<Map<String, String>>()
+
     /** Files no listing shows, however current. */
     val hiddenFromListings = mutableSetOf<String>()
 

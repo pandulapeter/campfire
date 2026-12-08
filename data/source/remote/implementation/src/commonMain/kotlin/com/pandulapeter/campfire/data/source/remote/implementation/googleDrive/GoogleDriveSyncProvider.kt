@@ -24,6 +24,8 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteListing
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.OAuthTokens
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.PlatformAuthorization
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.PlatformTokens
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsDocument
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
 import com.pandulapeter.campfire.data.source.remote.implementation.crypto.Pkce
@@ -42,8 +44,13 @@ import kotlin.time.TimeSource
  * repeat ([DriveListing]), nothing can be written on a condition (versions are files, [DriveUploads]), listings make no
  * promise (the overlay, [DriveFolderView], and [stillHolds]), and there is no long poll ([DriveChangeFeed]).
  *
- * Authorization is OAuth 2.0 with PKCE and no server of Campfire's own. A disconnect only forgets: Google ends the grant
- * of every client of the project when one token is revoked, which would disconnect the user's other devices.
+ * Authorization is OAuth 2.0 with PKCE and no server of Campfire's own, or, on Android, where Google allows no redirect,
+ * the platform's own accounts ([platformAuthorization]), which hand out every token for the account the connection pins:
+ * no refresh token is stored there, and the connection is the stored account. A disconnect only forgets: Google ends the
+ * grant of every client of the project when one token is revoked, which would disconnect the user's other devices.
+ *
+ * @param platformAuthorization Android's Identity Services, where [GoogleDriveConfiguration.redirect] is null; asked for
+ *   nothing otherwise.
  */
 internal class GoogleDriveSyncProvider(
     httpClientHolder: HttpClientHolder,
@@ -51,11 +58,28 @@ internal class GoogleDriveSyncProvider(
     private val configuration: GoogleDriveConfiguration,
     private val logger: Logger,
     timeSource: TimeSource.WithComparableMarks,
+    platformAuthorization: PlatformAuthorization?,
 ) : SyncProvider {
 
     override val id = SyncProviderId.GOOGLE_DRIVE
 
     override val redirect = configuration.redirect
+
+    private val isNative = configuration.redirect == null
+
+    override val nativeScopes = if (isNative) listOf(SCOPE) else emptyList()
+
+    private val platformTokens = if (isNative) {
+        PlatformTokens(
+            platform = requireNotNull(platformAuthorization) { "Google Drive without a redirect signs in through the platform's accounts." },
+            scopes = nativeScopes,
+            serviceName = GoogleDriveErrors.serviceName,
+            timeSource = timeSource,
+            account = { credentialsStore.load()?.takeIf { it.providerId == id.id }?.email?.ifEmpty { null } },
+        )
+    } else {
+        null
+    }
 
     private val tokens = OAuthTokens(
         httpClientHolder = httpClientHolder,
@@ -67,7 +91,7 @@ internal class GoogleDriveSyncProvider(
         errors = GoogleDriveErrors,
     )
 
-    private val requests = DriveRequests(httpClientHolder = httpClientHolder, http = SyncHttpTransport(tokens = tokens, errors = GoogleDriveErrors))
+    private val requests = DriveRequests(httpClientHolder = httpClientHolder, http = SyncHttpTransport(tokens = platformTokens ?: tokens, errors = GoogleDriveErrors))
 
     private val ids = DriveIds(requests)
 
@@ -88,7 +112,10 @@ internal class GoogleDriveSyncProvider(
 
     private val sharing = DriveSharing(requests = requests, ids = ids, view = view)
 
-    override suspend fun isConnected() = credentialsStore.load()?.takeIf { it.providerId == id.id }?.refreshToken?.isNotEmpty() == true
+    override suspend fun isConnected() = credentialsStore.load()?.takeIf { it.providerId == id.id }?.holdsConnection() == true
+
+    /** A refresh token, or for a connection the platform's accounts hold, the account it pins (by email) and its id. */
+    private fun SyncCredentialsDocument.holdsConnection() = if (isNative) email.isNotEmpty() && accountId.isNotEmpty() else refreshToken.isNotEmpty()
 
     // Authorization
 
@@ -132,12 +159,8 @@ internal class GoogleDriveSyncProvider(
         )
         if (SCOPE !in token.scope.split(' ')) throw SyncAuthorizationException("Google Drive was not given access to the app's files.")
         val refreshToken = token.refreshToken ?: throw SyncAuthorizationException("Google Drive did not return a refresh token.")
-        val user = try {
-            requests.aboutWith(token.accessToken)
-        } catch (exception: DriveApiException) {
-            throw SyncAuthorizationException("Google Drive did not say whose account it is: ${exception.message}")
-        }
-        ids.forget()
+        val user = accountWith(token.accessToken)
+        forgetSession()
         credentialsStore.save(
             SyncCredentialsDocument(
                 providerId = id.id,
@@ -152,15 +175,54 @@ internal class GoogleDriveSyncProvider(
         return accountOf(user)
     }
 
+    /**
+     * Android's sign-in: Identity Services' grant, checked for the one scope (the consent may leave it out) and asked whose
+     * account it is before anything is stored, as [completeAuthorization] does. Stores the account alone: every token is
+     * the platform's to give, asked for this account, pinned by its email.
+     */
+    override suspend fun completeNativeAuthorization(accessToken: String, grantedScopes: List<String>): SyncAccount {
+        if (!isNative) throw UnsupportedOperationException("Google Drive signs in through a consent page on this platform.")
+        if (SCOPE !in grantedScopes) throw SyncAuthorizationException("Google Drive was not given access to the app's files.")
+        val user = accountWith(accessToken)
+        if (user.emailAddress.isEmpty()) throw SyncAuthorizationException("Google Drive did not name the account's address.")
+        forgetSession()
+        credentialsStore.save(
+            SyncCredentialsDocument(
+                providerId = id.id,
+                accountId = user.permissionId,
+                displayName = user.displayName,
+                email = user.emailAddress,
+            ),
+        )
+        return accountOf(user)
+    }
+
+    private suspend fun accountWith(accessToken: String) = try {
+        requests.aboutWith(accessToken)
+    } catch (exception: DriveApiException) {
+        throw SyncAuthorizationException("Google Drive did not say whose account it is: ${exception.message}")
+    }
+
+    /**
+     * Forgets what this process keeps of the connected account's Drive: the generated ids, the folders, the names, the
+     * overlay, and the platform's token (cleared from its cache, never revoked). Kept across a connection made or ended,
+     * a call before the next listing would use the previous account's.
+     */
+    private suspend fun forgetSession() {
+        ids.forget()
+        view.forget()
+        platformTokens?.forget()
+    }
+
     override suspend fun forgetStoredCredentials() {
         credentialsStore.forget(id)
-        ids.forget()
+        forgetSession()
     }
 
     /** Forgets, and never revokes: see the class. Ending the grant everywhere is the user's, in their Google account. */
     override suspend fun disconnect(): (suspend () -> Unit)? {
         credentialsStore.forget(id)
-        ids.forget()
+        forgetSession()
         return null
     }
 
@@ -186,7 +248,7 @@ internal class GoogleDriveSyncProvider(
     private fun accountOf(user: DriveUser) =
         SyncAccount(providerId = id, id = user.permissionId, displayName = user.displayName.ifEmpty { user.emailAddress }, email = user.emailAddress.ifEmpty { null })
 
-    override suspend fun storedAccount() = credentialsStore.load()?.takeIf { it.providerId == id.id && it.refreshToken.isNotEmpty() }?.let(::storedAccountOf)
+    override suspend fun storedAccount() = credentialsStore.load()?.takeIf { it.providerId == id.id && it.holdsConnection() }?.let(::storedAccountOf)
 
     private fun storedAccountOf(credentials: SyncCredentialsDocument): SyncAccount? {
         val name = credentials.displayName.ifEmpty { credentials.email }.ifEmpty { return null }
@@ -274,4 +336,5 @@ fun googleDriveSyncProvider(
     configuration = configuration,
     logger = logger,
     timeSource = timeSource,
+    platformAuthorization = null,
 )

@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.network
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRunEndingException
-import com.pandulapeter.campfire.data.source.remote.implementation.auth.OAuthTokens
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.AccessTokens
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -33,7 +33,7 @@ import kotlin.random.Random
  * HTTP is read by [errors].
  */
 internal class SyncHttpTransport(
-    private val tokens: OAuthTokens,
+    private val tokens: AccessTokens,
     private val errors: SyncHttpErrorMapper,
 ) {
 

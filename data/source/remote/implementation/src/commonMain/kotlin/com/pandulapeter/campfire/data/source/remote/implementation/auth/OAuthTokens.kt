@@ -48,7 +48,7 @@ internal class OAuthTokens(
     private val clientId: String,
     private val clientSecret: String?,
     private val errors: SyncHttpErrorMapper,
-) {
+) : AccessTokens {
 
     private val serviceName get() = errors.serviceName
 
@@ -70,7 +70,7 @@ internal class OAuthTokens(
      * take. A refusal is not shared (each waiter's own exchange is answered at once), and neither is a cancellation, so
      * the callers waiting behind a cancelled renewal renew for themselves.
      */
-    suspend fun accessToken(refused: String? = null): String {
+    override suspend fun accessToken(refused: String?): String {
         // Read before waiting for the lock: a failure newer than this one happened while this caller waited.
         val seen = lastFailedRenewal.load()
         return credentialsStore.update { credentials ->

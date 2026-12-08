@@ -66,6 +66,19 @@ internal class DriveFolderView(
         Listed(library = found, files = listed)
     }
 
+    /**
+     * Forgets the folders, the names, the ids seen, and the overlay, for a connection made or ended: kept, a call before
+     * the next listing would address the previous account's files by their ids.
+     */
+    suspend fun forget() {
+        mutex.withLock {
+            library = null
+            named.clear()
+            seen.clear()
+        }
+        overlay.forget()
+    }
+
     /** The folders the last look found, looking now where none has. */
     suspend fun library(): DriveLibrary = mutex.withLock { library } ?: list().library
 
