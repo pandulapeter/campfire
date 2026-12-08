@@ -26,7 +26,8 @@ What's planned for Campfire, grouped by area.
 - **Backing tracks**: synthesized guitar, bass, pad, and drums playing a grid's chords in any style, on the metronome's
   clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
   directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
-  loops, then inside a song. Plan: [backing-track.md](plans/backing-track.md)
+  loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
+  plays. Plan: [backing-track.md](plans/backing-track.md)
 - **A lead-in before auto scroll**: a song started from its top holds still while the lines above the reading line
   are played at its pace, so nothing moves before it is read and a written intro is waited out; the countdown includes
   the hold and the button shows playing throughout, so it never looks stuck. It works from the song's pace and needs no
@@ -40,6 +41,8 @@ What's planned for Campfire, grouped by area.
   edit the song as it is drawn, reusing the controls built for the Backing screen's chart and the chord pickers: a
   chord picked, moved over another syllable, or removed; a section renamed, repeated, moved, or removed; a line or a bar
   added; every change written into the ChordPro text the other tab shows, with Undo and Redo shared between the two.
+  The chart's controls and the text field it reuses live in `:presentation:song-view` once step 8 of the backing plan
+  moves them there.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 

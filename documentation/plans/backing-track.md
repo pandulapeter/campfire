@@ -218,7 +218,11 @@ whatever they like.
 - **A Features switch, "Backing tracks"**, on by default, removes the Backing screen, the play buttons, Edit backing,
   and the mixer; it only hides. It is no gate for unfinished work: no release ships until the feature is whole, so it
   is on from the first commit that adds the screen. With every main screen off, Settings is the root as today (`ui/navigation`).
-- Performance mode keeps the play buttons (playing writes nothing) and hides Edit backing and Save.
+  Switched off, sync, export, import, and Delete library keep carrying the grooves, and the import review keeps its
+  groove rows.
+- Performance mode keeps the play buttons (playing writes nothing) and hides Edit backing and Save; on the Backing
+  screen it hides Save, Save as new, and Save as song, as it hides every way to change the library, and the draft's
+  edits stay.
 - **The backing's lifecycle is the click's** (`ui/metronome`): it never outlives the screen it was started on; the
   Backing screen is a third screen allowed to play.
 - **Last (step 10), after the backing in a song:** more drum sounds, parts and
@@ -574,8 +578,9 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   and heard from the next beat, as a visual edit is. A text the readers cannot make sense of plays what they can read
   and the visual side shows what it understands; nothing is lost, since the text is the truth.
   - **Syntax highlighting, errors above all, shared with the editor** (the owner's): the field, its
-    `ChordProOutputTransformation`, and the token cache move from `:presentation:feature-editor` into a shared module
-    (moved verbatim first), so the editor and the Backing screen highlight one way. The highlighter
+    `ChordProOutputTransformation`, and the token cache move from `:presentation:feature-editor` into
+    `:presentation:song-view` (moved verbatim first, into packages of their own), so the editor and the Backing screen
+    highlight one way. The highlighter
     (`ChordProHighlighter`, in `:libs:chordpro`'s `edit/` package) learns the backing lines (`{x_campfire_style}`, `{x_campfire_track}`:
     the instrument, the steps, a track's name) and a grid's cells and repeat signs; and **problems** in the error
     colour, as the editor draws ABC's today: from the backing reader (a track of an instrument Campfire does not
@@ -583,13 +588,34 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
     do not fill) and the grid reader (a cell it cannot read, a repeat sign left open, a count after text), each with
     its reason on hover or in the line's tooltip. They show in the song editor too, so a song's backing typed by hand
     is checked there as well.
+  - **One home for the shared controls**: `:presentation:song-view`, the highest shared module, which every feature
+    sees and which sees the chord pickers and section kinds below it, takes the text field and its highlighting and the
+    chart's controls (`ChordLane`, the section and bar sheets, out of `:presentation:feature-backing`), each in a
+    package of its own, so the roadmap's interactive editor reuses them and neither moves twice.
+  - **Problems need positions**, which the readers do not report today: `ChordProBacking` reads totally,
+    `GridSectionPasses.passesOf` answers null alike for a volta, an inner repeat, an unclosed `|:`, a `:|` with no
+    `|:`, and a count followed by text, and `GridWrittenBar` and `GridWrittenLine` carry no text ranges. The step builds
+    a problem reader in `:libs:chordpro` (each problem its kind and its character range), run off the main thread per
+    text version and drawn as an overlay, as `AbcProblems` is, not inside the per-line highlighter, since a problem can
+    span lines (a repeat left open, a pattern against its meter). A volta or an inner repeat, which only the section
+    sheet cannot write, is no error.
+  - **Typing**: a run of typing is one step of the draft's history (50 steps, one text each), and the field's own undo
+    is off, so Ctrl / Cmd + Z has one owner; a typed text reaches the player once the typing rests (about 300 to 500
+    ms), not on every key, so a half-typed directive never rearranges the loop. The draft is kept in a file of its own,
+    as the editor's is (`EditorDraftLocalSource`), not inside the preferences document, which a debounced write rewrites
+    whole and which a whole song's text would join under Edit backing.
 
 - **Grooves are saved in the library** (`library/grooves/`, below; the data layer built), so a groove is a thing of its own, used by any
   song. The groove being edited is named over the step grid, **with a `*` while it differs from its saved version**
   (a built-in's or the library's, normalized); **Save** writes it over the library groove it came from, and a built-in is
   never written: its Save is **Save as new…** (a name sheet), which the menu also offers for any groove. **Leaving the
-  Backing screen with a groove unsaved asks Save, Discard, or Cancel**, as the editor's leave confirmation does
-  (Discard puts the saved version back into the draft, undoable); the chart is the draft's and asks nothing.
+  Backing screen asks nothing**, a groove unsaved included: the `*` marks it and the draft keeps it; only Edit backing
+  on a song asks on leaving (below).
+- **The groove's origin is kept beside the draft**, since the draft is only ChordPro text: a library groove's file name
+  or a built-in's id, which the `*` and Save read, cleared by Save as new and by picking another groove. An origin that
+  sync deleted or renamed turns Save into Save as new. A sync conflict copy (`folk (2).groove`) and a numbered import
+  (`folk_2.groove`) hold the same `name=`, so the picker tells equal names apart by their file names, and Save as new on
+  a name taken (compared as `LibraryFiles.isSameLibraryName` does) offers Replace or another name.
 - **A section has a kind and a name of its own**: the kind (Verse, Chorus, Intro, …, the editor's section kinds) and
   an optional name ("Verse 2, quiet"). One shared picker serves the Backing section sheet and the editor's Insert
   section; in a song the kind is the environment (`{start_of_verse: label="Verse 2, quiet"}`), in a grid the label alone
@@ -615,7 +641,10 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   picked style is a copy today, so a song shared, exported, or opened in another app still plays as saved. A built-in
   used as it ships is named alone (`{x_campfire_backing: <id>}`), as now. The picker lists the built-ins, then the
   library's grooves, then the styles the library's songs define (deferred from step 2); a name used by a built-in and a
-  library groove is the library's in the picker, never in a song, whose own block wins as it does today.
+  library groove is the library's in the picker, never in a song, whose own block wins as it does today. Editing a
+  library groove changes no song: the picker and Edit backing show a song's style that differs from the library groove
+  of its name as the song's own, so picking the library's again is the explicit update. A song naming a style it does
+  not define, neither a built-in nor in the library, plays the automatic style, as today.
 - Shared links carry a song's own blocks already; a groove alone is not shared.
 
 **Saving, both ways:**
@@ -631,6 +660,11 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   changed on disk meanwhile; leaving with changes asks save, discard, or cancel, as the editor does. On a song, the
   sections keep the song's order (no Move), a section added goes after the last grid, the key is shown and not edited,
   and the tempo is the song's per-device override, writing nothing (`ui/playing`).
+- **Where a section is added in a song**: `ChordProGridSections.withSectionAdded` inserts only directly after a grid's
+  `{end_of_grid}`, so in a song whose last grid stands inside `{start_of_chorus}`…`{end_of_chorus}` a new section would
+  land inside the chorus, and nothing inserts before a section. The step builds both: a section added after a grid goes
+  after the end of every environment enclosing it, and a chart is inserted at a given line (Chart from chords' chart,
+  above the song's first section), each tested on a grid inside a chorus.
 - **A song with chords but no grid** opens on **Chart from chords** (the owner's ruling, the backing review), a sheet:
   the song's sections in the order they are sung, recalled choruses included, each with a switch to leave it out, and
   each lyric line with the chords written over it in order (a chord repeated on the next line kept, never merged), each
@@ -643,14 +677,21 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
 - Strings in every language, breadcrumbs (a section added, duplicated, moved, removed, renamed by kind, its passes; a
   save, a start over), and UI tests: sections play in order and light their bars; Save as song writes a file the song
   view draws with the same sections; Edit backing then Discard leaves the file unchanged; Chart from chords makes one
-  section per sung section.
+  section per sung section. Tests besides: a groove's origin and its `*` across a restart, a conflict copy in the
+  picker, Save as new on a taken name, and a run of typing in Text mode as one undo step.
 
 **Later, on sections** (step 10): every section its own groove, tempo, and meter (the arranger, below); looping one
 section while practicing it.
 
 ### 9. In a song
 
+- **Measured first**, before this step makes them reachable from every song: rearranging a whole song's chart on every
+  edit, and rendering it at the start, on the Galaxy S9 and in a wasm tab (the desktop is measured in step 8); the style
+  names of the library's songs in the picker come from the scan's own parse, checked on the 3,000-song benchmark.
 - The grid's play button, the lit bar (animated), the key, the dock sheet's mixer section, Edit backing in the dock.
+- To settle in this step: Chart from chords writes grids above the song's first section, which the song view then
+  draws, adding pages against the rule that a song reads in the fewest pages; whether a chart is drawn as written or
+  can be folded while reading.
 - To settle in this step: Performance mode hides the Tempo sheet, so the mixer there is out of reach on stage (muting
   the guitar to play it oneself is the issue's second use); and the count-in is seen only as the click icon's mark,
   where a pickup wants the beat counted on the play button.
@@ -669,6 +710,20 @@ section while practicing it.
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
   a cowbell, each a new instrument id (a stored value, never renamed) and golden-checksummed.
+- **Tempo and meter per section: the engine** (the owner's, 2026-12-08: built before the release, with the grooves per
+  section below). Today the engine loops bars of one meter and one tempo: `Accompaniment.bars` counts bars in the
+  signature of the pattern carrying it, `AccompanimentLoop` finds a beat's hits at `bar × beatsPerBar + beat`, the
+  sequencer places clicks and hits at the timing's one `bpm` and `timeSignature`, the lit step (`StepPlayhead`, from
+  `heardBeat` and the loop's tempo) and the click's accents assume one of each, and the count-in plays the signature's
+  default accents.
+
+  The step gives the engine a tempo and meter map: the `Accompaniment` names each span's first bar, signature, and bpm;
+  the loop indexes beats by it; the sequencer switches its timing at a span's first bar (the beats, their accents, and
+  the frames of their ticks, as a change from the next bar does today); `MetronomeBeat` carries the bar's signature and
+  tempo, so the playhead, the lit step, and the click follow it; the count-in counts in the first span's; an update from
+  the next beat keeps its place across the map; and `BackingPlayer.loop` gives the map instead of one tempo and
+  signature. Tested on virtual time as step 3's: a change of meter and tempo at a span's bar line, the wrap from the last
+  span to the first, and the count-in in the first span's meter and tempo.
 - **Every section its own groove: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). A section
   plays the groove in force where it stands, as a later `{tempo}` or `{time}` is a change from where it stands
   (`ui/metronome`'s rule): a `{x_campfire_backing: <name>}` before a grid switches the groove from that section on, a
@@ -744,6 +799,9 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
 - **Sections and the groovebox saved** (step 8): 6 to 9 hours more after the rulings of 2026-12-08: the two parts and
   their previews (1.5 to 2), section kinds shared with the editor (1 to 1.5), grooves in the library with sync, backup,
   and import (2 to 3), saving with the leave confirmation, Save as song, and Edit backing (1.5 to 2.5).
+  - The Visual / Text toggle: the shared field moved, the problem reader, and the typing history: 2 to 3 hours more.
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it.
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
+  - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over
+    it): 1.5 to 2.5 hours more.
