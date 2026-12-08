@@ -11,8 +11,10 @@ package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -58,14 +60,18 @@ import org.jetbrains.compose.resources.painterResource
  * fill still fading in from clear the first frames of the lift would show it through the card, its rim around the
  * section reading as a border. Opaque from the first frame, only the card's edge casts it. The fill is a progress
  * rather than an animated color, so it follows a theme change at once instead of chasing it.
+ *
+ * The lift and the drop take [LIFT_DURATION_MILLIS], slower than a setlist's row: a section is a large card whose whole
+ * fill changes tone, which a quick fade turns into a flash. The shadow keeps the fill's pace, so the two read as one
+ * lift; the drag itself follows the finger from the first frame.
  */
 @Composable
 internal fun DraggedSection(
     isDragging: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp)
-    val lift by animateFloatAsState(if (isDragging) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec())
+    val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp, tween(LIFT_DURATION_MILLIS, easing = FastOutSlowInEasing))
+    val lift by animateFloatAsState(if (isDragging) 1f else 0f, tween(LIFT_DURATION_MILLIS, easing = FastOutSlowInEasing))
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift),
@@ -172,3 +178,6 @@ private fun SectionName(
 
 /** The height of the head's top line: a touch target's, as the handle's and the pencil's are. */
 private val SECTION_HEAD_HEIGHT = 48.dp
+
+/** How long a section takes to lift off the lane, and to settle back onto it. */
+private const val LIFT_DURATION_MILLIS = 450
