@@ -783,16 +783,17 @@ the versions an edit untrashed beside a writer outside Campfire excepted by thei
 in those 30 days comes back with the folder too, and that is accepted (the owner, 2026-12-08): Drive cannot tell a
 folder's restore from the user restoring those files one by one.
 
-**Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
+**Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both).
+**Measured 2026-12-08** on the test account:
 
 - what a listing's stale entry says after a trash: today's metadata (`trashed: true`) or the old (S6 counted only that
-  it was listed);
-- a resumable upload's last answer: whether it carries the `fields` asked for (sent on both requests; a miss is read
-  back by id), and whether the browser may read the session's `Location` header;
-- whether a purged trash reaches a `drive.file` app's change feed as `removed` (ignored either way);
-- whether a 0-byte file has a `headRevisionId` and a checksum (without them it is listed nowhere and uploaded again
-  every run);
+  it was listed). **Still open**: not reproduced in 177 trials with one client;
+- a resumable upload's last answer: **it carries the `fields` asked for, and the browser may read the session's
+  `Location` header**;
+- a purged trash: **it reaches a `drive.file` app's change feed as `removed`** (ignored either way);
+- a 0-byte file: **it has a `headRevisionId` and checksums**, so it is listed and not uploaded again;
 - whether ids generated for one account are refused by another (they are dropped on every account change regardless).
+  **Not measurable** with one test account.
 
 **Left, where it belongs:**
 
