@@ -16,18 +16,22 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
+import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
+import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
@@ -139,6 +143,15 @@ internal class BackingSectionsTest {
         undo()
         waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.size == 1 }
         assertEquals(listOf(first), headsOnLane(first, chorus))
+
+        // Other asks for a name of the player's own, typed in a sheet, which is the new section's label.
+        onNode(addSection).performScrollTo()
+        tap(addSection)
+        tap(hasText(string(Res.string.backing_section_other_name)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        onNode(hasSetTextAction() and inSheet).performTextInput(BRIDGE)
+        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
+        waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.map { it.label }?.let { it.size == 2 && it.last() == BRIDGE } == true }
+        assertEquals(listOf(first, BRIDGE), headsOnLane(first, BRIDGE))
     }
 
     /** A section's name on the lane, which opens its sheet. */
@@ -182,3 +195,4 @@ private const val DRAG_STEPS = 10
 private const val INTRO = "Intro"
 private const val VERSE = "Verse"
 private const val CHORUS = "Chorus"
+private const val BRIDGE = "Bridge, quietly"
