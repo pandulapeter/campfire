@@ -17,8 +17,10 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_clap
+import com.pandulapeter.campfire.presentation.resources.backing_keys
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_open_hat
+import com.pandulapeter.campfire.presentation.resources.backing_organ
 import com.pandulapeter.campfire.presentation.resources.backing_pad
 import com.pandulapeter.campfire.presentation.resources.backing_rim
 import com.pandulapeter.campfire.presentation.resources.backing_snare
@@ -122,4 +124,6 @@ internal fun instrumentNameOf(instrument: BackingInstrument): String = when (ins
     BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
     BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
     BackingInstrument.PAD -> stringResource(Res.string.backing_pad)
+    BackingInstrument.KEYS -> stringResource(Res.string.backing_keys)
+    BackingInstrument.ORGAN -> stringResource(Res.string.backing_organ)
 }

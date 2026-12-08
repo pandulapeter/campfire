@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_description
 import com.pandulapeter.campfire.presentation.resources.backing_drums
+import com.pandulapeter.campfire.presentation.resources.backing_keys
 import com.pandulapeter.campfire.presentation.resources.backing_pad
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
@@ -70,4 +71,5 @@ private val BackingMixKind.label
         BackingMixKind.BASS -> Res.string.instrument_bass
         BackingMixKind.GUITAR -> Res.string.instrument_guitar
         BackingMixKind.PAD -> Res.string.backing_pad
+        BackingMixKind.KEYS -> Res.string.backing_keys
     }

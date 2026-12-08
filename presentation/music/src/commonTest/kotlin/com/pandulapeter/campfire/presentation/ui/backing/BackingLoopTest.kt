@@ -214,4 +214,11 @@ class BackingLoopTest {
         }
         assertEquals(expected, levels)
     }
+
+    @Test
+    fun `keys and an organ share the keys row of the mixer`() {
+        assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.KEYS))
+        assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.ORGAN))
+        assertEquals(BackingMixKind.PAD, BackingMixKind.of(BackingInstrument.PAD))
+    }
 }

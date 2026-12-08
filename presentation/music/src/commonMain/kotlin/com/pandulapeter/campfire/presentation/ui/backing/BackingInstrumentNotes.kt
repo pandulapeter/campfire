@@ -19,7 +19,8 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
  * each chord is voiced from the one before it.
  *
  * A bass plays one note, so its whole chord is its root. A guitar strikes the shape found for the chord, else a close
- * voicing of its tones, an upstroke from the highest string down; a pad holds a close voicing.
+ * voicing of its tones, an upstroke from the highest string down; a pad, the keys (an electric piano), and an organ play
+ * a close voicing, the pad and the organ holding it, the keys' dying away.
  */
 internal class BackingInstrumentNotes(
     private val instrument: BackingInstrument,
@@ -31,6 +32,8 @@ internal class BackingInstrumentNotes(
         BackingInstrument.BASS -> InstrumentVoice.BASS
         BackingInstrument.GUITAR -> InstrumentVoice.GUITAR
         BackingInstrument.PAD -> InstrumentVoice.PAD
+        BackingInstrument.KEYS -> InstrumentVoice.ELECTRIC_PIANO
+        BackingInstrument.ORGAN -> InstrumentVoice.ORGAN
         else -> InstrumentVoice.DRUMS
     }
 
@@ -59,7 +62,7 @@ private fun drumKeyOf(instrument: BackingInstrument) = when (instrument) {
     BackingInstrument.OPEN_HAT -> 46
     BackingInstrument.RIM -> 37
     BackingInstrument.CLAP -> 39
-    BackingInstrument.BASS, BackingInstrument.GUITAR, BackingInstrument.PAD -> null
+    BackingInstrument.BASS, BackingInstrument.GUITAR, BackingInstrument.PAD, BackingInstrument.KEYS, BackingInstrument.ORGAN -> null
 }
 
 private fun roleLowestOf(instrument: BackingInstrument) = when (instrument) {

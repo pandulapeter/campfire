@@ -12,21 +12,22 @@ package com.pandulapeter.campfire.chordpro.backing
 /**
  * An instrument a backing track can play, by the [id] a style's line names it with. The ids are stored values, written
  * into the user's files: never renamed.
+ *
+ * @property isDrum Whether the instrument is a drum, which plays hits where the others play the chord the grid names.
  */
-public enum class BackingInstrument(public val id: String) {
-    KICK("kick"),
-    SNARE("snare"),
-    HAT("hat"),
-    OPEN_HAT("openhat"),
-    RIM("rim"),
-    CLAP("clap"),
-    BASS("bass"),
-    GUITAR("guitar"),
-    PAD("pad"),
+public enum class BackingInstrument(public val id: String, public val isDrum: Boolean) {
+    KICK("kick", isDrum = true),
+    SNARE("snare", isDrum = true),
+    HAT("hat", isDrum = true),
+    OPEN_HAT("openhat", isDrum = true),
+    RIM("rim", isDrum = true),
+    CLAP("clap", isDrum = true),
+    BASS("bass", isDrum = false),
+    GUITAR("guitar", isDrum = false),
+    PAD("pad", isDrum = false),
+    KEYS("keys", isDrum = false),
+    ORGAN("organ", isDrum = false),
     ;
-
-    /** Whether the instrument is a drum, which plays hits where the others play the chord the grid names. */
-    public val isDrum: Boolean get() = this != BASS && this != GUITAR && this != PAD
 
     public companion object {
 

@@ -804,6 +804,8 @@
     <string name="settings_backing_tracks_description">Perkusja, bas, gitara i plama w pętli pod progresją akordów, na osobnym ekranie</string>
     <string name="backing_drums">Perkusja</string>
     <string name="backing_pad">Plama</string>
+    <string name="backing_keys">Klawisze</string>
+    <string name="backing_organ">Organy</string>
     <string name="backing">Podkład</string>
     <string name="backing_style">Styl</string>
     <string name="backing_style_none_for_meter">Żaden wbudowany styl nie jest napisany w metrum %1$s.</string>

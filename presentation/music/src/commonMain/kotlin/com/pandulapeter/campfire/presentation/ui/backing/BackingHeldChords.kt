@@ -12,15 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 
 /** Whether the voice sounds for as long as it is held, rather than dying away by itself as a plucked or struck one does. */
-internal val InstrumentVoice.isHeld get() = this == InstrumentVoice.PAD || this == InstrumentVoice.TONE
+internal val InstrumentVoice.isHeld get() = this == InstrumentVoice.PAD || this == InstrumentVoice.ORGAN || this == InstrumentVoice.TONE
 
 /**
  * A held voice's sounds, a track's [bars] of them in loop order, with a held chord (`~`) that reaches its bar's end held
  * on over the bar line through the next bar's held chord of the same name, which is then not struck: a pad swelling
- * again at every bar line of one chord is not how it is played. Across one bar line only, so that an edit, a mute, or a
- * solo, which the engine leaves a ringing hit to finish, reaches a held chord at most two bars late; never across the
- * loop's end, and not where the two bars at [barMillis] would outlast [LONGEST_HELD_MILLIS], the next bar then striking
- * the chord again as written.
+ * again, or an organ's percussion clicking again, at every bar line of one chord is not how either is played. Across one
+ * bar line only, so that an edit, a mute, or a solo, which the engine leaves a ringing hit to finish, reaches a held
+ * chord at most two bars late; never across the loop's end, and not where the two bars at [barMillis] would outlast
+ * [LONGEST_HELD_MILLIS], the next bar then striking the chord again as written.
  */
 internal fun heldOverBarLines(bars: List<List<BackingSound>>, barMillis: Int): List<List<BackingSound>> {
     val held = bars.map { it.toMutableList() }

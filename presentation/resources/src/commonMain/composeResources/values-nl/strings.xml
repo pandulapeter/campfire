@@ -770,6 +770,8 @@
     <string name="settings_backing_tracks_description">Slagwerk, bas, gitaar en klanktapijt in een lus over een akkoordenschema, op een eigen scherm</string>
     <string name="backing_drums">Slagwerk</string>
     <string name="backing_pad">Klanktapijt</string>
+    <string name="backing_keys">Toetsen</string>
+    <string name="backing_organ">Orgel</string>
     <string name="backing">Begeleiding</string>
     <string name="backing_style">Stijl</string>
     <string name="backing_style_none_for_meter">Geen ingebouwde stijl is in %1$s geschreven.</string>

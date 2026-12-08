@@ -144,6 +144,16 @@ class ChordProBackingTest {
     }
 
     @Test
+    fun `keys and an organ are melodic instruments written and read back by their ids`() {
+        val style = BackingStyle("A", listOf(BackingTrack(null, "keys", steps(listOf(Hit(false), Rest))), BackingTrack("swell", "organ", steps(listOf(Sustain)))))
+        val read = ChordProBacking.styleIn(ChordProBacking.withStyle("{title: A}", style), "A")!!
+        assertEquals(style, read)
+        assertEquals(listOf(BackingInstrument.KEYS, BackingInstrument.ORGAN), read.tracks.map { it.kind })
+        assertEquals(listOf(false, false), read.tracks.map { it.kind!!.isDrum })
+        assertEquals(BackingInstrument.ORGAN, track("Organ: ~").kind)
+    }
+
+    @Test
     fun `values with no header are no tracks and a style with no name or no track is still read`() {
         val styles = ChordProBacking.stylesIn("{x_campfire_style: Plain}\n{x_campfire_track: : x}\n{x_campfire_track: no colon}\n{x_campfire_style}\n{x_campfire_track: kick: x}")
         assertEquals(listOf("Plain", ""), styles.map { it.name })

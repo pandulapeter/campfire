@@ -810,6 +810,8 @@
     <string name="settings_backing_tracks_description">Bicie, basa, gitara a plocha v slučke nad sledom akordov, na vlastnej obrazovke</string>
     <string name="backing_drums">Bicie</string>
     <string name="backing_pad">Plocha</string>
+    <string name="backing_keys">Klávesy</string>
+    <string name="backing_organ">Organ</string>
     <string name="backing">Sprievod</string>
     <string name="backing_style">Štýl</string>
     <string name="backing_style_none_for_meter">Žiadny vstavaný štýl nie je napísaný v takte %1$s.</string>

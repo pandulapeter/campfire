@@ -770,6 +770,8 @@
     <string name="settings_backing_tracks_description">Dob, basszus, gitár és szintipad ismétlődve egy akkordmenet alatt, egy saját képernyőn</string>
     <string name="backing_drums">Dob</string>
     <string name="backing_pad">Szintipad</string>
+    <string name="backing_keys">Billentyűk</string>
+    <string name="backing_organ">Orgona</string>
     <string name="backing">Kíséret</string>
     <string name="backing_style">Stílus</string>
     <string name="backing_style_none_for_meter">Nincs %1$s ütemű beépített stílus.</string>

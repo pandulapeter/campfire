@@ -15,13 +15,14 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 
 /**
  * A row of the backing's mixer: the instruments a style's tracks are played on, grouped as a player turns them down, the
- * drums together. The [id] is stored in `BackingMixer.channels`: never renamed.
+ * drums together, and the keys (the electric piano) with the organ, as one keyboard player's part. The [id] is stored in `BackingMixer.channels`: never renamed.
  */
 enum class BackingMixKind(val id: String) {
     DRUMS("drums"),
     BASS("bass"),
     GUITAR("guitar"),
     PAD("pad"),
+    KEYS("keys"),
     ;
 
     companion object {
@@ -31,6 +32,7 @@ enum class BackingMixKind(val id: String) {
             BackingInstrument.BASS -> BASS
             BackingInstrument.GUITAR -> GUITAR
             BackingInstrument.PAD -> PAD
+            BackingInstrument.KEYS, BackingInstrument.ORGAN -> KEYS
             else -> DRUMS
         }
     }

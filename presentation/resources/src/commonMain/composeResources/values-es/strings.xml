@@ -770,6 +770,8 @@
     <string name="settings_backing_tracks_description">Batería, bajo, guitarra y colchón en bucle sobre una progresión de acordes, en su propia pantalla</string>
     <string name="backing_drums">Batería</string>
     <string name="backing_pad">Colchón</string>
+    <string name="backing_keys">Teclados</string>
+    <string name="backing_organ">Órgano</string>
     <string name="backing">Bases</string>
     <string name="backing_style">Estilo</string>
     <string name="backing_style_none_for_meter">Ningún estilo incluido está escrito en %1$s.</string>

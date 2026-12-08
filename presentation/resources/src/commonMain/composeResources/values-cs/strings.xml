@@ -809,6 +809,8 @@
     <string name="settings_backing_tracks_description">Bicí, baskytara, kytara a plocha ve smyčce nad sledem akordů, na vlastní obrazovce</string>
     <string name="backing_drums">Bicí</string>
     <string name="backing_pad">Plocha</string>
+    <string name="backing_keys">Klávesy</string>
+    <string name="backing_organ">Varhany</string>
     <string name="backing">Doprovod</string>
     <string name="backing_style">Styl</string>
     <string name="backing_style_none_for_meter">Žádný vestavěný styl není napsaný v taktu %1$s.</string>

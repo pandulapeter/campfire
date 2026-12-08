@@ -67,6 +67,16 @@ class StepGridTrackEditsTest {
     }
 
     @Test
+    fun `a bass moved onto the keys or an organ keeps its notes and holds and is written by the new instrument’s id`() {
+        listOf(BackingInstrument.KEYS to "keys", BackingInstrument.ORGAN to "organ").forEach { (instrument, id) ->
+            val read = BackingDraftText.styleOf(draftWith(style.withTrackInstrument(1, instrument)))!!
+            assertEquals(style.tracks[1].pattern, read.tracks[1].pattern)
+            assertEquals(id, read.tracks[1].instrument)
+            assertEquals(instrument, stepGridOf(read).tracks[1].instrument)
+        }
+    }
+
+    @Test
     fun `a pattern made two bars long plays its bar twice and made one bar long again is as it was`() {
         val twoBars = style.withPatternBars(stepGridOf(style), 2)
         val kick = (twoBars.tracks[0].pattern as BackingPattern.Steps).bars

@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 import com.pandulapeter.campfire.chordpro.voicings.soundingNotes
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentHit
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
@@ -239,6 +240,19 @@ class BackingArrangerTest {
     @Test
     fun `a guitar’s held chord is struck again on every bar`() {
         arrange(bars("| G | G |"), "guitar: ~").hits.placed(0, 1920)
+    }
+
+    @Test
+    fun `keys and an organ play the pad’s chords on their own voices and only the organ holds one over the bar line`() {
+        val bars = bars("| G | G | C |")
+        val organ = arrange(bars, "organ: ~").hits
+        assertEquals(arrange(bars, "pad: ~").hits.map { it.hit.notes }, organ.placed(0, 3840))
+        assertEquals(setOf(InstrumentVoice.ORGAN), organ.map { it.hit.voice }.toSet())
+        val keys = arrange(bars, "keys: ~").hits
+        keys.placed(0, 1920, 3840)
+        assertEquals(setOf(InstrumentVoice.ELECTRIC_PIANO), keys.map { it.hit.voice }.toSet())
+        assertEquals(listOf(48, 52, 55, 60), arrange(bars("| C |"), "keys: R 3 5 8").singleNotes)
+        assertEquals(listOf(48, 52, 55, 60), arrange(bars("| C |"), "organ: R 3 5 8").singleNotes)
     }
 
     @Test

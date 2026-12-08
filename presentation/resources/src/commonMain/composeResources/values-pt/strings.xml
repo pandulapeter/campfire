@@ -771,6 +771,8 @@
     <string name="settings_backing_tracks_description">Bateria, baixo, violão e tapete sonoro em loop sobre uma progressão de acordes, numa tela própria</string>
     <string name="backing_drums">Bateria</string>
     <string name="backing_pad">Tapete sonoro</string>
+    <string name="backing_keys">Teclados</string>
+    <string name="backing_organ">Órgão</string>
     <string name="backing">Bases</string>
     <string name="backing_style">Estilo</string>
     <string name="backing_style_none_for_meter">Nenhum estilo incluído está escrito em %1$s.</string>

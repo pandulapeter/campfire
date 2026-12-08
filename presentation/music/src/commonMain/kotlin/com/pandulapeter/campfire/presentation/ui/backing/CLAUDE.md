@@ -20,15 +20,16 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
   its `BackingPitch`), read by `backingLoopOf`: every grid, one after another in the text's order (one where no chord
   sounds with the style's drums alone, in silence where it has none; nothing where no chord sounds anywhere), then round
-  from the first, at the `{tempo}` and `{time}` in force at the first one (120 and 4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic
-  one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
+  from the first, at the `{tempo}` and `{time}` in force at the first one (120 and 4/4 where none), the style
+  `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic one where none is there or
+  fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
-  `BackingMixKind` (the drums together, bass, guitar, pad), whose ids are stored. A fader sets track levels only, so it
-  arranges nothing again. Drawn by `BackingSection` on the
+  `BackingMixKind` (the drums together, bass, guitar, pad, and keys, the electric piano and the organ together), whose
+  ids are stored. A fader sets track levels only, so it arranges nothing again. Drawn by `BackingSection` on the
   Preferences' Backing page, its own Settings tab and the sheet page the Backing screen opens on, never on the Metronome
-  tab, which plays no backing: the count-in (`UserPreferences.backingCountInBars`, per
-  device like the mix: Off, 1 bar, or 2 bars), then a switch per kind over
-  its volume, kept through a mute. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
+  tab, which plays no backing: the count-in (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar,
+  or 2 bars), then a switch per kind over its volume, kept through a mute. The breadcrumbs name the style's kind
+  (built-in, custom, automatic), never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
   has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMix.alignedTo`, through
@@ -74,11 +75,12 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - A name only a shape explains (`G*`) is the chord of that shape's notes; one with neither is silence.
 - **Roles**: `R` is the chord's lowest note, a slash chord's bass; `3 5 7` are the chord's own, over its root; `8` is
   the chord's root an octave above the one `3 5 7` are counted from, which over a slash chord is not `R`. A role the
-  chord lacks is `R`, a missing seventh `8`, but over a slash bass that is none of the chord's tones (`G/F`) that
-  bass's octave, the seventh heard. A bass plays one note, so its whole chord
-  (`x`, `~`, `strum`) is `R`. Registers: a bass's root from E1, a guitar's roles from E2, a pad's from C3.
-- **Voice leading**: a pad's chord, and a guitar's with no shape, is the close inversion nearest the track's last one
-  (the root position first); a guitar shape is played as fingered, an upstroke from its highest string.
+  chord lacks is `R`, a missing seventh `8`, but over a slash bass that is none of the chord's tones (`G/F`) that bass's
+  octave, the seventh heard. A bass plays one note, so its whole chord (`x`, `~`, `strum`) is `R`. Registers: a bass's
+  root from E1, a guitar's roles from E2, a pad's, the keys', and an organ's from C3.
+- **Voice leading**: a pad's, the keys', and an organ's chord, and a guitar's with no shape, is the close inversion
+  nearest the track's last one (the root position first); a guitar shape is played as fingered, an upstroke from its
+  highest string.
 
 ## Time
 
@@ -90,11 +92,13 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **Changes inside a bar**: a struck step takes the chord at its start and rings its step uncut; a step held on (`-`)
   and a held chord (`~`, over rests to the next sounding step) end at each change they reach, the new chord struck on
   the change. A bass's first note on or after a chord change, inside a bar or at its bar line (the bar opening on
-  another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a soft 40 ms chuck, an upstroke softer than a downstroke.
-- **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad), a `~` reaching its bar's end goes on
-  through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at most two
-  bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's longest held
-  sound (16 s), the next bar then striking it again. A guitar's or a bass's `~` is struck every bar.
+  another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a soft 40 ms chuck,
+  an upstroke softer than a downstroke.
+- **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad, an organ), a `~` reaching its bar's
+  end goes on through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at
+  most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's
+  longest held sound (16 s), the next bar then striking it again. A guitar's, a bass's, or the keys' `~` is struck every
+  bar.
 - **The loop** is the chart's heard bars, every section's in order (its first 4,096 at most). A pattern restarts where
   each section starts and runs on through its repeat passes; a section of fewer heard bars than the pattern plays its
   first bars, the loop's wrap being a section's start like any other. So the loop's bar is the chart's, which an edit

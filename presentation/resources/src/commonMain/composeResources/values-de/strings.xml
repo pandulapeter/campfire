@@ -770,6 +770,8 @@
     <string name="settings_backing_tracks_description">Schlagzeug, Bass, Gitarre und Flächenklang in einer Schleife über einer Akkordfolge, auf einem eigenen Bildschirm</string>
     <string name="backing_drums">Schlagzeug</string>
     <string name="backing_pad">Flächenklang</string>
+    <string name="backing_keys">Tasten</string>
+    <string name="backing_organ">Orgel</string>
     <string name="backing">Begleitung</string>
     <string name="backing_style">Stil</string>
     <string name="backing_style_none_for_meter">Kein mitgelieferter Stil ist im %1$s-Takt geschrieben.</string>

@@ -770,6 +770,8 @@
     <string name="settings_backing_tracks_description">Ντραμς, μπάσο, κιθάρα και ηχητικό χαλί σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική τους οθόνη</string>
     <string name="backing_drums">Ντραμς</string>
     <string name="backing_pad">Ηχητικό χαλί</string>
+    <string name="backing_keys">Πλήκτρα</string>
+    <string name="backing_organ">Όργανο</string>
     <string name="backing">Συνοδεία</string>
     <string name="backing_style">Στυλ</string>
     <string name="backing_style_none_for_meter">Κανένα ενσωματωμένο στυλ δεν είναι γραμμένο σε %1$s.</string>
