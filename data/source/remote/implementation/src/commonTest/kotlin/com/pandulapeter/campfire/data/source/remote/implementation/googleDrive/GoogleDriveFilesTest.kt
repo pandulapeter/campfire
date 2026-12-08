@@ -36,7 +36,7 @@ class GoogleDriveFilesTest {
         val listing = drive.provider().list()
         assertTrue(listing.files.isEmpty())
         val folders = drive.allFiles().filter { it.isFolder }.map { it.appProperties["campfire"] }.toSet()
-        assertEquals(expected = setOf("library", "songs", "setlists", "files", "shared"), actual = folders)
+        assertEquals(expected = setOf("library", "songs", "setlists", "grooves", "files", "shared"), actual = folders)
     }
 
     @Test

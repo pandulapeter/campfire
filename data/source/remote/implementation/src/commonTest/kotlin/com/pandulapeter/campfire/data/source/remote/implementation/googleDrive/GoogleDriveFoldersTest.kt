@@ -39,7 +39,7 @@ class GoogleDriveFoldersTest {
         written(drive.provider(storage).also { it.list() }.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
         drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
         assertEquals(expected = listOf("song.cho"), actual = drive.provider(storage).list().files.map { it.name })
-        assertEquals(expected = 5, actual = drive.allFiles().count { it.isFolder })
+        assertEquals(expected = 6, actual = drive.allFiles().count { it.isFolder })
     }
 
     @Test

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.repository.api.GrooveRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -20,13 +21,14 @@ import kotlinx.coroutines.flow.first
 import org.koin.core.annotation.Single
 
 /**
- * Sync writes song and setlist files behind these two repositories' backs, and pictures and attachments behind the
+ * Sync writes song, setlist, and groove files behind these three repositories' backs, and pictures and attachments behind the
  * image repository's, so it is the one thing that has to tell them to read the library again.
  */
 @Single
 internal class LibrarySyncObserver(
     private val songRepository: SongRepository,
     private val setlistRepository: SetlistRepository,
+    private val grooveRepository: GrooveRepository,
     private val imageRepository: ImageRepository,
 ) : SyncLibraryObserver {
 
@@ -39,12 +41,14 @@ internal class LibrarySyncObserver(
     override suspend fun refresh(keys: Set<SyncKey>) {
         songRepository.refresh(keys.namesOf(LibraryCollections.SONGS))
         setlistRepository.refresh(keys.namesOf(LibraryCollections.SETLISTS))
+        grooveRepository.refresh(keys.namesOf(LibraryCollections.GROOVES))
         if (keys.any { it.kind == LibraryCollections.FILES }) imageRepository.onLibraryImagesChanged()
     }
 
     override suspend fun rescan() {
         songRepository.rescan()
         setlistRepository.rescan()
+        grooveRepository.rescan()
         imageRepository.onLibraryImagesChanged()
     }
 

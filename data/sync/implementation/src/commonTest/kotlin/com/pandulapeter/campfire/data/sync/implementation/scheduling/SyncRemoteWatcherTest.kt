@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.data.sync.implementation.preferencesDocument
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.FakeUserPreferencesRepository
 import com.pandulapeter.campfire.data.sync.implementation.NoSetlistComparison
+import com.pandulapeter.campfire.data.sync.implementation.RecordingGrooveRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingImageRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingSetlistRepository
 import com.pandulapeter.campfire.data.sync.implementation.RecordingSongRepository
@@ -479,7 +480,7 @@ class SyncRemoteWatcherTest {
             folderDocument = folderDocument,
             steps = steps,
             indexStore = SyncIndexStore(FakeSyncIndexLocalSource(onSaveIndex = runs::onSaveIndex), environment),
-            libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingImageRepository()), environment),
+            libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(RecordingSongRepository(), RecordingSetlistRepository(), RecordingGrooveRepository(), RecordingImageRepository()), environment),
             stateHolder = stateHolder,
             environment = environment,
         )

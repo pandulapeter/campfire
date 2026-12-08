@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation
 
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
@@ -75,6 +76,28 @@ abstract class TwoDeviceSyncTest {
 
         val expected = sharedContents() + ("song_4.cho" to "Edited on B")
         assertEverywhere(expected, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a groove saved on one device reaches the other in its own folder and its deletion follows`() = cloudTest {
+        val groove = SyncKey(kind = LibraryCollections.GROOVES, name = "folk.groove")
+        val (a, b) = devicesInStep()
+        a.library.files[groove] = "{x_campfire_style: name=\"Folk\"}".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+        assertEquals("{x_campfire_style: name=\"Folk\"}", b.contents["folk.groove"])
+        assertTrue(cloud.view().files.any { it.first == groove }, "The groove in the cloud folder's grooves")
+        b.library.files[groove] = "{x_campfire_style: name=\"Folk\" time=\"3/4\"}".encodeToByteArray()
+        b.sync(cloud)
+        a.sync(cloud)
+        assertEverywhere(sharedContents() + ("folk.groove" to "{x_campfire_style: name=\"Folk\" time=\"3/4\"}"), a, b)
+
+        a.library.files -= groove
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
         assertConverges(a, b)
     }
 
