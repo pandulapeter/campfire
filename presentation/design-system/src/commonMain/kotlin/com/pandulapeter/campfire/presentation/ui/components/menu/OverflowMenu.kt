@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
@@ -89,20 +91,24 @@ fun OverflowMenu(
     ) {
         button(state::open)
         DropdownMenu(
+            // Material pads the entries above and below outside their scroll, so a menu that scrolls cuts its entries
+            // off at a blank strip on either edge. The padding is drawn inside the scroll instead (the spacers around the
+            // content): Material's own is measured and then placed outside the menu, which its surface clips away.
             modifier = Modifier.layout { measurable, constraints ->
+                val padding = MENU_VERTICAL_PADDING.roundToPx()
                 val limit = cutMenuHeightPx(
                     limit = popupRoom.menuHeightPx(this, anchor),
-                    contentHeight = measurable.maxIntrinsicHeight(constraints.maxWidth),
-                    padding = MENU_VERTICAL_PADDING.roundToPx(),
+                    contentHeight = measurable.maxIntrinsicHeight(constraints.maxWidth) - 2 * padding,
+                    padding = padding,
                     entryHeight = MENU_ENTRY_HEIGHT.roundToPx(),
                 )
                 val placeable = measurable.measure(
                     constraints.copy(
-                        minHeight = minOf(constraints.minHeight, limit),
-                        maxHeight = minOf(constraints.maxHeight, limit),
+                        minHeight = minOf(constraints.minHeight, limit) + 2 * padding,
+                        maxHeight = minOf(constraints.maxHeight, limit) + 2 * padding,
                     ),
                 )
-                layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+                layout(placeable.width, placeable.height - 2 * padding) { placeable.placeRelative(0, -padding) }
             },
             expanded = isShown,
             onDismissRequest = state::dismiss,
@@ -111,7 +117,9 @@ fun OverflowMenu(
             shape = MaterialTheme.shapes.large,
             properties = PopupProperties(focusable = isFocusable),
         ) {
+            Spacer(modifier = Modifier.height(MENU_VERTICAL_PADDING))
             content(state::select)
+            Spacer(modifier = Modifier.height(MENU_VERTICAL_PADDING))
         }
     }
     if (!isFocusable) {
@@ -133,7 +141,10 @@ internal fun cutMenuHeightPx(limit: Int, contentHeight: Int, padding: Int, entry
     return if (entries < 1) limit else 2 * padding + entries * entryHeight + entryHeight / 2
 }
 
-/** Material's own padding above and below a dropdown's entries (its `DropdownMenuVerticalPadding`, internal). */
+/**
+ * Material's own padding above and below a dropdown's entries (its `DropdownMenuVerticalPadding`, internal), which the
+ * menu draws inside its scroll instead.
+ */
 private val MENU_VERTICAL_PADDING = 8.dp
 
 /** The height of a [CampfireMenuItem] on one line. */
