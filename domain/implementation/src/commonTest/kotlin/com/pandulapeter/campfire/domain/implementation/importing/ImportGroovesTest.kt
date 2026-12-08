@@ -116,13 +116,45 @@ class ImportGroovesTest {
     }
 
     @Test
-    fun `a file holding no style is skipped`() = runTest {
+    fun `a file picked by itself holding no style is skipped`() = runTest {
         val skipped = mutableListOf<String>()
 
-        val grooves = GroovePlanner.plan(listOf(file("notes.groove", "Just words")), emptyList(), repository::parseGroove, skipped::add)
+        val grooves = GroovePlanner.plan(
+            files = listOf(GroovePlanner.IncomingGroove(file("notes.groove", "Just words"), isFromArchive = false)),
+            libraryGrooves = emptyList(),
+            parse = repository::parseGroove,
+            onSkipped = skipped::add,
+        )
 
         assertEquals(emptyList(), grooves)
         assertEquals(listOf("notes.groove"), skipped)
+    }
+
+    @Test
+    fun `a file of an archive holding no style is new and written with its text`() = runTest {
+        val plan = planArchive(file("notes.groove", "Just words"))
+
+        assertEquals(listOf("notes.groove" to ImportPlan.Status.NEW), plan.grooves.map { it.fileName to it.status })
+        write(plan)
+        assertEquals(mapOf("notes.groove" to "Just words"), repository.files)
+    }
+
+    @Test
+    fun `two different styleless grooves of one archive are both written`() = runTest {
+        val plan = planArchive(file("notes.groove", "Just words"), file("later.groove", "Other words"))
+
+        assertEquals(listOf(ImportPlan.Status.NEW, ImportPlan.Status.NEW), plan.grooves.map { it.status })
+        write(plan)
+        assertEquals(mapOf("notes.groove" to "Just words", "later.groove" to "Other words"), repository.files)
+    }
+
+    @Test
+    fun `a styleless groove the library holds is the same groove`() = runTest {
+        repository.files["mine.groove"] = "Just words"
+
+        val plan = planArchive(file("notes.groove", "Just words"))
+
+        assertEquals(listOf("mine.groove" to ImportPlan.Status.IDENTICAL), plan.grooves.map { it.fileName to it.status })
     }
 
     @Test
@@ -135,8 +167,17 @@ class ImportGroovesTest {
         assertEquals(emptyMap(), repository.files)
     }
 
-    private suspend fun plan(vararg files: ImportedFile) = ImportPlan(
-        grooves = GroovePlanner.plan(files.toList(), repository.loadGroovesIfNeeded(), repository::parseGroove) {},
+    private suspend fun plan(vararg files: ImportedFile) = plan(files.toList(), isFromArchive = false)
+
+    private suspend fun planArchive(vararg files: ImportedFile) = plan(files.toList(), isFromArchive = true)
+
+    private suspend fun plan(files: List<ImportedFile>, isFromArchive: Boolean) = ImportPlan(
+        grooves = GroovePlanner.plan(
+            files = files.map { GroovePlanner.IncomingGroove(it, isFromArchive) },
+            libraryGrooves = repository.loadGroovesIfNeeded(),
+            parse = repository::parseGroove,
+            onSkipped = {},
+        ),
     )
 
     private suspend fun write(plan: ImportPlan, choices: ImportChoices = ImportChoices()) = ImportGrooves(repository, Logger {})(plan, choices, ImportResult())

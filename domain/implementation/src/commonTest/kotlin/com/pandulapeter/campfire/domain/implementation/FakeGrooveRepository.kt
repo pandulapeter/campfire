@@ -48,7 +48,10 @@ internal class FakeGrooveRepository(
         return saveGroove(freeName(desiredName(text)), text)
     }
 
-    override suspend fun parseGroove(text: String) = ChordProBacking.stylesIn(text).firstOrNull()?.let { grooveOf(desiredName(text), text) }
+    override suspend fun parseGroove(fileName: String, text: String) = grooveOf(
+        fileName = ChordProBacking.stylesIn(text).firstOrNull()?.name?.takeIf { it.isNotBlank() }?.let { desiredName(text) } ?: fileName,
+        text = text,
+    )
 
     override suspend fun importGroove(groove: Groove, shouldReplace: Boolean) =
         saveGroove(if (shouldReplace) groove.fileName else freeName(groove.fileName), groove.text)

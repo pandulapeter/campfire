@@ -59,7 +59,7 @@ interface GrooveRepository {
     suspend fun renameGroove(fileName: String, rename: (text: String) -> String?): Groove?
 
     /** See `GrooveLocalSource.parseGroove`. */
-    suspend fun parseGroove(text: String): Groove?
+    suspend fun parseGroove(fileName: String, text: String): Groove
 
     /**
      * Writes an imported groove under the file name it carries, suffixed until it is free unless [shouldReplace] says

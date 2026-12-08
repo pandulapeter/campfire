@@ -87,7 +87,7 @@ internal class GrooveRepositoryImpl(
         }
     }
 
-    override suspend fun parseGroove(text: String) = grooveLocalSource.parseGroove(text)
+    override suspend fun parseGroove(fileName: String, text: String) = grooveLocalSource.parseGroove(fileName, text)
 
     override suspend fun importGroove(groove: Groove, shouldReplace: Boolean) = writing {
         grooveLocalSource.importGroove(groove, shouldReplace).also { libraryChanges.onLibraryChanged() }

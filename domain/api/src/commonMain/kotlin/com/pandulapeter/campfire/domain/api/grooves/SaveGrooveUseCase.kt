@@ -17,7 +17,9 @@ interface SaveGrooveUseCase {
     /**
      * Writes [style], normalized, as the style block a groove file holds, and returns the groove it became. With
      * [fileName] it is written over that groove (Save; a file deleted meanwhile is written again); without one it is a
-     * new groove (Save as new), its file named by the style's name, normalized, and numbered beside a taken name.
+     * new groove (Save as new), its file named by the style's name, normalized, and numbered beside a taken name: a new
+     * groove's [style] must have a name, or this throws [IllegalArgumentException]. One saved over a file may have none,
+     * since the library lists a groove whose style names nothing by its file's name.
      */
     suspend operator fun invoke(style: BackingStyle, fileName: String?): Groove
 }

@@ -21,7 +21,12 @@ internal class SaveGrooveUseCaseImpl(
 ) : SaveGrooveUseCase {
 
     override suspend operator fun invoke(style: BackingStyle, fileName: String?) = grooveTextOf(style).let { text ->
-        if (fileName == null) grooveRepository.createGroove(text) else grooveRepository.saveGroove(fileName, text)
+        if (fileName == null) {
+            require(style.name.isNotBlank()) { "A new groove needs a name." }
+            grooveRepository.createGroove(text)
+        } else {
+            grooveRepository.saveGroove(fileName, text)
+        }
     }
 
     /** What a groove file holds: the style block alone, as `ChordProBacking.linesOf` writes it, each line ended. */

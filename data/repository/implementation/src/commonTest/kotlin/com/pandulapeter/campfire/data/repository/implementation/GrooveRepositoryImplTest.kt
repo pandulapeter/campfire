@@ -121,7 +121,7 @@ class GrooveRepositoryImplTest {
             return saveGroove(nameOf(text), text)
         }
 
-        override suspend fun parseGroove(text: String) = groove(nameOf(text), text)
+        override suspend fun parseGroove(fileName: String, text: String) = groove(nameOf(text), text)
 
         override suspend fun importGroove(groove: Groove, shouldReplace: Boolean) = saveGroove(groove.fileName, groove.text)
 

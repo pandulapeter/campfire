@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** A groove saved, listed, renamed, and deleted through the use cases the Backing screen calls. */
@@ -45,6 +46,21 @@ class GrooveUseCasesTest {
         assertEquals(3, ChordProBacking.stylesIn(repository.files.getValue("folk_strum.groove")).single().beats)
         LoadGroovesUseCaseImpl(repository)()
         assertEquals(2, GetGroovesUseCaseImpl(repository)().first().data?.size)
+    }
+
+    @Test
+    fun `a new groove whose style has no name is refused and nothing is written`() = runTest {
+        assertFailsWith<IllegalArgumentException> { SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = " "), fileName = null) }
+        assertEquals(emptyMap(), repository.files)
+    }
+
+    @Test
+    fun `a style with no name saved over a library groove is written`() = runTest {
+        repository.files["notes.groove"] = "Not a style"
+
+        SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = ""), fileName = "notes.groove")
+
+        assertEquals(listOf(""), ChordProBacking.stylesIn(repository.files.getValue("notes.groove")).map { it.name })
     }
 
     @Test

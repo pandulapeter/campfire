@@ -41,10 +41,11 @@ interface GrooveLocalSource {
     suspend fun renameGroove(fileName: String, text: String): Groove
 
     /**
-     * Reads an incoming `.groove` file: its first style, written as this source writes one, under the file name its
-     * name would get. Null where [text] holds no style.
+     * Reads an incoming `.groove` file called [fileName]: its first style, written as this source writes one, under the
+     * file name its name would get. Where [text] holds no style, or one without a name, it is named by [fileName]'s base
+     * name, as the library lists such a file, so that a backup brings back every groove it listed.
      */
-    suspend fun parseGroove(text: String): Groove?
+    suspend fun parseGroove(fileName: String, text: String): Groove
 
     /**
      * Writes [groove] under the file name it carries, suffixed until it is free unless [shouldReplace] says otherwise, and

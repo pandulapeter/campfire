@@ -86,8 +86,9 @@ internal class GrooveLocalSourceImpl(
         return checkNotNull(moved).copy(fileName = newName)
     }
 
-    override suspend fun parseGroove(text: String): Groove? = withContext(Dispatchers.Default) {
-        styleNameIn(text)?.let { name -> Groove(fileName = grooveFileName(name), name = name, text = text, size = 0) }
+    override suspend fun parseGroove(fileName: String, text: String): Groove = withContext(Dispatchers.Default) {
+        val name = styleNameIn(text) ?: fileName.withoutExtension()
+        Groove(fileName = grooveFileName(name), name = name, text = text, size = 0)
     }
 
     override suspend fun importGroove(groove: Groove, shouldReplace: Boolean): Groove {

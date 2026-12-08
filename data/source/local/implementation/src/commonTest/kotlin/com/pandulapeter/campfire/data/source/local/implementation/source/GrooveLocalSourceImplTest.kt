@@ -87,15 +87,26 @@ class GrooveLocalSourceImplTest {
     }
 
     @Test
-    fun `an incoming groove is named by its style and a text with no style is none`() = runTest {
-        assertEquals("folk.groove", localSource.parseGroove(groove("Folk"))?.fileName)
-        assertNull(localSource.parseGroove("{title: A song}\n[G]Words"))
+    fun `an incoming groove is named by its style`() = runTest {
+        assertEquals("folk.groove", localSource.parseGroove("mine.groove", groove("Folk")).fileName)
+    }
+
+    @Test
+    fun `an incoming groove holding no style or one without a name is named by its file`() = runTest {
+        val styleless = "{title: A song}\n[G]Words"
+        val nameless = groove("")
+
+        val noStyle = localSource.parseGroove("later.groove", styleless)
+        val noName = localSource.parseGroove("untitled_2.groove", nameless)
+
+        assertEquals(listOf("later.groove", "later", styleless), listOf(noStyle.fileName, noStyle.name, noStyle.text))
+        assertEquals(listOf("untitled_2.groove", "untitled_2", nameless), listOf(noName.fileName, noName.name, noName.text))
     }
 
     @Test
     fun `an import numbers a taken name unless it replaces`() = runTest {
         localSource.createGroove(groove("Folk"))
-        val incoming = checkNotNull(localSource.parseGroove(groove("Folk") + "{x_campfire_track: pad: ~}\n"))
+        val incoming = localSource.parseGroove("folk.groove", groove("Folk") + "{x_campfire_track: pad: ~}\n")
 
         assertEquals("folk_2.groove", localSource.importGroove(incoming, shouldReplace = false).fileName)
         assertEquals("folk.groove", localSource.importGroove(incoming, shouldReplace = true).fileName)

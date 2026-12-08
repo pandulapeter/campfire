@@ -118,6 +118,12 @@ internal class ImportApp : AutoCloseable {
         return library.walkTopDown().filter { it.isFile }.associate { it.relativeTo(library).invariantSeparatorsPath to Sha256.hashToHex(it.readBytes()) }
     }
 
+    /** Writes [text] straight into the library file at [path] (relative to `library/`), as another version or a hand would. */
+    fun writeLibraryFile(path: String, text: String) = File(File(root, "library"), path).run {
+        parentFile.mkdirs()
+        writeText(text)
+    }
+
     /** The text of the library file at [path] (relative to `library/`), for a difference to be explained by. */
     fun libraryText(path: String) = File(File(root, "library"), path).readText()
 

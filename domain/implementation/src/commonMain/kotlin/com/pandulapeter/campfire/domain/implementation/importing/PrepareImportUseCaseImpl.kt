@@ -77,7 +77,7 @@ internal class PrepareImportUseCaseImpl(
     private suspend fun plan(files: List<ImportedFile>, onProgress: (ImportProgress) -> Unit): ImportPlan {
         val songFiles = mutableListOf<IncomingFile>()
         val setlistFiles = mutableListOf<IncomingFile>()
-        val grooveFiles = mutableListOf<ImportedFile>()
+        val grooveFiles = mutableListOf<GroovePlanner.IncomingGroove>()
         val documentFiles = mutableListOf<IncomingFile>()
         val imageFiles = mutableListOf<ImportedFile>()
         val triage = ImportTriage()
@@ -118,7 +118,7 @@ internal class PrepareImportUseCaseImpl(
                     val incoming = IncomingFile(file = file, origin = origin)
                     when (extension) {
                         SETLIST_EXTENSION -> setlistFiles += incoming
-                        GROOVE_EXTENSION -> grooveFiles += file
+                        GROOVE_EXTENSION -> grooveFiles += GroovePlanner.IncomingGroove(file = file, isFromArchive = origin != null)
                         in DOCUMENT_EXTENSIONS -> documentFiles += incoming
                         else -> songFiles += incoming
                     }
