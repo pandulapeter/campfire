@@ -82,6 +82,17 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a final or double bar line given a repeat is a plain bar line once the repeat is taken off`() {
+        listOf("| G | C |.", "|| G | C |").forEach { row ->
+            val repeated = ChordProGridSections.withPasses(chart("Verse" to row), 0, 2)
+            assertEquals("|: G | C :|", repeated.lines()[2])
+            val once = ChordProGridSections.withPasses(repeated, 0, 1)
+            assertEquals(chart("Verse" to "| G | C |"), once)
+            assertEquals(listOf("Verse" to "G C"), heard(once))
+        }
+    }
+
+    @Test
     fun `a label is written in each form a start of grid can take`() {
         fun relabel(line: String, label: String?) = ChordProGridSections.withLabel(text(line, "| G |", "{end_of_grid}"), 0, label).lines().first()
         assertEquals("{start_of_grid: label=\"Chorus\"}", relabel("{start_of_grid}", "Chorus"))

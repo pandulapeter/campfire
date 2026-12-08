@@ -83,7 +83,8 @@ label, the passes, a bar appended, a section added, duplicated, moved, or remove
 - **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
   counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
   text after its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is
-  no count to the playback.
+  no count to the playback. Repeat signs replace the section's outer bar lines, so a final (`|.`) or double (`||`) one given a
+  repeat is a plain bar line once the repeat is taken off.
 - **A chart grows as a chart is written**: a bar appended ends the last row until it holds four bars (or the first
   row's number, where more), then starts a row inside the section's repeat.
 - A section is moved by swapping it with its neighbour, whatever stands between them (a song's lyrics) staying put, one

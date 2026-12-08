@@ -51,6 +51,8 @@ internal object GridSectionPasses {
      * [text] with the grid [environment] played [passes] times: its first bar opened by `|:` and its last closed by `:|`
      * for two passes or more, a count after it for three or more, and plain bar lines with no count for one. Unchanged
      * where the grid's repeats are its own ([passesOf]) or it plays that many already; every other character is kept.
+     * Repeat signs replace the section's outer bar lines, so a final (`|.`) or double (`||`) one given a repeat is a plain
+     * bar line once the repeat is taken off.
      */
     fun withPasses(text: String, environment: Int, passes: Int): String {
         val edit = GridEdit(text, environment)
