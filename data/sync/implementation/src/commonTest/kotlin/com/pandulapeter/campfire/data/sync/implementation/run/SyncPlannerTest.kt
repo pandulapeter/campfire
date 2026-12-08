@@ -210,6 +210,27 @@ class SyncPlannerTest {
         )
     }
 
+    /**
+     * A song renamed back onto a name another device renamed it away from: a listing older than the folder may show that
+     * name still, so a twin found there is asked about before it is recorded in step.
+     */
+    @Test
+    fun `a file met for the first time holding bytes the pass deletes remotely under another name is marked to be asked about`() {
+        val renamed = SyncKey(LibraryCollections.SONGS, "Artist - Old title.cho")
+        assertEquals(
+            expected = listOf(
+                SyncOperation.Resolve(SONG, revision = "r1", isTwinOfDeletion = true),
+                SyncOperation.DeleteRemote(renamed, revision = "r2"),
+            ),
+            actual = SyncPlanner.plan(
+                local = listOf(local(SONG, "a")),
+                remote = listOf(remote(SONG, "r1"), remote(renamed, "r2")),
+                index = mapOf(renamed to entry(hash = "a", revision = "r2")),
+                referencing = CAMPFIRE_REFERENCING,
+            ),
+        )
+    }
+
     /** Songs and setlists are separate folders, so the same name in each is two different files. */
     @Test
     fun `the same name in the two folders is two files`() {

@@ -65,6 +65,8 @@ internal class GoogleDriveSyncProvider(
 
     override val redirect = configuration.redirect
 
+    override val confirmsAbsences = true
+
     private val isNative = configuration.redirect == null
 
     override val nativeScopes = if (isNative) listOf(SCOPE) else emptyList()

@@ -80,8 +80,16 @@ internal sealed interface SyncOperation {
      * remote one is written next to it under a free one, exactly as an import that collides would be - the other way
      * round for a file the index has never seen, and except a setlist whose versions differ only in the day each
      * device gave it, which takes the remote one (see `ConflictResolver`).
+     *
+     * [isTwinOfDeletion]: the index has never seen the file, and the same plan deletes the bytes it holds here from the
+     * folder under another name. Found the same on both sides, it is a rename that a listing older than the folder may
+     * show under both names, so it is asked of the folder (`SyncFolder.stillHolds`) before it is recorded in step.
      */
-    data class Resolve(override val key: SyncKey, val revision: String) : SyncOperation
+    data class Resolve(
+        override val key: SyncKey,
+        val revision: String,
+        val isTwinOfDeletion: Boolean = false,
+    ) : SyncOperation
 
     /** Gone from both sides, so the index entry goes too. */
     data class Forget(override val key: SyncKey) : SyncOperation

@@ -150,9 +150,16 @@ interface SyncFolder {
      * A service whose listings are whole, as [list] asks, answers none without a request, as this default does. One whose
      * listings may leave a file out (an eventually consistent search, a paging fault) must answer, or a run that lists
      * wrongly deletes the file here, and one killed before its index is saved then deletes the folder's copy too, as this
-     * device's own deletion. Throws what the other calls throw.
+     * device's own deletion; it says so with [confirmsAbsences]. Throws what the other calls throw.
      */
     suspend fun stillHolds(files: List<RemoteDeletion>): Set<RemoteDeletion> = emptySet()
+
+    /**
+     * Whether [stillHolds] answers truthfully, which a service whose listings may be wrong must. The engine then also
+     * asks it about a file a listing names, where a listing older than the folder could still show one another device
+     * deleted; one whose listings are whole is asked about nothing it lists, since its answer would be none.
+     */
+    val confirmsAbsences: Boolean get() = false
 
     // Documents
 

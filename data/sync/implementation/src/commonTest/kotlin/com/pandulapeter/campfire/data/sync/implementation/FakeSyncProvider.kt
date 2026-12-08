@@ -67,7 +67,7 @@ internal class FakeSyncProvider(
     private val account: SyncAccount? = null,
     private val ignoresCase: Boolean = false,
     private val resolvesListedNames: Boolean = false,
-    val confirmsAbsences: Boolean = false,
+    override val confirmsAbsences: Boolean = false,
     override val id: SyncProviderId = SyncProviderId.DROPBOX,
     override val redirect: OAuthRedirectConfiguration? = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
 ) : SyncProvider {

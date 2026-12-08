@@ -77,6 +77,12 @@
   - A listing older than what this device last read or wrote is outside the contract (`SyncFolder.list`): one still
     naming a file deleted since makes a local file of the same bytes look in step, so it is never uploaded, and the
     next run deletes it here. The simulation's stale listings go back no further than the device's last run.
+  - Drive's listings break that for other devices' deletions (one in sixteen still shows a file trashed up to 30 s
+    before), and a rename back onto a name another device just renamed away from then lists at both names with the same
+    bytes. So a file the index has never seen, the same on both sides, whose bytes the plan deletes remotely under
+    another name (`SyncOperation.Resolve.isTwinOfDeletion`) is asked of `stillHolds` before it is recorded in step, and
+    uploaded over the revision listed if the folder no longer holds it: one request per such rename, and none from a
+    provider that does not confirm absences (`SyncFolder.confirmsAbsences`), whose listings are whole.
 - **Failures**: only `SyncRunEndingException`s end a run. `CancellationException` is caught *first* and rethrown. A
   failed or still contested file is named beside `lastSyncedAt`, which any run that got to the end moves. A run ending
   in a non-`Exception` throwable rescans the whole library if any operation had finished, since it may have come

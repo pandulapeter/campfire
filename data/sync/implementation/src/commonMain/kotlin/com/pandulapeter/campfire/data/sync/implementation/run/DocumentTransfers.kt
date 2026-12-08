@@ -13,6 +13,8 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncSummary
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
@@ -166,10 +168,9 @@ internal class DocumentTransfers(
         val key = operation.key
         val local = libraryFileLocalSource.readLibraryFile(key.kind, key.name) ?: return OperationOutcome()
         // The two sides changed to the same thing, which is not a conflict at all - the same edit made twice.
-        if (isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) {
-            return OperationOutcome(entries = mapOf(key to SyncIndexEntry(localHashOf(key, local), operation.revision)))
-        }
+        if (isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) return inStep(pass, operation, local, operation.revision)
         val remote = pass.downloadWithinLimit(key)
+        if (operation.isTwinOfDeletion && remote.bytes.contentEquals(local)) return inStep(pass, operation, local, remote.revision)
         // Uploaded over the revision it was compared with, so that a version that moved on again since is a conflict.
         return conflictResolver.resolveWith(
             pass = pass,
@@ -180,6 +181,26 @@ internal class DocumentTransfers(
             indexEntry = pass.index[key],
             isFirstMeeting = isFirstMeeting,
         )
+    }
+
+    /**
+     * Records the two sides in step, except a twin of a deletion ([SyncOperation.Resolve.isTwinOfDeletion]) that the
+     * folder no longer holds, which goes up instead: the listing showed a file another device had deleted, and recorded
+     * in step, the next run would read its absence as a deletion and delete the only copy here, the rename's old name
+     * being gone from the folder by then. Uploaded over the revision listed, which writes a deleted file again. Asked only
+     * of a provider that answers ([SyncFolder.confirmsAbsences]): one whose listings are whole never shows such a file.
+     */
+    private suspend fun inStep(pass: SyncPass, operation: SyncOperation.Resolve, local: ByteArray, revision: String): OperationOutcome {
+        val key = operation.key
+        val provider = pass.run.provider
+        if (operation.isTwinOfDeletion && provider.confirmsAbsences) {
+            val asked = RemoteDeletion(kind = key.kind, name = key.name, expectedRevision = revision)
+            if (asked !in provider.stillHolds(listOf(asked))) {
+                logger.log("Sync: the folder no longer holds a file its listing named beside a rename, so it goes up again")
+                return upload(pass, SyncOperation.Upload(key, expectedRevision = revision))
+            }
+        }
+        return OperationOutcome(entries = mapOf(key to SyncIndexEntry(localHashOf(key, local), revision)))
     }
 
     private fun isSameContent(pass: SyncPass, local: ByteArray, remoteContentHash: String?) =

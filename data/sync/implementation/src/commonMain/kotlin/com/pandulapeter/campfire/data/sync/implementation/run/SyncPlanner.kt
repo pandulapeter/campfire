@@ -34,7 +34,10 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
  * name, or a document held twice), the renamed file reads as that file unchanged, and a deletion of it elsewhere would win
  * while the rename's other half deletes the old name from the folder. So a pass never deletes one version on both
  * sides: a local deletion of bytes the same plan deletes remotely under another name puts the file back instead, and so
- * does, the other way round, a download over a local file the index calls unchanged ([withOverwrittenBytesKept]).
+ * does, the other way round, a download over a local file the index calls unchanged ([withOverwrittenBytesKept]). A
+ * file both sides hold that the index has never seen, holding such bytes here, is that rename's other half, unless the
+ * listing is older than the folder and still shows it after another device deleted it: it is marked for the engine to
+ * ask the folder about ([SyncOperation.Resolve.isTwinOfDeletion]).
  *
  * Content files (a [SyncCollection.Role.CONTENT_FILE] collection: in Campfire, pictures and attachments) follow the
  * documents that name them ([SyncReferences]), by one more rule, the twin of the edit beating the deletion: **a
@@ -78,10 +81,11 @@ internal object SyncPlanner {
         return kept.copy(
             operations = operations.map { operation ->
                 val hash = localByKey[operation.key]?.hash
-                if (operation is SyncOperation.DeleteLocal && (operation.key.kind to hash) in deletedRemotely) {
-                    SyncOperation.Upload(operation.key, expectedRevision = null)
-                } else {
-                    operation
+                val isDeletedRemotely = (operation.key.kind to hash) in deletedRemotely
+                when {
+                    operation is SyncOperation.DeleteLocal && isDeletedRemotely -> SyncOperation.Upload(operation.key, expectedRevision = null)
+                    operation is SyncOperation.Resolve && isDeletedRemotely && operation.key !in index -> operation.copy(isTwinOfDeletion = true)
+                    else -> operation
                 }
             },
         )

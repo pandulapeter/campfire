@@ -10,12 +10,14 @@
 package com.pandulapeter.campfire.data.sync.implementation.run
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.librarySongs
+import com.pandulapeter.campfire.data.sync.implementation.renamedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
@@ -96,6 +98,29 @@ class SyncEngineAbsenceTest {
         synchronize(FakeLibraryFileLocalSource(files = library), provider, syncedIndexOf(library))
 
         assertTrue(provider.stillHoldsCalls.isEmpty())
+    }
+
+    /**
+     * Another device renamed the song away from a name, and this one renamed it back while its listing still showed the
+     * old name, deleted since, beside the new one: recorded in step, the old name would read as deleted from the folder
+     * by the next run, which would delete the only copy left here, the rename's new name being gone from the folder too.
+     */
+    @Test
+    fun `a song renamed back onto a name a stale listing still shows goes up again`() = runTest {
+        val bytes = "Song".encodeToByteArray()
+        val provider = FakeSyncProvider(files = mapOf(song("hallelujah") to bytes), confirmsAbsences = true)
+        provider.upload(LibraryCollections.SONGS, song("cafe").name, bytes, expectedRevision = null)
+        provider.delete(listOf(RemoteDeletion(LibraryCollections.SONGS, song("hallelujah").name, expectedRevision = "r1")))
+        val local = FakeLibraryFileLocalSource(files = mapOf(song("hallelujah") to bytes))
+        val index = renamedIndexOf(song("cafe") to bytes, revision = provider.files.getValue(song("cafe")).second)
+        provider.listingFault = FakeSyncProvider.ListingFault.Stale(writesAgo = 1, notBefore = 0)
+
+        // The rename's old name is the whole index, which the deletion guard would otherwise ask about.
+        val first = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, index, deletionPolicy = SyncDeletionPolicy.DELETE_REMOTELY))
+        synchronize(local, provider, first.index)
+
+        assertEquals(mapOf(song("hallelujah") to "Song"), local.files.mapValues { it.value.decodeToString() })
+        assertEquals(mapOf(song("hallelujah") to "Song"), provider.files.mapValues { it.value.first.decodeToString() })
     }
 
     @Test
