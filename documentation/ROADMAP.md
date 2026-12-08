@@ -36,6 +36,10 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - Add ability to make notes / markups on music
+- **An interactive editor beside the text**: the editor's Preview (or a tab of its own beside it) becomes a place to
+  edit the song as it is drawn, reusing the controls built for the Backing screen's chart and the chord pickers: a
+  chord picked, moved over another syllable, or removed; a section renamed, repeated, moved, or removed; a line or a bar
+  added; every change written into the ChordPro text the other tab shows, with Undo and Redo shared between the two.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
