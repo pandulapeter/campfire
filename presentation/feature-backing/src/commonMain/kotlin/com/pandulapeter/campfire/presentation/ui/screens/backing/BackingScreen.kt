@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -157,7 +158,7 @@ fun BackingScreen(
                     onTyped = edits::type,
                     onUndo = { controller.undoBacking() },
                     onRedo = { controller.redoBacking() },
-                    problems = { null },
+                    problems = rememberChordProProblems(settled),
                     contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 )
             } else {

@@ -81,10 +81,10 @@ key leaves numbers nothing to count from.
   spelling are taken off (a span only loses what sets it), else `<b>`, `<i>`, or `<u>` wraps it, line by line, since
   markup is read within one. Only where the parser reads markup (a lyric line, a comment's value); a tab, grid,
   delegated, other directive, Campfire 3 heading (`{c: Verse 1}` with no environment open), or `#` line is left alone.
-- **What abc2svg complains about in a tune is drawn in the error colour** (`rememberAbcProblems`): each tune is
-  engraved for its messages half a second after typing stops, apart from the preview (whose tune is the reader's, a
-  part or no title), so the positions are the text's; the marks follow edits made since, those inside one dropped until
-  the next check. The page is `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
+- **What abc2svg and the ChordPro problem reader find is drawn in the error colour** (`rememberFieldProblems`), half a
+  second after typing stops: each tune engraved for its messages apart from the preview (whose tune is the reader's), so
+  positions are the text's; marks follow later edits, those inside one dropped until the next check. The page is
+  `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
 
 ## Preview
 

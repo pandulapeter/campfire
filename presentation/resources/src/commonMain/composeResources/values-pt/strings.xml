@@ -1181,6 +1181,20 @@
     <string name="song_editor_draft_restored">As alterações não salvas foram restauradas</string>
     <string name="song_editor_file_gone">O arquivo desta música não está mais na biblioteca. Salve para colocá-lo de volta.</string>
     <string name="song_editor_untitled">Dê um título à música para salvá-la</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notação: %1$s</string>
+    <string name="field_problem_unknown_instrument">O Campfire não conhece este instrumento, por isso esta faixa fica em silêncio.</string>
+    <string name="field_problem_unreadable_step">Este passo não pode ser lido, por isso soa como uma pausa.</string>
+    <string name="field_problem_bar_off_resolution">Os passos deste compasso não se encaixam na grade do estilo: ele soa como está escrito, mas não pode ser editado na grade de passos.</string>
+    <string name="field_problem_meter_not_filled">Os compassos de nenhuma faixa se encaixam nesta fórmula de compasso.</string>
+    <string name="field_problem_unreadable_meter">Isto não é uma fórmula de compasso, por isso o estilo soa como está escrito para 4/4.</string>
+    <string name="field_problem_unreadable_track">Esta linha não nomeia nenhum instrumento antes dos dois-pontos, por isso nada dela soa.</string>
+    <string name="field_problem_track_without_style">Esta faixa vem antes de qualquer estilo, por isso nada dela soa.</string>
+    <string name="field_problem_unreadable_cell">Isto não é um acorde nem uma batida, por isso soa silêncio.</string>
+    <string name="field_problem_repeat_left_open">Este |: nunca é fechado com :|, por isso os compassos depois dele soam uma vez.</string>
+    <string name="field_problem_repeat_without_start">Este :| não tem um |: antes, por isso repete desde o início da grade ou desde a repetição anterior.</string>
+    <string name="field_problem_count_with_text">Um número de repetições entre outras palavras não é lido, por isso esta linha soa uma vez.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Música anterior</string>

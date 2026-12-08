@@ -26,7 +26,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
-import com.pandulapeter.campfire.presentation.ui.chordProField.AbcProblems
+import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblems
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import kotlinx.coroutines.flow.emptyFlow
@@ -38,8 +38,8 @@ import kotlinx.coroutines.flow.emptyFlow
  * pill's buttons do. A [draft] that moved without the field (an undo, a pill's pick) is put into it with the caret kept
  * next to its text.
  *
- * @param problems What the readers could not make sense of in the field's text, drawn in the error colour (the seam the
- *   problem reader of `:libs:chordpro` is drawn through); null where nothing is known yet.
+ * @param problems What the ChordPro problem reader found in the draft once typing rested (`rememberChordProProblems`), drawn
+ *   in the error colour and named where a mouse rests on it; null where nothing is known yet.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -49,7 +49,7 @@ internal fun BackingTextPane(
     onTyped: (String) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    problems: () -> AbcProblems?,
+    problems: () -> FieldProblems?,
     contentPadding: PaddingValues,
 ) {
     val textFieldState = rememberTextFieldState(draft)
@@ -78,7 +78,7 @@ internal fun BackingTextPane(
         horizontalScrollState = rememberScrollState(),
         contentPadding = contentPadding,
         searchHighlights = { null },
-        abcProblems = problems,
+        problems = problems,
         searchSheetTop = { null },
         selectionReveals = remember { emptyFlow() },
     )

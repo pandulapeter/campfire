@@ -1180,6 +1180,20 @@
     <string name="song_editor_draft_restored">Le modifiche non salvate sono state ripristinate</string>
     <string name="song_editor_file_gone">Il file di questa canzone non è più nella libreria. Salva per rimetterlo.</string>
     <string name="song_editor_untitled">Dai un titolo alla canzone per salvarla</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notazione: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire non conosce questo strumento, quindi questa traccia resta muta.</string>
+    <string name="field_problem_unreadable_step">Questo passo non si può leggere, quindi suona come una pausa.</string>
+    <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nella griglia dello stile: suona come è scritta, ma non si può modificare nella griglia dei passi.</string>
+    <string name="field_problem_meter_not_filled">Le battute di nessuna traccia corrispondono a questa indicazione di tempo.</string>
+    <string name="field_problem_unreadable_meter">Questa non è un’indicazione di tempo, quindi lo stile suona come è scritto per 4/4.</string>
+    <string name="field_problem_unreadable_track">Questa riga non nomina alcuno strumento prima dei due punti, quindi non ne suona nulla.</string>
+    <string name="field_problem_track_without_style">Questa traccia viene prima di ogni stile, quindi non ne suona nulla.</string>
+    <string name="field_problem_unreadable_cell">Questo non è né un accordo né una pennata, quindi suona silenzio.</string>
+    <string name="field_problem_repeat_left_open">Questo |: non viene mai chiuso da :|, quindi le battute che lo seguono suonano una volta.</string>
+    <string name="field_problem_repeat_without_start">Questo :| non ha un |: prima, quindi ripete dall’inizio della griglia o dalla ripetizione precedente.</string>
+    <string name="field_problem_count_with_text">Un numero di ripetizioni tra altre parole non viene letto, quindi questa riga suona una volta.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canzone precedente</string>

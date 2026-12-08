@@ -1,0 +1,102 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.chordProField
+
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.areAnyPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.IntOffset
+import com.pandulapeter.campfire.presentation.ui.components.HoverTooltip
+import kotlin.math.roundToInt
+
+/** The problem a mouse rests on in the field, null while it rests on none. */
+internal class ProblemHover {
+    var hovered by mutableStateOf<HoveredProblem?>(null)
+}
+
+/** A problem a mouse rests on: why it is one, and where it is drawn on the hovered line, in the text layout's pixels. */
+internal data class HoveredProblem(
+    val reason: FieldProblem.Reason,
+    val bounds: Rect,
+)
+
+/**
+ * Follows a mouse over the text, on the main pass and never consuming, so that the field still places the caret and
+ * selects under it: [hover] names the problem under the pointer while no button is held, nothing once one is pressed or
+ * the pointer leaves. Placed where its coordinates are the text layout's, inside the field's margins. A finger never
+ * hovers, so on a touch screen the error colour is all there is.
+ */
+internal fun Modifier.problemHover(
+    hover: ProblemHover,
+    problems: () -> List<FieldProblem>,
+    layout: () -> TextLayoutResult?,
+) = pointerInput(hover) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Main)
+            val change = event.changes.firstOrNull() ?: continue
+            if (change.type != PointerType.Mouse) continue
+            hover.hovered = when (event.type) {
+                PointerEventType.Enter, PointerEventType.Move ->
+                    if (event.buttons.areAnyPressed) null else layout()?.let { problemAt(change.position, it, problems()) }
+                else -> null
+            }
+        }
+    }
+}
+
+/**
+ * The problem whose character [position] is over in [layout], with its part on that line, or null: the character
+ * itself has to be under the pointer, not merely the nearest one to the right of a short line.
+ */
+private fun problemAt(position: Offset, layout: TextLayoutResult, problems: List<FieldProblem>): HoveredProblem? {
+    if (problems.isEmpty()) return null
+    val length = layout.layoutInput.text.length
+    val nearest = layout.getOffsetForPosition(position)
+    val character = listOf(nearest, nearest - 1).firstOrNull { it in 0 until length && layout.getBoundingBox(it).contains(position) } ?: return null
+    val problem = problems.firstOrNull { character in it.range } ?: return null
+    val line = layout.getLineForOffset(character)
+    val first = maxOf(problem.range.first, layout.getLineStart(line))
+    val last = minOf(problem.range.last, layout.getLineEnd(line, visibleEnd = true) - 1, length - 1)
+    return HoveredProblem(reason = problem.reason, bounds = layout.getBoundingBox(first).spanning(layout.getBoundingBox(last)))
+}
+
+/** The smallest rectangle holding both: the two ends of a stretch of one line, whichever direction it runs in. */
+private fun Rect.spanning(other: Rect) = Rect(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
+
+/** [hover]'s reason in a tooltip over the hovered part of its line, in a box whose coordinates are the text layout's. */
+@Composable
+internal fun BoxScope.ProblemTooltip(hover: ProblemHover) {
+    val hovered = hover.hovered ?: return
+    val size = with(LocalDensity.current) { hovered.bounds.size.toDpSize() }
+    HoverTooltip(
+        // Absolute, as the layout's pixels are from the left whatever direction the field is laid out in.
+        modifier = Modifier
+            .align(AbsoluteAlignment.TopLeft)
+            .absoluteOffset { IntOffset(hovered.bounds.left.roundToInt(), hovered.bounds.top.roundToInt()) }
+            .requiredSize(size),
+        label = hovered.reason.text(),
+    )
+}

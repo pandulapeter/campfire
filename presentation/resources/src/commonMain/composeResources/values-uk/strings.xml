@@ -1228,6 +1228,20 @@
     <string name="song_editor_draft_restored">Незбережені зміни відновлено</string>
     <string name="song_editor_file_gone">Файлу цієї пісні більше немає в бібліотеці. Збережи, щоб повернути його.</string>
     <string name="song_editor_untitled">Дай пісні назву, щоб зберегти її</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Нотація: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire не знає цього інструмента, тож ця доріжка мовчить.</string>
+    <string name="field_problem_unreadable_step">Цей крок не вдається прочитати, тож він звучить як пауза.</string>
+    <string name="field_problem_bar_off_resolution">Кроки цього такту не лягають у сітку стилю: він звучить, як записано, але редагувати його в сітці кроків не можна.</string>
+    <string name="field_problem_meter_not_filled">Такти жодної доріжки не відповідають цьому розміру.</string>
+    <string name="field_problem_unreadable_meter">Це не музичний розмір, тож стиль звучить так, як його записано для 4/4.</string>
+    <string name="field_problem_unreadable_track">Цей рядок не називає інструмента перед двокрапкою, тож із нього нічого не звучить.</string>
+    <string name="field_problem_track_without_style">Ця доріжка стоїть перед будь-яким стилем, тож із неї нічого не звучить.</string>
+    <string name="field_problem_unreadable_cell">Це не акорд і не удар, тож тут звучить тиша.</string>
+    <string name="field_problem_repeat_left_open">Цей |: ніде не закривається :|, тож такти після нього звучать один раз.</string>
+    <string name="field_problem_repeat_without_start">Перед цим :| немає |:, тож повтор іде від початку сітки або від попереднього повтору.</string>
+    <string name="field_problem_count_with_text">Кількість повторів серед інших слів не читається, тож цей рядок звучить один раз.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Попередня пісня</string>

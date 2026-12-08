@@ -1180,6 +1180,20 @@
     <string name="song_editor_draft_restored">Οι μη αποθηκευμένες αλλαγές ανακτήθηκαν</string>
     <string name="song_editor_file_gone">Το αρχείο του τραγουδιού δεν υπάρχει πια στη βιβλιοθήκη. Αποθήκευσε για να επανέλθει.</string>
     <string name="song_editor_untitled">Δώσε έναν τίτλο στο τραγούδι για να το αποθηκεύσεις</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Σημειογραφία: %1$s</string>
+    <string name="field_problem_unknown_instrument">Το Campfire δεν γνωρίζει αυτό το όργανο, οπότε αυτό το κανάλι μένει σιωπηλό.</string>
+    <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
+    <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν στο πλέγμα του στυλ: ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>
+    <string name="field_problem_meter_not_filled">Τα μέτρα κανενός καναλιού δεν ταιριάζουν σε αυτόν τον ρυθμικό οπλισμό.</string>
+    <string name="field_problem_unreadable_meter">Αυτό δεν είναι ρυθμικός οπλισμός, οπότε το στυλ ακούγεται όπως είναι γραμμένο για 4/4.</string>
+    <string name="field_problem_unreadable_track">Αυτή η γραμμή δεν ονομάζει όργανο πριν από άνω και κάτω τελεία, οπότε τίποτα από αυτήν δεν ακούγεται.</string>
+    <string name="field_problem_track_without_style">Αυτό το κανάλι βρίσκεται πριν από κάθε στυλ, οπότε τίποτα από αυτό δεν ακούγεται.</string>
+    <string name="field_problem_unreadable_cell">Αυτό δεν είναι ούτε συγχορδία ούτε χτύπημα, οπότε εδώ ακούγεται σιωπή.</string>
+    <string name="field_problem_repeat_left_open">Αυτό το |: δεν κλείνει ποτέ με :|, οπότε τα μέτρα μετά από αυτό ακούγονται μία φορά.</string>
+    <string name="field_problem_repeat_without_start">Αυτό το :| δεν έχει |: πριν από αυτό, οπότε επαναλαμβάνει από την αρχή του πλέγματος ή από την προηγούμενη επανάληψη.</string>
+    <string name="field_problem_count_with_text">Ένας αριθμός επαναλήψεων ανάμεσα σε άλλες λέξεις δεν διαβάζεται, οπότε αυτή η γραμμή ακούγεται μία φορά.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Προηγούμενο τραγούδι</string>

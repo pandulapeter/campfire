@@ -1179,6 +1179,20 @@
     <string name="song_editor_draft_restored">A nem mentett módosítások visszaállítva</string>
     <string name="song_editor_file_gone">A dal fájlja már nincs a könyvtáradban. Mentéssel visszakerül.</string>
     <string name="song_editor_untitled">Mentés előtt adj címet a dalnak</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Kotta: %1$s</string>
+    <string name="field_problem_unknown_instrument">Ezt a hangszert a Campfire nem ismeri, ezért ez a sáv néma marad.</string>
+    <string name="field_problem_unreadable_step">Ez a lépés nem olvasható, ezért szünetként szól.</string>
+    <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek a stílus rácsába: úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>
+    <string name="field_problem_meter_not_filled">Egyik sáv ütemei sem illenek ehhez az ütemmutatóhoz.</string>
+    <string name="field_problem_unreadable_meter">Ez nem ütemmutató, ezért a stílus úgy szól, ahogy 4/4-re írták.</string>
+    <string name="field_problem_unreadable_track">Ez a sor nem nevez meg hangszert kettőspont előtt, ezért semmi sem szól belőle.</string>
+    <string name="field_problem_track_without_style">Ez a sáv minden stílus előtt áll, ezért semmi sem szól belőle.</string>
+    <string name="field_problem_unreadable_cell">Ez se nem akkord, se nem pengetés, ezért csend szól helyette.</string>
+    <string name="field_problem_repeat_left_open">Ezt a |: jelet semmilyen :| nem zárja le, ezért az utána jövő ütemek egyszer szólnak.</string>
+    <string name="field_problem_repeat_without_start">Ez előtt a :| előtt nincs |:, ezért a rács elejétől vagy az előző ismétléstől ismétel.</string>
+    <string name="field_problem_count_with_text">A más szavak közé írt ismétlésszámot nem olvassa, ezért ez a sor egyszer szól.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>

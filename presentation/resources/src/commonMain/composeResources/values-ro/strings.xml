@@ -1228,6 +1228,20 @@
     <string name="song_editor_draft_restored">Modificările nesalvate au fost restaurate</string>
     <string name="song_editor_file_gone">Fișierul acestui cântec nu mai este în bibliotecă. Salvează pentru a-l readuce.</string>
     <string name="song_editor_untitled">Dă-i cântecului un titlu ca să-l poți salva</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notație: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire nu cunoaște acest instrument, așa că această pistă rămâne mută.</string>
+    <string name="field_problem_unreadable_step">Acest pas nu poate fi citit, așa că sună ca o pauză.</string>
+    <string name="field_problem_bar_off_resolution">Pașii acestei măsuri nu se potrivesc cu grila stilului: sună așa cum e scrisă, dar nu poate fi editată în grila de pași.</string>
+    <string name="field_problem_meter_not_filled">Măsurile niciunei piste nu se potrivesc cu această indicație de măsură.</string>
+    <string name="field_problem_unreadable_meter">Aceasta nu e o indicație de măsură, așa că stilul sună așa cum e scris pentru 4/4.</string>
+    <string name="field_problem_unreadable_track">Acest rând nu numește niciun instrument înainte de două puncte, așa că nimic din el nu sună.</string>
+    <string name="field_problem_track_without_style">Această pistă stă înaintea oricărui stil, așa că nimic din ea nu sună.</string>
+    <string name="field_problem_unreadable_cell">Acesta nu e nici acord, nici lovitură, așa că aici sună liniște.</string>
+    <string name="field_problem_repeat_left_open">Acest |: nu e închis niciodată cu :|, așa că măsurile de după el sună o dată.</string>
+    <string name="field_problem_repeat_without_start">Acest :| nu are un |: înainte, așa că repetă de la începutul grilei sau de la repetiția de dinainte.</string>
+    <string name="field_problem_count_with_text">Un număr de repetări printre alte cuvinte nu este citit, așa că acest rând sună o dată.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>

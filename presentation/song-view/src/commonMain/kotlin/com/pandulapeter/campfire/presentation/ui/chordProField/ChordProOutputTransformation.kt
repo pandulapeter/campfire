@@ -35,7 +35,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * The matches of the editor's search are drawn over the tokens, behind the letters, and the current one in a color of
  * its own, which also takes over the letters' color so that they stay legible on it. [searchHighlights] is snapshot
  * state, which the field observes while it runs the transformation, so the matches follow the query as it is typed.
- * [abcProblems] are too, drawn over the tokens in the error colour as the notation engine's checks arrive.
+ * [problems] are too, drawn over the tokens in the error colour as the checks arrive (the notation engine's and the
+ * ChordPro problem reader's).
  */
 internal class ChordProOutputTransformation(
     private val tokenCache: ChordProTokenCache,
@@ -48,7 +49,7 @@ internal class ChordProOutputTransformation(
     private val searchMatch: SpanStyle,
     private val currentSearchMatch: SpanStyle,
     private val searchHighlights: () -> SearchHighlights?,
-    private val abcProblems: () -> AbcProblems?,
+    private val problems: () -> FieldProblems?,
 ) : OutputTransformation {
 
     override fun TextFieldBuffer.transformOutput() {
@@ -67,7 +68,7 @@ internal class ChordProOutputTransformation(
                 token.end,
             )
         }
-        abcProblems()?.rangesIn(originalText)?.forEach { range ->
+        problems()?.problemsIn(originalText)?.forEach { (range) ->
             if (range.last < length) addStyle(invalid, range.first, range.last + 1)
         }
         searchHighlights()?.let { highlights ->
@@ -84,7 +85,7 @@ internal class ChordProOutputTransformation(
         /**
          * The same colours the viewer uses, so that the editor and the preview next to it agree, and the error colour
          * for a line whose value cannot be read, which the song then comes out without, and for a second line of what
-         * a song can only say once, and for what the notation engine complained about in a tune.
+         * a song can only say once, and for what a check found ([FieldProblems]).
          */
         fun of(
             tokenCache: ChordProTokenCache,
@@ -97,7 +98,7 @@ internal class ChordProOutputTransformation(
             currentSearchMatchColor: Color,
             onCurrentSearchMatchColor: Color,
             searchHighlights: () -> SearchHighlights?,
-            abcProblems: () -> AbcProblems?,
+            problems: () -> FieldProblems?,
         ) = ChordProOutputTransformation(
             tokenCache = tokenCache,
             directiveName = SpanStyle(color = primaryColor, fontWeight = FontWeight.Bold),
@@ -109,7 +110,7 @@ internal class ChordProOutputTransformation(
             searchMatch = SpanStyle(background = searchMatchColor),
             currentSearchMatch = SpanStyle(color = onCurrentSearchMatchColor, background = currentSearchMatchColor),
             searchHighlights = searchHighlights,
-            abcProblems = abcProblems,
+            problems = problems,
         )
     }
 }
@@ -122,12 +123,12 @@ internal class ChordProOutputTransformation(
 internal fun rememberChordProOutputTransformation(
     text: State<String>,
     searchHighlights: () -> SearchHighlights?,
-    abcProblems: () -> AbcProblems?,
+    problems: () -> FieldProblems?,
 ): ChordProOutputTransformation {
     val colorScheme = MaterialTheme.colorScheme
     val secondAccentColor = LocalSecondAccentColor.current
     val tokenCache = remember(text) { ChordProTokenCache(editorText = text::value) }
-    return remember(colorScheme, secondAccentColor, tokenCache, searchHighlights, abcProblems) {
+    return remember(colorScheme, secondAccentColor, tokenCache, searchHighlights, problems) {
         ChordProOutputTransformation.of(
             tokenCache = tokenCache,
             primaryColor = colorScheme.primary,
@@ -139,7 +140,7 @@ internal fun rememberChordProOutputTransformation(
             currentSearchMatchColor = colorScheme.primary,
             onCurrentSearchMatchColor = colorScheme.onPrimary,
             searchHighlights = searchHighlights,
-            abcProblems = abcProblems,
+            problems = problems,
         )
     }
 }

@@ -25,7 +25,7 @@
 - **Text: the whole draft** in the song editor's field (`BackingTextPane`, `ChordProTextField`: its highlighting and
   its chord sheet paste; no search; left to right in every language). The draft is the one history: the field's own is
   emptied after every change, and its Undo and Redo keys step the draft's. What is typed is read and heard once
-  typing rests, the loop never stopping; a run of typing is one undo step (`BackingDraft.type`). What the readers cannot read is to be drawn through the pane's `problems` (none yet).
+  typing rests, the loop never stopping; a run of typing is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named (`rememberChordProProblems`).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.

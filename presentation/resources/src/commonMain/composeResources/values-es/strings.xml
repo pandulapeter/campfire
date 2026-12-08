@@ -1180,6 +1180,20 @@
     <string name="song_editor_draft_restored">Se recuperaron los cambios sin guardar</string>
     <string name="song_editor_file_gone">El archivo de esta canción ya no está en la biblioteca. Guárdala para volver a ponerlo.</string>
     <string name="song_editor_untitled">Ponle un título a la canción para guardarla</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notación: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire no conoce este instrumento, así que esta pista queda en silencio.</string>
+    <string name="field_problem_unreadable_step">Este paso no se puede leer, así que suena como un silencio.</string>
+    <string name="field_problem_bar_off_resolution">Los pasos de este compás no encajan en la rejilla del estilo: suena tal como está escrito, pero no se puede editar en la rejilla de pasos.</string>
+    <string name="field_problem_meter_not_filled">Los compases de ninguna pista se ajustan a esta indicación de compás.</string>
+    <string name="field_problem_unreadable_meter">Esto no es una indicación de compás, así que el estilo suena tal como está escrito para 4/4.</string>
+    <string name="field_problem_unreadable_track">Esta línea no nombra ningún instrumento antes de los dos puntos, así que no suena nada de ella.</string>
+    <string name="field_problem_track_without_style">Esta pista está antes de cualquier estilo, así que no suena nada de ella.</string>
+    <string name="field_problem_unreadable_cell">Esto no es un acorde ni un rasgueo, así que suena un silencio.</string>
+    <string name="field_problem_repeat_left_open">Este |: nunca se cierra con :|, así que los compases que lo siguen suenan una vez.</string>
+    <string name="field_problem_repeat_without_start">Este :| no tiene un |: antes, así que repite desde el inicio de la rejilla o desde la repetición anterior.</string>
+    <string name="field_problem_count_with_text">Un número de repeticiones entre otras palabras no se lee, así que esta línea suena una vez.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canción anterior</string>

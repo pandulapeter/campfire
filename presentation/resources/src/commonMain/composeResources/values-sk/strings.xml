@@ -1225,6 +1225,20 @@
     <string name="song_editor_draft_restored">Neuložené zmeny boli obnovené</string>
     <string name="song_editor_file_gone">Súbor tejto piesne už v knižnici nie je. Ulož ju a vráti sa tam.</string>
     <string name="song_editor_untitled">Aby sa pieseň dala uložiť, daj jej názov</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notácia: %1$s</string>
+    <string name="field_problem_unknown_instrument">Tento nástroj Campfire nepozná, a tak táto stopa zostane potichu.</string>
+    <string name="field_problem_unreadable_step">Tento krok sa nedá prečítať, a tak zaznie ako pauza.</string>
+    <string name="field_problem_bar_off_resolution">Kroky tohto taktu nesedia do mriežky štýlu: zaznie tak, ako je zapísaný, ale v mriežke krokov sa upraviť nedá.</string>
+    <string name="field_problem_meter_not_filled">Takty žiadnej stopy nezodpovedajú tomuto taktovému označeniu.</string>
+    <string name="field_problem_unreadable_meter">Toto nie je taktové označenie, a tak štýl zaznie tak, ako je zapísaný pre 4/4.</string>
+    <string name="field_problem_unreadable_track">Tento riadok pred dvojbodkou neuvádza žiadny nástroj, a tak z neho nič nezaznie.</string>
+    <string name="field_problem_track_without_style">Táto stopa stojí pred každým štýlom, a tak z nej nič nezaznie.</string>
+    <string name="field_problem_unreadable_cell">Toto nie je akord ani úder, a tak tu zaznie ticho.</string>
+    <string name="field_problem_repeat_left_open">Toto |: nikde neuzatvára :|, a tak takty po ňom zaznejú raz.</string>
+    <string name="field_problem_repeat_without_start">Pred týmto :| nie je žiadne |:, a tak opakuje od začiatku mriežky alebo od predchádzajúceho opakovania.</string>
+    <string name="field_problem_count_with_text">Počet opakovaní medzi inými slovami sa nečíta, a tak tento riadok zaznie raz.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Predchádzajúca pieseň</string>

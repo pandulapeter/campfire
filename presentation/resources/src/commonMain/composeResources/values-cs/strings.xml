@@ -1224,6 +1224,20 @@
     <string name="song_editor_draft_restored">Neuložené změny byly obnoveny</string>
     <string name="song_editor_file_gone">Soubor této písně už v knihovně není. Ulož ji a vrátí se tam.</string>
     <string name="song_editor_untitled">Aby šla píseň uložit, dej jí název</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notace: %1$s</string>
+    <string name="field_problem_unknown_instrument">Tento nástroj Campfire nezná, a tak tato stopa zůstane potichu.</string>
+    <string name="field_problem_unreadable_step">Tento krok nelze přečíst, a tak zazní jako pauza.</string>
+    <string name="field_problem_bar_off_resolution">Kroky tohoto taktu nesedí do mřížky stylu: zazní tak, jak je zapsán, ale v mřížce kroků ho upravit nelze.</string>
+    <string name="field_problem_meter_not_filled">Takty žádné stopy neodpovídají tomuto taktovému označení.</string>
+    <string name="field_problem_unreadable_meter">Toto není taktové označení, a tak styl zazní tak, jak je zapsán pro 4/4.</string>
+    <string name="field_problem_unreadable_track">Tento řádek před dvojtečkou neuvádí žádný nástroj, a tak z něj nic nezazní.</string>
+    <string name="field_problem_track_without_style">Tato stopa stojí před každým stylem, a tak z ní nic nezazní.</string>
+    <string name="field_problem_unreadable_cell">Toto není akord ani úder, a tak tu zazní ticho.</string>
+    <string name="field_problem_repeat_left_open">Toto |: nikde neuzavírá :|, a tak takty po něm zazní jednou.</string>
+    <string name="field_problem_repeat_without_start">Před tímto :| není žádné |:, a tak opakuje od začátku mřížky nebo od předchozího opakování.</string>
+    <string name="field_problem_count_with_text">Počet opakování mezi jinými slovy se nečte, a tak tento řádek zazní jednou.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Předchozí píseň</string>

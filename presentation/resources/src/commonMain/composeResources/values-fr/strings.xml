@@ -1184,6 +1184,20 @@
     <string name="song_editor_draft_restored">Les modifications non enregistrées ont été restaurées</string>
     <string name="song_editor_file_gone">Le fichier de cette chanson n\'est plus dans la bibliothèque. Enregistre pour le remettre.</string>
     <string name="song_editor_untitled">Donne un titre à la chanson pour l\'enregistrer</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notation : %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire ne connaît pas cet instrument, cette piste reste donc muette.</string>
+    <string name="field_problem_unreadable_step">Ce pas est illisible, il est donc joué comme un silence.</string>
+    <string name="field_problem_bar_off_resolution">Les pas de cette mesure ne tombent pas sur la grille du style : elle est jouée telle qu’écrite, mais ne peut pas être modifiée dans la grille de pas.</string>
+    <string name="field_problem_meter_not_filled">Les mesures d’aucune piste ne correspondent à cette signature rythmique.</string>
+    <string name="field_problem_unreadable_meter">Ce n’est pas une signature rythmique, le style est donc joué tel qu’écrit pour 4/4.</string>
+    <string name="field_problem_unreadable_track">Cette ligne ne nomme aucun instrument avant les deux-points, rien n’en est donc joué.</string>
+    <string name="field_problem_track_without_style">Cette piste précède tout style, rien n’en est donc joué.</string>
+    <string name="field_problem_unreadable_cell">Ce n’est ni un accord ni un coup de grattage, un silence est donc joué.</string>
+    <string name="field_problem_repeat_left_open">Ce |: n’est jamais refermé par :|, les mesures qui le suivent sont donc jouées une fois.</string>
+    <string name="field_problem_repeat_without_start">Ce :| n’a pas de |: avant lui, il reprend donc depuis le début de la grille ou depuis la reprise précédente.</string>
+    <string name="field_problem_count_with_text">Un nombre de fois parmi d’autres mots n’est pas lu, cette ligne est donc jouée une fois.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>

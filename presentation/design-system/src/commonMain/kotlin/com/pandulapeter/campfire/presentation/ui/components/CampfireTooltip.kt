@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -116,13 +117,14 @@ fun CampfireTooltip(
 /**
  * Drawn as the app's own pills are rather than as Material's dark slab, which reads as a system's overlay rather than
  * part of the screen: the tonal surface the steppers and the app bar's pill stand on, fully rounded, lifted by the
- * section headers' shadow so that it holds up over a surface of the same tone.
+ * section headers' shadow so that it holds up over a surface of the same tone. A bubble of several lines is given a
+ * [shape] less round, which would otherwise cut into the ends of its first and last lines.
  */
 @Composable
-private fun TooltipBubble(label: String?, hint: String?) = Surface(
+internal fun TooltipBubble(label: String?, hint: String?, shape: Shape = CircleShape) = Surface(
     // The popup is only as large as what it holds, so the shadow is given room inside it.
     modifier = Modifier.padding(TOOLTIP_ELEVATION * 2),
-    shape = CircleShape,
+    shape = shape,
     color = MaterialTheme.colorScheme.surfaceContainerHighest,
     contentColor = MaterialTheme.colorScheme.onSurface,
     shadowElevation = TOOLTIP_ELEVATION,
@@ -237,7 +239,7 @@ private object TooltipWarmth {
  * buttons shows nothing, short enough that a pointer stopped to wonder is answered before it moves on. The usual
  * desktop and web value.
  */
-private const val HOVER_DELAY_MILLIS = 500L
+internal const val HOVER_DELAY_MILLIS = 500L
 
 /**
  * How soon after one tooltip goes the next is shown without [HOVER_DELAY_MILLIS]: long enough for a pointer to cross

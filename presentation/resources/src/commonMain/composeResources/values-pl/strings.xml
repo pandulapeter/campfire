@@ -1219,6 +1219,20 @@
     <string name="song_editor_draft_restored">Przywrócono niezapisane zmiany</string>
     <string name="song_editor_file_gone">Pliku tej piosenki nie ma już w bibliotece. Zapisz, aby go przywrócić.</string>
     <string name="song_editor_untitled">Nadaj piosence tytuł, aby ją zapisać</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notacja: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire nie zna tego instrumentu, więc ta ścieżka milczy.</string>
+    <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
+    <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do siatki stylu: brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>
+    <string name="field_problem_meter_not_filled">Takty żadnej ścieżki nie pasują do tego metrum.</string>
+    <string name="field_problem_unreadable_meter">To nie jest metrum, więc styl brzmi tak, jak zapisano go dla 4/4.</string>
+    <string name="field_problem_unreadable_track">Ta linia nie podaje instrumentu przed dwukropkiem, więc nic z niej nie brzmi.</string>
+    <string name="field_problem_track_without_style">Ta ścieżka stoi przed każdym stylem, więc nic z niej nie brzmi.</string>
+    <string name="field_problem_unreadable_cell">To nie jest ani akord, ani uderzenie, więc brzmi tu cisza.</string>
+    <string name="field_problem_repeat_left_open">Tego |: nigdy nie zamyka :|, więc takty po nim brzmią raz.</string>
+    <string name="field_problem_repeat_without_start">Przed tym :| nie ma |:, więc powtarza od początku siatki albo od poprzedniego powtórzenia.</string>
+    <string name="field_problem_count_with_text">Liczba powtórzeń wśród innych słów nie jest odczytywana, więc ta linia brzmi raz.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Poprzednia piosenka</string>

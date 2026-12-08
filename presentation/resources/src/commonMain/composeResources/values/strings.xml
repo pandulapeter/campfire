@@ -1183,6 +1183,20 @@
     <string name="song_editor_draft_restored">The unsaved changes were restored</string>
     <string name="song_editor_file_gone">This song\'s file is no longer in the library. Save to put it back.</string>
     <string name="song_editor_untitled">Give the song a title to save it</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notation: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire has no such instrument, so this track stays silent.</string>
+    <string name="field_problem_unreadable_step">This step can’t be read, so it plays as a rest.</string>
+    <string name="field_problem_bar_off_resolution">This bar’s steps don’t fit the style’s grid: it plays as written, but can’t be edited in the step grid.</string>
+    <string name="field_problem_meter_not_filled">No track’s bars fit this time signature.</string>
+    <string name="field_problem_unreadable_meter">This isn’t a time signature, so the style plays as written for 4/4.</string>
+    <string name="field_problem_unreadable_track">This line names no instrument before a colon, so none of it plays.</string>
+    <string name="field_problem_track_without_style">This track comes before any style, so none of it plays.</string>
+    <string name="field_problem_unreadable_cell">This is neither a chord nor a strum, so it plays as silence.</string>
+    <string name="field_problem_repeat_left_open">This |: is never closed with :|, so the bars after it play once.</string>
+    <string name="field_problem_repeat_without_start">This :| has no |: before it, so it repeats from the start of the grid or from the repeat before it.</string>
+    <string name="field_problem_count_with_text">A count among other words isn’t read, so this line plays once.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Previous song</string>

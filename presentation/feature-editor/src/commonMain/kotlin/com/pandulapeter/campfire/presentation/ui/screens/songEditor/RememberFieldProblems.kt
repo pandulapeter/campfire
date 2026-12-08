@@ -21,15 +21,16 @@ import com.pandulapeter.campfire.abc.api.AbcMessage
 import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.abc.api.AbcRendering
 import com.pandulapeter.campfire.chordpro.edit.ChordProAbcTunes
-import com.pandulapeter.campfire.presentation.ui.chordProField.AbcProblems
+import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblems
 import com.pandulapeter.campfire.presentation.ui.notation.LocalAbcRenderer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * What the notation engine reports about the tunes of the editor's [text], checked [CHECK_DELAY_MILLIS] after typing
- * stops, read as snapshot state by the field's output transformation ([AbcProblems]); null before the first check and
- * where nothing renders notation.
+ * What the checks find in the editor's [text], [CHECK_DELAY_MILLIS] after typing stops, read as snapshot state by the
+ * field's output transformation ([FieldProblems]); null before the first check. The ChordPro problem reader reads the
+ * backing lines and grids off the main thread (a song's chords over its lyrics are never checked), and where something
+ * renders notation the notation engine's complaints about the tunes are merged in.
  *
  * Each tune is engraved for its messages alone, apart from the preview, whose tunes are the reader's (a song title left
  * out, one part of a score): the positions reported have to be of the text as typed. The messages of the last tunes are
@@ -37,14 +38,18 @@ import kotlinx.coroutines.flow.collectLatest
  * pane, which is composed afresh whenever Edit, Preview, and Split change places.
  */
 @Composable
-internal fun rememberAbcProblems(text: State<String>): () -> AbcProblems? {
+internal fun rememberFieldProblems(text: State<String>): () -> FieldProblems? {
     val renderer = LocalAbcRenderer.current
-    var problems by remember { mutableStateOf<AbcProblems?>(null) }
+    var problems by remember { mutableStateOf<FieldProblems?>(null) }
     LaunchedEffect(renderer, text) {
-        if (renderer == null) return@LaunchedEffect
         val messagesByTune = LinkedHashMap<String, List<AbcMessage>>()
         snapshotFlow { text.value }.collectLatest { current ->
             delay(CHECK_DELAY_MILLIS)
+            val chordPro = FieldProblems.readChordPro(current)
+            if (renderer == null) {
+                problems = chordPro
+                return@collectLatest
+            }
             val tunes = ChordProAbcTunes.of(current)
             val messages = tunes.associate { tune ->
                 tune.text to (
@@ -56,7 +61,7 @@ internal fun rememberAbcProblems(text: State<String>): () -> AbcProblems? {
             }
             messagesByTune.clear()
             messagesByTune.putAll(messages)
-            problems = AbcProblems.of(text = current, tunes = tunes, messagesOf = { messages[it.text].orEmpty() })
+            problems = FieldProblems.ofNotation(text = current, tunes = tunes, messagesOf = { messages[it.text].orEmpty() }) + chordPro
         }
     }
     return remember { { problems } }

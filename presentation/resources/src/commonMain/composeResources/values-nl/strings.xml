@@ -1180,6 +1180,20 @@
     <string name="song_editor_draft_restored">De niet-opgeslagen wijzigingen zijn hersteld</string>
     <string name="song_editor_file_gone">Het bestand van dit nummer staat niet meer in de bibliotheek. Sla op om het terug te zetten.</string>
     <string name="song_editor_untitled">Geef het nummer een titel om het op te slaan</string>
+    <!-- Song editor and the Backing screen's Text: why a stretch of the text is drawn in the error colour, shown where a
+         mouse rests on it. The notation's is abc2svg's own message, in English. -->
+    <string name="field_problem_notation">Notatie: %1$s</string>
+    <string name="field_problem_unknown_instrument">Campfire kent dit instrument niet, dus dit spoor blijft stil.</string>
+    <string name="field_problem_unreadable_step">Deze stap is niet te lezen en klinkt daarom als een rust.</string>
+    <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet in het raster van de stijl: hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>
+    <string name="field_problem_meter_not_filled">De maten van geen enkel spoor passen bij deze maatsoort.</string>
+    <string name="field_problem_unreadable_meter">Dit is geen maatsoort, dus de stijl klinkt zoals hij voor 4/4 geschreven is.</string>
+    <string name="field_problem_unreadable_track">Deze regel noemt geen instrument vóór een dubbele punt, dus er klinkt niets van.</string>
+    <string name="field_problem_track_without_style">Dit spoor staat vóór elke stijl, dus er klinkt niets van.</string>
+    <string name="field_problem_unreadable_cell">Dit is geen akkoord en geen aanslag, dus hier klinkt stilte.</string>
+    <string name="field_problem_repeat_left_open">Deze |: wordt nooit gesloten met :|, dus de maten erna klinken één keer.</string>
+    <string name="field_problem_repeat_without_start">Vóór deze :| staat geen |:, dus hij herhaalt vanaf het begin van het raster of vanaf de herhaling ervoor.</string>
+    <string name="field_problem_count_with_text">Een aantal tussen andere woorden wordt niet gelezen, dus deze regel klinkt één keer.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorig nummer</string>

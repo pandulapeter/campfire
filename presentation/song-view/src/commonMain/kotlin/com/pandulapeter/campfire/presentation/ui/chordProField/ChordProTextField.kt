@@ -85,8 +85,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
  * @param horizontalScrollState How far the field is scrolled sideways, hoisted for the same reason.
  * @param searchHighlights The matches of the editor's search while its sheet is open, drawn behind the text; the current
  *   one is scrolled into view whenever it changes, since the field has no focus under the sheet to follow it with.
- * @param abcProblems What the notation engine reported about the tunes in [text] (the editor's `rememberAbcProblems`),
- *   drawn in the error colour.
+ * @param problems What the checks found in [text] (the notation engine's and the ChordPro problem reader's), drawn in
+ *   the error colour, each named in a tooltip where a mouse rests on it ([problemHover]).
  * @param searchSheetTop Where the search sheet's top edge is on the screen (the editor's `EditorSearch.sheetTop`), above
  *   which the current match is revealed, or null while there is no sheet laid out.
  * @param selectionReveals Asks for the selection to be scrolled into view (the editor's `TypingRequest.reveals`), once
@@ -106,12 +106,12 @@ fun ChordProTextField(
     horizontalScrollState: ScrollState,
     contentPadding: PaddingValues,
     searchHighlights: () -> SearchHighlights?,
-    abcProblems: () -> AbcProblems?,
+    problems: () -> FieldProblems?,
     searchSheetTop: () -> Float?,
     selectionReveals: Flow<Unit>,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val outputTransformation = rememberChordProOutputTransformation(text, searchHighlights, abcProblems)
+    val outputTransformation = rememberChordProOutputTransformation(text, searchHighlights, problems)
     val bodyLarge = MaterialTheme.typography.bodyLarge
     // The room after the last line is inside the scroll, as at the end of every list, so the text runs under the
     // navigation bar and comes clear of it once scrolled to the end. It is part of the field (its decorator), so a
@@ -235,18 +235,41 @@ fun ChordProTextField(
             // edge of what it is scrolled in: the focus brings a field wider than the pane into view by its start edge,
             // which would scroll a margin outside it out of sight on every tap that places the caret.
             decorator = { innerTextField ->
-                Box(
-                    modifier = Modifier.absolutePadding(
-                        left = leftMargin,
-                        right = rightMargin,
-                        bottom = restingBottomInset + 32.dp + with(density) { coveredRoom.toDp() },
-                    ),
-                    propagateMinConstraints = true,
-                ) {
-                    innerTextField()
-                }
+                FieldMargins(
+                    left = leftMargin,
+                    right = rightMargin,
+                    bottom = restingBottomInset + 32.dp + with(density) { coveredRoom.toDp() },
+                    problems = { problems()?.problemsIn(textFieldState.text).orEmpty() },
+                    textLayout = textLayout,
+                    innerTextField = innerTextField,
+                )
             },
         )
+    }
+}
+
+/**
+ * The field's margins around its text, with the reason of the problem a mouse rests on in a tooltip over it: the hover is
+ * followed inside the margins, where the pointer's coordinates are the text layout's.
+ */
+@Composable
+private fun FieldMargins(
+    left: Dp,
+    right: Dp,
+    bottom: Dp,
+    problems: () -> List<FieldProblem>,
+    textLayout: TextLayoutHolder,
+    innerTextField: @Composable () -> Unit,
+) {
+    val problemHover = remember { ProblemHover() }
+    Box(
+        modifier = Modifier
+            .absolutePadding(left = left, right = right, bottom = bottom)
+            .problemHover(hover = problemHover, problems = problems, layout = { textLayout.getResult() }),
+        propagateMinConstraints = true,
+    ) {
+        innerTextField()
+        Box(modifier = Modifier.matchParentSize()) { ProblemTooltip(problemHover) }
     }
 }
 

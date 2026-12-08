@@ -27,8 +27,14 @@ here so that every screen typing ChordPro shares it.
 
 ## Highlighting
 
-- Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the ranges of the
-  `AbcProblems` handed in.
+- Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems`
+  handed in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing
+  lines and grids only, never chords over lyrics), each a range and its reason. Both are read after typing rests, off
+  the main thread (`FieldProblems.readChordPro`, `rememberChordProProblems`), and carried over to newer text by
+  `problemsIn`.
+- **A problem's reason shows where a mouse rests on it** (`ProblemHover.kt`, design-system's `HoverTooltip`), musicians'
+  wording in every language, the engine's own words after "Notation:". Followed on the main pass, never consumed, so
+  the caret and selection work as before; no touch equivalent (the editor shows ABC's nowhere else either).
 
 ## Pasting a chord sheet
 

@@ -602,8 +602,8 @@ per run and heard once it rests; its problems not drawn yet), the tempo in the C
     colour, as the editor draws ABC's today: from the backing reader (a track of an instrument Campfire does not
     play, a step it cannot read, bars that do not divide into the style's resolution, a style naming a meter its steps
     do not fill) and the grid reader (a cell it cannot read, a repeat sign left open, a count after text), each with
-    its reason on hover or in the line's tooltip. They show in the song editor too, so a song's backing typed by hand
-    is checked there as well.
+    its reason on hover. They show in the song editor too, so a song's backing typed by hand is checked there as well
+    (problems built: `FieldProblems`, read once typing rests, reasons in a tooltip where a mouse rests).
   - **One home for the shared controls**: `:presentation:song-view`, the highest shared module, which every feature
     sees and which sees the chord pickers and section kinds below it, takes the text field and its highlighting and the
     chart's controls (`ChordLane`, the section and bar sheets, out of `:presentation:feature-backing`), each in a
@@ -613,7 +613,7 @@ per run and heard once it rests; its problems not drawn yet), the tempo in the C
     `GridSectionPasses.passesOf` answers null alike for a volta, an inner repeat, an unclosed `|:`, a `:|` with no
     `|:`, and a count followed by text, and `GridWrittenBar` and `GridWrittenLine` carry no text ranges. The step builds
     a problem reader in `:libs:chordpro` (each problem its kind and its character range), run off the main thread per
-    text version and drawn as an overlay, as `AbcProblems` is, not inside the per-line highlighter, since a problem can
+    text version and drawn as an overlay (built: `ChordProProblems`, drawn as `FieldProblems`), not inside the per-line highlighter, since a problem can
     span lines (a repeat left open, a pattern against its meter). A volta or an inner repeat, which only the section
     sheet cannot write, is no error.
   - **Typing**: a run of typing is one step of the draft's history (50 steps, one text each), and the field's own undo
