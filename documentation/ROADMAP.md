@@ -14,9 +14,8 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
   tapping / clicking on the field should bring up a confirmation step.
-- **Google Drive sync**, as a second provider beside Dropbox. The spikes passed, and the provider's folders, files,
-  change feed, and shared copies are on `main`, offered nowhere yet; sign-in is next, then the picker, the strings, and
-  the new link format.
+- **Google Drive sync**, as a second provider beside Dropbox. Built and on `main`, offered by every build with its keys
+  (the next release ships it); sign-in verified live on every platform, the rest of the live checks under way.
   Plan: [google-drive-sync.md](plans/google-drive-sync.md)
 - **Page model retrained with Indian songs, and with more pages in every app language** (about 100 song pages each,
   Hungarian 150): both models gated over two seeds each (about 3 days on the GPU), shipped only if Ultimate Guitar and
