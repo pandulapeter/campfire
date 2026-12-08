@@ -773,6 +773,8 @@
     <string name="backing_pad">Tapete sonoro</string>
     <string name="backing_keys">Teclados</string>
     <string name="backing_organ">Órgão</string>
+    <string name="backing_vibraphone">Vibrafone</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cordas dedilhadas</string>
     <string name="backing">Bases</string>
     <string name="backing_style">Estilo</string>

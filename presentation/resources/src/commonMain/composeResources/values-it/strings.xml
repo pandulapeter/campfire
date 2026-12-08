@@ -772,6 +772,8 @@
     <string name="backing_pad">Tappeto</string>
     <string name="backing_keys">Tastiere</string>
     <string name="backing_organ">Organo</string>
+    <string name="backing_vibraphone">Vibrafono</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Corde pizzicate</string>
     <string name="backing">Basi</string>
     <string name="backing_style">Stile</string>

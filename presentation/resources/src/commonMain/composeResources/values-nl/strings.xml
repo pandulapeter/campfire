@@ -772,6 +772,8 @@
     <string name="backing_pad">Klanktapijt</string>
     <string name="backing_keys">Toetsen</string>
     <string name="backing_organ">Orgel</string>
+    <string name="backing_vibraphone">Vibrafoon</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing">Begeleiding</string>
     <string name="backing_style">Stijl</string>

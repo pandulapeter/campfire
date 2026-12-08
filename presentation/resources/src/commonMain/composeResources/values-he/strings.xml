@@ -814,6 +814,8 @@
     <string name="backing_pad">פד</string>
     <string name="backing_keys">קלידים</string>
     <string name="backing_organ">עוגב</string>
+    <string name="backing_vibraphone">ויברפון</string>
+    <string name="backing_marimba">מרימבה</string>
     <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing">ליווי</string>
     <string name="backing_style">סגנון</string>

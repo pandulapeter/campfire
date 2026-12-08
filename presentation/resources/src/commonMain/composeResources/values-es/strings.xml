@@ -772,6 +772,8 @@
     <string name="backing_pad">Colchón</string>
     <string name="backing_keys">Teclados</string>
     <string name="backing_organ">Órgano</string>
+    <string name="backing_vibraphone">Vibráfono</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cuerdas pulsadas</string>
     <string name="backing">Bases</string>
     <string name="backing_style">Estilo</string>

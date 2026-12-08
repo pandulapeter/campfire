@@ -74,6 +74,8 @@ class StepGridTrackEditsTest {
             BackingInstrument.UKULELE to "ukulele",
             BackingInstrument.MANDOLIN to "mandolin",
             BackingInstrument.BANJO to "banjo",
+            BackingInstrument.VIBRAPHONE to "vibraphone",
+            BackingInstrument.MARIMBA to "marimba",
         ).forEach { (instrument, id) ->
             val read = BackingDraftText.styleOf(draftWith(style.withTrackInstrument(1, instrument)))!!
             assertEquals(style.tracks[1].pattern, read.tracks[1].pattern)

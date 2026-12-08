@@ -775,6 +775,8 @@
     <string name="backing_pad">Nappe</string>
     <string name="backing_keys">Claviers</string>
     <string name="backing_organ">Orgue</string>
+    <string name="backing_vibraphone">Vibraphone</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Cordes pincées</string>
     <string name="backing">Accompagnement</string>
     <string name="backing_style">Style musical</string>

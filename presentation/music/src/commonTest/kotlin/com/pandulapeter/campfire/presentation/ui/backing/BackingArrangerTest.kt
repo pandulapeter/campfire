@@ -278,6 +278,17 @@ class BackingArrangerTest {
     }
 
     @Test
+    fun `a vibraphone and a marimba strike the pad’s chords on their own voices and strike a held chord every bar`() {
+        val bars = bars("| G | G | C |")
+        val pad = arrange(bars, "pad: ~").hits.map { it.hit.notes }
+        mapOf("vibraphone" to InstrumentVoice.VIBRAPHONE, "marimba" to InstrumentVoice.MARIMBA).forEach { (instrument, voice) ->
+            val hits = arrange(bars, "$instrument: ~").hits
+            assertEquals(listOf(pad[0], pad[0], pad[1]), hits.placed(0, 1920, 3840))
+            assertEquals(setOf(voice), hits.map { it.hit.voice }.toSet())
+        }
+    }
+
+    @Test
     fun `four chords in a bar each sound for their quarter`() {
         val roots = arrange(bars("| C F G Am |"), "bass: ~").hits.placed(0, 480, 960, 1440)
         assertEquals(listOf(listOf(36), listOf(29), listOf(31), listOf(33)), roots)

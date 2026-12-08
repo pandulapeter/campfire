@@ -75,7 +75,8 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   - **Bass**: a filtered pluck.
   - **Pad**: detuned oscillators, a slow attack, a low-pass filter.
   - **Keys**: the FM electric piano of the sheets (step 1), struck and dying away; and a **drawbar organ**, held like the
-    pad: both play the pad's close, voice-led chords.
+    pad; a **vibraphone** and a **marimba**, struck bars by modal synthesis: all four play the pad's close, voice-led
+    chords.
   - **Drums**: kick, snare, closed and open hi-hat, rim, and clap, synthesized; a drum machine, not a played kit.
   - One shared **reverb** (Freeverb-style) on the mix; a pad without one sounds cheap.
   - What synthesis does badly (acoustic piano, bowed strings, brass, distorted guitar, a played drum kit) is never
@@ -232,7 +233,7 @@ whatever they like.
 - **Last (step 10), after the backing in a song:** more drum sounds, parts and
   fills by section (the groovebox's pattern slots and chaining, which the format's `part` leaves room for), and swing.
   Not planned: a tempo ramp for practice. The keys (the FM electric piano, the keyboard's voice in the sheets since step
-  1) and a drawbar organ are playable in a groove; what synthesis does badly is never offered.
+  1), a drawbar organ, a vibraphone, and a marimba are playable in a groove; what synthesis does badly is never offered.
 
 ## The foundations review
 
@@ -357,11 +358,11 @@ and rules are in its `CLAUDE.md`), as `{x_campfire_style}` and `{x_campfire_trac
 review: `.` rest, `x` / `X` hit / accent (a drum's hit, else the whole chord struck),
 `R 3 5 7 8` the chord's root, third, fifth, seventh, and octave, `-` the step before held through, `~` the whole chord
 held to the next sounding step or the bar's end, `|` between bars, `strum` the grid's strum row. Instruments: `kick`,
-`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys`, `organ`. The
-directives are metadata nothing draws, kept out of `ChordProMetadata.custom` and the summaries. The writer edits the
-text (`withStyle`, `withStyleName`): a track line is matched to its track by its header, one still reading as its
-track is kept as written, and a style is normalized on its
-way in (`BackingStyle.normalized()`), so writing twice changes nothing. Step 7 added the writers it needed: a
+`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys`, `organ`,
+`vibraphone`, `marimba`. The directives are metadata nothing draws, kept out of `ChordProMetadata.custom` and the
+summaries. The writer edits the text (`withStyle`, `withStyleName`): a track line is matched to its track by its header,
+one still reading as its track is kept as written, and a style is normalized on its way in
+(`BackingStyle.normalized()`), so writing twice changes nothing. Step 7 added the writers it needed: a
 changed track order (`withStyle`), a style renamed (`withStyleRenamed`), and one removed (`withoutStyle`). `grid/` holds `ChordProGridBars`, the
 written bars the song view's `GridBars` now draws from, and `ChordProGridPlayback` on the same bars (its playing-order
 rulings, trailing `x3` counts among them, are in `grid/CLAUDE.md`), and `ChordProGrids`, a song's grids. Since the

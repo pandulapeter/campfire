@@ -154,6 +154,15 @@ class ChordProBackingTest {
     }
 
     @Test
+    fun `a vibraphone and a marimba are melodic instruments written and read back by their ids`() {
+        val tracks = listOf("vibraphone", "marimba").map { BackingTrack(null, it, steps(listOf(Sustain, Hit(true)))) }
+        val read = ChordProBacking.styleIn(ChordProBacking.withStyle("{title: A}", BackingStyle("A", tracks)), "A")!!
+        assertEquals(tracks, read.tracks)
+        assertEquals(listOf(BackingInstrument.VIBRAPHONE, BackingInstrument.MARIMBA), read.tracks.map { it.kind })
+        assertTrue(read.tracks.none { it.kind!!.isDrum })
+    }
+
+    @Test
     fun `ukulele and mandolin and banjo tracks are melodic and written and read back by their ids`() {
         val tracks = listOf("ukulele", "mandolin", "banjo").map { BackingTrack(null, it, steps(listOf(Hit(false), Note(BackingRole.ROOT)))) }
         val read = ChordProBacking.styleIn(ChordProBacking.withStyle("{title: A}", BackingStyle("A", tracks)), "A")!!

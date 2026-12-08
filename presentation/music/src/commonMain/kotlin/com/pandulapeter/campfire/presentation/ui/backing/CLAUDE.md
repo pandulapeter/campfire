@@ -24,13 +24,13 @@ rules are `ui/metronome/CLAUDE.md`'s).
   `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic one where none is there or
   fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
-  `BackingMixKind` (the drums together, bass, plucked strings, pad, and keys, the electric piano and the organ
-  together), whose ids are stored; the plucked strings are the guitar, the ukulele, the mandolin, and the banjo, on the
-  row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing again. Drawn by `BackingSection` on the
-  Preferences' Backing page, its own Settings tab and the sheet page the Backing screen opens on, never on the Metronome
-  tab, which plays no backing: the count-in (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar,
-  or 2 bars), then a switch per kind over its volume, kept through a mute. The breadcrumbs name the style's kind
-  (built-in, custom, automatic), never its name.
+  `BackingMixKind` (the drums together, bass, plucked strings, pad, and keys, the electric piano, the organ, the
+  vibraphone, and the marimba together), whose ids are stored; the plucked strings are the guitar, the ukulele, the
+  mandolin, and the banjo, on the row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing
+  again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
+  screen opens on, never on the Metronome tab, which plays no backing: the count-in
+  (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar, or 2 bars), then a switch per kind over
+  its volume, kept through a mute. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
   has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMix.alignedTo`, through
@@ -79,11 +79,12 @@ rules are `ui/metronome/CLAUDE.md`'s).
   chord lacks is `R`, a missing seventh `8`, but over a slash bass that is none of the chord's tones (`G/F`) that bass's
   octave, the seventh heard. A bass plays one note, so its whole chord (`x`, `~`, `strum`) is `R`. Registers: a bass's
   root from E1, a guitar's roles from E2, a banjo's from D3, a mandolin's from G3, a ukulele's from C4, a pad's, the
-  keys', and an organ's from C3.
-- **Voice leading**: a pad's, the keys', an organ's, a ukulele's, a mandolin's, and a banjo's chord, and a guitar's
-  with no shape, is the close inversion nearest the track's last one (the root position first), the three plucked ones
-  from their own lowest notes and never from a guitar shape; a guitar shape is played as fingered. Every plucked
-  instrument strikes an upstroke from its highest string, and a mandolin each note on a unison pair (`partners`).
+  keys', an organ's, a vibraphone's, and a marimba's from C3.
+- **Voice leading**: a pad's, the keys', an organ's, a vibraphone's, a marimba's, a ukulele's, a mandolin's, and a
+  banjo's chord, and a guitar's with no shape, is the close inversion nearest the track's last one (the root position
+  first), the three plucked ones from their own lowest notes and never from a guitar shape; a guitar shape is played as
+  fingered. Every plucked instrument strikes an upstroke from its highest string, and a mandolin each note on a unison
+  pair (`partners`).
 
 ## Time
 
@@ -100,8 +101,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **A held chord over the bar line** (`heldOverBarLines`): on a held voice (a pad, an organ), a `~` reaching its bar's
   end goes on through the next bar's `~` of the same chord, across one bar line only, so an edit or a mute reaches it at
   most two bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's
-  longest held sound (16 s), the next bar then striking it again. A guitar's, a bass's, or the keys' `~` is struck every
-  bar.
+  longest held sound (16 s), the next bar then striking it again. A guitar's, a bass's, the keys', or a mallet's `~` is
+  struck every bar.
 - **The loop** is the chart's heard bars, every section's in order (its first 4,096 at most). A pattern restarts where
   each section starts and runs on through its repeat passes; a section of fewer heard bars than the pattern plays its
   first bars, the loop's wrap being a section's start like any other. So the loop's bar is the chart's, which an edit

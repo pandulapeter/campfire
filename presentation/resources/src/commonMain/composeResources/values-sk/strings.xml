@@ -812,6 +812,8 @@
     <string name="backing_pad">Plocha</string>
     <string name="backing_keys">Klávesy</string>
     <string name="backing_organ">Organ</string>
+    <string name="backing_vibraphone">Vibrafón</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Brnkacie nástroje</string>
     <string name="backing">Sprievod</string>
     <string name="backing_style">Štýl</string>

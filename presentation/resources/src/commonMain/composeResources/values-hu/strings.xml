@@ -772,6 +772,8 @@
     <string name="backing_pad">Szintipad</string>
     <string name="backing_keys">Billentyűk</string>
     <string name="backing_organ">Orgona</string>
+    <string name="backing_vibraphone">Vibrafon</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
     <string name="backing">Kíséret</string>
     <string name="backing_style">Stílus</string>

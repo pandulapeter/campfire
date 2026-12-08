@@ -772,6 +772,8 @@
     <string name="backing_pad">Ηχητικό χαλί</string>
     <string name="backing_keys">Πλήκτρα</string>
     <string name="backing_organ">Όργανο</string>
+    <string name="backing_vibraphone">Βιμπράφωνο</string>
+    <string name="backing_marimba">Μαρίμπα</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing">Συνοδεία</string>
     <string name="backing_style">Στυλ</string>

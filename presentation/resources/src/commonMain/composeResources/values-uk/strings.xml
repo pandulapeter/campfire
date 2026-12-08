@@ -815,6 +815,8 @@
     <string name="backing_pad">Пед</string>
     <string name="backing_keys">Клавішні</string>
     <string name="backing_organ">Орган</string>
+    <string name="backing_vibraphone">Вібрафон</string>
+    <string name="backing_marimba">Марімба</string>
     <string name="backing_plucked_strings">Щипкові інструменти</string>
     <string name="backing">Акомпанемент</string>
     <string name="backing_style">Стиль</string>

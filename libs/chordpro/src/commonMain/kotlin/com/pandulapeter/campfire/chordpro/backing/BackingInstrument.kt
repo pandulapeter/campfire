@@ -30,6 +30,8 @@ public enum class BackingInstrument(public val id: String, public val isDrum: Bo
     PAD("pad", isDrum = false),
     KEYS("keys", isDrum = false),
     ORGAN("organ", isDrum = false),
+    VIBRAPHONE("vibraphone", isDrum = false),
+    MARIMBA("marimba", isDrum = false),
     ;
 
     public companion object {

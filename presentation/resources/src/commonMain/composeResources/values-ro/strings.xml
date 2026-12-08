@@ -815,6 +815,8 @@
     <string name="backing_pad">Covor sonor</string>
     <string name="backing_keys">Clape</string>
     <string name="backing_organ">Orgă</string>
+    <string name="backing_vibraphone">Vibrafon</string>
+    <string name="backing_marimba">Marimbă</string>
     <string name="backing_plucked_strings">Instrumente cu coarde ciupite</string>
     <string name="backing">Acompaniament</string>
     <string name="backing_style">Stil</string>

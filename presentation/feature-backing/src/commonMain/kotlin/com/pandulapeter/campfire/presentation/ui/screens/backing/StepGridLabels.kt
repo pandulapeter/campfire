@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_clap
 import com.pandulapeter.campfire.presentation.resources.backing_keys
 import com.pandulapeter.campfire.presentation.resources.backing_kick
+import com.pandulapeter.campfire.presentation.resources.backing_marimba
 import com.pandulapeter.campfire.presentation.resources.backing_open_hat
 import com.pandulapeter.campfire.presentation.resources.backing_organ
 import com.pandulapeter.campfire.presentation.resources.backing_pad
@@ -38,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_named
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
+import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
 import com.pandulapeter.campfire.presentation.resources.instrument_banjo
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
@@ -132,4 +134,6 @@ internal fun instrumentNameOf(instrument: BackingInstrument): String = when (ins
     BackingInstrument.PAD -> stringResource(Res.string.backing_pad)
     BackingInstrument.KEYS -> stringResource(Res.string.backing_keys)
     BackingInstrument.ORGAN -> stringResource(Res.string.backing_organ)
+    BackingInstrument.VIBRAPHONE -> stringResource(Res.string.backing_vibraphone)
+    BackingInstrument.MARIMBA -> stringResource(Res.string.backing_marimba)
 }

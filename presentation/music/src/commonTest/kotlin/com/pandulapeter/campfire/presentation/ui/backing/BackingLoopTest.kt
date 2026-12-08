@@ -216,9 +216,11 @@ class BackingLoopTest {
     }
 
     @Test
-    fun `keys and an organ share the keys row of the mixer`() {
+    fun `the keys and an organ and the mallets share the keys row of the mixer`() {
         assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.KEYS))
         assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.ORGAN))
+        assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.VIBRAPHONE))
+        assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.MARIMBA))
         assertEquals(BackingMixKind.PAD, BackingMixKind.of(BackingInstrument.PAD))
     }
 

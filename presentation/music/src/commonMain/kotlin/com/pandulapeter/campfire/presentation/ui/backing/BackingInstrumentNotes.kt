@@ -21,8 +21,8 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
  * A bass plays one note, so its whole chord is its root. A guitar strikes the shape found for the chord, else a close
  * voicing of its tones; a ukulele, a mandolin, and a banjo strike a close voicing in their own registers, never a
  * guitar's shape. Each of the four plays an upstroke from its highest string down, the order the voice strums a hit's
- * notes in. A pad, the keys (an electric piano), and an organ play a close voicing, the pad and the organ holding
- * it, the keys' dying away.
+ * notes in. A pad, the keys (an electric piano), an organ, a vibraphone, and a marimba play a close voicing, the pad
+ * and the organ holding it, the others' dying away.
  */
 internal class BackingInstrumentNotes(
     private val instrument: BackingInstrument,
@@ -39,6 +39,8 @@ internal class BackingInstrumentNotes(
         BackingInstrument.PAD -> InstrumentVoice.PAD
         BackingInstrument.KEYS -> InstrumentVoice.ELECTRIC_PIANO
         BackingInstrument.ORGAN -> InstrumentVoice.ORGAN
+        BackingInstrument.VIBRAPHONE -> InstrumentVoice.VIBRAPHONE
+        BackingInstrument.MARIMBA -> InstrumentVoice.MARIMBA
         else -> InstrumentVoice.DRUMS
     }
 

@@ -806,6 +806,8 @@
     <string name="backing_pad">Plama</string>
     <string name="backing_keys">Klawisze</string>
     <string name="backing_organ">Organy</string>
+    <string name="backing_vibraphone">Wibrafon</string>
+    <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Instrumenty szarpane</string>
     <string name="backing">Podkład</string>
     <string name="backing_style">Styl</string>
