@@ -13,6 +13,11 @@ The ChordPro format and the reading of ABC tunes into it (chord sheets are conve
 dependencies at all**, not even Koin: stateless `object`s called directly. Everything is pure and tested in
 `commonTest`; rules pinned by a test are not repeated here.
 
+**Where ChordPro reads a line as meaning something, Campfire reads it the same way, never against the standard; where
+ChordPro rejects one (a warning, an ignored line, nothing read), Campfire may take what the writer clearly meant and
+mark the line as a problem in the editor (`edit/ChordProProblems`) so it can be fixed.** Writers write what ChordPro
+reads.
+
 ## Rules that span the module
 
 - **The dialect is defined once, in `syntax/`.** `ChordProLineScanner` is the one walk over lines; only
@@ -38,22 +43,19 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   `{key}`/`{tempo}`/`{time}` is a mid-song change, never the header's.
 - **Delegated environments** (`abc`, `ly`, `svg`, `textblock`) are kept verbatim, with no chords, markup, or
   definitions: only an `{end_of_…}` (any, so a forgotten end is recovered) and a directive written with a colon are
-  directives inside them. The
-  one exception: a transposition writes each `abc` tune's own `%%transpose` (`AbcTranspositions`).
+  directives inside them, and a transposition writes each `abc` tune's own `%%transpose` (`AbcTranspositions`).
 - **The model is immutable**, and the Compose compiler is told so (`gradle/compose-stability.conf`): never hand it a
-  collection mutated afterwards. It says what a thing is, never how it looks. `ComposeStabilityListTest` fails until a
-  new public class of `model/` or `scales/` is listed there, and on a listed name no class has.
+  collection mutated afterwards. It says what a thing is, never how it looks. `ComposeStabilityListTest` keeps the list
+  matching `model/` and `scales/`.
 - The caller supplies NFC normalization and tag folding; this module has none.
 - **`text/Graphemes` is every module's answer to what one character is** (UAX #29 extended grapheme clusters, Kannada
   and Gurmukhi viramas joining conjuncts too) and how many columns it takes; never count a `Char` as either. A spacing
-  vowel sign (Mc) takes a column, as `wcwidth` gives it, and so does Thai and Lao's am (Lo, kept in its consonant's
-  cluster): chord rows typed over Indic lyrics in the page corpus land on their words counted so, more often than with
-  it taking none or with one column a code point. The parser sets a chord written inside a cluster before it, so no
-  chord of the model cuts a syllable.
-- **`language/` is the one answer about languages and scripts** for every module: `LanguageCodes.current` (`iw` read as
-  `he`), `isStrongRtl`, `isEuropeanAlphabet`, `BidiOrder`, and `writingDirectionOf`. `ChordProSong.textDirection` is a song's one direction:
-  right to left where every language it declares is in `RightToLeftLanguages` (which the `add-language` skill's
-  `language.py` reads), else by a vote of its lyrics' strong letters, a tie left to right.
+  vowel sign (Mc) takes a column, as `wcwidth` gives it, and so does Thai and Lao's am, which is how the page corpus's
+  chord rows over Indic lyrics land best. A chord written inside a cluster is set before it.
+- **`language/` is the one answer about languages and scripts** for every module (`LanguageCodes.current` reads `iw` as
+  `he`). `ChordProSong.textDirection` is a song's one direction: right to left where every language it declares is in
+  `RightToLeftLanguages` (which the `add-language` skill's `language.py` reads), else by a vote of its lyrics' strong
+  letters, a tie left to right.
 
 ## Model and parser
 
@@ -81,9 +83,8 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   (`ChordProKeyValues`: quoted or not, `label=Intro` too, a stray word a keyword); a section's or tab's label is refused
   beside any other attribute but `cc` and `name`, as ChordPro refuses it. Writers still write quoted attributes.
 - **A grid's start line is read as ChordPro's `Song.pm` reads it** (`GridShapes`, for every reader: parser, summary,
-  text rewrites, highlighting, importers): a bare value starting with a shape (`4`, `2 Chorus`, `1+4x2+4 Intro`,
-  `3+Intro`) is that shape and the rest its label, any other bare value (`2nd chorus`, `4X2`) the label whole;
-  `shape="…"` is read the same way, `label` coming first. A side the shape gives a margin is a label whatever it holds,
+  text rewrites, highlighting, importers): a bare value starting with a shape (`2 Chorus`, `1+4x2+4 Intro`) is that
+  shape and the rest its label, any other the label whole; `shape="…"` is read the same way, `label` coming first. A side the shape gives a margin is a label whatever it holds,
   never drawn, played, or transposed as a bar; a side it gives none, and a grid with no shape, keep `parseGridTokens`'
   reading of a row without outer bar lines. A writer writes a label `GridShapes.isPlainLabel` refuses as `label="…"`.
 - **A backing style** (`backing/`) is `x_` directives alone, never an environment: nothing of it is drawn or rewritten.
@@ -94,9 +95,8 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
   there after parsing: whoever draws it calls `ChordProMarkup.strip`.
 - **`{chordcolour}`** (`ChordProColors`: `#RRGGBB`, `#RGB`, or a CSS name) colours every real chord after it, across
   sections, until the next one; an empty or unreadable value, and `foreground`, give back the reader's colour. It is the
-  one look the model carries (`Lyrics.Chord.color`), since the file asks for it; annotations and marks never take it.
-  `{textcolour}` is read the same way into `Lyrics.color`, for the words of every lyrics line after it (never a comment,
-  tab, grid, text block, or delegated line).
+  one look the model carries (`Lyrics.Chord.color`); annotations and marks never take it. `{textcolour}` is read the
+  same way into `Lyrics.color`, for lyrics lines only (never a comment, tab, grid, text block, or delegated line).
 - **A chord row's repeat counts, bar lines, and beat dots are marks** (`ChordProRowMarks`), written back as their bare
   text; a sung line, and a line of a mark alone, keep them as lyrics. A word is never one: `twice` is written
   `[*twice]`.
