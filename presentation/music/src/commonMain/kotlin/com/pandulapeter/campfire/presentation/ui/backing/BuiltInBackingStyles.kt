@@ -9,9 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.resources.Res
+import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /**
@@ -60,6 +63,28 @@ object BuiltInBackingStyles {
     } else {
         null
     }
+
+    /**
+     * The first built-in of [timeSignature]'s meter, in the picker's order, with its id, read by [reader] ([read], or a
+     * test's); null where none of them reads. A missing or unreadable file only costs its own style.
+     */
+    suspend fun firstOf(timeSignature: TimeSignature, reader: suspend (id: String) -> BackingStyle?): Pair<String, BackingStyle>? =
+        ids.firstNotNullOfOrNull { id ->
+            try {
+                reader(id)?.takeIf { it.fits(timeSignature) }?.let { id to it }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+    /**
+     * The first built-in ([firstOf]) of the meter a song holding [text] names in its header, 4/4 where it names none: the
+     * editor's Backing style, a style to start a song's own from.
+     */
+    suspend fun firstForSong(text: String): BackingStyle? =
+        firstOf(ChordProParser.parseMetadata(text).time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME, ::read)?.second
 
     private const val DIRECTORY = "files/backing"
     private const val EXTENSION = ".cho"

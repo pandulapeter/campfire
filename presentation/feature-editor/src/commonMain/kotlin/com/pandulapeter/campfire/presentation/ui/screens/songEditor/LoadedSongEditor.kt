@@ -12,8 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import com.pandulapeter.campfire.presentation.ui.components.skippedByBackKey
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.rememberEditorChordShapes
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.rememberTabStaff
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorControlRow
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorImagePick
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.EditorToolbar
@@ -317,8 +315,8 @@ internal fun LoadedSongEditor(
                     EditorToolbar(
                         textFieldState = textFieldState,
                         contentPadding = contentPadding,
-                        chordShapes = rememberEditorChordShapes(userPreferences, notation),
-                        tabStaff = rememberTabStaff(userPreferences, notation),
+                        userPreferences = userPreferences,
+                        notation = notation,
                         sheetMusicHeader = rememberSheetMusicHeader(summary.metadata.key, summary.metadata.time),
                         imagePick = imagePick,
                         typingRequest = typingRequest,

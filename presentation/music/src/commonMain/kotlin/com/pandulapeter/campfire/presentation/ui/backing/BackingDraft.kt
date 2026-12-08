@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * The Backing screen's draft ([BackingDraftText]), kept on the device in a file of its own (`SaveBackingDraftUseCase`)
@@ -136,16 +135,8 @@ class BackingDraft(
 
     /** What the draft starts as with none stored, which Start over goes back to, and where its groove came from. */
     suspend fun starting(): StoredBackingDraft {
-        // A missing or unreadable file only costs the starting style: the draft then plays the automatic one.
-        val (id, style) = BuiltInBackingStyles.ids.firstNotNullOfOrNull { id ->
-            try {
-                readBuiltInStyle(id)?.takeIf { it.fits(TimeSignature.COMMON_TIME) }?.let { id to it }
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (_: Exception) {
-                null
-            }
-        } ?: (null to null)
+        // With no built-in read, the draft plays the automatic style.
+        val (id, style) = BuiltInBackingStyles.firstOf(TimeSignature.COMMON_TIME, readBuiltInStyle) ?: (null to null)
         return StoredBackingDraft(text = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style), origin = id?.let(GrooveOrigin::BuiltIn))
     }
 

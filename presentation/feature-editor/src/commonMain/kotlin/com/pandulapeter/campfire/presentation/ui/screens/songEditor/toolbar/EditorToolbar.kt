@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.chart_from_chords
 import com.pandulapeter.campfire.presentation.resources.ic_format_bold
 import com.pandulapeter.campfire.presentation.resources.ic_format_italic
 import com.pandulapeter.campfire.presentation.resources.ic_format_underlined
@@ -48,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_copyright
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_album
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_annotation
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_artist
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
@@ -126,10 +128,10 @@ import org.jetbrains.compose.resources.painterResource
  * takes the caret out of the field closes the keyboard under itself on every tap, and the insertion the tap asked
  * for would land wherever the caret used to be.
  *
- * @param chordShapes What the Chord shape menu writes a definition with for the instrument picked from it
- *   ([chordShapeInstruments]), see `chordShapeInsertion`.
- * @param tabStaff The empty staff the Tab button writes where nothing is selected for the instrument picked from its
- *   menu, or for none, its strings named.
+ * @param userPreferences What the Chord shape menu writes a definition with for the instrument picked from it
+ *   ([chordShapeInstruments], see `chordShapeInsertion`) and the empty staff the Tab button writes where nothing is
+ *   selected ([rememberTabStaff]) are read from, in the field's [notation]; and whether the Grid menu offers Backing
+ *   style, which the Backing tracks switch takes away ([rememberGridMenuActions]).
  * @param sheetMusicHeader The lines the Sheet music button writes above the caret where nothing is selected
  *   (`sheetMusicHeader`).
  * @param imagePick What the Image button does. Null where the song may not take a picture (read only mode), which leaves
@@ -144,13 +146,16 @@ internal fun EditorToolbar(
     modifier: Modifier = Modifier,
     textFieldState: TextFieldState,
     contentPadding: PaddingValues,
-    chordShapes: EditorChordShapes,
-    tabStaff: (UserPreferences.Instrument?) -> List<String>,
+    userPreferences: UserPreferences?,
+    notation: UserPreferences.Notation,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
     typingRequest: TypingRequest,
 ) {
     val gridRow by rememberGridRowAtCaret(textFieldState)
+    val chordShapes = rememberEditorChordShapes(userPreferences, notation)
+    val tabStaff = rememberTabStaff(userPreferences, notation)
+    val gridMenu = rememberGridMenuActions(textFieldState, isBackingStyleShown = userPreferences?.areBackingTracksEnabled != false)
     var isNamingSection by remember { mutableStateOf(false) }
     val contentScrollState = rememberScrollState()
     val onInsert = onInsert@{ insertion: EditorInsertion ->
@@ -176,7 +181,7 @@ internal fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(textFieldState::insertStrumPattern, tabStaff, sheetMusicHeader, imagePick),
+            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(gridMenu, tabStaff, sheetMusicHeader, imagePick),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
@@ -386,7 +391,9 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
  * are: a `{start_of_tab}` says how the next few lines are written and can open inside a solo or a verse without
  * breaking it in two, see [SectionType][com.pandulapeter.campfire.chordpro.model.SectionType].
  *
- * The Grid button asks whether the grid is of chords or a strum pattern, which starts as an empty row ([strumPatternEdit]).
+ * The Grid button asks whether the grid is of chords or a strum pattern, which starts as an empty row ([strumPatternEdit]),
+ * and offers Chart from chords, a grid of the chords of the section at the caret written after it ([chartFromChordsOf]),
+ * and Backing style, a built-in's lines to start a song's own style from ([insertBackingStyle]); see [GridMenuActions].
  *
  * The Tab button first asks what the tab is for: any instrument, which writes a plain `{start_of_tab}`, or one of the
  * instruments with frets ([tabInstruments]), whose id becomes its selector (`{start_of_tab-ukulele}`), so that of the
@@ -400,7 +407,7 @@ private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInserti
  */
 @Composable
 private fun lineKindInsertions(
-    onStrumPattern: () -> Unit,
+    gridMenu: GridMenuActions,
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
@@ -408,9 +415,11 @@ private fun lineKindInsertions(
     listOfNotNull(
         EditorInsertion.menu(
             label = stringResource(Res.string.song_editor_section_grid),
-            choices = listOf(
+            choices = listOfNotNull(
                 EditorInsertion.section(stringResource(Res.string.song_editor_section_grid), name = "grid"),
-                EditorInsertion.action(stringResource(Res.string.song_editor_section_strum_pattern), action = onStrumPattern),
+                EditorInsertion.action(stringResource(Res.string.song_editor_section_strum_pattern), action = gridMenu.onStrumPattern),
+                EditorInsertion.action(stringResource(Res.string.chart_from_chords), action = gridMenu.onChartFromChords),
+                gridMenu.onBackingStyle?.let { EditorInsertion.action(stringResource(Res.string.song_editor_insert_backing_style), action = it) },
             ),
         ),
         EditorInsertion.menu(
