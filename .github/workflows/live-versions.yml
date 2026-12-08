@@ -13,16 +13,29 @@
 # the run red after the others are written. While every entry already names GitHub's latest release, no store is asked
 # (none can be ahead of it), so between releases a store's outage cannot turn a run red. Commits only when something
 # changed. Hourly, as far as GitHub keeps to a schedule (runs come late, or never); dispatch it by hand to write the
-# versions at once.
+# versions at once. So a store's approval reaches the website within about 20 minutes, a release's end starts a chain, as
+# finish-release.yml does: a run whose answers do not all name the latest release starts itself again (workflow_dispatch,
+# which a workflow's own token may cause), waiting 20 minutes first, until they do or the release is a week old (a
+# store left as a draft, say). A chain broken by an outage is picked up by the schedule or a hand dispatch.
 
 name: 'Live versions'
 
 on:
+  workflow_run:
+    workflows: [ 'Publish all' ]
+    types: [ completed ]
   schedule:
     - cron: '41 * * * *'
   workflow_dispatch:
+    inputs:
+      wait:
+        description: 'Wait 20 minutes before asking (how the chain paces itself)'
+        type: boolean
+        default: false
 
 permissions:
+  # To start the run that asks again.
+  actions: write
   contents: read
   # The Microsoft Store is signed in to with the job's OIDC token, as publish-windows.yml does.
   id-token: write
@@ -41,6 +54,9 @@ jobs:
     # rules, so a scheduled run on main may use it.
     environment: microsoft-store
     steps:
+      - name: Wait before asking again
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.wait }}
+        run: sleep 1200
       - name: Check out repository
         uses: actions/checkout@v7
       - name: Check out the website repository
@@ -94,6 +110,23 @@ jobs:
             git reset --hard origin/main
           done
           exit 1
+      # Every channel serving the latest release ends the chain, as does a release a week old.
+      - name: Ask again in 20 minutes if a store is behind
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if jq -e '[.android, .ios, .macos, .windows, .linux, .web] | unique | length == 1 and .[0] != null' "$RUNNER_TEMP/answers.json" > /dev/null; then
+            echo "Every channel serves the latest release."
+            exit 0
+          fi
+          PUBLISHED=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .published_at)
+          if [ $(( $(date +%s) - $(date -d "$PUBLISHED" +%s) )) -gt $(( 7 * 24 * 3600 )) ]; then
+            echo "The latest release is over a week old; the schedule keeps asking."
+            exit 0
+          fi
+          gh workflow run live-versions.yml --ref "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" -f wait=true
+          echo "A channel is behind the latest release; asking again in 20 minutes."
       - name: Fail where a channel could not be read
         if: ${{ steps.ask.outputs.failed == 'true' }}
         run: |
