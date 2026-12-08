@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.emptyFlow
  *
  * @param problems What the ChordPro problem reader found in the draft once typing rested (`rememberChordProProblems`), drawn
  *   in the error colour and named where a mouse rests on it; null where nothing is known yet.
+ * @param playhead What the loop plays, drawn behind the text while the field holds the settled draft; never scrolled to,
+ *   which would pull the field away from the caret.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -50,6 +52,7 @@ internal fun BackingTextPane(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     problems: () -> FieldProblems?,
+    playhead: TextPlayhead,
     contentPadding: PaddingValues,
 ) {
     val textFieldState = rememberTextFieldState(draft)
@@ -79,6 +82,7 @@ internal fun BackingTextPane(
         contentPadding = contentPadding,
         searchHighlights = { null },
         problems = problems,
+        heard = remember(playhead, textFieldState) { { playhead.highlightsOver(textFieldState.text) } },
         searchSheetTop = { null },
         selectionReveals = remember { emptyFlow() },
     )

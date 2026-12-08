@@ -36,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import kotlinx.coroutines.coroutineScope
@@ -87,6 +88,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
  *   one is scrolled into view whenever it changes, since the field has no focus under the sheet to follow it with.
  * @param problems What the checks found in [text] (the notation engine's and the ChordPro problem reader's), drawn in
  *   the error colour, each named in a tooltip where a mouse rests on it ([problemHover]).
+ * @param heard What a backing plays now in [text], drawn softly behind it ([heardHighlights]); read while drawing only.
  * @param searchSheetTop Where the search sheet's top edge is on the screen (the editor's `EditorSearch.sheetTop`), above
  *   which the current match is revealed, or null while there is no sheet laid out.
  * @param selectionReveals Asks for the selection to be scrolled into view (the editor's `TypingRequest.reveals`), once
@@ -107,12 +109,12 @@ fun ChordProTextField(
     contentPadding: PaddingValues,
     searchHighlights: () -> SearchHighlights?,
     problems: () -> FieldProblems?,
+    heard: () -> HeardHighlights? = { null },
     searchSheetTop: () -> Float?,
     selectionReveals: Flow<Unit>,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val outputTransformation = rememberChordProOutputTransformation(text, searchHighlights, problems)
-    val bodyLarge = MaterialTheme.typography.bodyLarge
     // The room after the last line is inside the scroll, as at the end of every list, so the text runs under the
     // navigation bar and comes clear of it once scrolled to the end. It is part of the field (its decorator), so a
     // press there still places the caret, and it never changes while the field is scrolled: a viewport resized at the
@@ -211,19 +213,7 @@ fun ChordProTextField(
                 .editorArrowKeys(textFieldState = textFieldState, songDirection = { textDirection.value })
                 .then(fieldModifier),
             state = textFieldState,
-            // The landscape keyboard leaves the smallest phone about 150 dp, much of it taken by the 48 dp title row and the
-            // field's padding: a tighter leading fits three lines in what is left without making the letters any smaller.
-            textStyle = bodyLarge.copy(
-                lineHeight = if (isCompactTyping) 18.sp else bodyLarge.lineHeight,
-                fontFamily = LocalMonospaceFontFamily.current,
-                color = colorScheme.onSurface,
-                // Every line in the song's direction, a directive or a chord-only line too, as the reader lays them out: a
-                // Hebrew lyric between two chords then reads in its order, with each `[Am]` and `{...}` a left-to-right run
-                // inside it. A directive line cannot be kept left to right on its own: a paragraph style per line, the one
-                // way an output transformation could, lays every such line out as a paragraph of its own, which shows an
-                // empty line after each of them.
-                textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,
-            ),
+            textStyle = fieldTextStyle(isCompactTyping = isCompactTyping, isRightToLeft = isRightToLeft),
             // Autocorrect and automatic capitalization fight with a format whose words are "[Am]" and "{start_of_verse}".
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             lineLimits = TextFieldLineLimits.MultiLine(),
@@ -240,6 +230,7 @@ fun ChordProTextField(
                     right = rightMargin,
                     bottom = restingBottomInset + 32.dp + with(density) { coveredRoom.toDp() },
                     problems = { problems()?.problemsIn(textFieldState.text).orEmpty() },
+                    heard = heard,
                     textLayout = textLayout,
                     innerTextField = innerTextField,
                 )
@@ -249,8 +240,28 @@ fun ChordProTextField(
 }
 
 /**
- * The field's margins around its text, with the reason of the problem a mouse rests on in a tooltip over it: the hover is
- * followed inside the margins, where the pointer's coordinates are the text layout's.
+ * The field's letters: the theme's body text in the monospaced font, the song's direction for every line. The landscape
+ * keyboard leaves the smallest phone about 150 dp, much of it taken by the 48 dp title row and the field's padding, so
+ * [isCompactTyping] tightens the leading, which fits three lines in what is left without making the letters any smaller.
+ * Every line is in the song's direction, a directive or a chord-only line too, as the reader lays them out: a Hebrew
+ * lyric between two chords then reads in its order, with each `[Am]` and `{...}` a left-to-right run inside it. A
+ * directive line cannot be kept left to right on its own: a paragraph style per line, the one way an output
+ * transformation could, lays every such line out as a paragraph of its own, which shows an empty line after each of them.
+ */
+@Composable
+private fun fieldTextStyle(isCompactTyping: Boolean, isRightToLeft: Boolean): TextStyle {
+    val bodyLarge = MaterialTheme.typography.bodyLarge
+    return bodyLarge.copy(
+        lineHeight = if (isCompactTyping) 18.sp else bodyLarge.lineHeight,
+        fontFamily = LocalMonospaceFontFamily.current,
+        color = MaterialTheme.colorScheme.onSurface,
+        textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,
+    )
+}
+
+/**
+ * The field's margins around its text, with the reason of the problem a mouse rests on in a tooltip over it and what a
+ * backing plays drawn behind it: both inside the margins, where the coordinates are the text layout's.
  */
 @Composable
 private fun FieldMargins(
@@ -258,6 +269,7 @@ private fun FieldMargins(
     right: Dp,
     bottom: Dp,
     problems: () -> List<FieldProblem>,
+    heard: () -> HeardHighlights?,
     textLayout: TextLayoutHolder,
     innerTextField: @Composable () -> Unit,
 ) {
@@ -265,7 +277,8 @@ private fun FieldMargins(
     Box(
         modifier = Modifier
             .absolutePadding(left = left, right = right, bottom = bottom)
-            .problemHover(hover = problemHover, problems = problems, layout = { textLayout.getResult() }),
+            .problemHover(hover = problemHover, problems = problems, layout = { textLayout.getResult() })
+            .heardHighlights(heard = heard, layout = { textLayout.getResult() }),
         propagateMinConstraints = true,
     ) {
         innerTextField()

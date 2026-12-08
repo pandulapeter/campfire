@@ -9,29 +9,41 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.jetbrains.compose.resources.StringResource
+import org.koin.mp.KoinPlatform
+import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -84,6 +96,64 @@ internal class BackingTextTest {
         waitForLibrary { storedBackingDraft()?.contains(BackingDraftText.STARTING_GRID) == true }
     }
 
+    @Test
+    fun `while the loop plays the bar heard is lit behind its text and nothing is lit while typing has not rested`() = runAppTest {
+        openBacking()
+        tap(hasContentDescription(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        val unlit = fieldPixels()
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+
+        // The grid is the draft's last line, under the style's, so the lowest rows lit are its bar's. The bars of the
+        // starting grid are ten characters apart, bar line to bar line, in the field's monospaced letters.
+        metronome.beat(beatIndex = 0, accompanimentBar = 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { lowestLitColumns(unlit, fieldPixels()) != null }
+        val second = lowestLitColumns(unlit, fieldPixels())!!
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { lowestLitColumns(unlit, fieldPixels())?.first != second.first }
+        val third = lowestLitColumns(unlit, fieldPixels())!!
+        val barWidth = 10 * characterWidth()
+        assertTrue(abs(third.first - second.first - barWidth) <= 2f, "The third bar is lit ${third.first - second.first} px after the second, not $barWidth.")
+        assertTrue(abs(third.last - second.last - barWidth) <= 2f, "The lit bars are not of one width.")
+
+        // Typed, not yet rested: the field holds text the loop does not play, so nothing is lit, whatever bar is heard.
+        val draft = viewModel.metronomeController.backingDraft
+        draft.isTypingRestAllowed.value = false
+        val field = onNode(draftField())
+        field.performTextReplacement(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.replace("| C . . .", "| Am . . ."))
+        metronome.beat(beatIndex = 0, accompanimentBar = 1)
+        waitForIdle()
+        val typed = fieldPixels()
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        waitForIdle()
+        assertEquals(null, lowestLitColumns(typed, fieldPixels()), "A beat lit the text while typing had not rested.")
+
+        draft.isTypingRestAllowed.value = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { draft.settled.value?.contains("| Am . . .") == true }
+        metronome.beat(beatIndex = 0, accompanimentBar = 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { lowestLitColumns(typed, fieldPixels()) != null }
+    }
+
+    private fun AppTestScope.fieldPixels() = onNode(draftField()).captureToImage().toPixelMap()
+
+    private fun AppTestScope.characterWidth() = mutableListOf<TextLayoutResult>()
+        .also { onNode(draftField()).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(it) }
+        .single().getBoundingBox(0).width
+
+    /**
+     * The first and last column of the lowest band of rows where [lit] differs from [before] by more than the caret's few
+     * columns, or null where none does: a highlight drawn behind a line.
+     */
+    private fun lowestLitColumns(before: PixelMap, lit: PixelMap): IntRange? {
+        val rows = (0 until lit.height).filter { y -> (0 until lit.width).count { x -> lit[x, y] != before[x, y] } > CARET_COLUMNS }
+        val lowest = rows.lastOrNull() ?: return null
+        val band = rows.reversed().zipWithNext().takeWhile { (below, above) -> below - above == 1 }.map { it.second } + lowest
+        val columns = (0 until lit.width).filter { x -> band.any { y -> lit[x, y] != before[x, y] } }
+        return columns.first()..columns.last()
+    }
+
     private fun AppTestScope.laneBar(number: Int) = hasContentDescription(string(Res.string.backing_bar, number)) and hasClickAction()
 
     private fun AppTestScope.barChord(number: Int) =
@@ -96,5 +166,6 @@ internal class BackingTextTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val CARET_COLUMNS = 4
     }
 }

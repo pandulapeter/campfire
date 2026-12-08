@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 class StepPlayheadTest {
 
     private fun lit(patternBar: Int = 0, beatIndex: Int, millis: Long, bpm: Int = 120, beats: Int = 4, steps: Int = 8, bars: Int = 1) =
-        litStepOf(patternBar = patternBar, beatIndex = beatIndex, millisSinceBeat = millis, bpm = bpm, beats = beats, steps = steps, bars = bars)
+        heardStepOf(loopBar = 0, barIntoSection = patternBar, beatIndex = beatIndex, millisSinceBeat = millis, bpm = bpm, beats = beats, steps = steps).litIn(bars)
 
     @Test
     fun `a beat lights its first step and the playhead moves on by the tempo`() {

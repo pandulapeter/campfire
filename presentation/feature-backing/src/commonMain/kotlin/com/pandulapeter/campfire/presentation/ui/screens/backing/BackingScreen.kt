@@ -167,6 +167,7 @@ fun BackingScreen(
                     onUndo = { controller.undoBacking() },
                     onRedo = { controller.redoBacking() },
                     problems = rememberChordProProblems(settled),
+                    playhead = rememberTextPlayhead(settled = reading, grid = grid, player = player),
                     contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 )
             } else {

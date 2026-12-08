@@ -49,7 +49,7 @@
   plays it sounds or silences the clicks on the running clock, while stopped it chooses whether they sound under the
   next one (the session's choice). It never starts a click alone, which would count the Metronome tab's tempo, not the
   draft's. Its mark moves with the beats heard (`rememberMetronomeIconBeat`), silent ones too. On the pill it is primary
-  while sounding or chosen and the pill's quiet color otherwise; the color animates.
+  while sounding or chosen and the pill's quiet color otherwise.
 - **The style picker** is a dropdown of the built-ins of the grid's meter, each named by its file's English
   `name`; picking one loads a copy, never a link. A built-in is marked only while the draft plays it unchanged
   (`normalized()`): an edited or refitted copy marks none, and picking that built-in again is the reset. Where no
@@ -79,11 +79,12 @@
   whole chord, the held chord, and a hold, each a word and its token. A drum's tap toggles a hit and a rest instead, its
   long press, right click, or Shift + F10 opening the dropdown (a rest, a hit, an accent), which a screen reader also
   offers as actions.
-- **The playhead** is worked out from the last beat heard and the tempo (`litStepOf`), woken a step at a time and idle
-  on the beat's last step (a loop per frame never lets a UI test idle); nothing per step comes from the audio thread.
-  None in the count-in; the bar lit is the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the
-  longest pattern. The lit step is a state read only where the cells draw (their fill and their mark's colour), so a
-  step recomposes nothing. The row never follows it, which would pull it away from a bar being edited.
+- **The playhead** is worked out from the last beat heard and the tempo (`rememberHeardStep`), woken a step at a time
+  and idle on the beat's last step (a frame loop never lets a UI test idle); nothing per step from the audio thread,
+  none in the count-in. The grid lights the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the
+  longest pattern; **Text** the grid's bar and each track's step behind the letters (`TextPlayhead`, ranges of the
+  settled text read once off the main thread), none while typing is unsettled. Read only where drawn: a step
+  recomposes and lays out nothing. Nothing scrolls after it, away from an edit.
 
 ## The tracks
 
@@ -101,7 +102,7 @@
   it held, a drum moved onto a melodic instrument keeps its hits as chords struck.
 - **A pattern is 1, 2, 4, or 8 bars** (a pill beside Add track, under the rows, its dropdown offering those; the pill
   names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
-  one keeps its first bars. Undoable, as every edit.
+  one keeps its first bars.
 - Breadcrumbs: a style picked (by its kind), a cell edited, the time signature, a key move, a track added (its
   instrument), removed, re-instrumented, muted, or soloed, and the pattern's length, never what a cell holds; no volume.
 

@@ -65,5 +65,9 @@ no-chord rules). A volta and an inner repeat are no problem; a `:|` with none op
 (`:|3`). A meter none of a style's tracks divides into is marked once, at its `time`, instead of every bar. Lines are
 read as written, so a backing line continued over several is not checked.
 
+`ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
+playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's
+tracks (`BackingTrackLayout`). Linear, a time-proportion test pinning it; a continued line has no range.
+
 `ChordProAbcTunes` cuts the `abc` blocks into tunes as the song view does (at a blank line or a directive) and places a
 renderer's line and column back on the text, on the token `AbcTokens.around` finds there.
