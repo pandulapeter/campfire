@@ -47,6 +47,16 @@ class EditorInsertionWritesTest {
     }
 
     @Test
+    fun `a section given a name of its own writes it as its label`() {
+        val state = TextFieldState("{sov}\nLa la\n{eov}", TextRange(3))
+
+        state.insert(EditorInsertion.songSection(label = "Verse", name = "verse", sectionLabel = "Verse 2, quiet"))
+
+        assertEquals("{sov}\nLa la\n{eov}\n\n{start_of_verse: label=\"Verse 2, quiet\"}\n\n{end_of_verse}", state.text.toString())
+        assertEquals(TextRange(state.text.indexOf("\n\n{end_of_verse}") + 1), state.selection)
+    }
+
+    @Test
     fun `a section around selected lines of another still splits it`() {
         val state = TextFieldState("{sov}\nLa\nOh\n{eov}", TextRange(9, 11))
 

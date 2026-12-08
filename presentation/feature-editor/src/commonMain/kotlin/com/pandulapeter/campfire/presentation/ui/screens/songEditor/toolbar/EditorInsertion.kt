@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProSectionStarts
 import com.pandulapeter.campfire.chordpro.model.ChordInstrument
 import com.pandulapeter.campfire.chordpro.model.ChordProLine.Lyrics.Formatting
 import org.jetbrains.compose.resources.DrawableResource
@@ -147,8 +148,16 @@ internal data class EditorInsertion(
             isOwnLine = true,
         )
 
-        /** A [section] that is a part of the song rather than a way of writing lines down. */
-        fun songSection(label: String, name: String) = section(label = label, name = name).copy(isSongSection = true)
+        /**
+         * A [section] that is a part of the song rather than a way of writing lines down.
+         *
+         * @param sectionLabel The section's own name (`{start_of_verse: label="Verse 2, quiet"}`), or null for none, which
+         *   the reader heads with its kind's name.
+         */
+        fun songSection(label: String, name: String, sectionLabel: String? = null): EditorInsertion {
+            val prefix = ChordProSectionStarts.startOf(name, sectionLabel) + "\n"
+            return section(label = label, name = name).copy(prefix = prefix, emptyPrefix = prefix, isSongSection = true)
+        }
 
         /**
          * A colour [directive] (`chordcolour`, `textcolour`) naming [color] (a ChordPro colour name) before what is

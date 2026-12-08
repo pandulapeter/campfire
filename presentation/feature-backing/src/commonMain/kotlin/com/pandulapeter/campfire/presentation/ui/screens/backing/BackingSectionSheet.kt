@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_name_title
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
@@ -52,13 +52,18 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
+import com.pandulapeter.campfire.presentation.ui.sections.SectionKindChips
+import com.pandulapeter.campfire.presentation.ui.sections.SectionPickerSheet
+import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
+import com.pandulapeter.campfire.presentation.ui.sections.sectionKindOf
+import com.pandulapeter.campfire.presentation.ui.sections.sectionLabelOf
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What a section's head opens: its name (the usual ones, or Other, typed), how many times it plays (where its repeats
+ * What a section's head opens: its name (a kind, or Other, its own), how many times it plays (where its repeats
  * are not written in its bars, which it then says), Duplicate, Move up and Move down where the section can move, with
  * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
  * next beat, so the close button only closes it.
@@ -123,35 +128,36 @@ internal fun BackingSectionSheet(
     }
 }
 
-/** The usual names as chips, the section's own marked, then Other, which asks for one ([SectionNameSheet]). */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * The section kinds as chips, the one its label names marked ([sectionKindOf]), then Other, showing a label of the
+ * player's own, which opens the shared picker ([SectionPickerSheet]) on the name. A grid has no kind of its own, so a kind
+ * picked writes its name as the label, and a name typed is the label alone ([sectionLabelOf]).
+ */
 @Composable
 private fun SectionNames(
     label: String?,
     onLabelChanged: (String?) -> Unit,
 ) {
-    val names = sectionNameChoices()
+    val names = sectionKindNames()
+    val kind = sectionKindOf(label, names)
     var isNaming by remember { mutableStateOf(false) }
     if (isNaming) {
-        SectionNameSheet(
-            name = label.orEmpty(),
-            onNamed = onLabelChanged,
+        SectionPickerSheet(
+            title = stringResource(Res.string.backing_section_name_title),
+            kind = kind,
+            name = if (kind == null) label.orEmpty() else "",
+            isNameFocused = true,
+            onPicked = { picked, name -> onLabelChanged(sectionLabelOf(picked, name, names)) },
             onDismiss = { isNaming = false },
         )
     }
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    SectionKindChips(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        selected = kind,
+        names = names,
+        onSelected = { onLabelChanged(names[it]) },
     ) {
-        names.forEach { name ->
-            SelectableChip(
-                isSelected = label == name,
-                role = Role.RadioButton,
-                onClick = { if (label != name) onLabelChanged(name) },
-            ) { contentColor -> Text(text = name, style = MaterialTheme.typography.labelLarge, color = contentColor) }
-        }
-        val other = label?.takeIf { it !in names }
+        val other = label?.takeIf { kind == null }
         SelectableChip(
             isSelected = other != null,
             role = Role.RadioButton,

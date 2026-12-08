@@ -88,6 +88,9 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
+import com.pandulapeter.campfire.presentation.ui.sections.SectionPickerSheet
+import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
+import com.pandulapeter.campfire.presentation.ui.sections.sectionLabelOf
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
 
@@ -354,12 +357,15 @@ private fun SectionBars(
 /** Add section, a dropdown of the usual names and Other, which asks for one. */
 @Composable
 private fun AddSectionButton(onSectionAdded: (label: String?) -> Unit) {
-    val names = sectionNameChoices()
+    val names = sectionKindNames()
     var isNaming by remember { mutableStateOf(false) }
     if (isNaming) {
-        SectionNameSheet(
+        SectionPickerSheet(
+            title = stringResource(Res.string.backing_add_section),
+            kind = null,
             name = "",
-            onNamed = { name -> onSectionAdded(name) },
+            isNameFocused = true,
+            onPicked = { kind, name -> onSectionAdded(sectionLabelOf(kind, name, names)) },
             onDismiss = { isNaming = false },
         )
     }
@@ -373,7 +379,7 @@ private fun AddSectionButton(onSectionAdded: (label: String?) -> Unit) {
             }
         },
     ) { select ->
-        names.forEach { name ->
+        names.values.forEach { name ->
             CampfireMenuItem(text = { Text(name) }, onClick = { select { onSectionAdded(name) } })
         }
         CampfireMenuItem(text = { Text(stringResource(Res.string.backing_section_other_name)) }, onClick = { select { isNaming = true } })

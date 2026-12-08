@@ -1142,6 +1142,7 @@
     <string name="song_editor_section_bridge">Бридж</string>
     <string name="song_editor_section_solo">Соло</string>
     <string name="song_editor_section_outro">Кода</string>
+    <string name="song_editor_insert_named_section">Частина з назвою</string>
     <string name="song_editor_section_tab">Табулатура</string>
     <string name="song_editor_tab_any_instrument">Будь-який інструмент</string>
     <string name="song_editor_section_grid">Сітка</string>

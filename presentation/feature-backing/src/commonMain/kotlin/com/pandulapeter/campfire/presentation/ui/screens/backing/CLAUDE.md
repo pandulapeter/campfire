@@ -110,14 +110,17 @@
   as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the
   reader's notation, written in the standard one.
 - **A section's head** (its label, else "Section 2"; the times it plays, the pass heard while it plays; a pencil) opens
-  its sheet (`BackingSectionSheet`, nothing to save): the editor's section names as chips in the reader's language,
-  since a label is the player's words, and Other (`SectionNameSheet`); the times it plays, 1 to 4 (its own where more),
+  its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
+  the kind's name written as the label in the reader's language, since a label is the player's words, and Other, the
+  shared picker (`SectionPickerSheet`) on a name of the player's own. **A grid has no kind**: its label is the name
+  where one is typed, else the kind's, and a kind is read back from a label that is a kind's name, localized or
+  English (`sectionKindOf`); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
   Remove while another section is left. The sheet follows a moved section. **A section is dragged** by the handle at
   its head's start or a long press on its name, while another is left, lifted as a setlist's row is, felt as it lifts,
   passes a section, and drops; the move is written on the drop, one edit, the sections passed each one place back.
   **Add section** (under the last) is a
-  dropdown of the same names and Other; a new section is four bars of the chord the lane ends on.
+  dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
 - Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
   only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.

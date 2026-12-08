@@ -1096,6 +1096,7 @@
     <string name="song_editor_section_bridge">Γέφυρα</string>
     <string name="song_editor_section_solo">Σόλο</string>
     <string name="song_editor_section_outro">Φινάλε</string>
+    <string name="song_editor_insert_named_section">Ενότητα με όνομα</string>
     <string name="song_editor_section_tab">Ταμπλατούρα</string>
     <string name="song_editor_tab_any_instrument">Οποιοδήποτε όργανο</string>
     <string name="song_editor_section_grid">Πλέγμα</string>

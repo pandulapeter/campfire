@@ -1100,6 +1100,7 @@
     <string name="song_editor_section_bridge">Pont</string>
     <string name="song_editor_section_solo">Solo</string>
     <string name="song_editor_section_outro">Outro</string>
+    <string name="song_editor_insert_named_section">Section nommée</string>
     <string name="song_editor_section_tab">Tablature</string>
     <string name="song_editor_tab_any_instrument">Tout instrument</string>
     <string name="song_editor_section_grid">Grille</string>

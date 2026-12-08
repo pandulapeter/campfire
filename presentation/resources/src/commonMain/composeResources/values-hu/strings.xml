@@ -1095,6 +1095,7 @@
     <string name="song_editor_section_bridge">Átkötés</string>
     <string name="song_editor_section_solo">Szóló</string>
     <string name="song_editor_section_outro">Outro</string>
+    <string name="song_editor_insert_named_section">Elnevezett rész</string>
     <string name="song_editor_section_tab">Tab</string>
     <string name="song_editor_tab_any_instrument">Bármely hangszer</string>
     <string name="song_editor_section_grid">Rács</string>

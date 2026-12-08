@@ -1099,6 +1099,7 @@
     <string name="song_editor_section_bridge">Bridge</string>
     <string name="song_editor_section_solo">Solo</string>
     <string name="song_editor_section_outro">Outro</string>
+    <string name="song_editor_insert_named_section">Named section</string>
     <string name="song_editor_section_tab">Tab</string>
     <string name="song_editor_tab_any_instrument">Any instrument</string>
     <string name="song_editor_section_grid">Grid</string>

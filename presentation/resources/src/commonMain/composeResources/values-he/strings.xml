@@ -1140,6 +1140,7 @@
     <string name="song_editor_section_bridge">גשר</string>
     <string name="song_editor_section_solo">סולו</string>
     <string name="song_editor_section_outro">סיום</string>
+    <string name="song_editor_insert_named_section">קטע עם שם</string>
     <string name="song_editor_section_tab">טאב</string>
     <string name="song_editor_tab_any_instrument">כל כלי</string>
     <string name="song_editor_section_grid">גריד</string>

@@ -43,6 +43,10 @@ The editor's Shortcuts rows and its control row.
 - Grid offers a grid or a strum pattern: an empty `|S` row, never a ready-made pattern (the buttons write scaffolding, not
   music), added to the grid the caret is in. **In a grid the second row holds what its rows are made of** (strokes in a
   strum row), since brackets and markup mean nothing there.
+- **Named section** ends the sections' group: the shared picker (`ui/sections`' `SectionPickerSheet`, the Backing
+  section sheet's too) on Verse, the kind written as the environment and an optional name of the section's own as its
+  label (`{start_of_verse: label="Verse 2, quiet"}`, `ChordProSectionStarts`), where the kind's button would write.
+  The one-tap kind buttons stay, since most sections need no name.
 - A verse, chorus, or other part never goes inside another: with nothing selected it is written after the section the
   caret is in. Around a selection it goes where the selection is.
 - Chord and Annotation pressed inside brackets select what they hold, never nest.

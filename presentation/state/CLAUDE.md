@@ -12,9 +12,10 @@
 The app's state and what every feature shares of it: the holders the view model builds (`ui/state`: the library,
 songs, setlists, the editor session, the import), the back stack (`ui/navigation`), the dialog host and its shared
 sheets (`ui/dialogs` and its `sheet`, `forms`, `pickers`, and `labels`), messages, the launch, the font scale,
-overrides (`ui/playing`), a song's info and pictures, rendering, sync, sharing, the first run, tab reading, and the music
-models the preferences hold (`ui/instrument/model`, `ui/chords/model`, `ui/tuner/model`, `ui/scales/model`). Each
-package's rules are in its own `CLAUDE.md`; the text and document imports are `ui/state/importing`'s.
+overrides (`ui/playing`), the section kinds and their picker (`ui/sections`, shared by the editor and the Backing
+screen), a song's info and pictures, rendering, sync, sharing, the first run, tab reading, and the music models
+the preferences hold (`ui/instrument/model`, `ui/chords/model`, `ui/tuner/model`, `ui/scales/model`). Each package's
+rules are in its own `CLAUDE.md`; the text and document imports are `ui/state/importing`'s.
 
 - `PresentationStateModule` (`ui/state/Module.kt`) scans the whole `ui` tree of this module: its definitions (the
   renderer, the use case bundles, `ImportWork`, `PageCropperImpl`) sit in several packages.

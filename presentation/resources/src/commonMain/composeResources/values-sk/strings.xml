@@ -1139,6 +1139,7 @@
     <string name="song_editor_section_bridge">Bridž</string>
     <string name="song_editor_section_solo">Sólo</string>
     <string name="song_editor_section_outro">Outro</string>
+    <string name="song_editor_insert_named_section">Pomenovaná časť</string>
     <string name="song_editor_section_tab">Tabulatúra</string>
     <string name="song_editor_tab_any_instrument">Ľubovoľný nástroj</string>
     <string name="song_editor_section_grid">Mriežka</string>

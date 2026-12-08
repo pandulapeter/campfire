@@ -25,6 +25,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -73,6 +76,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_insert_langu
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_link
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_lyricist
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_more_details
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_named_section
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_subtitle
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tag
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
@@ -147,6 +151,7 @@ internal fun EditorToolbar(
     typingRequest: TypingRequest,
 ) {
     val gridRow by rememberGridRowAtCaret(textFieldState)
+    var isNamingSection by remember { mutableStateOf(false) }
     val contentScrollState = rememberScrollState()
     val onInsert = onInsert@{ insertion: EditorInsertion ->
         insertion.action?.let { action ->
@@ -163,6 +168,9 @@ internal fun EditorToolbar(
             typingRequest.reveal()
         }
     }
+    if (isNamingSection) {
+        NamedSectionSheet(onInsert = onInsert, onDismiss = { isNamingSection = false })
+    }
     Column(
         modifier = modifier.padding(bottom = TOOLBAR_PADDING),
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
@@ -174,7 +182,7 @@ internal fun EditorToolbar(
         )
         Crossfade(targetState = gridRow) { shownGridRow ->
             EditorToolbarRow(
-                groups = if (shownGridRow == null) contentInsertions() else gridRowInsertions(shownGridRow, textFieldState::insertGridCell),
+                groups = if (shownGridRow == null) contentInsertions(onNamedSection = { isNamingSection = true }) else gridRowInsertions(shownGridRow, textFieldState::insertGridCell),
                 contentPadding = contentPadding,
                 // Kept while a grid's buttons stand in, so that leaving the grid finds the row where it was.
                 scrollState = if (shownGridRow == null) contentScrollState else rememberScrollState(),
@@ -239,7 +247,8 @@ private fun EditorToolbarRow(
  * What goes into nearly every line of the song: what goes inside a line (chords, annotations, the definition of how
  * a chord is fingered, and the markup that sets words in bold, italic, or underlined, which Ctrl / Cmd + B, I, and U
  * toggle too), and every section the app has a name for, in the order a song tends to run through them (the chorus
- * recall right after the chorus it repeats).
+ * recall right after the chorus it repeats), then Named section, which asks for a kind and a name of the section's own
+ * ([NamedSectionSheet]).
  *
  * The Chord color and Text color menus sit with them too: they colour the chords (`{chordcolour}`) or the words
  * (`{textcolour}`) of what is selected, handing the reader's colour back after it.
@@ -253,7 +262,7 @@ private fun EditorToolbarRow(
  * itself at whatever size the window happens to be, so a break written by hand would decide nothing.
  */
 @Composable
-private fun contentInsertions(): List<List<EditorInsertion>> = listOf(
+private fun contentInsertions(onNamedSection: () -> Unit): List<List<EditorInsertion>> = listOf(
     listOf(
         EditorInsertion(stringResource(Res.string.song_editor_insert_chord), prefix = "[", suffix = "]", isOwnLine = false),
         EditorInsertion(stringResource(Res.string.song_editor_insert_annotation), prefix = "[*", suffix = "]", isOwnLine = false),
@@ -286,6 +295,7 @@ private fun contentInsertions(): List<List<EditorInsertion>> = listOf(
         EditorInsertion.songSection(stringResource(Res.string.song_editor_section_bridge), name = "bridge"),
         EditorInsertion.songSection(stringResource(Res.string.song_editor_section_solo), name = "solo"),
         EditorInsertion.songSection(stringResource(Res.string.song_editor_section_outro), name = "outro"),
+        EditorInsertion.action(stringResource(Res.string.song_editor_insert_named_section), action = onNamedSection),
     ),
 )
 

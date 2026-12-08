@@ -1097,6 +1097,7 @@
     <string name="song_editor_section_bridge">Ponte</string>
     <string name="song_editor_section_solo">Solo</string>
     <string name="song_editor_section_outro">Final</string>
+    <string name="song_editor_insert_named_section">Parte com nome</string>
     <string name="song_editor_section_tab">Tablatura</string>
     <string name="song_editor_tab_any_instrument">Qualquer instrumento</string>
     <string name="song_editor_section_grid">Grade</string>

@@ -568,7 +568,8 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
 - **A section has a kind and a name of its own**: the kind (Verse, Chorus, Intro, …, the editor's section kinds) and
   an optional name ("Verse 2, quiet"). One shared picker serves the Backing section sheet and the editor's Insert
   section; in a song the kind is the environment (`{start_of_verse: label="Verse 2, quiet"}`), in a grid the label alone
-  (a grid has no kind of its own), its kind read back from a label that is a kind's name.
+  (a grid has no kind of its own), its kind read back from a label that is a kind's name (built: `ui/sections`'
+  `SectionPickerSheet`, the editor's Named section beside its one-tap kind buttons).
 - Count-in off by default; a sheet's Remove a plain text button; Escape closes the screen's sheets first; a dropdown's
   padding scrolls with it (all built).
 

@@ -1133,6 +1133,7 @@
     <string name="song_editor_section_bridge">Bridge</string>
     <string name="song_editor_section_solo">Solo</string>
     <string name="song_editor_section_outro">Outro</string>
+    <string name="song_editor_insert_named_section">Nazwana sekcja</string>
     <string name="song_editor_section_tab">Tabulatura</string>
     <string name="song_editor_tab_any_instrument">Dowolny instrument</string>
     <string name="song_editor_section_grid">Siatka</string>

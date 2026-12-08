@@ -1096,6 +1096,7 @@
     <string name="song_editor_section_bridge">Puente</string>
     <string name="song_editor_section_solo">Solo</string>
     <string name="song_editor_section_outro">Outro</string>
+    <string name="song_editor_insert_named_section">Sección con nombre</string>
     <string name="song_editor_section_tab">Tablatura</string>
     <string name="song_editor_tab_any_instrument">Cualquier instrumento</string>
     <string name="song_editor_section_grid">Cuadrícula</string>
