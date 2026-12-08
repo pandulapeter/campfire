@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar_halves
 import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
+import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.duplicate
@@ -189,6 +190,23 @@ internal class BackingSectionsTest {
         onNode(repeatBar).performScrollTo()
         tap(repeatBar)
         waitForLibrary { sections().first().bars.size == bars + 2 }
+    }
+
+    @Test
+    fun `a section whose repeats are written in its bars says so instead of offering how many times it plays`() = runAppTest(
+        extraPreferences = mapOf(
+            "backingDraft" to JsonPrimitive(
+                BackingDraftText.of(bpm = 120, style = null).substringBefore("{start_of_grid}") +
+                    "{start_of_grid: label=\"$VERSE\"}\n| G . . . |: C . . . :| D . . . |\n{end_of_grid}\n",
+            ),
+        ),
+    ) {
+        openBacking()
+        openSheetOf(VERSE)
+        val written = hasText(string(Res.string.backing_section_repeats_written)) and inSheet
+        onNode(written).performScrollTo()
+        onNode(written).assertExists()
+        assertTrue(onAllNodes(hasText("2") and hasClickAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The sheet offered how many times it plays.")
     }
 
     /** A section's name on the lane, which opens its sheet. */
