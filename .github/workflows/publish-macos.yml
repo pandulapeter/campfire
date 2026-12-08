@@ -132,6 +132,9 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APPLE_SIGNING_KEY: ${{ secrets.APPLE_SIGNING_KEY }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_ID }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET }}
         run: |
           PROBLEMS=0
           problem() {
@@ -139,7 +142,8 @@ jobs:
             PROBLEMS=$((PROBLEMS + 1))
           }
           python3 .github/scripts/require_secrets.py DROPBOX_APP_KEY APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID \
-            APP_STORE_CONNECT_PRIVATE_KEY APPLE_SIGNING_KEY || PROBLEMS=$((PROBLEMS + 1))
+            APP_STORE_CONNECT_PRIVATE_KEY APPLE_SIGNING_KEY \
+            GOOGLE_DRIVE_API_KEY GOOGLE_DRIVE_DESKTOP_CLIENT_ID GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET || PROBLEMS=$((PROBLEMS + 1))
           if [ -n "$APP_STORE_CONNECT_KEY_ID" ] && ! [[ "$APP_STORE_CONNECT_KEY_ID" =~ ^[A-Z0-9]{10}$ ]]; then
             problem APP_STORE_CONNECT_KEY_ID "expected 10 upper case letters and digits, as in the AuthKey_<id>.p8 file name"
           fi

@@ -18,13 +18,11 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   `env:` — never `-P` (visible in the process list) or interpolated into `run:` (the shell re-reads `$`, backticks, and
   quotes). Each job removes what it wrote of them (`local.properties`, the keystore, keys, keychains, and profiles) in a
   last `if: always()` step, "Clean up credentials".
-- Every build passes `campfire.dropbox.appKey` from `DROPBOX_APP_KEY`; each workflow, and `publish-all.yml` first, refuses
-  to start without it (a build without it silently has no sync). The check lives in the workflows, not Gradle, because
-  the empty checked-in default must keep building a fresh clone.
-- Google Drive's values (`GOOGLE_DRIVE_*`) go only to the platforms that use them (the key everywhere, a client per
-  platform, none on Android), and nothing refuses to start without them until the release that turns Google Drive on;
-  until then a build without them simply offers no Google Drive, and one with them neither, while
-  `campfire.googleDrive.offered` stays off in `gradle.properties` (that release turns it on).
+- Every build passes `campfire.dropbox.appKey` from `DROPBOX_APP_KEY` and its platform's Google Drive values
+  (`GOOGLE_DRIVE_*`: the key everywhere, a client per platform, none on Android; `GOOGLE_DRIVE_WEB_API_KEY` optional);
+  each workflow refuses to start without its own, and `publish-all.yml` first without any (a build without them
+  silently lacks that provider). The check lives in the workflows, not Gradle, because the empty checked-in defaults
+  must keep building a fresh clone.
 
 ## Releases
 

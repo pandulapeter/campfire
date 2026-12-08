@@ -143,13 +143,22 @@ jobs:
             exit 1
           fi
           echo "campfire.buildNumber: $PREVIOUS at $PREVIOUS_TAG, $CURRENT now"
-      # A published build with an empty key has no sync provider at all, and nothing downstream would notice: the
+      # A published build with an empty key lacks that sync provider, and nothing downstream would notice: the
       # empty string is the checked-in default, because a fresh clone has to build without a secret. Asked here as
       # well as in each workflow, so a release fails before six builds have run rather than after.
       - name: Check the sync credentials
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
-        run: python3 .github/scripts/require_secrets.py --why "A release built without it would have no sync provider at all." DROPBOX_APP_KEY
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          GOOGLE_DRIVE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_IOS_CLIENT_ID }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_ID }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET }}
+          GOOGLE_DRIVE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_WEB_CLIENT_ID }}
+          GOOGLE_DRIVE_WEB_CLIENT_SECRET: ${{ secrets.GOOGLE_DRIVE_WEB_CLIENT_SECRET }}
+        run: |
+          python3 .github/scripts/require_secrets.py --why "A release built without it would be missing a sync provider." DROPBOX_APP_KEY \
+            GOOGLE_DRIVE_API_KEY GOOGLE_DRIVE_IOS_CLIENT_ID GOOGLE_DRIVE_DESKTOP_CLIENT_ID GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET \
+            GOOGLE_DRIVE_WEB_CLIENT_ID GOOGLE_DRIVE_WEB_CLIENT_SECRET
       # App Store Connect refuses every API call while a new agreement waits to be accepted in the developer account,
       # which the iOS and macOS jobs would otherwise find out only after the tests and the screenshots. Asked with the
       # call that code signing makes first.

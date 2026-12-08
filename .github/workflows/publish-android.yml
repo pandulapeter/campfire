@@ -107,12 +107,15 @@ jobs:
           git checkout FETCH_HEAD -- .github/scripts .github/actions
       - name: Set up JDK 21 and Gradle
         uses: ./.github/actions/setup-jdk
-      # A published build with an empty key has no sync provider at all, and nothing downstream would notice: the
+      # A published build with an empty key lacks that sync provider, and nothing downstream would notice: the
       # empty string is the checked-in default, because a fresh clone has to build without a secret.
       - name: Check the sync credentials
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
-        run: python3 .github/scripts/require_secrets.py --why "The published app would have no sync provider at all." DROPBOX_APP_KEY
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+        run: |
+          python3 .github/scripts/require_secrets.py --why "The published app would be missing a sync provider." DROPBOX_APP_KEY \
+            GOOGLE_DRIVE_API_KEY
       - name: Read version information
         id: version
         run: |

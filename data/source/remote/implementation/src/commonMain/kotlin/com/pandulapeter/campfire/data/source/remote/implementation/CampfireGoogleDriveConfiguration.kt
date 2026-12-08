@@ -42,9 +42,8 @@ internal fun googleDriveRedirect(clientId: String) = OAuthRedirectConfiguration(
 )
 
 /**
- * Whether the build offers Google Drive: only where [isOffered] (`campfire.googleDrive.offered`, off until the release
- * that turns Drive on), every value this platform needs is in the build, and, on Android, which signs in through the
- * platform's accounts ([GoogleDriveKeys.clientId] null), Google Play services answer.
+ * Whether the build offers Google Drive: only where every value this platform needs is in the build, and, on Android,
+ * which signs in through the platform's accounts ([GoogleDriveKeys.clientId] null), Google Play services answer.
  */
-internal fun isGoogleDriveOffered(isOffered: Boolean, keys: GoogleDriveKeys, isPlatformAuthorizationAvailable: Boolean) =
-    isOffered && keys.isComplete && (keys.clientId != null || isPlatformAuthorizationAvailable)
+internal fun isGoogleDriveOffered(keys: GoogleDriveKeys, isPlatformAuthorizationAvailable: Boolean) =
+    keys.isComplete && (keys.clientId != null || isPlatformAuthorizationAvailable)

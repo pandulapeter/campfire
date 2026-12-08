@@ -114,6 +114,9 @@ jobs:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           MICROSOFT_STORE_TENANT_ID: ${{ secrets.MICROSOFT_STORE_TENANT_ID }}
           MICROSOFT_STORE_CLIENT_ID: ${{ secrets.MICROSOFT_STORE_CLIENT_ID }}
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_ID }}
+          GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET }}
         run: |
           PROBLEMS=0
           problem() {
@@ -121,7 +124,7 @@ jobs:
             PROBLEMS=$((PROBLEMS + 1))
           }
           python .github/scripts/require_secrets.py DROPBOX_APP_KEY MICROSOFT_STORE_TENANT_ID MICROSOFT_STORE_CLIENT_ID \
-            || PROBLEMS=$((PROBLEMS + 1))
+            GOOGLE_DRIVE_API_KEY GOOGLE_DRIVE_DESKTOP_CLIENT_ID GOOGLE_DRIVE_DESKTOP_CLIENT_SECRET || PROBLEMS=$((PROBLEMS + 1))
           if [ -n "$MICROSOFT_STORE_TENANT_ID" ] && ! [[ "$MICROSOFT_STORE_TENANT_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
             problem MICROSOFT_STORE_TENANT_ID "expected a GUID, found ${#MICROSOFT_STORE_TENANT_ID} characters"
           fi

@@ -39,23 +39,17 @@ class CampfireGoogleDriveConfigurationTest {
         assertEquals(expected = "secret", actual = campfireGoogleDriveConfiguration(DESKTOP, FolderDocumentMerges.None).clientSecret)
 
     @Test
-    fun `nothing is offered while the build does not offer google drive`() {
-        assertFalse(isGoogleDriveOffered(isOffered = false, keys = DESKTOP, isPlatformAuthorizationAvailable = true))
-        assertFalse(isGoogleDriveOffered(isOffered = false, keys = ANDROID, isPlatformAuthorizationAvailable = true))
-    }
-
-    @Test
     fun `a platform missing a value offers no google drive`() =
-        assertFalse(isGoogleDriveOffered(isOffered = true, keys = GoogleDriveKeys("id", encodedClientSecret = "", encodedApiKey = "eWVr"), isPlatformAuthorizationAvailable = false))
+        assertFalse(isGoogleDriveOffered(keys = GoogleDriveKeys("id", encodedClientSecret = "", encodedApiKey = "eWVr"), isPlatformAuthorizationAvailable = false))
 
     @Test
     fun `a client with every value is offered`() =
-        assertTrue(isGoogleDriveOffered(isOffered = true, keys = DESKTOP, isPlatformAuthorizationAvailable = false))
+        assertTrue(isGoogleDriveOffered(keys = DESKTOP, isPlatformAuthorizationAvailable = false))
 
     @Test
     fun `android is offered only where play services answer`() {
-        assertTrue(isGoogleDriveOffered(isOffered = true, keys = ANDROID, isPlatformAuthorizationAvailable = true))
-        assertFalse(isGoogleDriveOffered(isOffered = true, keys = ANDROID, isPlatformAuthorizationAvailable = false))
+        assertTrue(isGoogleDriveOffered(keys = ANDROID, isPlatformAuthorizationAvailable = true))
+        assertFalse(isGoogleDriveOffered(keys = ANDROID, isPlatformAuthorizationAvailable = false))
     }
 
     private companion object {

@@ -36,11 +36,11 @@
   `DropboxConfiguration` (`campfireDropboxConfiguration`): `campfire.dropbox.appKey`, the redirect on the build's
   `SyncRedirectScheme`, the collections, and the folder document cap. The provider exposes its redirect, and the
   connection hands it to the platform's authenticator, which owns none.
-- **Google Drive joins after Dropbox, and only where `campfire.googleDrive.offered` is on** (`IS_GOOGLE_DRIVE_OFFERED`,
-  default off until the release that turns Drive on, plan P4: the Actions secrets already hold the keys), the
-  platform's keys are complete, and, on Android, Play services answer (`isGoogleDriveOffered`). Its redirect
-  (`googleDriveRedirect`): the reversed client id with `/oauth2redirect` on iOS, any loopback port on the desktop, the page
-  on the web, none on Android (Identity Services, `PlayServicesAuthorization`).
+- **Google Drive joins after Dropbox** where the platform's keys are complete and, on Android, Play services answer
+  (`isGoogleDriveOffered`); a build without them offers Dropbox alone, as one without Dropbox's key offers Drive alone,
+  and one with neither says sync is not configured. Its redirect (`googleDriveRedirect`): the reversed client id with
+  `/oauth2redirect` on iOS, any loopback port on the desktop, the page on the web, none on Android (Identity Services,
+  `PlayServicesAuthorization`).
 - Dropbox app setup: *scoped access*, **App folder**; scopes files.content.read, files.content.write, account_info.read,
   sharing.read, and sharing.write. The authorization URL names no scopes, so a token granted before a scope was ticked
   lacks it (`missing_scope`, below). Redirect URIs `campfire://oauth` (Android, iOS), `campfire-debug://oauth` (Android's debug build, whose

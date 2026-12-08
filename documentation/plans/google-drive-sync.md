@@ -17,8 +17,9 @@ all of it ("Review, 2026-12-07" below). **2026-12-08:** D2 (sign-in on every pla
 D8's sign-in docs, the restored library's merge, the simulation by hand over 50,000 seeds, P2 (the picker, switching,
 O6, and the strings; three choices in it for the owner to check), and P3 (the format, opening a Drive link, the
 registry's fields, the import's memory, the website's page on a branch, and, with open questions 1 and 2 decided and
-built, making Drive links). The provider is in `SyncProviders` only where `campfire.googleDrive.offered` is on (default off, D1): nothing
-of it reaches a user of a build made from `main`. **Left:** Phase 4; D2's sign-in has never run live (Phase 4).
+built, making Drive links). **2026-12-08, the owner's call:** no switch any more; like Dropbox, the provider is in
+`SyncProviders` wherever the build has its platform's keys, and the publish workflows require them (D1, P4), so **the
+next release ships Google Drive**. **Left:** Phase 4; D2's sign-in has never run live (Phase 4).
 
 **Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
 and shared links, on Android, iOS, desktop, and the web.
@@ -267,10 +268,9 @@ SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
 
 **Done** (2026-12-07): the per-platform `generateGoogleDriveKeys*` tasks, `GoogleDriveKeys.kt` (`decodeBuildKey`,
 `isComplete`), and the publish workflows. **Done with D2** (2026-12-08): the provider joins `SyncProviders` after
-Dropbox where `isComplete` and, on Android, Play services answer, **and only where `campfire.googleDrive.offered` is
-on** (`isGoogleDriveOffered`). That property defaults to `false` in `gradle.properties` (decided 2026-12-08, the owner
-away): the owner's Actions secrets already hold the keys, so without it the next release would offer Drive before
-Phases 3 and 4. The owner turns it on in `local.properties` to try Drive; P4 flips the default.
+Dropbox where `isComplete` and, on Android, Play services answer (`isGoogleDriveOffered`). A `campfire.googleDrive.offered`
+switch kept it out of every build for a day; the owner removed it (2026-12-08), so Drive works as Dropbox does: a build
+with the keys offers it, one without them does not, and the publish workflows refuse to start without them.
 
 - Properties, each defaulting to empty in `gradle.properties`: `campfire.googleDrive.iosClientId`,
   `.desktopClientId`, `.desktopClientSecret`, `.webClientId`, `.webClientSecret`, `.apiKey`, and `.webApiKey` (empty
@@ -598,7 +598,7 @@ The order of worth, highest first. A test is behaviour, not a mirror of the code
 
 **Done:** the Drive package's own `CLAUDE.md` (the module's points to it), `remote/api/CLAUDE.md`'s `stillHolds`,
 redirects, and native authorization, `sync/run/CLAUDE.md`'s known limit, `shared/CLAUDE.md`'s note on a deleted copy,
-and (2026-12-08) sign-in per platform, the token sources, and the `offered` gate (the module's, the package's,
+and (2026-12-08) sign-in per platform, the token sources, and which builds offer Drive (the module's, the package's,
 `connection/`, `app/android/`, `.github/`).
 
 `data/source/remote/implementation/CLAUDE.md` (a Google Drive section: versions are files, the folders, the overlay,
@@ -686,8 +686,7 @@ is Dropbox's address alone.
 - `SyncFolder.hasSharedFile(shareId, linkParts)`: Drive asks the id the registry's entry stores too, which closes the
   Review's "Left" item on a fresh process.
 - **Making a Drive link** (2026-12-08, c47f46adb), once "Open questions, 2026-12-08" 1 and 2 were decided and built: a
-  Drive share is listed under its service with its file id. Drive as a whole still waits for
-  `campfire.googleDrive.offered` (P4).
+  Drive share is listed under its service with its file id.
 - **The website** (`../CampfireWebsite`, branch `drive-links`, one commit, not pushed): the v2 pattern beside v1, a
   Drive link opened in the app or the web app, and Drive's direct download built from `googleDriveKey`, which is left
   empty, so no direct download is offered for a Drive link until the owner sets a key restricted to the site's
@@ -695,8 +694,9 @@ is Dropbox's address alone.
 
 ### P4. Release
 
-- `campfire.googleDrive.offered` flips to `true` in `gradle.properties` (D1), and `require_secrets.py` gains the Drive
-  secrets in the same release, so no store build ships half configured.
+- **Done** (2026-12-08): no switch; every publish workflow's `require_secrets.py` call names its platform's Drive
+  secrets (`publish-all.yml` all of them; `GOOGLE_DRIVE_WEB_API_KEY` stays optional), so no store build ships half
+  configured.
 - The Mac App Store build already holds `com.apple.security.network.server` (`app/desktop/app-store.entitlements`); an
   any-port loopback needs nothing more. Its justification text and the comment beside it name the Dropbox redirect:
   reword both.
@@ -725,8 +725,6 @@ app can touch only its own folder); the consent clicks are the owner's.
   and its trash; a share made on two devices at once; 300 songs deleted on one while the other syncs; a first upload of
   3,000 songs (time it against Dropbox's); the library folder renamed, then trashed, then restored in Drive; and the
   five measurements the review left ("Review, 2026-12-07").
-- **`campfire.googleDrive.offered=true`** in the `local.properties` of the builds tried (D1): without it no build offers
-  Drive.
 - **Sign-in on each platform once**: Android emulator (debug app, then with a second Google account on the device:
   Connect asks `authorize()` with no account pinned, so check which account a silent answer names and that the consent
   lets the user pick; and the activity rotated during the consent),

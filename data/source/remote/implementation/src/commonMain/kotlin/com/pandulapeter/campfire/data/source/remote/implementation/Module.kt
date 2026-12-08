@@ -47,8 +47,8 @@ object DataRemoteSourceModule {
      *
      * A provider the build has no credentials for is left out entirely rather than offered and then failing: the
      * settings screen shows what is in this list, so an unconfigured build says so instead of inviting the user to
-     * press a button that cannot work. Google Drive also waits for `campfire.googleDrive.offered`
-     * ([isGoogleDriveOffered]). Dropbox comes first, the order the UI offers them in.
+     * press a button that cannot work ([isGoogleDriveOffered] for Google Drive). Dropbox comes first, the order the UI
+     * offers them in.
      *
      * @param scheme The scheme of the build the shell says it is, which Dropbox's redirect is called back on.
      * @param platformAuthorization Android's Identity Services, which Google Drive signs in through there; none elsewhere.
@@ -74,7 +74,7 @@ object DataRemoteSourceModule {
                     ),
                 )
             }
-            if (isGoogleDriveOffered(IS_GOOGLE_DRIVE_OFFERED, GOOGLE_DRIVE_KEYS, platformAuthorization.isAvailable)) {
+            if (isGoogleDriveOffered(GOOGLE_DRIVE_KEYS, platformAuthorization.isAvailable)) {
                 add(
                     GoogleDriveSyncProvider(
                         httpClientHolder = httpClientHolder,

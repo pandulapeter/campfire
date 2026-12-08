@@ -22,19 +22,14 @@ plugins {
  * defaults to empty in gradle.properties and is overridden from local.properties, which is never committed. An empty
  * key registers no provider at all, and the settings screen says so.
  *
- * Whether Google Drive is offered at all (`campfire.googleDrive.offered`) is common, beside the keys each platform's
- * own file holds: off by default until the release that turns Drive on.
- *
  * The version goes into the User-Agent every request carries, which MusicBrainz asks of every client, and is taken
  * from the one property every platform's version comes from, so that it is never typed by hand.
  */
 val generateRemoteConfiguration = tasks.register("generateRemoteConfiguration") {
     val appKey = project.property("campfire.dropbox.appKey").toString()
     val versionName = project.property("campfire.versionName").toString()
-    val isGoogleDriveOffered = project.property("campfire.googleDrive.offered").toString().toBooleanStrict()
     val outputDirectory = layout.buildDirectory.dir("generated/remote/kotlin")
     inputs.property("appKey", appKey)
-    inputs.property("isGoogleDriveOffered", isGoogleDriveOffered)
     inputs.property("versionName", versionName)
     outputs.dir(outputDirectory)
     doLast {
@@ -45,8 +40,6 @@ val generateRemoteConfiguration = tasks.register("generateRemoteConfiguration") 
                 package com.pandulapeter.campfire.data.source.remote.implementation
 
                 internal const val DROPBOX_APP_KEY = "$appKey"
-
-                internal const val IS_GOOGLE_DRIVE_OFFERED = $isGoogleDriveOffered
 
                 internal const val CAMPFIRE_VERSION = "$versionName"
 
