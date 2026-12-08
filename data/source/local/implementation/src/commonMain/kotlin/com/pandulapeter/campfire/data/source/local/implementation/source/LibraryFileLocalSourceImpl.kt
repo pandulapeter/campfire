@@ -81,6 +81,7 @@ internal class LibraryFileLocalSourceImpl(
         get() = when (this) {
             LibraryCollections.SONGS -> StorageDirectory.SONGS
             LibraryCollections.SETLISTS -> StorageDirectory.SETLISTS
+            LibraryCollections.GROOVES -> StorageDirectory.GROOVES
             LibraryCollections.FILES -> StorageDirectory.FILES
             else -> throw IllegalArgumentException("Not a collection of the library: $id")
         }

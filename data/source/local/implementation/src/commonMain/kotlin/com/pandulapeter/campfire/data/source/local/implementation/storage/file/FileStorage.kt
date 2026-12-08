@@ -21,6 +21,9 @@ enum class StorageDirectory {
     SONGS,
     SETLISTS,
 
+    /** The backing styles the user saved, one per file (`LibraryFiles.isGrooveFileName`). Part of the library, as setlists are. */
+    GROOVES,
+
     /**
      * The pictures songs show and the files attached to them, named by their content (`LibraryFiles.isLibraryFileName`)
      * and kept while a song names one. Part of the library: exported and synced; the pictures are in the iOS backup, the
@@ -280,6 +283,7 @@ internal val StorageDirectory.pathSegments: List<String>
     get() = when (this) {
         StorageDirectory.SONGS -> listOf(LIBRARY_DIRECTORY, "songs")
         StorageDirectory.SETLISTS -> listOf(LIBRARY_DIRECTORY, "setlists")
+        StorageDirectory.GROOVES -> listOf(LIBRARY_DIRECTORY, "grooves")
         StorageDirectory.FILES -> listOf(LIBRARY_DIRECTORY, "files")
         StorageDirectory.DRAFT_IMAGES -> listOf("editor-draft-images")
         StorageDirectory.PREFERENCES -> listOf("preferences")
@@ -294,5 +298,5 @@ internal fun isValidFileName(name: String) =
 
 internal fun requireValidFileName(name: String) = require(isValidFileName(name)) { "Invalid file name: \"$name\"." }
 
-/** Songs, setlists, and their pictures sit next to each other so that they can be exported as a single archive. */
+/** Songs, setlists, grooves, and the songs' pictures sit next to each other so that they can be exported as a single archive. */
 private const val LIBRARY_DIRECTORY = "library"

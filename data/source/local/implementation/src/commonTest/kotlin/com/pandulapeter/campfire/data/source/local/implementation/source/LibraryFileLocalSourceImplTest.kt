@@ -116,6 +116,22 @@ class LibraryFileLocalSourceImplTest {
         assertNull(localSource.existingSpellingOf(LibraryCollections.SETLISTS, "song.cho"))
     }
 
+    @Test
+    fun `grooves are library files of their own folder and nothing else there is`() = runTest {
+        val localSource = LibraryFileLocalSourceImpl(InMemoryFileStorage())
+        localSource.writeLibraryFile(LibraryCollections.GROOVES, "folk.groove", LOCAL)
+        localSource.writeLibraryFile(LibraryCollections.GROOVES, "notes.txt", OTHER)
+        localSource.writeLibraryFile(LibraryCollections.GROOVES, "._folk.groove", OTHER)
+        localSource.writeLibraryFile(LibraryCollections.SONGS, "song.cho", LOCAL)
+
+        assertEquals(
+            setOf("grooves/folk.groove", "songs/song.cho"),
+            localSource.loadLibraryFiles().map { "${it.kind.id}/${it.name}" }.toSet(),
+        )
+        assertContentEquals(LOCAL, localSource.readLibraryFile(LibraryCollections.GROOVES, "folk.groove"))
+        assertNull(localSource.readLibraryFile(LibraryCollections.SONGS, "folk.groove"))
+    }
+
     private companion object {
         val LOCAL = "local".encodeToByteArray()
         val REMOTE = "remote".encodeToByteArray()

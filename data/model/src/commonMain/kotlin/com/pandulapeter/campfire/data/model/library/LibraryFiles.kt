@@ -33,6 +33,13 @@ object LibraryFiles {
 
     const val SETLIST_EXTENSION = ".setlist.json"
 
+    /**
+     * A groove of the library, one backing style per file. An extension of its own rather than [SONG_EXTENSION], although
+     * the text is ChordPro: every release's import files a zip entry by its extension alone, so a library backup's
+     * grooves under `.cho` would arrive in an older version as songs, where an unknown extension is skipped.
+     */
+    const val GROOVE_EXTENSION = ".groove"
+
     const val ARCHIVE_EXTENSION = ".zip"
 
     /**
@@ -236,6 +243,9 @@ object LibraryFiles {
 
     /** The same question about the setlists folder. */
     fun isSetlistFileName(name: String) = !isHiddenFileName(name) && name.endsWith(SETLIST_EXTENSION, ignoreCase = true)
+
+    /** The same question about the grooves folder. */
+    fun isGrooveFileName(name: String) = !isHiddenFileName(name) && name.endsWith(GROOVE_EXTENSION, ignoreCase = true)
 
     /**
      * What stands between the artist and the title in a song's normalized file name, the one piece of a library name

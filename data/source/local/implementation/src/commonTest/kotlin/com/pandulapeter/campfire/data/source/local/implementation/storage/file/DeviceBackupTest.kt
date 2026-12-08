@@ -16,14 +16,14 @@ import kotlin.test.assertTrue
 
 /**
  * The iOS device backup's allow-list, which has to agree with `data/CLAUDE.md`'s library layout and with
- * Android's backup rules: the songs, the setlists, the pictures, and `preferences.json`.
+ * Android's backup rules: the songs, the setlists, the grooves, the pictures, and `preferences.json`.
  */
 class DeviceBackupTest {
 
     @Test
-    fun `the songs and setlists are in the device backup and the folders of this installation are not`() {
+    fun `the songs and setlists and grooves are in the device backup and the folders of this installation are not`() {
         assertEquals(
-            setOf(StorageDirectory.SONGS, StorageDirectory.SETLISTS),
+            setOf(StorageDirectory.SONGS, StorageDirectory.SETLISTS, StorageDirectory.GROOVES),
             StorageDirectory.entries.filter { isInDeviceBackup(it, "a-b.cho") }.toSet() - StorageDirectory.FILES,
         )
     }

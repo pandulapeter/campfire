@@ -36,6 +36,9 @@ internal fun songFileName(title: String, artist: String, extension: String = SON
  */
 internal fun setlistFileName(title: String) = LibraryFiles.normalizedName(title) + SETLIST_EXTENSION
 
+/** The name a groove is stored under: its style's name, normalized as a setlist's title is, so it follows a rename too. */
+internal fun grooveFileName(name: String) = LibraryFiles.normalizedName(name) + LibraryFiles.GROOVE_EXTENSION
+
 /**
  * The first free variant of [desired], numbered before the extension. Nothing in the library is ever overwritten
  * implicitly, so imports and new songs land next to a name they collide with rather than replacing it.

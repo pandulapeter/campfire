@@ -1,0 +1,96 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.local.implementation.source
+
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
+import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/** A groove's file is named by its style's name, numbered beside a taken one, and follows a new name. */
+class GrooveLocalSourceImplTest {
+
+    private val storage = InMemoryFileStorage()
+    private val localSource = GrooveLocalSourceImpl(storage, Logger.Standard)
+
+    @Test
+    fun `a new groove is named by its style and numbered beside a taken name`() = runTest {
+        val first = localSource.createGroove(groove("Folk Strum"))
+        val second = localSource.createGroove(groove("Folk strum"))
+
+        assertEquals("folk_strum.groove", first.fileName)
+        assertEquals("Folk Strum", first.name)
+        assertEquals("folk_strum_2.groove", second.fileName)
+        assertEquals(groove("Folk Strum"), storage.readText(StorageDirectory.GROOVES, "folk_strum.groove"))
+        assertEquals(setOf("folk_strum.groove", "folk_strum_2.groove"), localSource.loadGrooves().map { it.fileName }.toSet())
+    }
+
+    @Test
+    fun `only groove files are listed and one holding no style is listed by its file name`() = runTest {
+        storage.writeText(StorageDirectory.GROOVES, "notes.txt", "Not a groove")
+        storage.writeText(StorageDirectory.GROOVES, "._folk.groove", groove("Hidden"))
+        storage.writeText(StorageDirectory.GROOVES, "empty.groove", "")
+
+        assertEquals(listOf("empty"), localSource.loadGrooves().map { it.name })
+    }
+
+    @Test
+    fun `a rename moves the file to the name the new style name gives`() = runTest {
+        val created = localSource.createGroove(groove("Folk"))
+
+        val renamed = localSource.renameGroove(created.fileName, groove("Waltz"))
+
+        assertEquals("waltz.groove", renamed.fileName)
+        assertEquals("Waltz", renamed.name)
+        assertNull(localSource.loadGroove("folk.groove"))
+        assertEquals(groove("Waltz"), localSource.loadGroove("waltz.groove")?.text)
+    }
+
+    @Test
+    fun `a save under the same name writes over the file and moves nothing`() = runTest {
+        val created = localSource.createGroove(groove("Folk"))
+        val edited = groove("Folk") + "{x_campfire_track: bass: R . . .}\n"
+
+        val renamed = localSource.renameGroove(created.fileName, edited)
+
+        assertEquals("folk.groove", renamed.fileName)
+        assertEquals(edited, localSource.loadGroove("folk.groove")?.text)
+    }
+
+    @Test
+    fun `an incoming groove is named by its style and a text with no style is none`() = runTest {
+        assertEquals("folk.groove", localSource.parseGroove(groove("Folk"))?.fileName)
+        assertNull(localSource.parseGroove("{title: A song}\n[G]Words"))
+    }
+
+    @Test
+    fun `an import numbers a taken name unless it replaces`() = runTest {
+        localSource.createGroove(groove("Folk"))
+        val incoming = checkNotNull(localSource.parseGroove(groove("Folk") + "{x_campfire_track: pad: ~}\n"))
+
+        assertEquals("folk_2.groove", localSource.importGroove(incoming, shouldReplace = false).fileName)
+        assertEquals("folk.groove", localSource.importGroove(incoming, shouldReplace = true).fileName)
+        assertEquals(incoming.text, localSource.loadGroove("folk.groove")?.text)
+    }
+
+    @Test
+    fun `a deleted groove is gone`() = runTest {
+        val created = localSource.createGroove(groove("Folk"))
+
+        localSource.deleteGroove(created.fileName)
+
+        assertEquals(emptyMap(), localSource.loadGrooveFileSizes())
+    }
+
+    private fun groove(name: String) = "{x_campfire_style: name=\"$name\" time=\"4/4\"}\n{x_campfire_track: kick: x . x .}\n"
+}
