@@ -18,14 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.metronome.api.model.TimeSignature
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
-import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
- * The Groove tab: the style picker and the time signature, then the step grid scrolling under them; its preview is the
+ * The Groove tab: the step grid, its style picked and its time signature set over the tabs ([BackingSettingsRow]); its preview is the
  * style block the grid writes ([groovePreviewOf]). A head opens its track's sheet, which the screen hosts
  * ([onTrackHeadClicked]).
  */
@@ -35,7 +32,6 @@ internal fun BackingGroovePage(
     draft: String,
     style: BackingStyle?,
     grid: StepGrid?,
-    timeSignature: TimeSignature,
     player: BackingPlayer,
     edits: BackingEdits,
     scrollState: ScrollState,
@@ -47,23 +43,6 @@ internal fun BackingGroovePage(
     contentPadding = contentPadding,
     editor = { paneModifier ->
         Column(modifier = paneModifier) {
-            BackingSettingsRow(
-                style = style,
-                timeSignature = timeSignature,
-                onStylePicked = { picked: BackingStyle ->
-                    println("Backing style picked: built-in")
-                    // The mix was set for the tracks of the style replaced, which the picked one's need not match.
-                    player.updateTrackMix { BackingTrackMix() }
-                    edits.change { current -> BackingDraftText.withStyle(current, picked) }
-                },
-                onTimeSignatureChanged = { picked, opening ->
-                    if (picked != timeSignature) {
-                        println("Backing time signature changed: $picked")
-                        edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.style) }
-                    }
-                },
-                contentPadding = contentPadding.only(start = true, end = true),
-            )
             if (grid != null) {
                 BackingGrooveGrid(
                     modifier = Modifier.weight(1f),

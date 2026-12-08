@@ -12,9 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -46,12 +42,12 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * What the draft is played as, in one pinned row: the style, named on a pill whose dropdown offers the built-ins of the
+ * What the draft is played as, at the start of the pinned row ([BackingControls]): the style, named on a pill whose dropdown offers the built-ins of the
  * grid's meter (a style picked is a copy loaded onto the draft, never a link to the built-in; its name is the file's
  * own, English for now; a built-in is marked only while the draft plays it unchanged; where none is of the meter, a
  * line in the dropdown says so); the time signature, on a pill opening the shared picker in a sheet, every pick of one
- * opening passed with it ([TimeSignatureSheetOpening]). The style pill gives up its width first. The key is the chords',
- * over the chord lane ([BackingChordLane]), since it moves them and nothing of the style.
+ * opening passed with it ([TimeSignatureSheetOpening]). The style pill gives up its width first. The tempo and the key
+ * are the song's, over the chord lane ([BackingSongControls]).
  */
 @Composable
 internal fun BackingSettingsRow(
@@ -60,9 +56,7 @@ internal fun BackingSettingsRow(
     timeSignature: TimeSignature,
     onStylePicked: (BackingStyle) -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
-    contentPadding: PaddingValues,
 ) {
-    val layoutDirection = LocalLayoutDirection.current
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
     sheetOpening?.let { opening ->
         BackingTimeSignatureSheet(
@@ -72,14 +66,7 @@ internal fun BackingSettingsRow(
         )
     }
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                top = 8.dp,
-                bottom = 8.dp,
-            ),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StylePicker(

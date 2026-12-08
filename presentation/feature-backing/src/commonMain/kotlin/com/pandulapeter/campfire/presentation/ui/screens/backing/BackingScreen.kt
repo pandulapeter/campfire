@@ -25,8 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
@@ -100,20 +101,20 @@ fun BackingScreen(
     ) {
         BackingControls(
             modifier = Modifier.padding(top = NEW_ITEM_BUTTON_TOP_INSET),
-            bpm = bpm,
             isPlaying = isPlaying,
             isClickSounding = isClickSounding,
             clickBeat = clickBeat,
             canUndo = canUndo,
             canRedo = canRedo,
-            onBpmChanged = { value -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(value)) } },
             onUndo = { controller.undoBacking() },
             onRedo = { controller.redoBacking() },
             onClickToggled = player::toggleClick,
             onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
             onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
-        )
+        ) {
+            StyleControls(style = style, timeSignature = timeSignature, player = player, edits = edits)
+        }
         BackingTabPager(
             modifier = Modifier.weight(1f),
             pagerState = pagerState,
@@ -124,7 +125,6 @@ fun BackingScreen(
                     draft = draft,
                     style = style,
                     grid = grid,
-                    timeSignature = timeSignature,
                     player = player,
                     edits = edits,
                     scrollState = scrollState,
@@ -133,6 +133,7 @@ fun BackingScreen(
                 )
                 BackingTab.CHART -> BackingChartPage(
                     draft = draft,
+                    bpm = bpm,
                     key = key,
                     player = player,
                     edits = edits,
@@ -144,6 +145,30 @@ fun BackingScreen(
         }
     }
 }
+
+/** The style and time signature pills, each pick written into the draft; a style picked clears the session's mix. */
+@Composable
+private fun StyleControls(
+    style: BackingStyle?,
+    timeSignature: TimeSignature,
+    player: BackingPlayer,
+    edits: BackingEdits,
+) = BackingSettingsRow(
+    style = style,
+    timeSignature = timeSignature,
+    onStylePicked = { picked: BackingStyle ->
+        println("Backing style picked: built-in")
+        // The mix was set for the tracks of the style replaced, which the picked one's need not match.
+        player.updateTrackMix { BackingTrackMix() }
+        edits.change { current -> BackingDraftText.withStyle(current, picked) }
+    },
+    onTimeSignatureChanged = { picked, opening ->
+        if (picked != timeSignature) {
+            println("Backing time signature changed: $picked")
+            edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.style) }
+        }
+    },
+)
 
 /**
  * The sheet of the track at [index] of [grid]: its mix is the player's for the session, its instrument and its removal
@@ -209,6 +234,3 @@ private fun rememberClickBeat(controller: MetronomeController, isClickSounding: 
         isEnabled = isClickSounding && isVisualBeatEnabled,
     )
 }
-
-/** What the tempo's steps, taps, and typed values merge by, so that a run of them is undone as one. */
-private const val TEMPO_EDIT = "tempo"

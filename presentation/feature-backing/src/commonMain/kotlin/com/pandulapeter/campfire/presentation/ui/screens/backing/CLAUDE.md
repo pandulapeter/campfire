@@ -12,14 +12,11 @@
 - **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
   Settings → Features. Nothing on it writes into the library: its
   state is the draft (`ui/backing`'s "The draft"), kept on the device.
-- **Pinned**: the tempo (the song's tempo pill), then at the end the list screens' layout: a `FloatingPill` of Undo,
-  Redo, the click, and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
-  `toggleMetronomeByKey`). Where the row cannot hold the whole tempo pill beside them (360 dp), the tempo gives up its
-  minus and plus, keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`), the
-  buttons sliding in and out on a resize. Under it the two tabs, within the 360 × 640 dp budget (the pill is no taller
-  than the play button).
-- **Two things, two tabs** (`BackingTabPager`): **Groove** (the style and time signature pills, `BackingSettingsRow`,
-  the style's giving up its width first, then the step grid scrolling under them) and **Chart** (the chord lane, a page
+- **Pinned**: what the draft is played as, the style and time signature pills (`BackingSettingsRow`), the style's giving
+  up its width first, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the click, and
+  Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard, `toggleMetronomeByKey`).
+  Under it the two tabs, within the 360 × 640 dp budget (the pill is no taller than the play button).
+- **Two things, two tabs** (`BackingTabPager`): **Groove** (the step grid) and **Chart** (the chord lane, a page
   scrolling on its own). Both pages stay composed, so each keeps its scroll and a switch never touches the player: the
   loop plays on. Only the tabs turn the pages, never a swipe, which the step grid's sideways scroll would end in. The
   tab is the session's (`rememberSaveable`); a tap on the bar scrolls the open tab's page to the top.
@@ -37,10 +34,12 @@
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
   meter browsed and put back loses no step.
-- **The key** is the editor's text transposition stepper (`TextTranspositionControls`) beside the chord lane's title,
-  since it moves the chords and nothing of the style: the draft's grids and `{key}` a semitone at a time, as the editor
-  moves a file, never relabels; one width for every key. A draft naming no key is in the key a song naming none is read
-  in everywhere (`inferredKeyOf`); `?` only where none can be told.
+- **The tempo and the key are the song's**, not the style's, so they head the Chart tab beside the lane's title
+  (`BackingSongControls`): the song's tempo pill, which gives up its minus and plus where the row cannot hold it whole
+  (360 dp), keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`); and the
+  editor's text transposition stepper (`TextTranspositionControls`), which moves the draft's grids and `{key}` a
+  semitone at a time, as the editor moves a file, never relabels; one width for every key. A draft naming no key is in
+  the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
   close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,

@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,18 +67,15 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabC
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
-import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
-import com.pandulapeter.campfire.presentation.ui.metronome.tempoStepperWidth
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The Backing screen's pinned row: the draft's tempo on the song's own tempo pill (Tap and a typed number included), then
- * at the window's end what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and
- * the Preferences (with the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has) on
- * the search pill's spot, and play and stop on the New button's, as the Metronome tab's. A tab swap carries both over.
- * Where the row cannot hold the whole tempo pill beside them (a phone's narrowest width), the tempo gives up its minus
- * and plus, keeping its value to type and Tap, as measured from what the row has left, not by a breakpoint.
+ * The Backing screen's pinned row: what the draft is played as, the style and the time signature ([styleControls], which
+ * give up their width first), then at the window's end what the list screens have there: a floating pill of Undo, Redo,
+ * the click under the backing, and the Preferences (with the icon and the name of song details' menu entry, as the Chords
+ * and Scales tabs' pill has) on the search pill's spot, and play and stop on the New button's, as the Metronome tab's. A
+ * tab swap carries both over. The tempo is the song's, so it sits with the key over the chords ([BackingSongControls]).
  *
  * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
@@ -88,19 +85,18 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun BackingControls(
     modifier: Modifier = Modifier,
-    bpm: Int,
     isPlaying: Boolean,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     canUndo: Boolean,
     canRedo: Boolean,
-    onBpmChanged: (Int) -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onClickToggled: () -> Unit,
     onPlayStop: () -> Unit,
     onPreferencesClicked: () -> Unit,
     contentPadding: PaddingValues,
+    styleControls: @Composable () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     Row(
@@ -113,17 +109,9 @@ internal fun BackingControls(
             .height(NEW_ITEM_BUTTON_SIZE),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Measured after the pill and play, which are laid out first, so the room left decides the tempo's buttons.
-        BoxWithConstraints(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            TempoStepper(
-                bpm = bpm,
-                // The draft's tempo is nobody's override, as the Metronome tab's is not.
-                isDefault = true,
-                onStep = { delta -> onBpmChanged(bpm + delta) },
-                onSet = onBpmChanged,
-                onReset = null,
-                areButtonsShown = maxWidth >= tempoStepperWidth(isResettable = false),
-            )
+        // Measured after the pill and play, which are laid out first, so the style gives up its width before they do.
+        Box(modifier = Modifier.weight(1f).padding(end = 8.dp), contentAlignment = Alignment.CenterStart) {
+            styleControls()
         }
         BackingPill(
             canUndo = canUndo,
