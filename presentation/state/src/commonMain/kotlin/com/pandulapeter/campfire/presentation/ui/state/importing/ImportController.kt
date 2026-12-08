@@ -157,7 +157,7 @@ class ImportController(
      * @return Completed once the link has settled, see [enqueueImport].
      */
     fun importSharedLink(link: SharedLink): CompletableDeferred<Unit> = when (link) {
-        is SharedLink.Readable -> enqueueImport(ImportSource.SharedLink(link), shouldOpenSong = true, sharedLinkFileId = link.fileId)
+        is SharedLink.Readable -> enqueueImport(ImportSource.SharedLink(link), shouldOpenSong = true, sharedLinkKey = link.importKey)
         is SharedLink.FromNewerVersion -> {
             messageSink.sendMessage(Message.SharedLinkFromNewerVersion)
             CompletableDeferred(Unit)
@@ -176,7 +176,7 @@ class ImportController(
      *   library holds is opened; anything else - a songbook pasted whole - is the import it would be as a file.
      * @param suggestion The title and artist a shared text's subject suggests, which the editor opened on it fills in for
      *   what the text does not declare.
-     * @param sharedLinkFileId See [ImportRequest.sharedLinkFileId].
+     * @param sharedLinkKey See [ImportRequest.sharedLinkKey].
      */
     fun enqueueImport(
         source: ImportSource,
@@ -186,7 +186,7 @@ class ImportController(
         isDemoLibrary: Boolean = false,
         isNewSongFromText: Boolean = false,
         suggestion: PageTitle? = null,
-        sharedLinkFileId: String? = null,
+        sharedLinkKey: String? = null,
     ): CompletableDeferred<Unit> {
         val request = ImportRequest(
             source = source,
@@ -196,7 +196,7 @@ class ImportController(
             isDemoLibrary = isDemoLibrary,
             isNewSongFromText = isNewSongFromText,
             suggestion = suggestion,
-            sharedLinkFileId = sharedLinkFileId,
+            sharedLinkKey = sharedLinkKey,
         )
         if (source.isEmpty) {
             request.settled.complete(Unit)
@@ -292,12 +292,12 @@ class ImportController(
             is Preparation.Failed -> messageSink.sendMessage(outcome.message)
             is Preparation.Planned -> {
                 request.joinReviewOf(activeRequest)
-                val recorded = request.sharedLinkFileId?.let { work.useCases.getSharedLinkImport(it) }
+                val recorded = request.sharedLinkKey?.let { work.useCases.getSharedLinkImport(it) }
                 // Read after the last suspension, so that a tick made while the batch was read is kept.
                 val review = reportState.report as? ImportReport.Review ?: return
                 val plan = review.plan.withAdded(outcome.plan.withImageFilesSkipped())
                 if (plan === review.plan) return
-                request.sharedLinkFileId?.let { fileId -> sharedLinkParts += review.plan.sharedLinkPartAdded(fileId = fileId, grown = plan) }
+                request.sharedLinkKey?.let { key -> sharedLinkParts += review.plan.sharedLinkPartAdded(linkKey = key, grown = plan) }
                 reportState.report = review.withPlanGrown(plan = plan, recorded = recorded)
             }
         }
@@ -401,7 +401,7 @@ class ImportController(
                         plan = plan,
                         choices = ImportChoices(),
                         request = request,
-                        sharedLinkParts = listOfNotNull(request.sharedLinkFileId?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) }),
+                        sharedLinkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) }),
                         isReported = isReviewed,
                         opensLibraryItem = true,
                     )
@@ -412,7 +412,7 @@ class ImportController(
                     // Opening a shared link again is how its recipient updates, and Keep both would leave a numbered copy of
                     // every changed song each time. Only the names this link wrote here before are its to update, though: any
                     // other taken name may be the recipient's own song, which a stranger's link must not start on Replace.
-                    val choices = request.sharedLinkFileId?.let { sharedLinkChoices(plan, work.useCases.getSharedLinkImport(it)) } ?: ImportChoices()
+                    val choices = request.sharedLinkKey?.let { sharedLinkChoices(plan, work.useCases.getSharedLinkImport(it)) } ?: ImportChoices()
                     val review = ImportReport.Review(
                         plan = plan,
                         choices = choices,
@@ -421,7 +421,7 @@ class ImportController(
                         sharedLinkUpdateCount = choices.conflictResolutions.size,
                         isSongPreview = isPreviewed,
                     )
-                    sharedLinkParts = listOfNotNull(request.sharedLinkFileId?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) })
+                    sharedLinkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) })
                     if (isReviewed) reportState.showInPlace(review) else reportState.show(review)
                     _isImporting.value = false
                 } else {
@@ -430,7 +430,7 @@ class ImportController(
                         plan = plan,
                         choices = ImportChoices(),
                         request = request,
-                        sharedLinkParts = listOfNotNull(request.sharedLinkFileId?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) }),
+                        sharedLinkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) }),
                         isReported = false,
                     )
                 }

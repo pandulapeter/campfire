@@ -353,9 +353,9 @@ class GoogleDriveCallsTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
         drive.hiddenFromListings += DriveRevision.idOf(revision)
-        assertTrue(device.hasSharedFile("share1"))
+        assertTrue(device.hasSharedFile("share1", linkParts = emptyList()))
         device.deleteSharedFile("share1")
-        assertFalse(device.hasSharedFile("share1"))
+        assertFalse(device.hasSharedFile("share1", linkParts = emptyList()))
     }
 
     @Test
@@ -365,7 +365,19 @@ class GoogleDriveCallsTest {
         device.list()
         drive.hiddenFromListings += DriveRevision.idOf(revision)
         device.list()
-        assertTrue(device.hasSharedFile("share1"))
+        assertTrue(device.hasSharedFile("share1", linkParts = emptyList()))
+    }
+
+    @Test
+    fun `a copy a fresh process’s listing leaves out is still there when asked by the id its link serves`() = runTest {
+        val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        val song = written(drive.provider().also { it.list() }.upload(SONGS, "song.cho", "song".encodeToByteArray(), expectedRevision = null))
+        drive.hiddenFromListings += DriveRevision.idOf(revision)
+        val fresh = drive.provider().also { it.list() }
+        assertFalse(fresh.hasSharedFile("share1", linkParts = emptyList()))
+        assertTrue(fresh.hasSharedFile("share1", linkParts = listOf(DriveRevision.idOf(revision))))
+        assertFalse(fresh.hasSharedFile("share1", linkParts = listOf(DriveRevision.idOf(song))))
+        assertFalse(fresh.hasSharedFile("share1", linkParts = listOf("../x")))
     }
 
     @Test
@@ -382,7 +394,7 @@ class GoogleDriveCallsTest {
         val before = drive.requests.size
         assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = null) }
         assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = "id:head") }
-        assertFailsWith<IllegalArgumentException> { device.hasSharedFile("../x") }
+        assertFailsWith<IllegalArgumentException> { device.hasSharedFile("../x", linkParts = emptyList()) }
         assertEquals(expected = before, actual = drive.requests.size)
     }
 

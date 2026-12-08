@@ -1,0 +1,37 @@
+{
+    "revision": "015f2a9c8d400000000004b1",
+    "registry": {
+        "version": 1,
+        "links": [
+            {
+                "shareId": "hq4ztv7wnek3m2pa",
+                "kind": "song",
+                "fileName": "leonard_cohen-hallelujah.cho",
+                "title": "Hallelujah",
+                "fileId": "AbCdEfGhIjKlMnOpQrStU",
+                "rlkey": "q8w7e6r5t4y3u2i1o0p9abcde",
+                "sharedAt": "2026-11-28",
+                "state": "ok",
+                "built": {
+                    "inputs": "4e1a9c07:pictures",
+                    "build": 582,
+                    "hash": "9d3b77e0"
+                },
+                "copyMissing": false,
+                "leftOutAttachments": 1
+            },
+            {
+                "shareId": "pk7rmd2xqsb5c6yz",
+                "kind": "setlist",
+                "fileName": "wedding.setlist.json",
+                "title": "Wedding",
+                "fileId": "BcDeFgHiJkLmNoPqRsTuV",
+                "rlkey": "a1s2d3f4g5h6j7k8l9z0qwert",
+                "sharedAt": "2026-12-01",
+                "state": "orphaned",
+                "copyMissing": true,
+                "leftOutAttachments": 0
+            }
+        ]
+    }
+}

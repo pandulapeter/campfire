@@ -38,8 +38,10 @@ import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.domain.api.importing.DownloadImportFileUseCase
+import com.pandulapeter.campfire.domain.api.importing.DownloadSharedLinkUseCase
 import com.pandulapeter.campfire.domain.api.importing.ApplyImportUseCase
 import com.pandulapeter.campfire.domain.api.importing.CanLoadPagesUseCase
 import com.pandulapeter.campfire.domain.api.importing.LoadPageUseCase
@@ -151,6 +153,10 @@ class ImportControllerQueueTest {
                     override suspend fun invoke(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
                         download.also { downloadedUrls += url }
                 },
+                downloadSharedLink = object : DownloadSharedLinkUseCase {
+                    override suspend fun invoke(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
+                        download.also { downloadedUrls += link.landingUrl }
+                },
                 prepareImport = object : PrepareImportUseCase {
                     override suspend fun invoke(files: List<ImportedFile>, onProgress: (ImportProgress) -> Unit): ImportPlan {
                         prepareCount++
@@ -185,14 +191,14 @@ class ImportControllerQueueTest {
                         val result = ImportResult(importedSongFileNames = written)
                         bookkeeping.sharedLinkParts.forEach { part ->
                             val linkPlan = part.of(plan)
-                            rememberedSharedLinkImports += part.fileId to
+                            rememberedSharedLinkImports += part.linkKey to
                                 (sharedLinkSongFileNamesWrittenBy(linkPlan, result) + sharedLinkSetlistFileNamesWrittenBy(linkPlan, result))
                         }
                         return result
                     }
                 },
                 getSharedLinkImport = object : GetSharedLinkImportUseCase {
-                    override suspend fun invoke(linkFileId: String) = sharedLinkImports[linkFileId].orEmpty()
+                    override suspend fun invoke(linkKey: String) = sharedLinkImports[linkKey].orEmpty()
                 },
                 clearImportStaging = object : ClearImportStagingUseCase {
                     override suspend fun invoke() = Unit
@@ -757,11 +763,11 @@ class ImportControllerQueueTest {
     fun `a shared link’s taken name it wrote before starts on Replace`() = runTest {
         download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING))
-        sharedLinkImports = mapOf(sharedLink.fileId to setOf("songs/riverlight.cho"))
+        sharedLinkImports = mapOf(sharedLink.importKey to setOf("songs/riverlight.cho"))
         startController()
         controller.importSharedLink(sharedLink)
         settle()
-        assertEquals(listOf(sharedLink.downloadUrl), downloadedUrls)
+        assertEquals(listOf(sharedLink.landingUrl), downloadedUrls)
         assertEquals(listOf("abcdefghijklmnop.zip"), preparedFiles.single().map { it.name })
         val review = assertIs<ImportReport.Review>(reportState.importReport.value)
         assertEquals(ImportConflictResolution.REPLACE, review.choices.resolutionOf(ImportEntryKey(ImportEntryKey.Kind.SONG, 0)))
@@ -776,9 +782,15 @@ class ImportControllerQueueTest {
         download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING))
         // A crafted link copies the share id of a link the recipient imported, but serves another file.
-        sharedLinkImports = mapOf(sharedLink.fileId to setOf("songs/riverlight.cho"))
+        sharedLinkImports = mapOf(sharedLink.importKey to setOf("songs/riverlight.cho"))
         val crafted = assertIs<SharedLink.Readable>(
-            ShareLinks.create(kind = SharedLinkKind.SONG, shareId = sharedLink.shareId, fileId = "craftedfileid", rlkey = "rlkey", title = "Riverlight"),
+            ShareLinks.create(
+                provider = SyncProviderId.DROPBOX,
+                kind = SharedLinkKind.SONG,
+                shareId = sharedLink.shareId,
+                parts = listOf("craftedfileid", "rlkey"),
+                title = "Riverlight",
+            ),
         )
         startController()
         controller.importSharedLink(crafted)
@@ -797,7 +809,7 @@ class ImportControllerQueueTest {
             songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING),
             songEntry("mine.cho", status = ImportPlan.Status.CONFLICTING),
         )
-        sharedLinkImports = mapOf(sharedLink.fileId to setOf("songs/riverlight.cho"))
+        sharedLinkImports = mapOf(sharedLink.importKey to setOf("songs/riverlight.cho"))
         startController()
         controller.importSharedLink(sharedLink)
         settle()
@@ -805,7 +817,7 @@ class ImportControllerQueueTest {
         assertIs<DialogType.ConfirmImportReplace>(dialogHost.visibleDialog.value)
         controller.resolveImport()
         settle()
-        assertEquals(listOf(sharedLink.fileId to listOf("riverlight.cho")), rememberedSharedLinkImports)
+        assertEquals(listOf(sharedLink.importKey to listOf("riverlight.cho")), rememberedSharedLinkImports)
     }
 
     @Test
@@ -1203,7 +1215,13 @@ class ImportControllerQueueTest {
     }
 
     private val sharedLink = assertIs<SharedLink.Readable>(
-        ShareLinks.create(kind = SharedLinkKind.SONG, shareId = "abcdefghijklmnop", fileId = "fileid", rlkey = "rlkey", title = "Riverlight"),
+        ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = SharedLinkKind.SONG,
+            shareId = "abcdefghijklmnop",
+            parts = listOf("fileid", "rlkey"),
+            title = "Riverlight",
+        ),
     )
 
     private fun TestScope.settle() {

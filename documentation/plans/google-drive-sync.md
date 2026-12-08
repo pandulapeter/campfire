@@ -14,9 +14,11 @@ what of it is built. **Done** (2026-12-07): Phase 0 (every spike passed), Phase 
 `SyncProviders`), D3, D4, D5, D6's copies and links (its download address is P3's), D7's `FakeDrive`, `DriveListing`,
 per-call, and engine suites, D2's seam and its credentials fixture (`upgrade-5.8.2`), every owner step, and a review of
 all of it ("Review, 2026-12-07" below). **2026-12-08:** D2 (sign-in on every platform, the token sources, the wiring),
-D8's sign-in docs, and the restored library's merge. The provider is in `SyncProviders` only where
-`campfire.googleDrive.offered` is on (default off, D1): nothing of it reaches a user of a build made from `main`.
-**Left:** the simulation by hand with many more seeds, then Phases 3 and 4; D2's sign-in has never run live (Phase 4).
+D8's sign-in docs, the restored library's merge, the simulation by hand over 50,000 seeds, and P3 but its making of
+Drive links (the format, opening a Drive link, the registry's fields, the import's memory, the website's page on a
+branch). The provider is in `SyncProviders` only where `campfire.googleDrive.offered` is on (default off, D1): nothing
+of it reaches a user of a build made from `main`. **Left:** the owner's answers to "Open questions, 2026-12-08"
+(below), then Phase 4; D2's sign-in has never run live (Phase 4).
 
 **Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
 and shared links, on Android, iOS, desktop, and the web.
@@ -530,8 +532,9 @@ one scope covers sync and links. Per-call bounds in the browser as `DropboxTrans
 
 ### D6. Shared links
 
-**Done** (2026-12-07): `DriveSharing` (the copy, the link, stopping, `NotPublic`). Left for P3: the download address
-and the import's answer to a copy flagged as abusive.
+**Done** (2026-12-07): `DriveSharing` (the copy, the link, stopping, `NotPublic`); the download address with P3
+(2026-12-08). Left: the import's answer to a copy flagged as abusive, measured in Phase 4 (an anonymous download that
+is refused reads as `Missing`, as a deleted copy's does).
 
 - **The copy**: `shared/<shareId>.zip`, created like a library file (generated id), then **updated in place** by
   `files.update` after a `files.get` shows the expected head (else `Conflict`, which the engine drops). A copy that is
@@ -558,8 +561,10 @@ trashed seconds ago, in either reading of S6; a folder search missing a new fold
 call; trash purges; the overlay's window expiring), and judges a settled folder from `FakeDrive`'s own files: one live
 file per name, no live file outside the folders, nothing in a duplicate folder, and **no version only in the trash**
 (every trashed file was deleted by a device or leads through `supersededBy` to a live one, without a cycle). 10,000
-seeds by hand pass. Left: with P3, shares reaching Drive in the simulation
-(a link is refused until then, so its checks that a registry entry names its one public copy by id cannot fail yet).
+seeds by hand pass, and on 2026-12-08 seeds 301 to 50,000 ran by hand, three failing (see "Open questions,
+2026-12-08"). Left: shares reaching Drive in the simulation, which with P3's links made failed 34 seeds of 3,000 (the
+same open questions), so no Drive link is made yet and the checks that a registry entry names its one public copy by
+id still cannot fail.
 
 The order of worth, highest first. A test is behaviour, not a mirror of the code.
 
@@ -669,6 +674,27 @@ is Dropbox's address alone.
 - Tests: `ShareLinksTest` (v1 unchanged, v2, crafted parts refused), `SharedLinksFormatTest`, the upgrade fixture,
   `RememberSharedLinkImportUseCaseImplTest`.
 
+**Built** (2026-12-08), but for making Drive links:
+- `ShareLinks` reads and writes version 2 beside version 1; `SharedLink.Readable` names its service and its `parts`,
+  `downloadUrl(googleDriveApiKey)` builds each service's address, and `importKey` is the import's memory key (`gdrive:`
+  for Drive). A version 2 payload naming an unknown service is `FromNewerVersion`, a malformed `2.gdrive.` one no link.
+- The key reaches the import only through the remote layer: `ImportDownloadRemoteSource.sharedLinkDownloadUrl` (the
+  generated `GOOGLE_DRIVE_KEYS.apiKey`, the web's from `webApiKey`), `ImportDownloadRepository.downloadSharedLink`, and
+  `DownloadSharedLinkUseCase`. A build without a key gets a 403 for a Drive link, which reads as a link gone.
+- `SharedLinksEntry.provider` and `parts`, absent for Dropbox, so a Dropbox entry is written as before
+  (`upgrade-5.8.2/preferences/shared-links.json`, written by 5.8.2's own mirror, and `SharedLinksUpgradeFrom582Test`).
+- The import's memory keeps its stored keys (opaque strings); only the code's names say "key" now (`sharedLinkKey`,
+  `linkKey`).
+- `SyncFolder.hasSharedFile(shareId, linkParts)`: Drive asks the id the registry's entry stores too, which closes the
+  Review's "Left" item on a fresh process.
+- **Not built: making a Drive link.** `SharedLinksRepositoryImpl`'s `SERVICES_MAKING_LINKS` holds Dropbox alone, so a
+  Drive share is refused and its copy deleted, as before. With it on, the simulation failed 34 of 3,000 seeds on the
+  registry; see "Open questions, 2026-12-08". Turning it on is one line once those are answered.
+- **The website** (`../CampfireWebsite`, branch `drive-links`, one commit, not pushed): the v2 pattern beside v1, a
+  Drive link opened in the app or the web app, and Drive's direct download built from `googleDriveKey`, which is left
+  empty, so no direct download is offered for a Drive link until the owner sets a key restricted to the site's
+  address. The app's key was not copied there, since it is unrestricted and `local.properties` holds no `webApiKey`.
+
 ### P4. Release
 
 - `campfire.googleDrive.offered` flips to `true` in `gradle.properties` (D1), and `require_secrets.py` gains the Drive
@@ -741,7 +767,7 @@ stored folder ids too) decides alike, and the rule rests on creation times, whic
 into the oldest library leave as they were. Tested in `DriveListingTest` and on `FakeDrive`
 (`GoogleDriveFoldersTest`: trash, edit on, restore, and a run). Its edge: two devices connecting to an empty Drive at
 once, one writing a document before the other's library exists, now keep the later document instead of the earlier;
-either is a race the preferences' merge and the registry's retries already answer.
+the preferences' merge answers that race, the registry's does not ("Open questions, 2026-12-08", 1).
 
 **Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
 
@@ -758,15 +784,40 @@ either is a race the preferences' merge and the registry's retries already answe
 
 - ~~D2: `about.get` at sign-in asked once; the folder view, overlay, and names not cleared on another account.~~ Both
   done with D2 (2026-12-08).
-- P3: `hasSharedFile` knows a copy's id only from this process's listings and writes, so a fresh process whose listing
-  hides a copy (S6: after a folder merge's move) answers "gone" and the share is marked dead for good; give it the id
-  the registry entry stores, which P3 adds.
+- ~~P3: `hasSharedFile` knows a copy's id only from this process's listings and writes~~: done with P3 (2026-12-08),
+  the entry's id is asked too.
 - The engine, not Drive's: a picture or attachment listed without a hash cannot be found damaged
   (`ImageTransfers.settleWithCopyHere` reads no hash as intact), so a damaged folder copy is never replaced. Drive gave
   every file a checksum (S7), so the simulation leaves that fault off pictures
   (`DriveMeasuredFaults.CHECKSUMS_MISSED_ON_CONTENT_FILES`); an engine rule to change only with the owner.
 - A collection file's `download` follows `supersededBy` five steps and then fails that file for the run, without
   listing again as documents do; the next run's listing has the new id.
+
+## Open questions, 2026-12-08
+
+Found by the simulation by hand; each needs an engine or registry rule, so nothing was changed (the brief's rule).
+
+1. **Two libraries' lists of shares.** While a Drive holds two library folders (a folder search missing a new one, S6),
+   each device can write `shared-links.json` into its own; the listing keeps one, and the other's shares leave the list
+   while their public copies stay ("stopped though nobody stopped it", "the stopped share still has its copy"). 31 of
+   the 34 failures of seeds 1 to 3,000 with Drive links made, every one with two libraries. The restored library's rule
+   above does not answer it: both lists are current. Options: merge the two lists (entries by `shareId`) when a folder
+   document of the registry loses to another, or have the shared links step adopt a public copy no entry names. Either
+   is a registry rule for the owner. Until then no Drive link is made.
+2. **A shared copy Drive lists without a checksum** is built and uploaded again on every run, since `isCurrent` needs
+   the listing's hash; with a copy updated in place, its id keeps the missing checksum, so the simulation never
+   settles (5 of 3,000 seeds, "still changing"). Options: take the copy as current when its revision is the one this
+   build wrote, or accept the uploads (Drive gave every file a checksum in S7; the fault is the simulation's caution).
+3. **A rename onto a name the other side remembers with the same content loses that content** (seeds 24062 and 32307
+   of 50,000, both before and after the restored library's rule). In 24062 a stale listing still showed a file trashed
+   seconds before under the name a device renamed its song back to, with the same bytes: the run took it as already in
+   the folder and uploaded nothing, and the next run, the trash now confirmed, deleted the device's only copy. In 32307
+   a setlist renamed onto a name the index held with the same bytes read as unchanged, so the other side's version
+   replaced it while the rename's deletion of the old name went through. Renames reach sync as a delete and a create,
+   and content decides, so the engine cannot tell either from an unchanged file; a fix (asking `stillHolds` before
+   taking a listed file as the local one's twin, or keeping a deletion's content until the create is in the folder) is
+   an engine rule. Dropbox's simulation never hits it, Drive's stale trash makes it reachable.
+4. **Seed 31350** never settles (before the restored library's rule as well), not diagnosed.
 
 ## Order and working rules
 

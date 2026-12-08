@@ -314,9 +314,10 @@ data class UserPreferences(
     val demoLibraryContentHashes: Map<String, String> = emptyMap(),
     /**
      * The library files the imports of each shared link on this device wrote under the names it asked for, by the
-     * link's file id, as library paths (`songs/<file name>`, `setlists/<file name>`). A later import of the same link
-     * starts those names on Replace. Keyed by the file id rather than the share id, since every part of a link is text
-     * the link carries and only the file id decides which bytes it serves. Never exported or synced.
+     * link's file id (`SharedLink.Readable.importKey`: bare for Dropbox, `gdrive:<id>` for Google Drive), as library paths
+     * (`songs/<file name>`, `setlists/<file name>`). A later import of the same link starts those names on Replace. Keyed
+     * by the file id rather than the share id, since every part of a link is text the link carries and only the file id
+     * decides which bytes it serves. Never exported or synced.
      */
     val sharedLinkImports: Map<String, List<String>> = emptyMap(),
     /** The songs opened on this device, counted until the request to spread the word is settled. Never exported or synced. */

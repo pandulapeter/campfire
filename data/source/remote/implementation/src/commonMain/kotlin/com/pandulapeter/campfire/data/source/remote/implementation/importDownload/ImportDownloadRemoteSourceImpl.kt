@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.importDownload
 
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.source.remote.api.ImportDownloadRemoteSource
+import com.pandulapeter.campfire.data.source.remote.implementation.GOOGLE_DRIVE_KEYS
 import com.pandulapeter.campfire.data.source.remote.implementation.network.BoundedDownload
 import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
 import com.pandulapeter.campfire.data.source.remote.implementation.network.boundedFailureOf
@@ -38,6 +40,8 @@ import org.koin.core.annotation.Single
 internal class ImportDownloadRemoteSourceImpl(
     private val httpClientHolder: HttpClientHolder,
 ) : ImportDownloadRemoteSource {
+
+    override fun sharedLinkDownloadUrl(link: SharedLink.Readable) = link.downloadUrl(googleDriveApiKey = GOOGLE_DRIVE_KEYS.apiKey)
 
     override suspend fun download(
         url: String,

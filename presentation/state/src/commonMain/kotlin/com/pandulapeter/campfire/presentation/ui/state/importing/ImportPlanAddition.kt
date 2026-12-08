@@ -136,9 +136,9 @@ internal fun ImportReport.Review.withPlanGrown(plan: ImportPlan, recorded: Set<S
     )
 }
 
-/** What of [grown], this plan with a batch added ([withAdded]), the shared link [fileId] that batch is brought. */
-internal fun ImportPlan.sharedLinkPartAdded(fileId: String, grown: ImportPlan) = SharedLinkPart(
-    fileId = fileId,
+/** What of [grown], this plan with a batch added ([withAdded]), the shared link [linkKey] that batch is brought. */
+internal fun ImportPlan.sharedLinkPartAdded(linkKey: String, grown: ImportPlan) = SharedLinkPart(
+    linkKey = linkKey,
     songIndices = songs.size until grown.songs.size,
     setlistIndices = setlists.size until grown.setlists.size,
 )

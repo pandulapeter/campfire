@@ -145,7 +145,7 @@ is read past its ceiling; 408, 429, 5xx, a transport failure, refused CORS, or a
 (`Unreachable`), any other refusal will not (`Missing`); no content type is trusted for a picture, which the domain
 tells by its bytes. A streamed import has no total bound, only a stall limit; the rest are bounded so a stalled host
 cannot hold the repository's download slots. On the web a host without CORS headers is `Unreachable`, which the UI
-cannot tell from no answer.
+cannot tell from no answer. A shared link's address is its own `downloadUrl`, Drive's with the generated API key.
 
 ## Update check (`update/`)
 

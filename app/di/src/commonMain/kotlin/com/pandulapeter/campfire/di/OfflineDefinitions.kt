@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.LoadedPage
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
 import com.pandulapeter.campfire.data.model.share.Share
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
@@ -86,6 +87,8 @@ private class OfflineSongDetailsRepository : SongDetailsRepository {
 /** An import's and a picture's download, which never reaches its address. */
 private class OfflineImportDownloadRepository : ImportDownloadRepository {
     override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) = ImportDownload.Unreachable
+
+    override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) = ImportDownload.Unreachable
 
     override suspend fun downloadPicture(url: String, maxSizeBytes: Long) = ImportDownload.Unreachable
 }

@@ -422,7 +422,7 @@ internal class FakeSyncProvider(
     }
 
     /** The folder as it is, whatever a listing answers: a fault strikes listings only. */
-    override suspend fun hasSharedFile(shareId: String) = shareId.also(::requireShareId) in sharedFiles
+    override suspend fun hasSharedFile(shareId: String, linkParts: List<String>) = shareId.also(::requireShareId) in sharedFiles
 
     /** Refuses an id that is not a plain name before anything else, as the contract of the shared copies has it. */
     private fun requireShareId(shareId: String) = require(shareId.isNotEmpty() && shareId.all { it.isLetterOrDigit() || it == '-' || it == '_' }) {

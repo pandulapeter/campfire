@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.ShareState
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -64,7 +65,13 @@ class ShareTargetTest {
         kind = kind,
         fileName = fileName,
         title = fileName,
-        link = assertNotNull(ShareLinks.create(kind, shareId = "aaaaaaaaaaaaaaaa", fileId = "file", rlkey = "key", title = fileName)),
+        link = assertNotNull(ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = kind,
+            shareId = "aaaaaaaaaaaaaaaa",
+            parts = listOf("file", "key"),
+            title = fileName,
+        )),
         sharedAt = null,
         state = ShareState.OK,
     )

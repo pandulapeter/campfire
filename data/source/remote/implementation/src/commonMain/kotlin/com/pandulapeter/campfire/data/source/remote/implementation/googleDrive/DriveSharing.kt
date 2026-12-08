@@ -74,23 +74,27 @@ internal class DriveSharing(
         }
     }
 
-    suspend fun exists(shareId: String): Boolean {
+    /** [linkParts], where the caller knows them, hold the id the link serves, which is asked by too. */
+    suspend fun exists(shareId: String, linkParts: List<String>): Boolean {
         nameOf(shareId)
-        return liveCopies(shareId).isNotEmpty()
+        return liveCopies(shareId, linkedId = linkParts.singleOrNull()?.takeIf(FILE_ID::matches)).isNotEmpty()
     }
 
     /**
      * Asked of the copies alone, never answered from a listing that may leave one out (a copy missing once marks its
-     * share dead for good): the shared folder listed now, the id the last listing or this process's write knew, and
-     * every id this process ever saw under the name (a copy a listing hides once it moved, merging a duplicate folder),
-     * each confirmed by id.
+     * share dead for good): the shared folder listed now, the id the last listing or this process's write knew, every id
+     * this process ever saw under the name (a copy a listing hides once it moved, merging a duplicate folder), and
+     * [linkedId], the id the share's link serves, which a fresh process whose listing hides the copy knows only from the
+     * list of shares; each confirmed by id, and by its name, since a list anyone can edit may name another file.
      */
-    private suspend fun liveCopies(shareId: String): List<DriveFileResource> {
+    private suspend fun liveCopies(shareId: String, linkedId: String? = null): List<DriveFileResource> {
         val known = view.fileNamed(DriveRole.Shared, nameOf(shareId))?.id
         val listed = view.listRole(DriveRole.Shared)[LibraryFiles.identityKey(nameOf(shareId))]?.id
         val seen = view.idsSeen(DriveRole.Shared, nameOf(shareId))
         val folders = view.library().folderIds(DriveRole.Shared)
-        return (listOfNotNull(listed, known) + seen).distinct().mapNotNull { id -> requests.get(id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in folders } } }
+        return (listOfNotNull(listed, known, linkedId) + seen).distinct().mapNotNull { id ->
+            requests.get(id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in folders } && LibraryFiles.isSameLibraryName(it.name, nameOf(shareId)) }
+        }
     }
 
     /** Checked before any request, by every call. */
@@ -101,5 +105,8 @@ internal class DriveSharing(
 
     private companion object {
         val SHARE_ID = Regex("[A-Za-z0-9_-]+")
+
+        /** A Drive file id, as a link carries it: anything else in a hand-edited list is never put into a request. */
+        val FILE_ID = Regex("[A-Za-z0-9_-]{1,128}")
     }
 }

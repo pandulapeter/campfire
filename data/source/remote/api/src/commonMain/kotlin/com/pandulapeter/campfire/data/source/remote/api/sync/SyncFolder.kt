@@ -206,8 +206,9 @@ interface SyncFolder {
     /**
      * Whether the shared copy [shareId] is in the folder now, asked of the copy alone rather than read from a listing:
      * a copy missing from a listing marks its share dead for good, which a listing that left it out by mistake must not
-     * do. A service whose listings are always whole may answer from a fresh [list], as this default does. Throws what
-     * the other calls throw.
+     * do. [linkParts] are those [createSharedLink] answered for it, as the caller stored them (empty where it knows
+     * none): a service that addresses a copy by an id may ask by it, which no listing can hide. A service whose listings
+     * are always whole may answer from a fresh [list], as this default does. Throws what the other calls throw.
      */
-    suspend fun hasSharedFile(shareId: String): Boolean = list().sharedFiles.any { it.shareId == shareId }
+    suspend fun hasSharedFile(shareId: String, linkParts: List<String>): Boolean = list().sharedFiles.any { it.shareId == shareId }
 }

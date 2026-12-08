@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.sync.implementation.shared
 
 import com.pandulapeter.campfire.data.model.share.ShareState
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -59,6 +60,46 @@ class SharedLinksFormatTest {
         )
 
         assertEquals(document, readable(SharedLinksFormat.encode(document)))
+    }
+
+    @Test
+    fun `a Google Drive entry names its service and reads back as a version 2 link`() {
+        val entry = SharedLinksEntry(
+            shareId = "aaaaaaaaaaaaaaaa",
+            kind = "song",
+            fileName = "a.cho",
+            title = "A",
+            provider = SyncProviderId.GOOGLE_DRIVE.id,
+            parts = listOf(DRIVE_FILE_ID),
+        )
+
+        val written = Json.parseToJsonElement(SharedLinksFormat.encode(SharedLinksDocument(links = listOf(entry))))
+        val read = readable(written.toString()).links.single()
+
+        assertEquals(entry, read)
+        assertTrue(read.unknownFields.isEmpty())
+        assertEquals(SyncProviderId.GOOGLE_DRIVE, read.toShare()?.link?.provider)
+        assertEquals("2.gdrive.song.aaaaaaaaaaaaaaaa.$DRIVE_FILE_ID.A", read.toShare()?.link?.payload)
+    }
+
+    @Test
+    fun `a Dropbox entry is written without a service or parts of its own`() {
+        val entry = SharedLinksEntry(shareId = "aaaaaaaaaaaaaaaa", kind = "song", fileName = "a.cho", title = "A", fileId = "f", rlkey = "k")
+
+        val written = Json.parseToJsonElement(SharedLinksFormat.encode(SharedLinksDocument(links = listOf(entry))))
+            .jsonObject.getValue("links").jsonArray.single().jsonObject
+
+        assertFalse("provider" in written)
+        assertFalse("parts" in written)
+        assertEquals(listOf("f", "k"), readable("""{"links": [$written]}""").links.single().linkParts)
+    }
+
+    @Test
+    fun `an entry of a service this version does not know is kept but shown as no share`() {
+        val document = readable("""{"links": [ {"shareId": "aaaaaaaaaaaaaaaa", "kind": "song", "provider": "onedrive", "parts": ["x"]} ]}""")
+
+        assertEquals(listOf("aaaaaaaaaaaaaaaa"), document.links.map { it.shareId })
+        assertTrue(document.toShares().isEmpty())
     }
 
     @Test
@@ -141,4 +182,8 @@ class SharedLinksFormatTest {
     )
 
     private fun readable(text: String) = assertIs<SharedLinksFormat.Decoded.Readable>(SharedLinksFormat.decode(text)).document
+
+    private companion object {
+        const val DRIVE_FILE_ID = "1aBcD_eFgHiJkLmNoPqRsTuVwXyZ-0123"
+    }
 }

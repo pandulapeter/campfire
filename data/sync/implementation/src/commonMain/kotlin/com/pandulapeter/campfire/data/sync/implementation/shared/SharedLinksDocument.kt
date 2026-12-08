@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.sync.implementation.shared
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonElement
@@ -35,7 +36,7 @@ internal data class SharedLinksDocument(
 /**
  * One shared item.
  *
- * @param fileId With [rlkey], the parts of the Dropbox link that the Campfire link carries.
+ * @param fileId With [rlkey], the parts of the Dropbox link that the Campfire link carries; empty for another provider.
  * @param sharedAt `yyyy-MM-dd`, for display only.
  * @param state One of [STATE_OK], [STATE_ORPHANED], and [STATE_TOO_LARGE]; another version's unknown state reads as ok.
  * @param built What the copy in the folder was last built from, absent until a run first builds it.
@@ -45,6 +46,11 @@ internal data class SharedLinksDocument(
  * since a copy put back by hand does not bring a deleted file's link back; sharing the item again replaces the entry.
  * @param leftOutAttachments How many attachments its songs name the copy last built leaves out for their size
  * (`ImportLimits.MAX_SHARED_ATTACHMENTS_SIZE`); a version without it keeps it as an unknown member.
+ * @param provider The service of a link that is not Dropbox's ([SyncProviderId.id]), absent for Dropbox's, so that
+ * Dropbox entries are written as before and every version reads them. A registry lives in one service's folder, so it
+ * never mixes them, and a version without it never meets another service's: it cannot connect to one.
+ * @param parts The parts of a [provider]'s link, in its own order (Google Drive's file id); absent for Dropbox's, whose
+ * parts are [fileId] and [rlkey].
  */
 @Serializable
 internal data class SharedLinksEntry(
@@ -59,8 +65,16 @@ internal data class SharedLinksEntry(
     val built: SharedCopyBuild? = null,
     val copyMissing: Boolean = false,
     val leftOutAttachments: Int = 0,
+    val provider: String? = null,
+    val parts: List<String>? = null,
     @Transient val unknownFields: Map<String, JsonElement> = emptyMap(),
 ) {
+
+    /** The service whose folder holds the copy. */
+    val providerId get() = provider?.let(::SyncProviderId) ?: SyncProviderId.DROPBOX
+
+    /** The parts of the link, in the order [providerId]'s folder answered them. */
+    val linkParts get() = if (provider == null) listOf(fileId, rlkey) else parts.orEmpty()
 
     companion object {
         const val STATE_OK = "ok"

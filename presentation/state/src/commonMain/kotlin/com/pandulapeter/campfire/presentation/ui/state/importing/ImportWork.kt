@@ -281,7 +281,7 @@ class ImportWork(
                 is ImportSource.Files -> source.files
                 is ImportSource.Address -> {
                     enter(ImportWorkState.DOWNLOADING)
-                    when (val download = throttle.download(source.url, source.name)) {
+                    when (val download = throttle.download(source.name) { useCases.downloadImportFile(source.url, it) }) {
                         is ImportDownload.File -> listOf(download.toImportedFile()).also {
                             // A read that fails after this is tried again on the same bytes, or the same staged copy,
                             // rather than downloaded again.
@@ -305,7 +305,7 @@ class ImportWork(
 
                 is ImportSource.SharedLink -> source.file?.let(::listOf) ?: run {
                     enter(ImportWorkState.DOWNLOADING)
-                    when (val download = throttle.download(source.link.downloadUrl, source.name).toSharedLinkDownload()) {
+                    when (val download = throttle.download(source.name) { useCases.downloadSharedLink(source.link, it) }.toSharedLinkDownload()) {
                         is SharedLinkDownload.Zip -> listOf(download.file).also {
                             // The title stays the screen's subtitle, and a read that fails after this reads the same bytes again.
                             request.source = source.copy(file = download.file)
@@ -437,12 +437,16 @@ class ImportWork(
     }
 
     /**
-     * Downloads [url], its bytes offered as [progress] against the length the host declared where it sent one (a shared
-     * link's zip comes without), so the loading stage fills as a large archive arrives; [fileName] names it there.
+     * Downloads what [fetch] fetches, its bytes offered as [progress] against the length the host declared where it sent
+     * one (a shared link's zip comes without), so the loading stage fills as a large archive arrives; [fileName] names it
+     * there.
      */
-    private suspend fun ImportProgressThrottle.download(url: String, fileName: String?): ImportDownload {
+    private suspend fun ImportProgressThrottle.download(
+        fileName: String?,
+        fetch: suspend (onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) -> ImportDownload,
+    ): ImportDownload {
         offer(ImportProgress(ImportProgress.Phase.DOWNLOADING, fileName = fileName))
-        return useCases.downloadImportFile(url) { receivedBytes, totalBytes ->
+        return fetch { receivedBytes, totalBytes ->
             offer(ImportProgress(phase = ImportProgress.Phase.DOWNLOADING, fileName = fileName, completedBytes = receivedBytes, totalBytes = totalBytes))
         }.also { flush() }
     }

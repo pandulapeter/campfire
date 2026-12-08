@@ -147,7 +147,13 @@ class LinkExportStateTest {
         kind = kind,
         fileName = fileName,
         title = "Set",
-        link = requireNotNull(ShareLinks.create(kind = kind, shareId = "abcdefghijklmnop", fileId = "fileid", rlkey = "rlkey", title = "Set")),
+        link = requireNotNull(ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = kind,
+            shareId = "abcdefghijklmnop",
+            parts = listOf("fileid", "rlkey"),
+            title = "Set",
+        )),
         sharedAt = null,
         state = state,
     )

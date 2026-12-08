@@ -303,7 +303,7 @@ internal class GoogleDriveSyncProvider(
 
     override suspend fun deleteSharedFile(shareId: String) = sharing.delete(shareId)
 
-    override suspend fun hasSharedFile(shareId: String) = sharing.exists(shareId)
+    override suspend fun hasSharedFile(shareId: String, linkParts: List<String>) = sharing.exists(shareId, linkParts)
 
     internal companion object {
         const val AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"

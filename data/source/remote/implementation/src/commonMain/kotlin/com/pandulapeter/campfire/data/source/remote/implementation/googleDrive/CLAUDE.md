@@ -32,8 +32,8 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
 - **Listings make no promise** (S6): this process's own writes are laid over them for ten minutes (`DriveOverlay`),
   repairs included; a file a listing still shows after its trash is dropped by its trash flag (`children`); `stillHolds`
   asks each file by id, and a shared copy is never answered gone from a listing alone: every id the shared folder's
-  listing now, the last listing, or anything this process saw names for the copy is asked by id. `incompleteSearch`
-  fails the call.
+  listing now, the last listing, the registry's link, or anything this process saw names for the copy is asked by id.
+  `incompleteSearch` fails the call.
   `stillHolds` answers a file only while its listed name is still the one asked about: a conflict copy numbered aside
   is no longer held under its old name.
 - **A restore writes a new file** with the trashed one's bytes, never untrashes it: the old revision may still be in a

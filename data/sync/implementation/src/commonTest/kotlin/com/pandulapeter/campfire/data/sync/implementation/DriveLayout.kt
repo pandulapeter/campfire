@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.library.SyncCollection
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveFile
 import com.pandulapeter.campfire.data.sync.implementation.shared.SharedLinksFormat
@@ -88,8 +89,9 @@ internal class DriveLayout(private val drive: FakeDrive) {
                 ?: return@let problems.add("The list of shares does not decode")
             decoded.document.links.filterNot { it.copyMissing }.forEach { entry ->
                 val copy = copies[LibraryFiles.identityKey(entry.shareId + SHARED_EXTENSION)]?.singleOrNull()
-                if (copy == null || copy.id != entry.fileId || !copy.isPublic) {
-                    problems += "Share ${entry.shareId} names the file ${entry.fileId}, not its one public copy ${copy?.id}"
+                val linked = entry.linkParts.singleOrNull()
+                if (entry.providerId != SyncProviderId.GOOGLE_DRIVE || copy == null || copy.id != linked || !copy.isPublic) {
+                    problems += "Share ${entry.shareId} (${entry.providerId}) names the file $linked, not its one public copy ${copy?.id}"
                 }
             }
         }

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.share.CreateShareResult
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.sync.SyncOutcome
 import com.pandulapeter.campfire.data.model.sync.SyncState
@@ -82,6 +83,9 @@ internal class SharedCopyApp(private val library: SharedCopyLibrary, isExactName
     }
 
     private object NoDownloads : ImportDownloadRepository {
+
+        override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
+            throw NotImplementedError("Sharing and sync never download through the import.")
 
         override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
             throw NotImplementedError("Sharing and sync never download through the import.")

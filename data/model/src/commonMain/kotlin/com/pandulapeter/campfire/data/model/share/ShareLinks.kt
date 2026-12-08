@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.data.model.share
 
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+
 /**
  * The grammar of shared links, the one place that reads and writes them:
  *
  * ```
- * https://campfire-songbook.com/s/#1.<kind>.<shareId>.<fileId>.<rlkey>.<title>
+ * https://campfire-songbook.com/s/#1.<kind>.<shareId>.<fileId>.<rlkey>.<title>    (Dropbox)
+ * https://campfire-songbook.com/s/#2.gdrive.<kind>.<shareId>.<fileId>.<title>     (Google Drive)
  * https://campfire-songbook.com/app/#<payload>        (the web app)
  * campfire://s/<payload>                              (the landing page's buttons)
  * <payload>                                           (the web shell, the Android install referrer)
@@ -22,11 +25,22 @@ package com.pandulapeter.campfire.data.model.share
  * The ids ride in the fragment so that no server ever logs them, and in a path in the scheme form because Android's
  * `intent://` syntax claims the `#`. The grammar is strict, since the parts end up in a download address: anything it
  * does not match is not a link. The website's landing page reads the same grammar with a hand-copied regex.
+ *
+ * Dropbox's links stay version 1, so that every released version keeps opening them; Google Drive's are version 2,
+ * which the versions before it read as [SharedLink.FromNewerVersion] in every form and ask to be updated for. Version 2
+ * names its service, so a later version may add one without a version of its own: a version 2 link of a service this
+ * version does not know is a newer version's too.
  */
 object ShareLinks {
 
-    /** The format this version writes and reads; a link of a higher version is [SharedLink.FromNewerVersion]. */
-    const val VERSION = 1
+    /** The latest format this version reads; a link of a higher version is [SharedLink.FromNewerVersion]. */
+    const val VERSION = 2
+
+    /** Dropbox's format, which every released version reads. */
+    internal const val DROPBOX_VERSION = 1
+
+    /** The format that names its service: Google Drive's, and that of any service added after it. */
+    internal const val PROVIDER_NAMING_VERSION = 2
 
     /** The landing page a shared link opens, with the payload in its fragment. */
     const val LANDING_PAGE = "https://campfire-songbook.com/s/"
@@ -56,6 +70,16 @@ object ShareLinks {
     )
 
     /**
+     * A version 2 payload of Google Drive, whose file id is all its download needs; the title is encoded as version 1's.
+     */
+    private val googleDrivePayload = Regex(
+        """2\.gdrive\.(song|setlist)\.([a-z2-7]{16})\.([A-Za-z0-9_-]{20,64})\.((?:[A-Za-z0-9_~-]|%[0-9A-Fa-f]{2})*)""",
+    )
+
+    /** A version 2 payload naming a service: one this version does not know is a later version's. */
+    private val providerNamingPayload = Regex("""2\.([a-z][a-z0-9]{0,15})\.[A-Za-z0-9._~%-]+""")
+
+    /**
      * Any later version's payload, whose parts this version cannot know: only enough of it is checked to tell a link
      * from a newer Campfire from text that merely starts with a number.
      */
@@ -80,38 +104,57 @@ object ShareLinks {
         versionOnePayload.matchEntire(payload)?.let { match ->
             val (kind, shareId, fileId, rlkey, title) = match.destructured
             return SharedLink.Readable(
+                provider = SyncProviderId.DROPBOX,
                 kind = SharedLinkKind.fromId(kind) ?: return null,
                 shareId = shareId,
-                fileId = fileId,
-                rlkey = rlkey,
+                parts = listOf(fileId, rlkey),
                 title = decodeTitle(title) ?: return null,
             )
+        }
+        googleDrivePayload.matchEntire(payload)?.let { match ->
+            val (kind, shareId, fileId, title) = match.destructured
+            return SharedLink.Readable(
+                provider = SyncProviderId.GOOGLE_DRIVE,
+                kind = SharedLinkKind.fromId(kind) ?: return null,
+                shareId = shareId,
+                parts = listOf(fileId),
+                title = decodeTitle(title) ?: return null,
+            )
+        }
+        providerNamingPayload.matchEntire(payload)?.let { match ->
+            return if (match.groupValues[1] == GOOGLE_DRIVE_TOKEN) null else SharedLink.FromNewerVersion(PROVIDER_NAMING_VERSION)
         }
         val version = laterVersionPayload.matchEntire(payload)?.groupValues?.get(1)?.toInt() ?: return null
         return if (version > VERSION) SharedLink.FromNewerVersion(version) else null
     }
 
     /**
-     * The link to a shared item, with [title] cut to [MAX_TITLE_BYTES], or `null` if the Dropbox parts do not fit the
-     * grammar: a link the app makes is always one it can read back.
+     * The link to a shared item in [provider]'s folder, with [title] cut to [MAX_TITLE_BYTES], or `null` if [parts] do
+     * not fit the grammar: a link the app makes is always one it can read back. The parts are the provider's own, in the
+     * order its folder answers them (`SharedLinkResult.Created`): Dropbox's file id and link key, Google Drive's file id.
      */
     fun create(
+        provider: SyncProviderId,
         kind: SharedLinkKind,
         shareId: String,
-        fileId: String,
-        rlkey: String,
+        parts: List<String>,
         title: String,
-    ) = parse(payload(kind, shareId, fileId, rlkey, title)) as? SharedLink.Readable
+    ) = payload(provider, kind, shareId, parts, title)?.let { parse(it) as? SharedLink.Readable }
 
-    internal fun payload(link: SharedLink.Readable) = payload(link.kind, link.shareId, link.fileId, link.rlkey, link.title)
+    /** Only [parse] makes a readable link, and only of a provider it writes. */
+    internal fun payload(link: SharedLink.Readable) = checkNotNull(payload(link.provider, link.kind, link.shareId, link.parts, link.title))
 
     private fun payload(
+        provider: SyncProviderId,
         kind: SharedLinkKind,
         shareId: String,
-        fileId: String,
-        rlkey: String,
+        parts: List<String>,
         title: String,
-    ) = listOf(VERSION.toString(), kind.id, shareId, fileId, rlkey, encodeTitle(title)).joinToString(".")
+    ) = when (provider) {
+        SyncProviderId.DROPBOX -> listOf(DROPBOX_VERSION.toString(), kind.id, shareId)
+        SyncProviderId.GOOGLE_DRIVE -> listOf(PROVIDER_NAMING_VERSION.toString(), GOOGLE_DRIVE_TOKEN, kind.id, shareId)
+        else -> null
+    }?.let { (it + parts + encodeTitle(title)).joinToString(".") }
 
     private fun encodeTitle(title: String): String {
         val bytes = title.encodeToByteArray()
@@ -174,6 +217,7 @@ object ShareLinks {
     private fun Char.isUnreservedInTitle() =
         this in 'A'..'Z' || this in 'a'..'z' || this in '0'..'9' || this == '-' || this == '_' || this == '~'
 
+    private const val GOOGLE_DRIVE_TOKEN = "gdrive"
     private const val HEX_DIGITS = "0123456789ABCDEF"
     private const val ZERO_WIDTH_NON_JOINER = '\u200C'
     private const val ZERO_WIDTH_JOINER = '\u200D'

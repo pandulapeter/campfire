@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.domain.api.importing.CanLoadPagesUseCase
 import com.pandulapeter.campfire.domain.api.importing.ClearImportStagingUseCase
 import com.pandulapeter.campfire.domain.api.importing.DeleteImportStagingUseCase
 import com.pandulapeter.campfire.domain.api.importing.DownloadImportFileUseCase
+import com.pandulapeter.campfire.domain.api.importing.DownloadSharedLinkUseCase
 import com.pandulapeter.campfire.domain.api.importing.LoadPageUseCase
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PrepareImportUseCase
@@ -25,6 +26,7 @@ import org.koin.core.annotation.Factory
 @Factory
 class ImportUseCases(
     internal val downloadImportFile: DownloadImportFileUseCase,
+    internal val downloadSharedLink: DownloadSharedLinkUseCase,
     internal val prepareImport: PrepareImportUseCase,
     internal val applyImport: ApplyImportUseCase,
     internal val getSharedLinkImport: GetSharedLinkImportUseCase,

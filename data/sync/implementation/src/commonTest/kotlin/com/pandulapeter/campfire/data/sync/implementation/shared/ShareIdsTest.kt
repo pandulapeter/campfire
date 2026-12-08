@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.sync.implementation.shared
 
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -21,7 +22,13 @@ class ShareIdsTest {
     fun `a new share id makes a link and is never the same twice`() {
         val ids = List(1000) { ShareIds.generate() }
 
-        ids.forEach { assertNotNull(ShareLinks.create(kind = SharedLinkKind.SONG, shareId = it, fileId = "f", rlkey = "k", title = "T")) }
+        ids.forEach { assertNotNull(ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = SharedLinkKind.SONG,
+            shareId = it,
+            parts = listOf("f", "k"),
+            title = "T",
+        )) }
         assertEquals(ids.size, ids.toSet().size)
     }
 }

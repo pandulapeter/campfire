@@ -28,7 +28,7 @@ data class ImportBookkeeping(
  * files added beside it, never wrote those names for it.
  */
 class SharedLinkPart(
-    val fileId: String,
+    val linkKey: String,
     val songIndices: IntRange,
     val setlistIndices: IntRange,
 ) {

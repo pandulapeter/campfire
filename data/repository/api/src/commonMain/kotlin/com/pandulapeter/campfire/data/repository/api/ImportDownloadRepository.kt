@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.repository.api
 
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.data.model.share.SharedLink
 
 /**
  * Downloads a file to import from an address the user opened, or a picture a song names by its address. Nothing is
@@ -28,6 +29,12 @@ interface ImportDownloadRepository {
      * leaves none.
      */
     suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload
+
+    /**
+     * [link]'s shared copy, downloaded as [download] downloads an address, from the address its service serves it at
+     * (built from the link's validated parts, never taken from it); no account is needed.
+     */
+    suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload
 
     /**
      * The picture a song names at [url], no larger than [maxSizeBytes], or why there is none; only a cancellation is

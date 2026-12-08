@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.ShareState
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.implementation.SharedLinksRepositoryStub
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -68,7 +69,13 @@ class CreateShareLinkUseCaseImplTest {
         kind = SharedLinkKind.SETLIST,
         fileName = fileName,
         title = "Gig",
-        link = ShareLinks.create(kind = SharedLinkKind.SETLIST, shareId = "aaaaaaaaaaaaaaaa", fileId = "f", rlkey = "k", title = "Gig")!!,
+        link = ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = SharedLinkKind.SETLIST,
+            shareId = "aaaaaaaaaaaaaaaa",
+            parts = listOf("f", "k"),
+            title = "Gig",
+        )!!,
         sharedAt = null,
         state = state,
     )

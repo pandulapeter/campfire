@@ -162,9 +162,9 @@ class DropboxSharingTest {
             respondJson("""{"error_summary":"path/not_found/..","error":{}}""", HttpStatusCode.Conflict)
         }
 
-        assertTrue(there.hasSharedFile(SHARE_ID))
+        assertTrue(there.hasSharedFile(SHARE_ID, linkParts = emptyList()))
         assertEquals(JsonPrimitive("/shared/$SHARE_ID.zip"), path)
-        assertFalse(gone.hasSharedFile(SHARE_ID))
+        assertFalse(gone.hasSharedFile(SHARE_ID, linkParts = emptyList()))
     }
 
     @Test
@@ -172,7 +172,7 @@ class DropboxSharingTest {
         val provider = dropboxProvider {
             respondJson("""{"error_summary":"path/restricted_content/..","error":{}}""", HttpStatusCode.Conflict)
         }
-        assertFailsWith<DropboxApiException> { provider.hasSharedFile(SHARE_ID) }
+        assertFailsWith<DropboxApiException> { provider.hasSharedFile(SHARE_ID, linkParts = emptyList()) }
     }
 
     /** Neither the library's pass nor its deletion guard may ever see a shared copy as a song. */

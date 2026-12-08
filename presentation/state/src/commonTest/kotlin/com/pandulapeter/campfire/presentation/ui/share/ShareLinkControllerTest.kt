@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.ShareState
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.domain.api.sharing.CreateShareLinkUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetPendingShareStopsUseCase
 import com.pandulapeter.campfire.domain.api.sharing.GetSharedLinksUseCase
@@ -43,7 +44,13 @@ class ShareLinkControllerTest {
         kind = SharedLinkKind.SONG,
         fileName = "song.cho",
         title = "Song",
-        link = requireNotNull(ShareLinks.create(kind = SharedLinkKind.SONG, shareId = "abcdefghijklmnop", fileId = "fileid", rlkey = "rlkey", title = "Song")),
+        link = requireNotNull(ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = SharedLinkKind.SONG,
+            shareId = "abcdefghijklmnop",
+            parts = listOf("fileid", "rlkey"),
+            title = "Song",
+        )),
         sharedAt = null,
         state = ShareState.OK,
     )

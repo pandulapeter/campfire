@@ -12,9 +12,9 @@ package com.pandulapeter.campfire.domain.api.library
 interface GetSharedLinkImportUseCase {
 
     /**
-     * The library paths (`songs/<file name>`, `setlists/<file name>`) that earlier imports of [linkFileId]'s link wrote
+     * The library paths (`songs/<file name>`, `setlists/<file name>`) that earlier imports of [linkKey]'s link wrote
      * on this device, see `ApplyImportUseCase`; empty where there are none or the preferences cannot be read.
      * Names are as they were written, so they are compared with `LibraryFiles.isSameLibraryName`.
      */
-    suspend operator fun invoke(linkFileId: String): Set<String>
+    suspend operator fun invoke(linkKey: String): Set<String>
 }

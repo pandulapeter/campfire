@@ -103,20 +103,14 @@ internal class SharedLinksRepositoryImpl(
                 SharedLinkResult.NotPublic -> return CreateShareResult.Failed(SharingFailure.NOT_PUBLIC)
                 SharedLinkResult.Refused -> return CreateShareResult.Failed(SharingFailure.REFUSED)
             }
-            val (fileId, rlkey) = link.storedParts() ?: run {
-                environment.logger.log("The service answered a link whose parts make no Campfire link.")
-                return CreateShareResult.Failed(SharingFailure.REFUSED)
-            }
             val entry = SharedLinksEntry(
                 shareId = shareId,
                 kind = kind.id,
                 fileName = fileName,
                 title = title,
-                fileId = fileId,
-                rlkey = rlkey,
                 sharedAt = environment.clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString(),
                 leftOutAttachments = built.leftOut.size,
-            )
+            ).withLinkParts(link)
             if (entry.toShare() == null) {
                 environment.logger.log("The service answered a link whose parts make no Campfire link.")
                 return CreateShareResult.Failed(SharingFailure.REFUSED)
@@ -402,7 +396,20 @@ internal class SharedLinksRepositoryImpl(
 }
 
 /**
- * The `fileId` and `rlkey` a shared links entry, and the version 1 link built from it, are written with: a link's parts
- * in the order Dropbox answers them, and nothing for parts these two fields cannot hold.
+ * The entry with the link's parts: Dropbox's in `fileId` and `rlkey`, as versions before Google Drive read them (two
+ * parts, in the order Dropbox answers them; any other count is left out, and the entry then makes no link), any other
+ * service's under its own name in `provider` and `parts`.
  */
-private fun SharedLinkResult.Created.storedParts() = if (provider == SyncProviderId.DROPBOX && parts.size == 2) parts[0] to parts[1] else null
+private fun SharedLinksEntry.withLinkParts(link: SharedLinkResult.Created) = when {
+    link.provider !in SERVICES_MAKING_LINKS -> this
+    link.provider != SyncProviderId.DROPBOX -> copy(provider = link.provider.id, parts = link.parts)
+    link.parts.size == 2 -> copy(fileId = link.parts[0], rlkey = link.parts[1])
+    else -> this
+}
+
+/**
+ * The services whose links are made. A Google Drive link is read, opened, listed, and kept current, but not made yet: a
+ * Drive can hold two library folders for a while, each with a list of shares, and its listing keeps one of the two, so
+ * a share listed only in the other would be lost while its public copy stays (the Google Drive plan's P3).
+ */
+private val SERVICES_MAKING_LINKS = setOf(SyncProviderId.DROPBOX)

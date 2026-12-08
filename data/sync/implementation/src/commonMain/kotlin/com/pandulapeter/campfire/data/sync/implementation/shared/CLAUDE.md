@@ -12,7 +12,8 @@
 ## The registry, mirror, and journal
 
 - **Registry**: `shared-links.json` at the cloud folder's root, the account's one list of shares, edited by every
-  device.
+  device. An entry names its service and link parts in `provider` and `parts`, both absent for Dropbox's (`fileId` and
+  `rlkey`, as older versions read them). A Google Drive link is not made yet (`SERVICES_MAKING_LINKS`).
   - Edited only as operations (`SharedLinksRegistry.edit`): read, change, write against the revision read, and on a
     conflict all again, up to 3 times. No lock (not even the run's), no merge, no base in the index.
   - Unknown members are kept through edits; a higher `version` is neither shown nor edited. One that does not decode, is

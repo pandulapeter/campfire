@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.api
 
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
+import com.pandulapeter.campfire.data.model.share.SharedLink
 
 /**
  * Downloads a file the user asked to import from an address. The address may point at any host, and its answer is
@@ -37,6 +38,13 @@ interface ImportDownloadRemoteSource {
         openSink: suspend (announcedSize: Long?) -> suspend (bytes: ByteArray, offset: Int, length: Int) -> Unit,
         onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit,
     ): ImportDownload
+
+    /**
+     * The address [download] fetches [link]'s shared copy from, built from its validated parts with what the build holds
+     * for it (Google Drive's needs the API key of the project link downloads are counted against). Needs no account and
+     * no connection of the user's own, whatever service they sync with.
+     */
+    fun sharedLinkDownloadUrl(link: SharedLink.Readable): String
 
     /**
      * The picture a song's `{image: src=…}` names by its address, downloaded as [download] would but read into memory

@@ -55,7 +55,7 @@ internal class ApplyImportUseCaseImpl(
                 bookkeeping.sharedLinkParts.forEach { part ->
                     val linkPlan = part.of(plan)
                     rememberSharedLinkImport(
-                        linkFileId = part.fileId,
+                        linkKey = part.linkKey,
                         songFileNames = sharedLinkSongFileNamesWrittenBy(linkPlan, result),
                         setlistFileNames = sharedLinkSetlistFileNamesWrittenBy(linkPlan, result),
                     )

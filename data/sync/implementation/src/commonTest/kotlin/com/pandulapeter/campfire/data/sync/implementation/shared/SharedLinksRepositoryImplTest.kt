@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
@@ -161,6 +162,29 @@ class SharedLinksRepositoryImplTest {
 
         assertEquals(listOf(other.shareId, share.shareId), registry(provider).links.map { it.shareId })
         assertEquals(setOf(share.shareId), provider.sharedFiles.keys)
+    }
+
+    @Test
+    fun `a Google Drive link is not made yet and its copy is deleted`() = runTest {
+        val driveId = "1aBcD_eFgHiJkLmNoPqRsTuVwXyZ-0123"
+        val provider = FakeSyncProvider().apply { onCreateSharedLink = { SharedLinkResult.Created(SyncProviderId.GOOGLE_DRIVE, listOf(driveId)) } }
+
+        val result = repository(provider).share(SharedLinkKind.SONG, "song.cho", "Song")
+
+        assertEquals(CreateShareResult.Failed(SharingFailure.REFUSED), result)
+        assertTrue(provider.sharedFiles.isEmpty())
+        assertNull(provider.documents[SharedLinksFormat.NAME])
+    }
+
+    @Test
+    fun `a link whose parts make no address is not shared and its copy is deleted`() = runTest {
+        val provider = FakeSyncProvider().apply { onCreateSharedLink = { SharedLinkResult.Created(SyncProviderId.DROPBOX, listOf("only-one")) } }
+
+        val result = repository(provider).share(SharedLinkKind.SONG, "song.cho", "Song")
+
+        assertEquals(CreateShareResult.Failed(SharingFailure.REFUSED), result)
+        assertTrue(provider.sharedFiles.isEmpty())
+        assertNull(provider.documents[SharedLinksFormat.NAME])
     }
 
     @Test

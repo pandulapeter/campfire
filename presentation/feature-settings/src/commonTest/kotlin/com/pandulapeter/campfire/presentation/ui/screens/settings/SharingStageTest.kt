@@ -87,7 +87,13 @@ class SharingStageTest {
         kind = SharedLinkKind.SONG,
         fileName = "$shareId.cho",
         title = shareId,
-        link = assertNotNull(ShareLinks.create(SharedLinkKind.SONG, shareId = shareId, fileId = "file", rlkey = "key", title = shareId)),
+        link = assertNotNull(ShareLinks.create(
+            provider = SyncProviderId.DROPBOX,
+            kind = SharedLinkKind.SONG,
+            shareId = shareId,
+            parts = listOf("file", "key"),
+            title = shareId,
+        )),
         sharedAt = null,
         state = ShareState.OK,
     )

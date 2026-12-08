@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation
 
 import com.pandulapeter.campfire.data.model.importing.ImportDownload
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -24,6 +25,9 @@ internal class FakeImportDownloadRepository(private val pictures: Map<String, By
     val asked = mutableListOf<String>()
 
     private val recording = Mutex()
+
+    override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
+        throw NotImplementedError("Not expected to be called by this test.")
 
     override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload = throw NotImplementedError("Not expected to be called by this test.")
 

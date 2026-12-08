@@ -32,7 +32,7 @@ internal fun SharedLinksEntry.toShare(): Share? {
         kind = kind,
         fileName = fileName,
         title = title,
-        link = ShareLinks.create(kind = kind, shareId = shareId, fileId = fileId, rlkey = rlkey, title = title) ?: return null,
+        link = ShareLinks.create(provider = providerId, kind = kind, shareId = shareId, parts = linkParts, title = title) ?: return null,
         sharedAt = sharedAt?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
         state = when {
             copyMissing -> ShareState.COPY_MISSING

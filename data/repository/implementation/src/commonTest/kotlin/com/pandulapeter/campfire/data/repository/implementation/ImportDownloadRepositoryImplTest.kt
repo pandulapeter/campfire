@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ReceivedArchive
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.source.local.api.ImportStagingLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.ImportDownloadRemoteSource
 import kotlinx.coroutines.CancellationException
@@ -169,6 +170,8 @@ class ImportDownloadRepositoryImplTest {
 
         override suspend fun downloadPicture(url: String, maxSizeBytes: Long): ImportDownload =
             throw NotImplementedError("Not expected to be called by this test.")
+
+        override fun sharedLinkDownloadUrl(link: SharedLink.Readable): String = throw NotImplementedError("Not expected to be called by this test.")
     }
 
     /** Staged files in memory, partial ones included, refusing whatever passes [room] as the real staging does. */

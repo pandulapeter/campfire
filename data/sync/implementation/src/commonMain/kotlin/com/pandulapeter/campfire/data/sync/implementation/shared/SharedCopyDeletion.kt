@@ -27,11 +27,11 @@ internal suspend fun SyncFolder.deleteSharedCopy(shareId: String) {
 }
 
 /**
- * Whether the shared copy [shareId] is in the folder, an id that no copy can have counting as none, as in
- * [deleteSharedCopy].
+ * Whether the shared copy of [entry] is in the folder, asked by its share id and its link's parts; a share id that no
+ * copy can have counts as none, as in [deleteSharedCopy].
  */
-internal suspend fun SyncFolder.holdsSharedCopy(shareId: String) = try {
-    hasSharedFile(shareId)
+internal suspend fun SyncFolder.holdsSharedCopy(entry: SharedLinksEntry) = try {
+    hasSharedFile(entry.shareId, entry.linkParts)
 } catch (_: IllegalArgumentException) {
     false
 }

@@ -21,10 +21,10 @@ internal class GetSharedLinkImportUseCaseImpl(
     private val logger: Logger,
 ) : GetSharedLinkImportUseCase {
 
-    override suspend operator fun invoke(linkFileId: String): Set<String> = logger.recovering(
+    override suspend operator fun invoke(linkKey: String): Set<String> = logger.recovering(
         describe = { "Could not read a shared link's earlier imports: ${it.message}" },
         fallback = { emptySet() },
     ) {
-        userPreferencesRepository.loadUserPreferencesIfNeeded()?.sharedLinkImports?.get(linkFileId)?.toSet().orEmpty()
+        userPreferencesRepository.loadUserPreferencesIfNeeded()?.sharedLinkImports?.get(linkKey)?.toSet().orEmpty()
     }
 }

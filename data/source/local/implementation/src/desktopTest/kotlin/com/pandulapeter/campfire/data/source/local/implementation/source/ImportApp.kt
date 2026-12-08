@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.library.ExportedContent
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
 import com.pandulapeter.campfire.data.source.local.api.ImportStagingLocalSource
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
@@ -134,6 +135,9 @@ internal class ImportApp : AutoCloseable {
      * address are planned and written as the app would plan them, and charged against the same budgets.
      */
     private object LinkedPictures : ImportDownloadRepository {
+
+        override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
+            throw NotImplementedError("An import of a file never downloads one.")
 
         override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload =
             throw NotImplementedError("An import of a file never downloads one.")

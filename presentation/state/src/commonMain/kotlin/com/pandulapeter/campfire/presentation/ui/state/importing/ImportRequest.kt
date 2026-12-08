@@ -32,7 +32,7 @@ import kotlinx.coroutines.CompletableDeferred
  * @param isNewSongFromText The one file is a text pasted or dropped as a new song, see [ImportController.enqueueImport].
  * @param suggestion What the new song is titled for what its text does not declare, see [ImportController.enqueueImport]; a
  *   page read by its address that came with none takes its own title (`ImportWork`).
- * @param sharedLinkFileId The file id of the shared link the batch is, kept past [source] being emptied: what the import
+ * @param sharedLinkKey The `importKey` of the shared link the batch is, kept past [source] being emptied: what the import
  *   writes under its own names is remembered for it, see [sharedLinkChoices].
  */
 class ImportRequest(
@@ -43,7 +43,7 @@ class ImportRequest(
     val isDemoLibrary: Boolean = false,
     val isNewSongFromText: Boolean = false,
     var suggestion: PageTitle? = null,
-    val sharedLinkFileId: String? = null,
+    val sharedLinkKey: String? = null,
     val settled: CompletableDeferred<Unit> = CompletableDeferred(),
 ) {
 
