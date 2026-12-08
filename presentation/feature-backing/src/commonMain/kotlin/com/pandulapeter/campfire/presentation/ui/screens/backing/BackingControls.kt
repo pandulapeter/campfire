@@ -47,6 +47,8 @@ import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_editor_redo
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.appBar.FloatingPill
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
@@ -64,7 +66,6 @@ import com.pandulapeter.campfire.presentation.ui.components.tabChrome.rememberSh
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.sharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
-import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -83,7 +84,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun BackingControls(
     modifier: Modifier = Modifier,
-    isPlaying: Boolean,
+    playState: BackingPlayState,
     isClickSounding: Boolean,
     clickBeat: MetronomeIconBeat,
     canUndo: Boolean,
@@ -123,7 +124,7 @@ internal fun BackingControls(
         )
         Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
         PlayStopButton(
-            isPlaying = isPlaying,
+            playState = playState,
             onPlayStop = onPlayStop,
         )
     }
@@ -209,12 +210,16 @@ private fun ClickToggle(
     }
 }
 
-/** The Metronome tab's play button, drawn the same, so that a tab swap carries it over as that button. */
+/**
+ * The Metronome tab's play button, drawn the same, so that a tab swap carries it over as that button; its mark also shows
+ * the wait for the first beat and the count-in ([BackingPlayMark]).
+ */
 @Composable
 private fun PlayStopButton(
-    isPlaying: Boolean,
+    playState: BackingPlayState,
     onPlayStop: () -> Unit,
 ) {
+    val isPlaying = playState.isStoppable
     val label = stringResource(if (isPlaying) Res.string.metronome_stop else Res.string.metronome_start)
     CampfireTooltip(label = label, shortcut = KeyShortcut.METRONOME) {
         val colors = IconButtonDefaults.filledIconButtonColors()
@@ -231,7 +236,7 @@ private fun PlayStopButton(
             onClick = onPlayStop,
             colors = colors.copy(containerColor = chrome.drawnContainerColor(colors.containerColor)),
         ) {
-            PlayStopMark(isPlaying = isPlaying, size = 24.dp)
+            BackingPlayMark(state = playState, size = 24.dp)
         }
     }
 }

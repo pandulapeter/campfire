@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
@@ -305,9 +306,12 @@ private fun BackingTopControls(
 ) {
     val canUndo by session.draft.canUndo.collectAsStateWithLifecycle()
     val canRedo by session.draft.canRedo.collectAsStateWithLifecycle()
+    val heardBeat = session.player.heardBeat.collectAsStateWithLifecycle()
+    // Derived, so that a beat recomposes the controls only while it changes what the play button shows (the count-in).
+    val playState by remember(isPlaying) { derivedStateOf { backingPlayStateOf(isPlaying, heardBeat.value) } }
     BackingControls(
         modifier = Modifier.padding(top = NEW_ITEM_BUTTON_TOP_INSET),
-        isPlaying = isPlaying,
+        playState = playState,
         isClickSounding = isClickSounding,
         clickBeat = clickBeat,
         canUndo = canUndo,
