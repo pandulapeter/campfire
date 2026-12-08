@@ -148,13 +148,26 @@ open_link() {
   check "campfire://$1"
 }
 
-xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES > /dev/null || exit 1
-for _ in $(seq 60); do
-  ls "$DATA/Documents/library/songs/"*.cho > /dev/null 2>&1 && [ -f "$PREFERENCES" ] && break
-  [ -n "$(pid)" ] || break
-  sleep 1
+# A slow runner's freshly booted simulator can take the launch and never start the process: nothing of it in the
+# system's log, not a line in the app's. Such a launch is tried once more; a process that started (its "started" line)
+# and then ended, or that left a crash behind, is not. An absence is believed only when asked again a few seconds later.
+for ATTEMPT in 1 2; do
+  xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -CampfireNoUpdateCheck YES > /dev/null || exit 1
+  for _ in $(seq 60); do
+    ls "$DATA/Documents/library/songs/"*.cho > /dev/null 2>&1 && [ -f "$PREFERENCES" ] && break 2
+    [ -e "$DATA/Library/Caches/campfire.crash" ] && break 2
+    if [ -z "$(pid)" ]; then
+      sleep 3
+      [ -z "$(pid)" ] && break
+    fi
+    sleep 1
+  done
+  [ "$ATTEMPT" = 1 ] && [ "$(log_count " started$")" -eq 0 ] && [ -z "$(pid)" ] &&
+    [ -z "$(find "$REPORTS" -name 'Campfire*' -newer "$MARKER" 2> /dev/null)" ] || break
+  echo "::warning::The first launch never started the app; launched again."
 done
-ls "$DATA/Documents/library/songs/"*.cho > /dev/null 2>&1 || fail "the first launch (no demo library in a minute)"
+ls "$DATA/Documents/library/songs/"*.cho > /dev/null 2>&1 ||
+  fail "the first launch (no demo library in a minute$([ -n "$(pid)" ] || echo ", and the process is gone"))"
 check "the first launch" 10
 
 # The onboarding refuses links and cannot be skipped without a tap, so it is marked done in the preferences it is owed by,
