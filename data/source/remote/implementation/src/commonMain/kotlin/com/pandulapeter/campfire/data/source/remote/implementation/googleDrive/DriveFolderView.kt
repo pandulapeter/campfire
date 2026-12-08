@@ -102,7 +102,15 @@ internal class DriveFolderView(
     }
 
     /** Re-reads one role alone: a document's writer looks again with it. The names as read, a copy of this process's. */
-    suspend fun listRole(role: DriveRole): Map<String, DriveFile> {
+    suspend fun listRole(role: DriveRole): Map<String, DriveFile> = look(role).files
+
+    /**
+     * Re-reads the documents alone, as [listRole] does, answering with the names the versions this look kept apart
+     * ([versionsApart]): taken from the same look, which a listing finishing meanwhile cannot change.
+     */
+    suspend fun lookAtDocuments(): RoleLook = look(DriveRole.Documents)
+
+    private suspend fun look(role: DriveRole): RoleLook {
         val found = library()
         val raw = if (role == DriveRole.Documents) {
             found.folderIds(DriveRole.Documents).flatMap { requests.children(it, trashed = false) }.filterNot { it.isFolder }
@@ -117,7 +125,7 @@ internal class DriveFolderView(
             remember(role, files)
             if (role == DriveRole.Documents) apart = resolved.apart
         }
-        return files.toMap()
+        return RoleLook(files = files.toMap(), apart = if (role == DriveRole.Documents) resolved.apart else emptyMap())
     }
 
     /**
@@ -283,6 +291,15 @@ internal class DriveFolderView(
             logger.log("Could not repair a Google Drive file (${repair::class.simpleName}): ${exception.message}")
         }
     }
+
+    /**
+     * One look at a role: its names, by their folded form, and, for the documents, the other live versions it kept apart
+     * from each one listed, by the same key.
+     */
+    class RoleLook(
+        val files: Map<String, DriveFile>,
+        val apart: Map<String, List<String>>,
+    )
 
     /** One look at the whole folder: per role, every name once, under the name a repair gives it. */
     class Listed(

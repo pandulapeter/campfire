@@ -50,21 +50,33 @@ internal class DriveDownloads(
     suspend fun downloadDocument(name: String): RemoteDocument? {
         val isMerged = merger.hasMerge(name)
         val known = view.fileNamed(DriveRole.Documents, name)?.id
+        var followed: RemoteDocument? = null
         if (known != null && !(isMerged && view.versionsApart(name).isNotEmpty())) {
-            documentById(known)?.let { document -> if (!isMerged || DriveRevision.idOf(document.revision) == known) return document }
+            documentById(known)?.let { document ->
+                if (!isMerged || DriveRevision.idOf(document.revision) == known) return document
+                followed = document
+            }
         }
-        val listed = view.listRole(DriveRole.Documents)[LibraryFiles.identityKey(name)]?.id ?: return null
-        if (isMerged) return mergedDocument(name, listed)
-        return if (listed == known) null else documentById(listed)
+        val key = LibraryFiles.identityKey(name)
+        val look = view.lookAtDocuments()
+        val listed = look.files[key]?.id ?: return null
+        if (!isMerged) return if (listed == known) null else documentById(listed)
+        // The kept id and the versions apart from it come from this one look: the view's own may since be a listing's
+        // that began before it and saw fewer versions.
+        val apart = look.apart[key].orEmpty()
+        // Another device's edit since the last look is routine: the version it led to, already read, is the answer
+        // wherever the look keeps it alone.
+        followed?.let { document -> if (DriveRevision.idOf(document.revision) == listed && apart.isEmpty()) return document }
+        return mergedDocument(name, listed, apart)
     }
 
     /**
-     * The version [keptId] the look at the documents listed, with what the versions it kept apart hold that it lacks. One
-     * of those too large to read is left out, as the listing's merge leaves it.
+     * The version [keptId] the look at the documents listed, with what [apart], the versions it kept apart, hold that it
+     * lacks. One of those too large to read is left out, as the listing's merge leaves it.
      */
-    private suspend fun mergedDocument(name: String, keptId: String): RemoteDocument? {
+    private suspend fun mergedDocument(name: String, keptId: String, apart: List<String>): RemoteDocument? {
         val kept = documentById(keptId) ?: return null
-        val others = view.versionsApart(name).mapNotNull { id ->
+        val others = apart.mapNotNull { id ->
             try {
                 documentById(id)?.bytes
             } catch (_: SyncDocumentTooLargeException) {

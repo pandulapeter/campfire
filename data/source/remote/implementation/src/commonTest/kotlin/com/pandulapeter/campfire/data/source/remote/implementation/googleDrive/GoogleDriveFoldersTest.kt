@@ -235,6 +235,24 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a list of shares replaced since the last look is read merged with a version another library made meanwhile`() = runTest {
+        val first = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val second = drive.provider().also { it.list() }
+        val firstList = written(first.uploadDocument("shared-links.json", "first".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        val third = drive.provider().also { it.list() }
+        assertEquals(expected = 1, actual = drive.allFiles().count { it.name == "shared-links.json" && !it.trashed })
+        val secondList = written(second.uploadDocument("shared-links.json", "second".encodeToByteArray(), expectedRevision = null))
+        written(first.uploadDocument("shared-links.json", "first\nmore".encodeToByteArray(), expectedRevision = firstList))
+
+        val read = third.downloadDocument("shared-links.json")!!
+        assertEquals(expected = setOf("first", "more", "second"), actual = read.bytes.decodeToString().lines().toSet())
+        // Of the two made since the newest library, the older stands: the second library's.
+        assertEquals(expected = DriveRevision.idOf(secondList), actual = DriveRevision.idOf(read.revision))
+    }
+
+    @Test
     fun `a list of shares a writer outside Campfire changes while a merge replaces it keeps that change`() = runTest {
         val first = drive.provider().also { it.list() }
         drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
