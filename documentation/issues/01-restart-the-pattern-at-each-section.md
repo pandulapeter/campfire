@@ -15,6 +15,7 @@
 `documentation/plans/backing-track.md` (step 4's "The loop lasts until the grid and every pattern come round together.")
 
 **Challenged:** amended — the one-section exception (a chart shorter than its pattern looping until both come round)
+**Decided** (owner, 2026-12-08): (a) a pattern restarts at each section's start and runs on through its repeat passes; the loop is always the chart's own length.
 and the engine's `passBars` that existed only to serve it are cut: the loop is always the chart, so `:libs:metronome`
 is not touched; the exception is kept as the owner's option (a2). The plan's own tests contradicted its rule (a 2-bar
 pattern over a 3-bar section), and its `barsIntoSection` was longer than a loop cut at 4,096 bars; both fixed.

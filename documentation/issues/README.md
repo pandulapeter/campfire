@@ -95,22 +95,18 @@ or rewords only its own sentences, and a conflict is merged word by word keeping
 
 ## Decisions
 
-Awaiting the owner; the recommended option is first, and a plan is written for it.
+Taken by the owner on 2026-12-08, each written as a `**Decided**` line under its plan's header:
 
-1. **Where a pattern restarts (plan 01).** (a) At each section's start, running on through its repeat passes, the loop
-   always the chart's own length; a pattern longer than a section never plays its later bars there (a 4-bar one-section
-   chart under an 8-bar pattern plays bars 1 to 4 until the section is lengthened). (b) At every pass. (c) As today,
-   counted across the loop.
-2. **A section with no chord (plan 02).** (a) Plays its bars (the drums, where the style has any) once any chord sounds
-   in the chart, on the Backing screen and in songs. (b) Only on the Backing screen's draft. (c) Stays skipped.
-3. **The deletion guard (plan 32).** (A) Also asks when a run would delete more than half of one collection and at
-   least five of its files; the cost is that a second device is asked after five or more files of one collection were
-   deleted or renamed elsewhere. (B) Leave grooves out of the count. (C) Leave it.
-4. **Step 10's scope (plan 40, note 14).** (b) A groove per section only before the release, tempo and meter per
-   section after it. (a) Both, with the engine work it needs.
-5. **Leaving the Backing screen with a groove unsaved (plan 40, note 15).** (a) No question on the main screen (the
-   `*` marks it and the draft is kept); ask only under Edit backing on a song, as the editor does. (b) Ask Save,
-   Discard, or Cancel as the plan says.
+1. **Where a pattern restarts (plan 01):** at each section's start, running on through its repeat passes; the loop is
+   always the chart's own length. Known and accepted: a pattern longer than a section never plays its later bars there.
+2. **A section with no chord (plan 02):** plays its bars (the drums, where the style has any) once any chord sounds in
+   the chart, on the Backing screen and in songs.
+3. **The deletion guard (plan 32):** also asks when a run would delete more than half of one collection and at least
+   five of its files, a second device being asked after such a tidy-up elsewhere.
+4. **Step 10's scope (plan 40, note 14):** tempo and meter per section land before the release too, with the engine
+   work they need (against the recommendation to leave them for after it).
+5. **Leaving the Backing screen with a groove unsaved (plan 40, note 15):** no question on the main screen; only under
+   Edit backing on a song.
 
 Taken without asking, each having one sensible answer: a dragged section scrolls the page (22) rather than collapsing
 the sections; a styleless `.groove` picked by hand is skipped and one from a backup kept (30); a new groove is not

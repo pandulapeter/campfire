@@ -19,6 +19,7 @@
 `documentation/plans/backing-track.md` ("What plays", step 2's test list)
 
 **Challenged:** amended — "with its drums alone" is true only of a style that has drums (the automatic style has
+**Decided** (owner, 2026-12-08): (a) a section with no chord plays its bars once any chord sounds in the chart, on the Backing screen and in songs.
 none, so a chordless section is then silent bars): the docs' wording says so, with a test; and the consequence for
 step 9's per-grid play button is named for the owner. The fix itself traced sound through `gridsOf`'s three callers
 (`backingLoopOf`, `BackingDraftText.gridOf`, `chordLaneOf`), which then all agree on the first grid.

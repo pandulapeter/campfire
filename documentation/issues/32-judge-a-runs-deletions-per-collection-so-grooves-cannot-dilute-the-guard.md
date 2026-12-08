@@ -14,6 +14,7 @@ delete most of the library on either side stops and asks")
 **Decision:** this changes guard semantics the owner settled in the first review ("threshold, stop and ask"). Awaiting
 the owner; the recommended option is below.
 **Challenged:** amended — the rule's cost in ordinary use is now stated (a device following a tidy-up or renames of five
+**Decided** (owner, 2026-12-08): (A) the guard also judges each collection: more than half of one collection and at least five of its files stops and asks.
 or more setlists or grooves is asked, which the plan called quiet) and pinned by a test, the still-open simulation seed
 31953 is checked before and after, and the per-collection counts are said to need no gate of their own.
 

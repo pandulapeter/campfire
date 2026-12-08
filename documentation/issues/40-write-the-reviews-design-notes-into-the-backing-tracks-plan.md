@@ -3,6 +3,7 @@
 **Kind:** docs  ·  **Severity:** medium  ·  **Platforms:** all
 **Files:** `documentation/plans/backing-track.md`, `documentation/ROADMAP.md`
 **Challenged:** not challenged: it changes no code, and every note below is a reviewer's finding verified against the code
+**Decided** (owner, 2026-12-08): note 14, step 10 builds both a groove per section and tempo and meter per section before the release, with the engine work it needs (a tempo and meter map in the engine, and the playhead, click, and count-in over it) named in the step and in the estimate; note 15, no question on the main Backing screen (the `*` marks an unsaved groove and the draft is kept), a question only under Edit backing on a song, as the editor asks.
 
 Docs only. Each note goes where the plan already speaks of its subject (step 8 unless said otherwise), in the plan's own
 voice, as a requirement of the step, not as a report of this review. Read the whole plan first; where the plan already
