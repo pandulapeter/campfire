@@ -41,6 +41,20 @@ class PluckSynthesizerTest {
     }
 
     @Test
+    fun `a strum strikes its strings one after the other in the order it names them`() {
+        val down = render(listOf(40, 64), durationMillis = 200)
+        val up = render(listOf(64, 40), durationMillis = 200)
+        val low = render(listOf(40), durationMillis = 200)
+        val high = render(listOf(64), durationMillis = 200)
+        // Until its second string is struck a strum is its first alone, at the share of the two, over the body they share:
+        // what either stroke has beside its first string is the same.
+        val alone = (PluckVoice.GUITAR.strumSeconds * SAMPLE_RATE).toInt() - 1
+        assertTrue(alone > 100)
+        for (frame in 0 until alone) assertEquals(down[frame] - low[frame] / sqrt(2f), up[frame] - high[frame] / sqrt(2f), 0.001f)
+        assertTrue((alone * 2 until down.size).any { abs(down[it] - low[it] / sqrt(2f) - up[it] + high[it] / sqrt(2f)) > 0.01f })
+    }
+
+    @Test
     fun `a string sounds at its pitch`() {
         // A4 at 440 Hz repeats every 109.09 samples at 48 kHz: the lag that matches the string best is that period.
         val samples = render(listOf(69), durationMillis = 500)
@@ -77,6 +91,6 @@ class PluckSynthesizerTest {
 
     private companion object {
         const val SAMPLE_RATE = 48_000
-        val GOLDEN_CHECKSUMS = listOf(4656484518895009651, -3185779342545693841, -8356598379781946750)
+        val GOLDEN_CHECKSUMS = listOf(6351656277906080740, 705925333856631026, -7930018269282269744)
     }
 }

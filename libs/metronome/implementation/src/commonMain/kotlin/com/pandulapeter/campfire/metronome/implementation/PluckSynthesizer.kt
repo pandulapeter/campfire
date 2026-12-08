@@ -29,9 +29,10 @@ import kotlin.random.Random
  * a whole sample (up to a sixth of a semitone at 48 kHz) off its pitch. The noise comes from a seeded [Random], the same
  * generator on every platform, so a string sounds the same everywhere and a golden test can checksum it.
  *
- * Every string starts with its voice's attack ramp and ends with its release, so neither end pops. A course's second
- * string is another string, a little later and a few cents off; a body's modes are struck with the strings, once per
- * hit. A six-string strum of 2.5 s is a few milliseconds of work on the desktop, a body
+ * Every string starts with its voice's attack ramp and ends with its release, so neither end pops. A hit's strings are
+ * struck one after the other where its voice strums; a course's second string is another string, a little later and a
+ * few cents off; a body's modes are struck with the strings, once per hit; and a voice that is plugged in is heard
+ * through its amp ([PluckAmp]). A six-string strum of 2.5 s is a few milliseconds of work on the desktop, a body
  * adding a filter's worth to it.
  */
 internal object PluckSynthesizer {
@@ -55,9 +56,13 @@ internal object PluckSynthesizer {
         if (notes.isEmpty()) return output
         val strings = notes.size + notes.indices.count { partners.getOrNull(it) != null }
         val gain = voice.gain / sqrt(strings.toFloat())
-        val envelope = Envelope(voice, ringFrames, releaseFrames, sampleRate)
+        // An amp is played into by ringing strings and damped after it, as a hand on the strings is heard through it: its
+        // compressor would hold up a release it was given, and a hit damped as it is mixed would not sound as this one.
+        val envelope = Envelope(voice, if (voice.amp == null) ringFrames else output.size, releaseFrames, sampleRate)
+        val strumFrames = voice.strumSeconds * sampleRate
         notes.forEachIndexed { index, note ->
-            addString(output, frequencyOf(note, referencePitch), 0, envelope, voice, gain, sampleRate, seed = SEED + note * NOTES + index)
+            val startFrame = (index * strumFrames).roundToInt()
+            addString(output, frequencyOf(note, referencePitch), startFrame, envelope, voice, gain, sampleRate, seed = SEED + note * NOTES + index)
         }
         val courseDelay = (voice.course.delaySeconds * sampleRate).roundToInt()
         val detune = 2.0.pow(voice.course.detuneCents / 1_200)
@@ -65,9 +70,14 @@ internal object PluckSynthesizer {
         notes.indices.forEach { index ->
             val partner = partners.getOrNull(index) ?: return@forEach
             val seed = PARTNER_SEED + partner * NOTES + index
-            addString(output, frequencyOf(partner, referencePitch) * detune, courseDelay, envelope, voice, partnerGain, sampleRate, seed)
+            val startFrame = (index * strumFrames).roundToInt() + courseDelay
+            addString(output, frequencyOf(partner, referencePitch) * detune, startFrame, envelope, voice, partnerGain, sampleRate, seed)
         }
         voice.body.forEach { addBodyMode(output, it, voice.gain, envelope, sampleRate) }
+        voice.amp?.let { amp ->
+            amp.play(output, voice.gain, sampleRate)
+            for (frame in ringFrames until output.size) output[frame] *= 1f - (frame - ringFrames + 1).toFloat() / releaseFrames
+        }
         return output
     }
 

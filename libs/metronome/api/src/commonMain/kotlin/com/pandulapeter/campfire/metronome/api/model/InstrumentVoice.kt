@@ -27,7 +27,10 @@ public enum class InstrumentVoice {
     /** A string picked near the bridge over a drumhead: very bright, quickly gone, with the head's ring on every pluck. */
     BANJO,
 
-    /** A long, heavy string plucked with a finger: dark and slow to die, keeping the partials a small speaker plays. */
+    /**
+     * A long, heavy string plucked with a finger and heard through an amp: dark, held up for as long as a bar, and
+     * keeping the partials a small speaker plays.
+     */
     BASS,
 
     /** A bowed instrument's string plucked with a finger: short and round. */
@@ -44,6 +47,12 @@ public enum class InstrumentVoice {
      * for its hit's duration.
      */
     PAD,
+
+    /**
+     * A drawbar organ: pipes at the note's harmonics, held for its hit's duration, with a harmonic struck at the key and a
+     * turning speaker's vibrato.
+     */
+    ORGAN,
 
     /**
      * A drum machine, not a played kit: each note a General MIDI percussion key rather than a pitch - 35 and 36 the kick,

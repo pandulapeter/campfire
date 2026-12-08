@@ -29,6 +29,10 @@ package com.pandulapeter.campfire.metronome.implementation
  *   strings struck together add up as noise does rather than in phase.
  * @param course How the second string of a course is struck, for a hit that names partners.
  * @param body The resonances of the instrument's body or head, rung by each pluck; none for a voice without one.
+ * @param strumSeconds How long after a hit's string the next one is struck, in the hit's order: a pick or a thumb
+ *   crossing the strings, which is what tells a strum from a chord struck on keys, and a downstroke from an upstroke.
+ *   Zero for strings plucked together.
+ * @param amp What the strings are heard through, for an instrument that is plugged in; null for an acoustic one.
  */
 internal data class PluckVoice(
     val brightness: Double,
@@ -40,7 +44,15 @@ internal data class PluckVoice(
     val gain: Float,
     val course: Course,
     val body: List<BodyMode>,
+    val strumSeconds: Double,
+    val amp: PluckAmp?,
 ) {
+
+    /**
+     * How fast a note dies away by itself, in decibels a second, as it is heard: the string's ring, which an amp's
+     * compressor slows by its ratio for as long as the note is over its threshold.
+     */
+    val decayDbPerSecond get() = 60 / ringSeconds / (amp?.ratio ?: 1.0)
 
     /**
      * A course's second string: tuned [detuneCents] above its note's own pitch (so a unison pair beats slowly, the
@@ -69,21 +81,31 @@ internal data class PluckVoice(
 
         /**
          * A steel-string guitar's pluck. Struck fairly bright, since a phone's speaker plays nothing of a low string's
-         * fundamental and the ear finds its pitch from the partials the pluck puts there. Its course is a twelve-string's.
+         * fundamental and the ear finds its pitch from the partials the pluck puts there. Its course is a twelve-string's,
+         * its body the air in it (about 100 Hz) and its top (about 200 Hz), the thump under a strum, and a strum crosses
+         * its six strings in 25 ms.
          */
         val GUITAR = PluckVoice(
             brightness = 0.6,
             pickPosition = 0.13,
-            ringSeconds = 3.0,
+            ringSeconds = 4.5,
             damping = 0.0,
             releaseSeconds = 0.08,
             attackSeconds = 0.001,
             gain = 0.5f,
             course = Course(detuneCents = 6.0, delaySeconds = 0.007, level = 0.9),
-            body = NO_BODY,
+            body = listOf(
+                BodyMode(frequency = 102.0, ringSeconds = 0.15, level = 0.15),
+                BodyMode(frequency = 204.0, ringSeconds = 0.1, level = 0.1),
+            ),
+            strumSeconds = 0.005,
+            amp = null,
         )
 
-        /** Nylon over the sound hole with a finger: dark, a softer attack, a ring of half the guitar's. */
+        /**
+         * Nylon over the sound hole with a finger: dark, a softer attack, a ring of half the guitar's, over a small body
+         * whose air rings more than an octave above a guitar's.
+         */
         val UKULELE = PluckVoice(
             brightness = 0.3,
             pickPosition = 0.22,
@@ -93,7 +115,9 @@ internal data class PluckVoice(
             attackSeconds = 0.004,
             gain = 0.55f,
             course = GUITAR.course,
-            body = NO_BODY,
+            body = listOf(BodyMode(frequency = 270.0, ringSeconds = 0.08, level = 0.15)),
+            strumSeconds = 0.005,
+            amp = null,
         )
 
         /** Short, bright, picked near the bridge; every course a unison pair a few cents apart. */
@@ -106,7 +130,9 @@ internal data class PluckVoice(
             attackSeconds = 0.001,
             gain = 0.5f,
             course = Course(detuneCents = 4.0, delaySeconds = 0.004, level = 0.9),
-            body = NO_BODY,
+            body = listOf(BodyMode(frequency = 285.0, ringSeconds = 0.06, level = 0.12)),
+            strumSeconds = 0.004,
+            amp = null,
         )
 
         /**
@@ -126,24 +152,29 @@ internal data class PluckVoice(
                 BodyMode(frequency = 330.0, ringSeconds = 0.12, level = 0.3),
                 BodyMode(frequency = 525.0, ringSeconds = 0.08, level = 0.15),
             ),
+            strumSeconds = 0.005,
+            amp = null,
         )
 
         /**
-         * A finger on a long, heavy, wound string: a round pluck whose top end the string loses within a tenth of a
-         * second, leaving the low partials ringing long, louder than the guitar for the top end it loses. The damping
-         * stops short of a bare fundamental: it spares the few hundred hertz over 300 Hz that a phone's speaker turns
-         * into the note (`InstrumentSynthesizerTest`).
+         * A finger on a long, heavy, wound string, plugged in: a round pluck whose top end the string loses within a
+         * tenth of a second, leaving the low partials ringing long, at a peak under the guitar's, since it holds its level where a guitar's dies. The damping stops short of a bare fundamental: it
+         * spares the few hundred hertz over 300 Hz that a phone's speaker turns into the note
+         * (`InstrumentSynthesizerTest`). Its amp is what lets a note held for a bar still be there at the bar's end, as a
+         * recorded bass is: the string alone would have lost half its level by the second beat.
          */
         val BASS = PluckVoice(
             brightness = 0.3,
             pickPosition = 0.2,
-            ringSeconds = 5.0,
+            ringSeconds = 8.0,
             damping = 0.6,
             releaseSeconds = 0.12,
             attackSeconds = 0.004,
-            gain = 0.7f,
+            gain = 0.45f,
             course = GUITAR.course,
             body = NO_BODY,
+            strumSeconds = 0.0,
+            amp = PluckAmp(ratio = 4.0, threshold = 0.03, releaseSeconds = 0.2, drive = 1.6, bias = 0.15),
         )
 
         /**
@@ -160,6 +191,8 @@ internal data class PluckVoice(
             gain = 0.55f,
             course = GUITAR.course,
             body = listOf(BodyMode(frequency = 450.0, ringSeconds = 0.06, level = 0.3)),
+            strumSeconds = 0.0,
+            amp = null,
         )
     }
 }

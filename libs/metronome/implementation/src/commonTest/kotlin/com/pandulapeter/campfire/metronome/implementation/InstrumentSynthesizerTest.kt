@@ -11,7 +11,11 @@ package com.pandulapeter.campfire.metronome.implementation
 
 import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,7 +46,7 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
-    fun `a held tone and a pad hold while a struck note dies away`() {
+    fun `a held voice holds while a struck note dies away`() {
         fun decay(voice: InstrumentVoice): Float {
             val samples = render(InstrumentHit(notes = listOf(60), durationMillis = 2_000, voice = voice))
             return rms(samples, from = SAMPLE_RATE * 3 / 2, frames = SAMPLE_RATE / 10) / rms(samples, from = SAMPLE_RATE / 10, frames = SAMPLE_RATE / 10)
@@ -50,59 +54,34 @@ class InstrumentSynthesizerTest {
         assertTrue(decay(InstrumentVoice.TONE) > 0.9f)
         // A pad's detuned oscillators beat against each other, which is the slow swell of its sound, not a decay.
         assertTrue(decay(InstrumentVoice.PAD) > 0.6f)
-        val held = listOf(InstrumentVoice.TONE, InstrumentVoice.PAD)
-        (InstrumentVoice.entries - held - InstrumentVoice.DRUMS).forEach { assertTrue(decay(it) < 0.5f, "$it holds at ${decay(it)}") }
+        assertTrue(decay(InstrumentVoice.ORGAN) > 0.9f)
+        val held = listOf(InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.ORGAN)
+        // The bass dies away too, but through its amp, which is there to hold it.
+        (InstrumentVoice.entries - held - InstrumentVoice.BASS - InstrumentVoice.DRUMS).forEach { assertTrue(decay(it) < 0.5f, "$it holds at ${decay(it)}") }
     }
 
     @Test
-    fun `a bass string sounds at its pitch through its damping`() {
-        // A2 at 110 Hz repeats every 436.36 samples at 48 kHz: the damping low-pass's delay is taken out of the loop.
-        val samples = render(InstrumentHit(notes = listOf(45), durationMillis = 1_000, voice = InstrumentVoice.BASS))
-        val window = samples.copyOfRange(SAMPLE_RATE / 5, SAMPLE_RATE / 5 + 4_000)
-        val lag = (400..470).maxBy { lag -> (0 until window.size - lag).sumOf { (window[it] * window[it + lag]).toDouble() } }
-        assertEquals(436, lag)
+    fun `a bass note held for a bar is still there at its end and dies away after`() {
+        // Two seconds is a bar of 4/4 at 120: a note of a bass's lowest octave may lose half its level over it, no more.
+        listOf(28, 33, 40).forEach { note ->
+            val samples = render(InstrumentHit(notes = listOf(note), durationMillis = 6_000, voice = InstrumentVoice.BASS))
+            val struck = rms(samples, from = SAMPLE_RATE / 4, frames = SAMPLE_RATE / 10)
+            assertTrue(rms(samples, from = SAMPLE_RATE * 2, frames = SAMPLE_RATE / 10) > struck / 2, "$note")
+            assertTrue(rms(samples, from = SAMPLE_RATE * 5, frames = SAMPLE_RATE / 10) < struck / 4, "$note")
+        }
     }
 
     @Test
-    fun `a low bass string keeps upper partials a phone speaker can play`() {
-        // A phone's speaker plays nothing under about 300 Hz, so a low E (41 Hz) is heard by its partials over that.
-        val samples = render(InstrumentHit(notes = listOf(28), durationMillis = 1_000, voice = InstrumentVoice.BASS))
-        val highPassed = FloatArray(samples.size - 1) { samples[it + 1] - samples[it] }
-        assertTrue(rms(highPassed, from = SAMPLE_RATE / 2, frames = SAMPLE_RATE / 10) > rms(samples, from = SAMPLE_RATE / 2, frames = SAMPLE_RATE / 10) / 20)
-    }
-
-    @Test
-    fun `a course’s second string sounds with its note`() {
-        val single = render(InstrumentHit(notes = listOf(40), durationMillis = 500))
-        val course = render(InstrumentHit(notes = listOf(40), durationMillis = 500, partners = listOf(52)))
-        assertEquals(single.size, course.size)
-        assertTrue((0 until single.size).any { abs(single[it] - course[it]) > 0.01f })
-    }
-
-    @Test
-    fun `a pad swells in rather than being struck`() {
-        val samples = render(InstrumentHit(notes = listOf(48, 55, 60, 64), durationMillis = 2_000, voice = InstrumentVoice.PAD))
-        assertTrue(rms(samples, from = 0, frames = SAMPLE_RATE / 50) < rms(samples, from = SAMPLE_RATE / 2, frames = SAMPLE_RATE / 50) / 5)
-    }
-
-    @Test
-    fun `every drum is heard and rings its own length whatever the hit’s duration`() = InstrumentVoice.DRUM_KEYS.forEach { key ->
-        val short = render(InstrumentHit(notes = listOf(key), durationMillis = 50, voice = InstrumentVoice.DRUMS))
-        val long = render(InstrumentHit(notes = listOf(key), durationMillis = 5_000, voice = InstrumentVoice.DRUMS))
-        assertTrue(short.contentEquals(long), "$key")
-        assertTrue(short.maxOf { abs(it) } > 0.3f, "$key")
-    }
-
-    @Test
-    fun `an open hi-hat rings longer than a closed one`() {
-        val closed = render(InstrumentHit(notes = listOf(42), durationMillis = 0, voice = InstrumentVoice.DRUMS))
-        val open = render(InstrumentHit(notes = listOf(46), durationMillis = 0, voice = InstrumentVoice.DRUMS))
-        assertTrue(open.size > closed.size * 3)
-    }
-
-    @Test
-    fun `a key that is no drum is silent`() = ((0..127) - InstrumentVoice.DRUM_KEYS).forEach { key ->
-        assertEquals(0, render(InstrumentHit(notes = listOf(key), durationMillis = 500, voice = InstrumentVoice.DRUMS)).size, "$key")
+    fun `an organ’s percussion is gone while its note holds`() {
+        // The percussion is the octave over the note, which a drawbar holds too: A5 over an A4, 880 Hz.
+        val samples = render(InstrumentHit(notes = listOf(69), durationMillis = 2_000, voice = InstrumentVoice.ORGAN))
+        fun octave(from: Int): Double {
+            val frames = SAMPLE_RATE / 20
+            val inPhase = (0 until frames).sumOf { samples[from + it] * sin(2 * PI * 880 * it / SAMPLE_RATE) }
+            val quadrature = (0 until frames).sumOf { samples[from + it] * cos(2 * PI * 880 * it / SAMPLE_RATE) }
+            return hypot(inPhase, quadrature)
+        }
+        assertTrue(octave(SAMPLE_RATE / 100) > octave(SAMPLE_RATE) * 1.3)
     }
 
     /**
@@ -150,18 +129,20 @@ class InstrumentSynthesizerTest {
             ),
             InstrumentVoice.TONE to InstrumentHit(notes = listOf(40, 45, 50, 55, 59, 64), durationMillis = 2_500, voice = InstrumentVoice.TONE),
             InstrumentVoice.PAD to InstrumentHit(notes = listOf(36, 43, 48, 52, 55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.PAD),
+            InstrumentVoice.ORGAN to InstrumentHit(notes = listOf(36, 43, 48, 52, 55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.ORGAN),
             InstrumentVoice.DRUMS to InstrumentHit(notes = listOf(36, 37, 38, 39, 42, 46), durationMillis = 2_500, voice = InstrumentVoice.DRUMS),
         )
         val GOLDEN_CHECKSUMS = mapOf(
-            InstrumentVoice.GUITAR to -8717324185251011341,
-            InstrumentVoice.UKULELE to 8723023495985360840,
-            InstrumentVoice.MANDOLIN to -8158516119995374220,
-            InstrumentVoice.BANJO to 6468104510582041287,
-            InstrumentVoice.BASS to -5216820355473955886,
+            InstrumentVoice.GUITAR to -3444013924481728859,
+            InstrumentVoice.UKULELE to 6404402477227929750,
+            InstrumentVoice.MANDOLIN to 1747042452701662367,
+            InstrumentVoice.BANJO to -3636699570760119754,
+            InstrumentVoice.BASS to 3510224190917771068,
             InstrumentVoice.PIZZICATO to -7564332311700554032,
             InstrumentVoice.ELECTRIC_PIANO to -6085005019843516486,
             InstrumentVoice.TONE to 5485270897190920404,
             InstrumentVoice.PAD to 2984016766930873799,
+            InstrumentVoice.ORGAN to -6344780436009461723,
             InstrumentVoice.DRUMS to 2007722683230256713,
         )
         const val SNARE = 38

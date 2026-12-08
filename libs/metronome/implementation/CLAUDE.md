@@ -30,14 +30,23 @@ virtual time.
 - `PluckSynthesizer` is the plucked string (Karplus–Strong, seeded noise, an all-pass tuning it to a fraction of a
   sample), its sound a `PluckVoice` of numbers: guitar, ukulele, mandolin, banjo, bass, and pizzicato are sets of them
   in its companion (the bass's own low-pass in the loop, its delay taken out of the period, is what keeps it from
-  sounding like a guitar played low), plus a course's second string (a hit's `partners`: later, detuned, quieter) and body modes struck
-  with each hit (the banjo's head, the violin's knock). `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and
-  modulator pairs, decaying indices), `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on
-  purpose. `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from `SineTable`, `sin` being too slow
-  per frame. Every voice has a golden checksum test like the clicks', a peak test on its largest hit, and a pitch test;
-  a low string keeps the upper partials a phone speaker plays (tested). A 2.5 s six-note hit renders in about 1–6 ms on
-  the desktop (a held tone's four sines the most). `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and
-  `DrumSynthesizer` (General MIDI keys; each drum scaled to a peak of its own) are the backing's voices.
+  sounding like a guitar played low), plus a course's second string (a hit's `partners`: later, detuned, quieter) and
+  body modes struck with each hit (a guitar's air and top, the banjo's head, the violin's knock).
+- **A hit's strings are struck in its order, a few milliseconds apart** (`PluckVoice.strumSeconds`): the first on the
+  hit's frame, so a strum is heard as one and a downstroke differs from an upstroke; bass and pizzicato pluck together.
+- **The bass is heard through an amp** (`PluckAmp`): a compressor (4:1 over a low threshold, started as if the pluck had
+  reached it) and a soft, biased clip. The compressor is why a note held for a bar is still there at its end (a low E
+  loses 2 dB over two seconds, 29 without it), the clip regenerates the harmonics a small speaker needs from whatever
+  still rings. It runs once over the rendered hit, and **the hit's release comes after it**, so a hit damped as it is
+  mixed is the hit rendered for its duration (tested); `PluckVoice.decayDbPerSecond` is the decay as heard.
+- `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and modulator pairs, decaying indices),
+  `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on purpose, `OrganSynthesizer` the drawbar
+  organ (its drawbars one wavetable, a percussion harmonic, a vibrato that restarts with every hit).
+  `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from `SineTable`, `sin` being too slow per frame.
+  Every voice has a golden checksum test like the clicks', a peak test on its largest hit, and a pitch test; a low
+  string keeps the upper partials a phone speaker plays (tested). A 2.5 s hit renders in about 1–3 ms on the desktop.
+  `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and `DrumSynthesizer` (General MIDI keys; each drum scaled to a
+  peak of its own) are the backing's voices.
 - A phrase is a layer of whichever session is open: mixed into a playing click's stream, else in one opened as a
   preview's (preview focus) and held 1.5 s after it is heard ending. Its hits are rendered whole on the engine's thread
   and handed to the stream, which reports each back (`HitEvent`) for the beats' release loop to release when heard.

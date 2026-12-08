@@ -50,7 +50,7 @@ class ReverbTest {
     /** As every voice's, the 16-bit samples are compared with what they were when last listened to. */
     @Test
     fun `the room is what it was`() =
-        assertEquals(-3815042082722714172, Reverb.withTail(strum, send = 0.5f, sampleRate = SAMPLE_RATE).fold(17L) { hash, sample -> hash * 31 + (sample * Short.MAX_VALUE).toInt() })
+        assertEquals(-4170213051607445344, Reverb.withTail(strum, send = 0.5f, sampleRate = SAMPLE_RATE).fold(17L) { hash, sample -> hash * 31 + (sample * Short.MAX_VALUE).toInt() })
 
     private companion object {
         const val SAMPLE_RATE = 48_000

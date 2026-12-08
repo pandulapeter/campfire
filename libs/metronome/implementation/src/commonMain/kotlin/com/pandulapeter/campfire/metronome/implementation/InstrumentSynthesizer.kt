@@ -26,6 +26,7 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.ELECTRIC_PIANO -> FmSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, FmVoice.ELECTRIC_PIANO, sampleRate)
         InstrumentVoice.TONE -> ToneSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
         InstrumentVoice.PAD -> PadSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
+        InstrumentVoice.ORGAN -> OrganSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
         InstrumentVoice.DRUMS -> DrumSynthesizer.render(hit.allNotes(), sampleRate)
     }
 
@@ -39,6 +40,7 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.ELECTRIC_PIANO -> FmVoice.ELECTRIC_PIANO.releaseSeconds
         InstrumentVoice.TONE -> ToneSynthesizer.RELEASE_SECONDS
         InstrumentVoice.PAD -> PadSynthesizer.RELEASE_SECONDS
+        InstrumentVoice.ORGAN -> OrganSynthesizer.RELEASE_SECONDS
         InstrumentVoice.DRUMS -> 0.0
     }
 
@@ -51,19 +53,19 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
             (pluckVoiceOf(voice).ringSeconds * 1_000).toInt()
         InstrumentVoice.ELECTRIC_PIANO -> (FmVoice.ELECTRIC_PIANO.ringSeconds * FmSynthesizer.MAX_RING_SCALE * 1_000).toInt()
-        InstrumentVoice.TONE, InstrumentVoice.PAD -> LONGEST_HELD_MILLIS
+        InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.ORGAN -> LONGEST_HELD_MILLIS
         InstrumentVoice.DRUMS -> 0
     }
 
     /**
-     * How fast a note on [voice] dies away by itself, in decibels a second: a string's ring (the electric piano's at
-     * middle C), and nothing for a held voice. The drums are never damped.
+     * How fast a note on [voice] dies away by itself, in decibels a second: a string's ring as it is heard (the electric
+     * piano's at middle C), and nothing for a held voice. The drums are never damped.
      */
     fun ringDecayDbPerSecondOf(voice: InstrumentVoice) = when (voice) {
         InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
-            60 / pluckVoiceOf(voice).ringSeconds
+            pluckVoiceOf(voice).decayDbPerSecond
         InstrumentVoice.ELECTRIC_PIANO -> 60 / FmVoice.ELECTRIC_PIANO.ringSeconds
-        InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.DRUMS -> 0.0
+        InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.ORGAN, InstrumentVoice.DRUMS -> 0.0
     }
 
     /** Four bars of 4/4 at 60 bpm: longer than any chord a backing holds at a tempo anyone plays it. */
@@ -92,6 +94,7 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.ELECTRIC_PIANO -> 0.3f
         InstrumentVoice.TONE -> 0.2f
         InstrumentVoice.PAD -> 0.45f
+        InstrumentVoice.ORGAN -> 0.3f
         InstrumentVoice.DRUMS -> 0.15f
     }
 }
