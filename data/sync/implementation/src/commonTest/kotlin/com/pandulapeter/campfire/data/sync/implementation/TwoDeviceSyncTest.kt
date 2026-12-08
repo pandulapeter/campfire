@@ -102,6 +102,55 @@ abstract class TwoDeviceSyncTest {
     }
 
     @Test
+    fun `a renamed groove arrives on the other device as one groove`() = cloudTest {
+        val (a, b) = devicesInStep(extra = mapOf(FOLK_GROOVE to FOLK.encodeToByteArray()))
+        a.library.files -= FOLK_GROOVE
+        a.library.files[WALTZ_GROOVE] = WALTZ.encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("waltz.groove" to WALTZ), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a groove edited differently on both devices gets one conflict copy everywhere`() = cloudTest {
+        val (a, b) = devicesInStep(extra = mapOf(FOLK_GROOVE to FOLK.encodeToByteArray()))
+        a.library.files[FOLK_GROOVE] = "$FOLK{x_campfire_track: bass: R . . .}".encodeToByteArray()
+        b.library.files[FOLK_GROOVE] = "$FOLK{x_campfire_track: pad: ~}".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+
+        val expected = sharedContents() +
+            ("folk.groove" to "$FOLK{x_campfire_track: pad: ~}") +
+            ("folk (2).groove" to "$FOLK{x_campfire_track: bass: R . . .}")
+        assertEverywhere(expected, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `an edit on one device beats a deletion of the same groove on the other`() = cloudTest {
+        val (a, b) = devicesInStep(extra = mapOf(FOLK_GROOVE to FOLK.encodeToByteArray(), WALTZ_GROOVE to WALTZ.encodeToByteArray()))
+        // Both ways round at once, as for songs: one edit reaches the folder before its deletion does, the other after.
+        a.library.files[FOLK_GROOVE] = "$FOLK{x_campfire_track: bass: R . . .}".encodeToByteArray()
+        b.library.files -= FOLK_GROOVE
+        a.library.files -= WALTZ_GROOVE
+        b.library.files[WALTZ_GROOVE] = "$WALTZ{x_campfire_track: pad: ~}".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+
+        val expected = sharedContents() +
+            ("folk.groove" to "$FOLK{x_campfire_track: bass: R . . .}") +
+            ("waltz.groove" to "$WALTZ{x_campfire_track: pad: ~}")
+        assertEverywhere(expected, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
     fun `a song deleted on one device is deleted on the other and stays deleted`() = cloudTest {
         val (a, b) = devicesInStep()
         a.library.files -= song(1)
@@ -673,6 +722,10 @@ abstract class TwoDeviceSyncTest {
     private companion object {
         val SHARED_SETLIST = sharedEntry(shareId = "setlistshare0001", kind = SharedLinkKind.SETLIST, fileName = GIG.name, title = "Gig")
         val SHARED_SONG = sharedEntry(shareId = "songshare0000001", kind = SharedLinkKind.SONG, fileName = "song_1.cho", title = "Song 1")
+        val FOLK_GROOVE = SyncKey(kind = LibraryCollections.GROOVES, name = "folk.groove")
+        val WALTZ_GROOVE = SyncKey(kind = LibraryCollections.GROOVES, name = "waltz.groove")
+        const val FOLK = "{x_campfire_style: name=\"Folk\"}\n{x_campfire_track: kick: x . x .}\n"
+        const val WALTZ = "{x_campfire_style: name=\"Waltz\"}\n{x_campfire_track: kick: x . x .}\n"
     }
 }
 

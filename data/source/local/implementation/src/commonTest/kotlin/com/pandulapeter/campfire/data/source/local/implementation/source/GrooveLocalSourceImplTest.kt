@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
@@ -17,6 +18,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.storage.file.S
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** A groove's file is named by its style's name, numbered beside a taken one, and follows a new name. */
@@ -73,6 +75,37 @@ class GrooveLocalSourceImplTest {
         assertEquals("Waltz", renamed.name)
         assertNull(localSource.loadGroove("folk.groove"))
         assertEquals(groove("Waltz"), localSource.loadGroove("waltz.groove")?.text)
+    }
+
+    @Test
+    fun `a rename that only changes case moves nothing`() = runTest {
+        val created = localSource.createGroove(groove("Folk"))
+
+        val renamed = localSource.renameGroove(created.fileName, groove("FOLK"))
+
+        assertEquals("folk.groove", renamed.fileName)
+        assertEquals(listOf("folk.groove" to groove("FOLK")), localSource.loadGrooves().map { it.fileName to it.text })
+    }
+
+    @Test
+    fun `a rename onto a taken name is numbered and leaves the other groove alone`() = runTest {
+        val folk = localSource.createGroove(groove("Folk"))
+        localSource.createGroove(groove("Waltz"))
+
+        val renamed = localSource.renameGroove(folk.fileName, groove("Waltz") + "{x_campfire_track: pad: ~}\n")
+
+        assertEquals("waltz_2.groove", renamed.fileName)
+        assertEquals(groove("Waltz"), localSource.loadGroove("waltz.groove")?.text)
+        assertEquals(setOf("waltz.groove", "waltz_2.groove"), localSource.loadGrooves().map { it.fileName }.toSet())
+    }
+
+    @Test
+    fun `a groove past the text limit is left out of the list and refused alone`() = runTest {
+        localSource.createGroove(groove("Folk"))
+        storage.writeText(StorageDirectory.GROOVES, "huge.groove", "x".repeat(ImportLimits.MAX_TEXT_FILE_SIZE.toInt() + 1))
+
+        assertEquals(listOf("folk.groove"), localSource.loadGrooves().map { it.fileName })
+        assertFailsWith<LibraryStorageException> { localSource.loadGroove("huge.groove") }
     }
 
     @Test

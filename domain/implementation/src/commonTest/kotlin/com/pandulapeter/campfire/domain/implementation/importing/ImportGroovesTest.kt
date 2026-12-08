@@ -158,6 +158,25 @@ class ImportGroovesTest {
     }
 
     @Test
+    fun `an import whose library grooves could not be read numbers a taken name rather than replacing it`() = runTest {
+        val mine = styleText("Folk strum", beats = 3)
+        repository.files["folk_strum.groove"] = mine
+
+        // An unreadable library is planned against no grooves at all, what PrepareImportUseCaseImpl's orEmpty() gives it.
+        val plan = ImportPlan(
+            grooves = GroovePlanner.plan(
+                files = listOf(GroovePlanner.IncomingGroove(file("folk_strum.groove", FOLK), isFromArchive = true)),
+                libraryGrooves = emptyList(),
+                parse = repository::parseGroove,
+                onSkipped = {},
+            ),
+        )
+        write(plan, ImportChoices(conflictResolution = ImportConflictResolution.REPLACE))
+
+        assertEquals(mapOf("folk_strum.groove" to mine, "folk_strum_2.groove" to FOLK), repository.files)
+    }
+
+    @Test
     fun `nothing is written after the songs failed`() = runTest {
         val plan = plan(file("folk_strum.groove", FOLK))
 
