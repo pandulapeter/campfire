@@ -287,15 +287,17 @@ where it would not have held. What it changed, so that nothing is built against 
 ### 1. Spike: the sound and the format
 
 **Done:** the guitar voice, as the chord and scale sheets play it, `PluckVoice.GUITAR`: brightness 0.6 (the
-excitation's one-pole low-pass), pick position 0.13, the fundamental's ring 3 s to −60 dB, a damping release of 80 ms,
+excitation's one-pole low-pass), pick position 0.13, the fundamental's ring 4.5 s to −60 dB (two body modes, 102 and 204 Hz, struck under it, and a
+hit's strings struck 5 ms apart in its order), a damping release of 80 ms,
 one string's peak 0.5 shared by the square root of a hit's string count. Renders a six-string strum of 2.5 s in a few
 milliseconds on the desktop. On phone speakers: a Karplus–Strong low string keeps its partials over 300 Hz for long
 (the loop's average takes the top off slowly on a long string, and a test checks a low E's), so no added harmonics were
 needed; that is reasoning and a test, still to be judged by ear on the S9 and an iPhone. The spike starts from it.
 
 **Also done:** the sheets play in the player's instrument's voice, so more voices exist (`PluckVoice`'s companion and
-`FmVoice`, golden checksums each): the **bass** (`PluckVoice.BASS`: brightness 0.45, pick position 0.2, ring 5 s,
-release 120 ms, a 2 ms attack, peak 0.55; a low E1 keeps partials over 300 Hz, tested), the ukulele (nylon: 0.3, 0.22,
+`FmVoice`, golden checksums each): the **bass** (`PluckVoice.BASS`: brightness 0.3, pick position 0.2, ring 8 s,
+release 120 ms, a 4 ms attack, peak 0.45, through `PluckAmp`'s 4:1 compressor and soft clip, so a note held for a bar
+is still there at its end; a low E1 keeps partials over 300 Hz, tested), the ukulele (nylon: 0.3, 0.22,
 1.5 s, a 4 ms attack), the mandolin (0.85, 0.09, 1.1 s, unison courses 4 cents and 4 ms apart), the banjo (0.95, 0.05,
 1.2 s, a drumhead of two struck modes, 330 and 525 Hz, 0.12 and 0.08 s), the violin's pizzicato (0.3, 0.3, 0.6 s, a
 450 Hz body knock), and the twelve-string as the guitar with its courses (octaves, 6 cents and 7 ms apart). The
