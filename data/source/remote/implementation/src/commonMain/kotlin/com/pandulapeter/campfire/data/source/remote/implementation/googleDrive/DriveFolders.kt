@@ -19,7 +19,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
@@ -51,6 +53,18 @@ internal class DriveFolders(
 
     private val roles = collections.map { DriveRole.Collection(it) } + DriveRole.Shared
 
+    /**
+     * The id each role's folder is made under, kept until a folder made under it is gone: a run's listing and a folder
+     * document's read both find the folders on a fresh connection, and two looks at once on an empty Drive would each
+     * make a library. Under one id the second create meets a 409, which reads the first one's folder. Not a lock held over
+     * the requests, which a look started from inside another of this device's requests would wait on for ever.
+     */
+    private val reserved = mutableMapOf<DriveRole, String>()
+    private val reservedMutex = Mutex()
+
+    /** Forgets the reserved ids, which Drive generated for the account before. */
+    suspend fun forget() = reservedMutex.withLock { reserved.clear() }
+
     suspend fun find(): DriveLibrary = coroutineScope {
         val stored = storedIds()
         val confirmed = stored.map { (role, id) -> async { requests.get(id)?.takeIf { it.isLiveFolder && it.mark == markOf(role) }?.let { role to it } } }
@@ -58,7 +72,7 @@ internal class DriveFolders(
         val found = confirmed.awaitAll().filterNotNull()
         var libraries = (found.filter { it.first == DriveRole.Documents }.map { it.second } + searched.await()).distinctBy { it.id }
         if (libraries.isEmpty()) {
-            libraries = listOf(requests.createFolder(id = ids.next(), name = LIBRARY_NAME, parentId = null, mark = LIBRARY_MARK))
+            libraries = listOf(createFolder(DriveRole.Documents, name = LIBRARY_NAME, parentId = null))
         }
         val libraryChildren = libraries.map { library -> async { requests.children(library.id, trashed = false) } }.awaitAll().flatten()
         val folders = mutableMapOf<DriveRole, List<DriveFileResource>>(DriveRole.Documents to libraries.sortedWith(CREATION_ORDER))
@@ -66,7 +80,7 @@ internal class DriveFolders(
             val ofRole = (found.filter { it.first == role }.map { it.second } + libraryChildren.filter { it.isLiveFolder && it.mark == markOf(role) })
                 .distinctBy { it.id }
             folders[role] = ofRole.ifEmpty {
-                listOf(requests.createFolder(id = ids.next(), name = markOf(role), parentId = folders.getValue(DriveRole.Documents).first().id, mark = markOf(role)))
+                listOf(createFolder(role, name = markOf(role), parentId = folders.getValue(DriveRole.Documents).first().id))
             }.sortedWith(CREATION_ORDER)
         }
         DriveLibrary(folders = folders, documents = libraryChildren.filterNot { it.isFolder }).also { store(it) }
@@ -122,6 +136,21 @@ internal class DriveFolders(
     }
 
     private class Move(val id: String, val from: String, val to: String)
+
+    private suspend fun createFolder(role: DriveRole, name: String, parentId: String?): DriveFileResource {
+        val id = reservedId(role)
+        val made = requests.createFolder(id = id, name = name, parentId = parentId, mark = markOf(role))
+        if (made.isLiveFolder) return made
+        // The id names a folder made before and trashed since, read back by the 409: the new one takes a new id.
+        reservedMutex.withLock { if (reserved[role] == id) reserved.remove(role) }
+        return requests.createFolder(id = reservedId(role), name = name, parentId = parentId, mark = markOf(role))
+    }
+
+    private suspend fun reservedId(role: DriveRole): String {
+        reservedMutex.withLock { reserved[role] }?.let { return it }
+        val generated = ids.next()
+        return reservedMutex.withLock { reserved.getOrPut(role) { generated } }
+    }
 
     private suspend fun storedIds(): List<Pair<DriveRole, String>> {
         val extras = credentialsStore.load()?.takeIf { it.providerId == providerId.id }?.extras.orEmpty()

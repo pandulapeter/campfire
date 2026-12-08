@@ -18,7 +18,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 
 class GoogleDriveFoldersTest {
 
@@ -39,6 +42,14 @@ class GoogleDriveFoldersTest {
         written(drive.provider(storage).also { it.list() }.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
         drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
         assertEquals(expected = listOf("song.cho"), actual = drive.provider(storage).list().files.map { it.name })
+        assertEquals(expected = 6, actual = drive.allFiles().count { it.isFolder })
+    }
+
+    @Test
+    fun `one device listing twice at once on an empty Drive makes its folders once`() = runTest {
+        drive.beforeRequest = { yield() }
+        val device = drive.provider()
+        coroutineScope { repeat(2) { launch { device.list() } } }
         assertEquals(expected = 6, actual = drive.allFiles().count { it.isFolder })
     }
 

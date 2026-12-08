@@ -68,7 +68,7 @@ internal class DriveFolderView(
     }
 
     /**
-     * Forgets the folders, the names, the ids seen, and the overlay, for a connection made or ended: kept, a call before
+     * Forgets the folders, the names, the ids seen, the overlay, and the folder ids reserved, for a connection made or ended: kept, a call before
      * the next listing would address the previous account's files by their ids.
      */
     suspend fun forget() {
@@ -78,6 +78,7 @@ internal class DriveFolderView(
             seen.clear()
         }
         overlay.forget()
+        folders.forget()
     }
 
     /** The folders the last look found, looking now where none has. */
