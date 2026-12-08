@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+package com.pandulapeter.campfire.presentation.ui.components.panes
 
 import androidx.compose.runtime.saveable.Saver
 import com.pandulapeter.campfire.presentation.resources.save
@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.presentation.resources.save
  * Which of the two panes the editor shows. [SPLIT] needs a window wide enough for both and is the choice a window
  * that has the room opens with, since seeing the song take shape is the reason the preview exists at all.
  */
-internal enum class EditorPanes {
+enum class EditorPanes {
     EDIT, PREVIEW, SPLIT;
 
     companion object {
@@ -39,5 +39,5 @@ internal enum class EditorPanes {
  * The panes shown for the [selected] ones: Split only where two panes fit, the choice surviving a window that narrows
  * and widens again rather than being forgotten the moment it cannot be honored.
  */
-internal fun shownPanes(selected: EditorPanes, hasRoomForSplitPanes: Boolean) =
+fun shownPanes(selected: EditorPanes, hasRoomForSplitPanes: Boolean) =
     if (selected == EditorPanes.SPLIT && !hasRoomForSplitPanes) EditorPanes.EDIT else selected

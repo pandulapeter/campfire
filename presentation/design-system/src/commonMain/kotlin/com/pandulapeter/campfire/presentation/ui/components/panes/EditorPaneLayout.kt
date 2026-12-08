@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+package com.pandulapeter.campfire.presentation.ui.components.panes
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 
 /** The editor's [panes]: [editor] and [preview] side by side for Split, else the one shown, crossfading between the two. */
 @Composable
-internal fun EditorPaneLayout(
+fun EditorPaneLayout(
     modifier: Modifier = Modifier,
     panes: EditorPanes,
     editor: @Composable (Modifier) -> Unit,

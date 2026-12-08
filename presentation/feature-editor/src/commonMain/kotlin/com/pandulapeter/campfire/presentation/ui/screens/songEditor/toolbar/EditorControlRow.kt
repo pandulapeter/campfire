@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar
 
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.EditorPanes
+import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
