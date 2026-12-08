@@ -26,7 +26,8 @@ enum class PreferencesPage {
 /**
  * Where the Preferences sheet is opened from, which decides the pages it has: only those that change something on that
  * screen, a page that would change nothing there being left out rather than disabled (Settings has a tab for every
- * one). General changes every screen, so it is always there. Song details plays no backing, so it has no Backing page.
+ * one). General changes every screen, so it is always there. Song details plays a song's backing from its grids, so it
+ * has the Backing page, its count-in and mix, in read only mode too.
  * The Metronome tab opens no sheet, the Metronome page being on the tab itself; the Backing screen sounds the click too,
  * so it has the Metronome page, and opens its sheet on the Backing page, as its count-in and mix are there and nowhere on
  * the screen.
@@ -34,7 +35,7 @@ enum class PreferencesPage {
 enum class PreferencesContext(
     val pages: List<PreferencesPage>,
 ) {
-    SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME)),
+    SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
     CHORD_TOOLS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
     BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
 }

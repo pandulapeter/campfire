@@ -1,0 +1,85 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class SongGridBackingTest {
+
+    private val folk = BackingStyle(
+        name = "Folk",
+        tracks = listOf(BackingTrack(name = null, instrument = "bass", pattern = BackingPattern.Steps(listOf(listOf(BackingStep.Hold))))),
+    )
+    private val builtIns = listOf("folk" to folk)
+
+    private fun text(vararg lines: String) = lines.joinToString("\n", postfix = "\n")
+
+    private fun backingOf(text: String, builtIns: List<Pair<String, BackingStyle>>? = this.builtIns) =
+        songGridBackingOf(ChordProParser.parse(text), text, builtIns)
+
+    @Test
+    fun `a song whose grids sound no chord has no backing`() {
+        assertNull(backingOf(text("{title: Song}", "", "[G]Words")))
+        assertNull(backingOf(text("{title: Song}", "", "{start_of_grid}", "| . | . |", "{end_of_grid}")))
+    }
+
+    @Test
+    fun `each grid plays its own groove - else the song’s - else the automatic one`() {
+        val song = text(
+            "{title: Song}", "{x_campfire_backing: folk}", "",
+            "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"folk\"}", "| C . . . |", "{end_of_grid}",
+        )
+        val grooves = backingOf(song)!!.grooves
+        assertEquals(SongGridGroove(name = "Folk", isOwn = false, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), grooves[0])
+        assertEquals(SongGridGroove(name = "Folk", isOwn = true, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), grooves[1])
+        val plain = backingOf(text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}"))!!
+        assertEquals(SongGridGroove(name = null, isOwn = false, style = null, origin = null), plain.grooves[0])
+    }
+
+    @Test
+    fun `a built in is named by its id until the built ins are read`() {
+        val song = text("{title: Song}", "", "{start_of_grid: x_campfire_backing=\"folk\"}", "| G . . . |", "{end_of_grid}")
+        assertEquals("folk", backingOf(song, builtIns = null)!!.grooves[0]?.name)
+    }
+
+    @Test
+    fun `the loop’s bars are found among the drawn ones - round from the first`() {
+        val song = text(
+            "{title: Song}", "",
+            "{start_of_grid}", "| G . . . | D . . . |", "| C . . . |", "{end_of_grid}", "",
+            "{start_of_grid}", "| Em . . . |", "{end_of_grid}",
+        )
+        val backing = backingOf(song)!!
+        assertEquals(SongHeardBar(environment = 0, line = 0, bar = 1), backing.heardAt(1))
+        assertEquals(SongHeardBar(environment = 0, line = 1, bar = 0), backing.heardAt(2))
+        assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(3))
+        assertEquals(SongHeardBar(environment = 0, line = 0, bar = 0), backing.heardAt(4))
+    }
+
+    @Test
+    fun `the play button waits for the first beat - then counts in - then plays`() {
+        fun beat(index: Int, bar: Int?) = MetronomeBeat(beatIndex = index, barIndex = 0, level = BeatLevel.NORMAL, isSubdivision = false, accompanimentBar = bar)
+        assertEquals(BackingPlayState.Stopped, backingPlayStateOf(isPlaying = false, heardBeat = beat(0, 0)))
+        assertEquals(BackingPlayState.Starting, backingPlayStateOf(isPlaying = true, heardBeat = null))
+        assertEquals(BackingPlayState.CountIn(3), backingPlayStateOf(isPlaying = true, heardBeat = beat(2, null)))
+        assertEquals(BackingPlayState.Playing, backingPlayStateOf(isPlaying = true, heardBeat = beat(0, 0)))
+    }
+}

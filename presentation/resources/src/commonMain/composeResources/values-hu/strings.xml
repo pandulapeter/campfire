@@ -1809,6 +1809,11 @@
     <string name="backing_groove_edited">Ritmus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">A dal ritmusa</string>
+    <string name="backing_groove_automatic">Automatikus</string>
+    <string name="song_details_backing_play">Kíséret lejátszása</string>
+    <string name="song_details_backing_stop">Kíséret leállítása</string>
+    <string name="song_details_backing_groove">Ritmus: %1$s</string>
+    <string name="song_details_backing_groove_choose">A szakasz ritmusának kiválasztása</string>
     <string name="backing_groove_heard">Szól</string>
     <string name="shortcut_backing_save">A ritmus mentése</string>
     <string name="shortcut_backing_save_as_new">A ritmus mentése újként</string>

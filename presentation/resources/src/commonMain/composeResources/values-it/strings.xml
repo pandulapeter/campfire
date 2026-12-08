@@ -1810,6 +1810,11 @@
     <string name="backing_groove_edited">Ritmo · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Ritmo della canzone</string>
+    <string name="backing_groove_automatic">Automatico</string>
+    <string name="song_details_backing_play">Riproduci l’accompagnamento</string>
+    <string name="song_details_backing_stop">Ferma l’accompagnamento</string>
+    <string name="song_details_backing_groove">Ritmo: %1$s</string>
+    <string name="song_details_backing_groove_choose">Scegli il ritmo di questa sezione</string>
     <string name="backing_groove_heard">In riproduzione</string>
     <string name="shortcut_backing_save">Salva il ritmo</string>
     <string name="shortcut_backing_save_as_new">Salva il ritmo come nuovo</string>

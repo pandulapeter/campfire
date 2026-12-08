@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 
 /**
  * Edit backing's working text, a song's whole file, as it opens and as Save writes it. Both keep every line of the song
@@ -61,5 +62,30 @@ object SongBackingText {
     fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>) = BackingDraftText.withBuiltInsNamed(text) { style ->
         val normalized = style.normalized()
         builtIns.firstOrNull { (_, builtIn) -> builtIn.normalized() == normalized }?.first
+    }
+
+    /**
+     * A song's [text] with the section of the grid [environment] playing [choice], picked on song details, or the song's
+     * groove where that is null: a built-in picked as it ships named by its id alone, as Save names one
+     * ([savedTextOf]), anything else a copy written as a block of the song's own, over one of its name. The groove the
+     * section played before goes with it where nothing else plays it and the song defines it; a built-in named by id has
+     * no block to take, and the song's own `{x_campfire_backing}` line is never touched. Every other line is kept.
+     */
+    fun withSectionGroove(text: String, environment: Int, choice: GrooveChoice?): String {
+        val before = ChordProGridSections.groovesOf(text).getOrNull(environment)
+        val builtInId = (choice?.origin as? GrooveOrigin.BuiltIn)?.id
+        val written = when {
+            choice == null -> ChordProGridSections.withGroove(text, environment, null)
+            builtInId != null -> ChordProGridSections.withGroove(text, environment, builtInId)
+            else -> choice.style.normalized().let { style ->
+                ChordProGridSections.withGroove(ChordProBacking.withStyle(text, style), environment, style.name)
+            }
+        }
+        val reading = BackingDraftReading(written)
+        val isStillPlayed = before == null ||
+            ChordProBacking.styleNameOf(reading.song.metadata) == before ||
+            before in reading.sectionGrooves ||
+            ChordProBacking.styleIn(written, before) == null
+        return if (isStillPlayed) written else ChordProBacking.withoutStyle(written, before)
     }
 }

@@ -38,6 +38,7 @@ internal data class GridColors(
     val hold: Color,
     val sign: Color,
     val text: Color,
+    val lit: Color,
 )
 
 /** What a drawn grid's texts are laid out as: a [chord] name or sign, a margin or trailing [text], a [volta] number. */
@@ -48,13 +49,23 @@ internal class GridTextLayouts(
 )
 
 /** Draws one placed grid line ([GridLinePlacement]) left to right from the start of the scope, whatever its direction. */
-internal fun DrawScope.drawGridLine(placement: GridLinePlacement, metrics: GridMetrics, texts: GridTextLayouts, colors: GridColors) {
+internal fun DrawScope.drawGridLine(
+    placement: GridLinePlacement,
+    metrics: GridMetrics,
+    texts: GridTextLayouts,
+    colors: GridColors,
+    litAlphaOf: (bar: Int) -> Float,
+) {
     val stroke = maxOf(metrics.strokeWidth, 1f)
     placement.margin?.let { drawCentred(texts.text(it), x = 0f, top = placement.rowTops.first(), metrics, colors.text) }
     placement.bars.forEachIndexed { index, placed ->
         val top = placement.rowTops[placed.row]
         val isBoxed = placed.bar.isBoxed
         if (isBoxed) drawRoundRect(colors.fill, Offset(placed.x, top), Size(placed.width, metrics.boxHeight), CornerRadius(metrics.cornerRadius))
+        val litAlpha = litAlphaOf(index)
+        if (litAlpha > 0f) {
+            drawRoundRect(colors.lit, Offset(placed.x, top), Size(placed.width, metrics.boxHeight), CornerRadius(metrics.cornerRadius), alpha = litAlpha)
+        }
         if (isBoxed) placed.segments.drop(1).forEach { segment ->
             drawLine(colors.divider, Offset(segment.x, top + stroke), Offset(segment.x, top + metrics.boxHeight - stroke), stroke)
         }

@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.Ro
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexAt
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
+import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTapsStepSong
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
 import com.pandulapeter.campfire.presentation.ui.songView.SongChange
@@ -192,6 +193,7 @@ internal fun SongDetailsPage(
     isContinuous: Boolean,
     turnsByColumn: Boolean,
     missingImageActions: MissingImageActions?,
+    backing: SongPageBacking?,
     onDockContent: (DockContent) -> Unit,
 ) = AnimatedContent(
     modifier = modifier.fillMaxSize(),
@@ -282,15 +284,7 @@ internal fun SongDetailsPage(
         val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
-        val timings = remember(model.sections) { model.sections.filterIsInstance<RenderSection.Timing>() }
-        val latestHeadedOffset by rememberUpdatedState(headedOffset)
-        val latestOnTimingChanged by rememberUpdatedState(onTimingChanged)
-        LaunchedEffect(timings, flingBehavior, scrollState) {
-            snapshotFlow { latestHeadedOffset()?.let { offset -> timingIndexAt(offset, flingBehavior.rows, scrollState.maxValue) } }
-                .filterNotNull()
-                .distinctUntilChanged()
-                .collect { index -> latestOnTimingChanged(timings.getOrNull(index)?.toSongTiming(index)) }
-        }
+        TimingEffect(model, flingBehavior, scrollState, headedOffset, onTimingChanged)
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
         // scrolling: that is what decides how many columns they are flowed into.
@@ -343,7 +337,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides rememberGridBacking(backing, model.song)) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()
@@ -476,6 +470,26 @@ private fun notationChordsOf(inputs: SongLyricsInputs, transpose: Int, nameCapo:
 )
 
 /** The stretch after the [index]-th change of a song, as its line on the page reads it and as the click plays it. */
+/** Hands [onTimingChanged] the stretch of [model] the page is headed for ([headedOffset]) each time it is another one. */
+@Composable
+private fun TimingEffect(
+    model: SongLyricsModel,
+    flingBehavior: RowSnapFlingBehavior,
+    scrollState: ScrollState,
+    headedOffset: () -> Int?,
+    onTimingChanged: (SongTiming?) -> Unit,
+) {
+    val timings = remember(model.sections) { model.sections.filterIsInstance<RenderSection.Timing>() }
+    val latestHeadedOffset by rememberUpdatedState(headedOffset)
+    val latestOnTimingChanged by rememberUpdatedState(onTimingChanged)
+    LaunchedEffect(timings, flingBehavior, scrollState) {
+        snapshotFlow { latestHeadedOffset()?.let { offset -> timingIndexAt(offset, flingBehavior.rows, scrollState.maxValue) } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { index -> latestOnTimingChanged(timings.getOrNull(index)?.toSongTiming(index)) }
+    }
+}
+
 private fun RenderSection.Timing.toSongTiming(index: Int) = SongTiming(
     index = index,
     bpm = tempo?.toIntOrNull(),

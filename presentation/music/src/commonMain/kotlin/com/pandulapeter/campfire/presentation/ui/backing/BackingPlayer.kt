@@ -39,6 +39,9 @@ import kotlinx.coroutines.withContext
  * place a backing is started, changed, stopped, and logged.
  *
  * @param clickPattern The pattern the click plays for what is on screen, which a backing is laid over.
+ * @param isClickOfItsOwn Whether the screen on top has a click of its own beside the backing (a song's, whose dock plays
+ *   and stops it), so that clicks sounding when the backing stops play on whichever came first; on the Backing screen only
+ *   a backing that joined a playing click leaves its clicks behind ([hasJoinedClick]).
  * @param beatLevelsOf The accents the click plays a bar of a time signature with, for a grid in another one.
  * @param arrangingDispatcher Where a loop is arranged: the shape search and the arranging take too long for the main thread.
  * @param arrange Arranges a loop of a source with the stored chord shapes and the reference pitch ([backingLoopOf]).
@@ -49,6 +52,7 @@ class BackingPlayer(
     private val userPreferences: StateFlow<UserPreferences?>,
     private val mixer: StateFlow<BackingMixer>,
     private val clickPattern: () -> MetronomePattern,
+    private val isClickOfItsOwn: () -> Boolean,
     private val beatLevelsOf: (TimeSignature) -> List<BeatLevel>,
     private val arrangingDispatcher: CoroutineDispatcher,
     private val arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop?,
@@ -138,8 +142,9 @@ class BackingPlayer(
     }
 
     /**
-     * Stops the backing, the engine with it, unless it joined a click that sounds, which plays on: a click the player
-     * sounded under a backing started from silence is the backing's own layer and goes with it.
+     * Stops the backing, the engine with it, unless its clicks sound and are a click of their own: one the backing joined,
+     * or on a song, the song's click whichever came first ([isClickOfItsOwn]), which plays on. On the Backing screen a
+     * click the player sounded under a backing started from silence is the backing's own layer and goes with it.
      */
     fun stop() {
         if (!_isPlaying.value) return
@@ -150,7 +155,7 @@ class BackingPlayer(
         println("Backing stopped")
         when {
             loop == null -> Unit
-            isClickSounding && hasJoinedClick -> metronome.update(clickPattern(), fromNextBar = false)
+            isClickSounding && (hasJoinedClick || isClickOfItsOwn()) -> metronome.update(clickPattern(), fromNextBar = false)
             else -> metronome.stop()
         }
     }

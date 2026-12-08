@@ -1870,6 +1870,11 @@
     <string name="backing_groove_edited">Rytmus · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Rytmus piesne</string>
+    <string name="backing_groove_automatic">Automatický</string>
+    <string name="song_details_backing_play">Prehrať sprievod</string>
+    <string name="song_details_backing_stop">Zastaviť sprievod</string>
+    <string name="song_details_backing_groove">Rytmus: %1$s</string>
+    <string name="song_details_backing_groove_choose">Vybrať rytmus tejto časti</string>
     <string name="backing_groove_heard">Hrá</string>
     <string name="shortcut_backing_save">Uložiť rytmus</string>
     <string name="shortcut_backing_save_as_new">Uložiť rytmus ako nový</string>

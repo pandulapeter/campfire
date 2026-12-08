@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,14 +31,15 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.FoldToggle
  * What folds a run of tablature or a grid that shares its section with other lines, or sits in a section without a
  * header, and what is left of the run once it is folded, pressed as [FoldGestures] says. It is named like a section
  * that is nothing but that run would be, and hangs into the section's padding the way a header pill does, so that its
- * text starts on the keyline of the lyrics around it.
+ * text starts on the keyline of the lyrics around it. With no [toggle] (read only mode) it is the run's name alone, which
+ * heads a grid its backing's controls stand beside ([GridBackingControls]), as tall as with the chevron.
  */
 @Composable
 internal fun FoldToggleRow(
     modifier: Modifier = Modifier,
     kind: FoldableKind,
     label: String,
-    toggle: FoldToggle,
+    toggle: FoldToggle?,
     style: TextStyle,
     chevronSize: Dp,
 ) = FoldGestures(toggle = toggle) { gestures, chevronGestures ->
@@ -53,12 +56,16 @@ internal fun FoldToggleRow(
             style = style,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FoldChevron(
-            modifier = Modifier.padding(start = FOLD_CHEVRON_GAP).size(chevronSize).then(chevronGestures),
-            kind = kind,
-            isExpanded = toggle.isExpanded,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (toggle != null) {
+            FoldChevron(
+                modifier = Modifier.padding(start = FOLD_CHEVRON_GAP).size(chevronSize).then(chevronGestures),
+                kind = kind,
+                isExpanded = toggle.isExpanded,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Spacer(modifier = Modifier.height(chevronSize))
+        }
     }
 }
 

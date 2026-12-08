@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
@@ -56,4 +58,6 @@ data class SongDetailsHolders(
     val userPreferences: StateFlow<UserPreferences?>,
     val openTunerSheet: () -> Unit,
     val editBacking: (songFileName: String) -> Unit,
+    val backingGrooves: BackingGrooves,
+    val songSectionGrooves: SongSectionGrooves,
 )

@@ -38,7 +38,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_songs_none
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.edit_backing
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
 import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoices
 import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
@@ -63,7 +65,9 @@ import org.jetbrains.compose.resources.painterResource
  * A groove picked is a copy loaded onto the draft, and closes the sheet. The sheet opens on the tab of the groove the
  * draft came from; a groove is marked only while the draft plays it as picked from there, unchanged
  * ([GrooveChoice.isPlayed]). New groove, in the header across from the close button, is there whichever tab is open.
- * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]).
+ * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]). Opened on a
+ * song's screen, the header offers Edit backing there ([onEditBacking]): the whole groove editor, which the song's
+ * screen does not hold.
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -77,19 +81,34 @@ fun GroovePickerSheet(
     onNewGroove: (() -> Unit)?,
     isSongsGroovePicked: Boolean = false,
     onSongsGroovePicked: (() -> Unit)? = null,
+    onEditBacking: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = stringResource(Res.string.backing_style),
-    actions = onNewGroove?.let { newGroove ->
+    actions = if (onNewGroove == null && onEditBacking == null) {
+        null
+    } else {
         { close ->
-            CampfireIconButton(
-                icon = painterResource(Res.drawable.ic_add),
-                label = stringResource(Res.string.backing_new_groove),
-                onClick = {
-                    newGroove()
-                    close()
-                },
-            )
+            onEditBacking?.let { editBacking ->
+                CampfireIconButton(
+                    icon = painterResource(Res.drawable.ic_backing),
+                    label = stringResource(Res.string.edit_backing),
+                    onClick = {
+                        close()
+                        editBacking()
+                    },
+                )
+            }
+            onNewGroove?.let { newGroove ->
+                CampfireIconButton(
+                    icon = painterResource(Res.drawable.ic_add),
+                    label = stringResource(Res.string.backing_new_groove),
+                    onClick = {
+                        newGroove()
+                        close()
+                    },
+                )
+            }
         }
     },
     onDismiss = onDismiss,

@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.backing.backingLoopOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
@@ -134,6 +135,7 @@ class MetronomeController(
         userPreferences = userPreferences,
         mixer = backingMixer,
         clickPattern = { currentMetronomePattern(metronomeContext) },
+        isClickOfItsOwn = { metronomeContext is MetronomeContext.Song },
         beatLevelsOf = { metronomeSettings.value.beatLevelsOf(it) },
         arrangingDispatcher = Dispatchers.Default,
         arrange = ::backingLoopOf,
@@ -141,6 +143,9 @@ class MetronomeController(
 
     /** The Backing screen's draft as its player hears it, exactly as written. */
     val backingSession = BackingSession(draft = backingDraft, player = backingPlayer, played = { it })
+
+    /** A song's backing on song details, see `ui/backing`. */
+    val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer)
 
     /** Edit backing's session while one is open (`SongBacking`), which its keys reach as the Backing screen's reach [backingSession]. */
     var songBackingSession: BackingSession? = null

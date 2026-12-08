@@ -16,8 +16,8 @@ import kotlin.test.assertEquals
 class PreferencesPagesTest {
 
     @Test
-    fun `song details shows every page but the backing - general first`() = assertEquals(
-        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME),
+    fun `song details shows every page - general first`() = assertEquals(
+        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences()),
     )
 
@@ -28,19 +28,19 @@ class PreferencesPagesTest {
 
     @Test
     fun `a page whose feature is switched off is left out - the general and the chords pages always staying`() {
-        val everythingOff = testPreferences().copy(areSongsEnabled = false, isMetronomeEnabled = false)
+        val everythingOff = testPreferences().copy(areSongsEnabled = false, isMetronomeEnabled = false, areBackingTracksEnabled = false)
         listOf(PreferencesContext.SONG_DETAILS, PreferencesContext.CHORD_TOOLS).forEach { context ->
             assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS), preferencesPages(context = context, userPreferences = everythingOff))
         }
         assertEquals(
-            listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS),
+            listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.BACKING),
             preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences().copy(isMetronomeEnabled = false)),
         )
     }
 
     @Test
     fun `the metronome page goes with the song’s own click taken out of its toolbar`() = assertEquals(
-        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS),
+        listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.BACKING),
         preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = testPreferences().copy(isDockMetronomeEnabled = false)),
     )
 
@@ -55,10 +55,14 @@ class PreferencesPagesTest {
     }
 
     @Test
-    fun `the backing page goes with the backing tracks`() = assertEquals(
-        listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME),
-        preferencesPages(context = PreferencesContext.BACKING, userPreferences = testPreferences().copy(areBackingTracksEnabled = false)),
-    )
+    fun `the backing page goes with the backing tracks`() {
+        val off = testPreferences().copy(areBackingTracksEnabled = false)
+        assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME), preferencesPages(context = PreferencesContext.BACKING, userPreferences = off))
+        assertEquals(
+            listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME),
+            preferencesPages(context = PreferencesContext.SONG_DETAILS, userPreferences = off),
+        )
+    }
 
     @Test
     fun `preferences not yet read show every page of the context`() {

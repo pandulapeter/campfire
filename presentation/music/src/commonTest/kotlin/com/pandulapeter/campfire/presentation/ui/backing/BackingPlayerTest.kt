@@ -195,6 +195,27 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `stopping a song’s backing started from silence leaves its sounding clicks playing as the song’s click`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        player.stop()
+        val (pattern, fromNextBar) = metronome.updates.last()
+        assertFalse(fromNextBar)
+        assertNull(pattern.accompaniment)
+        assertEquals(0, metronome.stops)
+        assertFalse(player.isPlaying.value)
+    }
+
+    @Test
+    fun `stopping a song’s backing with its clicks silent stops the engine`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        player.start(draft("C . . ."))
+        player.stop()
+        assertEquals(1, metronome.stops)
+    }
+
+    @Test
     fun `stopping the last layer stops the engine`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(draft("C . . ."))
@@ -372,12 +393,14 @@ class BackingPlayerTest {
         preferences: UserPreferences = testPreferences(),
         arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),
         arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop? = ::backingLoopOf,
+        isClickOfItsOwn: Boolean = false,
     ) = BackingPlayer(
         scope = backgroundScope,
         metronome = metronome,
         userPreferences = MutableStateFlow(preferences),
         mixer = mixer,
         clickPattern = { click },
+        isClickOfItsOwn = { isClickOfItsOwn },
         beatLevelsOf = { it.defaultBeatLevels() },
         arrangingDispatcher = arrangingDispatcher,
         arrange = arrange,

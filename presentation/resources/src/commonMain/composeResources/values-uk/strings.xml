@@ -1873,6 +1873,11 @@
     <string name="backing_groove_edited">Ритм · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Ритм пісні</string>
+    <string name="backing_groove_automatic">Автоматичний</string>
+    <string name="song_details_backing_play">Відтворити акомпанемент</string>
+    <string name="song_details_backing_stop">Зупинити акомпанемент</string>
+    <string name="song_details_backing_groove">Ритм: %1$s</string>
+    <string name="song_details_backing_groove_choose">Вибрати ритм цієї частини</string>
     <string name="backing_groove_heard">Звучить</string>
     <string name="shortcut_backing_save">Зберегти ритм</string>
     <string name="shortcut_backing_save_as_new">Зберегти ритм як новий</string>

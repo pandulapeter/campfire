@@ -1810,6 +1810,11 @@
     <string name="backing_groove_edited">Ritme · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Ritme van het liedje</string>
+    <string name="backing_groove_automatic">Automatisch</string>
+    <string name="song_details_backing_play">Begeleiding afspelen</string>
+    <string name="song_details_backing_stop">Begeleiding stoppen</string>
+    <string name="song_details_backing_groove">Ritme: %1$s</string>
+    <string name="song_details_backing_groove_choose">Ritme van dit deel kiezen</string>
     <string name="backing_groove_heard">Speelt</string>
     <string name="shortcut_backing_save">Het ritme opslaan</string>
     <string name="shortcut_backing_save_as_new">Het ritme opslaan als nieuw</string>

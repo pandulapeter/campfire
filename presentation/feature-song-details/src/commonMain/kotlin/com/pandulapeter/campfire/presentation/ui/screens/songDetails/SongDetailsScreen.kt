@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
@@ -134,13 +135,11 @@ fun SongDetailsScreen(
     // from the library, with nothing before or after it, goes without one.
     val hasPagerControls = canPage || (destination.setlistFileName != null && songs.isNotEmpty())
     val setlist = destination.setlistFileName?.let { fileName -> setlists.firstOrNull { it.fileName == fileName } }
-    // Each page's place in the setlist, the missing files included, which is what the setlist's rows are numbered by:
-    // a setlist is read by its own order, and "2 / 3" over the song its screen calls number 3 would read as a mistake.
-    // The pages only count themselves where one of them cannot be placed - the setlist is gone, or the library has not
-    // caught up with a change to it yet - so that two numberings are never mixed in one bar.
-    val setlistSlots = remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, songs.map { song -> song.fileName }) } }
+    val setlistSlots = rememberSetlistSlots(setlist, songs)
     val shouldShowChords = userPreferences?.areChordsEnabled != false
     val tools = songDetailsToolsOf(userPreferences, isImportPreview)
+    val backingControls = rememberSongBackingControls(holders, isEnabled = tools.isBackingEnabled, isReadOnly = isReadOnly)
+    SongGroovePickerHost(backingControls, holders.backingGrooves, holders.songSectionGrooves, holders.editBacking)
     val chordDiagrams = rememberChordDiagrams(userPreferences = userPreferences, isTunerInCard = tools.isTunerInCard)
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true
@@ -203,7 +202,7 @@ fun SongDetailsScreen(
             libraryState = holders.libraryState,
             fontScaleController = holders.fontScaleController,
             onTunerClicked = holders.openTunerSheet,
-            onEditBacking = currentSong?.takeIf { tools.isEditBackingEnabled }?.let { song -> { holders.editBacking(song.fileName) } },
+            onEditBacking = currentSong?.takeIf { tools.isBackingEnabled }?.let { song -> { holders.editBacking(song.fileName) } },
             destination = destination,
             currentSong = currentSong,
             isReadOnly = isReadOnly,
@@ -235,7 +234,7 @@ fun SongDetailsScreen(
                     bar = { PreviewCard(holders, importPreview, pagerState.currentPage, songPadding, baseBottom) },
                 ) { bottomPadding ->
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
-                    CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current)) {
+                    CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls) {
                         SongDetailsPager(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = songPadding,
@@ -290,6 +289,16 @@ fun SongDetailsScreen(
         }
     }
 }
+
+/**
+ * Each page's place in [setlist], the missing files included, which is what the setlist's rows are numbered by: a setlist
+ * is read by its own order, and "2 / 3" over the song its screen calls number 3 would read as a mistake. The pages only
+ * count themselves where one of them cannot be placed - the setlist is gone, or the library has not caught up with a
+ * change to it yet - so that two numberings are never mixed in one bar.
+ */
+@Composable
+private fun rememberSetlistSlots(setlist: Setlist?, songs: List<Song>) =
+    remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, songs.map { song -> song.fileName }) } }
 
 /** [SongDetailsPreviewBar] for [importPreview] on the page the pager is on ([currentPage]), padded by [contentPadding]. */
 @Composable

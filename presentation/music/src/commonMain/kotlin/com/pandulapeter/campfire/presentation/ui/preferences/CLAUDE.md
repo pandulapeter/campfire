@@ -42,7 +42,7 @@ same setting**: a page is one component wherever it appears (the Metronome page 
 ## Contexts (`PreferencesContext`, `preferencesPages`, tested)
 
 - A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has
-  every page but Backing (it plays no backing yet), the Chords and Scales tabs General and Chords, the Backing screen
+  every page (Backing for its grids' backing, read only mode too), the Chords and Scales tabs General and Chords, the Backing screen
   General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page whose
   feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's toolbar
   metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with the

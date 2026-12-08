@@ -125,11 +125,7 @@ internal fun SongPages(
     val showsDegrees = SongSections.of(userPreferences).areDegreesShown
     val scaleSuggestions = rememberScaleSuggestions(dialogHost = dialogHost, userPreferences = userPreferences)
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
-    LaunchedEffect(pagerState) {
-        // A swipe right after a pinch must not hand the song it leaves the size from before the pinch once it stops being
-        // the current page, halfway across: the pages beside the one being read take the new size before any of them moves.
-        snapshotFlow { pagerState.isScrollInProgress }.collect { if (it) fontScaleController.settleFontScale() }
-    }
+    SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
         modifier = Modifier.bounceScrollableContent(pagerState, Orientation.Horizontal)
             .fillMaxSize()
@@ -267,9 +263,21 @@ internal fun SongPages(
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
+            backing = text?.takeIf { importPreview == null }?.let { SongPageBacking(song.fileName, it, playback) },
             onDockContent = { content -> if (dock.contents[page] != content) dock.contents[page] = content },
         )
     }
+    SongBackingPageEffect(songs = songs, pagerState = pagerState)
+}
+
+/**
+ * Settles the text size as a swipe starts: a swipe right after a pinch must not hand the song it leaves the size from
+ * before the pinch once it stops being the current page, halfway across: the pages beside the one being read take the
+ * new size before any of them moves.
+ */
+@Composable
+private fun SettleFontScaleOnSwipe(pagerState: PagerState, fontScaleController: FontScaleController) = LaunchedEffect(pagerState) {
+    snapshotFlow { pagerState.isScrollInProgress }.collect { if (it) fontScaleController.settleFontScale() }
 }
 
 /**

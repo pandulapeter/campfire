@@ -1873,6 +1873,11 @@
     <string name="backing_groove_edited">Ritm · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Ritmul cântecului</string>
+    <string name="backing_groove_automatic">Automat</string>
+    <string name="song_details_backing_play">Pornește acompaniamentul</string>
+    <string name="song_details_backing_stop">Oprește acompaniamentul</string>
+    <string name="song_details_backing_groove">Ritm: %1$s</string>
+    <string name="song_details_backing_groove_choose">Alege ritmul acestei secțiuni</string>
     <string name="backing_groove_heard">Se aude</string>
     <string name="shortcut_backing_save">Salvează ritmul</string>
     <string name="shortcut_backing_save_as_new">Salvează ritmul ca nou</string>

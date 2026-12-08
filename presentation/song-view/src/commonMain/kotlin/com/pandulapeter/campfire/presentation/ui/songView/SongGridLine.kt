@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLayout
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridLinePlacement
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -27,6 +28,8 @@ import kotlin.math.ceil
  * given: its bars stand in the run's columns, and a line too wide for the width breaks after the same bar as every other
  * line of the run. Measured without a bound (how a section's widest line is found), it is one row as wide as its bars.
  *
+ * The bar the song's backing plays is lit ([heardAs], the line as written, names it; [GridBarLight]).
+ *
  * Where a width places the line is only known once it is measured, so the placement is kept from the measurement for the
  * drawing that follows it; it is not state, since a new placement always comes with a new measurement.
  */
@@ -36,6 +39,7 @@ internal fun SongGridLine(
     lineIndex: Int,
     styles: RunStyles,
     textMeasurements: SongTextMeasurements,
+    heardAs: ChordProLine.Grid?,
 ) {
     val secondAccent = LocalSecondAccentColor.current
     val scheme = MaterialTheme.colorScheme
@@ -48,6 +52,7 @@ internal fun SongGridLine(
             hold = secondAccent.copy(alpha = HOLD_ALPHA),
             sign = scheme.outline,
             text = scheme.onSurfaceVariant,
+            lit = scheme.secondaryContainer,
         )
     }
     val texts = remember(styles, textMeasurements) {
@@ -61,10 +66,11 @@ internal fun SongGridLine(
     val words = rememberGridLineWords()
     val description = remember(layout, lineIndex, words) { gridLineDescription(layout.lines[lineIndex], words) }
     val placement = remember(layout, lineIndex) { arrayOfNulls<GridLinePlacement>(1) }
+    val light = rememberGridBarLight(environment = heardAs?.environment, line = heardAs?.line)
     Layout(
         modifier = Modifier
             .semantics { contentDescription = description }
-            .drawBehind { placement[0]?.let { drawGridLine(it, layout.metrics, texts, colors) } },
+            .drawBehind { placement[0]?.let { drawGridLine(it, layout.metrics, texts, colors, litAlphaOf = { bar -> light?.alphaOf(bar) ?: 0f }) } },
         content = {},
     ) { _, constraints ->
         val placed = layout.placeLine(lineIndex, if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.POSITIVE_INFINITY)

@@ -259,11 +259,14 @@ private fun SectionHeading(
 ) {
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
+    val gridEnvironment = section.lines.backedGridEnvironment().takeIf { wholeSectionKind == FoldableKind.GRID }
     when {
-        header == null || !isHeaderShown -> if (toggle != null && wholeSectionKind != null) HeadingWithPartPicker(
+        // A grid its backing plays is headed in read only mode too, its name alone, so that its play button has a place.
+        header == null || !isHeaderShown -> if (wholeSectionKind != null && (toggle != null || gridEnvironment != null)) HeadingWithPartPicker(
             modifier = if (isOnCard) Modifier.padding(start = CARD_PADDING, top = CARD_PADDING, end = CARD_PADDING) else Modifier,
             picker = partPicker,
             style = style,
+            gridEnvironment = gridEnvironment,
         ) {
             FoldToggleRow(
                 kind = wholeSectionKind,
@@ -289,7 +292,7 @@ private fun SectionHeading(
             chevronSize = chevronSize,
         )
 
-        else -> HeadingWithPartPicker(picker = partPicker, style = style) {
+        else -> HeadingWithPartPicker(picker = partPicker, style = style, gridEnvironment = gridEnvironment) {
             SectionHeaderPill(
                 header = header,
                 toggle = toggle,
@@ -329,20 +332,24 @@ private fun SectionRun(
     notations: SongNotations,
     notation: ChordNotation,
 ) {
-    val runModifier = if (!hasToggle || foldedRuns == null) {
+    val gridEnvironment = run.backedGridEnvironment().takeIf { kind == FoldableKind.GRID && hasToggle }
+    val runModifier = if (!hasToggle || (foldedRuns == null && gridEnvironment == null)) {
         Modifier
     } else {
-        if (0 in shownSlots) HeadingWithPartPicker(picker = notations.partPickerOf(tune), style = headerStyle) {
+        if (0 in shownSlots) HeadingWithPartPicker(picker = notations.partPickerOf(tune), style = headerStyle, gridEnvironment = gridEnvironment) {
             FoldToggleRow(
                 kind = kind,
                 label = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run),
-                toggle = FoldToggle(isExpanded = foldedRuns.isShownExpanded(runFoldKey), onToggled = { foldedRuns.toggle(runFoldKey) }),
+                toggle = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(runFoldKey), onToggled = { it.toggle(runFoldKey) }) },
                 style = headerStyle,
                 chevronSize = chevronSize,
             )
         }
-        if (foldedRuns.isCollapsed(runFoldKey)) return
-        Modifier.fadingIn(isFadingIn = foldedRuns.hasBeenToggled(runFoldKey), keepsLayer = true).foldingAway(foldedRuns, runFoldKey)
+        when {
+            foldedRuns == null -> Modifier
+            foldedRuns.isCollapsed(runFoldKey) -> return
+            else -> Modifier.fadingIn(isFadingIn = foldedRuns.hasBeenToggled(runFoldKey), keepsLayer = true).foldingAway(foldedRuns, runFoldKey)
+        }
     }
     val notationRun = if (kind == FoldableKind.VERBATIM) notations.of(tune) else null
     // Music is laid out from the left whatever the song's direction: a grid's bars, a staff, a tune. Its toggle above is
@@ -405,6 +412,7 @@ private fun SectionRun(
                                 lineIndex = slot,
                                 styles = runStyles,
                                 textMeasurements = textMeasurements,
+                                heardAs = run[slot] as? ChordProLine.Grid,
                             )
                         }
                     }

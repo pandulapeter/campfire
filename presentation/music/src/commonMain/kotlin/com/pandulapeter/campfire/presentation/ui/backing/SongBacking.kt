@@ -77,6 +77,9 @@ class SongBacking(
 
     private val slotWrite = pendingWrites.write<Slot> { useCases.saveSongBacking(it.stored) }
 
+    /** The grooves of a song's sections, picked on song details rather than here and written into the file at once. */
+    val sectionGrooves = SongSectionGrooves(messageSink = messageSink, songTextStore = songTextStore)
+
     private val _edited = MutableStateFlow<EditedSongBacking?>(null)
 
     /** The song Edit backing is open on, null until its text is read and once it is left. */

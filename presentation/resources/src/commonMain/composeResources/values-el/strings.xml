@@ -1810,6 +1810,11 @@
     <string name="backing_groove_edited">Ρυθμός · %1$s *</string>
     <string name="backing_groove_name_edited">%1$s *</string>
     <string name="backing_songs_groove">Ρυθμός του τραγουδιού</string>
+    <string name="backing_groove_automatic">Αυτόματος</string>
+    <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
+    <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
+    <string name="song_details_backing_groove">Ρυθμός: %1$s</string>
+    <string name="song_details_backing_groove_choose">Επιλογή ρυθμού για αυτό το μέρος</string>
     <string name="backing_groove_heard">Παίζει</string>
     <string name="shortcut_backing_save">Αποθήκευση του ρυθμού</string>
     <string name="shortcut_backing_save_as_new">Αποθήκευση του ρυθμού ως νέου</string>
