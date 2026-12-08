@@ -194,17 +194,15 @@ internal fun CampfireScreens(
         songColumnWidth = songColumnWidth,
     )
     val settingsLayout = PageWidthLayout.of(settledWidth = settledListWidth, contentPadding = shellContentPadding, layoutDirection = layoutDirection)
+    // Read by the tools' entries, which are built where nothing they capture is tracked, see toolEntries.
+    val toolSettingsLayout = rememberUpdatedState(settingsLayout)
+    val toolContentPadding = rememberUpdatedState(shellContentPadding)
     // The tools the chrome offers behind its Tools item, and so the buttons their screens are switched by; none where every
     // screen has an item of its own. Decided by the kind the window has rather than by the chrome on screen, which hands
     // over between the two, so that the buttons come and go once as a window crosses from the bar to a taller rail.
     val groupedTools = rememberGroupedTools(chromeKind, topLevelDestinations, railCapacity.of(chromeKind))
     val toolScreen: @Composable (@Composable () -> Unit) -> Unit = { content ->
-        ToolScreenFrame(
-            tools = groupedTools,
-            chromeLayers = chromeLayers,
-            contentPadding = shellContentPadding,
-            content = content,
-        )
+        ToolScreenFrame(tools = groupedTools, chromeLayers = chromeLayers, contentPadding = shellContentPadding, content = content)
     }
     // What the screens' own lifecycles are compared with, see ScreenSurface.
     val hostLifecycle = LocalLifecycleOwner.current.lifecycle
@@ -267,8 +265,8 @@ internal fun CampfireScreens(
                     toolEntries(
                         viewModel = viewModel,
                         metadata = navigationMetadata,
-                        settingsLayout = settingsLayout,
-                        contentPadding = shellContentPadding,
+                        settingsLayout = toolSettingsLayout,
+                        contentPadding = toolContentPadding,
                         topLevelScreen = topLevelScreen,
                         toolScreen = toolScreen,
                     )

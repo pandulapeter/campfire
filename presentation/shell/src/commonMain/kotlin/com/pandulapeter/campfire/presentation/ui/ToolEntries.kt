@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.navigation3.runtime.EntryProviderScope
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.screens.backing.BackingScreen
@@ -23,12 +24,17 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.PageWidthLayout
 /**
  * The entries of the tools, the main screens the chrome can group behind its Tools item ([toolScreen] frames each with
  * the buttons that switch between them), in the order the Tools item lists them.
+ *
+ * What changes with the window ([settingsLayout], [contentPadding]) arrives as states read inside the entries. Built
+ * here, outside the composition, an entry's content is a new lambda each time that nothing tracks, and Navigation 3 goes
+ * on composing the one it first had: a value it captured would stay as it was when the screen was opened, the insets of
+ * the orientation before a rotation among them, while [toolScreen] around it is recomposed with the new ones.
  */
 internal fun EntryProviderScope<CampfireDestination>.toolEntries(
     viewModel: CampfireViewModel,
     metadata: Map<String, Any>,
-    settingsLayout: PageWidthLayout,
-    contentPadding: PaddingValues,
+    settingsLayout: State<PageWidthLayout>,
+    contentPadding: State<PaddingValues>,
     topLevelScreen: @Composable (@Composable () -> Unit) -> Unit,
     toolScreen: @Composable (@Composable () -> Unit) -> Unit,
 ) {
@@ -37,9 +43,9 @@ internal fun EntryProviderScope<CampfireDestination>.toolEntries(
             toolScreen {
                 MetronomeScreen(
                     holders = viewModel.metronomeHolders(),
-                    layout = settingsLayout,
+                    layout = settingsLayout.value,
                     scrollPosition = viewModel.navigator.metronomeScrollPosition,
-                    contentPadding = contentPadding,
+                    contentPadding = contentPadding.value,
                 )
             }
         }
@@ -50,7 +56,7 @@ internal fun EntryProviderScope<CampfireDestination>.toolEntries(
                 BackingScreen(
                     holders = viewModel.backingHolders(),
                     scrollPosition = viewModel.navigator.backingScrollPosition,
-                    contentPadding = contentPadding,
+                    contentPadding = contentPadding.value,
                 )
             }
         }
@@ -60,9 +66,9 @@ internal fun EntryProviderScope<CampfireDestination>.toolEntries(
             toolScreen {
                 TunerScreen(
                     holders = viewModel.tunerHolders(),
-                    layout = settingsLayout,
+                    layout = settingsLayout.value,
                     scrollPosition = viewModel.navigator.tunerScrollPosition,
-                    contentPadding = contentPadding,
+                    contentPadding = contentPadding.value,
                 )
             }
         }
@@ -72,7 +78,7 @@ internal fun EntryProviderScope<CampfireDestination>.toolEntries(
             toolScreen {
                 ChordsScreen(
                     holders = viewModel.chordsHolders(),
-                    contentPadding = contentPadding,
+                    contentPadding = contentPadding.value,
                 )
             }
         }
@@ -82,7 +88,7 @@ internal fun EntryProviderScope<CampfireDestination>.toolEntries(
             toolScreen {
                 ScalesScreen(
                     holders = viewModel.scalesHolders(),
-                    contentPadding = contentPadding,
+                    contentPadding = contentPadding.value,
                 )
             }
         }
