@@ -860,10 +860,20 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      24062). 24062's rule covers all three; so would the provider-side alternative, since none had a restarted process.
    - **After both fixes**, by hand: the Drive simulation over seeds 1 to 50,000 fails none (13092, 16777, and 31600
      included); the Dropbox-like one over seeds 1 to 100,000 fails only 31953, below.
-   - Also found, not this mechanism: Dropbox simulation seed 31953 loses a picture (`44f53bd737577450.png`) after two
-     partial first listings and a refused upload: a song deleted locally by a partial listing and the picture pruned.
-     Dropbox's listings were never partial when measured, so the simulation's fault exceeds Dropbox's. Not traced
-     further; still open, and still failing after both fixes.
+   - **31953 (traced 2026-12-08): the Dropbox-like simulation's own fault, not the engine's.** The provider does not
+     confirm absences in this seed. A saves `Hallelujah` = v3 naming picture `44f…`, which only A holds (B pruned its
+     copy before syncing). A's next run lists partially; it uploads the song, but the picture's upload is refused. A's
+     run after that lists partially again and leaves out `Hallelujah`, which the index knows. With no `stillHolds`
+     answer, that reads as another device's deletion, so A deletes its copy (one file, within the guard). The pass
+     deletes no picture, but A's pruning then drops `44f…`, since no song there names it any more. v3 stays live in the
+     folder, but the picture it names was never uploaded, so it is on no device and not in the folder's history either.
+     The same seed with absences confirmed takes the same steps and keeps `Hallelujah`. It needs a partial listing over a
+     provider that confirms nothing. Dropbox's real provider pages `list_folder/continue` to the end and its listings
+     were whole when measured. Drive asks every absence by id (`DriveDeletions.stillHolds`), independent of listings,
+     and keeps everything on a refusal. So no real service is exposed. **Change (simulation only):** draw
+     `ListingFault.Partial` only for a provider that confirms absences, as `FakeSyncProvider` already says a provider
+     whose listings may be wrong must do. Keep stale listings, which never reach behind the device's last run. Tried in a
+     scratch worktree: 31953 passes, and seeds 1 to 50,000 fail none. No check was changed and no seed was excluded.
 
 ## Order and working rules
 
