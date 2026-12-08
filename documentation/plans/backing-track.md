@@ -490,7 +490,7 @@ Ctrl / Cmd + its number, its own icon), gone with the Features switch. Its draft
 kept as `UserPreferences.backingDraft` (on the device, never synced or in the library; a new data source would have
 taken a constructor parameter the view model has no room for); a draft kept without a `{key}` is in its grid's first
 chord's key, written on its next edit. Pinned: the style and time signature pills, a floating pill of Undo, Redo, the
-click, and Preferences, then play / stop (the tempo now heads the Chart part, `BackingSongControls`; the click is always
+click, and Preferences, then play / stop (the tempo is now a part of its own, `BackingTempoPart`, between Groove and Chart; the click is always
 offered, choosing while stopped whether the clicks sound when it starts, since a click alone would count the Metronome
 tab's tempo); then the style
 picker (the built-ins of the grid's meter, each loaded as a copy, the draft's own style taken out with `withoutStyle`),

@@ -188,8 +188,8 @@ fun BackingScreen(
 }
 
 /**
- * The Visual side, one page: the groove over the chart, both in sight while the loop plays, two outputs of one draft,
- * each headed by its name, scrolling under the pinned controls together.
+ * The Visual side, one page: the groove, the tempo, and the chart, in sight while the loop plays, each headed by its
+ * name, scrolling under the pinned controls together.
  */
 @Composable
 private fun BackingVisualPage(
@@ -215,6 +215,11 @@ private fun BackingVisualPage(
         player = player,
         edits = edits,
         onTrackHeadClicked = onTrackHeadClicked,
+        contentPadding = contentPadding.only(start = true, end = true),
+    )
+    BackingTempoPart(
+        bpm = reading.tempo,
+        edits = edits,
         contentPadding = contentPadding.only(start = true, end = true),
     )
     BackingChartPart(

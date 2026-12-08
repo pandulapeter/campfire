@@ -47,7 +47,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * onto the draft, never a link to the built-in; its name is the file's own, English for now; a built-in is marked only
  * while the draft plays it unchanged; where none is of the meter, a line in the dropdown says so); the time signature, on a pill opening the shared picker in a sheet, every pick of one
  * opening passed with it ([TimeSignatureSheetOpening]). The style pill gives up its width first. The tempo and the key
- * are the song's, over the chord lane ([BackingSongControls]).
+ * are the song's ([BackingTempoPart], [BackingChartPart]).
  */
 @Composable
 internal fun BackingSettingsRow(

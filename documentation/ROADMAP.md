@@ -16,8 +16,6 @@ What's planned for Campfire, grouped by area.
   tapping / clicking on the field should bring up a confirmation step.
 - Debug builds with custom icons depending on the theme should get the debug-version of the icon.
 - Metronome: cowbell sounds bad. See if we can improve the samples based on the Backing feature
-- Backing: Tempo could have a separate section, it's not necessarily part of Chart. But we'll need to support tempo changes anyway so
-  this could be part of the work that adds per-section groove selection
 - The groove selector could be a separate dialog with built-in and custom tabs.
 - Grooves could be embedded into ChordPro files...? Then the Groove selector could get a third option (From song...?)
 - Backing tracks Preferences should be revisited

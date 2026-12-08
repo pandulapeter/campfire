@@ -100,19 +100,19 @@ fun TempoStepper(
 )
 
 /**
- * How wide [TempoStepper] is laid out unscaled, with its typed entry, its reset where [isResettable], and Tap, before it
+ * How wide [TempoStepper] is laid out unscaled, with its typed entry, its reset, and Tap, before it
  * is drawn: what [Stepper] lays out for it (the two buttons, the value's room at least [STEPPER_VALUE_MIN_WIDTH] wide as
  * `StepperField` keeps it, and the divider) and [TapTempoSegment]'s padding and icon.
  */
 @Composable
-fun tempoStepperWidth(isResettable: Boolean = true): Dp = STEPPER_BUTTON_LENGTH * 2 +
+fun tempoStepperWidth(): Dp = STEPPER_BUTTON_LENGTH * 2 +
     maxOf(
         STEPPER_VALUE_MIN_WIDTH,
         stepperValueRoomWidth(
             values = WIDEST_TEMPOS,
             style = stepperValueStyle(fontScale = 1f),
-            isResettable = isResettable,
-            isResetPressable = isResettable,
+            isResettable = true,
+            isResetPressable = true,
             fontScale = 1f,
         ),
     ) + DividerDefaults.Thickness + STEPPER_SEGMENT_PADDING * 2 + STEPPER_ICON_SIZE

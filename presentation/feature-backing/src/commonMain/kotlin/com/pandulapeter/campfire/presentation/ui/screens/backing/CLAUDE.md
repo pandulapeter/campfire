@@ -19,9 +19,9 @@
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
   switched unfaded: two 56 dp icon segments named by tooltips, all the pill and play leave at 360 dp, where "Visual"
   fits few languages. Breadcrumbs: the view picked.
-- **Visual: two things, one page, both in sight** (the owner's, over tabs): **Groove** (the step grid) over **Chart**
-  (the tempo, the key, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
-  the pinned controls; neither scrolls by itself. A tap on the bar scrolls the page to the top.
+- **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart**
+  (the key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
+  the pinned controls; none scrolls by itself. A tap on the bar scrolls the page to the top.
 - **Text: the whole draft** in the song editor's field (`BackingTextPane`, `ChordProTextField`: its highlighting and
   its chord sheet paste; no search; left to right in every language). The draft is the one history: the field's own is
   emptied after every change, and its Undo and Redo keys step the draft's. What is typed is read and heard once
@@ -35,12 +35,12 @@
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
   meter browsed and put back loses no step.
-- **The tempo and the key are the song's**, not the style's, so they head the chart part
-  (`BackingSongControls`): first the editor's text transposition stepper (`TextTranspositionControls`), which moves
-  the draft's grids and `{key}` a semitone at a time, as the editor moves a file, never relabels, one width for every
-  key; then the song's tempo pill at the row's end, which gives up its minus and plus where the row cannot hold it
-  whole (360 dp), keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`), with
-  the Metronome tab's slider under them, a drag one undo step like a run of the pill's. A draft naming no key is in
+- **The tempo and the key are the song's**, not the style's. The tempo is a part of its own (`BackingTempoPart`, the
+  owner's: it belongs to no section today, and a tempo per section is set there later): the Metronome tab's layout, the
+  Italian marking beside the song's tempo pill (Tap and a typed value) and the slider under them, a run of steps or a
+  drag one undo step. The key heads the chart: the editor's text transposition stepper (`TextTranspositionControls`),
+  which moves the draft's grids and `{key}` a semitone at a time, as the editor moves a file, never relabels; one
+  width for every key. A draft naming no key is in
   the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
   close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).

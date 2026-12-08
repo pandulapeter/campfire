@@ -87,11 +87,11 @@ import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
-import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
@@ -435,15 +435,16 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `the tempo gives up its minus and plus where the row cannot hold them beside the pill`() = runAppTest {
+    fun `the tempo slider sets the draft’s tempo and is undone as one`() = runAppTest {
         openBacking()
-        val decrease = hasContentDescription(string(Res.string.song_details_tempo_decrease))
-        // At 360 dp the row holds the whole pill beside the key; narrower, it cannot.
-        resizeWindow(width = 300.dp, height = 640.dp)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(decrease).fetchSemanticsNodes().isEmpty() }
-        onNode(hasSetTextAction() and hasContentDescription("BPM", substring = true)).assertExists()
-        resizeWindow(width = 600.dp, height = 640.dp)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(decrease).fetchSemanticsNodes().isNotEmpty() }
+        val slider = hasContentDescription(string(Res.string.metronome_tempo_slider))
+        onNode(slider).performScrollTo()
+        listOf(100f, 140f, 170f).forEach { bpm ->
+            onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { it(bpm) }
+        }
+        waitForLibrary { storedBackingDraft()?.contains("{tempo: 170}") == true }
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitForLibrary { storedBackingDraft()?.contains("{tempo: 100}") == false && storedBackingDraft()?.contains("{tempo: 170}") == false }
     }
 
     @Test
