@@ -70,7 +70,8 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
 - **Synthesized, never MIDI or samples.** No platform-neutral MIDI synthesizer exists (the web has none; iOS would need a
   SoundFont), and samples bring a download, a license, and a size. Pure Kotlin voices, seeded and deterministic like
   `ClickSynthesizer`, keep the README's claim that every sound is synthesized in Kotlin. v1 voices:
-  - **Guitar**: a plucked string (Karplus–Strong), strummed across a real guitar voicing.
+  - **Guitar**: a plucked string (Karplus–Strong), strummed across a real guitar voicing; the ukulele, mandolin, and
+    banjo of the sheets strum close chords in their own registers.
   - **Bass**: a filtered pluck.
   - **Pad**: detuned oscillators, a slow attack, a low-pass filter.
   - **Keys**: the FM electric piano of the sheets (step 1), struck and dying away; and a **drawbar organ**, held like the
@@ -356,9 +357,10 @@ and rules are in its `CLAUDE.md`), as `{x_campfire_style}` and `{x_campfire_trac
 review: `.` rest, `x` / `X` hit / accent (a drum's hit, else the whole chord struck),
 `R 3 5 7 8` the chord's root, third, fifth, seventh, and octave, `-` the step before held through, `~` the whole chord
 held to the next sounding step or the bar's end, `|` between bars, `strum` the grid's strum row. Instruments: `kick`,
-`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `pad`, `keys`, `organ`. The directives are metadata
-nothing draws, kept out of `ChordProMetadata.custom` and the summaries. The writer edits the text (`withStyle`, `withStyleName`): a track line is
-matched to its track by its header, one still reading as its track is kept as written, and a style is normalized on its
+`snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys`, `organ`. The
+directives are metadata nothing draws, kept out of `ChordProMetadata.custom` and the summaries. The writer edits the
+text (`withStyle`, `withStyleName`): a track line is matched to its track by its header, one still reading as its
+track is kept as written, and a style is normalized on its
 way in (`BackingStyle.normalized()`), so writing twice changes nothing. Step 7 added the writers it needed: a
 changed track order (`withStyle`), a style renamed (`withStyleRenamed`), and one removed (`withoutStyle`). `grid/` holds `ChordProGridBars`, the
 written bars the song view's `GridBars` now draws from, and `ChordProGridPlayback` on the same bars (its playing-order

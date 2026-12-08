@@ -772,6 +772,7 @@
     <string name="backing_pad">Klanktapijt</string>
     <string name="backing_keys">Toetsen</string>
     <string name="backing_organ">Orgel</string>
+    <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing">Begeleiding</string>
     <string name="backing_style">Stijl</string>
     <string name="backing_style_none_for_meter">Geen ingebouwde stijl is in %1$s geschreven.</string>

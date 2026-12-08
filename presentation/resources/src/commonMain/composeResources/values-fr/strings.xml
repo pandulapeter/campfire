@@ -775,6 +775,7 @@
     <string name="backing_pad">Nappe</string>
     <string name="backing_keys">Claviers</string>
     <string name="backing_organ">Orgue</string>
+    <string name="backing_plucked_strings">Cordes pincées</string>
     <string name="backing">Accompagnement</string>
     <string name="backing_style">Style musical</string>
     <string name="backing_style_none_for_meter">Aucun style intégré n\'est écrit en %1$s.</string>

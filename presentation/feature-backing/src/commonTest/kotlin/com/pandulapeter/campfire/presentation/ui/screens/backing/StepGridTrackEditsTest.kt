@@ -67,8 +67,14 @@ class StepGridTrackEditsTest {
     }
 
     @Test
-    fun `a bass moved onto the keys or an organ keeps its notes and holds and is written by the new instrument’s id`() {
-        listOf(BackingInstrument.KEYS to "keys", BackingInstrument.ORGAN to "organ").forEach { (instrument, id) ->
+    fun `a bass moved onto another melodic instrument keeps its notes and holds and is written by the new instrument’s id`() {
+        listOf(
+            BackingInstrument.KEYS to "keys",
+            BackingInstrument.ORGAN to "organ",
+            BackingInstrument.UKULELE to "ukulele",
+            BackingInstrument.MANDOLIN to "mandolin",
+            BackingInstrument.BANJO to "banjo",
+        ).forEach { (instrument, id) ->
             val read = BackingDraftText.styleOf(draftWith(style.withTrackInstrument(1, instrument)))!!
             assertEquals(style.tracks[1].pattern, read.tracks[1].pattern)
             assertEquals(id, read.tracks[1].instrument)

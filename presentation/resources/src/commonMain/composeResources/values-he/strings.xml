@@ -814,6 +814,7 @@
     <string name="backing_pad">פד</string>
     <string name="backing_keys">קלידים</string>
     <string name="backing_organ">עוגב</string>
+    <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing">ליווי</string>
     <string name="backing_style">סגנון</string>
     <string name="backing_style_none_for_meter">אין סגנון מובנה שנכתב במשקל %1$s.</string>

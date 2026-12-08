@@ -38,8 +38,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_named
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
+import com.pandulapeter.campfire.presentation.resources.instrument_banjo
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
+import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
 import org.jetbrains.compose.resources.StringResource
 
@@ -123,6 +126,9 @@ internal fun instrumentNameOf(instrument: BackingInstrument): String = when (ins
     BackingInstrument.CLAP -> stringResource(Res.string.backing_clap)
     BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
     BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
+    BackingInstrument.UKULELE -> stringResource(Res.string.instrument_ukulele)
+    BackingInstrument.MANDOLIN -> stringResource(Res.string.instrument_mandolin)
+    BackingInstrument.BANJO -> stringResource(Res.string.instrument_banjo)
     BackingInstrument.PAD -> stringResource(Res.string.backing_pad)
     BackingInstrument.KEYS -> stringResource(Res.string.backing_keys)
     BackingInstrument.ORGAN -> stringResource(Res.string.backing_organ)

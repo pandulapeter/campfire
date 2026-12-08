@@ -48,7 +48,7 @@ and it splits no section or paragraph wherever it stands. There is no environmen
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track.
 - Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap` (drums), `bass`,
-  `guitar`, `pad`, `keys` (an electric piano), `organ`. Any other is kept as written and muted.
+  `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys` (an electric piano), `organ`. Any other is kept as written and muted.
 
 | Token | Step |
 |---|---|

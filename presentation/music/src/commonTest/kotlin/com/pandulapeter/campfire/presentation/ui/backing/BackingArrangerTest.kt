@@ -256,6 +256,28 @@ class BackingArrangerTest {
     }
 
     @Test
+    fun `the other plucked strings strum close chords from their own lowest strings and never a guitar’s shape`() {
+        val shape = ChordVoicings.default(ChordProChords.parse("C")!!, ChordTuning.GUITAR)!!
+        mapOf("ukulele" to 60, "mandolin" to 55, "banjo" to 50).forEach { (instrument, lowest) ->
+            val hits = arrange(bars("| C . C . |", "|S d u d u |"), "$instrument: strum", voicingOf = { shape }).hits
+            val notes = hits.placed(0, 480, 960, 1440)
+            assertEquals(notes[0], notes[1].reversed())
+            assertEquals(setOf(0, 4, 7), notes[0].map { it % 12 }.toSet())
+            assertTrue(notes[0].min() >= lowest && notes[0].size == 3, "$instrument: ${notes[0]}")
+        }
+        assertEquals(listOf(62, 62, 50), listOf("ukulele", "mandolin", "banjo").map { arrange(bars("| D |"), "$it: R").singleNotes.single() })
+    }
+
+    @Test
+    fun `a mandolin strikes every note on a unison pair and the other strings strike one string a note`() {
+        val mandolin = arrange(bars("| G |"), "mandolin: x R").hits
+        assertTrue(mandolin.all { it.hit.partners == it.hit.notes })
+        assertEquals(setOf(InstrumentVoice.MANDOLIN), mandolin.map { it.hit.voice }.toSet())
+        assertTrue(arrange(bars("| G |"), "ukulele: x R").hits.all { it.hit.partners.isEmpty() && it.hit.voice == InstrumentVoice.UKULELE })
+        assertTrue(arrange(bars("| G |"), "banjo: x").hits.all { it.hit.partners.isEmpty() && it.hit.voice == InstrumentVoice.BANJO })
+    }
+
+    @Test
     fun `four chords in a bar each sound for their quarter`() {
         val roots = arrange(bars("| C F G Am |"), "bass: ~").hits.placed(0, 480, 960, 1440)
         assertEquals(listOf(listOf(36), listOf(29), listOf(31), listOf(33)), roots)

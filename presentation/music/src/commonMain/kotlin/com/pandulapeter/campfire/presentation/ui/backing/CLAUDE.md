@@ -24,8 +24,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic one where none is there or
   fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
-  `BackingMixKind` (the drums together, bass, guitar, pad, and keys, the electric piano and the organ together), whose
-  ids are stored. A fader sets track levels only, so it arranges nothing again. Drawn by `BackingSection` on the
+  `BackingMixKind` (the drums together, bass, plucked strings, pad, and keys, the electric piano and the organ
+  together), whose ids are stored; the plucked strings are the guitar, the ukulele, the mandolin, and the banjo, on the
+  row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing again. Drawn by `BackingSection` on the
   Preferences' Backing page, its own Settings tab and the sheet page the Backing screen opens on, never on the Metronome
   tab, which plays no backing: the count-in (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar,
   or 2 bars), then a switch per kind over its volume, kept through a mute. The breadcrumbs name the style's kind
@@ -77,10 +78,12 @@ rules are `ui/metronome/CLAUDE.md`'s).
   the chord's root an octave above the one `3 5 7` are counted from, which over a slash chord is not `R`. A role the
   chord lacks is `R`, a missing seventh `8`, but over a slash bass that is none of the chord's tones (`G/F`) that bass's
   octave, the seventh heard. A bass plays one note, so its whole chord (`x`, `~`, `strum`) is `R`. Registers: a bass's
-  root from E1, a guitar's roles from E2, a pad's, the keys', and an organ's from C3.
-- **Voice leading**: a pad's, the keys', and an organ's chord, and a guitar's with no shape, is the close inversion
-  nearest the track's last one (the root position first); a guitar shape is played as fingered, an upstroke from its
-  highest string.
+  root from E1, a guitar's roles from E2, a banjo's from D3, a mandolin's from G3, a ukulele's from C4, a pad's, the
+  keys', and an organ's from C3.
+- **Voice leading**: a pad's, the keys', an organ's, a ukulele's, a mandolin's, and a banjo's chord, and a guitar's
+  with no shape, is the close inversion nearest the track's last one (the root position first), the three plucked ones
+  from their own lowest notes and never from a guitar shape; a guitar shape is played as fingered. Every plucked
+  instrument strikes an upstroke from its highest string, and a mandolin each note on a unison pair (`partners`).
 
 ## Time
 

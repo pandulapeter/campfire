@@ -33,7 +33,7 @@ internal class BackingTiming(beats: Int, private val bpm: Int, loopBars: Int) {
     /** How long a bar lasts. */
     val barMillis = millisOf(barTicks)
 
-    fun hitOf(track: Int, loopBar: Int, sound: BackingSound, notes: List<Int>, voice: InstrumentVoice): AccompanimentHit {
+    fun hitOf(track: Int, loopBar: Int, sound: BackingSound, notes: List<Int>, partners: List<Int?>, voice: InstrumentVoice): AccompanimentHit {
         val tick = loopBar * barTicks + (sound.start * barTicks).roundToInt()
         val endTick = loopBar * barTicks + (sound.end * barTicks).roundToInt()
         val random = Random(track * TRACK_SEED + tick)
@@ -43,7 +43,7 @@ internal class BackingTiming(beats: Int, private val bpm: Int, loopBars: Int) {
         val duration = millisOf(endTick - tick - delay).let { if (sound.emphasis == BackingSound.Emphasis.MUTED) minOf(it, MUTED_MILLIS) else it }
         return AccompanimentHit(
             tick = tick + delay,
-            hit = InstrumentHit(notes = notes, durationMillis = duration.coerceAtLeast(1), level = level, voice = voice),
+            hit = InstrumentHit(notes = notes, durationMillis = duration.coerceAtLeast(1), level = level, voice = voice, partners = partners),
         )
     }
 

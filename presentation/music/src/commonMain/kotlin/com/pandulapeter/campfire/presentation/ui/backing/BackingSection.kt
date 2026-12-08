@@ -19,9 +19,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_count_in_descrip
 import com.pandulapeter.campfire.presentation.resources.backing_drums
 import com.pandulapeter.campfire.presentation.resources.backing_keys
 import com.pandulapeter.campfire.presentation.resources.backing_pad
+import com.pandulapeter.campfire.presentation.resources.backing_plucked_strings
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
-import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
@@ -69,7 +69,7 @@ private val BackingMixKind.label
     get() = when (this) {
         BackingMixKind.DRUMS -> Res.string.backing_drums
         BackingMixKind.BASS -> Res.string.instrument_bass
-        BackingMixKind.GUITAR -> Res.string.instrument_guitar
+        BackingMixKind.GUITAR -> Res.string.backing_plucked_strings
         BackingMixKind.PAD -> Res.string.backing_pad
         BackingMixKind.KEYS -> Res.string.backing_keys
     }

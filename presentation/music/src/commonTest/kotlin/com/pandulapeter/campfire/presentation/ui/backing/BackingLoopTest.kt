@@ -221,4 +221,11 @@ class BackingLoopTest {
         assertEquals(BackingMixKind.KEYS, BackingMixKind.of(BackingInstrument.ORGAN))
         assertEquals(BackingMixKind.PAD, BackingMixKind.of(BackingInstrument.PAD))
     }
+
+    @Test
+    fun `the other plucked strings share the guitar’s row of the mixer`() {
+        val plucked = listOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE, BackingInstrument.MANDOLIN, BackingInstrument.BANJO)
+        assertEquals(setOf(BackingMixKind.GUITAR), plucked.map { BackingMixKind.of(it) }.toSet())
+        assertEquals("guitar", BackingMixKind.GUITAR.id)
+    }
 }

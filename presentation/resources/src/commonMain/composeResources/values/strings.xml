@@ -772,6 +772,7 @@
     <string name="backing_pad">Pad</string>
     <string name="backing_keys">Keys</string>
     <string name="backing_organ">Organ</string>
+    <string name="backing_plucked_strings">Plucked strings</string>
     <string name="backing">Backing</string>
     <string name="backing_style">Style</string>
     <string name="backing_style_none_for_meter">No built-in style is written in %1$s.</string>

@@ -772,6 +772,7 @@
     <string name="backing_pad">Flächenklang</string>
     <string name="backing_keys">Tasten</string>
     <string name="backing_organ">Orgel</string>
+    <string name="backing_plucked_strings">Zupfinstrumente</string>
     <string name="backing">Begleitung</string>
     <string name="backing_style">Stil</string>
     <string name="backing_style_none_for_meter">Kein mitgelieferter Stil ist im %1$s-Takt geschrieben.</string>
