@@ -33,11 +33,12 @@ public object ChordProGridSections {
 
     /** Every grid of [text] holding a line, in the order it writes them. */
     public fun sectionsOf(text: String): List<GridSection> = GridEnvironmentSpan.spansOf(text).map { span ->
+        val edit = GridEdit(text, span.lines)
         GridSection(
             environment = span.environment,
             label = GridShapes.labelOf(span.directiveValue),
-            bars = ChordProGridWriter.barsOf(text, span.environment),
-            passes = GridSectionPasses.passesOf(GridEdit(text, span.environment).written),
+            bars = ChordProGridWriter.barsOf(edit),
+            passes = GridSectionPasses.passesOf(edit.written),
         )
     }
 

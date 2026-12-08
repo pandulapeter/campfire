@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -272,6 +275,35 @@ class ChordProGridSectionsTest {
         val moved = ChordProGridSections.withSectionMoved(text, 1, -1).lines()
         assertEquals(listOf(start, "| D |"), moved.subList(0, 2))
         assertEquals(start, ChordProGridSections.withSectionRemoved(text, 0).lines()[0])
+    }
+
+    @Test
+    fun `the sections of a long chart are read in time growing with its length`() {
+        fun chartOf(sections: Int) = (0 until sections).joinToString("\n") { "{start_of_grid: label=\"S$it\"}\n| G | C |\n| D | G |\n{end_of_grid}\nWords" }
+        // Each section read by walking the text from its start again takes time growing with the square of the sections.
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::chartOf) { ChordProGridSections.sectionsOf(it) }
+        assertEquals(4_096, ChordProGridSections.sectionsOf(chartOf(4_096)).size)
+    }
+
+    @Test
+    fun `sections are numbered as the parser numbers grids whatever opens closes or empties them`() {
+        val text = text(
+            "{start_of_grid: label=\"A\"}", "| G |", "{end_of_grid}",
+            "{start_of_grid}", "", "{end_of_grid}",
+            "{start_of_grid}", "# a note", "{comment: Softly}", "{end_of_grid}",
+            "{start_of_grid-guitar}", "| C |", "{end_of_grid}",
+            "{sog-guitar}", "| F |", "{eog}",
+            "{start_of_grid: label=\"B\"}", "| D |",
+            "{start_of_verse}", "Words", "{end_of_verse}",
+            "{start_of_grid}", "| E |",
+        )
+        val parsed = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Section>()
+            .flatMap { it.lines }
+            .filterIsInstance<ChordProLine.Grid>()
+            .map { it.environment }
+            .distinct()
+        assertEquals(parsed, ChordProGridSections.sectionsOf(text).map { it.environment })
+        assertEquals(listOf("A", null, "B", null), ChordProGridSections.sectionsOf(text).map { it.label })
     }
 
     @Test

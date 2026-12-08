@@ -13,8 +13,11 @@ package com.pandulapeter.campfire.chordpro.grid
  * One grid of a text being edited by [ChordProGridWriter]: its lines as read, the bars [ChordProGridBars] reads in them,
  * and the lines rewritten or taken out so far, applied at once so that every index stays the one the text was read with.
  */
-internal class GridEdit(private val text: String, environment: Int) {
-    val lines = GridTextLines.linesOf(text, environment)
+internal class GridEdit(private val text: String, val lines: List<GridTextLine>) {
+
+    /** The grid [environment] of [text], or none where it has no such grid. */
+    constructor(text: String, environment: Int) : this(text, GridEnvironmentSpan.spansOf(text).getOrNull(environment)?.lines.orEmpty())
+
     val written = ChordProGridBars.linesOf(lines.map { it.text.tokens })
     private val edited = mutableMapOf<Int, GridLineText?>()
 

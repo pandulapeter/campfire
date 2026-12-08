@@ -13,11 +13,13 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
 /**
  * Where one grid environment is written in a text, as whole written lines: from its `{start_of_grid}` line ([start]) to
  * its `{end_of_grid}` line, or, for one left open, to the last line before the next environment starts or the text ends
- * ([end], inclusive). Numbered as [GridTextLines.linesOf] numbers environments: one holding no line numbers nothing.
+ * ([end], inclusive), and the [lines] it holds. Found as the parser finds environments, so that each is numbered as
+ * [com.pandulapeter.campfire.chordpro.model.ChordProLine.Grid.environment] numbers it: one holding no line numbers nothing.
  */
 internal class GridEnvironmentSpan(
     val environment: Int,
@@ -30,22 +32,34 @@ internal class GridEnvironmentSpan(
     /** The start directive's name as written (`sog`, `start_of_grid`), kept when the line is written again. */
     val directiveName: String,
     val directiveValue: String?,
+    /**
+     * Its lines (blank lines, directives, and `#` lines are no line of it), each one's place in the list being its
+     * [com.pandulapeter.campfire.chordpro.model.ChordProLine.Grid.line], each read with the margins its start line's
+     * shape gives it.
+     */
+    val lines: List<GridTextLine>,
 ) {
 
     companion object {
 
-        /** Every grid environment of [text] holding a line, in the order the text writes them. */
+        /**
+         * Every grid environment of [text] holding a line, in the order the text writes them, read in one walk: the one
+         * reading of where a grid starts, ends, and which lines are its own, which every edit of a grid goes by.
+         */
         fun spansOf(text: String): List<GridEnvironmentSpan> {
             val spans = mutableListOf<GridEnvironmentSpan>()
             var open: ChordProLineScanner.ScannedLine? = null
-            var hasLine = false
+            var margins: GridShapes.Margins? = null
+            var lines = mutableListOf<GridTextLine>()
             var lastLine = 0
             fun close(end: Int, isClosed: Boolean) {
                 val start = open ?: return
                 val directive = start.directive ?: return
-                if (hasLine) spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value)
+                if (lines.isNotEmpty()) {
+                    spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value, lines)
+                }
                 open = null
-                hasLine = false
+                lines = mutableListOf()
             }
             for (line in ChordProLineScanner.read(text)) {
                 lastLine = line.index + line.writtenLines.size - 1
@@ -57,13 +71,18 @@ internal class GridEnvironmentSpan(
                     val start = ChordProEnvironments.startOfEnvironment(directive.name)
                     if (start != null) {
                         close(line.index - 1, isClosed = false)
-                        if (start.lowercase() == ChordProVocabulary.GRID) open = line
+                        if (start.lowercase() == ChordProVocabulary.GRID) {
+                            open = line
+                            margins = GridShapes.marginsOf(directive.value)
+                        }
                     } else if (ChordProEnvironments.endOfEnvironment(directive.name) != null) {
                         close(line.index, isClosed = true)
                     }
                     continue
                 }
-                if (open != null && line.trimmed.isNotEmpty()) hasLine = true
+                if (open != null && line.trimmed.isNotEmpty()) {
+                    lines += GridTextLine(index = line.index, writtenLineCount = line.writtenLines.size, raw = line.raw, margins = margins)
+                }
             }
             close(lastLine, isClosed = false)
             return spans

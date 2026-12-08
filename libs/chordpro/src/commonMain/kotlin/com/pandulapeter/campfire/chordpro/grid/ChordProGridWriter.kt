@@ -30,8 +30,11 @@ public object ChordProGridWriter {
     private val signs = setOf(".", "%", "%%", "/")
 
     /** The written bars of the chord lines of grid [environment] of [text], in order; empty where the text has no such grid. */
-    public fun barsOf(text: String, environment: Int): List<GridLaneBar> {
-        val written = GridEdit(text, environment).written
+    public fun barsOf(text: String, environment: Int): List<GridLaneBar> = barsOf(GridEdit(text, environment))
+
+    /** The written bars of the chord lines of the grid [edit] reads, as [barsOf] gives them. */
+    internal fun barsOf(edit: GridEdit): List<GridLaneBar> {
+        val written = edit.written
         return written.flatMapIndexed { line, writtenLine ->
             if (writtenLine.isStrumRow) emptyList() else writtenLine.bars.mapIndexed { bar, writtenBar -> GridLaneBar(line, bar, cellsOf(writtenBar), writtenBar) }
         }
