@@ -78,6 +78,21 @@ class ChordProSyntaxTest {
     }
 
     @Test
+    fun `a label attribute is never read inside another attribute’s quoted value`() {
+        assertNull(ChordProEnvironments.label("title=\"a label='x'\""))
+        assertEquals("x", ChordProEnvironments.label("title=\"a\" label='x'"))
+    }
+
+    @Test
+    fun `a label attribute is read with spaces around its equals sign and by its exact name only`() {
+        assertEquals("x", ChordProEnvironments.label("label = \"x\""))
+        assertEquals("x", ChordProEnvironments.label("label= 'x'"))
+        assertNull(ChordProEnvironments.label("Label=\"x\""))
+        assertEquals("label=Intro", ChordProEnvironments.label("label=Intro"))
+        assertEquals("a", ChordProEnvironments.label("label=\"a\" label=\"b\""))
+    }
+
+    @Test
     fun `brackets are paired from the left`() {
         assertEquals(listOf(0..3 to "Am", 7..11 to "G/B"), ChordProDirectives.brackets("[Am]la [G/B]la").map { it.range to it.content })
         assertEquals(listOf(0..4 to "[Am"), ChordProDirectives.brackets("[[Am]").map { it.range to it.content })

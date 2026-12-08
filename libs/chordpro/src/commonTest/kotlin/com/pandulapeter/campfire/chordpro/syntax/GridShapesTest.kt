@@ -39,6 +39,19 @@ class GridShapesTest {
     }
 
     @Test
+    fun `a shape attribute is never read inside another attribute’s quoted value`() {
+        assertNull(GridShapes.shapeOf("note=\"a shape='1+4x2+4'\""))
+        assertEquals("1+4x2+4", GridShapes.shapeOf("label=\"A\" shape='1+4x2+4'"))
+    }
+
+    @Test
+    fun `a shape attribute is read in a value that is not all attributes`() {
+        assertEquals("1+4x2+4", GridShapes.shapeOf("Intro shape=\"1+4x2+4\""))
+        assertEquals("1+4x2+4", GridShapes.shapeOf("label=Intro shape = '1+4x2+4'"))
+        assertEquals("1+4", GridShapes.shapeOf("note=\"abc shape='1+4'"))
+    }
+
+    @Test
     fun `the older form’s shape is no part of the label`() {
         assertEquals("Intro", GridShapes.labelOf("1+4x2+4 Intro"))
         assertNull(GridShapes.labelOf("1+4x2+4"))

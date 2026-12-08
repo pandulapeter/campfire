@@ -107,6 +107,15 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a label is written beside an attribute whose quoted value says label and never inside it`() {
+        fun relabel(line: String, label: String?) = ChordProGridSections.withLabel(text(line, "| G |", "{end_of_grid}"), 0, label).lines().first()
+        assertEquals("{start_of_grid: note=\"no label='x'\" label=\"Chorus\"}", relabel("{start_of_grid: note=\"no label='x'\"}", "Chorus"))
+        assertEquals("{start_of_grid: note=\"a label='x'\"}", relabel("{start_of_grid: note=\"a label='x'\" label=\"B\"}", null))
+        assertEquals("{start_of_grid: a=\"1\" label=\"Y\" b=\"2\"}", relabel("{start_of_grid: a=\"1\" label = \"x\" b=\"2\"}", "Y"))
+        assertEquals("{start_of_grid: a=\"1\" b=\"2\"}", relabel("{start_of_grid: a=\"1\" label = \"x\" b=\"2\"}", null))
+    }
+
+    @Test
     fun `a label written over a start of grid continued on a second line replaces both lines`() {
         val text = text("{start_of_grid: shape=\"1+4+1\" \\", "label=\"A\"}", "| G |", "{end_of_grid}")
         assertEquals("A", ChordProGridSections.sectionsOf(text).single().label)

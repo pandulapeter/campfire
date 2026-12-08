@@ -12,14 +12,7 @@ package com.pandulapeter.campfire.chordpro.syntax
 /** The `{start_of_…}` and `{end_of_…}` environments and the labels they give their sections, see [startOfEnvironment]. */
 internal object ChordProEnvironments {
 
-    /**
-     * The `\\s` in this means the ASCII spaces on the JVM and on Kotlin/Native and every Unicode space in a browser,
-     * unlike [ChordProTokens.words]. It is left that way because the difference only ever fails in one direction: a
-     * value with a non-breaking space in front of `label=` finds no label on some platforms, and [label] then gives
-     * none rather than a wrong one.
-     */
-    private val labelAttributeRegex = Regex("(?:^|\\s)label\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')")
-
+    const val LABEL = "label"
     const val START_OF_PREFIX = "start_of_"
     const val END_OF_PREFIX = "end_of_"
 
@@ -55,8 +48,63 @@ internal object ChordProEnvironments {
     fun label(value: String?): String? {
         val trimmedValue = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         if (!isAttributes(trimmedValue)) return trimmedValue
-        val match = labelAttributeRegex.find(trimmedValue) ?: return null
-        return match.groupValues[1].ifEmpty { match.groupValues[2] }.takeIf { it.isNotEmpty() }
+        return attributeOf(trimmedValue, LABEL)?.value?.takeIf { it.isNotEmpty() }
+    }
+
+    /** One `name="value"` attribute of a directive's value, as [attributesOf] finds it. */
+    class Attribute(
+        val name: String,
+        /** Where its name starts in the value. */
+        val start: Int,
+        /** What stands between its quotes. */
+        val value: String,
+        /** Just after its closing quote. */
+        val end: Int,
+    )
+
+    /** The first attribute of [value] named exactly [name] (case matters), as [attributesOf] finds them. */
+    fun attributeOf(value: String, name: String) = attributesOf(value).firstOrNull { it.name == name }
+
+    /**
+     * Every `name="value"` attribute (either quote, any spaces around the `=`) of [value], in order, whether or not the
+     * whole value is attributes. Read a word at a time, a word starting at the value's start or after a space: one that
+     * is a name, an `=`, and a quoted value that closes is an attribute, and the walk goes on after its closing quote;
+     * anything else (a bare word, `a=b`, a quote never closed) is passed over up to the next space. So nothing inside an
+     * attribute's quoted value is ever taken for an attribute. Spaces are the ASCII ones on every platform, as
+     * [isAttributes] reads them, and the walk is linear in the value's length for the reason its KDoc gives.
+     */
+    fun attributesOf(value: String): Sequence<Attribute> = sequence {
+        // A quote with no closing one after some position has none after any later one either, so each is looked for to
+        // the end of the value at most once.
+        val unclosed = mutableSetOf<Char>()
+        var index = value.skipSpaces(0)
+        while (index < value.length) {
+            val attribute = value.attributeAt(index, unclosed)
+            if (attribute != null) {
+                yield(attribute)
+                index = attribute.end
+            }
+            while (index < value.length && value[index] !in ASCII_SPACES) index++
+            index = value.skipSpaces(index)
+        }
+    }
+
+    private fun String.attributeAt(start: Int, unclosed: MutableSet<Char>): Attribute? {
+        if (!this[start].isNameStart()) return null
+        var index = start + 1
+        while (index < length && this[index].isNamePart()) index++
+        val name = substring(start, index)
+        index = skipSpaces(index)
+        if (index == length || this[index] != '=') return null
+        index = skipSpaces(index + 1)
+        val quote = getOrNull(index)?.takeIf { it == '"' || it == '\'' } ?: return null
+        if (quote in unclosed) return null
+        val closing = indexOf(quote, startIndex = index + 1)
+        if (closing < 0) {
+            unclosed += quote
+            return null
+        }
+        return Attribute(name, start, substring(index + 1, closing), closing + 1)
     }
 
     /**

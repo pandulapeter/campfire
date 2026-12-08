@@ -16,8 +16,6 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 /** The `{start_of_grid}` line of a section written with a new label, every other thing it says kept. */
 internal object GridSectionLabels {
 
-    private val labelAttributeRegex = Regex("(^|\\s+)label\\s*=\\s*(?:\"[^\"]*\"|'[^']*')")
-
     /**
      * The start directive [name] (as written) with [value] (as written) labelling its grid [label], or no label where that
      * is null or blank. An attribute value keeps its other attributes, the label's replaced where it stands or added
@@ -31,16 +29,23 @@ internal object GridSectionLabels {
         val written = when {
             trimmed.isEmpty() -> wanted.orEmpty()
             ChordProEnvironments.isAttributes(trimmed) -> {
-                val match = labelAttributeRegex.find(trimmed)
+                val attribute = ChordProEnvironments.attributeOf(trimmed, ChordProEnvironments.LABEL)
                 when {
-                    match == null -> listOfNotNull(trimmed, wanted).joinToString(" ")
-                    wanted == null -> trimmed.removeRange(match.range).trim()
-                    else -> trimmed.replaceRange(match.range, match.groupValues[1] + wanted)
+                    attribute == null -> listOfNotNull(trimmed, wanted).joinToString(" ")
+                    wanted == null -> trimmed.removeRange(trimmed.spacesBefore(attribute.start), attribute.end).trim()
+                    else -> trimmed.replaceRange(attribute.start, attribute.end, wanted)
                 }
             }
             else -> listOfNotNull(GridShapes.shapeOf(trimmed)?.let { "shape=" + quoted(it) }, wanted).joinToString(" ")
         }
         return if (written.isEmpty()) "{$name}" else "{$name: $written}"
+    }
+
+    /** Where the run of whitespace ending at [index] starts, so that a label taken out takes the space before it along. */
+    private fun String.spacesBefore(index: Int): Int {
+        var start = index
+        while (start > 0 && this[start - 1].isWhitespace()) start--
+        return start
     }
 
     private fun quoted(text: String) = when {

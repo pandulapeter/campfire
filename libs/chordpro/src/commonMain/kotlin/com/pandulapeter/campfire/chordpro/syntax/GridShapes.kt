@@ -17,11 +17,11 @@ package com.pandulapeter.campfire.chordpro.syntax
  */
 internal object GridShapes {
 
+    private const val SHAPE = "shape"
+
     /** The margins a shape gives a grid's lines, in cells; 0 for a side it gives none. */
     data class Margins(val left: Int, val right: Int)
 
-    /** Read as [ChordProEnvironments] reads a label attribute, and for the same reason. */
-    private val shapeAttributeRegex = Regex("(?:^|\\s)shape\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')")
     private val shapeRegex = Regex("(?:(\\d{1,4})\\+)?\\d{1,4}(?:[xX]\\d{1,4})?(?:\\+(\\d{1,4}))?")
 
     /** The margins the value of a `{start_of_grid}` gives its lines, or null where it names no shape. */
@@ -34,7 +34,7 @@ internal object GridShapes {
     /** The shape the value of a `{start_of_grid}` names, as an attribute or in the older form, or null where it names none. */
     fun shapeOf(value: String?): String? {
         val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        return shapeAttributeRegex.find(trimmed)?.let { match -> match.groupValues[1].ifEmpty { match.groupValues[2] } } ?: legacyShapeOf(trimmed)
+        return ChordProEnvironments.attributeOf(trimmed, SHAPE)?.value ?: legacyShapeOf(trimmed)
     }
 
     /**
