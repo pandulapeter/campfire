@@ -593,7 +593,8 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   frames.
   - **Syntax highlighting, errors above all, shared with the editor** (the owner's): the field, its
     `ChordProOutputTransformation`, and the token cache move from `:presentation:feature-editor` into
-    `:presentation:song-view` (moved verbatim first, into packages of their own), so the editor and the Backing screen
+    `:presentation:song-view` (moved verbatim first, into packages of their own: done, `ui/chordProField`), so the
+    editor and the Backing screen
     highlight one way. The highlighter
     (`ChordProHighlighter`, in `:libs:chordpro`'s `edit/` package) learns the backing lines (`{x_campfire_style}`, `{x_campfire_track}`:
     the instrument, the steps, a track's name) and a grid's cells and repeat signs; and **problems** in the error
@@ -605,7 +606,8 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   - **One home for the shared controls**: `:presentation:song-view`, the highest shared module, which every feature
     sees and which sees the chord pickers and section kinds below it, takes the text field and its highlighting and the
     chart's controls (`ChordLane`, the section and bar sheets, out of `:presentation:feature-backing`), each in a
-    package of its own, so the roadmap's interactive editor reuses them and neither moves twice.
+    package of its own (done: `ui/chordProField` and `ui/chart`), so the roadmap's interactive editor reuses them and
+    neither moves twice.
   - **Problems need positions**, which the readers do not report today: `ChordProBacking` reads totally,
     `GridSectionPasses.passesOf` answers null alike for a volta, an inner repeat, an unclosed `|:`, a `:|` with no
     `|:`, and a count followed by text, and `GridWrittenBar` and `GridWrittenLine` carry no text ranges. The step builds

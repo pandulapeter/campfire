@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosi
  * while it slides out, and Ctrl / Cmd + S, which presses a sheet's Save, never presses it.
  */
 @Composable
-internal fun SheetRemoveButton(
+fun SheetRemoveButton(
     onRemove: () -> Unit,
     close: () -> Unit,
 ) {

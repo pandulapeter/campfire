@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * @param chordBefore The chord sounding before a cell, which a holding cell split in halves starts from.
  */
 @Composable
-internal fun BackingBarSheet(
+fun BackingBarSheet(
     number: Int,
     cells: List<List<String>>,
     chordBefore: (cell: Int) -> String?,

@@ -25,6 +25,8 @@ kotlin {
             implementation(project(":libs:tuner:api"))
             // A song's pictures, drawn from the memory cache the covers share.
             implementation(libs.coil.compose)
+            // The chart's sections are reordered by dragging, as a setlist's songs are.
+            implementation(libs.compose.reorderable)
         }
         desktopTest {
             // The round-trip tests and the field's arrow keys' properties read the song corpus :libs:chordpro's own round

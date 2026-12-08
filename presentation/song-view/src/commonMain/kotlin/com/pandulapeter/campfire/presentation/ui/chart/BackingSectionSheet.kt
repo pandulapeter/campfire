@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,7 +72,7 @@ import org.jetbrains.compose.resources.painterResource
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
 @Composable
-internal fun BackingSectionSheet(
+fun BackingSectionSheet(
     title: String,
     label: String?,
     passes: Int?,

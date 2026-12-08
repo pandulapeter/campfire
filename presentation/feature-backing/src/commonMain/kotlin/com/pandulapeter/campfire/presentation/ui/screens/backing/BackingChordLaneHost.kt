@@ -9,6 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
+import com.pandulapeter.campfire.presentation.ui.chart.BackingSectionSheet
+import com.pandulapeter.campfire.presentation.ui.chart.BackingBarSheet
+import com.pandulapeter.campfire.presentation.ui.chart.BackingChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.editableCellsOf
+import com.pandulapeter.campfire.presentation.ui.chart.chordBefore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue

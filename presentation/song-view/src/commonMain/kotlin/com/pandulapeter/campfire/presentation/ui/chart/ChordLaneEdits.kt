@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
  * Every edit below is one a grid can say: a cell holds one chord, two splitting it in halves (`C~G`), or none, holding
  * the chord before (`.`); a half never holds, since `C~.` is no grid syntax.
  */
-internal fun editableCellsOf(bar: GridLaneBar) = bar.cells.ifEmpty { listOf(emptyList()) }
+fun editableCellsOf(bar: GridLaneBar) = bar.cells.ifEmpty { listOf(emptyList()) }
 
 /**
  * [this] divided into [count] cells covering the same bar: each new cell starts with the chord of the cell starting
@@ -69,7 +69,7 @@ internal fun List<List<String>>.withCellJoined(cell: Int): List<List<String>> {
  * looking back through the bar and the bars before; null where none is written before it. A bar a sign repeats is
  * passed over, holding no cells of its own.
  */
-internal fun chordBefore(bars: List<GridLaneBar>, bar: Int, cell: Int): String? {
+fun chordBefore(bars: List<GridLaneBar>, bar: Int, cell: Int): String? {
     bars.getOrNull(bar)?.cells?.take(cell)?.lastOrNull { it.isNotEmpty() }?.let { return it.last() }
     return (minOf(bar, bars.size) - 1 downTo 0).firstNotNullOfOrNull { index -> bars[index].cells.lastOrNull { it.isNotEmpty() }?.last() }
 }

@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,13 +26,13 @@ import sh.calvin.reorderable.ReorderableColumn
 /**
  * The chord lane under the step grid, a chart of the draft's sections: each its name (with the times it plays), which
  * opens its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
- * being heard lit, and Add bar after its last; under them Add section. Its head, the tempo and the key, is [BackingSongControls]. A bar is as wide as its names need
+ * being heard lit, and Add bar after its last; under them Add section. Its head, the tempo and the key, is the Backing screen's `BackingSongControls`. A bar is as wide as its names need
  * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
  * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
  * step grid's time does, the names, tooltips, and the title in the app's direction.
  */
 @Composable
-internal fun BackingChordLane(
+fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
     sectionDragScroll: SectionDragScroll,

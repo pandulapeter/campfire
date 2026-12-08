@@ -1,12 +1,13 @@
 # Keep each chart section's state with the section, so that its bars do not slide after a move
 
 **Kind:** bug (incidental animation)  ·  **Severity:** low  ·  **Platforms:** all
-**Files:** `…/backing/BackingChordLane.kt` (the `ReorderableColumn`), `…/backing/BackingChordLaneHost.kt`,
-a new `…/backing/SectionSlots.kt`, `presentation/feature-backing/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/SectionSlotsTest.kt` (new),
+**Files:** `…/chart/BackingChordLane.kt` (the `ReorderableColumn`), `…/backing/BackingChordLaneHost.kt`,
+a new `…/chart/SectionSlots.kt`, `presentation/song-view/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/chart/SectionSlotsTest.kt` (new),
 `tools/screenshots/src/test/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/BackingSectionDragTest.kt`
-(plan 22's file; create it if this plan runs first), `…/backing/CLAUDE.md` ("The chord lane")
+(plan 22's file; create it if this plan runs first), `…/chart/CLAUDE.md`
 
-(`…/backing/` is `presentation/feature-backing/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/`.)
+(`…/backing/` is `presentation/feature-backing/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/screens/backing/`, `…/chart/`
+`presentation/song-view/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/chart/`.)
 
 **Challenged:** amended, not dropped — the code does prove a visible slide: the library's slots are positional, every
 bar and each section's Add bar button carry `animatePlacement` (whose own KDoc rules it out for reused items), and two
@@ -89,7 +90,7 @@ the new content placed at once is the right first frame.
    and its translation) to the slot. With plan 22 landed, the handles' coordinate holders and detectors are
    remembered inside this `key`, so a place made again gets new ones.
 
-In `…/backing/CLAUDE.md`'s "The chord lane", add: a place whose section came from another place is composed again, so
+In `…/chart/CLAUDE.md`, add: a place whose section came from another place is composed again, so
 a moved section's bars and its Add bar button never slide (`slotGenerationsOf`); a section edited where it stands keeps
 its bars' animations.
 

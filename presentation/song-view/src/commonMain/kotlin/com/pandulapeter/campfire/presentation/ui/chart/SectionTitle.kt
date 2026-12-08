@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.grid.GridSection
@@ -17,4 +17,4 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 
 /** What a section is called on screen: its label, or its number among the sections where it has none. */
 @Composable
-internal fun sectionTitleOf(section: GridSection, index: Int) = section.label ?: stringResource(Res.string.backing_section_untitled, index + 1)
+fun sectionTitleOf(section: GridSection, index: Int) = section.label ?: stringResource(Res.string.backing_section_untitled, index + 1)

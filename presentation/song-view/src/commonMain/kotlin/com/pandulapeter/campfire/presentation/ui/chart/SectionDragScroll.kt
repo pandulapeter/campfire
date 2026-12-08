@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -34,7 +34,7 @@ import sh.calvin.reorderable.DragGestureDetector
  * zone and the page can still move that way: one waiting on every frame for the whole drag would keep a UI test from
  * ever idling. Its fields are read only in the gesture, never in composition.
  */
-internal class SectionDragScroll(private val scrollState: ScrollState) {
+class SectionDragScroll(private val scrollState: ScrollState) {
 
     /** The page's viewport in the window, where the edges the finger is measured against are. */
     var viewport = Rect.Zero

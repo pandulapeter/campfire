@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
  * the written ones. A bar is named by its index among [bars], every section's bars one after another.
  */
 @Immutable
-internal data class ChordLane(
+data class ChordLane(
     val sections: List<GridSection>,
     private val heard: List<HeardBar>,
 ) {
@@ -139,7 +139,7 @@ internal data class ChordLane(
 
 /** A bar as it is heard, named by its grid, its line, and its index there, as the written bars name theirs. */
 @Immutable
-internal data class HeardBar(val environment: Int, val line: Int, val bar: Int)
+data class HeardBar(val environment: Int, val line: Int, val bar: Int)
 
 /** How many bars a section added on the lane starts with: a row of a chart. */
 private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
@@ -148,10 +148,10 @@ private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
  * The chord lane of [text]'s grids, or null where it has none. A grid where no chord sounds is a section of the lane like
  * any other, played with its drums and lit as it plays.
  */
-internal fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text))
+fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text))
 
 /** [chordLaneOf] the text [reading] has read, its grids taken from the reading's one parse. */
-internal fun chordLaneOf(reading: BackingDraftReading): ChordLane? {
+fun chordLaneOf(reading: BackingDraftReading): ChordLane? {
     val sections = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
     val heard = ChordProGrids.gridsOf(reading.song).flatMap { grid -> grid.bars.map { HeardBar(grid.environment, it.line, it.bar) } }
     return ChordLane(sections = sections, heard = heard)
