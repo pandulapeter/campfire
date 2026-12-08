@@ -80,6 +80,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.settings_features
@@ -546,7 +547,7 @@ internal class BackingFlowTest {
     }
 
     @Test
-    fun `a muted track’s head says so and a track left out of a solo says it is not heard`() = runAppTest {
+    fun `a muted track’s head says so, a track left out of a solo says it is not heard, and another instrument renames a row`() = runAppTest {
         openBacking()
         val bass = string(Res.string.instrument_bass)
         val guitar = string(Res.string.instrument_guitar)
@@ -567,6 +568,17 @@ internal class BackingFlowTest {
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_track_not_heard) }
         assertEquals(string(Res.string.backing_track_soloed), stateOf(guitar))
+
+        // Another instrument picked in a track's sheet is that row's from then on, its head named for it.
+        val mandolin = string(Res.string.instrument_mandolin)
+        tap(trackHead(guitar))
+        val mandolinChip = hasText(mandolin) and hasClickAction() and inSheet
+        onNode(mandolinChip).performScrollTo()
+        tap(mandolinChip)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(trackHead(mandolin)).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodes(trackHead(guitar)).fetchSemanticsNodes().isEmpty(), "The guitar row kept its name.")
+        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("mandolin") == true }
     }
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */
