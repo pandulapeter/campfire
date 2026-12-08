@@ -137,6 +137,13 @@ class BackingArrangerTest {
     }
 
     @Test
+    fun `a chart longer than a loop holds plays its first bars`() {
+        val bar = bars("| C |").single()
+        val accompaniment = arrange(List(5_000) { bar }, "bass: R . . .")
+        assertEquals(4_096, accompaniment.bars)
+    }
+
+    @Test
     fun `voice leading moves each voice of a progression to the nearest inversion`() {
         val voicings = arrange(bars("| C | F | G | C |"), "pad: ~").hits.placed(0, 1920, 3840, 5760)
         assertEquals(listOf(60, 64, 67), voicings.first())

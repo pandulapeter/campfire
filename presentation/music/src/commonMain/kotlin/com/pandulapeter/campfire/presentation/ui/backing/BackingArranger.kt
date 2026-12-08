@@ -23,8 +23,9 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
  * engine's loop: one track for each of the style's tracks, in its order, a track on an instrument Campfire does not know
  * muted (no hits, at level 0), so a mixer's rows can follow the style's. The rules are `ui/backing/CLAUDE.md`'s.
  *
- * Null where the style is written for another meter than [BackingSetting.timeSignature], or there is no bar: the caller
- * plays [playedStyleOf] instead, which is the style itself where it fits and the automatic one of the meter otherwise.
+ * Only the first [MAX_LOOP_BARS] bars are heard. Null where the style is written for another meter than
+ * [BackingSetting.timeSignature], or there is no bar: the caller plays [playedStyleOf] instead, which is the style itself
+ * where it fits and the automatic one of the meter otherwise.
  *
  * @param guitarVoicingOf The shape a guitar track plays a chord name with, as `ui/chords` picks it for the standard
  *   guitar (the song's `{define}`, then the player's pick, then the app's first), or null for a close voicing of its tones.
@@ -36,7 +37,9 @@ fun arrangeBacking(
     guitarVoicingOf: (chordName: String) -> ChordVoicing?,
 ): Accompaniment? {
     if (bars.isEmpty() || !style.fits(setting.timeSignature)) return null
-    val loopBars = loopBarsOf(bars.size, style.tracks)
+    // Every grid of a chart is heard one after another, so a text of several long grids could pass what one loop holds.
+    val heard = bars.take(MAX_LOOP_BARS.toInt())
+    val loopBars = loopBarsOf(heard.size, style.tracks)
     val timing = BackingTiming(beats = setting.timeSignature.beats, bpm = setting.bpm.coerceAtLeast(1), loopBars = loopBars)
     val chords = mutableMapOf<String, SoundingChord?>()
     val chordOf = { name: String -> chords.getOrPut(name) { soundingChordOf(name, setting.capo, guitarVoicingOf) } }
@@ -44,8 +47,8 @@ fun arrangeBacking(
         val instrument = track.kind ?: return@mapIndexed AccompanimentTrack(hits = emptyList(), level = 0f)
         val notes = BackingInstrumentNotes(instrument, chordOf)
         val written = (0 until loopBars).map { loopBar ->
-            val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(bars, loopBar) else null
-            soundsOf(track.pattern, bars, loopBar, setting.timeSignature.beats, instrument == BackingInstrument.BASS, previousChord)
+            val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(heard, loopBar) else null
+            soundsOf(track.pattern, heard, loopBar, setting.timeSignature.beats, instrument == BackingInstrument.BASS, previousChord)
         }
         val sounds = if (notes.voice.isHeld) heldOverBarLines(written, barMillis = timing.barMillis) else written
         val hits = sounds.flatMapIndexed { loopBar, barSounds ->
@@ -93,5 +96,5 @@ private fun loopBarsOf(gridBars: Int, tracks: List<BackingTrack>): Int {
 
 private tailrec fun gcd(a: Long, b: Long): Long = if (b == 0L) a else gcd(b, a % b)
 
-/** As many bars as `ChordProGridPlayback` hears in one grid at most. */
+/** The most bars one loop holds: the first of a longer chart are heard, and no pattern lengthens a loop past it. */
 private const val MAX_LOOP_BARS = 4_096L

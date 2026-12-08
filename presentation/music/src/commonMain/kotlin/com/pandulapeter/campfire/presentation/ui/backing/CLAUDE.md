@@ -96,7 +96,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
   bars late (the engine leaves a ringing hit to finish); never across the loop's end, nor past the engine's longest held
   sound (16 s), the next bar then striking it again. A guitar's or a bass's `~` is struck every bar.
 - **The loop** is as long as the grid and every pattern take to come round together (past 4,096 bars, the grid's
-  length). Each style track is one engine track in its order; an unknown instrument is an empty one at level 0.
+  length); a chart's grids are heard one after another, its first 4,096 bars at most. Each style track is one engine
+  track in its order; an unknown instrument is an empty one at level 0.
 - **Humanizing** is seeded by track and tick, so the same input gives the same hits and an edit leaves the other hits
   as they were. A hit is only moved later (drums at most 4 ms, the rest 10 ms, never past a quarter of its length or
   the loop's end) and shortened by as much, so a held chord still ends on its change.
