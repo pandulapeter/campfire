@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,7 +29,6 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
-import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -42,11 +43,12 @@ import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIcon
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 
 /**
- * The groovebox: the draft's backing played while it is edited on one surface. Pinned at the top, the tempo, a
- * floating pill of the click and the Preferences (opened on the page of the backing's count-in and mix) on the search
- * pill's spot, and play and stop (on the New button's spot, as the Metronome's), then the style; under them the step grid
- * scrolls, every bar of the pattern in one row. Every edit is written into the draft's ChordPro text (`BackingDraftText`) and,
- * while it plays, reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
+ * The groovebox: the draft's backing played while it is edited. Pinned at the top, the tempo, a floating pill of Undo,
+ * Redo, the click, and the Preferences (opened on the page of the backing's count-in and mix) on the search pill's spot,
+ * and play and stop (on the New button's spot, as the Metronome's); under them two tabs, the Groove (the style and its
+ * step grid) and the Chart (the key and the sections), each with a preview of the ChordPro it writes. Every edit is
+ * written into the draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the next beat,
+ * the loop keeping its place, whichever tab is open. Nothing here writes into the library.
  */
 @Composable
 fun BackingScreen(
@@ -59,14 +61,15 @@ fun BackingScreen(
     val player = controller.backingPlayer
     val text by controller.backingDraft.text.collectAsStateWithLifecycle()
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
-    val loop by player.loop.collectAsStateWithLifecycle()
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
     val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
     val scrollState = rememberRetainedScrollState(scrollPosition)
+    val chartScrollState = rememberScrollState()
+    val pagerState = rememberPagerState { BackingTab.entries.size }
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Backing,
-        scrollState = scrollState,
+        scrollState = if (pagerState.targetPage == BackingTab.CHART.ordinal) chartScrollState else scrollState,
         onSelectDestination = holders.selectTopLevelDestination,
     )
     // The draft is read with the preferences, which the launch screen waits for, so this is never seen in practice.
@@ -79,7 +82,6 @@ fun BackingScreen(
     val timeSignature = remember(draft) { BackingDraftText.timeSignatureOf(draft) }
     val key = remember(draft) { BackingDraftText.keyOf(draft) }
     val grid = remember(style) { style?.let(::stepGridOf) }
-    val trackMix by player.trackMix.collectAsStateWithLifecycle()
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val opened = openedTrack
     if (style != null && grid != null && opened != null) {
@@ -112,57 +114,31 @@ fun BackingScreen(
             onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
         )
-        BackingSettingsRow(
-            style = style,
-            timeSignature = timeSignature,
-            onStylePicked = { picked: BackingStyle ->
-                println("Backing style picked: built-in")
-                // The mix was set for the tracks of the style replaced, which the picked one's need not match.
-                player.updateTrackMix { BackingTrackMix() }
-                edits.change { current -> BackingDraftText.withStyle(current, picked) }
-            },
-            onTimeSignatureChanged = { picked, opening ->
-                if (picked != timeSignature) {
-                    println("Backing time signature changed: $picked")
-                    edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.style) }
-                }
-            },
+        BackingTabPager(
+            modifier = Modifier.weight(1f),
+            pagerState = pagerState,
             contentPadding = contentPadding.only(start = true, end = true),
-        )
-        if (style != null && grid != null) {
-            BackingStepGrid(
-                modifier = Modifier.weight(1f),
-                grid = grid,
-                heardBeat = player.heardBeat,
-                loop = loop,
-                scrollState = scrollState,
-                trackMix = trackMix,
-                onCellChanged = { track, bar, step, change ->
-                    println("Backing step edited")
-                    edits.changeStyle { current, currentGrid -> current.withCell(currentGrid, track = track, bar = bar, step = step, change = change) }
-                },
-                onTrackHeadClicked = { openedTrack = it },
-                onTrackAdded = { instrument ->
-                    println("Backing track added: ${instrument.id}")
-                    edits.changeStyle { current, currentGrid -> current.withTrackAdded(currentGrid, instrument) }
-                },
-                onPatternBarsPicked = { bars ->
-                    println("Backing pattern made $bars bars long")
-                    edits.changeStyle { current, currentGrid -> current.withPatternBars(currentGrid, bars) }
-                },
-                contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-            ) {
-                BackingChordLaneHost(
+        ) { tab ->
+            when (tab) {
+                BackingTab.GROOVE -> BackingGroovePage(
+                    draft = draft,
+                    style = style,
+                    grid = grid,
+                    timeSignature = timeSignature,
+                    player = player,
+                    edits = edits,
+                    scrollState = scrollState,
+                    onTrackHeadClicked = { openedTrack = it },
+                    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
+                )
+                BackingTab.CHART -> BackingChartPage(
                     draft = draft,
                     key = key,
-                    heardBeat = player.heardBeat,
-                    loop = loop,
+                    player = player,
+                    edits = edits,
                     userPreferences = holders.userPreferences,
-                    onDraftChanged = { change -> edits.change(change = change) },
-                    onKeyMoved = { semitones ->
-                        println("Backing key moved")
-                        edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
-                    },
+                    scrollState = chartScrollState,
+                    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 )
             }
         }
@@ -236,6 +212,3 @@ private fun rememberClickBeat(controller: MetronomeController, isClickSounding: 
 
 /** What the tempo's steps, taps, and typed values merge by, so that a run of them is undone as one. */
 private const val TEMPO_EDIT = "tempo"
-
-/** What the key's steps merge by, so that a run of them is undone as one. */
-private const val KEY_EDIT = "key"

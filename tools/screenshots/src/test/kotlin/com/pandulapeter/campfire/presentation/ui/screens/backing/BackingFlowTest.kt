@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -59,6 +60,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
+import com.pandulapeter.campfire.presentation.resources.backing_tab_chart
+import com.pandulapeter.campfire.presentation.resources.backing_tab_groove
+import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
@@ -100,6 +104,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
+import org.jetbrains.compose.resources.StringResource
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -123,13 +128,20 @@ internal class BackingFlowTest {
         val firstStep = step(string(Res.string.instrument_bass), 2)
         val thirdBar = laneBar(3)
         val unlitStep = colorOf(firstStep)
+        openTab(Res.string.backing_tab_chart)
         val unlitBar = colorOf(thirdBar)
 
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         metronome.beat(beatIndex = 0, accompanimentBar = 2)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(firstStep) != unlitStep && colorOf(thirdBar) != unlitBar }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(thirdBar) != unlitBar }
+        // A tab switch neither stops nor restarts the loop.
+        openTab(Res.string.backing_tab_groove)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(firstStep) != unlitStep }
+        openTab(Res.string.backing_tab_chart)
+        assertEquals(1, metronome.starts, "A tab switch started the backing over.")
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing, "A tab switch stopped the backing.")
 
         tap(laneBar(2))
         tap(hasText("A") and hasClickAction())
@@ -146,7 +158,28 @@ internal class BackingFlowTest {
 
         restart()
         openBacking()
+        openTab(Res.string.backing_tab_chart)
         assertEquals("A", onNode(laneBar(2)).fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+    }
+
+    @Test
+    fun `each tab previews what it writes, the chart without the style and the groove its style alone`() = runAppTest {
+        openBacking()
+        val preview = hasText(string(Res.string.song_editor_preview)) and hasClickAction()
+        val chart = hasText("{start_of_grid}", substring = true)
+        val style = hasText("{x_campfire_style:", substring = true)
+        openTab(Res.string.backing_tab_chart)
+        onAllNodes(preview)[onScreen(preview).single()].performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onScreen(chart).isNotEmpty() }
+        onAllNodes(chart)[onScreen(chart).single()].assert(hasText(BackingDraftText.STARTING_GRID, substring = true))
+        assertTrue(onScreen(hasText("x_campfire", substring = true)).isEmpty(), "The chart's preview shows the style.")
+
+        openTab(Res.string.backing_tab_groove)
+        // Each tab keeps its own choice: the Groove's is still Edit, its step grid shown.
+        assertTrue(onScreen(step(string(Res.string.instrument_bass), 1)).isNotEmpty(), "The Groove took the Chart's choice.")
+        onAllNodes(preview)[onScreen(preview).single()].performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onScreen(style).isNotEmpty() }
+        assertTrue(onScreen(chart).isEmpty(), "The groove's preview shows the chart.")
     }
 
     @Test
@@ -222,6 +255,7 @@ internal class BackingFlowTest {
         extraPreferences = mapOf("backingDraft" to JsonPrimitive(longChordsDraft())),
     ) {
         openBacking()
+        openTab(Res.string.backing_tab_chart)
         repeat(3) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
         waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{key: C}") == false }
         waitForIdle()
@@ -265,6 +299,7 @@ internal class BackingFlowTest {
     @Test
     fun `the last bar’s sheet slides out after its removal`() = runAppTest {
         openBacking()
+        openTab(Res.string.backing_tab_chart)
         onNode(laneBar(4)).performScrollTo()
         tap(laneBar(4))
         val inSheet = hasAnyAncestor(isDialog())
@@ -413,7 +448,9 @@ internal class BackingFlowTest {
         val first = step(1).getBoundsInRoot()
         assertTrue(head.right <= first.left, "A head is not left of its steps.")
         assertTrue(first.right <= step(2).getBoundsInRoot().left, "Step 1 is not left of step 2.")
+        openTab(Res.string.backing_tab_chart)
         assertTrue(onNode(laneBar(1)).getBoundsInRoot().right <= onNode(laneBar(2)).getBoundsInRoot().left, "Bar 1 is not left of bar 2.")
+        openTab(Res.string.backing_tab_groove)
 
         step(1).performTouchInput { swipeLeft() }
         waitForIdle()
@@ -497,6 +534,23 @@ internal class BackingFlowTest {
         return SemanticsMatcher("step $number") { node ->
             node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith(prefix) && it.endsWith(suffix) }
         } and hasClickAction()
+    }
+
+    /**
+     * The indices among [matcher]'s nodes of those inside the window: the page of the other tab is composed beside it,
+     * outside the window, so a control both pages have is matched twice.
+     */
+    private fun AppTestScope.onScreen(matcher: SemanticsMatcher): List<Int> {
+        val window = onRoot().fetchSemanticsNode().boundsInRoot
+        return onAllNodes(matcher).fetchSemanticsNodes().withIndex()
+            .filter { (_, node) -> node.boundsInRoot.width > 0f && node.boundsInRoot.left < window.right && node.boundsInRoot.right > window.left }
+            .map { it.index }
+    }
+
+    /** Picks the Backing screen's tab named [name] and waits for its page to come to rest. */
+    private fun AppTestScope.openTab(name: StringResource) {
+        tap(hasText(string(name)) and hasClickAction())
+        waitForIdle()
     }
 
     private fun AppTestScope.laneBar(number: Int) = hasContentDescription(string(Res.string.backing_bar, number)) and hasClickAction()

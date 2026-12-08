@@ -55,7 +55,7 @@ import kotlinx.coroutines.flow.collectLatest
  * cell being heard is lit, worked out per frame from the last beat heard and the tempo, so that nothing per step comes
  * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
  * while another plays. A head opens its track's sheet, and Add track and the pattern's length follow the rows
- * ([StepGridFooter]), then [chordLane], scrolling with them.
+ * ([StepGridFooter]), scrolling with them.
  */
 @Composable
 internal fun BackingStepGrid(
@@ -70,7 +70,6 @@ internal fun BackingStepGrid(
     onTrackAdded: (BackingInstrument) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
     contentPadding: PaddingValues,
-    chordLane: @Composable () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val litStep = rememberLitStep(grid = grid, heardBeat = heardBeat, loop = loop)
@@ -109,7 +108,6 @@ internal fun BackingStepGrid(
                 onTrackAdded = onTrackAdded,
                 onPatternBarsPicked = onPatternBarsPicked,
             )
-            chordLane()
         }
     }
 }

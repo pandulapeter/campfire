@@ -809,6 +809,8 @@
     <string name="backing_click_silence">Ztlumit metronom</string>
     <string name="backing_hold">drženo</string>
     <string name="backing_track_locked">zde nelze upravit</string>
+    <string name="backing_tab_groove">Rytmus</string>
+    <string name="backing_tab_chart">Akordy</string>
     <string name="backing_count_in">Odpočítání</string>
     <string name="backing_count_in_description">Takty kliknutí, než se doprovod rozběhne z ticha</string>
     <string name="backing_count_in_off">Vypnuto</string>

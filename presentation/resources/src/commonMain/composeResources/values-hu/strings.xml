@@ -772,6 +772,8 @@
     <string name="backing_click_silence">Kattogás némítása</string>
     <string name="backing_hold">kitartva</string>
     <string name="backing_track_locked">itt nem szerkeszthető</string>
+    <string name="backing_tab_groove">Ritmus</string>
+    <string name="backing_tab_chart">Akkordok</string>
     <string name="backing_count_in">Beszámolás</string>
     <string name="backing_count_in_description">Ennyi ütem kattogás szól, mielőtt a kíséret csendből indul</string>
     <string name="backing_count_in_off">Ki</string>

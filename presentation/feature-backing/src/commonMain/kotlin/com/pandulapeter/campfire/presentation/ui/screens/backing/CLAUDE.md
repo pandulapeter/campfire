@@ -16,9 +16,18 @@
   Redo, the click, and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
   `toggleMetronomeByKey`). Where the row cannot hold the whole tempo pill beside them (360 dp), the tempo gives up its
   minus and plus, keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`), the
-  buttons sliding in and out on a resize; then the style and time signature
-  pills (`BackingSettingsRow`), the style's giving up its width first. The
-  step grid scrolls under them, within the 360 × 640 dp budget (the pill is no taller than the play button).
+  buttons sliding in and out on a resize. Under it the two tabs, within the 360 × 640 dp budget (the pill is no taller
+  than the play button).
+- **Two things, two tabs** (`BackingTabPager`): **Groove** (the style and time signature pills, `BackingSettingsRow`,
+  the style's giving up its width first, then the step grid scrolling under them) and **Chart** (the chord lane, a page
+  scrolling on its own). Both pages stay composed, so each keeps its scroll and a switch never touches the player: the
+  loop plays on. Only the tabs turn the pages, never a swipe, which the step grid's sideways scroll would end in. The
+  tab is the session's (`rememberSaveable`); a tap on the bar scrolls the open tab's page to the top.
+- **Each tab shows what it writes** (`BackingTabPage`): the editor's Edit / Preview / Split (`ui/components/panes`,
+  Split only where the editor offers it), each tab's own choice, starting on Edit. A preview is read only, selectable,
+  monospace, never wrapped, left to right in every language (`BackingTextPreview`): the Chart's is the draft without
+  its style (`chartPreviewOf`: header and labelled grids, as a song file holds them), the Groove's the style block alone
+  (`groovePreviewOf`, `ChordProBacking.linesOf`). Breadcrumbs: a tab switched, a pane picked (by the tab's id).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.
@@ -95,7 +104,7 @@
 
 ## The chord lane
 
-- **Under the step grid** (`BackingChordLane`), a chart of the draft's sections, each a labelled grid
+- **The Chart tab** (`BackingChordLane`), a chart of the draft's sections, each a labelled grid
   (`ChordProGridSections`, `ChordLane`), played one after another: its name over its bars, a row per written line, a
   bar per cell, wrapping, then Add bar after its last (holding the chord the section ends on; a fifth bar starts a row,
   as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the

@@ -775,6 +775,8 @@
     <string name="backing_click_silence">Couper le clic</string>
     <string name="backing_hold">tenu</string>
     <string name="backing_track_locked">non modifiable ici</string>
+    <string name="backing_tab_groove">Rythme</string>
+    <string name="backing_tab_chart">Grille</string>
     <string name="backing_count_in">Décompte</string>
     <string name="backing_count_in_description">Mesures de clics avant qu’un accompagnement démarre dans le silence</string>
     <string name="backing_count_in_off">Désactivé</string>

@@ -773,6 +773,8 @@
     <string name="backing_click_silence">Silenciar o clique</string>
     <string name="backing_hold">sustentado</string>
     <string name="backing_track_locked">não editável aqui</string>
+    <string name="backing_tab_groove">Ritmo</string>
+    <string name="backing_tab_chart">Acordes</string>
     <string name="backing_count_in">Contagem</string>
     <string name="backing_count_in_description">Compassos de cliques antes de uma base começar do silêncio</string>
     <string name="backing_count_in_off">Desligada</string>

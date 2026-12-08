@@ -772,6 +772,8 @@
     <string name="backing_click_silence">Σίγαση κλικ</string>
     <string name="backing_hold">κρατημένο</string>
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
+    <string name="backing_tab_groove">Ρυθμός</string>
+    <string name="backing_tab_chart">Συγχορδίες</string>
     <string name="backing_count_in">Μέτρημα εισόδου</string>
     <string name="backing_count_in_description">Μέτρα με κλικ πριν ξεκινήσει η συνοδεία από τη σιωπή</string>
     <string name="backing_count_in_off">Ανενεργό</string>
