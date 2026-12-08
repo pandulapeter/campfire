@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordVoicings
 import com.pandulapeter.campfire.chordpro.voicings.soundingNotes
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -101,6 +102,71 @@ class BackingLoopTest {
         )!!
         assertEquals(listOf(0, 1, 0, 1, 2, 3), loop.barsIntoSection)
         assertEquals(loop.accompaniment.bars, loop.barsIntoSection.size)
+    }
+
+    /** The bars of [this] track that have a hit, a bar being 1,920 ticks in 4/4. */
+    private fun AccompanimentTrack.barsWithHits() = hits.map { it.tick / 1920 }.toSet()
+
+    private val drumsAndBass = arrayOf(
+        "{x_campfire_backing: Beat}",
+        "{x_campfire_style: name=\"Beat\"}",
+        "{x_campfire_track: kick: x . x .}",
+        "{x_campfire_track: bass: R . 5 .}",
+        "{x_campfire_track: pad: ~}",
+    )
+
+    @Test
+    fun `a silent intro plays its bars with the drums alone at its own tempo`() = runTest {
+        val loop = loopOf(
+            *drumsAndBass,
+            "{tempo: 80}",
+            "{start_of_grid: label=\"Intro\"}",
+            "| . . . . | . . . . |",
+            "{end_of_grid}",
+            "{tempo: 140}",
+            "{start_of_grid: label=\"Verse\"}",
+            "| C . . . |",
+            "{end_of_grid}",
+        )!!
+        assertEquals(3, loop.accompaniment.bars)
+        assertEquals(80, loop.bpm)
+        val (kick, bass, pad) = loop.accompaniment.tracks
+        assertEquals(setOf(0, 1, 2), kick.barsWithHits())
+        assertEquals(setOf(2), bass.barsWithHits())
+        assertEquals(setOf(2), pad.barsWithHits())
+    }
+
+    @Test
+    fun `a text whose only grid is silent plays nothing`() = runTest {
+        assertNull(loopOf(*drumsAndBass, "{start_of_grid}", "| . . . . | % |", "{end_of_grid}"))
+    }
+
+    private val drumBreak = arrayOf(
+        "{start_of_grid: label=\"Verse\"}",
+        "| C . . . |",
+        "{end_of_grid}",
+        "{start_of_grid: label=\"Break\"}",
+        "| . . . . | . . . . |",
+        "{end_of_grid}",
+        "{start_of_grid: label=\"Chorus\"}",
+        "| F . . . |",
+        "{end_of_grid}",
+    )
+
+    @Test
+    fun `a drum break between two sections plays its drums and no chord`() = runTest {
+        val (kick, bass, pad) = loopOf(*drumsAndBass, *drumBreak)!!.accompaniment.tracks
+        assertEquals(setOf(0, 1, 2, 3), kick.barsWithHits())
+        assertEquals(setOf(0, 3), bass.barsWithHits())
+        assertEquals(setOf(0, 3), pad.barsWithHits())
+    }
+
+    @Test
+    fun `a drum break under a style with no drums is silent bars`() = runTest {
+        val loop = loopOf(*drumBreak)!!
+        assertEquals(BackingStyleKind.AUTOMATIC, loop.styleKind)
+        assertEquals(4, loop.accompaniment.bars)
+        assertEquals(setOf(0, 3), loop.accompaniment.tracks.flatMap { it.hits }.map { it.tick / 1920 }.toSet())
     }
 
     @Test

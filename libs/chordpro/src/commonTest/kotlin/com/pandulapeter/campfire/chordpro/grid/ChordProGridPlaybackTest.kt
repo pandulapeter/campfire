@@ -67,8 +67,10 @@ class ChordProGridPlaybackTest {
     }
 
     @Test
-    fun `a grid with no chords plays nothing`() {
-        assertEquals(emptyList(), play("| . . . . | % | |"))
+    fun `a grid with no chords plays silent bars and a strum row alone none`() {
+        val silent = play("| . . . . | % | |")
+        assertEquals(3, silent.size)
+        assertTrue(silent.all { bar -> bar.chords.all { it.name == null } })
         assertEquals(emptyList(), play("|S d u d u |"))
         assertEquals(emptyList(), ChordProGridPlayback.barsOf(emptyList()))
     }

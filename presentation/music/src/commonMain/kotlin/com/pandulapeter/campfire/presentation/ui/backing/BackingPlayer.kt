@@ -115,7 +115,7 @@ class BackingPlayer(
     /**
      * Plays [text] ([BackingSource]) from silence after the bars this device counts in with (`UserPreferences.backingCountInBars`,
      * none at all where it says so), or from the next bar of a playing click, which counts it in itself. Nothing plays where
-     * the text has no grid with a chord.
+     * no chord sounds in the text.
      */
     fun start(text: String) = start(BackingSource(text = text))
 
@@ -206,7 +206,7 @@ class BackingPlayer(
         if (!_isPlaying.value) return
         if (arranged == null) {
             val wasOnEngine = isOnEngine
-            println("Backing stopped: no grid with a chord to play")
+            println("Backing stopped: no chord to play")
             if (wasOnEngine) stop() else end()
             return
         }

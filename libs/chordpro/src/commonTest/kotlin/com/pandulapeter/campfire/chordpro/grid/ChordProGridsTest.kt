@@ -32,10 +32,12 @@ class ChordProGridsTest {
     }
 
     @Test
-    fun `a grid where nothing sounds is not offered`() {
+    fun `a grid where nothing sounds is offered as silent bars`() {
         val grids = grids("{start_of_grid}", "| . . | % |", "{end_of_grid}", "{start_of_grid}", "| C |", "{end_of_grid}")
-        assertEquals(listOf(1), grids.map { it.environment })
+        assertEquals(listOf(0, 1), grids.map { it.environment })
+        assertTrue(grids.first().bars.all { bar -> bar.chords.all { it.name == null } })
         assertTrue(grids("[C]Words only").isEmpty())
+        assertTrue(grids("{start_of_grid}", "|S d u d u |", "{end_of_grid}").isEmpty())
     }
 
     @Test

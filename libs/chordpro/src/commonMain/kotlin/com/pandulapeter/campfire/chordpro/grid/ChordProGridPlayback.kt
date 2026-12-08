@@ -30,14 +30,14 @@ public object ChordProGridPlayback {
     /**
      * The bars of the grid whose lines are [run] (each a line's tokens) in the order they are heard: repeats and voltas
      * (nested too) taken, `%` and `%%` played again, a line's trailing count (`x3`) repeating it, and each bar given the
-     * strokes of the strum row under it ([GridStrumRows]). Empty where no chord sounds anywhere, since there is nothing to play.
+     * strokes of the strum row under it ([GridStrumRows]). Empty where the run has no bar; a bar where no chord sounds has
+     * chords named null, which is silence.
      */
     public fun barsOf(run: List<List<GridToken>>): List<GridPlayedBar> {
         val lines = ChordProGridBars.linesOf(run)
         val commonLength = ChordProGridBars.commonBarLength(lines)
         val bars = flatBarsOf(lines, commonLength)
-        val heard = Player(commonLength).play(bars)
-        return if (heard.any { bar -> bar.chords.any { it.name != null } }) heard else emptyList()
+        return Player(commonLength).play(bars)
     }
 
     /** One written bar of a chord row, with what its line and the bars around it add to it. */

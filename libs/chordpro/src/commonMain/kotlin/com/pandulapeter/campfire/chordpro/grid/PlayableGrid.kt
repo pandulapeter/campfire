@@ -32,6 +32,9 @@ public data class PlayableGrid(
      */
     val tempo: String?,
     val time: String?,
-    /** The grid's bars in the order they are heard, never empty: a grid where nothing sounds is no playable grid. */
+    /**
+     * The grid's bars in the order they are heard, never empty: a grid with no bar is no playable grid; one where no chord
+     * sounds is its bars, silent.
+     */
     val bars: List<GridPlayedBar>,
 )

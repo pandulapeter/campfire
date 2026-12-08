@@ -83,8 +83,9 @@ data class BackingLoop(
 }
 
 /**
- * The loop [source] plays, or null where it has no grid in which a chord sounds. Every grid of the text is played, one
- * after another in the order it writes them (the sections of a chart), then round from the first, at the `{tempo}` and
+ * The loop [source] plays, or null where no chord sounds in any of its grids. Every grid with a bar is played, one where no
+ * chord sounds with its drums alone, one after another in the order the text writes them (the sections of a chart), then
+ * round from the first, at the `{tempo}` and
  * `{time}` in force at the first one's first line (120 and 4/4 where it names none): a loop has one of each. The style is the one
  * `{x_campfire_backing}` names, the text's own before a built-in of that id, or the automatic one ([playedStyleOf]).
  * A guitar track plays the shapes `ui/chords` picks for the standard guitar: the text's `{define}`, then the player's
@@ -94,7 +95,8 @@ data class BackingLoop(
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text), source.pitch.shapeTransposition)
     val grids = ChordProGrids.gridsOf(song)
-    val grid = grids.firstOrNull() ?: return null
+    if (grids.none { grid -> grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    val grid = grids.first()
     val timeSignature = grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
     val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(grid.tempo) ?: MetronomePattern.DEFAULT_BPM)
     val name = ChordProBacking.styleNameOf(song.metadata)

@@ -49,10 +49,17 @@ class ChordLaneTest {
     }
 
     @Test
-    fun `a grid where nothing sounds is still a lane with nothing lit`() {
+    fun `a grid where nothing sounds is still a lane`() {
         val lane = chordLaneOf(gridOf("| . . | . . |"))!!
         assertEquals(2, lane.bars.size)
-        assertNull(lane.litBarOf(0))
+        assertEquals(0, lane.litBarOf(0))
+    }
+
+    @Test
+    fun `a silent intro lights its bars before the verse’s`() {
+        val lane = chordLaneOf(gridOf("| . . | . . |") + gridOf("| C . | G . |"))!!
+        assertEquals(listOf(0, 1, 2), (0..2).map { lane.litBarOf(it) })
+        assertEquals(listOf(0, 0, 1), (0..2).map { lane.sectionOf(lane.litBarOf(it)!!) })
     }
 
     @Test

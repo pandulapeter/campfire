@@ -90,7 +90,8 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
     backing plays, the click follows the grid's stretch of the song (its `{tempo}` and `{time}`), not the page being
     read, so paging to the melody's tab changes nothing heard.
 - **Loops**: the grid in playing order (repeats, voltas, `%`, and `%%` expanded) after a count-in of clicks, even
-  with the clicks off, until stopped. The bar being heard is lit. The count-in is the engine's (`Accompaniment.countInBars`,
+  with the clicks off, until stopped. A section where no chord sounds (a drum intro, a break) plays its bars with the
+  drums alone, once a chord sounds anywhere in the chart. The bar being heard is lit. The count-in is the engine's (`Accompaniment.countInBars`,
   bars of clicks from bar zero of the count that sound whatever `isClickSounding` says): only the running clock can sound
   the clicks for exactly one bar and then stop them, which the arranger, handing over one pattern, cannot. The controller
   asks for the device's count-in when the backing starts from silence (`UserPreferences.backingCountInBars`: Off, 1 bar,
@@ -367,7 +368,7 @@ the picker (step 8); `part` and fills keep the room the format leaves them.
   repeats, voltas, `%`, `%%`, multi-chord cells (`C~G`), and holds, a strum row's strokes attached to the bars above.
   `GridBars` in song-view moves onto it where it can, so drawing and playing never disagree.
 - The summary reads the style names a song defines (for the picker).
-- Tests: every token, every bar-line kind, nested voltas, a grid with no chords (nothing to play), a 3/4 grid, a strum
+- Tests: every token, every bar-line kind, nested voltas, a grid with no chords (silent bars), a 3/4 grid, a strum
   row, writer round trips.
 
 ### 3. The engine (`:libs:metronome`)

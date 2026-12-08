@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 public object ChordProGrids {
 
     /**
-     * Every grid environment of [song] in which a chord sounds, in the order the song writes them. A grid's lines are
+     * Every grid environment of [song] holding a bar, in the order the song writes them. A grid's lines are
      * gathered across the sections a blank line, a comment, a `{transpose}`, a `{tempo}`, or a `{time}` cuts it into, so a
      * repeat spanning any of them plays as one; a chorus recalled later adds nothing, its grid being the one written.
      *

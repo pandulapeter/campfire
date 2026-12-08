@@ -22,8 +22,8 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
   `cells`, a consumer scales by its bar length over them, or takes `chordSpans` and `strokeSpans` (fractions of the bar).
 - A chord starts on its cell; `.`, `/`, and a `%` among other cells lengthen the chord before (`/` re-strikes nothing:
   the style decides what is struck); cells before a bar's first chord, and an empty bar, hold the chord before. `C~G`
-  splits its cell evenly. `N.C.` and anything before the first chord is silence, and a grid where nothing sounds plays
-  nothing.
+  splits its cell evenly. `N.C.` and anything before the first chord is silence; a grid where no chord sounds plays its
+  bars, silent (whoever plays them decides whether a text with no chord at all plays anything).
 - An empty bar, and one of a `%` or a `%%`, counts the run's most common bar length in cells, which only the drawing's
   widths and a strum row's strokes under it go by. `%` plays the last heard bar again, `%%` the last two (the empty bar
   after it being the second, on its line or, where it ends one, the next chord line's first); both are lit where the
@@ -46,7 +46,7 @@ ChordPro says what the signs are, not how a chart is played; these are Campfire'
 - **A grid is one `{start_of_grid}` … `{end_of_grid}` environment** (`ChordProGrids.gridsOf`, `PlayableGrid`): its lines
   are gathered whatever blank lines, comments, breaks, `{transpose}`, `{tempo}`, or `{time}` stand among them, though
   the song view cuts it into runs there, so a repeat across any of them plays as one. Two environments are two grids,
-  one where nothing sounds is not offered, and a recalled chorus adds none.
+  one with no bar (a strum row alone, an empty one) is not offered, and a recalled chorus adds none.
 - **One loop has one time signature and one tempo**: a grid plays at the `{tempo}` and `{time}` in force at its first
   line (the model's plain strings, the header's where the body names none); one written inside it changes nothing
   heard.

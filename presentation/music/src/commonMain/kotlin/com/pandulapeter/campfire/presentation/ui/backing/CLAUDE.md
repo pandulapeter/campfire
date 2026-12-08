@@ -18,9 +18,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
 ## The source and the mix
 
 - **One path for every source**: a `BackingSource` is a ChordPro text (the Backing screen's draft, or a song's text with
-  its `BackingPitch`), read by `backingLoopOf`: every grid, one after another in the text's order, then round from the first, at the
-  `{tempo}` and `{time}` in force at the first one (120 and
-  4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic
+  its `BackingPitch`), read by `backingLoopOf`: every grid, one after another in the text's order (one where no chord
+  sounds with the style's drums alone, in silence where it has none; nothing where no chord sounds anywhere), then round
+  from the first, at the `{tempo}` and `{time}` in force at the first one (120 and 4/4 where none), the style `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic
   one where none is there or fits), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind` (the drums together, bass, guitar, pad), whose ids are stored. A fader sets track levels only, so it

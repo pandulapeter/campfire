@@ -139,8 +139,8 @@ internal data class HeardBar(val environment: Int, val line: Int, val bar: Int)
 private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
 
 /**
- * The chord lane of [text]'s grids, or null where it has none. A grid where nothing sounds, which no backing plays, is
- * still a section of the lane, so that a chord can be picked into it again.
+ * The chord lane of [text]'s grids, or null where it has none. A grid where no chord sounds is a section of the lane like
+ * any other, played with its drums and lit as it plays.
  */
 internal fun chordLaneOf(text: String): ChordLane? {
     val sections = ChordProGridSections.sectionsOf(text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
