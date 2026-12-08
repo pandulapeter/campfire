@@ -27,6 +27,8 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.TONE -> ToneSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
         InstrumentVoice.PAD -> PadSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
         InstrumentVoice.ORGAN -> OrganSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, sampleRate)
+        InstrumentVoice.VIBRAPHONE, InstrumentVoice.MARIMBA ->
+            MalletSynthesizer.render(hit.allNotes(), referencePitch, hit.durationMillis, malletVoiceOf(voice), sampleRate)
         InstrumentVoice.DRUMS -> DrumSynthesizer.render(hit.allNotes(), sampleRate)
     }
 
@@ -41,30 +43,33 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.TONE -> ToneSynthesizer.RELEASE_SECONDS
         InstrumentVoice.PAD -> PadSynthesizer.RELEASE_SECONDS
         InstrumentVoice.ORGAN -> OrganSynthesizer.RELEASE_SECONDS
+        InstrumentVoice.VIBRAPHONE, InstrumentVoice.MARIMBA -> malletVoiceOf(voice).releaseSeconds
         InstrumentVoice.DRUMS -> 0.0
     }
 
     /**
      * The longest a hit on [voice] is worth rendering before its release: a struck voice's ring (a string's, or the
-     * electric piano's lowest note's), after which it has died away by itself, and [LONGEST_HELD_MILLIS] for a held one,
+     * electric piano's or a bar's at its lowest), after which it has died away by itself, and [LONGEST_HELD_MILLIS] for a held one,
      * past which it is released where it was rendered. Zero for the drums, which ring their own lengths.
      */
     fun longestRingMillisOf(voice: InstrumentVoice) = when (voice) {
         InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
             (pluckVoiceOf(voice).ringSeconds * 1_000).toInt()
         InstrumentVoice.ELECTRIC_PIANO -> (FmVoice.ELECTRIC_PIANO.ringSeconds * FmSynthesizer.MAX_RING_SCALE * 1_000).toInt()
+        InstrumentVoice.VIBRAPHONE, InstrumentVoice.MARIMBA -> (malletVoiceOf(voice).ringSeconds * MalletSynthesizer.MAX_RING_SCALE * 1_000).toInt()
         InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.ORGAN -> LONGEST_HELD_MILLIS
         InstrumentVoice.DRUMS -> 0
     }
 
     /**
      * How fast a note on [voice] dies away by itself, in decibels a second: a string's ring as it is heard (the electric
-     * piano's at middle C), and nothing for a held voice. The drums are never damped.
+     * piano's and a bar's at middle C), and nothing for a held voice. The drums are never damped.
      */
     fun ringDecayDbPerSecondOf(voice: InstrumentVoice) = when (voice) {
         InstrumentVoice.GUITAR, InstrumentVoice.UKULELE, InstrumentVoice.MANDOLIN, InstrumentVoice.BANJO, InstrumentVoice.BASS, InstrumentVoice.PIZZICATO ->
             pluckVoiceOf(voice).decayDbPerSecond
         InstrumentVoice.ELECTRIC_PIANO -> 60 / FmVoice.ELECTRIC_PIANO.ringSeconds
+        InstrumentVoice.VIBRAPHONE, InstrumentVoice.MARIMBA -> 60 / malletVoiceOf(voice).ringSeconds
         InstrumentVoice.TONE, InstrumentVoice.PAD, InstrumentVoice.ORGAN, InstrumentVoice.DRUMS -> 0.0
     }
 
@@ -81,6 +86,9 @@ internal object InstrumentSynthesizer {
         else -> PluckVoice.GUITAR
     }
 
+    /** The bars of a struck [voice]; called only for one. */
+    private fun malletVoiceOf(voice: InstrumentVoice) = if (voice == InstrumentVoice.VIBRAPHONE) MalletVoice.VIBRAPHONE else MalletVoice.MARIMBA
+
     private fun InstrumentHit.allNotes() = notes + partners.filterNotNull()
 
     /**
@@ -95,6 +103,7 @@ internal object InstrumentSynthesizer {
         InstrumentVoice.TONE -> 0.2f
         InstrumentVoice.PAD -> 0.45f
         InstrumentVoice.ORGAN -> 0.3f
+        InstrumentVoice.VIBRAPHONE, InstrumentVoice.MARIMBA -> 0.3f
         InstrumentVoice.DRUMS -> 0.15f
     }
 }

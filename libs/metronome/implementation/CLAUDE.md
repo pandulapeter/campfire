@@ -41,10 +41,12 @@ virtual time.
   mixed is the hit rendered for its duration (tested); `PluckVoice.decayDbPerSecond` is the decay as heard.
 - `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and modulator pairs, decaying indices),
   `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on purpose, `OrganSynthesizer` the drawbar
-  organ (its drawbars one wavetable, a percussion harmonic, a vibrato that restarts with every hit).
-  `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from `SineTable`, `sin` being too slow per frame.
-  Every voice has a golden checksum test like the clicks', a peak test on its largest hit, and a pitch test; a low
-  string keeps the upper partials a phone speaker plays (tested). A 2.5 s hit renders in about 1–3 ms on the desktop.
+  organ (its drawbars one wavetable, a percussion harmonic, a vibrato that restarts with every hit), and
+  `MalletSynthesizer` the vibraphone and the marimba (`MalletVoice`: modal, the note and its overtones at four and ten
+  times it, each a sine dying at its own rate; the vibraphone's tremolo restarts with every hit). Their numbers are
+  reasoned, not yet judged by ear. `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from
+  `SineTable`, `sin` being too slow per frame. Every voice has a golden checksum test like the clicks', a peak test on
+  its largest hit, and a pitch test; a low string keeps the upper partials a phone speaker plays (tested). A 2.5 s hit renders in about 1–3 ms on the desktop.
   `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and `DrumSynthesizer` (General MIDI keys; each drum scaled to a
   peak of its own) are the backing's voices.
 - A phrase is a layer of whichever session is open: mixed into a playing click's stream, else in one opened as a

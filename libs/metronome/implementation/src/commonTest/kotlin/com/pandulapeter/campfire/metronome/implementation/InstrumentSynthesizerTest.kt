@@ -84,6 +84,14 @@ class InstrumentSynthesizerTest {
         assertTrue(octave(SAMPLE_RATE / 100) > octave(SAMPLE_RATE) * 1.3)
     }
 
+    @Test
+    fun `a vibraphone’s bar rings on after a marimba’s has died away`() {
+        fun level(voice: InstrumentVoice, from: Int) = render(InstrumentHit(notes = listOf(60), durationMillis = 4_000, voice = voice))
+            .let { rms(it, from = from, frames = SAMPLE_RATE / 10) / rms(it, from = SAMPLE_RATE / 20, frames = SAMPLE_RATE / 10) }
+        assertTrue(level(InstrumentVoice.MARIMBA, from = SAMPLE_RATE * 3 / 2) < 0.01f)
+        assertTrue(level(InstrumentVoice.VIBRAPHONE, from = SAMPLE_RATE * 3 / 2) > 0.05f)
+    }
+
     /**
      * The voices are deterministic, so their 16-bit samples are compared with what they were when they were last
      * listened to, never the floats, which may differ by a bit between platforms and the JVM's interpreter and JIT. The
@@ -130,6 +138,8 @@ class InstrumentSynthesizerTest {
             InstrumentVoice.TONE to InstrumentHit(notes = listOf(40, 45, 50, 55, 59, 64), durationMillis = 2_500, voice = InstrumentVoice.TONE),
             InstrumentVoice.PAD to InstrumentHit(notes = listOf(36, 43, 48, 52, 55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.PAD),
             InstrumentVoice.ORGAN to InstrumentHit(notes = listOf(36, 43, 48, 52, 55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.ORGAN),
+            InstrumentVoice.VIBRAPHONE to InstrumentHit(notes = listOf(55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.VIBRAPHONE),
+            InstrumentVoice.MARIMBA to InstrumentHit(notes = listOf(55, 60, 64, 67), durationMillis = 2_500, voice = InstrumentVoice.MARIMBA),
             InstrumentVoice.DRUMS to InstrumentHit(notes = listOf(36, 37, 38, 39, 42, 46), durationMillis = 2_500, voice = InstrumentVoice.DRUMS),
         )
         val GOLDEN_CHECKSUMS = mapOf(
@@ -143,6 +153,8 @@ class InstrumentSynthesizerTest {
             InstrumentVoice.TONE to 5485270897190920404,
             InstrumentVoice.PAD to 2984016766930873799,
             InstrumentVoice.ORGAN to -6344780436009461723,
+            InstrumentVoice.VIBRAPHONE to -2811709012656765245,
+            InstrumentVoice.MARIMBA to 2935179855681071220,
             InstrumentVoice.DRUMS to 2007722683230256713,
         )
         const val SNARE = 38

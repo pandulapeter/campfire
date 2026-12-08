@@ -55,6 +55,15 @@ public enum class InstrumentVoice {
     ORGAN,
 
     /**
+     * A vibraphone: a metal bar struck by a soft mallet, ringing long with the pedal down until its hit's duration damps
+     * it, and wavering in level as the motor's discs turn over its resonators.
+     */
+    VIBRAPHONE,
+
+    /** A marimba: a wooden bar struck by a soft mallet, round and woody, gone within a second or so. */
+    MARIMBA,
+
+    /**
      * A drum machine, not a played kit: each note a General MIDI percussion key rather than a pitch - 35 and 36 the kick,
      * 37 the rim, 38 and 40 the snare, 39 the clap, 42 and 44 the closed hi-hat, 46 the open one ([DRUM_KEYS]); any other
      * key is silent. Each drum rings its own length whatever the hit's duration, and a hit with the closed hi-hat cuts
