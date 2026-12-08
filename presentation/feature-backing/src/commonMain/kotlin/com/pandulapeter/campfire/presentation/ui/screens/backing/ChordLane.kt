@@ -116,9 +116,15 @@ internal data class ChordLane(
     fun withSectionDuplicated(text: String, section: Int) =
         sections.getOrNull(section)?.let { ChordProGridSections.withSectionDuplicated(text, it.environment) } ?: text
 
-    /** The text with the section at [section] moved [offset] places, the ones it passes each one place back. */
-    fun withSectionMoved(text: String, section: Int, offset: Int) =
-        sections.getOrNull(section)?.let { ChordProGridSections.withSectionMoved(text, it.environment, offset) } ?: text
+    /**
+     * The text with the section at [section] moved [offset] places on the lane, the ones it passes each one place back. A
+     * grid the lane does not show (a strum row alone) is passed over with them, so a move always lands on the lane's place.
+     */
+    fun withSectionMoved(text: String, section: Int, offset: Int): String {
+        val from = sections.getOrNull(section) ?: return text
+        val to = sections.getOrNull(section + offset) ?: return text
+        return ChordProGridSections.withSectionMoved(text, from.environment, to.environment - from.environment)
+    }
 
     /** The text without the section at [section]; the writer keeps the last one. */
     fun withSectionRemoved(text: String, section: Int) =

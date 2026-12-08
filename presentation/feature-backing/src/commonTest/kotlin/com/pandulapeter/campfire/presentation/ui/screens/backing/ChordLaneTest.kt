@@ -63,6 +63,17 @@ class ChordLaneTest {
     }
 
     @Test
+    fun `a section moves past a grid the lane does not show`() {
+        val strumOnly = "{start_of_grid}\n|S d u d u |\n{end_of_grid}"
+        val text = chartOf("Intro" to "| A |") + "\n" + strumOnly + "\n" + chartOf("Verse" to "| D |")
+        val lane = chordLaneOf(text)!!
+        listOf(lane.withSectionMoved(text, 0, 1), lane.withSectionMoved(text, 1, -1)).forEach { moved ->
+            assertEquals(listOf("Verse", "Intro"), chordLaneOf(moved)!!.sections.map { it.label })
+            assertEquals(1, moved.split(strumOnly).size - 1)
+        }
+    }
+
+    @Test
     fun `a text with no grid has no lane`() {
         assertNull(chordLaneOf("{title: Nothing}\nWords only\n"))
     }
