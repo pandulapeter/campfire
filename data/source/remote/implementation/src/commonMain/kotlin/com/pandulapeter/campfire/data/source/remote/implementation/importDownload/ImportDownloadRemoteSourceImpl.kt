@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.data.source.remote.api.ImportDownloadRemoteSource
 import com.pandulapeter.campfire.data.source.remote.implementation.GOOGLE_DRIVE_KEYS
+import com.pandulapeter.campfire.data.source.remote.implementation.googleDrive.driveErrorReason
 import com.pandulapeter.campfire.data.source.remote.implementation.network.BoundedDownload
 import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
 import com.pandulapeter.campfire.data.source.remote.implementation.network.boundedFailureOf
@@ -24,6 +25,7 @@ import io.ktor.client.plugins.timeout
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.parseUrl
 import org.koin.core.annotation.Single
 
@@ -56,7 +58,7 @@ internal class ImportDownloadRemoteSourceImpl(
                     timeout { requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS }
                 }.execute { response ->
                     heard()
-                    response.refusal(maxSizeBytes)?.toImportDownload() ?: response.streamBody(
+                    (response.driveRefusalForNow() ?: response.refusal(maxSizeBytes))?.toImportDownload() ?: response.streamBody(
                         maxSizeBytes = maxSizeBytes,
                         openSink = openSink,
                         onProgress = onProgress,
@@ -79,6 +81,15 @@ internal class ImportDownloadRemoteSourceImpl(
         imagesOnly = false,
     ).toImportDownload()
 
+    /**
+     * Google Drive refuses a shared copy's download for a while with a 403 of its own: the copy downloaded too often in a
+     * day, or the calls of every link together past their quota. The link works again later, so it is unreachable and
+     * not gone, which any other 403 (a copy no longer shared) stays.
+     */
+    private suspend fun HttpResponse.driveRefusalForNow() = BoundedDownload.Unreachable.takeIf {
+        status == HttpStatusCode.Forbidden && call.request.url.host == DRIVE_HOST && driveErrorReason() in DRIVE_REFUSALS_FOR_NOW
+    }
+
     private fun BoundedDownload.toImportDownload() = when (this) {
         is BoundedDownload.Body -> ImportDownload.File(name = importDownloadFileName(contentDisposition = contentDisposition, url = finalUrl), bytes = bytes)
         BoundedDownload.Missing -> ImportDownload.Missing
@@ -91,6 +102,9 @@ internal class ImportDownloadRemoteSourceImpl(
         get() = importDownloadFileName(contentDisposition = headers[HttpHeaders.ContentDisposition], url = call.request.url.toString())
 
     internal companion object {
+
+        const val DRIVE_HOST = "www.googleapis.com"
+        val DRIVE_REFUSALS_FOR_NOW = setOf("downloadQuotaExceeded", "dailyLimitExceeded", "userRateLimitExceeded", "rateLimitExceeded")
 
         /**
          * How long one picture's download may take, body included: the largest picture read (40 MB) at a fair mobile

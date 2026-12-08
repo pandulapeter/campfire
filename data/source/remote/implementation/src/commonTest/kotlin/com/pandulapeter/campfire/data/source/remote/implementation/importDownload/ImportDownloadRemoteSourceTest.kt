@@ -82,6 +82,17 @@ class ImportDownloadRemoteSourceTest {
     }
 
     @Test
+    fun `a Google Drive copy refused for a quota is unreachable while one no longer shared is missing`() = runTest {
+        fun refusal(reason: String) = """{"error":{"code":403,"errors":[{"reason":"$reason"}]}}"""
+        val drive = "https://www.googleapis.com/drive/v3/files/abc?alt=media&key=key"
+
+        assertEquals(ImportDownload.Unreachable, source { _ -> respond(refusal("downloadQuotaExceeded"), HttpStatusCode.Forbidden) }.download(drive, MAX))
+        assertEquals(ImportDownload.Unreachable, source { _ -> respond(refusal("dailyLimitExceeded"), HttpStatusCode.Forbidden) }.download(drive, MAX))
+        assertEquals(ImportDownload.Missing, source { _ -> respond(refusal("forbidden"), HttpStatusCode.Forbidden) }.download(drive, MAX))
+        assertEquals(ImportDownload.Missing, source { _ -> respond(refusal("downloadQuotaExceeded"), HttpStatusCode.Forbidden) }.download(URL, MAX))
+    }
+
+    @Test
     fun `a transport failure is unreachable and an address that does not parse is missing`() = runTest {
         assertEquals(ImportDownload.Unreachable, source { _ -> throw IllegalStateException("No route to host") }.download(URL, MAX))
         assertEquals(ImportDownload.Missing, source { _ -> respond(byteArrayOf(1), HttpStatusCode.OK) }.download("not an address", MAX))
