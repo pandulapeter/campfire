@@ -40,6 +40,9 @@ sealed interface Message {
 
     /** The Backing screen's groove written into the library, by Save, Save as new, or Replace. */
     data object GrooveSaved : Message
+
+    /** Edit backing's working text written into its song by Save. */
+    data object SongBackingSaved : Message
     data object SongExported : Message
     data object SongsExported : Message
     data object SetlistExported : Message

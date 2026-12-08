@@ -36,16 +36,17 @@ import org.jetbrains.compose.resources.painterResource
  * Save as new… where the groove has no library file to write over), Save as new… (Ctrl / Cmd + Shift + S), Save as
  * song…, New groove (a blank groove in place of the draft's, the rest of the draft kept, one undo step), Start over (the
  * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
- * the pill has no room for more buttons.
+ * the pill has no room for more buttons. Edit backing has no groove saves and no Start over (each left null): its Save
+ * writes the song, in its bar, and the song it opened on is what Discard goes back to.
  */
 @Composable
 internal fun BackingMenu(
     modifier: Modifier = Modifier,
-    onSave: () -> Unit,
-    onSaveAsNew: () -> Unit,
-    onSaveAsSong: () -> Unit,
+    onSave: (() -> Unit)?,
+    onSaveAsNew: (() -> Unit)?,
+    onSaveAsSong: (() -> Unit)?,
     onNewGroove: () -> Unit,
-    onStartOver: () -> Unit,
+    onStartOver: (() -> Unit)?,
     onPreferencesClicked: () -> Unit,
 ) = ActionsMenu(
     modifier = modifier,
@@ -53,39 +54,47 @@ internal fun BackingMenu(
     isAfterButton = true,
     isOnPill = true,
 ) {
-    listOf(
-        ActionsMenuItem(
-            title = stringResource(Res.string.save),
-            icon = painterResource(Res.drawable.ic_save),
-            shortcut = KeyShortcut.SAVE,
-            isAlwaysInMenu = true,
-            onClick = onSave,
-        ),
-        ActionsMenuItem(
-            title = stringResource(Res.string.backing_save_as_new),
-            icon = painterResource(Res.drawable.ic_duplicate),
-            shortcut = KeyShortcut.SAVE_AS_NEW,
-            isAlwaysInMenu = true,
-            onClick = onSaveAsNew,
-        ),
-        ActionsMenuItem(
-            title = stringResource(Res.string.backing_save_as_song),
-            icon = painterResource(Res.drawable.ic_songs),
-            isAlwaysInMenu = true,
-            onClick = onSaveAsSong,
-        ),
+    listOfNotNull(
+        onSave?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.save),
+                icon = painterResource(Res.drawable.ic_save),
+                shortcut = KeyShortcut.SAVE,
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
+        onSaveAsNew?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.backing_save_as_new),
+                icon = painterResource(Res.drawable.ic_duplicate),
+                shortcut = KeyShortcut.SAVE_AS_NEW,
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
+        onSaveAsSong?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.backing_save_as_song),
+                icon = painterResource(Res.drawable.ic_songs),
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
         ActionsMenuItem(
             title = stringResource(Res.string.backing_new_groove),
             icon = painterResource(Res.drawable.ic_add),
             isAlwaysInMenu = true,
             onClick = onNewGroove,
         ),
-        ActionsMenuItem(
-            title = stringResource(Res.string.backing_start_over),
-            icon = painterResource(Res.drawable.ic_refresh),
-            isAlwaysInMenu = true,
-            onClick = onStartOver,
-        ),
+        onStartOver?.let {
+            ActionsMenuItem(
+                title = stringResource(Res.string.backing_start_over),
+                icon = painterResource(Res.drawable.ic_refresh),
+                isAlwaysInMenu = true,
+                onClick = it,
+            )
+        },
         ActionsMenuItem(
             title = stringResource(Res.string.settings_preferences),
             icon = painterResource(Res.drawable.ic_tune),

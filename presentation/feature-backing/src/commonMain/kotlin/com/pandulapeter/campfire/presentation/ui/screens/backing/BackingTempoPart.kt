@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.metronome.TEMPO_MARKING_NAMES
@@ -51,7 +50,9 @@ import kotlin.math.roundToInt
 internal fun BackingTempoPart(
     modifier: Modifier = Modifier,
     bpm: Int,
-    edits: BackingEdits,
+    isDefault: Boolean,
+    onBpmChanged: (bpm: Int) -> Unit,
+    onReset: (() -> Unit)?,
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier,
@@ -59,9 +60,6 @@ internal fun BackingTempoPart(
     contentPadding = contentPadding,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    val onBpmChanged = { value: Int ->
-        edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(value)) }
-    }
     // The pill's number cross-fades for a change made on the pill and is replaced in place for one the slider makes: a
     // drag changes it many times a second, and a fade restarted that often never gets as far as showing a number.
     var pillChanges by remember { mutableIntStateOf(0) }
@@ -78,8 +76,8 @@ internal fun BackingTempoPart(
     ) {
         TempoStepper(
             bpm = bpm,
-            // The draft's tempo is nobody's override, as the Metronome tab's is not.
-            isDefault = true,
+            // The groovebox's tempo is nobody's override, as the Metronome tab's is not; a song's is this device's own.
+            isDefault = isDefault,
             valueKey = pillChanges,
             onStep = { delta ->
                 pillChanges++
@@ -89,7 +87,7 @@ internal fun BackingTempoPart(
                 pillChanges++
                 onBpmChanged(set)
             },
-            onReset = null,
+            onReset = onReset,
         )
     }
     val sliderDescription = stringResource(Res.string.metronome_tempo_slider)
@@ -121,6 +119,3 @@ private fun TempoMarking(
         )
     }
 }
-
-/** What the tempo's steps, taps, drags, and typed values merge by, so that a run of them is undone as one. */
-private const val TEMPO_EDIT = "tempo"

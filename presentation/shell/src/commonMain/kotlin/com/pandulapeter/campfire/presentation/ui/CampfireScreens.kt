@@ -80,7 +80,6 @@ import com.pandulapeter.campfire.presentation.ui.screens.onboarding.OnboardingSc
 import com.pandulapeter.campfire.presentation.ui.screens.settings.SettingsScreen
 import com.pandulapeter.campfire.presentation.ui.settingsPage.PageWidthLayout
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsScreen
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorScreen
 import com.pandulapeter.campfire.presentation.ui.screens.songs.SongsScreen
 import kotlin.math.roundToInt
 
@@ -280,19 +279,8 @@ internal fun CampfireScreens(
                             )
                         }
                     }
-                    // These four cover the chrome, so they are the only ones laid out edge to edge.
-                    entry<CampfireDestination.SongEditor>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) { destination ->
-                        cardScreen {
-                            SongEditorScreen(
-                                holders = viewModel.songEditorHolders(),
-                                destination = destination,
-                                windowSize = windowSize,
-                                contentPadding = songEditorContentPadding,
-                                urlOpener = urlOpener,
-                                onBack = viewModel.navigator::navigateBack,
-                            )
-                        }
-                    }
+                    // These five cover the chrome, so they are the only ones laid out edge to edge.
+                    songCardEntries(viewModel, navigationMetadata, windowSize, songEditorContentPadding, urlOpener, cardScreen)
                     entry<CampfireDestination.ImportReport>(metadata = navigationMetadata, clazzContentKey = { it.contentKey }) {
                         cardScreen {
                             ImportReportScreen(

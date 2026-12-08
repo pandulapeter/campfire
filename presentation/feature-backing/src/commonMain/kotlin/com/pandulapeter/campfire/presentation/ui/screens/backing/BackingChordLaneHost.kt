@@ -40,7 +40,8 @@ import kotlinx.coroutines.flow.StateFlow
  * goes through `ChordProGridWriter` or `ChordProGridSections` into the
  * draft's text as it is when the edit runs ([onDraftChanged]), its lane read again from it, which the player takes from the next beat, the loop keeping its place. The bar lit
  * is the one the last beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's
- * notation and picked among the keys spelled as they asked, as the Chords tab lists them.
+ * notation and picked among the keys spelled as they asked, as the Chords tab lists them. Sections move only where
+ * [canReorder]: a song's keep their order.
  */
 @Composable
 internal fun BackingChordLaneHost(
@@ -52,6 +53,7 @@ internal fun BackingChordLaneHost(
     userPreferences: StateFlow<UserPreferences?>,
     readingOf: (text: String) -> BackingDraftReading,
     onDraftChanged: (change: (String) -> String) -> Unit,
+    canReorder: Boolean,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
@@ -105,7 +107,7 @@ internal fun BackingChordLaneHost(
         lane = lane,
         openedSection = openedSection,
         change = change,
-        onMoved = { to -> openedSection = to },
+        onMoved = if (canReorder) { to: Int -> openedSection = to } else null,
         onDismiss = { openedSection = null },
     )
     BackingChordLane(
@@ -125,7 +127,7 @@ internal fun BackingChordLaneHost(
             println("Backing section added")
             change { current -> withSectionAdded(current, label) }
         },
-        onSectionMoved = { section, offset ->
+        onSectionMoved = if (!canReorder) null else { section, offset ->
             println("Backing section dragged")
             change { current -> withSectionMoved(current, section, offset) }
         },
@@ -141,7 +143,7 @@ private fun SectionSheetHost(
     lane: ChordLane,
     openedSection: Int?,
     change: (edit: ChordLane.(String) -> String) -> Unit,
-    onMoved: (to: Int) -> Unit,
+    onMoved: ((to: Int) -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
@@ -168,7 +170,7 @@ private fun SectionSheetHost(
             println("Backing section duplicated")
             edit { current -> withSectionDuplicated(current, index) }
         },
-        onMoved = { offset ->
+        onMoved = if (onMoved == null) null else { offset ->
             println("Backing section moved")
             edit { current -> withSectionMoved(current, index, offset) }
             // The sheet goes with the section it was opened on, to its new place.

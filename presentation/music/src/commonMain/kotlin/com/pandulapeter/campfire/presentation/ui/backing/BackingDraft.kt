@@ -14,7 +14,6 @@ import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
-import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -38,12 +37,16 @@ import kotlin.coroutines.cancellation.CancellationException
  * @param loadStored Reads the draft and its origin a previous run left, null where there is none (`GetBackingDraftUseCase`).
  * @param storedWrite What writes the draft and its origin once they hold still, and on the way out (`PendingWrites.write`).
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
+ * @param namesKey Whether an edit names the key its chords tell where the text names none ([update]): the groovebox's
+ *   draft does; Edit backing's working text, a song's own file, does not, since the groovebox writes nothing but its
+ *   grids, its style, and `{time}` into a song.
  */
 class BackingDraft(
     private val scope: CoroutineScope,
     loadStored: suspend () -> StoredBackingDraft?,
-    private val storedWrite: DebouncedWrite<StoredBackingDraft>,
+    private val storedWrite: (StoredBackingDraft) -> Unit,
     private val readBuiltInStyle: suspend (String) -> BackingStyle?,
+    private val namesKey: Boolean = true,
 ) {
     private val _text = MutableStateFlow<String?>(null)
 
@@ -116,7 +119,7 @@ class BackingDraft(
 
     private fun update(merge: Any?, origin: GrooveOrigin?, change: (String) -> String): String? {
         val current = current ?: return null
-        val changed = BackingDraftText.withKeyNamed(readingOf(change(current)))
+        val changed = change(current).let { if (namesKey) BackingDraftText.withKeyNamed(readingOf(it)) else it }
         if (changed == current) return null
         if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, _origin.value))
         lastMerge = merge
@@ -128,7 +131,7 @@ class BackingDraft(
     fun saved(origin: GrooveOrigin?) {
         val current = current ?: return
         _origin.value = origin
-        storedWrite.set(StoredBackingDraft(current, origin))
+        storedWrite(StoredBackingDraft(current, origin))
     }
 
     /** What the draft starts as with none stored, which Start over goes back to, and where its groove came from. */
@@ -201,7 +204,7 @@ class BackingDraft(
         settling = null
         _text.value = text
         _origin.value = origin
-        storedWrite.set(StoredBackingDraft(text, origin))
+        storedWrite(StoredBackingDraft(text, origin))
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
         if (!isTyped) settle(text)

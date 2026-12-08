@@ -1794,6 +1794,11 @@
     <string name="backing_groove_changed">«%1$s» ha cambiado desde que lo elegiste, por la sincronización desde otro dispositivo. Guarda encima o conserva ambos guardando el tuyo como nuevo.</string>
     <string name="backing_groove_save_over">Guardar encima</string>
     <string name="backing_groove_saved">Ritmo guardado</string>
+    <string name="edit_backing">Editar base</string>
+    <string name="edit_backing_unsaved_changes_confirmation">¿Quieres guardar los cambios de la base de esta canción antes de salir?</string>
+    <string name="edit_backing_changed_title">La canción ha cambiado</string>
+    <string name="edit_backing_changed">El archivo de la canción cambió después de que Editar base lo abriera, en este dispositivo o por la sincronización. Al guardar, tu versión de toda la canción se escribe sobre ese cambio.</string>
+    <string name="edit_backing_saved">Base guardada</string>
     <string name="backing_groove_titled">Ritmo · %1$s</string>
     <string name="backing_groove_edited">Ritmo · %1$s *</string>
     <string name="shortcut_backing_save">Guardar el ritmo</string>

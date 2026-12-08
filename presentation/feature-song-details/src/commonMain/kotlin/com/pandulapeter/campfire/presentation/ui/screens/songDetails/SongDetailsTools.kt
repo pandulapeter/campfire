@@ -13,13 +13,14 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 
 /**
  * Which of the tools song details has: its click in the dock ([isMetronomeEnabled]), the tuner at all ([isTunerEnabled]:
- * the Playing sheet's, the U key's, and the instrument card's or the menu's), and the tuner in the dock's instrument card
- * wherever the card is shown ([isTunerInCard]).
+ * the Playing sheet's, the U key's, and the instrument card's or the menu's), the tuner in the dock's instrument card
+ * wherever the card is shown ([isTunerInCard]), and Edit backing in the song's menu ([isEditBackingEnabled]).
  */
 internal data class SongDetailsTools(
     val isMetronomeEnabled: Boolean,
     val isTunerEnabled: Boolean,
     val isTunerInCard: Boolean,
+    val isEditBackingEnabled: Boolean,
 ) {
     /**
      * Whether the song's menu holds the tuner, the dock showing its instrument card or not ([hasInstrumentCard]): only
@@ -32,7 +33,8 @@ internal data class SongDetailsTools(
 /**
  * The tools of song details under [userPreferences]: the Metronome feature less what the Song page's Dock section leaves
  * out of this screen alone (the tab keeps it), and the Tuner feature, in the dock's instrument card where the Dock
- * section's Tuner switch puts it, else in the song's menu; never an import preview's, which has no tuner.
+ * section's Tuner switch puts it, else in the song's menu, and the Backing tracks feature's Edit backing; never an import
+ * preview's, which has no tuner, nor its Edit backing, its song not being the library's to change until Import.
  */
 internal fun songDetailsToolsOf(userPreferences: UserPreferences?, isImportPreview: Boolean): SongDetailsTools {
     val isTunerEnabled = userPreferences?.isTunerEnabled != false && !isImportPreview
@@ -40,5 +42,6 @@ internal fun songDetailsToolsOf(userPreferences: UserPreferences?, isImportPrevi
         isMetronomeEnabled = userPreferences?.isMetronomeEnabled != false && userPreferences?.isDockMetronomeEnabled != false,
         isTunerEnabled = isTunerEnabled,
         isTunerInCard = isTunerEnabled && userPreferences?.isDockTunerEnabled != false,
+        isEditBackingEnabled = userPreferences?.areBackingTracksEnabled != false && !isImportPreview,
     )
 }

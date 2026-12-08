@@ -19,7 +19,7 @@ internal class SongDetailsToolsTest {
 
     @Test
     fun `with every switch on the dock holds the click and the instrument card the tuner`() = assertEquals(
-        SongDetailsTools(isMetronomeEnabled = true, isTunerEnabled = true, isTunerInCard = true),
+        SongDetailsTools(isMetronomeEnabled = true, isTunerEnabled = true, isTunerInCard = true, isEditBackingEnabled = true),
         songDetailsToolsOf(testPreferences(), isImportPreview = false),
     )
 
@@ -45,7 +45,7 @@ internal class SongDetailsToolsTest {
     @Test
     fun `with the tuner feature off no tuner is offered whatever the dock’s switch says`() {
         val tools = songDetailsToolsOf(testPreferences().copy(isTunerEnabled = false, isDockTunerEnabled = true), isImportPreview = false)
-        assertEquals(SongDetailsTools(isMetronomeEnabled = true, isTunerEnabled = false, isTunerInCard = false), tools)
+        assertEquals(SongDetailsTools(isMetronomeEnabled = true, isTunerEnabled = false, isTunerInCard = false, isEditBackingEnabled = true), tools)
         assertFalse(tools.isTunerInMenu(hasInstrumentCard = true))
         assertFalse(tools.isTunerInMenu(hasInstrumentCard = false))
     }
@@ -54,5 +54,11 @@ internal class SongDetailsToolsTest {
     fun `an import preview offers no tuner`() {
         val tools = songDetailsToolsOf(testPreferences(), isImportPreview = true)
         assertFalse(tools.isTunerEnabled || tools.isTunerInCard || tools.isTunerInMenu(hasInstrumentCard = false))
+    }
+
+    @Test
+    fun `Edit backing is offered with backing tracks on and never over an import preview`() {
+        assertFalse(songDetailsToolsOf(testPreferences().copy(areBackingTracksEnabled = false), isImportPreview = false).isEditBackingEnabled)
+        assertFalse(songDetailsToolsOf(testPreferences(), isImportPreview = true).isEditBackingEnabled)
     }
 }

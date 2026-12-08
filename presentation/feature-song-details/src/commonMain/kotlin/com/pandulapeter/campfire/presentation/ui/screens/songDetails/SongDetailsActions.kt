@@ -51,7 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
  * The song details screen's app bar actions: the key chip ([keyChip]), then read only mode's mark and menu, or the
  * song's setlists and the song's menu, which holds what the bar has no room for, the tuner ([tunerAction]) after
  * Preferences and before About the song ([songMenuItems]), and at its end the text size, which a pinch and the zoom keys
- * reach as well.
+ * reach as well. Edit backing ([editBackingAction]) is the song's menu's alone, never read only mode's.
  */
 @Composable
 internal fun RowScope.SongDetailsActions(
@@ -68,6 +68,7 @@ internal fun RowScope.SongDetailsActions(
     showsSetlistAssignmentsInBar: Boolean,
     aboutSongAction: ActionsMenuItem?,
     tunerAction: ActionsMenuItem?,
+    editBackingAction: ActionsMenuItem?,
     preferencesAction: ActionsMenuItem,
     onReadOnlyMarkClicked: () -> Unit,
 ) {
@@ -106,7 +107,15 @@ internal fun RowScope.SongDetailsActions(
                 ActionsMenu(
                     isAfterButton = showsReadOnlyMark,
                     menuFooter = fontScaleMenuFooter,
-                    items = { songMenuItems(setlistAssignments = null, preferences = preferencesAction, tuner = tunerAction, aboutSong = aboutSongAction) },
+                    items = {
+                        songMenuItems(
+                            setlistAssignments = null,
+                            preferences = preferencesAction,
+                            tuner = tunerAction,
+                            aboutSong = aboutSongAction,
+                            editBacking = null,
+                        )
+                    },
                 )
             } else {
                 currentSong?.let { song ->
@@ -122,6 +131,7 @@ internal fun RowScope.SongDetailsActions(
                         showsSetlistAssignmentsInBar = heldWhileLeaving(showsSetlistAssignmentsInBar),
                         aboutSongAction = aboutSongAction,
                         tunerAction = tunerAction,
+                        editBackingAction = editBackingAction,
                         preferencesAction = preferencesAction,
                         menuFooter = fontScaleMenuFooter,
                     )
@@ -167,6 +177,7 @@ private fun SongActionsWithSetlists(
     showsSetlistAssignmentsInBar: Boolean,
     aboutSongAction: ActionsMenuItem?,
     tunerAction: ActionsMenuItem?,
+    editBackingAction: ActionsMenuItem?,
     preferencesAction: ActionsMenuItem,
     menuFooter: @Composable () -> Unit,
 ) {
@@ -210,6 +221,7 @@ private fun SongActionsWithSetlists(
                 preferences = preferencesAction,
                 tuner = tunerAction,
                 aboutSong = aboutSongAction,
+                editBacking = editBackingAction.takeUnless { isReadOnly },
             )
         },
         // The transposition and the capo are set from the key chip and the tempo in the dock under the song; what is

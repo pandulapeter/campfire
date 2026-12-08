@@ -42,7 +42,8 @@ import kotlinx.serialization.json.Json
  *
  * @param userPreferences The preferences as the repository has read them, which may be ahead of the view model's.
  * @param hasUnsavedEditorText Whether the editor holds text that is not written yet, as of this moment.
- * @param hasUnsavedEditorChanges Whether the editor holds text that is not written yet, as its state says.
+ * @param unsavedChangesQuestion What a way back from the screen on top asks first, as its state says: the editor's or
+ *   Edit backing's unsaved changes question where either holds an edit not written yet, else null.
  * @param onTransitionEnded Called once a navigation transition has ended, see [setNavigationTransitionRunning].
  */
 class Navigator(
@@ -57,7 +58,7 @@ class Navigator(
     private val topLevelDestinations: () -> List<CampfireDestination.TopLevel>,
     private val userPreferences: () -> UserPreferences?,
     private val hasUnsavedEditorText: () -> Boolean,
-    private val hasUnsavedEditorChanges: () -> Boolean,
+    private val unsavedChangesQuestion: (top: CampfireDestination?) -> DialogType?,
     private val isSetlistReordering: () -> Boolean,
     private val endSetlistReordering: () -> Unit,
     private val isSongSelecting: () -> Boolean,
@@ -452,8 +453,8 @@ class Navigator(
 
     /**
      * Every way out of a screen ends up here - the app bar's button, the system's back gesture and the desktop
-     * window's Escape key - which is why this is where the editor's unsaved text is caught: nothing the user typed
-     * is thrown away without being asked about it first, and why a settings tab other than the first goes back to that
+     * window's Escape key - which is why this is where the editor's and Edit backing's unsaved changes are caught: nothing
+     * the user made is thrown away without being asked about it first, and why a settings tab other than the first goes back to that
      * one before the screen is left ([isSettingsBackToHome]), and why a song scrolling by itself is stopped first.
      *
      * @param isPredictiveBackCompleted Whether this is the pop a predictive back gesture ends in, see
@@ -474,10 +475,9 @@ class Navigator(
             EscapeStep.END_SELECTION -> return endSongSelection()
             EscapeStep.CLOSE_SEARCH, EscapeStep.GO_BACK, EscapeStep.CLEAR_FILTERS, EscapeStep.EXIT -> Unit
         }
+        val question = unsavedChangesQuestion(backStack.lastOrNull())
         when {
-            hasUnsavedEditorChanges() && backStack.lastOrNull() is CampfireDestination.SongEditor -> {
-                dialogHost.showDialog(DialogType.UnsavedChanges)
-            }
+            question != null -> dialogHost.showDialog(question)
             autoScrollPlayback.isPlaying -> autoScrollPlayback.stop()
             isSettingsBackToHome -> settingsTab = SettingsTab.HOME
             isOnboardingBackToPreviousStep -> previousOnboardingStep(onboardingStep, onboardingSteps())?.let { showOnboardingStep(it) }

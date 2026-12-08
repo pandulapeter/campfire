@@ -167,7 +167,6 @@ fun SongDetailsScreen(
         writeSpeed = holders.preferencesController::setAutoScrollSpeed,
         isSetlist = destination.setlistFileName != null && !isImportPreview,
     )
-
     // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
     // their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
     val isViewportSettled = { dock.isSettled }
@@ -204,6 +203,7 @@ fun SongDetailsScreen(
             libraryState = holders.libraryState,
             fontScaleController = holders.fontScaleController,
             onTunerClicked = holders.openTunerSheet,
+            onEditBacking = currentSong?.takeIf { tools.isEditBackingEnabled }?.let { song -> { holders.editBacking(song.fileName) } },
             destination = destination,
             currentSong = currentSong,
             isReadOnly = isReadOnly,

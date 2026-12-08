@@ -29,7 +29,8 @@ import sh.calvin.reorderable.ReorderableColumn
  * being heard lit, and Add bar after its last; under them Add section. Its head, the key, is the Backing screen's `BackingChartPart`. A bar is as wide as its names need
  * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
  * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
- * step grid's time does, the names, tooltips, and the title in the app's direction.
+ * step grid's time does, the names, tooltips, and the title in the app's direction. Sections are dragged only where
+ * [onSectionMoved] is given: a song's keep their order.
  */
 @Composable
 fun BackingChordLane(
@@ -43,18 +44,18 @@ fun BackingChordLane(
     onBarAdded: (section: Int) -> Unit,
     onSectionClicked: (Int) -> Unit,
     onSectionAdded: (label: String?) -> Unit,
-    onSectionMoved: (section: Int, offset: Int) -> Unit,
+    onSectionMoved: ((section: Int, offset: Int) -> Unit)?,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     val litBar = readLitBar()
     val litPass = readLitPass()
     val litSection = litBar?.let(lane::sectionOf)
     val hapticFeedback = LocalHapticFeedback.current
-    val isReorderable = lane.sections.size > 1
+    val isReorderable = onSectionMoved != null && lane.sections.size > 1
     // A section is dragged by its handle or by a long press on its name; the move is written once it is dropped, so one
     // drag is one edit (and one step of Undo), the sections it passed each moving one place back.
     ReorderableColumn(
         list = lane.sections,
-        onSettle = { from, to -> if (from != to) onSectionMoved(from, to - from) },
+        onSettle = { from, to -> if (from != to) onSectionMoved?.invoke(from, to - from) },
         onMove = { hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) },
     ) { index, section, isDragging ->
         ReorderableItem {

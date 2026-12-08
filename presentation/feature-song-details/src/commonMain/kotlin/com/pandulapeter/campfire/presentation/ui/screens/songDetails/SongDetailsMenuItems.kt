@@ -13,6 +13,8 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.edit_backing
+import com.pandulapeter.campfire.presentation.resources.ic_backing
 import com.pandulapeter.campfire.presentation.resources.ic_info
 import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
@@ -55,11 +57,24 @@ internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
 )
 
 /**
+ * Edit backing, which opens the Backing screen on the song's own grids. Never let out of the menu: it is how a song's
+ * backing is written, now and then, not something pressed while the song is played.
+ */
+@Composable
+internal fun editBackingAction(onClick: () -> Unit) = ActionsMenuItem(
+    title = stringResource(Res.string.edit_backing),
+    icon = painterResource(Res.drawable.ic_backing),
+    isAlwaysInMenu = true,
+    onClick = onClick,
+)
+
+/**
  * The song's own entries at the head of song details' menu, in the one order both menus (read only mode's too) keep:
  * Choose setlists ([setlistAssignments], where the bar has no room for its star), Preferences, the tuner ([tuner], where
- * the dock's card or the Tuner feature does not leave it out), then About the song ([aboutSong], never in a preview):
- * the tuner follows Preferences, both being how the player sets up to play, and About the song, read rather than set,
- * comes after them.
+ * the dock's card or the Tuner feature does not leave it out), About the song ([aboutSong], never in a preview), then
+ * Edit backing ([editBacking], never in read only mode or a preview): the tuner follows Preferences, both being how the
+ * player sets up to play, About the song, read rather than set, comes after them, and Edit backing, which changes the
+ * song's file, last, before the song's own Edit song file.
  */
-internal fun <T : Any> songMenuItems(setlistAssignments: T?, preferences: T, tuner: T?, aboutSong: T?) =
-    listOfNotNull(setlistAssignments, preferences, tuner, aboutSong)
+internal fun <T : Any> songMenuItems(setlistAssignments: T?, preferences: T, tuner: T?, aboutSong: T?, editBacking: T?) =
+    listOfNotNull(setlistAssignments, preferences, tuner, aboutSong, editBacking)

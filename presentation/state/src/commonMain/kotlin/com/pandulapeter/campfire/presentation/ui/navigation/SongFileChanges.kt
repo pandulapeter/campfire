@@ -30,12 +30,18 @@ internal fun CampfireDestination.followingSongRename(from: String, to: String): 
 
     this is CampfireDestination.SongEditor && fileName == from -> copy(fileName = to)
 
+    this is CampfireDestination.EditBacking && songFileName == from -> copy(songFileName = to)
+
     else -> this
 }
 
-/** Whether this destination shows the song file [fileName]: the editor open on it, or a details screen paging through it. */
-internal fun CampfireDestination?.isShowingSong(fileName: String) =
-    this is CampfireDestination.SongEditor && this.fileName == fileName || this is CampfireDestination.SongDetails && fileName in songFileNames
+/**
+ * Whether this destination shows the song file [fileName]: the editor or Edit backing open on it, or a details screen
+ * paging through it.
+ */
+internal fun CampfireDestination?.isShowingSong(fileName: String) = this is CampfireDestination.SongEditor && this.fileName == fileName ||
+    this is CampfireDestination.EditBacking && songFileName == fileName ||
+    this is CampfireDestination.SongDetails && fileName in songFileNames
 
 /**
  * Closes the screens showing the song file [fileName] that has just gone, top first: the editor goes before the details

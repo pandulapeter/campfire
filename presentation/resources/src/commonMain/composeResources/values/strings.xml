@@ -1799,6 +1799,11 @@
     <string name="backing_groove_changed">“%1$s” was changed elsewhere since you picked it, by sync from another device. Save over it, or keep both by saving yours as new.</string>
     <string name="backing_groove_save_over">Save over it</string>
     <string name="backing_groove_saved">Groove saved</string>
+    <string name="edit_backing">Edit backing</string>
+    <string name="edit_backing_unsaved_changes_confirmation">Would you like to save the changes to this song’s backing before leaving?</string>
+    <string name="edit_backing_changed_title">The song changed</string>
+    <string name="edit_backing_changed">The song’s file was changed after Edit backing opened it, on this device or by sync. Saving writes your version of the whole song over that change.</string>
+    <string name="edit_backing_saved">Backing saved</string>
     <string name="backing_groove_titled">Groove · %1$s</string>
     <string name="backing_groove_edited">Groove · %1$s *</string>
     <string name="shortcut_backing_save">Save the groove</string>

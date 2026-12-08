@@ -63,7 +63,7 @@ class NavigatorTest {
         topLevelDestinations = { topLevelDestinations },
         userPreferences = { null as UserPreferences? },
         hasUnsavedEditorText = { hasUnsavedText },
-        hasUnsavedEditorChanges = { hasUnsavedText },
+        unsavedChangesQuestion = { top -> DialogType.UnsavedChanges.takeIf { hasUnsavedText && top is CampfireDestination.SongEditor } },
         isSetlistReordering = { isReordering },
         endSetlistReordering = { isReordering = false },
         isSongSelecting = { isSelecting },

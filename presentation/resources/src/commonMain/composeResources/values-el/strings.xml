@@ -1794,6 +1794,11 @@
     <string name="backing_groove_changed">Το «%1$s» άλλαξε από τότε που το επιλέξατε, μέσω συγχρονισμού από άλλη συσκευή. Αποθηκεύστε από πάνω ή κρατήστε και τα δύο αποθηκεύοντας το δικό σας ως νέο.</string>
     <string name="backing_groove_save_over">Αποθήκευση από πάνω</string>
     <string name="backing_groove_saved">Ο ρυθμός αποθηκεύτηκε</string>
+    <string name="edit_backing">Επεξεργασία συνοδείας</string>
+    <string name="edit_backing_unsaved_changes_confirmation">Θέλεις να αποθηκεύσεις τις αλλαγές στη συνοδεία αυτού του τραγουδιού πριν φύγεις;</string>
+    <string name="edit_backing_changed_title">Το τραγούδι άλλαξε</string>
+    <string name="edit_backing_changed">Το αρχείο του τραγουδιού άλλαξε αφού το άνοιξε η Επεξεργασία συνοδείας, σε αυτή τη συσκευή ή μέσω συγχρονισμού. Η αποθήκευση γράφει τη δική σου εκδοχή ολόκληρου του τραγουδιού πάνω από εκείνη την αλλαγή.</string>
+    <string name="edit_backing_saved">Η συνοδεία αποθηκεύτηκε</string>
     <string name="backing_groove_titled">Ρυθμός · %1$s</string>
     <string name="backing_groove_edited">Ρυθμός · %1$s *</string>
     <string name="shortcut_backing_save">Αποθήκευση του ρυθμού</string>

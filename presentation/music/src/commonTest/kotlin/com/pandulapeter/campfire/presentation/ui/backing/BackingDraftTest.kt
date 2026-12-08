@@ -52,7 +52,7 @@ class BackingDraftTest {
 
     @Test
     fun `nothing is shown before the stored draft is read and then the first readable built in of 4 4 is the start`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read)
+        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite::set, ::read)
         assertNull(draft.text.value)
         stored.complete(null)
         assertEquals(BackingDraftText.of(bpm = 120, style = strum), draft.text.value)
@@ -60,7 +60,7 @@ class BackingDraftTest {
 
     @Test
     fun `a stored draft wins over the start and an edit not yet written wins over both`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read)
+        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite::set, ::read)
         stored.complete("stored")
         assertEquals("stored", draft.text.value)
         draft.update { "edited" }
@@ -69,7 +69,7 @@ class BackingDraftTest {
 
     @Test
     fun `two edits made before the draft is read again both reach it`() = runTest {
-        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read)
+        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite::set, ::read)
         stored.complete("stored")
         runCurrent()
         // Nothing runs between the two, so the draft's text does not emit the first edit before the second is made.
@@ -81,7 +81,7 @@ class BackingDraftTest {
 
     @Test
     fun `an edit that changes nothing writes nothing`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read)
+        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite::set, ::read)
         stored.complete("stored")
         assertNull(draft.update { it })
         storedWrite.takeWaiting()()
@@ -156,7 +156,7 @@ class BackingDraftTest {
 
     @Test
     fun `a draft naming no key keeps the reading of the text its first edit wrote with the key named`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read)
+        val draft = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite::set, ::read)
         val unnamed = BackingDraftText.of(bpm = 120, style = strum).replace("{key: G}\n", "")
         stored.complete(unnamed)
         val written = draft.update { BackingDraftText.withTempo(it, 130) }!!
@@ -167,10 +167,10 @@ class BackingDraftTest {
 
     @Test
     fun `the start is named by the built in it plays and a stored draft by the origin kept with it`() = runTest(UnconfinedTestDispatcher()) {
-        val started = BackingDraft(backgroundScope, { null }, storedWrite, ::read)
+        val started = BackingDraft(backgroundScope, { null }, storedWrite::set, ::read)
         assertEquals(GrooveOrigin.BuiltIn(BuiltInBackingStyles.ids[2]), started.origin.value)
         val origin = GrooveOrigin.Library(fileName = "folk.groove", text = "folk")
-        val restored = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = origin) }, storedWrite, ::read)
+        val restored = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = origin) }, storedWrite::set, ::read)
         assertEquals(origin, restored.origin.value)
     }
 
@@ -201,7 +201,7 @@ class BackingDraftTest {
     fun `a save names the origin the draft is written with and takes no undo step`() = runTest {
         val origins = mutableListOf<GrooveOrigin?>()
         val draftWithOrigins = DebouncedWrite<StoredBackingDraft> { origins += it.origin }
-        val saved = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = null) }, draftWithOrigins, ::read)
+        val saved = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = null) }, draftWithOrigins::set, ::read)
         runCurrent()
         saved.saved(GrooveOrigin.Library(fileName = "new.groove", text = "new"))
         draftWithOrigins.takeWaiting()()
@@ -231,7 +231,7 @@ class BackingDraftTest {
         assertEquals(folk, draft.origin.value)
     }
 
-    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read).also {
+    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite::set, ::read).also {
         stored.complete("stored")
     }
 }

@@ -101,5 +101,5 @@ class BackingDraftTypingTest {
         assertEquals(emptyList(), heard)
     }
 
-    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = null) }, storedWrite, { null }).also { runCurrent() }
+    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = null) }, storedWrite::set, { null }).also { runCurrent() }
 }

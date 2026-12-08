@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
+import com.pandulapeter.campfire.domain.api.backing.GetSongBackingUseCase
 import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
+import com.pandulapeter.campfire.domain.api.backing.SaveSongBackingUseCase
 import com.pandulapeter.campfire.domain.api.grooves.GetGrooveUseCase
 import com.pandulapeter.campfire.domain.api.grooves.GetGroovesUseCase
 import com.pandulapeter.campfire.domain.api.grooves.SaveGrooveUseCase
@@ -20,9 +22,9 @@ import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
 import org.koin.core.annotation.Factory
 
 /**
- * The use cases [LibraryState] reads the library and its grooves with, those the Backing screen's draft is kept on the
- * device with, and those its groove is saved into the library with (`BackingGrooves`), which the view model passes on as
- * one.
+ * The use cases [LibraryState] reads the library and its grooves with, those the Backing screen's draft and Edit
+ * backing's working text are kept on the device with, and those its groove is saved into the library with
+ * (`BackingGrooves`), which the view model passes on as one.
  */
 @Factory
 class LibraryUseCases(
@@ -31,6 +33,8 @@ class LibraryUseCases(
     val getGrooves: GetGroovesUseCase,
     val getBackingDraft: GetBackingDraftUseCase,
     val saveBackingDraft: SaveBackingDraftUseCase,
+    val getSongBacking: GetSongBackingUseCase,
+    val saveSongBacking: SaveSongBackingUseCase,
     val getGroove: GetGrooveUseCase,
     val saveGroove: SaveGrooveUseCase,
     val createSongFromText: CreateSongFromTextUseCase,

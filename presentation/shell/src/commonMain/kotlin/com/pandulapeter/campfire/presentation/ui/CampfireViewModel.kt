@@ -93,6 +93,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongContr
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.SongBacking
 import com.pandulapeter.campfire.presentation.ui.state.ModeEndings
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -250,7 +251,7 @@ class CampfireViewModel(
         topLevelDestinations = { preferencesController.topLevelDestinations.value },
         userPreferences = { preferencesController.userPreferencesState.value.data },
         hasUnsavedEditorText = { editorSession.hasUnsavedEditorText() },
-        hasUnsavedEditorChanges = { editorSession.hasUnsavedEditorChanges.value },
+        unsavedChangesQuestion = { unsavedChangesQuestionOver(it) },
         isSetlistReordering = { setlistsController.isSetlistReordering },
         endSetlistReordering = { setlistsController.reorderingSetlistFileName = null },
         isSongSelecting = { songSelection.isSongSelecting },
@@ -420,6 +421,8 @@ class CampfireViewModel(
         openSong = navigator::openSong,
     )
 
+    internal val songBacking: SongBacking = songBackingOf(libraryUseCases, pendingWrites)
+
     internal val songPickerState: SongPickerState = SongPickerState(
         scope = viewModelScope,
         savedStateStore = savedStateStore,
@@ -495,7 +498,7 @@ class CampfireViewModel(
         duplicateSongDialog = songMetadataEditing::duplicateSongDialog,
         openEditor = { fileName, shouldStartInsideFirstSection -> editorSession.openEditor(fileName, shouldStartInsideFirstSection) },
         clearEditorDraft = editorSession::clearEditorDraft,
-        followMetronomeRename = metronomeController::followSongRename,
+        followMetronomeRename = { from, to -> followPlayersRename(from, to) },
         followScreensRename = navigator::followSongRename,
         closeScreensShowing = { navigator.closeScreensShowing(it) },
         followReportedFileNames = importReportState::followReportedFileNames,
@@ -730,12 +733,6 @@ class CampfireViewModel(
     suspend fun settleSynchronizationBeforeExit() = appExitController.settleSynchronizationBeforeExit()
 
     // Songs
-
-    /** Opens the tuner sheet over the song from its tuner button or menu entry, see [TunerController.markOpenedByTap]. */
-    fun openTunerSheet() {
-        dialogHost.showDialog(DialogType.Tuner)
-        if (dialogHost.visibleDialog.value is DialogType.Tuner) tunerController.markOpenedByTap()
-    }
 
     /** See [AppExitController.onCleared]. */
     override fun onCleared() = appExitController.onCleared()

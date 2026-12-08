@@ -1794,6 +1794,11 @@
     <string name="backing_groove_changed">‘%1$s’ is gewijzigd sinds je het koos, door synchronisatie vanaf een ander apparaat. Overschrijf het, of houd beide door het jouwe als nieuw op te slaan.</string>
     <string name="backing_groove_save_over">Overschrijven</string>
     <string name="backing_groove_saved">Ritme opgeslagen</string>
+    <string name="edit_backing">Begeleiding bewerken</string>
+    <string name="edit_backing_unsaved_changes_confirmation">Wil je de wijzigingen aan de begeleiding van dit nummer opslaan voordat je weggaat?</string>
+    <string name="edit_backing_changed_title">Het nummer is gewijzigd</string>
+    <string name="edit_backing_changed">Het bestand van het nummer is gewijzigd nadat Begeleiding bewerken het opende, op dit apparaat of door synchronisatie. Opslaan schrijft jouw versie van het hele nummer over die wijziging heen.</string>
+    <string name="edit_backing_saved">Begeleiding opgeslagen</string>
     <string name="backing_groove_titled">Ritme · %1$s</string>
     <string name="backing_groove_edited">Ritme · %1$s *</string>
     <string name="shortcut_backing_save">Het ritme opslaan</string>

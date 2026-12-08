@@ -1850,6 +1850,11 @@
     <string name="backing_groove_changed">„%1$s“ se od vašeho výběru změnil synchronizací z jiného zařízení. Uložte přes něj, nebo si nechte oba a uložte ten svůj jako nový.</string>
     <string name="backing_groove_save_over">Uložit přes něj</string>
     <string name="backing_groove_saved">Rytmus uložen</string>
+    <string name="edit_backing">Upravit doprovod</string>
+    <string name="edit_backing_unsaved_changes_confirmation">Chcete před odchodem uložit změny doprovodu této písně?</string>
+    <string name="edit_backing_changed_title">Píseň se změnila</string>
+    <string name="edit_backing_changed">Soubor písně se změnil poté, co ho Upravit doprovod otevřel, v tomto zařízení nebo synchronizací. Uložením se vaše verze celé písně zapíše přes tuto změnu.</string>
+    <string name="edit_backing_saved">Doprovod uložen</string>
     <string name="backing_groove_titled">Rytmus · %1$s</string>
     <string name="backing_groove_edited">Rytmus · %1$s *</string>
     <string name="shortcut_backing_save">Uložit rytmus</string>

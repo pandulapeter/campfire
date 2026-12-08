@@ -14,14 +14,15 @@ import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
-import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 
 /**
- * New groove ([BackingGrooves.newGroove]) as the menu and the groove picker offer it, the groove named "New groove" in
- * the app's language: a name a built-in or a library groove may have too, which Save then asks about as for any other.
+ * New groove ([BackingSession.newGroove]) as the menu and the groove picker offer it, into [session]'s draft, the groove
+ * named "New groove" in the app's language: a name a built-in or a library groove may have too, which Save then asks
+ * about as for any other.
  */
 @Composable
-internal fun rememberNewGroove(grooves: BackingGrooves): () -> Unit {
+internal fun rememberNewGroove(session: BackingSession): () -> Unit {
     val name = stringResource(Res.string.backing_new_groove)
-    return remember(grooves, name) { { grooves.newGroove(name) } }
+    return remember(session, name) { { session.newGroove(name) } }
 }

@@ -69,10 +69,12 @@ sealed interface CampfireDestination : NavKey {
          * Whether [destination] belongs to a feature that is switched on: the songs screen, a song, and its editor to the
          * songs, the setlists screen and a song read from a setlist to the setlists too, the metronome screen to the
          * metronome, the tuner screen to the tuner, the chords screen to the chord diagrams, the scales screen to the
-         * scales, the Backing screen to the backing tracks. Everything else is always there.
+         * scales, the Backing screen to the backing tracks, Edit backing to both the songs and the backing tracks. Everything
+         * else is always there.
          */
         internal fun isEnabled(destination: CampfireDestination, features: FeatureSwitches) = when (destination) {
             Songs, is SongEditor -> features.areSongsEnabled
+            is EditBacking -> features.areSongsEnabled && features.areBackingTracksEnabled
             Setlists -> features.areSetlistsEnabled
             Metronome -> features.isMetronomeEnabled
             Tuner -> features.isTunerEnabled
@@ -192,6 +194,17 @@ sealed interface CampfireDestination : NavKey {
             /** The editor of a song that has no file yet, keyed by an id of its own, see [entryKey]. */
             fun newSong() = SongEditor(fileName = NEW_SONG_FILE_NAME, entryKey = Uuid.random().toString())
         }
+    }
+
+    /**
+     * Edit backing: the Backing screen on a song's own text, opened over its details screen, whose working text is the
+     * song's whole file and is written into it only by its Save (`ui/screens/backing`).
+     */
+    @Serializable
+    data class EditBacking(
+        val songFileName: String,
+    ) : CampfireDestination {
+        override val contentKey get() = "editBacking|$songFileName"
     }
 
     /**

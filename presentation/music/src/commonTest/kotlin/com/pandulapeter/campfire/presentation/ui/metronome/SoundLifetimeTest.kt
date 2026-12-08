@@ -56,7 +56,7 @@ class SoundLifetimeTest {
             topLevelDestinations = { CampfireDestination.TopLevel.entries },
             userPreferences = { null as UserPreferences? },
             hasUnsavedEditorText = { false },
-            hasUnsavedEditorChanges = { false },
+            unsavedChangesQuestion = { null },
             isSetlistReordering = { false },
             endSetlistReordering = {},
             isSongSelecting = { false },

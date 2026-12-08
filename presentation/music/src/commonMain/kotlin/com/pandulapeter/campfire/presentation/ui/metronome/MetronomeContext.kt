@@ -81,9 +81,10 @@ internal fun isMetronomeTabClickOf(playback: MetronomePlayback, context: Metrono
 internal fun isMetronomeScreenLeft(previousTop: CampfireDestination?, top: CampfireDestination?) =
     !top.playsMetronome || top?.contentKey != previousTop?.contentKey
 
-/** The screens a click may play on: a song, the Metronome tab, and the Backing screen. */
+/** The screens a click may play on: a song, the Metronome tab, the Backing screen, and Edit backing. */
 private val CampfireDestination?.playsMetronome
-    get() = this is CampfireDestination.SongDetails || this == CampfireDestination.Metronome || this == CampfireDestination.Backing
+    get() = this is CampfireDestination.SongDetails || this == CampfireDestination.Metronome || this == CampfireDestination.Backing ||
+        this is CampfireDestination.EditBacking
 
 /**
  * Whether a screen that can start a click is on top - the Metronome tab, or a song whose toolbar keeps its metronome,
@@ -91,7 +92,7 @@ private val CampfireDestination?.playsMetronome
  * (`Metronome.setStartable`). Preferences not yet read count as the defaults, every switch on.
  */
 internal fun isMetronomeStartable(top: CampfireDestination?, preferences: UserPreferences?) =
-    (top == CampfireDestination.Backing && preferences?.areBackingTracksEnabled != false) ||
+    ((top == CampfireDestination.Backing || top is CampfireDestination.EditBacking) && preferences?.areBackingTracksEnabled != false) ||
         preferences?.isMetronomeEnabled != false && (
             top == CampfireDestination.Metronome ||
                 (top is CampfireDestination.SongDetails && preferences?.isDockMetronomeEnabled != false)

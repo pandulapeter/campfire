@@ -122,6 +122,7 @@ class SongTextStore(
                 when (destination) {
                     is CampfireDestination.SongDetails -> addAll(destination.songFileNames)
                     is CampfireDestination.SongEditor -> add(destination.fileName)
+                    is CampfireDestination.EditBacking -> add(destination.songFileName)
                     else -> Unit
                 }
             }
@@ -193,6 +194,9 @@ class SongTextStore(
                 _songTexts.update { it + (fileName to text) }
             }
         }
+
+    /** The text [fileName] holds now, read from the file rather than [songTexts]; null where it is gone or unreadable. */
+    suspend fun readSongText(fileName: String) = getSongContent(fileName)?.text
 
     fun loadSongContent(fileName: String) = scope.launch {
         // Cleared first, so that a retry shows the loading state again instead of staying on the error.

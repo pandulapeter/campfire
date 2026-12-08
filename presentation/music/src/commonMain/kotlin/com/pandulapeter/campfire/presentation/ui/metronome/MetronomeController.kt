@@ -29,9 +29,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
-import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.backingLoopOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -124,7 +123,7 @@ class MetronomeController(
     val backingDraft = BackingDraft(
         scope = scope,
         loadStored = useCases.getBackingDraft::invoke,
-        storedWrite = pendingWrites.write<StoredBackingDraft>(useCases.saveBackingDraft::invoke),
+        storedWrite = pendingWrites.write<StoredBackingDraft>(useCases.saveBackingDraft::invoke)::set,
         readBuiltInStyle = BuiltInBackingStyles::read,
     )
 
@@ -139,6 +138,12 @@ class MetronomeController(
         arrangingDispatcher = Dispatchers.Default,
         arrange = ::backingLoopOf,
     )
+
+    /** The Backing screen's draft as its player hears it, exactly as written. */
+    val backingSession = BackingSession(draft = backingDraft, player = backingPlayer, played = { it })
+
+    /** Edit backing's session while one is open (`SongBacking`), which its keys reach as the Backing screen's reach [backingSession]. */
+    var songBackingSession: BackingSession? = null
 
     /**
      * The song each song details screen's pager is heading for, by [CampfireDestination.SongDetails.id]: its target page
@@ -218,7 +223,7 @@ class MetronomeController(
 
     /**
      * The keyboard's way to [toggleMetronome], asked from the desktop window and the web page: M on the Metronome tab and on
-     * the song details screen, and on the Backing screen the backing's play and stop instead, as M is the play button's
+     * the song details screen, and on the Backing screen and Edit backing the backing's play and stop instead, as M is the play button's
      * key wherever it is; while nothing is drawn over any of them and no tempo is being typed. Pedals send only arrows,
      * so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
      */
@@ -232,38 +237,26 @@ class MetronomeController(
                 if (top.importPreview != null || userPreferences.value?.let { it.isMetronomeEnabled && it.isDockMetronomeEnabled } == false) return false
                 toggleMetronome()
             }
-            CampfireDestination.Backing -> {
+            CampfireDestination.Backing, is CampfireDestination.EditBacking -> {
                 if (!FeatureSwitches.of(userPreferences.value).areBackingTracksEnabled) return false
-                toggleBacking()
+                println("Keyboard: backing")
+                backingSessionOnTop()?.toggle() ?: return false
             }
             else -> return false
         }
         return true
     }
 
-    /** Undoes the Backing screen's last edit, from its button or its keys; answers whether there was one. */
-    fun undoBacking() = moveBacking(move = backingDraft::undo, breadcrumb = "Backing edit undone")
+    /** Undoes the last edit of the Backing screen or Edit backing on top, from its keys; answers whether there was one. */
+    fun undoBacking() = backingSessionOnTop()?.undo() == true
 
-    /** Makes the Backing screen's last undone edit again, from its button or its keys; answers whether there was one. */
-    fun redoBacking() = moveBacking(move = backingDraft::redo, breadcrumb = "Backing edit redone")
+    /** Makes the last undone edit of the Backing screen or Edit backing on top again, from its keys; answers whether there was one. */
+    fun redoBacking() = backingSessionOnTop()?.redo() == true
 
-    /**
-     * Moves the draft through its history, keeping the session's mix in step with the tracks it then has
-     * ([BackingTrackMix.alignedTo]), and hands it to the player, heard from the next beat as every edit is.
-     */
-    private fun moveBacking(move: () -> String?, breadcrumb: String): Boolean {
-        val before = backingDraft.current
-        val after = move() ?: return false
-        println(breadcrumb)
-        backingPlayer.updateTrackMix { alignedTo(before = before?.let(BackingDraftText::styleOf), after = BackingDraftText.styleOf(after)) }
-        backingPlayer.update(after)
-        return true
-    }
-
-    /** Plays the Backing screen's draft, or stops the backing playing. */
-    private fun toggleBacking() {
-        println("Keyboard: backing")
-        if (backingPlayer.isPlaying.value) backingPlayer.stop() else backingDraft.settled.value?.let(backingPlayer::start)
+    private fun backingSessionOnTop() = when (backStack.lastOrNull()) {
+        CampfireDestination.Backing -> backingSession
+        is CampfireDestination.EditBacking -> songBackingSession
+        else -> null
     }
 
     /**
