@@ -781,9 +781,40 @@ section while practicing it.
   is one groove: picking a style of a name the draft holds replaces that block wherever it plays. A groove nothing
   plays any longer (its section regrooved or removed) leaves the draft with it. The session's track mix is kept per
   groove.
-- **Measured first**, before this step makes them reachable from every song: rearranging a whole song's chart on every
-  edit, and rendering it at the start, on the Galaxy S9 and in a wasm tab (the desktop is measured in step 8); the style
-  names of the library's songs in the picker come from the scan's own parse, checked on the 3,000-song benchmark.
+- **Measured first** (2026-12-08), before this step makes them reachable from every song: rearranging a whole song's
+  chart on every edit, and rendering it at the start, on the owner's Lenovo tablet (YT-K606F, SM8250, Android 13: a
+  profileable R8 release build compiled speed-profile, 48 kHz) and in a wasm tab (the production distribution in
+  headless Chrome 158 on an M4 Pro Mac; the tablet's own Chrome was locked away), the desktop's render being step 1's.
+  Charts of 4 sections of 8 bars and of 16 sections (128 bars, five progressions of slash, seventh, and suspended
+  chords), one groove for the chart, the draft's own copy (measured before the groove per section above landed); medians
+  of 7 to 10 warm runs over two sessions, the range in brackets.
+  - **Arranging** (`backingLoopOf` whole, as `BackingPlayer` runs it): tablet 1.4 ms for 32 bars of Folk, 1.1 of
+    Boom-chuck, 2.6 at most (Soul); 128 bars 4.5 Folk, 3.4 Boom-chuck, 9.0 at most (Reggae) [3.1–13]; the wasm tab a
+    third of that (0.5–1.4 and 1.1–3.8). In 128 bars of Rock: parsing and the grids 1.8, the shape search 0.2,
+    `arrangeBacking` 4.4. A built-in named rather than copied reads its file each time: 0.1–0.3 on the tablet, 1–19 ms
+    in the tab (a resource fetch). Arranged on a CPU that had idled (as on a tap of Play): 10–23 ms and 44–49 ms.
+  - **One edit** (a chord-lane cell or a step-grid step in 128 bars, arranged again whole, then rendered with the
+    engine's cache): tablet 3.2–8.3 ms arranging plus 0.3–3.1 rendering; a chord changed under Worship pad renders a new
+    held pad, 17 ms [17–27] (the tab 20). 32 bars: 1.5 + 0.2.
+  - **The render at start** (a new `AccompanimentRenderer`): tablet 133–138 ms for 32 bars of Boom-chuck or Folk,
+    up to 427 (Dance; Soul and Keys ballad 418–422, Bluegrass 358); 128 bars 150–155 Folk and Boom-chuck, up to 496
+    (Keys ballad); the wasm tab 10–20% slower (151–486, 167–560). It is the synthesis of the loop's distinct sounds (28–77, 5–14
+    million samples with their reverb tails), so it grows with the chords and voices a song uses, hardly with its bars.
+  - **Play to the first beat heard** (`Metronome.start` with the engine's cache empty, no count-in): a bare click
+    127–169 ms on the tablet, 123–265 in the tab; 32 bars of Folk 265–545 (tab 262–285), 128 bars 305–329 (tab
+    284–290); Keys ballad 599–653 (tab 587–686). A count-in does not hide it: the loop renders before the output opens.
+  - **Verdict**: arranging stays as it is: on Android, iOS, and the desktop it already runs off the main thread
+    (`Dispatchers.Default`), and an edit costs at most a few percent of a beat (300 ms at 200 bpm), so neither a worker
+    nor an incremental arranger is needed. On the web `Dispatchers.Default` is the page's one thread: an edit's 1–4 ms
+    plus its render fits a frame (16 ms) but for a chord changed under a held pad, one frame late, accepted. The start
+    is what costs: 0.3–0.65 s from Play to sound everywhere, so Play shows its pending state (a spinner) until the
+    first beat, and on the web the page is frozen for the render (a spinner drawn before it does not turn). Not a
+    blocker; the levers, if a song's Play feels slow, are rendering the first bars' sounds first, or the web's render
+    in slices that yield to the page.
+  - **The scan's styles** (`Song.backingStyles`): no measurable cost on the 3,000-song benchmark (the Mac, 5 runs each,
+    with the read and with it taken out: start until listed 0.16 s both [0.14–0.20, 0.15–0.21], import until listed
+    13.15 s and 13.22 s). The benchmark's songs hold no style, so it is the case-blind search of every file; a song
+    with a style is walked again, the one cost left to it.
 - The grid's play button, the lit bar (animated), the key, the dock sheet's mixer section, Edit backing in the dock.
 - To settle in this step: Chart from chords writes grids above the song's first section, which the song view then
   draws, adding pages against the rule that a song reads in the fewest pages; whether a chart is drawn as written or
