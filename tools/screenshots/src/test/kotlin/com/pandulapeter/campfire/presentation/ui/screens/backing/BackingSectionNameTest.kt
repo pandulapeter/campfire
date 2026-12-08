@@ -12,11 +12,13 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.done
@@ -39,7 +41,7 @@ internal class BackingSectionNameTest {
         openBacking()
         val inSheet = hasAnyAncestor(isDialog())
         val chorus = string(Res.string.song_editor_section_chorus)
-        tapScrolledTo(hasText(string(Res.string.backing_section_untitled, 1)) and hasClickAction())
+        tapScrolledTo(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.backing_section_untitled, 1))) and hasClickAction())
         tap(hasText(chorus) and hasClickAction() and inSheet)
         waitForLibrary { draft()?.contains("{start_of_grid: $chorus}") == true }
         onNode(hasText(chorus) and hasClickAction() and inSheet).assertIsSelected()

@@ -24,8 +24,8 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import sh.calvin.reorderable.ReorderableColumn
 
 /**
- * The chord lane under the step grid, a chart of the draft's sections: each its name (with the times it plays), which
- * opens its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
+ * The chord lane under the step grid, a chart of the draft's sections: each its name (with the times it plays), its pencil
+ * opening its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
  * being heard lit, and Add bar after its last; under them Add section. Its head, the tempo and the key, is the Backing screen's `BackingSongControls`. A bar is as wide as its names need
  * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
  * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
@@ -50,7 +50,7 @@ fun BackingChordLane(
     val litSection = litBar?.let(lane::sectionOf)
     val hapticFeedback = LocalHapticFeedback.current
     val isReorderable = lane.sections.size > 1
-    // A section is dragged by its handle or by a long press on its head; the move is written once it is dropped, so one
+    // A section is dragged by its handle or by a long press on its name; the move is written once it is dropped, so one
     // drag is one edit (and one step of Undo), the sections it passed each moving one place back.
     ReorderableColumn(
         list = lane.sections,
@@ -83,7 +83,7 @@ fun BackingChordLane(
                     litPass = litPass.takeIf { litSection == index },
                     isLit = litSection == index,
                     isReorderable = isReorderable,
-                    onClick = { onSectionClicked(index) },
+                    onEdit = { onSectionClicked(index) },
                 )
                 SectionBars(
                     section = section,

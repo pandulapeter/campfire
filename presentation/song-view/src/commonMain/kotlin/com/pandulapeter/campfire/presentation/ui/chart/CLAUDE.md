@@ -19,8 +19,8 @@ them to its draft and player); they live here so that an interactive editor of a
   bar per cell, wrapping, then Add bar after its last (holding the chord the section ends on; a fifth bar starts a row,
   as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the
   reader's notation, written in the standard one.
-- **A section's head** (its label, else "Section 2"; the times it plays, the pass heard while it plays; a pencil) opens
-  its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
+- **A section's head** (its label, else "Section 2"; the times it plays, the pass heard while it plays) is no button: its
+  pencil, at the same place on every card, opens its sheet (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`' `SectionKindChips`),
   the kind's name written as the label in the reader's language, since a label is the player's words, and Other, the
   shared picker (`SectionPickerSheet`) on a name of the player's own. **A grid has no kind**: its label is the name
   where one is typed, else the kind's, and a kind is read back from a label that is a kind's name, localized or

@@ -820,6 +820,7 @@
     <string name="backing_section_untitled">Section %1$d</string>
     <string name="backing_add_section">Add section</string>
     <string name="backing_reorder_sections">Reorder sections</string>
+    <string name="backing_section_edit">Edit %1$s</string>
     <string name="backing_section_name">Name</string>
     <string name="backing_section_name_title">Section name</string>
     <string name="backing_section_other_name">Other…</string>

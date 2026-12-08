@@ -859,6 +859,7 @@
     <string name="backing_section_untitled">Část %1$d</string>
     <string name="backing_add_section">Přidat část</string>
     <string name="backing_reorder_sections">Změnit pořadí částí</string>
+    <string name="backing_section_edit">Upravit %1$s</string>
     <string name="backing_section_name">Název</string>
     <string name="backing_section_name_title">Název části</string>
     <string name="backing_section_other_name">Jiný…</string>

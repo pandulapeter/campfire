@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.duplicate
@@ -55,7 +56,8 @@ import kotlin.test.assertTrue
 /**
  * The chart's sections edited on the Backing screen: moved in their sheet, which goes with them, removed with the sheet
  * sliding out on the section it was opened for, dragged one place as one edit, and added from Add section's dropdown,
- * each written into the stored draft and taken back by Undo.
+ * each written into the stored draft and taken back by Undo; and the pencils opening the sheets in one column, whatever
+ * the names.
  */
 internal class BackingSectionsTest {
 
@@ -126,6 +128,20 @@ internal class BackingSectionsTest {
         undo()
         waitForLibrary { labelsInDraft() == listOf(INTRO, VERSE) }
         assertEquals(listOf(INTRO, VERSE), headsOnLane(INTRO, VERSE))
+    }
+
+    @Test
+    fun `every section’s pencil sits at the same place on its card`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(INTRO, LONG_NAME, VERSE)),
+    ) {
+        openBacking()
+        val names = listOf(INTRO, LONG_NAME, VERSE)
+        onNode(editButton(VERSE)).performScrollTo()
+        waitForIdle()
+        val handles = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections))).fetchSemanticsNodes().map { it.boundsInRoot }
+        val pencils = names.map { onNode(editButton(it)).fetchSemanticsNode().boundsInRoot }
+        assertEquals(1, pencils.map { it.right }.distinct().size, "The pencils are not in one column: $pencils.")
+        assertEquals(1, pencils.indices.map { pencils[it].top - handles[it].top }.distinct().size, "A pencil sits lower on its card: $pencils.")
     }
 
     @Test
@@ -206,15 +222,19 @@ internal class BackingSectionsTest {
         assertTrue(onAllNodes(hasText("2") and hasClickAction() and inSheet).fetchSemanticsNodes().isEmpty(), "The sheet offered how many times it plays.")
     }
 
-    /** A section's name on the lane, which opens its sheet. */
-    private fun head(name: String): SemanticsMatcher = hasText(name) and hasClickAction() and !inSheet
+    /** A section's name on the lane. */
+    private fun head(name: String): SemanticsMatcher = hasText(name) and isHeading() and !inSheet
+
+    /** The pencil of the section named [name], which opens its sheet. */
+    private fun AppTestScope.editButton(name: String): SemanticsMatcher =
+        hasContentDescription(text(Res.string.backing_section_edit, name)) and hasClickAction() and !inSheet
 
     /** The title of the sheet of the section named [name]. */
     private fun sheetTitle(name: String) = hasText(name) and isHeading() and inSheet
 
     private fun AppTestScope.openSheetOf(name: String) {
-        onNode(head(name)).performScrollTo()
-        tap(head(name))
+        onNode(editButton(name)).performScrollTo()
+        tap(editButton(name))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sheetTitle(name), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -248,3 +268,6 @@ private const val INTRO = "Intro"
 private const val VERSE = "Verse"
 private const val CHORUS = "Chorus"
 private const val BRIDGE = "Bridge, quietly"
+
+/** A name that wraps beside the handle and the pencil on a phone. */
+private const val LONG_NAME = "The last chorus, loud, everybody singing along until the very end"

@@ -819,6 +819,7 @@
     <string name="backing_section_untitled">Parte %1$d</string>
     <string name="backing_add_section">Adicionar parte</string>
     <string name="backing_reorder_sections">Reordenar partes</string>
+    <string name="backing_section_edit">Editar %1$s</string>
     <string name="backing_section_name">Nome</string>
     <string name="backing_section_name_title">Nome da parte</string>
     <string name="backing_section_other_name">Outro…</string>

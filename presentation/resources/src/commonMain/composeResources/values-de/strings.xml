@@ -818,6 +818,7 @@
     <string name="backing_section_untitled">Abschnitt %1$d</string>
     <string name="backing_add_section">Abschnitt hinzufügen</string>
     <string name="backing_reorder_sections">Abschnitte neu ordnen</string>
+    <string name="backing_section_edit">%1$s bearbeiten</string>
     <string name="backing_section_name">Name</string>
     <string name="backing_section_name_title">Name des Abschnitts</string>
     <string name="backing_section_other_name">Anderer…</string>

@@ -99,8 +99,8 @@ internal class BackingSectionDragTest {
         assertEquals(names, headsOnScreen(names))
     }
 
-    /** A section's name on the lane, the node its long press lifts and its click opens the sheet from. */
-    private fun head(name: String): SemanticsMatcher = hasText(name) and hasClickAction()
+    /** A section's name on the lane, the node its long press lifts. */
+    private fun head(name: String): SemanticsMatcher = hasText(name) and isHeading()
 
     /** The sections' names in the order they are drawn, top to bottom. */
     private fun AppTestScope.headsOnScreen(names: List<String>) =

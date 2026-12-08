@@ -16,7 +16,6 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,20 +30,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_pass
 import com.pandulapeter.campfire.presentation.resources.backing_section_passes
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.ic_edit
+import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import org.jetbrains.compose.resources.painterResource
@@ -71,9 +70,10 @@ internal fun DraggedSection(
 }
 
 /**
- * A section's name over its bars, the name opening its sheet: the times it plays beside it where it plays more than
- * once (the pass heard, while it plays), and a pencil saying it can be changed; at the row's end the handle it is dragged
- * by while there is another section. Lit while one of its bars is heard.
+ * A section's name over its bars: the times it plays beside it where it plays more than once (the pass heard, while it
+ * plays), the handle it is dragged by leading the row while there is another section, and at the row's end the pencil
+ * that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars. Lit while
+ * one of its bars is heard.
  */
 @Composable
 internal fun SectionHead(
@@ -84,10 +84,13 @@ internal fun SectionHead(
     litPass: Int?,
     isLit: Boolean,
     isReorderable: Boolean,
-    onClick: () -> Unit,
+    onEdit: () -> Unit,
 ) = Row(
     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+    // The handle, the name's first line, and the pencil share the height of a touch target at the head's top, and the
+    // name takes every width the two leave it, so the pencil sits at the same place on every section's card whatever
+    // its name, its times, or a name wrapping at a large text size.
+    verticalAlignment = Alignment.Top,
 ) {
     // The handle leads the head, as a setlist row's does at its edge, and its width comes and goes with it so the name
     // slides over rather than jumping when the last but one section is removed.
@@ -99,15 +102,25 @@ internal fun SectionHead(
         DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.backing_reorder_sections))
     }
     SectionName(
-        modifier = modifier.weight(1f, fill = false),
+        modifier = modifier.weight(1f),
         title = title,
         passes = passes,
         litPass = litPass,
         isLit = isLit,
-        onClick = onClick,
+    )
+    CampfireIconButton(
+        icon = painterResource(Res.drawable.ic_edit),
+        label = textResource(Res.string.backing_section_edit, title),
+        onClick = onEdit,
+        iconModifier = Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
+/**
+ * The name and the times it plays, read as one heading. It is no button: its long press lifts the section (the
+ * caller's [modifier]), and the pencil after it opens the sheet.
+ */
 @Composable
 private fun SectionName(
     modifier: Modifier,
@@ -115,22 +128,20 @@ private fun SectionName(
     passes: Int?,
     litPass: Int?,
     isLit: Boolean,
-    onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val color by animateColorAsState(if (isLit) colors.primary else colors.onSurface, MaterialTheme.motionScheme.defaultEffectsSpec())
     val timesPlayed = stringResource(Res.string.backing_section_times)
     Row(
         modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
             .heightIn(min = SECTION_HEAD_HEIGHT)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             text = title,
             style = nameStyle(title, MaterialTheme.typography.titleSmall),
             color = color,
@@ -150,13 +161,8 @@ private fun SectionName(
                 color = color,
             )
         }
-        Icon(
-            modifier = Modifier.size(18.dp),
-            painter = painterResource(Res.drawable.ic_edit),
-            contentDescription = null,
-            tint = colors.onSurfaceVariant,
-        )
     }
 }
 
+/** The height of the head's top line: a touch target's, as the handle's and the pencil's are. */
 private val SECTION_HEAD_HEIGHT = 48.dp

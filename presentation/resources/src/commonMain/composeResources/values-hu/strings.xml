@@ -818,6 +818,7 @@
     <string name="backing_section_untitled">%1$d. rész</string>
     <string name="backing_add_section">Rész hozzáadása</string>
     <string name="backing_reorder_sections">Részek átrendezése</string>
+    <string name="backing_section_edit">%1$s szerkesztése</string>
     <string name="backing_section_name">Név</string>
     <string name="backing_section_name_title">A rész neve</string>
     <string name="backing_section_other_name">Egyéb…</string>
