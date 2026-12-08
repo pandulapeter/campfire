@@ -139,7 +139,7 @@ blame follows.
 - **Test reach.** `TwoDeviceSyncTest` and `SyncSimulationTest` drive Campfire's whole wiring (`TestSyncRepository`,
   `FakeSyncCollaborators` with `SongRepository` and `UserPreferences`), and the plugin checks test configurations too,
   so they stay in the adapter as the end-to-end proof, run over every provider (the fake one and Drive on `FakeDrive`,
-  through the public factory, as `google-drive-sync.md`'s D7.2 set them up); the engine gets its own generic two-device test with the second
+  through the public factory, as `google-drive-sync.md`'s D7.2 (at `c95eeaf34`) set them up); the engine gets its own generic two-device test with the second
   app.
 - **Platforms.** The iOS framework links the new modules through `app:di`; no Swift code names the moved types
   (checked: only Kotlin in `app/ios` calls `isSyncRedirect`).

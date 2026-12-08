@@ -11,7 +11,8 @@
 # googleDrive
 
 Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only what it made), designed in
-`documentation/plans/google-drive-sync.md` (D3–D7). In `SyncProviders` only where the platform's keys are complete
+`documentation/plans/google-drive-sync.md` (D3–D7 of its full version at `c95eeaf34`). In `SyncProviders` only where the
+platform's keys are complete
 (the module's `CLAUDE.md`).
 
 - **Folders are found by mark, never by name**: `appProperties.campfire` = `library`, a collection id, or `shared`, so
@@ -68,7 +69,7 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   the trash and other devices' stopped copies routinely, and Campfire itself only ever trashes.
 - **Disconnect never revokes**: Google ends every client's grant with one revocation, other devices' included. It
   forgets the credentials and clears Android's cached token, and sends nothing.
-- **Sign-in** (`documentation/plans/google-drive-sync.md`, D2): iOS, the desktop, and the web take a consent page with
+- **Sign-in** (D2 of the plan at `c95eeaf34`): iOS, the desktop, and the web take a consent page with
   PKCE, `access_type=offline` and `prompt=consent` (without both a second consent brings no refresh token), the secret
   in the exchange and every renewal on the desktop and the web, none on iOS. Android has no redirect: Identity Services
   grants a token (`completeNativeAuthorization`), the account is stored without a refresh token and pinned by its email
