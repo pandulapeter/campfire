@@ -804,8 +804,8 @@
     <string name="backing_click_silence">Wycisz klik</string>
     <string name="backing_hold">trzymane</string>
     <string name="backing_track_locked">nie do edycji tutaj</string>
-    <string name="backing_tab_groove">Rytm</string>
-    <string name="backing_tab_chart">Akordy</string>
+    <string name="backing_groove">Rytm</string>
+    <string name="backing_chart">Akordy</string>
     <string name="backing_count_in">Odliczanie</string>
     <string name="backing_count_in_description">Takty klików, zanim podkład ruszy od ciszy</string>
     <string name="backing_count_in_off">Wyłączone</string>

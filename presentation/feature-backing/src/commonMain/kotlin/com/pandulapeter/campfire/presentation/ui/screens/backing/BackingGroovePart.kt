@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -17,39 +16,39 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
-import com.pandulapeter.campfire.presentation.ui.components.only
 
 /**
- * The Groove tab: the step grid, its style picked and its time signature set over the tabs ([BackingSettingsRow]); its preview is the
- * style block the grid writes ([groovePreviewOf]). A head opens its track's sheet, which the screen hosts
+ * The groove, the page's first part: the step grid, its style picked and its time signature set in the pinned controls
+ * ([BackingSettingsRow]); its preview is the style block the grid writes ([groovePreviewOf]). A head opens its track's sheet, which the screen hosts
  * ([onTrackHeadClicked]).
  */
 @Composable
-internal fun BackingGroovePage(
+internal fun BackingGroovePart(
     modifier: Modifier = Modifier,
     draft: String,
     style: BackingStyle?,
     grid: StepGrid?,
     player: BackingPlayer,
     edits: BackingEdits,
-    scrollState: ScrollState,
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
-) = BackingTabPage(
+) = BackingPart(
     modifier = modifier,
-    tab = BackingTab.GROOVE,
+    id = "groove",
+    title = stringResource(Res.string.backing_groove),
     contentPadding = contentPadding,
     editor = { paneModifier ->
         Column(modifier = paneModifier) {
             if (grid != null) {
                 BackingGrooveGrid(
-                    modifier = Modifier.weight(1f),
                     grid = grid,
                     player = player,
                     edits = edits,
-                    scrollState = scrollState,
                     onTrackHeadClicked = onTrackHeadClicked,
                     contentPadding = contentPadding,
                 )
@@ -62,25 +61,21 @@ internal fun BackingGroovePage(
     },
 )
 
-/** The step grid of the Groove tab, every edit of a cell, a track, or the pattern's length written into the style. */
+/** The groove's step grid, every edit of a cell, a track, or the pattern's length written into the style. */
 @Composable
 private fun BackingGrooveGrid(
-    modifier: Modifier,
     grid: StepGrid,
     player: BackingPlayer,
     edits: BackingEdits,
-    scrollState: ScrollState,
     onTrackHeadClicked: (track: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val loop by player.loop.collectAsStateWithLifecycle()
     val trackMix by player.trackMix.collectAsStateWithLifecycle()
     BackingStepGrid(
-        modifier = modifier,
         grid = grid,
         heardBeat = player.heardBeat,
         loop = loop,
-        scrollState = scrollState,
         trackMix = trackMix,
         onCellChanged = { track, bar, step, change ->
             println("Backing step edited")
@@ -95,6 +90,6 @@ private fun BackingGrooveGrid(
             println("Backing pattern made $bars bars long")
             edits.changeStyle { current, currentGrid -> current.withPatternBars(currentGrid, bars) }
         },
-        contentPadding = contentPadding.only(start = true, end = true, bottom = true),
+        contentPadding = contentPadding,
     )
 }

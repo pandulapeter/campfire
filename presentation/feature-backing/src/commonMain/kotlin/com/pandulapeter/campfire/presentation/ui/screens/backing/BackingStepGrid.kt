@@ -42,8 +42,6 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
-import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -51,7 +49,7 @@ import kotlinx.coroutines.flow.collectLatest
 /**
  * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
  * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
- * every row together (a plain scroll, never paged by the bar), and the rows scroll down under the pinned controls. The
+ * every row together (a plain scroll, never paged by the bar), the rows scrolling down with the screen's page. The
  * cell being heard is lit, worked out per frame from the last beat heard and the tempo, so that nothing per step comes
  * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
  * while another plays. A head opens its track's sheet, and Add track and the pattern's length follow the rows
@@ -63,7 +61,6 @@ internal fun BackingStepGrid(
     grid: StepGrid,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
-    scrollState: ScrollState,
     trackMix: BackingTrackMix,
     onCellChanged: (track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     onTrackHeadClicked: (track: Int) -> Unit,
@@ -78,15 +75,11 @@ internal fun BackingStepGrid(
         val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN * 2
         val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, steps = grid.steps, bars = grid.bars)
         Column(
-            modifier = Modifier
-                .fadingTopEdge(scrollState)
-                .bounceVerticalScroll(scrollState)
-                .padding(
-                    start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
-                    end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
-                    top = 8.dp,
-                    bottom = contentPadding.calculateBottomPadding() + 16.dp,
-                ),
+            modifier = Modifier.padding(
+                start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+                end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+                top = 8.dp,
+            ),
         ) {
             grid.tracks.forEach { track ->
                 StepGridRow(

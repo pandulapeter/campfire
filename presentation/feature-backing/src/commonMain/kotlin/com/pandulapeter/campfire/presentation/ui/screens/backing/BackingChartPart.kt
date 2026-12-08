@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -20,22 +19,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
-import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The Chart tab: the song's tempo and key ([BackingSongControls]) and the draft's sections ([BackingChordLaneHost]), scrolling as a page of their own; its
+ * The chart, the page's second part: the song's tempo and key ([BackingSongControls]) and the draft's sections
+ * ([BackingChordLaneHost]); its
  * preview is the ChordPro the chart writes, the draft's header and grids as a song file holds them ([chartPreviewOf]).
  */
 @Composable
-internal fun BackingChartPage(
+internal fun BackingChartPart(
     modifier: Modifier = Modifier,
     draft: String,
     bpm: Int,
@@ -43,24 +43,20 @@ internal fun BackingChartPage(
     player: BackingPlayer,
     edits: BackingEdits,
     userPreferences: StateFlow<UserPreferences?>,
-    scrollState: ScrollState,
     contentPadding: PaddingValues,
-) = BackingTabPage(
+) = BackingPart(
     modifier = modifier,
-    tab = BackingTab.CHART,
+    id = "chart",
+    title = stringResource(Res.string.backing_chart),
     contentPadding = contentPadding,
     editor = { paneModifier ->
         val layoutDirection = LocalLayoutDirection.current
         val loop by player.loop.collectAsStateWithLifecycle()
         Column(
-            modifier = paneModifier
-                .fadingTopEdge(scrollState)
-                .bounceVerticalScroll(scrollState)
-                .padding(
-                    start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
-                    end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
-                    bottom = contentPadding.calculateBottomPadding() + 16.dp,
-                ),
+            modifier = paneModifier.padding(
+                start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+                end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+            ),
         ) {
             BackingSongControls(
                 bpm = bpm,

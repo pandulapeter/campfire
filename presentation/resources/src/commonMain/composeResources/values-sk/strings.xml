@@ -810,8 +810,8 @@
     <string name="backing_click_silence">Stlmiť metronóm</string>
     <string name="backing_hold">držané</string>
     <string name="backing_track_locked">tu sa nedá upraviť</string>
-    <string name="backing_tab_groove">Rytmus</string>
-    <string name="backing_tab_chart">Akordy</string>
+    <string name="backing_groove">Rytmus</string>
+    <string name="backing_chart">Akordy</string>
     <string name="backing_count_in">Odpočítavanie</string>
     <string name="backing_count_in_description">Takty kliknutí, kým sa sprievod rozbehne z ticha</string>
     <string name="backing_count_in_off">Vypnuté</string>

@@ -813,8 +813,8 @@
     <string name="backing_click_silence">Вимкнути клік</string>
     <string name="backing_hold">утримано</string>
     <string name="backing_track_locked">тут не редагується</string>
-    <string name="backing_tab_groove">Ритм</string>
-    <string name="backing_tab_chart">Акорди</string>
+    <string name="backing_groove">Ритм</string>
+    <string name="backing_chart">Акорди</string>
     <string name="backing_count_in">Відлік</string>
     <string name="backing_count_in_description">Такти кліків, перш ніж акомпанемент почнеться з тиші</string>
     <string name="backing_count_in_off">Вимкнено</string>

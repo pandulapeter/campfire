@@ -772,8 +772,8 @@
     <string name="backing_click_silence">Silenzia il clic</string>
     <string name="backing_hold">tenuto</string>
     <string name="backing_track_locked">non modificabile qui</string>
-    <string name="backing_tab_groove">Ritmo</string>
-    <string name="backing_tab_chart">Accordi</string>
+    <string name="backing_groove">Ritmo</string>
+    <string name="backing_chart">Accordi</string>
     <string name="backing_count_in">Conteggio iniziale</string>
     <string name="backing_count_in_description">Battute di clic prima che una base parta dal silenzio</string>
     <string name="backing_count_in_off">Disattivato</string>

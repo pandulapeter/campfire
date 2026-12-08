@@ -19,13 +19,13 @@ import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
-import com.pandulapeter.campfire.presentation.resources.backing_tab_chart
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
@@ -39,10 +39,9 @@ internal class BackingSectionNameTest {
     @Test
     fun `a section takes a kind’s name and then a name of its own`() = runAppTest {
         openBacking()
-        tap(hasText(string(Res.string.backing_tab_chart)) and hasClickAction())
         val inSheet = hasAnyAncestor(isDialog())
         val chorus = string(Res.string.song_editor_section_chorus)
-        tap(hasText(string(Res.string.backing_section_untitled, 1)) and hasClickAction())
+        tapScrolledTo(hasText(string(Res.string.backing_section_untitled, 1)) and hasClickAction())
         tap(hasText(chorus) and hasClickAction() and inSheet)
         waitForLibrary { draft()?.contains("{start_of_grid: label=\"$chorus\"}") == true }
         onNode(hasText(chorus) and hasClickAction() and inSheet).assertIsSelected()

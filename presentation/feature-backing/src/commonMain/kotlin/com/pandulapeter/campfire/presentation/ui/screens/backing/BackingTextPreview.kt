@@ -25,8 +25,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
-import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
@@ -41,17 +39,16 @@ internal fun BackingTextPreview(
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    val verticalScrollState = rememberScrollState()
     val horizontalScrollState = rememberScrollState()
-    Box(modifier = modifier.fadingTopEdge(verticalScrollState).bounceVerticalScroll(verticalScrollState)) {
+    Box(modifier = modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             SelectionContainer(modifier = Modifier.fillMaxWidth().bounceHorizontalScroll(horizontalScrollState)) {
                 Text(
                     modifier = Modifier.padding(
                         start = contentPadding.calculateLeftPadding(layoutDirection) + 16.dp,
                         end = contentPadding.calculateRightPadding(layoutDirection) + 16.dp,
-                        top = 16.dp,
-                        bottom = contentPadding.calculateBottomPadding() + 16.dp,
+                        top = 8.dp,
+                        bottom = 8.dp,
                     ),
                     text = text,
                     style = MaterialTheme.typography.bodyMedium.copy(fontFamily = LocalMonospaceFontFamily.current, textDirection = TextDirection.Ltr),

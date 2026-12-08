@@ -812,8 +812,8 @@
     <string name="backing_click_silence">השתקת המטרונום</string>
     <string name="backing_hold">מוחזק</string>
     <string name="backing_track_locked">לא ניתן לעריכה כאן</string>
-    <string name="backing_tab_groove">קצב</string>
-    <string name="backing_tab_chart">אקורדים</string>
+    <string name="backing_groove">קצב</string>
+    <string name="backing_chart">אקורדים</string>
     <string name="backing_count_in">ספירת כניסה</string>
     <string name="backing_count_in_description">תיבות של קליקים לפני שליווי מתחיל מתוך שקט</string>
     <string name="backing_count_in_off">כבויה</string>

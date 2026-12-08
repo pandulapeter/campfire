@@ -10,10 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -23,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -32,6 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
+import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -46,10 +48,10 @@ import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 /**
  * The groovebox: the draft's backing played while it is edited. Pinned at the top, the tempo, a floating pill of Undo,
  * Redo, the click, and the Preferences (opened on the page of the backing's count-in and mix) on the search pill's spot,
- * and play and stop (on the New button's spot, as the Metronome's); under them two tabs, the Groove (the style and its
- * step grid) and the Chart (the key and the sections), each with a preview of the ChordPro it writes. Every edit is
- * written into the draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the next beat,
- * the loop keeping its place, whichever tab is open. Nothing here writes into the library.
+ * and play and stop (on the New button's spot, as the Metronome's); under them one page of two parts, the groove (its
+ * step grid) over the chart (the tempo, the key, and the sections), each with a preview of the ChordPro it writes. Every
+ * edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the
+ * next beat, the loop keeping its place. Nothing here writes into the library.
  */
 @Composable
 fun BackingScreen(
@@ -65,12 +67,10 @@ fun BackingScreen(
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
     val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
     val scrollState = rememberRetainedScrollState(scrollPosition)
-    val chartScrollState = rememberScrollState()
-    val pagerState = rememberPagerState { BackingTab.entries.size }
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Backing,
-        scrollState = if (pagerState.targetPage == BackingTab.CHART.ordinal) chartScrollState else scrollState,
+        scrollState = scrollState,
         onSelectDestination = holders.selectTopLevelDestination,
     )
     // The draft is read with the preferences, which the launch screen waits for, so this is never seen in practice.
@@ -115,33 +115,34 @@ fun BackingScreen(
         ) {
             StyleControls(style = style, timeSignature = timeSignature, player = player, edits = edits)
         }
-        BackingTabPager(
-            modifier = Modifier.weight(1f),
-            pagerState = pagerState,
-            contentPadding = contentPadding.only(start = true, end = true),
-        ) { tab ->
-            when (tab) {
-                BackingTab.GROOVE -> BackingGroovePage(
-                    draft = draft,
-                    style = style,
-                    grid = grid,
-                    player = player,
-                    edits = edits,
-                    scrollState = scrollState,
-                    onTrackHeadClicked = { openedTrack = it },
-                    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-                )
-                BackingTab.CHART -> BackingChartPage(
-                    draft = draft,
-                    bpm = bpm,
-                    key = key,
-                    player = player,
-                    edits = edits,
-                    userPreferences = holders.userPreferences,
-                    scrollState = chartScrollState,
-                    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-                )
-            }
+        // One page, the groove over the chart, both in sight while the loop plays: two outputs of one draft, each headed by
+        // its name and its own choice of Edit or Preview, scrolling under the pinned controls together.
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .fadingTopEdge(scrollState)
+                .bounceVerticalScroll(scrollState)
+                .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+        ) {
+            BackingGroovePart(
+                draft = draft,
+                style = style,
+                grid = grid,
+                player = player,
+                edits = edits,
+                onTrackHeadClicked = { openedTrack = it },
+                contentPadding = contentPadding.only(start = true, end = true),
+            )
+            BackingChartPart(
+                draft = draft,
+                bpm = bpm,
+                key = key,
+                player = player,
+                edits = edits,
+                userPreferences = holders.userPreferences,
+                contentPadding = contentPadding.only(start = true, end = true),
+            )
         }
     }
 }

@@ -15,16 +15,15 @@
 - **Pinned**: what the draft is played as, the style and time signature pills (`BackingSettingsRow`), the style's giving
   up its width first, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the click, and
   Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard, `toggleMetronomeByKey`).
-  Under it the two tabs, within the 360 × 640 dp budget (the pill is no taller than the play button).
-- **Two things, two tabs** (`BackingTabPager`): **Groove** (the step grid) and **Chart** (the chord lane, a page
-  scrolling on its own). Both pages stay composed, so each keeps its scroll and a switch never touches the player: the
-  loop plays on. Only the tabs turn the pages, never a swipe, which the step grid's sideways scroll would end in. The
-  tab is the session's (`rememberSaveable`); a tap on the bar scrolls the open tab's page to the top.
-- **Each tab shows what it writes** (`BackingTabPage`): the editor's Edit / Preview / Split (`ui/components/panes`,
-  Split only where the editor offers it), each tab's own choice, starting on Edit. A preview is read only, selectable,
+  Under it the page, within the 360 × 640 dp budget (the pill is no taller than the play button).
+- **Two things, one page, both in sight** (the owner's, over tabs): **Groove** (the step grid) over **Chart** (the
+  tempo, the key, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under the
+  pinned controls; neither scrolls by itself. A tap on the bar scrolls the page to the top.
+- **Each part shows what it writes**: the editor's Edit / Preview / Split beside its name (`ui/components/panes`, Split
+  only where the editor offers it), each part's own choice, starting on Edit. A preview is read only, selectable,
   monospace, never wrapped, left to right in every language (`BackingTextPreview`): the Chart's is the draft without
   its style (`chartPreviewOf`: header and labelled grids, as a song file holds them), the Groove's the style block alone
-  (`groovePreviewOf`, `ChordProBacking.linesOf`). Breadcrumbs: a tab switched, a pane picked (by the tab's id).
+  (`groovePreviewOf`, `ChordProBacking.linesOf`). Breadcrumbs: a pane picked (by the part's id).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.
@@ -34,7 +33,7 @@
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
   meter browsed and put back loses no step.
-- **The tempo and the key are the song's**, not the style's, so they head the Chart tab beside the lane's title
+- **The tempo and the key are the song's**, not the style's, so they head the chart part
   (`BackingSongControls`): the song's tempo pill, which gives up its minus and plus where the row cannot hold it whole
   (360 dp), keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`); and the
   editor's text transposition stepper (`TextTranspositionControls`), which moves the draft's grids and `{key}` a
@@ -103,7 +102,7 @@
 
 ## The chord lane
 
-- **The Chart tab** (`BackingChordLane`), a chart of the draft's sections, each a labelled grid
+- **The chart part** (`BackingChordLane`), a chart of the draft's sections, each a labelled grid
   (`ChordProGridSections`, `ChordLane`), played one after another: its name over its bars, a row per written line, a
   bar per cell, wrapping, then Add bar after its last (holding the chord the section ends on; a fifth bar starts a row,
   as a chart prints). Repeat signs are drawn on a bar's edges; `%` signs and voltas stay as written. Chords drawn in the

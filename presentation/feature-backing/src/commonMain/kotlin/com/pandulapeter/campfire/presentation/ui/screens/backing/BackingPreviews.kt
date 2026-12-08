@@ -13,7 +13,7 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 
 /**
- * What the Chart tab writes: [draft] as a song file holds its chart, its header (`{key}`, `{tempo}`, `{time}`) and its
+ * What the chart part writes: [draft] as a song file holds its chart, its header (`{key}`, `{tempo}`, `{time}`) and its
  * labelled grids, every style of its own and the line naming the one it plays taken out, since those are the Groove
  * tab's. Blank lines a removed block leaves at either end are trimmed, every other line kept as written.
  */
@@ -22,5 +22,5 @@ internal fun chartPreviewOf(draft: String): String {
     return ChordProBacking.withStyleName(withoutStyles, null).trim('\n', '\r')
 }
 
-/** What the Groove tab writes: the style [draft] plays, as the lines of a style block alone, or nothing where it has none. */
+/** What the groove part writes: the style [draft] plays, as the lines of a style block alone, or nothing where it has none. */
 internal fun groovePreviewOf(draft: String): String = BackingDraftText.styleOf(draft)?.let { ChordProBacking.linesOf(it).joinToString("\n") }.orEmpty()

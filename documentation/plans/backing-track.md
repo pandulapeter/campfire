@@ -550,12 +550,12 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
 
 **The owner's rulings after the first hand check (2026-12-08):**
 
-- **Two things, two tabs.** The groove (Campfire's own step notation) and the chart (standard ChordPro grids) are
-  different outputs, so the screen is two tabs, **Groove** (the style picker, the time signature, the step grid) and
-  **Chart** (the key, the sections), under the pinned transport both share (tempo, Undo, Redo, the click, the menu, and
-  play), so either is edited while it plays. It must stay as fun as it is: no confirmation, no mode, the loop never
+- **Two things, one page.** The groove (Campfire's own step notation) and the chart (standard ChordPro grids) are
+  different outputs, so the screen shows them as two headed parts, **Groove** (the step grid) over **Chart** (the tempo,
+  the key, the sections), both in sight on one scrolling page (the owner's, after trying two tabs), under the pinned
+  transport (the style, the time signature, Undo, Redo, the click, the menu, and play). It must stay as fun as it is: no confirmation, no mode, the loop never
   stopped by a tab switch.
-- **Each tab shows what it writes**, as the editor does: Edit, Preview, and Split (Split only where both fit, the
+- **Each part shows what it writes**, as the editor does: Edit, Preview, and Split (Split only where both fit, the
   editor's `shownPanes` rule). The Chart's preview is the ChordPro the chart writes, its grids as a song file holds
   them; the Groove's is its style block. Read only in this step; the text stays the truth, so a later step may make
   them typed into.
@@ -649,9 +649,9 @@ section while practicing it.
   plays the groove in force where it stands, as a later `{tempo}` or `{time}` is a change from where it stands
   (`ui/metronome`'s rule): a `{x_campfire_backing: <name>}` before a grid switches the groove from that section on, a
   `{tempo}` or `{time}` there its tempo and meter, so a chart is a song file any reader takes as written and Campfire
-  plays as arranged. A file may hold several style blocks (`stylesIn` reads them all already). On the Chart tab a
+  plays as arranged. A file may hold several style blocks (`stylesIn` reads them all already). On the chart part a
   section's sheet gains **Groove** (the picker, "As before" the default, removing the directive), and its head names a
-  groove it changes to; on the Groove tab the groove edited is the one the selected section plays (a chip row of the
+  groove it changes to; on the groove part the groove edited is the one the selected section plays (a chip row of the
   chart's grooves over the step grid, the lit one following the loop), each with its own `*` and Save. Tempo and meter
   per section reach the engine at the section's first bar (one clock, the click following, as a song's later tempo
   does); the loop is the whole chart, a groove change heard from the bar it starts on. `backingLoopOf` becomes a list of
@@ -695,7 +695,7 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   - Step 4, the arranger (chord changes inside a bar included): 40 to 60 minutes. Step 5, the built-in styles: 15 to
     25 minutes. Step 6, the controller: 45 to 60 minutes. Step 7, the groovebox and the grid writer: 1.75 to 2.5
     hours. Fixes after the hand check: 30 to 60 minutes.
-- **Sections and the groovebox saved** (step 8): 6 to 9 hours more after the rulings of 2026-12-08: the two tabs and
+- **Sections and the groovebox saved** (step 8): 6 to 9 hours more after the rulings of 2026-12-08: the two parts and
   their previews (1.5 to 2), section kinds shared with the editor (1 to 1.5), grooves in the library with sync, backup,
   and import (2 to 3), saving with the leave confirmation, Save as song, and Edit backing (1.5 to 2.5).
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it.
