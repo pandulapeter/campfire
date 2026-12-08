@@ -120,7 +120,19 @@ public object ChordProGridSections {
     }
 
     private fun blockOf(section: NewGridSection) = listOf(GridSectionLabels.directiveOf(START_OF_GRID, null, section.label)) +
-        section.bars.ifEmpty { listOf(emptyList()) }.chunked(ROW_BARS).map(::rowOf) + END_OF_GRID
+        rowsOf(section).map(::rowOf) + END_OF_GRID
+
+    private fun rowsOf(section: NewGridSection): List<List<List<List<String>>>> {
+        val bars = section.bars.ifEmpty { listOf(emptyList()) }
+        val rows = mutableListOf<List<List<List<String>>>>()
+        var start = 0
+        section.rows.orEmpty().forEach { count ->
+            val end = (start + count.coerceAtLeast(0)).coerceAtMost(bars.size)
+            if (end > start) rows.add(bars.subList(start, end))
+            start = end
+        }
+        return rows + bars.drop(start).chunked(ROW_BARS)
+    }
 
     /** [text] with a copy of the grid [environment] right after it, a blank line between them. */
     public fun withSectionDuplicated(text: String, environment: Int): String {

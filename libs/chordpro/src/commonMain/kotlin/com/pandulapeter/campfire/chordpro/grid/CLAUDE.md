@@ -96,3 +96,11 @@ label, the passes, a bar appended, a section added, duplicated, moved, or remove
 - **A new section never lands inside a song's section** (`GridSectionPlaces`): one added after a grid inside a
   `{start_of_chorus}` goes after the chorus's end, and a chart inserted at a line (`withChartInserted`, above
   `chartLineOf`, a song's first section) goes before the start of the section or grid that line stands in.
+
+## Writing: Chart from chords
+
+`ChordProChartFromChords` reads a song's sections as they are sung (a recalled chorus again, under the recall's label
+where it has one; the rest of a section a comment cut in two part of it; one with no chord left out) and the chords of
+each lyric line, annotations and a chord row's marks dropped, and makes a section of a chart of each: a row per line
+(`NewGridSection.rows`), each chord its bars, written in every one. A chord written again on the next line stays a bar of
+its own. `sectionAt` finds the section at a caret (its environment, else its paragraph) for the editor.
