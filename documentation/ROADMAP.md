@@ -14,7 +14,6 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
   tapping / clicking on the field should bring up a confirmation step.
-- Backing tracks Preferences should be revisited
 - Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
   showing a failed connection.
 - Drive sync test: Permanently delete the Campfire folder in Drive while the desktop app is open; sync may fail until restart.
