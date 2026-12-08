@@ -1,0 +1,184 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
+import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.openBacking
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * The chart's sections edited on the Backing screen: moved in their sheet, which goes with them, removed with the sheet
+ * sliding out on the section it was opened for, dragged one place as one edit, and added from Add section's dropdown,
+ * each written into the stored draft and taken back by Undo.
+ */
+internal class BackingSectionsTest {
+
+    private val inSheet = hasAnyAncestor(isDialog())
+
+    @Test
+    fun `a section moved in its sheet takes the sheet along`() = runAppTest(
+        extraPreferences = mapOf("backingDraft" to JsonPrimitive(draftOf(INTRO, VERSE, CHORUS))),
+    ) {
+        openBacking()
+        openSheetOf(VERSE)
+        val moveUp = hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet
+        val moveDown = hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet
+        tap(moveUp)
+        waitForLibrary { labelsInDraft() == listOf(VERSE, INTRO, CHORUS) }
+        assertEquals(listOf(VERSE, INTRO, CHORUS), headsOnLane(INTRO, VERSE, CHORUS))
+        onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet did not follow the moved section.")
+        onNode(moveUp).assertIsNotEnabled()
+        tap(moveDown)
+        waitForLibrary { labelsInDraft() == listOf(INTRO, VERSE, CHORUS) }
+        onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet did not follow the moved section.")
+        onNode(moveUp).assertIsEnabled()
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+
+        undo()
+        waitForLibrary { labelsInDraft() == listOf(VERSE, INTRO, CHORUS) }
+        undo()
+        waitForLibrary { labelsInDraft() == listOf(INTRO, VERSE, CHORUS) }
+        assertEquals(listOf(INTRO, VERSE, CHORUS), headsOnLane(INTRO, VERSE, CHORUS))
+    }
+
+    @Test
+    fun `a removed section’s sheet slides out showing that section`() = runAppTest(
+        extraPreferences = mapOf("backingDraft" to JsonPrimitive(draftOf(INTRO, VERSE))),
+    ) {
+        openBacking()
+        openSheetOf(VERSE)
+        val remove = hasText(string(Res.string.song_file_remove)) and hasClickAction() and inSheet
+        mainClock.autoAdvance = false
+        onNode(remove).performClick()
+        repeat(2) { mainClock.advanceTimeByFrame() }
+        onNode(sheetTitle(VERSE), useUnmergedTree = true).assertExists("The sheet sliding out shows another section.")
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        waitForLibrary { labelsInDraft() == listOf(INTRO) }
+        assertEquals(listOf(INTRO), headsOnLane(INTRO, VERSE))
+
+        openSheetOf(INTRO)
+        assertTrue(onAllNodes(remove).fetchSemanticsNodes().isEmpty(), "The last section's sheet offers Remove.")
+    }
+
+    @Test
+    fun `a section dragged one place is one edit`() = runAppTest(
+        extraPreferences = mapOf("backingDraft" to JsonPrimitive(draftOf(INTRO, VERSE))),
+    ) {
+        openBacking()
+        onNode(head(VERSE)).performScrollTo()
+        waitForIdle()
+        val distance = onNode(head(VERSE)).fetchSemanticsNode().positionInRoot.y - onNode(head(INTRO)).fetchSemanticsNode().positionInRoot.y
+        onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[1].performTouchInput {
+            down(center)
+            repeat(DRAG_STEPS) { moveBy(Offset(0f, -(distance + viewConfiguration.touchSlop) / DRAG_STEPS)) }
+            up()
+        }
+        waitForLibrary { labelsInDraft() == listOf(VERSE, INTRO) }
+        assertEquals(listOf(VERSE, INTRO), headsOnLane(INTRO, VERSE))
+        undo()
+        waitForLibrary { labelsInDraft() == listOf(INTRO, VERSE) }
+        assertEquals(listOf(INTRO, VERSE), headsOnLane(INTRO, VERSE))
+    }
+
+    @Test
+    fun `Add section offers the kinds and adds four bars of the last chord`() = runAppTest {
+        openBacking()
+        val chorus = string(Res.string.song_editor_section_chorus)
+        val addSection = hasText(string(Res.string.backing_add_section)) and hasClickAction()
+        onNode(addSection).performScrollTo()
+        tap(addSection)
+        tap(hasText(chorus) and hasClickAction() and hasAnyAncestor(isPopup()))
+        waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.size == 2 }
+        val added = ChordProGridSections.sectionsOf(draft()!!).last()
+        assertEquals(chorus, added.label)
+        assertEquals(List(4) { listOf(listOf("G")) }, added.bars.map { it.cells })
+        val first = string(Res.string.backing_section_untitled, 1)
+        assertEquals(listOf(first, chorus), headsOnLane(first, chorus))
+
+        undo()
+        waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.size == 1 }
+        assertEquals(listOf(first), headsOnLane(first, chorus))
+    }
+
+    /** A section's name on the lane, which opens its sheet. */
+    private fun head(name: String): SemanticsMatcher = hasText(name) and hasClickAction() and !inSheet
+
+    /** The title of the sheet of the section named [name]. */
+    private fun sheetTitle(name: String) = hasText(name) and isHeading() and inSheet
+
+    private fun AppTestScope.openSheetOf(name: String) {
+        onNode(head(name)).performScrollTo()
+        tap(head(name))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sheetTitle(name), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.undo() = tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+
+    /** Which of the sections named [names] the lane shows, in the order it draws them, top to bottom. */
+    private fun AppTestScope.headsOnLane(vararg names: String) = names
+        .mapNotNull { name -> onAllNodes(laneHeading(name), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.let { name to it.positionInRoot.y } }
+        .sortedBy { it.second }
+        .map { it.first }
+
+    private fun laneHeading(name: String) = hasText(name) and isHeading() and !inSheet
+
+    /** The section names in the order the stored draft writes their grids. */
+    private fun AppTestScope.labelsInDraft() = draft()?.let { text -> ChordProGridSections.sectionsOf(text).map { it.label } }
+
+    private fun AppTestScope.draft() = storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull
+
+    private fun draftOf(vararg names: String): String {
+        val grids = names.joinToString(separator = "\n") { name -> "{start_of_grid: label=\"$name\"}\n| G . . . | C . . . |\n{end_of_grid}\n" }
+        return BackingDraftText.of(bpm = 120, style = null).substringBefore("{start_of_grid}") + grids
+    }
+}
+
+private const val TIMEOUT_MILLIS = 10_000L
+
+/** How many moves a short drag is made of, so the library sees it pass the section above. */
+private const val DRAG_STEPS = 10
+
+private const val INTRO = "Intro"
+private const val VERSE = "Verse"
+private const val CHORUS = "Chorus"

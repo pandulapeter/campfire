@@ -62,15 +62,41 @@ class ChordLaneTest {
         assertEquals(listOf(0, 0, 1), (0..2).map { lane.sectionOf(lane.litBarOf(it)!!) })
     }
 
+    /** A grid of a strum row alone, which has no written bar, so the lane leaves it out. */
+    private val strumOnly = "{start_of_grid}\n|S d u d u |\n{end_of_grid}"
+
+    /** An Intro, a grid the lane does not show, and a Verse: the Verse is the lane's second section but the third grid. */
+    private val hiddenGridChart = chartOf("Intro" to "| A |") + "\n" + strumOnly + "\n" + chartOf("Verse" to "| D |")
+
     @Test
     fun `a section moves past a grid the lane does not show`() {
-        val strumOnly = "{start_of_grid}\n|S d u d u |\n{end_of_grid}"
-        val text = chartOf("Intro" to "| A |") + "\n" + strumOnly + "\n" + chartOf("Verse" to "| D |")
+        val text = hiddenGridChart
         val lane = chordLaneOf(text)!!
         listOf(lane.withSectionMoved(text, 0, 1), lane.withSectionMoved(text, 1, -1)).forEach { moved ->
             assertEquals(listOf("Verse", "Intro"), chordLaneOf(moved)!!.sections.map { it.label })
             assertEquals(1, moved.split(strumOnly).size - 1)
         }
+    }
+
+    @Test
+    fun `a section past a grid the lane does not show is the one duplicated`() {
+        val duplicated = chordLaneOf(hiddenGridChart)!!.withSectionDuplicated(hiddenGridChart, 1)
+        assertEquals(
+            chartOf("Intro" to "| A |") + "\n" + strumOnly + "\n" + chartOf("Verse" to "| D |") + "\n" + chartOf("Verse" to "| D |"),
+            duplicated,
+        )
+    }
+
+    @Test
+    fun `a section past a grid the lane does not show is the one repeated`() {
+        val repeated = chordLaneOf(hiddenGridChart)!!.withPasses(hiddenGridChart, 1, 2)
+        assertEquals(chartOf("Intro" to "| A |") + "\n" + strumOnly + "\n" + chartOf("Verse" to "|: D :|"), repeated)
+    }
+
+    @Test
+    fun `a section past a grid the lane does not show is the one renamed`() {
+        val renamed = chordLaneOf(hiddenGridChart)!!.withLabel(hiddenGridChart, 1, "Chorus")
+        assertEquals(chartOf("Intro" to "| A |") + "\n" + strumOnly + "\n" + chartOf("Chorus" to "| D |"), renamed)
     }
 
     @Test

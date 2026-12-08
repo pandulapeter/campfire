@@ -47,6 +47,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -73,6 +74,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_not_heard
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
 import com.pandulapeter.campfire.presentation.resources.backing_track_soloed
+import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.backing_track_settings
@@ -229,6 +231,30 @@ internal class BackingFlowTest {
         val actions = onNode(kick).fetchSemanticsNode().config[SemanticsActions.CustomActions]
         runOnUiThread { actions.single { it.label == rest }.action() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == rest }
+    }
+
+    @Test
+    fun `the pattern length pill offers one two four or eight bars and is undone`() = runAppTest {
+        openBacking()
+        val bass = string(Res.string.instrument_bass)
+        fun barsOf(count: Int) = pluralString(Res.plurals.backing_pattern_bars, count)
+        fun patternBars() = storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull
+            ?.let(BackingDraftText::styleOf)?.tracks?.map { (it.pattern as? BackingPattern.Steps)?.bars?.size }
+        val stepsPerBar = generateSequence(1) { it + 1 }.first { onAllNodes(step(bass, it + 1)).fetchSemanticsNodes().isEmpty() }
+        val inMenu = hasAnyAncestor(isPopup())
+        val pill = hasText(barsOf(1)) and hasClickAction() and !inMenu
+        onNode(pill).performScrollTo()
+        tap(pill)
+        listOf(1, 2, 4, 8).forEach { count -> onNode(hasText(barsOf(count)) and inMenu).assertExists() }
+        onNode(hasText(barsOf(1)) and isSelected() and inMenu).assertExists("The current length is not marked.")
+        tap(hasText(barsOf(2)) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(step(bass, stepsPerBar + 1)).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(barsOf(2)) and hasClickAction() and !inMenu).assertExists("The pill does not name the new length.")
+        waitForLibrary { patternBars()?.all { it == 2 } == true }
+
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitForLibrary { patternBars()?.all { it == 1 } == true }
+        assertTrue(onAllNodes(step(bass, stepsPerBar + 1)).fetchSemanticsNodes().isEmpty(), "Undo left the second bar.")
     }
 
     @Test
