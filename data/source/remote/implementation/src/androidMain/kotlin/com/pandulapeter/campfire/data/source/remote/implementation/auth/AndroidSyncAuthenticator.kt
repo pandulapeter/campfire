@@ -19,6 +19,7 @@ import android.os.Bundle
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import kotlinx.coroutines.CancellationException
@@ -104,7 +105,7 @@ internal class AndroidSyncAuthenticator(
     /**
      * Play services' account choice (where the device has several Google accounts) and consent go to the activity as one
      * screen, and its answer comes back through [onConsentResult]; silent where neither is needed. The user backing out of
-     * either is a cancelled result; a failure Play services report says why.
+     * either is a cancelled result; a failure Play services report says why, and their not answering at all is the network's.
      */
     override suspend fun authorizeNatively(scopes: List<String>): SyncAuthenticator.AuthorizationOutcome = try {
         when (val answer = playServices.authorize(scopes, account = null)) {
@@ -122,6 +123,9 @@ internal class AndroidSyncAuthenticator(
             }
         }
     } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: SyncNetworkException) {
+        // Play services busy, updating, or offline: thrown on, so that the failure names the network.
         throw exception
     } catch (exception: Exception) {
         SyncAuthenticator.AuthorizationOutcome.Cancelled(exception.toString())

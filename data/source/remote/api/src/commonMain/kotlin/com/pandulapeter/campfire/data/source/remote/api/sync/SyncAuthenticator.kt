@@ -54,7 +54,8 @@ interface SyncAuthenticator {
      * ([SyncConnection.redirect] null; Google's Identity Services on Android): silently where the grant stands, else
      * through the platform's own consent, which the user may back out of. Answers [AuthorizationOutcome.Granted], or
      * [AuthorizationOutcome.Cancelled] as [authorize] does. Nothing survives the process: killed during the consent,
-     * the user connects again, silently where the grant was given meanwhile. A platform without such accounts says why.
+     * the user connects again, silently where the grant was given meanwhile. A platform without such accounts says why,
+     * and one whose accounts cannot be asked right now throws [SyncNetworkException].
      */
     suspend fun authorizeNatively(scopes: List<String>): AuthorizationOutcome =
         AuthorizationOutcome.Cancelled("This platform has no accounts of its own to sign in with.")
