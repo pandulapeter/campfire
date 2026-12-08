@@ -26,7 +26,8 @@ them to its draft and player); they live here so that an interactive editor of a
   where one is typed, else the kind's, and a kind is read back from a label that is a kind's name, localized or
   English (`sectionKindOf`); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
-  Remove while another section is left. The sheet follows a moved section. **A section is dragged** by the handle at
+  Remove while another section is left (no Move and no drag on Edit backing, whose song keeps its order). The sheet
+  follows a moved section. **A section is dragged** by the handle at
   its head's start or a long press on its name, while another is left, lifted as a setlist's row is but
   slower (its whole card changes tone, `DraggedSection`), felt as it lifts,
   passes a section, and drops; the move is written on the drop, one edit, the sections passed each one place back.

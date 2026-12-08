@@ -26,7 +26,7 @@ on the groovebox and to work on the groove of a song that has its chords already
 shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, grooves in
 the library's data layer (storage, sync, export, import, backup, and Delete library), the Visual / Text toggle
 with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
-songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over. Next: Edit backing and Chart from chords, before the backing in a song (step 9), then
+songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, and Edit backing. Next: Chart from chords, before the backing in a song (step 9), then
 fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
@@ -581,7 +581,14 @@ the styles songs define, read at scan time into `Song.backingStyles`), the groov
 it asks first, checked under the write lock), Save as new… (Ctrl/Cmd+Shift+S, not on the web; Replace or another name
 on a name taken), Save as song…, New groove (a blank style of the grid's meter, the chart kept, one undo step; also in
 the picker's header), and Start over in the pill's three-dot menu, the picker's tabs pinned at its bottom as the
-Preferences' page buttons are. **Next:** Edit backing and Chart from chords.
+Preferences' page buttons are. Edit backing, from the song's menu (not in read only mode or an import preview): the
+workbench the groovebox and it share (`BackingWorkbench`) on a `BackingSession` of its own (`SongBacking`), the song's
+title over it, a back arrow, and Save (Ctrl/Cmd+S), its working text in `preferences/song-backing.json` (reopened at the
+next start where unsaved), Save with `expectedText` (Save over it, or Cancel), Save, Discard, or Cancel on the way
+out, a built-in used unchanged named alone (`SongBackingText`), a song with no grid opening on one empty Verse of four
+bars (`startingChartOf`, the seam Chart from chords fills), sections added after the last grid's enclosing environment,
+the tempo the song's override, its menu New groove and the Preferences alone, and UI tests (Discard, Save keeping every
+other line, the changed file, a second start). **Next:** Chart from chords.
 
 **The owner's rulings after the third hand check (2026-12-08):**
 

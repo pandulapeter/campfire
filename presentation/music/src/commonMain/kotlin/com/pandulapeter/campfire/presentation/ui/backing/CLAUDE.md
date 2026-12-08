@@ -46,6 +46,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the draft's own style is taken out and the picked one written in its place, every
   other line (the grid, the tempo) kept.
+- **Edit backing edits a song's whole file the same way** (`SongBacking`, its own `BackingSession` and draft, no `{key}`
+  written), kept in `preferences/song-backing.json` beside the file's text it opened on, never the groovebox's slot: it
+  opens a built-in named alone as a copy and names it alone again while unchanged (`SongBackingText`), a song with no
+  grid on one empty Verse of four bars, and plays at the song's tempo override, which the file never holds.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
   refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the style to refit (`from`): the screen
   passes the one its sheet opened on, and a style in its own meter is written as it is.

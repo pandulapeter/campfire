@@ -16,7 +16,7 @@ which hands it complete patterns. Where a tempo is stored: `ui/playing/`.
 
 ### The click belongs to the screen it is played from
 
-Only the Metronome tab, song details, and the Backing screen play one. **A click never outlives the screen it was
+Only the Metronome tab, song details, the Backing screen, and Edit backing play one. **A click never outlives the screen it was
 started on**, a backing with it (it is a layer of the same engine), so nothing
 ever plays with no way on screen to stop it. Four rules stop it, and they are the whole lifecycle (the first two are
 `SoundLifetime`'s):
@@ -73,7 +73,7 @@ clock with the metronome" rules:
 - A click that stops on its own is a snackbar naming why.
 - The notification names what is heard (`metronomeNotificationTitleOf`, tested): the song, else the backing while one
   plays, else the metronome.
-- M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen the backing (the
+- M (tab and song, not an import preview) toggles it on desktop and web, and on the Backing screen and Edit backing the backing (the
   Shortcuts sheet's Backing group), under no dialog or menu, only on a held key's first press (never Space, which a
   focused button takes as its press). T taps the tempo under the same rules: the tab's through `tapTempoByKey`, a song's through
   its own screen, wherever its dock's tempo chip is.

@@ -45,7 +45,7 @@
   the draft's style takes the name, one undo step. Save as song… asks a title and opens the song written
   (`BackingDraftText.asSong`); the draft stays. A snackbar says a groove was saved. Breadcrumbs: each save by its kind,
   each question asked, New groove, and Start over.
-- **New groove** (`rememberNewGroove`, `BackingGrooves.newGroove`), in the menu and in the groove picker's header (an
+- **New groove** (`rememberNewGroove`, `BackingSession.newGroove`), in the menu and in the groove picker's header (an
   icon across from its close button, there on every tab and taking no pinned height): a style of no track in the grid's
   meter, named "New groove" in the app's language, in place of the draft's; the chart, the tempo, the key, and the time
   signature kept. No origin, so Save asks a name (a built-in's or a library groove's name is fine, asked about as any).
@@ -83,6 +83,11 @@
 - **Undo and Redo** (the pill's buttons, the editor's icons and names, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
   (`ui/backing`'s "The draft"), heard from the next beat; no snackbar and no confirmation of a style pick.
+- **Edit backing** (`EditBackingScreen`, route `song/…/backing`, from the song's menu) is the same workbench
+  (`BackingWorkbench`) on a song: its title in a bar with back and Save, its menu New groove and Preferences alone, the
+  key shown, the sections unmoved, the tempo the song's override (`ui/backing`, `SongBacking`). Save asks first where
+  the file changed (Save over it, or Cancel); back with changes asks Save, Discard, or Cancel. Breadcrumbs: opened,
+  saved, discarded, and each question's answer.
 
 ## The step grid
 
