@@ -840,9 +840,14 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      compares heads. The head had moved (the outside write), so it took 201 back out of the trash, although C had
      trashed it already. A live 201 carrying `supersededBy` reads as restored by the user. As the oldest it keeps the
      name, so every run after that, C uploads an intact copy, the next listing trashes it in favour of the damaged 201,
-     and A and B fail the file for good. Nothing saved is lost. **Fix, in the provider:** an answer that shows the file
-     trashed already (`supersededBy` set, or `trashed` asked first) counts as deleted and is never taken out of the
-     trash, as `deleteOne`'s KDoc already says. Drive only.
+     and A and B fail the file for good. Nothing saved is lost. **Fixed** (f6f512872, Drive only): a deletion asks the
+     file by id first, and one trashed already counts as deleted and stays in the trash; the trash's own answer could not
+     tell, since a version an outside writer changed during an edit stands live with the same mark. An untrash whose
+     answer shows a mark that was not there before (another device replaced it in between) trashes it again. Seed 31350
+     settles. The extra request shifts the simulation's request-numbered faults, so seeds 1 to 35,000 now draw other
+     scenarios: 24062 and 32307 no longer fail, and 13092, 16777, and 31600 lose a saved version, each failing the same
+     way with the old deletion and a dummy request in its place, so not this fix's. Not traced; 31600 has 32307's
+     ingredients (a failed write, then a rename back).
    - Also found, not this mechanism: Dropbox simulation seed 31953 loses a picture (`44f53bd737577450.png`) after two
      partial first listings and a refused upload: a song deleted locally by a partial listing and the picture pruned.
      Dropbox's listings were never partial when measured, so the simulation's fault exceeds Dropbox's. Not traced
