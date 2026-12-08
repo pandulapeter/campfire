@@ -35,8 +35,9 @@ object LibraryFiles {
 
     /**
      * A groove of the library, one backing style per file. An extension of its own rather than [SONG_EXTENSION], although
-     * the text is ChordPro: every release's import files a zip entry by its extension alone, so a library backup's
-     * grooves under `.cho` would arrive in an older version as songs, where an unknown extension is skipped.
+     * the text is ChordPro: an import files a `.cho` entry as a song, so the extension is what keeps a library backup's
+     * grooves out of this and later versions' songs. 5.8.2 and earlier, not knowing it, read an entry of an unknown name
+     * by its content, and so still offer a backup's grooves as songs.
      */
     const val GROOVE_EXTENSION = ".groove"
 

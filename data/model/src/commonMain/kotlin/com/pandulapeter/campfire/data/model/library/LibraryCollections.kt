@@ -39,8 +39,9 @@ object LibraryCollections {
     )
 
     /**
-     * The backing styles the user saved. A version without them leaves the folder alone in the cloud, as it does [FILES],
-     * and a library backup's `grooves/` entries are skipped by an older import for their extension.
+     * The backing styles the user saved. A version without them leaves the folder alone in the cloud, as it does [FILES];
+     * a library backup's `grooves/` entries are still offered as songs by 5.8.2 and earlier, which read a text entry of
+     * an unknown name by its content ([LibraryFiles.GROOVE_EXTENSION]).
      */
     val GROOVES = SyncCollection(
         id = "grooves",
