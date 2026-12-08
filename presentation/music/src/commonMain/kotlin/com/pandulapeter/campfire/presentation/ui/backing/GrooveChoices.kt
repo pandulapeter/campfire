@@ -58,7 +58,9 @@ enum class GroovePickerTab {
  */
 fun grooveChoicesOf(builtIns: List<Pair<String, BackingStyle>>, grooves: List<Groove>, songs: Collection<Song>): GrooveChoices {
     val yours = grooves.mapNotNull { groove ->
-        ChordProBacking.stylesIn(groove.text).firstOrNull { it.tracks.isNotEmpty() }?.let { style ->
+        // A groove saved before any track was added (New groove) is still the player's, and offered.
+        val styles = ChordProBacking.stylesIn(groove.text)
+        (styles.firstOrNull { it.tracks.isNotEmpty() } ?: styles.firstOrNull())?.let { style ->
             val named = if (style.name.isBlank()) style.copy(name = groove.name) else style
             groove to named.normalized()
         }

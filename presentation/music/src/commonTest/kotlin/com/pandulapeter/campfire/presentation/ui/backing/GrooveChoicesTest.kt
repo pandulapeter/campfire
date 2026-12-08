@@ -95,6 +95,13 @@ class GrooveChoicesTest {
     }
 
     @Test
+    fun `a groove saved with no tracks is offered among the library’s`() {
+        val blank = groove("Blank.groove", BackingStyle(name = "Blank", tracks = emptyList()))
+        val choices = grooveChoicesOf(builtIns = builtIns, grooves = listOf(blank), songs = emptyList())
+        assertEquals(listOf("Blank"), choices.yours.map { it.style.name })
+    }
+
+    @Test
     fun `a name is taken by a groove the same file would hold`() {
         val saved = groove("Folk.cho", folk)
         assertEquals(saved, grooveNamed(" folk ", listOf(saved)))
