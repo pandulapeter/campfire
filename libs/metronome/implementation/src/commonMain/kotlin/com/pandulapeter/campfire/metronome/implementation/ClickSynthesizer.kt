@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.metronome.implementation
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
@@ -32,9 +34,10 @@ internal enum class ClickVoice {
 
 /**
  * Renders the samples of every click, once per sample rate. Everything is computed - decaying sines, a pair of
- * partials, filtered noise from a seeded [Random], which is the same generator on every platform - so the sounds are
- * identical everywhere and cost nothing to ship. Each click starts with a short ramp and ends with one, so neither end
- * pops, and peaks below full scale, so that a click mixed over the tail of the previous one does not clip.
+ * partials, band-passed square waves, filtered noise from a seeded [Random], which is the same generator on every
+ * platform - so the sounds are identical everywhere and cost nothing to ship. Each click starts with a short ramp and
+ * ends with one, so neither end pops, and peaks below full scale, so that a click mixed over the tail of the previous one
+ * does not clip.
  */
 internal object ClickSynthesizer {
 
@@ -75,13 +78,9 @@ internal object ClickSynthesizer {
                 seed = voice.ordinal,
                 gain = gain,
             )
-            MetronomeSound.COWBELL -> tone(
+            MetronomeSound.COWBELL -> cowbell(
                 sampleRate = sampleRate,
-                durationSeconds = 0.08,
-                decaySeconds = 0.018,
-                partials = voice.pick(587.0 to 845.0, 540.0 to 800.0, 540.0 to 800.0).let { (low, high) ->
-                    listOf(low to 1.0, high to 0.8, low * 3 to 0.15, high * 3 to 0.1)
-                },
+                frequencies = voice.pick(587.0 to 845.0, 540.0 to 800.0, 540.0 to 800.0),
                 gain = gain,
             )
         }
@@ -124,6 +123,56 @@ internal object ClickSynthesizer {
         }
     }
 
+    /**
+     * The analog drum machines' cowbell, made the way the backing's drums are (`DrumSynthesizer`): two square waves a
+     * little under a fifth apart, not sines, whose odd harmonics clash into the metal, through a band-pass that thins
+     * their fundamentals and keeps the clang, struck with a sharp attack over a shorter ring. The squares are summed from
+     * their odd harmonics below [COWBELL_HARMONIC_LIMIT]: a square switched sample by sample folds its harmonics above the
+     * Nyquist frequency back down as inharmonic whistles. The strike is loudest in the first millisecond, so the bell is
+     * heard on the frame it is placed at like every other click, and the whole is scaled to [gain] at its peak.
+     */
+    private fun cowbell(sampleRate: Int, frequencies: Pair<Double, Double>, gain: Float): FloatArray {
+        val harmonicLimit = min(COWBELL_HARMONIC_LIMIT, sampleRate / 2.0)
+        val w0 = 2 * PI * COWBELL_BAND_HZ / sampleRate
+        val alpha = sin(w0) / (2 * COWBELL_BAND_Q)
+        val a0 = 1 + alpha
+        val b0 = alpha / a0
+        val a1 = -2 * cos(w0) / a0
+        val a2 = (1 - alpha) / a0
+        var x1 = 0.0
+        var x2 = 0.0
+        var y1 = 0.0
+        var y2 = 0.0
+        val samples = render(
+            sampleRate = sampleRate,
+            durationSeconds = 0.09,
+            decaySeconds = 0.045,
+            gain = 1f,
+            attackSeconds = DEFAULT_ATTACK_SECONDS,
+            releaseSeconds = 0.015,
+        ) { time ->
+            val x = square(frequencies.first, time, harmonicLimit) + square(frequencies.second, time, harmonicLimit)
+            val y = b0 * x - b0 * x2 - a1 * y1 - a2 * y2
+            x2 = x1
+            x1 = x
+            y2 = y1
+            y1 = y
+            y * (1 + COWBELL_STRIKE * exp(-time / 0.003))
+        }
+        val scale = gain / samples.maxOf { abs(it) }
+        return FloatArray(samples.size) { samples[it] * scale }
+    }
+
+    private fun square(frequency: Double, time: Double, harmonicLimit: Double): Double {
+        var sum = 0.0
+        var harmonic = 1
+        while (frequency * harmonic < harmonicLimit) {
+            sum += sin(2 * PI * frequency * harmonic * time) / harmonic
+            harmonic += 2
+        }
+        return sum
+    }
+
     private inline fun render(
         sampleRate: Int,
         durationSeconds: Double,
@@ -146,4 +195,8 @@ internal object ClickSynthesizer {
     private const val DEFAULT_ATTACK_SECONDS = 0.0005
     private const val DEFAULT_RELEASE_SECONDS = 0.002
     private const val NOISE_SEED = 1_337
+    private const val COWBELL_HARMONIC_LIMIT = 12_000.0
+    private const val COWBELL_BAND_HZ = 1_800.0
+    private const val COWBELL_BAND_Q = 1.2
+    private const val COWBELL_STRIKE = 3.0
 }

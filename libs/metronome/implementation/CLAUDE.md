@@ -23,6 +23,8 @@ virtual time.
 - `ClickSynthesizer` uses a seeded `Random` (same on every platform); its golden test checksums the 16-bit samples,
   never floats (they differ by an ulp between JVM interpreter and JIT). `ClickMixer` must give the same result however
   the stream is chunked.
+- **Every click is loudest within its first 3 ms** (tested), so a sound's attack never moves the beat it is heard on:
+  the cowbell's strike (the backing drums' analog recipe: band-passed square waves) rides over its ring for that reason.
 - `AudioClock` and `PlaybackGapTracker` are common and tested; platform outputs only call them.
 
 ## Phrases

@@ -30,6 +30,18 @@ class ClickSynthesizerTest {
         }
     }
 
+    /** A click is placed on its frame; one that swelled to its peak later would be heard late. */
+    @Test
+    fun `every voice is loudest within its first few milliseconds`() {
+        MetronomeSound.entries.forEach { sound ->
+            ClickVoice.entries.forEach { voice ->
+                val samples = ClickSynthesizer.render(sound, voice, SAMPLE_RATE)
+                val peakFrame = samples.indices.maxBy { abs(samples[it]) }
+                assertTrue(peakFrame < SAMPLE_RATE * 3 / 1_000, "$sound $voice peaks at frame $peakFrame")
+            }
+        }
+    }
+
     @Test
     fun `the accent is louder than the beat and the beat than the subdivision`() {
         MetronomeSound.entries.forEach { sound ->
@@ -60,7 +72,7 @@ class ClickSynthesizerTest {
             MetronomeSound.WOODBLOCK to listOf(8824197488272518872, -6625635541524748556, -7485555242030372509),
             MetronomeSound.BEEP to listOf(6273655871233221941, -348788883778118803, -1488791723267294119),
             MetronomeSound.HI_HAT to listOf(-2376280355717135335, -3953328323591712216, -149684563853939003),
-            MetronomeSound.COWBELL to listOf(-1212724212882655896, 759244507372707989, -1869647261267855686),
+            MetronomeSound.COWBELL to listOf(3378311431294562101, 1356483541267556230, -1515199942487770058),
         )
     }
 }
