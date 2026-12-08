@@ -789,6 +789,8 @@
     <string name="backing_track_locked">not editable here</string>
     <string name="backing_groove">Groove</string>
     <string name="backing_chart">Chart</string>
+    <string name="backing_view_visual">Visual</string>
+    <string name="backing_view_text">Text</string>
     <string name="backing_count_in">Count-in</string>
     <string name="backing_count_in_description">Bars of clicks before a backing starts from silence</string>
     <string name="backing_count_in_off">Off</string>

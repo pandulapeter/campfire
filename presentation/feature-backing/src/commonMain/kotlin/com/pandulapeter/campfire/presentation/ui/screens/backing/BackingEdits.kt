@@ -29,6 +29,9 @@ internal class BackingEdits(
         draft.update(merge = merge, change = change)?.let(player::update)
     }
 
+    /** Makes [text], typed on the Text side, the draft, heard once typing rests, a run of typing one undo step ([BackingDraft.type]). */
+    fun type(text: String) = draft.type(text = text, onSettled = player::update)
+
     /** The reading of [text], the draft's own where [text] is the last text it wrote ([BackingDraft.readingOf]). */
     fun readingOf(text: String) = draft.readingOf(text)
 

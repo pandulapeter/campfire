@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +37,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
  */
 class BackingDraft(
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     loadStored: suspend () -> String?,
     private val storedWrite: DebouncedWrite<String>,
     readBuiltInStyle: suspend (String) -> BackingStyle?,
@@ -44,6 +46,16 @@ class BackingDraft(
 
     /** The draft's text, or null until the stored one is read (and, where there is none, the starting style). */
     val text: StateFlow<String?> = _text.asStateFlow()
+
+    private val _settled = MutableStateFlow<String?>(null)
+
+    /**
+     * The text the readers and the player take: the draft's, except that typing reaches it only once it rests for
+     * [TYPING_REST_MILLIS], so that a chord half typed is neither read nor heard, and the loop never stutters through one.
+     */
+    val settled: StateFlow<String?> = _settled.asStateFlow()
+
+    private var settling: Job? = null
 
     private val undoTexts = ArrayDeque<String>()
     private val redoTexts = ArrayDeque<String>()
@@ -80,6 +92,32 @@ class BackingDraft(
         return write(changed)
     }
 
+    /**
+     * Makes [text], typed into the Text side, the draft at once (the field, the history, and the file), and [settled]
+     * once typing rests, when [onSettled] gets it. A run of typing is one step of the history, ended by its rest, any
+     * other edit, an undo, or a redo, each of which settles the draft at once, its typing included, and drops the
+     * pending [onSettled]. Written as typed, never with a key named for it ([update] names one), which would put back a
+     * line being typed over.
+     */
+    fun type(text: String, onSettled: (String) -> Unit) {
+        val current = current ?: return
+        if (text == current) return
+        if (lastMerge != Typing) undoTexts.push(current)
+        lastMerge = Typing
+        redoTexts.clear()
+        write(text, isTyped = true)
+        settling = scope.launch {
+            delay(TYPING_REST_MILLIS)
+            settling = null
+            if (lastMerge == Typing) lastMerge = null
+            settle(text)
+            onSettled(text)
+        }
+    }
+
+    /** What a run of typing merges by. */
+    private data object Typing
+
     /** Puts the draft back as it was before the last edit; returns the text, or null where there is nothing to undo. */
     fun undo() = move(from = undoTexts, to = redoTexts)
 
@@ -100,13 +138,20 @@ class BackingDraft(
         if (size > MAX_UNDO_STEPS) removeFirstOrNull()
     }
 
-    private fun write(text: String): String {
+    private fun write(text: String, isTyped: Boolean = false): String {
+        settling?.cancel()
+        settling = null
         _text.value = text
         storedWrite.set(text)
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
-        readingOf(text)
+        if (!isTyped) settle(text)
         return text
+    }
+
+    private fun settle(text: String) {
+        _settled.value = text
+        readingOf(text)
     }
 
     private var lastReading: BackingDraftReading? = null
@@ -126,6 +171,7 @@ class BackingDraft(
             val stored = loadStored()
             if (stored != null) {
                 _text.value = stored
+                _settled.value = stored
                 return@launch
             }
             // A missing or unreadable file only costs the starting style: the draft then plays the automatic one.
@@ -138,7 +184,9 @@ class BackingDraft(
                     null
                 }
             }
-            _text.value = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style)
+            val start = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style)
+            _text.value = start
+            _settled.value = start
         }
     }
 
@@ -146,5 +194,8 @@ class BackingDraft(
 
         /** How many edits back an undo reaches, the oldest let go of first. */
         const val MAX_UNDO_STEPS = 50
+
+        /** How long typing rests before what it typed is read and heard: past a typist's pause between keys, short of a wait. */
+        const val TYPING_REST_MILLIS = 400L
     }
 }

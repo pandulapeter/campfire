@@ -64,6 +64,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   tabs, not a restart, after which the stored draft starts an empty history). An edit naming the previous one's `merge`
   is one step with it: the tempo's steps, taps, and typed values, the key's steps, and the picks of one opening of the
   time signature sheet. An undo or a redo ends a merge; a new edit clears what could be redone.
+- **Typing** (`BackingDraft.type`, the Text side): the draft and its file at once, but `settled`, the text the readers
+  and the player take, only once typing rests (`TYPING_REST_MILLIS`), so a chord half typed is never heard. A run of
+  typing up to its rest is one undo step; any other edit, an undo, or a redo settles the draft at once.
 
 ## The built-in styles
 

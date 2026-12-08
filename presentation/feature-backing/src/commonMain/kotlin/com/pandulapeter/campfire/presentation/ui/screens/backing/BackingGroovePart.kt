@@ -9,29 +9,23 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 
 /**
  * The groove, the page's first part: the step grid, its style picked and its time signature set in the pinned controls
- * ([BackingSettingsRow]); its preview is the style block the grid writes ([groovePreviewOf]). A head opens its track's sheet, which the screen hosts
- * ([onTrackHeadClicked]).
+ * ([BackingSettingsRow]). A head opens its track's sheet, which the screen hosts ([onTrackHeadClicked]).
  */
 @Composable
 internal fun BackingGroovePart(
     modifier: Modifier = Modifier,
-    draft: String,
-    style: BackingStyle?,
     grid: StepGrid?,
     player: BackingPlayer,
     edits: BackingEdits,
@@ -39,27 +33,19 @@ internal fun BackingGroovePart(
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier,
-    id = "groove",
     title = stringResource(Res.string.backing_groove),
     contentPadding = contentPadding,
-    editor = { paneModifier ->
-        Column(modifier = paneModifier) {
-            if (grid != null) {
-                BackingGrooveGrid(
-                    grid = grid,
-                    player = player,
-                    edits = edits,
-                    onTrackHeadClicked = onTrackHeadClicked,
-                    contentPadding = contentPadding,
-                )
-            }
-        }
-    },
-    preview = { paneModifier ->
-        val text = remember(draft) { groovePreviewOf(draft) }
-        BackingTextPreview(modifier = paneModifier, text = text, contentPadding = contentPadding)
-    },
-)
+) {
+    if (grid != null) {
+        BackingGrooveGrid(
+            grid = grid,
+            player = player,
+            edits = edits,
+            onTrackHeadClicked = onTrackHeadClicked,
+            contentPadding = contentPadding,
+        )
+    }
+}
 
 /** The groove's step grid, every edit of a cell, a track, or the pattern's length written into the style. */
 @Composable

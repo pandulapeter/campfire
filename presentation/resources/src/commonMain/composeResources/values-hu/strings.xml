@@ -789,6 +789,8 @@
     <string name="backing_track_locked">itt nem szerkeszthető</string>
     <string name="backing_groove">Ritmus</string>
     <string name="backing_chart">Akkordok</string>
+    <string name="backing_view_visual">Vizuális</string>
+    <string name="backing_view_text">Szöveg</string>
     <string name="backing_count_in">Beszámolás</string>
     <string name="backing_count_in_description">Ennyi ütem kattogás szól, mielőtt a kíséret csendből indul</string>
     <string name="backing_count_in_off">Ki</string>

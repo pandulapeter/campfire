@@ -832,6 +832,8 @@
     <string name="backing_track_locked">nu se poate edita aici</string>
     <string name="backing_groove">Ritm</string>
     <string name="backing_chart">Acorduri</string>
+    <string name="backing_view_visual">Vizual</string>
+    <string name="backing_view_text">Text</string>
     <string name="backing_count_in">Numărătoare</string>
     <string name="backing_count_in_description">Măsuri de clicuri înainte ca acompaniamentul să pornească din liniște</string>
     <string name="backing_count_in_off">Oprită</string>

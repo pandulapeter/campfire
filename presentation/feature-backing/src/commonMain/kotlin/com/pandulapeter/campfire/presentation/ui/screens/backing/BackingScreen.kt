@@ -10,6 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +36,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
@@ -49,13 +57,14 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The groovebox: the draft's backing played while it is edited. Pinned at the top, the style and the time signature, a
  * floating pill of Undo, Redo, the click, and the Preferences (opened on the page of the backing's count-in and mix) on
- * the search pill's spot, and play and stop (on the New button's spot, as the Metronome's); under them one page of two
- * parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), each with a preview of the
- * ChordPro it writes. Every edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays,
+ * the search pill's spot, and play and stop (on the New button's spot, as the Metronome's); under them the choice of
+ * Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), or
+ * Text, the whole draft typed into ([BackingViewToggle]). Every edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays,
  * reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
  */
 @Composable
@@ -68,6 +77,7 @@ fun BackingScreen(
     val controller = holders.metronomeController
     val player = controller.backingPlayer
     val text by controller.backingDraft.text.collectAsStateWithLifecycle()
+    val settledText by controller.backingDraft.settled.collectAsStateWithLifecycle()
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
     val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
@@ -86,8 +96,13 @@ fun BackingScreen(
     val edits = remember(controller) { BackingEdits(draft = controller.backingDraft, player = player) }
     val canUndo by controller.backingDraft.canUndo.collectAsStateWithLifecycle()
     val canRedo by controller.backingDraft.canRedo.collectAsStateWithLifecycle()
+    val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
+    // Held here as well as written, so that a pick shows at once rather than once the preferences come back.
+    var isTextShown by remember { mutableStateOf(userPreferences?.isBackingTextShown == true) }
+    // What typing has not settled yet is neither read nor played; the Text side alone shows it.
+    val settled = settledText ?: draft
     // After any edit the draft already holds this text's reading, so drawing it parses nothing.
-    val reading = remember(draft) { controller.backingDraft.readingOf(draft) }
+    val reading = remember(settled) { controller.backingDraft.readingOf(settled) }
     val style = reading.style
     val grid = remember(style) { style?.let(::stepGridOf) }
     var openedTrack by remember { mutableStateOf<Int?>(null) }
@@ -116,43 +131,94 @@ fun BackingScreen(
             onUndo = { controller.undoBacking() },
             onRedo = { controller.redoBacking() },
             onClickToggled = player::toggleClick,
-            onPlayStop = { if (isPlaying) player.stop() else player.start(draft) },
+            onPlayStop = { if (isPlaying) player.stop() else player.start(settled) },
             onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
         ) {
             StyleControls(style = style, timeSignature = reading.timeSignature, player = player, edits = edits)
         }
-        // One page, the groove over the chart, both in sight while the loop plays: two outputs of one draft, each headed by
-        // its name and its own choice of Edit or Preview, scrolling under the pinned controls together.
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .fadingTopEdge(scrollState)
-                .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow() }
-                .bounceVerticalScroll(scrollState)
-                .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
-        ) {
-            BackingGroovePart(
-                draft = draft,
-                style = style,
-                grid = grid,
-                player = player,
-                edits = edits,
-                onTrackHeadClicked = { openedTrack = it },
-                contentPadding = contentPadding.only(start = true, end = true),
-            )
-            BackingChartPart(
-                reading = reading,
-                sectionDragScroll = sectionDragScroll,
-                player = player,
-                edits = edits,
-                userPreferences = holders.userPreferences,
-                contentPadding = contentPadding.only(start = true, end = true),
-            )
+        BackingViewToggle(
+            isTextShown = isTextShown,
+            onTextShownChanged = { isShown ->
+                isTextShown = isShown
+                controller.setBackingTextShown(isShown)
+            },
+            contentPadding = contentPadding,
+        )
+        // Fades through rather than crossfading: the field and the page hold nothing in common to carry over.
+        AnimatedContent(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            targetState = isTextShown,
+            transitionSpec = { fadeIn(tween(delayMillis = VIEW_FADE_MILLIS)) togetherWith fadeOut(tween(VIEW_FADE_MILLIS)) },
+        ) { isText ->
+            if (isText) {
+                BackingTextPane(
+                    draft = draft,
+                    onTyped = edits::type,
+                    onUndo = { controller.undoBacking() },
+                    onRedo = { controller.redoBacking() },
+                    problems = { null },
+                    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
+                )
+            } else {
+                BackingVisualPage(
+                    scrollState = scrollState,
+                    sectionDragScroll = sectionDragScroll,
+                    grid = grid,
+                    reading = reading,
+                    player = player,
+                    edits = edits,
+                    userPreferences = holders.userPreferences,
+                    onTrackHeadClicked = { openedTrack = it },
+                    contentPadding = contentPadding,
+                )
+            }
         }
     }
 }
+
+/**
+ * The Visual side, one page: the groove over the chart, both in sight while the loop plays, two outputs of one draft,
+ * each headed by its name, scrolling under the pinned controls together.
+ */
+@Composable
+private fun BackingVisualPage(
+    scrollState: ScrollState,
+    sectionDragScroll: SectionDragScroll,
+    grid: StepGrid?,
+    reading: BackingDraftReading,
+    player: BackingPlayer,
+    edits: BackingEdits,
+    userPreferences: StateFlow<UserPreferences?>,
+    onTrackHeadClicked: (track: Int) -> Unit,
+    contentPadding: PaddingValues,
+) = Column(
+    modifier = Modifier
+        .fillMaxSize()
+        .fadingTopEdge(scrollState)
+        .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow() }
+        .bounceVerticalScroll(scrollState)
+        .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+) {
+    BackingGroovePart(
+        grid = grid,
+        player = player,
+        edits = edits,
+        onTrackHeadClicked = onTrackHeadClicked,
+        contentPadding = contentPadding.only(start = true, end = true),
+    )
+    BackingChartPart(
+        reading = reading,
+        sectionDragScroll = sectionDragScroll,
+        player = player,
+        edits = edits,
+        userPreferences = userPreferences,
+        contentPadding = contentPadding.only(start = true, end = true),
+    )
+}
+
+/** How long each half of the fade between Visual and Text takes. */
+private const val VIEW_FADE_MILLIS = 150
 
 /** The style and time signature pills, each pick written into the draft; a style picked clears the session's mix. */
 @Composable

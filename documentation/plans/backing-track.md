@@ -23,9 +23,9 @@ tempo, time signature, key, and click, its strings in every language and a UI te
 for a while and is happy with how it sounds (the listening of steps 1 and 5, done). Step 8 is under way (the owner's
 ask: named sections with repeat marks instead of one endless row of bars, and the easiest way both to write a new song
 on the groovebox and to work on the groove of a song that has its chords already). Built: sections, section kinds
-shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, and grooves in
-the library's data layer (storage, sync, export, import, backup, and Delete library). Next: the Visual / Text toggle,
-then saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
+shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, grooves in
+the library's data layer (storage, sync, export, import, backup, and Delete library), and the Visual / Text toggle.
+Next: the Text side's problems drawn, then saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
 fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
@@ -570,8 +570,8 @@ plays; so a section written here is what the song view draws, and a song's grids
 **Built:** the sections, all of the above (`ChordProGridSections` in `:libs:chordpro`, the chart, the section sheet, the
 player taking every grid, the click toggle chosen before Play too), sections dragged into a new order, the key over the
 chart (read as every song's key is), Undo and Redo (the pill's buttons and Ctrl/Cmd+Z, Shift+Z or Y, over 50 in-memory
-texts), Groove over Chart on one page each with its own Edit / Preview / Split (which the planned Visual / Text toggle
-replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
+texts), Groove over Chart on one page, the Visual / Text toggle (the draft in a file of its own, typing one undo step
+per run and heard once it rests; its problems not drawn yet), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
 `SectionPickerSheet`, and the first hand check's fixes. **Next:** the owner's rulings below, then saving.
 
 **The owner's rulings after the first hand check (2026-12-08):**
@@ -581,7 +581,8 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   the key, the sections), both in sight on one scrolling page (the owner's, after trying two tabs), under the pinned
   transport (the style, the time signature, Undo, Redo, the click, Preferences, and play; Preferences becomes the menu once Save
   as song joins it). It must stay as fun as it is: no confirmation, no mode, the loop never stopped by an edit.
-- **One toggle for the page, Visual or Text** (the owner's, after trying a toggle per part; not built yet). "Preview"
+- **One toggle for the page, Visual or Text** (the owner's, after trying a toggle per part; built but for the problems
+  overlay, whose seam is `BackingTextPane`'s `problems`; no search, the editor's search sheet being its own screen's). "Preview"
   is the wrong word for the file's raw look, and the raw text should be editable: the draft is one ChordPro text that
   every control edits, a song before it is saved, so Text is that file, typed into, not a second thing. **Visual** is
   the groove's step grid over the chart; **Text** the whole draft in the song editor's field, everything the editor's

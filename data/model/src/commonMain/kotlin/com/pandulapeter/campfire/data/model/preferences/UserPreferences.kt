@@ -189,6 +189,8 @@ data class UserPreferences(
     val backingMixer: BackingMixer = BackingMixer(),
     /** The bars a backing started from silence is counted in with, see [BackingCountIn]. Never exported or synced, like the mix. */
     val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
+    /** Whether the Backing screen shows its draft as text (Text) rather than the step grid over the chart (Visual). Never exported or synced. */
+    val isBackingTextShown: Boolean = false,
     /**
      * Whether song details' dock holds a way to the tuner (its tuner pill, or its tuner button). Off, the tuner is still
      * reached from the song's menu and the Playing sheet; the Tuner tab is [isTunerEnabled]'s.

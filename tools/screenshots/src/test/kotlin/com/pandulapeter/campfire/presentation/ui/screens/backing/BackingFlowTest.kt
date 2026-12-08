@@ -21,7 +21,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -69,7 +68,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_m
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_groove
-import com.pandulapeter.campfire.presentation.resources.song_editor_preview
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
@@ -170,25 +168,6 @@ internal class BackingFlowTest {
         openBacking()
         scrollToPart(Res.string.backing_chart)
         assertEquals("A", onNode(laneBar(2)).fetchSemanticsNode().config[SemanticsProperties.StateDescription])
-    }
-
-    @Test
-    fun `each part previews what it writes, the chart without the style and the groove its style alone`() = runAppTest {
-        openBacking()
-        // One Preview per part, the groove's first: both parts are on the one page.
-        val preview = hasText(string(Res.string.song_editor_preview)) and hasClickAction()
-        val chart = hasText("{start_of_grid}", substring = true)
-        val style = hasText("{x_campfire_style:", substring = true)
-        onAllNodes(preview)[1].apply { performScrollTo() }.performClick()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chart).fetchSemanticsNodes().isNotEmpty() }
-        onNode(chart).assert(hasText(BackingDraftText.STARTING_GRID, substring = true))
-        assertTrue(onAllNodes(hasText("x_campfire", substring = true)).fetchSemanticsNodes().isEmpty(), "The chart's preview shows the style.")
-
-        // Each part keeps its own choice: the groove's is still Edit, its step grid shown.
-        assertTrue(onAllNodes(step(string(Res.string.instrument_bass), 1)).fetchSemanticsNodes().isNotEmpty(), "The groove took the chart's choice.")
-        onAllNodes(preview)[0].apply { performScrollTo() }.performClick()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(style).fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(1, onAllNodes(chart).fetchSemanticsNodes().size, "The groove's preview shows the chart.")
     }
 
     @Test

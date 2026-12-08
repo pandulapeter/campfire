@@ -792,6 +792,8 @@
     <string name="backing_track_locked">non modifiable ici</string>
     <string name="backing_groove">Rythme</string>
     <string name="backing_chart">Grille</string>
+    <string name="backing_view_visual">Visuel</string>
+    <string name="backing_view_text">Texte</string>
     <string name="backing_count_in">Décompte</string>
     <string name="backing_count_in_description">Mesures de clics avant qu’un accompagnement démarre dans le silence</string>
     <string name="backing_count_in_off">Désactivé</string>

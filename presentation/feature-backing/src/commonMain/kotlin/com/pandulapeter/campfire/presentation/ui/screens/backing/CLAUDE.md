@@ -16,14 +16,16 @@
   up its width first, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the click, and
   Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard, `toggleMetronomeByKey`).
   Under it the page, within the 360 × 640 dp budget (the pill is no taller than the play button).
-- **Two things, one page, both in sight** (the owner's, over tabs): **Groove** (the step grid) over **Chart** (the
-  tempo, the key, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under the
-  pinned controls; neither scrolls by itself. A tap on the bar scrolls the page to the top.
-- **Each part shows what it writes**: the editor's Edit / Preview / Split beside its name (`ui/components/panes`, Split
-  only where the editor offers it), each part's own choice, starting on Edit. A preview is read only, selectable,
-  monospace, never wrapped, left to right in every language (`BackingTextPreview`): the Chart's is the draft without
-  its style (`chartPreviewOf`: header and labelled grids, as a song file holds them), the Groove's the style block alone
-  (`groovePreviewOf`, `ChordProBacking.linesOf`). Breadcrumbs: a pane picked (by the part's id).
+- **Visual or Text**, one choice for the page (`BackingViewToggle`, a `SegmentedChoice` in a row of its own under the
+  controls, which have no width left at 360 dp; the device's, `UserPreferences.isBackingTextShown`), fading through.
+  Breadcrumbs: the view picked.
+- **Visual: two things, one page, both in sight** (the owner's, over tabs): **Groove** (the step grid) over **Chart**
+  (the tempo, the key, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
+  the pinned controls; neither scrolls by itself. A tap on the bar scrolls the page to the top.
+- **Text: the whole draft** in the song editor's field (`BackingTextPane`, `ChordProTextField`: its highlighting and
+  its chord sheet paste; no search; left to right in every language). The draft is the one history: the field's own is
+  emptied after every change, and its Undo and Redo keys step the draft's. What is typed is read and heard once
+  typing rests, the loop never stopping; a run of typing is one undo step (`BackingDraft.type`). What the readers cannot read is to be drawn through the pane's `problems` (none yet).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.

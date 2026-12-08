@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,11 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * The chart, the page's second part: the song's tempo and key ([BackingSongControls]) and the draft's sections
- * ([BackingChordLaneHost]); its
- * preview is the ChordPro the chart writes, the draft's header and grids as a song file holds them ([chartPreviewOf]).
- */
+/** The chart, the page's second part: the song's tempo and key ([BackingSongControls]) and the draft's sections ([BackingChordLaneHost]). */
 @Composable
 internal fun BackingChartPart(
     modifier: Modifier = Modifier,
@@ -47,43 +42,37 @@ internal fun BackingChartPart(
     contentPadding: PaddingValues,
 ) = BackingPart(
     modifier = modifier,
-    id = "chart",
     title = stringResource(Res.string.backing_chart),
     contentPadding = contentPadding,
-    editor = { paneModifier ->
-        val layoutDirection = LocalLayoutDirection.current
-        val loop by player.loop.collectAsStateWithLifecycle()
-        Column(
-            modifier = paneModifier.padding(
-                start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
-                end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
-            ),
-        ) {
-            BackingSongControls(
-                bpm = reading.tempo,
-                key = reading.key,
-                onBpmChanged = { value -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(value)) } },
-                onKeyMoved = { semitones ->
-                    println("Backing key moved")
-                    edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
-                },
-            )
-            BackingChordLaneHost(
-                reading = reading,
-                sectionDragScroll = sectionDragScroll,
-                heardBeat = player.heardBeat,
-                loop = loop,
-                userPreferences = userPreferences,
-                readingOf = edits::readingOf,
-                onDraftChanged = { change -> edits.change(change = change) },
-            )
-        }
-    },
-    preview = { paneModifier ->
-        val text = remember(reading) { chartPreviewOf(reading.text) }
-        BackingTextPreview(modifier = paneModifier, text = text, contentPadding = contentPadding)
-    },
-)
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    val loop by player.loop.collectAsStateWithLifecycle()
+    Column(
+        modifier = Modifier.padding(
+            start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+            end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+        ),
+    ) {
+        BackingSongControls(
+            bpm = reading.tempo,
+            key = reading.key,
+            onBpmChanged = { value -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(value)) } },
+            onKeyMoved = { semitones ->
+                println("Backing key moved")
+                edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
+            },
+        )
+        BackingChordLaneHost(
+            reading = reading,
+            sectionDragScroll = sectionDragScroll,
+            heardBeat = player.heardBeat,
+            loop = loop,
+            userPreferences = userPreferences,
+            readingOf = edits::readingOf,
+            onDraftChanged = { change -> edits.change(change = change) },
+        )
+    }
+}
 
 /** What the tempo's steps, taps, and typed values merge by, so that a run of them is undone as one. */
 private const val TEMPO_EDIT = "tempo"

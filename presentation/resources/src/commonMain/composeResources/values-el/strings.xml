@@ -789,6 +789,8 @@
     <string name="backing_track_locked">δεν επεξεργάζεται εδώ</string>
     <string name="backing_groove">Ρυθμός</string>
     <string name="backing_chart">Συγχορδίες</string>
+    <string name="backing_view_visual">Οπτικά</string>
+    <string name="backing_view_text">Κείμενο</string>
     <string name="backing_count_in">Μέτρημα εισόδου</string>
     <string name="backing_count_in_description">Μέτρα με κλικ πριν ξεκινήσει η συνοδεία από τη σιωπή</string>
     <string name="backing_count_in_off">Ανενεργό</string>
