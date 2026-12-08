@@ -47,7 +47,9 @@ internal class GrooveLocalSourceImpl(
             when (answer) {
                 is BatchRead.Text -> grooveOf(file.name, answer.text, size = file.size)
                 BatchRead.Missing -> null
-                is BatchRead.Failed -> throw answer.cause
+                // Skipped rather than thrown, as a setlist is: one unreadable groove would otherwise empty the list and
+                // stop a library backup, which needs every groove read.
+                is BatchRead.Failed -> null.also { logger.log("Could not read the groove \"${file.name}\": ${answer.cause.message}") }
             }
         }
     }

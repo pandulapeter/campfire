@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.InMemoryFileStorage
+import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -42,6 +44,23 @@ class GrooveLocalSourceImplTest {
         storage.writeText(StorageDirectory.GROOVES, "empty.groove", "")
 
         assertEquals(listOf("empty"), localSource.loadGrooves().map { it.name })
+    }
+
+    @Test
+    fun `a groove that cannot be read is left out and the rest are listed`() = runTest {
+        storage.writeText(StorageDirectory.GROOVES, "folk.groove", groove("Folk"))
+        storage.writeText(StorageDirectory.GROOVES, "broken.groove", groove("Broken"))
+        storage.writeText(StorageDirectory.GROOVES, "waltz.groove", groove("Waltz"))
+        val failingStorage = object : FileStorage by storage {
+            override suspend fun readText(directory: StorageDirectory, name: String) =
+                if (name == "broken.groove") throw LibraryStorageException("Unreadable.") else storage.readText(directory, name)
+
+            override suspend fun readTexts(directory: StorageDirectory, names: List<String>) = super.readTexts(directory, names)
+        }
+
+        val grooves = GrooveLocalSourceImpl(failingStorage, Logger.Standard).loadGrooves()
+
+        assertEquals(setOf("Folk", "Waltz"), grooves.map { it.name }.toSet())
     }
 
     @Test
