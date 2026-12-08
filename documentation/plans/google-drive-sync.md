@@ -804,8 +804,8 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
    the listing's hash; with a copy updated in place, its id keeps the missing checksum, so the simulation never
    settles (5 of 3,000 seeds, "still changing"). Options: take the copy as current when its revision is the one this
    build wrote, or accept the uploads (Drive gave every file a checksum in S7; the fault is the simulation's caution).
-3. **Diagnosed (2026-12-08), three causes, one of them in the released engine.** Each seed traced with the engine's
-   index and Drive's files after every run; nothing changed.
+3. **Diagnosed (2026-12-08), three causes, one of them in the released engine; all three fixed.** Each seed traced
+   with the engine's index and Drive's files after every run. The owner approved both engine rules (2026-12-08).
    - **32307: the engine's, and Dropbox's users have it (5.8.2).** B held `gig` (v1) in step, renamed it to
      `rehearsal`, and ran while the folder held `rehearsal` = v1 (A's same rename) and a new `Gig` = v5 (A's other
      file, folding to `gig`). Edit beats deletion made it download `Gig`; the disk write failed, so the index kept
@@ -818,7 +818,9 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      100,000 run by hand, never hit it. **Rule:** the mirror image of the planner's "a pass never deletes one version on
      both sides". A remote deletion of bytes that the same plan overwrites locally (a download over a local file the
      index calls unchanged, holding those bytes under another name) brings the deleted file back down instead. That is
-     pure `SyncPlanner`, with no request, and B ends with `Gig` = v5 and `rehearsal` = v1, as A has them.
+     pure `SyncPlanner`, with no request, and B ends with `Gig` = v5 and `rehearsal` = v1, as A has them. **Fixed**
+     (135f7c075), except where the listing shows the folder keeping those bytes under a name the plan leaves (a conflict
+     copy another device made), whose deletion was asked for; the plain-names scenario is a `TwoDeviceSyncTest`.
    - **24062: Drive's listing goes back in time.** C renamed `HALLELUJAH` to `Café`, trashing `HALLELUJAH`. A
      downloaded `Café`, renamed it to `HALLELUJAH`, and synced about 20 s after C's trash. Its earlier listings had
      already left the trashed file out, but this one showed it again (the 30 s lag, one listing in sixteen), with the
@@ -832,7 +834,8 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      recorded, and uploaded if the folder no longer holds it. That is one request per such rename on Drive, and
      nothing on Dropbox, which answers no absences. The provider-side alternative would make Drive's listings
      monotonic: check by id a listed file that the process's previous listing left out although it was older. That
-     covers no restarted process, though.
+     covers no restarted process, though. **Fixed** by the rule (4ebd74296): `SyncOperation.Resolve.isTwinOfDeletion`,
+     asked only of a provider whose `SyncFolder.confirmsAbsences` (Drive), and uploaded over the revision listed.
    - **31350 (never settles): the Drive provider's deletion, not the engine.** A writer outside Campfire overwrote
      attachment `339cb…` (file 201). C replaced the damaged copy (new file 006, and 201 trashed with
      `supersededBy` = 006). Then A, having pruned the attachment, ran on a stale listing (the simulation's own fault,
@@ -855,10 +858,12 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      `song_1 (2)` = v6; 16777: A's `CAFÉ` = v10; 31600: B's `gig` = v5, after a purge). 31600's failed write only made B
      forget `gig`'s entry; it is not 32307's sequence. Not a provider bug, and Dropbox users are not exposed (as for
      24062). 24062's rule covers all three; so would the provider-side alternative, since none had a restarted process.
+   - **After both fixes**, by hand: the Drive simulation over seeds 1 to 50,000 fails none (13092, 16777, and 31600
+     included); the Dropbox-like one over seeds 1 to 100,000 fails only 31953, below.
    - Also found, not this mechanism: Dropbox simulation seed 31953 loses a picture (`44f53bd737577450.png`) after two
      partial first listings and a refused upload: a song deleted locally by a partial listing and the picture pruned.
      Dropbox's listings were never partial when measured, so the simulation's fault exceeds Dropbox's. Not traced
-     further.
+     further; still open, and still failing after both fixes.
 
 ## Order and working rules
 
