@@ -818,7 +818,9 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
    (`FolderDocumentMerges`, the engine's merge handed in when it is built; `DriveDocumentMerger`): a full listing writes
    the merge as a new version of the kept one, marked `merged=<ids>` so the next listing keeps it, and trashes the
    others only once it reads the kept one holding all of them. Two versions written from one (a race, not two lists)
-   are not merged: the later writer withdraws its own on its look again. Then the copies: the merged list names copies
+   are not merged: the later writer withdraws its own on its look again. A share withdrawn so (two devices sharing one
+   item at once) is noted in `stopped` (the owner, 2026-12-08): measured live, its withdrawn version came back with a
+   restored folder and was merged, the share's id back as an orphaned entry (`SharedLinksRepositoryImplTest`). Then the copies: the merged list names copies
    in either library's `shared/`, so a copy is found by its link's id in any live shared folder, and a stop deletes it
    in any shared folder a mark search finds (6a92ae7fd). Tests: `GoogleDriveFoldersTest` (two libraries, a restored
    library), `SharedLinksDriveMergeTest`, `SharedLinksMergeTest`, and the simulation.

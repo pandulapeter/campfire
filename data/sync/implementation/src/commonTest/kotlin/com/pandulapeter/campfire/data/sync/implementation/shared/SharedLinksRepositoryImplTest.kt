@@ -150,6 +150,25 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
+    fun `a share that lost the race to another device’s share of the item is noted as stopped so no older list brings it back`() = runTest {
+        val provider = FakeSyncProvider()
+        val repository = repository(provider)
+        val other = entry(shareId = "aaaaaaaaaaaaaaaa", fileName = "gig.setlist.json")
+        var withdrawn: String? = null
+        provider.onUploadDocument = { name ->
+            if (provider.documents[name] == null) {
+                withdrawn = provider.sharedFiles.keys.single()
+                provider.writeDocumentElsewhere(name, encode(other))
+            }
+        }
+
+        assertEquals(other.shareId, assertIs<CreateShareResult.Shared>(repository.share(SharedLinkKind.SETLIST, "gig.setlist.json", "Gig")).share.shareId)
+
+        assertEquals(listOf(other.shareId), registry(provider).links.map { it.shareId })
+        assertEquals(listOf(assertNotNull(withdrawn)), registry(provider).stopped)
+    }
+
+    @Test
     fun `another device’s share of a different item meanwhile is kept beside this one`() = runTest {
         val provider = FakeSyncProvider()
         val repository = repository(provider)

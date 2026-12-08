@@ -120,11 +120,18 @@ internal class SharedLinksRepositoryImpl(
             // write caused, and answered instead: one item never has two links. A share whose copy is gone is no share
             // to answer, since its link opens nothing: this one takes its place in the same write. The item is looked up
             // in the list as the journal will leave it, which an entry noted since its application may still change.
+            // An attempt that wrote this share's entry and met another device's share of the item may still stand as a
+            // version of the list that lost the race: Google Drive keeps it in its trash, and a restored folder brings it
+            // back, to be merged. So the share is noted in `stopped`, and no merge ever brings it back.
             val pending = journal.load()
+            var isWriteTried = false
             val change = { document: SharedLinksDocument ->
                 val existing = pendingApplied(document, pending).entryFor(kind, fileName)
                 if (existing == null || existing.copyMissing) {
+                    isWriteTried = true
                     SharedLinksRegistry.Change(document.copy(links = document.links.filterNot { it.shareId == existing?.shareId } + entry), entry)
+                } else if (isWriteTried && shareId !in document.stopped) {
+                    SharedLinksRegistry.Change(document.copy(stopped = (document.stopped + shareId).takeLast(SharedLinksDocument.MAX_STOPPED)), existing)
                 } else {
                     SharedLinksRegistry.Change(null, existing)
                 }
