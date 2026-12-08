@@ -366,13 +366,24 @@ internal class BackingFlowTest {
     fun `Ctrl Z in the typed tempo leaves the draft alone`() = runAppTest(window = TestWindow.DESKTOP, platform = ImpersonatedPlatform.WINDOWS) {
         val backing = string(Res.string.backing)
         tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val bass = step(string(Res.string.instrument_bass), 1)
+        val third = string(Res.string.backing_step_third)
+        fun stateOfFirstRow() = onNode(bass).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        onNode(bass).performTouchInput { click() }
+        tap(hasText(string(Res.string.backing_step_choice, third, "3")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOfFirstRow() == third }
+
         val tempoField = hasSetTextAction() and hasContentDescription("BPM", substring = true)
         tap(tempoField)
         onNode(tempoField).performTextInput("90")
-        waitForIdle()
-        onNode(tempoField).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
-        waitForIdle()
         waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{tempo: 90}") == true }
+        // Twice, and judged by the step edited before the typing: the field's own undo, which the key is on every host but
+        // a Mac, may take back the typed tempo, but only the draft's undo could reach the step behind it.
+        repeat(2) {
+            onNode(tempoField).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+            waitForIdle()
+        }
+        assertEquals(third, stateOfFirstRow(), "Ctrl Z in the typed tempo undid the draft.")
     }
 
     @Test
