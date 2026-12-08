@@ -37,6 +37,8 @@ platform's keys are complete
   only orders. Two versions written from one (both replacing it, or both new) are a race, not two lists: the later
   writer's look again (`DriveUploads.uploadDocument`) trashes its own and answers a conflict, and a listing trashes a
   loser replacing the kept one's base; a look meeting a version of another lineage answers written.
+  Until then it is read merged, under the kept version's revision, wherever the last look kept versions apart or the
+  version known was replaced since: one lineage read alone would answer what the other stopped.
   The merged list names copies in either library's `shared/`, so `hasSharedFile` takes a copy by its link's id in any
   live folder marked `shared`, and a stop deletes the copy by that id too, and in any such folder a mark search finds.
 - **Versions are files**: Drive has no conditional write. An edit creates a new file (`replaces=<old id>`), then trashes

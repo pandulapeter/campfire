@@ -39,6 +39,12 @@ internal class DriveFolderView(
     private val named = mutableMapOf<DriveRole, MutableMap<String, DriveFile>>()
 
     /**
+     * Per folder document with a merge, by its folded name, the other live versions the last look at the documents kept
+     * apart from the one listed, which no listing has merged into it yet ([versionsApart]).
+     */
+    private var apart = emptyMap<String, List<String>>()
+
+    /**
      * Every file this process has listed or written, kept after it is gone: Drive reports a file deleted for good by its id
      * alone, and the change feed has to tell a library file's deletion from a shared copy's.
      */
@@ -58,10 +64,12 @@ internal class DriveFolderView(
         val children = found.folders.mapValues { (role, roleFolders) ->
             if (role == DriveRole.Documents) found.documents else roleFolders.flatMap { folderChildren[it.id].orEmpty() }
         }
-        val listed = resolve(found, children, isMerging = true)
+        val resolved = resolve(found, children, isMerging = true)
+        val listed = resolved.files
         mutex.withLock {
             library = found
             named.clear()
+            apart = resolved.apart
             listed.forEach { (role, files) -> remember(role, files.associateByTo(mutableMapOf()) { LibraryFiles.identityKey(it.name) }) }
         }
         Listed(library = found, files = listed)
@@ -75,6 +83,7 @@ internal class DriveFolderView(
         mutex.withLock {
             library = null
             named.clear()
+            apart = emptyMap()
             seen.clear()
         }
         overlay.forget()
@@ -102,10 +111,21 @@ internal class DriveFolderView(
         }
         // No merge here: a writer looking again must first withdraw a version that lost a race (DriveUploads), which a merge
         // would otherwise take in.
-        val files = resolve(found, mapOf(role to raw), isMerging = false).getValue(role).associateByTo(mutableMapOf()) { LibraryFiles.identityKey(it.name) }
-        mutex.withLock { remember(role, files) }
+        val resolved = resolve(found, mapOf(role to raw), isMerging = false)
+        val files = resolved.files.getValue(role).associateByTo(mutableMapOf()) { LibraryFiles.identityKey(it.name) }
+        mutex.withLock {
+            remember(role, files)
+            if (role == DriveRole.Documents) apart = resolved.apart
+        }
         return files.toMap()
     }
+
+    /**
+     * The other live versions of the folder document [name] the last look at the documents found beside the one it
+     * listed, each holding what that one may lack: two lineages of a document with a merge, which only a full [list]
+     * merges. Empty where it found the one, or where the document has no merge.
+     */
+    suspend fun versionsApart(name: String): List<String> = mutex.withLock { apart[LibraryFiles.identityKey(name)].orEmpty() }
 
     /** The role and name a listing or a write of this process last knew the file [id] under, gone since or not. */
     suspend fun knownFile(id: String): Pair<DriveRole, String>? = mutex.withLock {
@@ -151,7 +171,7 @@ internal class DriveFolderView(
         mutex.withLock { named[role]?.values?.removeAll { it.id == id } }
     }
 
-    private suspend fun resolve(found: DriveLibrary, children: Map<DriveRole, List<DriveFileResource>>, isMerging: Boolean): Map<DriveRole, List<DriveFile>> {
+    private suspend fun resolve(found: DriveLibrary, children: Map<DriveRole, List<DriveFileResource>>, isMerging: Boolean): Resolved {
         val files = children.mapValues { (_, resources) -> resources.mapNotNull { it.toDriveFile() }.associateByTo(LinkedHashMap()) { it.id } }
         overlay.recent().filter { it.role in files }.forEach { entry ->
             val roleFiles = files.getValue(entry.role)
@@ -190,8 +210,18 @@ internal class DriveFolderView(
         )
         val roles = files.flatMap { (role, roleFiles) -> roleFiles.keys.map { it to role } }.toMap()
         repair(resolution.repairs.filter { isMerging || it !is DriveRepair.Merge }, roles, found)
-        return resolution.listed.mapValues { (_, listed) -> listed.map { it.file.copy(name = it.name) } }
+        // Kept apart whether or not this look merges them: a merge written stands only once a later listing finds it kept.
+        val documentKeys = resolution.listed[DriveRole.Documents].orEmpty().associate { it.file.id to LibraryFiles.identityKey(it.name) }
+        return Resolved(
+            files = resolution.listed.mapValues { (_, listed) -> listed.map { it.file.copy(name = it.name) } },
+            apart = resolution.repairs.filterIsInstance<DriveRepair.Merge>().mapNotNull { merge -> documentKeys[merge.id]?.let { it to merge.others } }.toMap(),
+        )
     }
+
+    private class Resolved(
+        val files: Map<DriveRole, List<DriveFile>>,
+        val apart: Map<String, List<String>>,
+    )
 
     /**
      * The trashed versions between a live file carrying `supersededBy` and the live file its chain leads to, asked by id

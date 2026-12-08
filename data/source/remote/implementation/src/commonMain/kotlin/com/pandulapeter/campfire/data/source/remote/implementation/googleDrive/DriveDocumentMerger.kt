@@ -34,12 +34,26 @@ internal class DriveDocumentMerger(
     /** The documents with a merge, by [LibraryFiles.identityKey], as [DriveListing] groups them. */
     val mergedNames = merges.names.mapTo(hashSetOf(), LibraryFiles::identityKey)
 
+    /** Whether the folder document [name] has a merge, its versions kept apart by a listing merged rather than one kept. */
+    fun hasMerge(name: String) = LibraryFiles.identityKey(name) in mergedNames
+
+    /**
+     * [kept], the bytes of the version kept, with what [others], the versions a listing keeps apart for a merge, hold that
+     * it lacks: what a read answers until a listing has written the merge, as the merge will hold it.
+     */
+    fun merged(name: String, kept: ByteArray, others: List<ByteArray>): ByteArray {
+        val merge = mergeOf(name) ?: return kept
+        return others.fold(kept) { merged, other -> merge.merge(merged, other) ?: merged }
+    }
+
+    private fun mergeOf(name: String) = merges.names.firstOrNull { LibraryFiles.isSameLibraryName(it, name) }?.let(merges::of)
+
     /**
      * @param parentId The library folder a new version is written into.
      */
     suspend fun merge(repair: DriveRepair.Merge, parentId: String): Merged {
         val kept = live(repair.id) ?: return Merged.NOTHING
-        val merge = merges.names.firstOrNull { LibraryFiles.isSameLibraryName(it, kept.name) }?.let(merges::of) ?: return Merged.NOTHING
+        val merge = mergeOf(kept.name) ?: return Merged.NOTHING
         val keptBytes = read(kept) ?: return Merged.NOTHING
         var merged: ByteArray? = null
         val heldAlready = mutableListOf<String>()

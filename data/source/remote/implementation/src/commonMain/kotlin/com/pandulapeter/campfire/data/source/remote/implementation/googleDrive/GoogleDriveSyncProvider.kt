@@ -97,17 +97,19 @@ internal class GoogleDriveSyncProvider(
 
     private val ids = DriveIds(requests)
 
+    private val merger = DriveDocumentMerger(requests = requests, ids = ids, merges = configuration.documentMerges, maxDocumentSize = configuration.maxDocumentSize)
+
     private val view = DriveFolderView(
         requests = requests,
         folders = DriveFolders(requests = requests, ids = ids, credentialsStore = credentialsStore, providerId = id, collections = configuration.collections, logger = logger),
         overlay = DriveOverlay(timeSource),
-        merger = DriveDocumentMerger(requests = requests, ids = ids, merges = configuration.documentMerges, maxDocumentSize = configuration.maxDocumentSize),
+        merger = merger,
         logger = logger,
     )
 
     private val uploads = DriveUploads(requests = requests, ids = ids, view = view, logger = logger)
 
-    private val downloads = DriveDownloads(requests = requests, view = view, maxDocumentSize = configuration.maxDocumentSize)
+    private val downloads = DriveDownloads(requests = requests, view = view, merger = merger, maxDocumentSize = configuration.maxDocumentSize)
 
     private val deletions = DriveDeletions(requests = requests, ids = ids, view = view, logger = logger)
 

@@ -30,13 +30,16 @@ abstract class SyncSimulationTest {
     /** How many seeds a run takes, fewer where each costs more. */
     abstract val seeds: Int
 
+    /** Seeds past [seeds] that found a defect in a sweep by hand, run as well so that it stays fixed. */
+    open val pinnedSeeds = emptyList<Int>()
+
     /** The cloud the simulation of [seed] syncs with, on the test's scheduler. */
     internal abstract fun TestScope.cloudOf(seed: Int): TestCloud
 
     @Test
     fun `random edits and runs on several devices never lose a saved version and settle on one library`() =
         runTest(timeout = 10.minutes) {
-            (1..seeds).forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed)).run(this) }
+            ((1..seeds) + pinnedSeeds).forEach { seed -> SyncSimulation(seed = seed, steps = STEPS, cloud = cloudOf(seed)).run(this) }
         }
 
     private companion object {
@@ -65,6 +68,9 @@ class FakeProviderSyncSimulationTest : SyncSimulationTest() {
 class GoogleDriveSyncSimulationTest : SyncSimulationTest() {
 
     override val seeds = 300
+
+    /** 64622: a device read the list of shares from one lineage while another live one had stopped a share in it. */
+    override val pinnedSeeds = listOf(64622)
 
     override fun TestScope.cloudOf(seed: Int) = DriveCloud(StandardTestDispatcher(testScheduler), logger = {}, faults = Random(-seed))
 }

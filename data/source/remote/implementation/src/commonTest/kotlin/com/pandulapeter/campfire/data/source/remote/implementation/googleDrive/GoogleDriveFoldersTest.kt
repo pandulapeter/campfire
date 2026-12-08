@@ -213,6 +213,28 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a list of shares edited on another lineage after a merge is read merged and written onto the kept lineage`() = runTest {
+        val first = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val second = drive.provider().also { it.list() }
+        written(first.uploadDocument("shared-links.json", "first".encodeToByteArray(), expectedRevision = null))
+        val secondList = written(second.uploadDocument("shared-links.json", "second".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        val third = drive.provider().also { it.list() }
+        val merged = drive.allFiles().single { !it.trashed && it.appProperties[DriveRequests.MERGED] != null }
+        // A device that has not listed since edits the version it knew, which stays live beside the merge by design.
+        written(second.uploadDocument("shared-links.json", "second\nlate".encodeToByteArray(), expectedRevision = secondList))
+        assertEquals(expected = 2, actual = drive.allFiles().count { it.name == "shared-links.json" && !it.trashed })
+
+        val read = third.downloadDocument("shared-links.json")!!
+        assertEquals(expected = listOf("first", "second", "late"), actual = read.bytes.decodeToString().lines())
+        assertEquals(expected = merged.id, actual = DriveRevision.idOf(read.revision))
+
+        val edit = written(third.uploadDocument("shared-links.json", "${read.bytes.decodeToString()}\nmore".encodeToByteArray(), expectedRevision = read.revision))
+        assertEquals(expected = merged.id, actual = drive.file(DriveRevision.idOf(edit))!!.appProperties[DriveRequests.REPLACES])
+    }
+
+    @Test
     fun `a list of shares a writer outside Campfire changes while a merge replaces it keeps that change`() = runTest {
         val first = drive.provider().also { it.list() }
         drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
