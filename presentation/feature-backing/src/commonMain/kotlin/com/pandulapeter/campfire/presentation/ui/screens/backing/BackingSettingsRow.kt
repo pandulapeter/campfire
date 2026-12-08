@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 
 /**
- * What the draft is played as, a pinned row of its own under the transport ([BackingControls]), given the whole width:
+ * What the draft is played as, a row at the head of the groove ([BackingGroovePart]), under its name, the grid's width:
  * the style, named on a pill opening the groove picker ([GroovePickerSheet]: the built-ins, the library's grooves, and
  * the songs' own styles of the grid's meter; a style picked is a copy loaded onto the draft, never a link); the time
  * signature, on a pill opening the shared picker in a sheet, every pick of one opening passed with it

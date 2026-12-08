@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
+import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
@@ -52,9 +53,9 @@ internal class BackingSectionDragTest {
         waitForIdle()
         val handle = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[names.lastIndex].getBoundsInRoot()
         val grab = Offset(px((handle.left + handle.right) / 2), px((handle.top + handle.bottom) / 2))
-        // Just under the pinned controls, whose lowest is the time signature pill: within the page’s top zone.
-        val pill = onAllNodes(hasText("4/4") and hasClickAction())[0].getBoundsInRoot()
-        val held = Offset(grab.x, px(pill.bottom + 12.dp))
+        // Just under the pinned transport, as low as its play button: within the page’s top zone.
+        val play = onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).getBoundsInRoot()
+        val held = Offset(grab.x, px(play.bottom + 12.dp))
         fun assertUnderPointer() {
             val bounds = onNode(lastHead).getBoundsInRoot()
             assertTrue(held.y in px(bounds.top)..px(bounds.bottom), "The lifted section is not under the pointer: $bounds, ${held.y}.")

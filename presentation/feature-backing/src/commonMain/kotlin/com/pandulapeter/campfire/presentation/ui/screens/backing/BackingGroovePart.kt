@@ -10,9 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -24,13 +29,16 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 
 /**
  * The groove, the page's first part: the step grid, headed by the groove's name, `*` beside it while it differs from the
- * version picked or saved ([grooveName]); its style picked and its time signature set in the pinned controls
- * ([BackingSettingsRow]). A head opens its track's sheet, which the screen hosts ([onTrackHeadClicked]).
+ * version picked or saved ([grooveName]); under the name, at the grid's margins, the pills picking its style and setting
+ * its time signature ([styleControls], a [BackingSettingsRow] given its padding), scrolling with the page rather than
+ * pinned, so the pinned height is the transport's alone. A head opens its track's sheet, which the screen hosts
+ * ([onTrackHeadClicked]).
  */
 @Composable
 internal fun BackingGroovePart(
     modifier: Modifier = Modifier,
     grooveName: GrooveName?,
+    styleControls: @Composable (Modifier) -> Unit,
     grid: StepGrid?,
     player: BackingPlayer,
     edits: BackingEdits,
@@ -45,6 +53,14 @@ internal fun BackingGroovePart(
     },
     contentPadding = contentPadding,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
+    styleControls(
+        Modifier.padding(
+            start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+            end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+            bottom = 8.dp,
+        ),
+    )
     if (grid != null) {
         BackingGrooveGrid(
             grid = grid,

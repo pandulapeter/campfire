@@ -585,12 +585,16 @@ and Start over in the pill's three-dot menu. **Next:** Edit backing and Chart fr
 - **Visual / Text names itself where it can**: an icon and its name in each segment where the row has the room
   (measured, never a breakpoint), the icons alone where it has not (360 dp in the long languages), the one growing into
   the other.
+- **The style and time signature pills head the Groove part**, under its name at the step grid's margins, scrolling
+  with the page; only the transport row stays pinned. Text shows neither, being the whole draft.
+- **A section lifted for reordering fades its tone in and out slower** than a setlist's row, its whole card changing
+  color; the drag itself stays as quick.
 
 **The owner's rulings after the second hand check (2026-12-08):**
 
 - **The toggle heads the screen.** Visual / Text sits at the start of the top row, beside the pill and play (where a
   list screen has its search and New), and the style and time signature pills get a row of their own under it, the
-  whole width theirs.
+  whole width theirs (since moved to the Groove part's head, above).
 - **Steps per beat, chosen** (built: `StepsPerBeatPicker`, named by the note a step is, quarters to sixteenths): the grid's resolution is worked out today (the coarsest of eighths, triplets,
   and sixteenths the most tracks divide into), so a style written in quarters (Boom-chuck, Waltz) shows spread over
   eighths, and nothing turns a straight groove into a sixteenth or a triplet one. A pill beside Pattern bars, under
@@ -614,7 +618,7 @@ and Start over in the pill's three-dot menu. **Next:** Edit backing and Chart fr
 - **Two things, one page.** The groove (Campfire's own step notation) and the chart (standard ChordPro grids) are
   different outputs, so the screen shows them as two headed parts, **Groove** (the step grid) over **Chart** (the tempo,
   the key, the sections), both in sight on one scrolling page (the owner's, after trying two tabs), under the pinned
-  transport (the style, the time signature, Undo, Redo, the click, Preferences, and play; Preferences becomes the menu once Save
+  transport (Undo, Redo, the click, Preferences, and play; Preferences becomes the menu once Save
   as song joins it). It must stay as fun as it is: no confirmation, no mode, the loop never stopped by an edit.
 - **One toggle for the page, Visual or Text** (the owner's, after trying a toggle per part; built but for the problems
   overlay, whose seam is `BackingTextPane`'s `problems`; no search, the editor's search sheet being its own screen's). "Preview"

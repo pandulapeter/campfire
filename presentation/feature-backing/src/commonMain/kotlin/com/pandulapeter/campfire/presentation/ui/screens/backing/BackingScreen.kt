@@ -15,8 +15,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,7 +30,6 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -66,9 +63,10 @@ import kotlinx.coroutines.flow.StateFlow
  * parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), or Text, the whole draft typed
  * into ([BackingViewToggle]), then a floating pill of Undo, Redo, the click, and the menu ([BackingMenu]: saving the
  * groove, Start over, and the Preferences) on the search pill's spot, and play and stop (on the New button's spot, as the
- * Metronome's); under them the style and the time signature, given the whole width. Every edit is written into the
- * draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping
- * its place. Only the menu's saves write into the library ([BackingGrooves]).
+ * Metronome's). The style and the time signature head the groove ([BackingGroovePart]), scrolling with the page; Text
+ * has no need of them, being the whole draft, `{time}` and the style included. Every edit is written into the draft's
+ * ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its
+ * place. Only the menu's saves write into the library ([BackingGrooves]).
  */
 @Composable
 fun BackingScreen(
@@ -87,7 +85,6 @@ fun BackingScreen(
     val scrollState = rememberRetainedScrollState(scrollPosition)
     val sectionDragScroll = remember(scrollState) { SectionDragScroll(scrollState) }
     val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     SideEffect { sectionDragScroll.bottomInset = with(density) { contentPadding.calculateBottomPadding().toPx() } }
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
@@ -142,20 +139,6 @@ fun BackingScreen(
                 },
             )
         }
-        StyleControls(
-            modifier = Modifier.padding(
-                start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                top = 8.dp,
-                bottom = 4.dp,
-            ),
-            style = style,
-            origin = origin,
-            grooves = grooves,
-            timeSignature = reading.timeSignature,
-            player = player,
-            edits = edits,
-        )
         // Switched at once: the field and the page hold nothing in common to carry over, and fading through both only
         // delays the side asked for.
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -174,6 +157,17 @@ fun BackingScreen(
                     scrollState = scrollState,
                     sectionDragScroll = sectionDragScroll,
                     grooveName = rememberGrooveName(grooves = grooves, style = style, origin = origin),
+                    styleControls = { modifier ->
+                        StyleControls(
+                            modifier = modifier,
+                            style = style,
+                            origin = origin,
+                            grooves = grooves,
+                            timeSignature = reading.timeSignature,
+                            player = player,
+                            edits = edits,
+                        )
+                    },
                     grid = grid,
                     reading = reading,
                     player = player,
@@ -196,6 +190,7 @@ private fun BackingVisualPage(
     scrollState: ScrollState,
     sectionDragScroll: SectionDragScroll,
     grooveName: GrooveName?,
+    styleControls: @Composable (Modifier) -> Unit,
     grid: StepGrid?,
     reading: BackingDraftReading,
     player: BackingPlayer,
@@ -213,6 +208,7 @@ private fun BackingVisualPage(
 ) {
     BackingGroovePart(
         grooveName = grooveName,
+        styleControls = styleControls,
         grid = grid,
         player = player,
         edits = edits,
@@ -235,7 +231,7 @@ private fun BackingVisualPage(
 }
 
 /**
- * The style and time signature pills, the pinned row under the transport, each pick written into the draft; a style
+ * The style and time signature pills, at the groove's head, each pick written into the draft; a style
  * picked clears the session's mix, and its breadcrumb names the picker's tab, never the style.
  */
 @Composable

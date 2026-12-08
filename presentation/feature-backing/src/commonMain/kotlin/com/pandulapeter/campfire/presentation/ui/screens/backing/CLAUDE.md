@@ -14,8 +14,10 @@
   write into the library (`BackingGrooves`, below).
 - **Pinned**: the Visual / Text choice, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the
   click, and the menu on the search pill's spot, play and stop on the New button's (M on a keyboard,
-  `toggleMetronomeByKey`); neither moves for the choice. Under them, full width, the style and time signature pills
-  (`BackingSettingsRow`), the style's giving up its width first. All within the 360 × 640 dp budget.
+  `toggleMetronomeByKey`); neither moves for the choice. Nothing else is pinned (the 360 × 640 dp budget).
+- **The style and time signature pills** (`BackingSettingsRow`, the style's giving up its width first) head the Groove
+  part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the whole draft,
+  `{time}` and the style's lines included, and leaves with the Visual page, unfaded as the choice is.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
   switched unfaded: two segments of an icon and its name where the row's room holds both names whole (measured,
   `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips, all the pill and play leave at
