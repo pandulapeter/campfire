@@ -188,9 +188,10 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 - A switch refused by device policy is logged, not recorded, and retried at the next change or stop.
 - Android Studio's "Default Activity" is `.CampfireActivity`, disabled after a switch, so use "Android" (`.run/Android.run.xml`).
   From the command line, `adb shell monkey -p com.pandulapeter.campfire.debug -c android.intent.category.LAUNCHER 1`.
-- The debug build's logo is the ring drawn dashed: `src/debug/res/mipmap-anydpi/ic_launcher_foreground.xml`, a vector
-  made once from the release logo's path, which wins over the release WebPs of that name for every alias's foreground
-  and the themed icon. Made again only if the logo changes.
+- The debug build's logo is the ring drawn dashed: `src/debug/res/drawable/ic_launcher_foreground.xml`, a vector made
+  once from the release logo's path, which replaces the release vector the theme colors' aliases and the themed icon
+  take, and which `src/debug/res/mipmap-anydpi/ic_launcher_foreground.xml` hands on to the app's own alias in place of
+  the release WebPs. Made again only if the logo changes.
 
 ## Backup
 
