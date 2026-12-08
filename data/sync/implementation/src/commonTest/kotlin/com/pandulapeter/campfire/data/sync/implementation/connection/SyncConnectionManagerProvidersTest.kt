@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.data.sync.implementation.awaitOutcome
 import com.pandulapeter.campfire.data.sync.implementation.song
 import com.pandulapeter.campfire.data.sync.implementation.syncRepository
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
@@ -185,6 +186,35 @@ class SyncConnectionManagerProvidersTest {
 
         assertEquals(listOf(OTHER_REDIRECT, dropbox.redirect), authenticator.preparedRedirects)
         assertEquals(listOf(OTHER_REDIRECT, dropbox.redirect), authenticator.authorizedRedirects)
+    }
+
+    @Test
+    fun `connecting the other provider lets the revocation of Dropbox’s grant finish`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        var isRevoked = false
+        dropbox.onDisconnect = {
+            gate.await()
+            isRevoked = true
+        }
+        other.onCompleteAuthorization = { OTHER_ACCOUNT }
+        var stored: SyncProviderId? = SyncProviderId.DROPBOX
+        val repository = syncRepository(
+            provider = dropbox,
+            otherProvider = other,
+            authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Received(TEST_REDIRECT)),
+            storedProviderId = { stored },
+        )
+        repository.restore {}
+        repository.disconnect()
+        stored = null
+        runCurrent()
+
+        assertTrue(repository.connect(OTHER, TEST_COMPLETION_PAGE))
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(OTHER_ACCOUNT, assertIs<SyncState.Connected>(repository.syncState.value).account)
+        assertTrue(isRevoked)
     }
 
     @Test

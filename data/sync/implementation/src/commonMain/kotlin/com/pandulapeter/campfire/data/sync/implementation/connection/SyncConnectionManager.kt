@@ -229,7 +229,7 @@ internal class SyncConnectionManager(
     ) = coroutineScope {
         // Published before Connecting is shown: a Cancel that sees Connecting must find something to cancel.
         val exchange = async(start = CoroutineStart.LAZY) {
-            revocations.cancelAll()
+            revocations.cancel(providerId)
             completePendingAuthorization(redirectUri)
         }
         restoreExchange = exchange
@@ -260,7 +260,7 @@ internal class SyncConnectionManager(
         }
         stateHolder.update { SyncState.Connecting(providerId) }
         return try {
-            revocations.cancelAll()
+            revocations.cancel(providerId)
             // The provider's own redirect, as registered with its service: the platform has none of its own. None at all
             // is a sign-in through the platform's own accounts, with nothing written down: it never outlives the process.
             val redirect = provider.redirect
@@ -353,7 +353,7 @@ internal class SyncConnectionManager(
                 environment.logger.recovering(
                     describe = { "Could not disconnect: ${it.message}" },
                     fallback = { null },
-                ) { syncProviders.connected()?.disconnect() },
+                ) { syncProviders.connected()?.let { provider -> provider.disconnect()?.let { provider.id to it } } },
             )
             // The index describes a remote folder this device is no longer looking at. Kept, and it would read that
             // folder's every file as a deletion the next time something connects. Under the run lock, because a run
