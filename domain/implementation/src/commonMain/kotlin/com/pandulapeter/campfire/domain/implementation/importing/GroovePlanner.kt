@@ -28,8 +28,8 @@ internal object GroovePlanner {
     /**
      * One entry per file of [files] that holds a style ([parse]); one that holds none is [onSkipped]. A style the library
      * or an earlier groove of the batch already holds is [ImportPlan.Status.IDENTICAL], a name the library gives another
-     * style is [ImportPlan.Status.CONFLICTING], and anything else is new, numbered at the write where an earlier groove of
-     * the batch took its name.
+     * style is [ImportPlan.Status.CONFLICTING] (once: a later groove of the batch wanting that file is new), and anything
+     * else is new, numbered at the write where the library or an earlier groove of the batch took its name.
      */
     suspend fun plan(
         files: List<ImportedFile>,
@@ -45,7 +45,11 @@ internal object GroovePlanner {
             val styles = stylesOf(groove)
             val sameInLibrary = library.firstOrNull { (_, libraryStyles) -> libraryStyles == styles }?.first?.fileName
             val sameInBatch = planned.firstOrNull { (_, batchStyles) -> batchStyles == styles }?.first?.fileName
-            val takenBy = library.firstOrNull { (libraryGroove, _) -> LibraryFiles.isSameLibraryName(libraryGroove.fileName, groove.fileName) }?.first
+            // The question is about one library file, so it is raised once: a later groove wanting the same file has
+            // nothing left to replace, and goes in numbered, as a song does.
+            val takenBy = library.firstOrNull { (libraryGroove, _) -> LibraryFiles.isSameLibraryName(libraryGroove.fileName, groove.fileName) }
+                ?.first
+                ?.takeIf { taken -> planned.none { (entry, _) -> LibraryFiles.isSameLibraryName(entry.fileName, taken.fileName) } }
             val entry = when {
                 sameInLibrary != null -> entryOf(file, groove, sameInLibrary, ImportPlan.Status.IDENTICAL)
                 sameInBatch != null -> entryOf(file, groove, sameInBatch, ImportPlan.Status.IDENTICAL)

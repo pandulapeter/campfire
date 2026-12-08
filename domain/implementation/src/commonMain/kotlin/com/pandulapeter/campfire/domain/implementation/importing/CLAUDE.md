@@ -78,8 +78,9 @@
   prettified after conversion, splitting, and notation normalization. No origin info survives in the library.
 - **Grooves** (`.groove`, a library backup's `grooves/`): planned by `GroovePlanner`, by the style they hold (read as
   the Backing screen reads it): one the library or an earlier groove of the batch holds is identical, a name the library
-  gives another style a conflict. A file holding no style is skipped. `.groove` is in `IMPORTABLE_EXTENSIONS`, so an
-  archive's entry is read by its name with the text limit, never sniffed as a song.
+  gives another style a conflict, raised once per library file (a later groove wanting it is numbered). A file holding
+  no style is skipped. `.groove` is in `IMPORTABLE_EXTENSIONS`, so an archive's entry is read by its name with the text
+  limit, never sniffed as a song.
 
 ### Applying
 

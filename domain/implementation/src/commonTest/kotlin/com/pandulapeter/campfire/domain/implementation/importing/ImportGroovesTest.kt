@@ -76,6 +76,18 @@ class ImportGroovesTest {
     }
 
     @Test
+    fun `a second groove of the batch wanting a library groove’s name is numbered rather than asked about`() = runTest {
+        repository.files["folk_strum.groove"] = styleText("Folk strum", beats = 3)
+        val waltz = styleText("Folk strum", beats = 6)
+
+        val plan = plan(file("a/folk_strum.groove", FOLK), file("b/folk_strum.groove", waltz))
+
+        assertEquals(listOf(ImportPlan.Status.CONFLICTING, ImportPlan.Status.NEW), plan.grooves.map { it.status })
+        write(plan, ImportChoices(conflictResolution = ImportConflictResolution.REPLACE))
+        assertEquals(mapOf("folk_strum.groove" to FOLK, "folk_strum_2.groove" to waltz), repository.files)
+    }
+
+    @Test
     fun `an unticked groove is left alone`() = runTest {
         val plan = plan(file("folk_strum.groove", FOLK))
 
