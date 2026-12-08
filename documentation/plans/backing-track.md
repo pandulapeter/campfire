@@ -448,8 +448,11 @@ seeded by track and tick, moving a hit up to 10 ms later (drums 4 ms), never bef
   problem.
 
 **Done, but the listening:** `files/backing/<id>.cho`, one style a file, listed in the picker's order and read by
-`BuiltInBackingStyles` (`:presentation:music`, `ui/backing`): `boom-chuck`, `waltz` (3/4), `strum`, `folk`, `pop`,
-`rock`, `ballad`, `ballad-six-eight` (6/8, the one style of that meter), and `worship-pad`, the rest in 4/4. The ids
+`BuiltInBackingStyles` (`:presentation:music`, `ui/backing`): `boom-chuck`, `bluegrass` (banjo roll, mandolin chop),
+`waltz` (3/4), `strum`, `folk`, `island` (ukulele, marimba), `pop`, `rock`, `soul` (keys, organ), `funk` (sixteenths),
+`dance`, `reggae` (organ bubble), `shuffle` and `swing` (twelve steps a bar, the triplet feel written out until step
+10's swing), `bossa-nova` (vibraphone), `ballad`, `keys-ballad`, `waltz-ballad` (3/4), `ballad-six-eight` and
+`soul-six-eight` (6/8), and `worship-pad`, the rest in 4/4: every playable instrument is in at least one. The ids
 are the file names and stored values; the `name` inside is only what the picker shows. A test reads each with the
 reader: one named style in its meter, known instruments and tokens, bars splitting their beats evenly. The patterns are
 unjudged by ear until the groovebox (step 7).

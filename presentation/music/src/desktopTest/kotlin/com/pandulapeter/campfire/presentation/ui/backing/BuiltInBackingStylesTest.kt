@@ -30,7 +30,7 @@ class BuiltInBackingStylesTest {
 
     @Test
     fun `every built-in reads as one named style in the meter it is written for`() = runTest {
-        val meters = mapOf("waltz" to (3 to 4), "ballad-six-eight" to (6 to 8))
+        val meters = mapOf("waltz" to (3 to 4), "waltz-ballad" to (3 to 4), "ballad-six-eight" to (6 to 8), "soul-six-eight" to (6 to 8))
         val names = BuiltInBackingStyles.ids.map { id ->
             val style = assertNotNull(BuiltInBackingStyles.read(id), id)
             assertTrue(style.name.isNotBlank(), id)
@@ -67,6 +67,21 @@ class BuiltInBackingStylesTest {
                         assertEquals(written.count { it == "." }, steps.count { it == BackingStep.Rest }, id)
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    fun `every track of every built-in is heard over a progression in its meter`() = runTest {
+        BuiltInBackingStyles.ids.forEach { id ->
+            val style = assertNotNull(BuiltInBackingStyles.read(id), id)
+            val bar = List(style.beats - 1) { "." }.joinToString(" ")
+            val text = listOf("{x_campfire_backing: $id}", "{time: ${style.beats}/${style.unit}}", "{start_of_grid}", "| Am $bar | G7 $bar |", "{end_of_grid}")
+            val loop = assertNotNull(backingLoopOf(BackingSource(text.joinToString("\n")), storedShapes = emptyMap(), referencePitch = 440), id)
+            assertEquals(BackingStyleKind.BUILT_IN, loop.styleKind, id)
+            assertEquals(style.tracks.map { it.kind }, loop.instruments, id)
+            loop.accompaniment.tracks.forEachIndexed { index, track ->
+                assertTrue(track.hits.any { it.hit.notes.isNotEmpty() }, "$id: ${style.tracks[index].instrument}")
             }
         }
     }

@@ -25,13 +25,25 @@ object BuiltInBackingStyles {
     /** Every built-in style's id, in the order the picker offers them. */
     val ids = listOf(
         "boom-chuck",
+        "bluegrass",
         "waltz",
         "strum",
         "folk",
+        "island",
         "pop",
         "rock",
+        "soul",
+        "funk",
+        "dance",
+        "reggae",
+        "shuffle",
+        "swing",
+        "bossa-nova",
         "ballad",
+        "keys-ballad",
+        "waltz-ballad",
         "ballad-six-eight",
+        "soul-six-eight",
         "worship-pad",
     )
 
