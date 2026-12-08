@@ -1,0 +1,134 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.backing
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import sh.calvin.reorderable.DragGestureDetector
+
+/**
+ * Scrolls the Backing page ([scrollState]) while a lifted section of the chord lane is held near the top or the bottom of
+ * its [viewport], which `ReorderableColumn` does not do by itself: within [SCROLL_THRESHOLD] of an edge (the bottom less
+ * [bottomInset], the navigation bar the page scrolls under), faster the nearer, as the setlists' lazy grid scrolls.
+ *
+ * Each frame's step is handed to the library as a drag of the distance the page moved, in the same frame, so the section
+ * stays under the finger and passes the sections the page brings under it. The loop runs only while the finger is in a
+ * zone and the page can still move that way: one waiting on every frame for the whole drag would keep a UI test from
+ * ever idling. Its fields are read only in the gesture, never in composition.
+ */
+internal class SectionDragScroll(private val scrollState: ScrollState) {
+
+    /** The page's viewport in the window, where the edges the finger is measured against are. */
+    var viewport = Rect.Zero
+
+    /** The pixels at the viewport's bottom the page scrolls under (the navigation bar), no place to hold a section. */
+    var bottomInset = 0f
+
+    /**
+     * A detector for a handle whose coordinates [handle] returns, pressed ([isLongPress] false) or long-pressed, as the
+     * library's own `Press` and `LongPress` are. The library may run the gesture with a detector of an earlier
+     * composition, so it captures nothing but this and [handle].
+     */
+    fun detector(isLongPress: Boolean, handle: () -> LayoutCoordinates?) = DragGestureDetector { onDragStart, onDragEnd, onDragCancel, onDrag ->
+        coroutineScope {
+            val threshold = SCROLL_THRESHOLD.toPx()
+            var grabbed = Offset.Zero
+            lateinit var lastChange: PointerInputChange
+            var scrolling: Job? = null
+
+            // The speed with the finger at [local] in the handle's own coordinates, as the handle was last placed.
+            fun speedAt(local: Offset) = handle()?.takeIf { it.isAttached }?.localToWindow(local)?.y?.let { scrollSpeedAt(it, threshold) } ?: 0f
+
+            fun stop() {
+                scrolling?.cancel()
+                scrolling = null
+            }
+
+            val onDragged: (PointerInputChange, Offset) -> Unit = { change, dragAmount ->
+                lastChange = change
+                onDrag(change, dragAmount)
+                // The handle is placed where this drag takes it only in the next frame, so the finger is the change's own
+                // position against the handle as it stands now.
+                if (scrolling?.isActive != true && speedAt(change.position) != 0f) {
+                    scrolling = launch {
+                        var frameNanos = withFrameNanos { it }
+                        while (true) {
+                            // Placed once a frame has passed, the lifted section has followed the finger, and its handle with
+                            // it, so the point grabbed is where the finger is, the lift and the page's scroll included.
+                            val speed = speedAt(grabbed)
+                            if (speed == 0f) break
+                            val now = withFrameNanos { it }
+                            val step = speed * (now - frameNanos) / NANOS_PER_SECOND
+                            frameNanos = now
+                            if (step == 0f) continue
+                            // Taken at the default priority, so a scroll of the user's own cancels this job alone.
+                            val consumed = scrollState.scrollBy(step)
+                            if (consumed == 0f) break
+                            onDrag(lastChange, Offset(0f, consumed))
+                        }
+                    }
+                }
+            }
+            val onStarted: (Offset) -> Unit = { offset ->
+                grabbed = offset
+                onDragStart(offset)
+            }
+            val onEnded = {
+                stop()
+                onDragEnd()
+            }
+            val onCancelled = {
+                stop()
+                onDragCancel()
+            }
+            if (isLongPress) {
+                detectDragGesturesAfterLongPress(onStarted, onEnded, onCancelled, onDragged)
+            } else {
+                detectDragGestures(onStarted, onEnded, onCancelled, onDragged)
+            }
+        }
+    }
+
+    /**
+     * The page's speed in pixels a second with the finger at [y] in the window: none outside the zones, growing linearly
+     * from none at [threshold] off an edge to [MAX_SCREENS_PER_SECOND] viewports a second at the edge and beyond it (the
+     * finger may be over the pinned controls), up the page near its top and down it near its bottom.
+     */
+    private fun scrollSpeedAt(y: Float, threshold: Float): Float {
+        val top = viewport.top
+        val bottom = viewport.bottom - bottomInset
+        if (bottom - top <= threshold * 2) return 0f
+        val maxSpeed = viewport.height * MAX_SCREENS_PER_SECOND
+        return when {
+            y < top + threshold -> -maxSpeed * ((top + threshold - y) / threshold).coerceAtMost(1f)
+            y > bottom - threshold -> maxSpeed * ((y - bottom + threshold) / threshold).coerceAtMost(1f)
+            else -> 0f
+        }
+    }
+}
+
+/** How near the viewport's edge a held section scrolls the page, the setlists' `ScrollThreshold`. */
+private val SCROLL_THRESHOLD = 48.dp
+
+/** The page's speed with the finger at the edge, in viewport heights a second. */
+private const val MAX_SCREENS_PER_SECOND = 2.5f
+
+private const val NANOS_PER_SECOND = 1_000_000_000f

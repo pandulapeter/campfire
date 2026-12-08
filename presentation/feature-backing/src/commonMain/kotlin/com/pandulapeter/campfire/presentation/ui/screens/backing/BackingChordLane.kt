@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import sh.calvin.reorderable.ReorderableColumn
@@ -32,6 +35,7 @@ import sh.calvin.reorderable.ReorderableColumn
 internal fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
+    sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
     notation: ChordNotation,
@@ -57,9 +61,23 @@ internal fun BackingChordLane(
             DraggedSection(isDragging = isDragging) {
                 val onDragStarted: (Offset) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
                 val onDragStopped: (Float) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd) }
+                // Each handle's coordinates are its own node's, recorded just before its draggable in one chain, so that the
+                // detector finds the finger from the point the drag grabbed ([SectionDragScroll]).
+                val head = remember { HandleCoordinates() }
+                val handle = remember { HandleCoordinates() }
                 SectionHead(
-                    modifier = Modifier.longPressDraggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = onDragStopped),
-                    handleModifier = Modifier.draggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = onDragStopped),
+                    modifier = Modifier.onGloballyPositioned { head.coordinates = it }.draggableHandle(
+                        enabled = isReorderable,
+                        onDragStarted = onDragStarted,
+                        onDragStopped = onDragStopped,
+                        dragGestureDetector = remember(sectionDragScroll) { sectionDragScroll.detector(isLongPress = true) { head.coordinates } },
+                    ),
+                    handleModifier = Modifier.onGloballyPositioned { handle.coordinates = it }.draggableHandle(
+                        enabled = isReorderable,
+                        onDragStarted = onDragStarted,
+                        onDragStopped = onDragStopped,
+                        dragGestureDetector = remember(sectionDragScroll) { sectionDragScroll.detector(isLongPress = false) { handle.coordinates } },
+                    ),
                     title = sectionTitleOf(section, index),
                     passes = section.passes,
                     litPass = litPass.takeIf { litSection == index },
@@ -80,4 +98,9 @@ internal fun BackingChordLane(
         }
     }
     AddSectionButton(onSectionAdded = onSectionAdded)
+}
+
+/** Where a section's drag handle was last placed, read only by its drag's gesture, never in composition. */
+private class HandleCoordinates {
+    var coordinates: LayoutCoordinates? = null
 }

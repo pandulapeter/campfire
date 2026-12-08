@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 internal fun BackingChordLaneHost(
     modifier: Modifier = Modifier,
     reading: BackingDraftReading,
+    sectionDragScroll: SectionDragScroll,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
     userPreferences: StateFlow<UserPreferences?>,
@@ -101,6 +102,7 @@ internal fun BackingChordLaneHost(
     BackingChordLane(
         modifier = modifier,
         lane = lane,
+        sectionDragScroll = sectionDragScroll,
         readLitBar = { litBar.value },
         readLitPass = { litPass.value },
         notation = notation,

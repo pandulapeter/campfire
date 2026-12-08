@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 internal fun BackingChartPart(
     modifier: Modifier = Modifier,
     reading: BackingDraftReading,
+    sectionDragScroll: SectionDragScroll,
     player: BackingPlayer,
     edits: BackingEdits,
     userPreferences: StateFlow<UserPreferences?>,
@@ -68,6 +69,7 @@ internal fun BackingChartPart(
             )
             BackingChordLaneHost(
                 reading = reading,
+                sectionDragScroll = sectionDragScroll,
                 heardBeat = player.heardBeat,
                 loop = loop,
                 userPreferences = userPreferences,

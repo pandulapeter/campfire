@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -67,6 +71,9 @@ fun BackingScreen(
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
     val clickBeat = rememberClickBeat(controller = controller, isClickSounding = isClickSounding)
     val scrollState = rememberRetainedScrollState(scrollPosition)
+    val sectionDragScroll = remember(scrollState) { SectionDragScroll(scrollState) }
+    val density = LocalDensity.current
+    SideEffect { sectionDragScroll.bottomInset = with(density) { contentPadding.calculateBottomPadding().toPx() } }
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
         destination = CampfireDestination.Backing,
@@ -121,6 +128,7 @@ fun BackingScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .fadingTopEdge(scrollState)
+                .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow() }
                 .bounceVerticalScroll(scrollState)
                 .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
         ) {
@@ -135,6 +143,7 @@ fun BackingScreen(
             )
             BackingChartPart(
                 reading = reading,
+                sectionDragScroll = sectionDragScroll,
                 player = player,
                 edits = edits,
                 userPreferences = holders.userPreferences,

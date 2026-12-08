@@ -120,6 +120,8 @@
   Remove while another section is left. The sheet follows a moved section. **A section is dragged** by the handle at
   its head's start or a long press on its name, while another is left, lifted as a setlist's row is, felt as it lifts,
   passes a section, and drops; the move is written on the drop, one edit, the sections passed each one place back.
+  Held near the page's top or bottom, the page scrolls under it (the setlists' threshold and speed, `SectionDragScroll`),
+  the section staying under the finger.
   **Add section** (under the last) is a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
 - Removing a section's last bar removes the section (never the lane's last bar).
