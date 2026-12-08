@@ -1407,7 +1407,10 @@ class ChordProParserTest {
             }
         }
         assertEquals(listOf<String?>("Chorus", "recall Again"), labels("{soc: label=Chorus}\n[G]la\n{eoc}\n{chorus: label=Again}"))
-        assertEquals(listOf<String?>(null), labels("{sov: label=\"Verse\" twice}\nla\n{eov}"))
+        assertEquals(listOf<String?>("Verse"), labels("{sov: label=\"Verse\" twice}\nla\n{eov}"))
+        assertEquals(listOf<String?>("Verse 1"), labels("{sov: label=\"Verse 1\" foo=\"x\"}\nla\n{eov}"))
+        assertEquals(listOf<String?>("Verse"), labels("{sov: label=\"Verse}\nla\n{eov}"))
+        assertEquals(listOf<String?>("0", "recall 0"), labels("{sov: 0}\nla\n{eov}\n{chorus: label=0}"))
         assertEquals(listOf<String?>("Verse 1"), labels("{sov: Verse 1}\nla\n{eov}"))
         assertEquals(listOf<String?>("Tune"), labels("{start_of_abc: label=Tune width=80%}\nX:1\n{end_of_abc}"))
     }

@@ -1240,6 +1240,9 @@
     <string name="field_problem_repeat_left_open">Toto |: nikde neuzavírá :|, a tak takty po něm zazní jednou.</string>
     <string name="field_problem_repeat_without_start">Před tímto :| není žádné |:, a tak opakuje od začátku mřížky nebo od předchozího opakování.</string>
     <string name="field_problem_count_with_text">Počet opakování mezi jinými slovy se nečte, a tak tento řádek zazní jednou.</string>
+    <string name="field_problem_stray_attribute">Kvůli tomuto jiné aplikace pro ChordPro zahodí název části, odstraňte to, aby název zůstal všude.</string>
+    <string name="field_problem_unclosed_quote">Tyto uvozovky nejsou nikdy uzavřeny, a tak jiné aplikace pro ChordPro celý řádek přeskočí. Doplňte uzavírací uvozovky.</string>
+    <string name="field_problem_grid_shape_without_cells">Mřížka nemůže mít 0 políček, a tak jiné aplikace pro ChordPro tento řádek i jeho název přeskočí. Odstraňte tvar.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Předchozí píseň</string>

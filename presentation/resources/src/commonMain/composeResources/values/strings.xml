@@ -1199,6 +1199,9 @@
     <string name="field_problem_repeat_left_open">This |: is never closed with :|, so the bars after it play once.</string>
     <string name="field_problem_repeat_without_start">This :| has no |: before it, so it repeats from the start of the grid or from the repeat before it.</string>
     <string name="field_problem_count_with_text">A count among other words isn’t read, so this line plays once.</string>
+    <string name="field_problem_stray_attribute">Other ChordPro apps drop the section’s name because of this, so remove it to keep the name everywhere.</string>
+    <string name="field_problem_unclosed_quote">This quote is never closed, so other ChordPro apps ignore the whole line. Add the closing quote.</string>
+    <string name="field_problem_grid_shape_without_cells">A grid can’t have 0 cells, so other ChordPro apps ignore this line and its name. Remove the shape.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Previous song</string>

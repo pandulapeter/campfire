@@ -1196,6 +1196,9 @@
     <string name="field_problem_repeat_left_open">Questo |: non viene mai chiuso da :|, quindi le battute che lo seguono suonano una volta.</string>
     <string name="field_problem_repeat_without_start">Questo :| non ha un |: prima, quindi ripete dall’inizio della griglia o dalla ripetizione precedente.</string>
     <string name="field_problem_count_with_text">Un numero di ripetizioni tra altre parole non viene letto, quindi questa riga suona una volta.</string>
+    <string name="field_problem_stray_attribute">Per questo altre app ChordPro scartano il nome della sezione: rimuovilo per mantenere il nome ovunque.</string>
+    <string name="field_problem_unclosed_quote">Queste virgolette non vengono mai chiuse, quindi altre app ChordPro ignorano l’intera riga. Aggiungi le virgolette di chiusura.</string>
+    <string name="field_problem_grid_shape_without_cells">Una griglia non può avere 0 celle, quindi altre app ChordPro ignorano questa riga e il suo nome. Rimuovi la forma.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canzone precedente</string>

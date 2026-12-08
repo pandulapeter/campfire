@@ -1200,6 +1200,9 @@
     <string name="field_problem_repeat_left_open">Ce |: n’est jamais refermé par :|, les mesures qui le suivent sont donc jouées une fois.</string>
     <string name="field_problem_repeat_without_start">Ce :| n’a pas de |: avant lui, il reprend donc depuis le début de la grille ou depuis la reprise précédente.</string>
     <string name="field_problem_count_with_text">Un nombre de fois parmi d’autres mots n’est pas lu, cette ligne est donc jouée une fois.</string>
+    <string name="field_problem_stray_attribute">À cause de ceci, d’autres apps ChordPro ignorent le nom de la section : retirez-le pour garder le nom partout.</string>
+    <string name="field_problem_unclosed_quote">Ce guillemet n’est jamais fermé, d’autres apps ChordPro ignorent donc toute la ligne. Ajoutez le guillemet fermant.</string>
+    <string name="field_problem_grid_shape_without_cells">Une grille ne peut pas avoir 0 case, d’autres apps ChordPro ignorent donc cette ligne et son nom. Retirez la forme.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Chanson précédente</string>

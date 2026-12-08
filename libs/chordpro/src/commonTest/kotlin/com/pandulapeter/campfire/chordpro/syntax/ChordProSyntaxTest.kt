@@ -77,23 +77,50 @@ class ChordProSyntaxTest {
         assertEquals("Verse 1", ChordProEnvironments.label("name=v label=\"Verse 1\""))
         assertNull(ChordProEnvironments.label("  "))
         assertNull(ChordProEnvironments.label("label=\"\""))
-        assertNull(ChordProEnvironments.label("0"))
     }
 
     @Test
-    fun `any other attribute or a stray word makes ChordPro refuse a section’s label`() {
-        assertNull(ChordProEnvironments.label("shape=\"1+4x2+4\" label=\"Solo\""))
+    fun `a label of 0 is kept though ChordPro reads it as false`() {
+        assertEquals("0", ChordProEnvironments.label("0"))
+        assertEquals("0", ChordProEnvironments.label("label=\"0\""))
+    }
+
+    @Test
+    fun `a section’s label is kept beside another attribute or a stray word that ChordPro refuses it for`() {
+        assertEquals("Solo", ChordProEnvironments.label("shape=\"1+4x2+4\" label=\"Solo\""))
         assertNull(ChordProEnvironments.label("shape=\"1+4x2+4\""))
-        assertNull(ChordProEnvironments.label("label=\"Verse\" twice"))
-        assertNull(ChordProEnvironments.label("cc=x name=v label=\"Verse 1\""))
-        assertEquals("Solo", ChordProEnvironments.labelAttribute("shape=\"1+4x2+4\" label=\"Solo\""))
-        assertEquals("Verse", ChordProEnvironments.labelAttribute("label=\"Verse\" twice"))
+        assertEquals("Verse", ChordProEnvironments.label("label=\"Verse\" twice"))
+        assertEquals("Verse 1", ChordProEnvironments.label("label=\"Verse 1\" foo=\"x\""))
+        assertEquals("Verse 1", ChordProEnvironments.label("cc=x name=v label=\"Verse 1\""))
+    }
+
+    @Test
+    fun `the words ChordPro refuses a section’s label for are found where they stand`() {
+        fun stray(value: String) = ChordProEnvironments.strayWords(value).map { value.substring(it) }
+        assertEquals(listOf("twice"), stray("label=\"Verse\" twice"))
+        assertEquals(listOf("foo=\"x\""), stray(" label=\"Verse 1\"  foo=\"x\""))
+        assertEquals(listOf("shape=\"1+4x2+4\""), stray("shape=\"1+4x2+4\" label=\"Solo\""))
+        assertEquals(listOf("name=v"), stray("cc=x name=v label=\"Verse 1\""))
+        assertEquals(emptyList(), stray("cc=\"G C\" label=\"Verse 1\""))
+        assertEquals(emptyList(), stray("name=v label=\"Verse 1\""))
+        assertEquals(emptyList(), stray("Verse 1 twice"))
+        assertEquals(emptyList(), stray("label=\"Verse 1"))
+    }
+
+    @Test
+    fun `an unclosed quote runs to the end of the value and is found where it opens`() {
+        assertEquals("Verse", ChordProEnvironments.label("label=\"Verse"))
+        assertEquals("Verse 1 twice", ChordProEnvironments.label("label='Verse 1 twice"))
+        assertEquals(mapOf("label" to "unclosed"), ChordProKeyValues.read("label=\"unclosed", "label"))
+        assertEquals(mapOf("cc" to "x", "label" to "a \"b"), ChordProKeyValues.read("cc=x label=\"a \\\"b", "label"))
+        assertEquals(listOf(null, 12), ChordProKeyValues.wordsOf("cc=x  label=\"Verse")?.map { it.unclosedQuote })
+        assertEquals(listOf(8), ChordProKeyValues.wordsOf("  label=\"Verse")?.map { it.unclosedQuote })
     }
 
     @Test
     fun `a label attribute is never read inside another attribute’s quoted value`() {
-        assertNull(ChordProEnvironments.labelAttribute("title=\"a label='x'\""))
-        assertEquals("x", ChordProEnvironments.labelAttribute("title=\"a\" label='x'"))
+        assertNull(ChordProEnvironments.label("title=\"a label='x'\""))
+        assertEquals("x", ChordProEnvironments.label("title=\"a\" label='x'"))
     }
 
     @Test
@@ -101,8 +128,8 @@ class ChordProSyntaxTest {
         assertEquals("label = \"x\"", ChordProEnvironments.label("label = \"x\""))
         assertEquals("label= 'x'", ChordProEnvironments.label("label= 'x'"))
         assertEquals("Verse 1 (key=G)", ChordProEnvironments.label("Verse 1 (key=G)"))
-        assertEquals("x", ChordProEnvironments.labelAttribute("Label=\"y\" label=\"x\""))
-        assertNull(ChordProEnvironments.labelAttribute("Label=\"x\""))
+        assertEquals("x", ChordProEnvironments.label("Label=\"y\" label=\"x\""))
+        assertNull(ChordProEnvironments.label("Label=\"x\""))
         assertEquals("b", ChordProEnvironments.label("label=\"a\" label=\"b\""))
     }
 
@@ -117,7 +144,6 @@ class ChordProSyntaxTest {
         assertEquals(mapOf("label" to "a\"b\"c"), ChordProKeyValues.read("label=a\"b\"c", "label"))
         assertEquals(mapOf("shape" to "4", "Chorus" to "1"), ChordProKeyValues.read("shape=\"4\" Chorus", "shape"))
         assertEquals(mapOf("label" to "A", "border" to "0", "center" to "2"), ChordProKeyValues.read("label=A noborder center center", "label"))
-        assertEquals(emptyMap(), ChordProKeyValues.read("label=\"unclosed", "label"))
         assertEquals(mapOf("label" to "x", "=" to "1", "'y'" to "1"), ChordProKeyValues.read("label=x = 'y'", "label"))
     }
 

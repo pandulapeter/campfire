@@ -1244,6 +1244,9 @@
     <string name="field_problem_repeat_left_open">Цей |: ніде не закривається :|, тож такти після нього звучать один раз.</string>
     <string name="field_problem_repeat_without_start">Перед цим :| немає |:, тож повтор іде від початку сітки або від попереднього повтору.</string>
     <string name="field_problem_count_with_text">Кількість повторів серед інших слів не читається, тож цей рядок звучить один раз.</string>
+    <string name="field_problem_stray_attribute">Через це інші застосунки ChordPro відкидають назву частини; приберіть це, щоб назва лишалася всюди.</string>
+    <string name="field_problem_unclosed_quote">Ці лапки ніде не закриті, тож інші застосунки ChordPro пропускають увесь рядок. Додайте лапки, що закривають.</string>
+    <string name="field_problem_grid_shape_without_cells">Сітка не може мати 0 клітинок, тож інші застосунки ChordPro пропускають цей рядок і його назву. Приберіть форму.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Попередня пісня</string>

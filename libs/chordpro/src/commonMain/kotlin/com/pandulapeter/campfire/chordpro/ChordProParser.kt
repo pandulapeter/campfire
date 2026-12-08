@@ -268,7 +268,7 @@ public object ChordProParser {
                 return
             }
             if (environment.lowercase() in ChordProEnvironments.delegateEnvironments) {
-                section.openDelegated(environment.lowercase(), sectionType(environment), ChordProEnvironments.labelAttribute(directive.value), ChordProEnvironments.selectorOf(name))
+                section.openDelegated(environment.lowercase(), sectionType(environment), ChordProEnvironments.label(directive.value), ChordProEnvironments.selectorOf(name))
                 return
             }
             section.close()
@@ -281,7 +281,7 @@ public object ChordProParser {
         }
         when (name) {
             "chorus" -> {
-                val recall = ChordProBlock.ChorusRecall(ChordProEnvironments.labelAttribute(directive.value))
+                val recall = ChordProBlock.ChorusRecall(ChordProEnvironments.label(directive.value))
                 if (section.isInLineMode) {
                     // The environment still has lines to come, so the recall interrupts it the way a comment does.
                     section.addBlock(recall)

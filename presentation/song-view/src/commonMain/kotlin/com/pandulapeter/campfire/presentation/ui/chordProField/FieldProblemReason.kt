@@ -16,11 +16,14 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.field_problem_bar_off_resolution
 import com.pandulapeter.campfire.presentation.resources.field_problem_count_with_text
+import com.pandulapeter.campfire.presentation.resources.field_problem_grid_shape_without_cells
 import com.pandulapeter.campfire.presentation.resources.field_problem_meter_not_filled
 import com.pandulapeter.campfire.presentation.resources.field_problem_notation
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_left_open
 import com.pandulapeter.campfire.presentation.resources.field_problem_repeat_without_start
+import com.pandulapeter.campfire.presentation.resources.field_problem_stray_attribute
 import com.pandulapeter.campfire.presentation.resources.field_problem_track_without_style
+import com.pandulapeter.campfire.presentation.resources.field_problem_unclosed_quote
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_instrument
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_cell
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_meter
@@ -44,6 +47,9 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.REPEAT_LEFT_OPEN -> Res.string.field_problem_repeat_left_open
             ChordProProblem.Kind.REPEAT_WITHOUT_START -> Res.string.field_problem_repeat_without_start
             ChordProProblem.Kind.COUNT_WITH_TEXT -> Res.string.field_problem_count_with_text
+            ChordProProblem.Kind.STRAY_ATTRIBUTE -> Res.string.field_problem_stray_attribute
+            ChordProProblem.Kind.UNCLOSED_QUOTE -> Res.string.field_problem_unclosed_quote
+            ChordProProblem.Kind.GRID_SHAPE_WITHOUT_CELLS -> Res.string.field_problem_grid_shape_without_cells
         },
     )
 }

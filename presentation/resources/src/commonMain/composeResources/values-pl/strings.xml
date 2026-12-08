@@ -1235,6 +1235,9 @@
     <string name="field_problem_repeat_left_open">Tego |: nigdy nie zamyka :|, więc takty po nim brzmią raz.</string>
     <string name="field_problem_repeat_without_start">Przed tym :| nie ma |:, więc powtarza od początku siatki albo od poprzedniego powtórzenia.</string>
     <string name="field_problem_count_with_text">Liczba powtórzeń wśród innych słów nie jest odczytywana, więc ta linia brzmi raz.</string>
+    <string name="field_problem_stray_attribute">Przez to inne aplikacje ChordPro pomijają nazwę części; usuń to, aby nazwa została wszędzie.</string>
+    <string name="field_problem_unclosed_quote">Ten cudzysłów nigdy nie jest zamknięty, więc inne aplikacje ChordPro pomijają cały wiersz. Dodaj cudzysłów zamykający.</string>
+    <string name="field_problem_grid_shape_without_cells">Siatka nie może mieć 0 pól, więc inne aplikacje ChordPro pomijają ten wiersz i jego nazwę. Usuń kształt.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Poprzednia piosenka</string>

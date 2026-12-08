@@ -1196,6 +1196,9 @@
     <string name="field_problem_repeat_left_open">Dieses |: wird nie mit :| geschlossen, daher werden die Takte danach einmal gespielt.</string>
     <string name="field_problem_repeat_without_start">Vor diesem :| steht kein |:, daher wird vom Anfang des Rasters oder von der Wiederholung davor an wiederholt.</string>
     <string name="field_problem_count_with_text">Eine Anzahl zwischen anderen Wörtern wird nicht gelesen, daher wird diese Zeile einmal gespielt.</string>
+    <string name="field_problem_stray_attribute">Andere ChordPro-Apps verwerfen deswegen den Namen des Abschnitts. Entferne das, damit der Name überall bleibt.</string>
+    <string name="field_problem_unclosed_quote">Dieses Anführungszeichen wird nie geschlossen, daher ignorieren andere ChordPro-Apps die ganze Zeile. Füge das schließende hinzu.</string>
+    <string name="field_problem_grid_shape_without_cells">Ein Raster kann nicht 0 Zellen haben, daher ignorieren andere ChordPro-Apps diese Zeile samt Namen. Entferne die Form.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Vorheriger Song</string>

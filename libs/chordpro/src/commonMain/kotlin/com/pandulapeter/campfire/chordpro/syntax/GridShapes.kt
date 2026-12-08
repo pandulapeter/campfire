@@ -19,8 +19,9 @@ package com.pandulapeter.campfire.chordpro.syntax
  * A value that is not attributes is a shape where it starts with one, followed by its end or by one `:`, `+`, or space
  * and the label (`4`, `2 Chorus`, `1+4x2+4 Intro`, `3+Intro`, `1:Intro`), and is the label as a whole otherwise
  * (`Intro`, `2nd chorus`, `4X2`: ChordPro's `x` is lowercase). A value made of attributes takes its shape from `shape`,
- * read the same way (so `shape="2 Chorus"` is labelled too), and its label from `label` where it has one. A shape of no
- * cells (`0`, `0 Chorus`) is refused by ChordPro with the whole value, label and all: it is [StartLine.isInvalid].
+ * read the same way (so `shape="2 Chorus"` is labelled too), and its label from `label` where it has one. ChordPro refuses
+ * a shape of no cells (`0 Chorus`, `shape="0"`, `noshape`) with the whole value, label and all; here the grid keeps its
+ * label and has no shape, and [StartLine.shapeWithoutCells] says so, for the editor to mark ([shapeWithoutCellsIn]).
  */
 internal object GridShapes {
 
@@ -31,9 +32,9 @@ internal object GridShapes {
 
     /**
      * What a `{start_of_grid}`'s value says: its [shape] as written (`1+4x2+4`) and the [margins] it gives, and its
-     * [label]. [isInvalid] where ChordPro refuses the value as a whole, which then says nothing.
+     * [label]. [shapeWithoutCells] is a shape as written that gives the grid no cells, which it then has no shape for.
      */
-    data class StartLine(val shape: String?, val margins: Margins?, val label: String?, val isInvalid: Boolean = false)
+    data class StartLine(val shape: String?, val margins: Margins?, val label: String?, val shapeWithoutCells: String? = null)
 
     private val none = StartLine(shape = null, margins = null, label = null)
 
@@ -45,7 +46,6 @@ internal object GridShapes {
         val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return none
         val attributes = ChordProKeyValues.read(trimmed, SHAPE)
         val shaped = attributes[SHAPE]?.takeIf { it.isNotEmpty() }?.let(::readBare) ?: none
-        if (shaped.isInvalid) return shaped
         return shaped.copy(label = attributes[ChordProEnvironments.LABEL]?.takeIf { it.isNotEmpty() } ?: shaped.label)
     }
 
@@ -70,13 +70,15 @@ internal object GridShapes {
             if (right != null) index = right.last + 1
             val separator = trimmed.getOrNull(index)
             if (separator != null && separator != ':' && separator != '+' && !separator.isWhitespace()) continue
-            // ChordPro refuses a cell count that Perl reads as false, which is the text `0` alone (`00` is true to it),
-            // and the whole directive with it.
-            if (trimmed.substring(cells) == "0") return none.copy(isInvalid = true)
+            val label = trimmed.substring(minOf(index + 1, trimmed.length)).trim().takeIf { it.isNotEmpty() }
+            // ChordPro refuses a cell count that Perl reads as false, which is the text `0` alone (`00` is true to it).
+            if (trimmed.substring(cells) == "0") {
+                return StartLine(shape = null, margins = null, label = label, shapeWithoutCells = trimmed.substring(0, index))
+            }
             return StartLine(
                 shape = trimmed.substring(0, index),
                 margins = Margins(left = trimmed.cellCount(left), right = trimmed.cellCount(right)),
-                label = trimmed.substring(minOf(index + 1, trimmed.length)).trim().takeIf { it.isNotEmpty() },
+                label = label,
             )
         }
         return StartLine(shape = null, margins = null, label = trimmed)
@@ -99,6 +101,16 @@ internal object GridShapes {
     private fun String.digitsAfter(index: Int, mark: Char) = if (getOrNull(index) == mark) digitsAt(index + 1) else null
 
     private fun String.cellCount(digits: IntRange?) = if (digits == null) 0 else substring(digits).toIntOrNull() ?: Int.MAX_VALUE
+
+    /**
+     * Where [value], the value of a `{start_of_grid}` as written, writes a shape of no cells ([StartLine.shapeWithoutCells]):
+     * the shape of a bare value, or the last word setting `shape` among attributes. Null where it writes none.
+     */
+    fun shapeWithoutCellsIn(value: String): IntRange? {
+        val shape = read(value).shapeWithoutCells ?: return null
+        val words = ChordProKeyValues.wordsOf(value) ?: return value.indexOf(shape).let { it until it + shape.length }
+        return words.lastOrNull { it.key == SHAPE }?.range
+    }
 
     /** The margins the value of a `{start_of_grid}` gives its lines, or null where it names no shape. */
     fun marginsOf(value: String?) = read(value).margins

@@ -1196,6 +1196,9 @@
     <string name="field_problem_repeat_left_open">Este |: nunca se cierra con :|, así que los compases que lo siguen suenan una vez.</string>
     <string name="field_problem_repeat_without_start">Este :| no tiene un |: antes, así que repite desde el inicio de la rejilla o desde la repetición anterior.</string>
     <string name="field_problem_count_with_text">Un número de repeticiones entre otras palabras no se lee, así que esta línea suena una vez.</string>
+    <string name="field_problem_stray_attribute">Por esto, otras apps de ChordPro descartan el nombre de la sección; quítalo para conservar el nombre en todas partes.</string>
+    <string name="field_problem_unclosed_quote">Estas comillas nunca se cierran, así que otras apps de ChordPro ignoran toda la línea. Añade las comillas de cierre.</string>
+    <string name="field_problem_grid_shape_without_cells">Una cuadrícula no puede tener 0 celdas, así que otras apps de ChordPro ignoran esta línea y su nombre. Quita la forma.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Canción anterior</string>

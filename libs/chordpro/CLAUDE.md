@@ -29,11 +29,10 @@ reads.
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
 - **`text/findAllInOnePass` is every module's `findAll`** in code Android runs (`.github/scripts/check_regexes.py`
-  fails a `findAll` there): Kotlin starts a matcher for each match, which Android's copies the whole input for. So does
-  a `replace` with a lambda, which is `replaceInOnePass` wherever the text may be long.
-- **Text edits keep every other byte.** Tags, languages, links, cover, metadata fields, transposition, and notation
-  conversion edit the text, not the model, since the result is written straight back to the user's file, but a placed
-  row of bracketed chords, whose spaces move so each bracket keeps its column.
+  fails a `findAll` there; the `code-style` skill says why), and `replaceInOnePass` its `replace` with a lambda wherever
+  the text may be long.
+- **Text edits keep every other byte**: every edit changes the text, never the model, since it is written straight back
+  to the user's file; only a placed row of bracketed chords moves its spaces, so each bracket keeps its column.
   `ChordProLines.joinLines` keeps the file's line separator and trailing line break.
 - **A song is read with its first `MAX_TAGS` tags and `MAX_LANGUAGES` languages**; the file keeps the rest, and no edit
   drops them: `ChordProTags.addTag` scans the lines, and a language edit starts from `ChordProLanguages.declaredIn`,
@@ -66,7 +65,7 @@ reads.
   explicit section a delegated environment is a run of its lines, as a tab is, and the section goes on after it;
   anywhere else it opens a section of its own, so the run is the section.
 - **Recalls are capped** (`ChorusRecall`): past an allowance proportional to the song, a recall draws as its heading,
-  since every later step expands each recall and a tiny file could otherwise become millions of lines.
+  so a tiny file never expands into millions of lines.
 - **The parser is total: it never throws or rejects** — the file is the user's and half of it may be under the caret.
 - **Credits** (`MetadataKind.isCredit`: artist, composer, album…) name one more with each line, shown joined by ", " and
   edited as one value. **Say-once fields**: the first readable line wins. **Key, tempo, time** come from the header; a
@@ -80,13 +79,16 @@ reads.
   chords, whatever the notation; each stroke is a `GridStroke` (down, up, muted), what it is rather than how it is drawn;
   the song view draws the arrows and reads the words. A grid's bars, as written and as heard, are `grid/`'s.
 - **An environment's start and a `{chorus}` recall read their attributes as ChordPro's `parse_kv` does**
-  (`ChordProKeyValues`: quoted or not, `label=Intro` too, a stray word a keyword); a section's or tab's label is refused
-  beside any other attribute but `cc` and `name`, as ChordPro refuses it. Writers still write quoted attributes.
+  (`ChordProKeyValues`: quoted or not, `label=Intro` too, a stray word a keyword). Where ChordPro drops the label, it is
+  kept: beside a stray word or any attribute but `cc` and `name` on a section's or tab's start, in a quote never closed
+  (read to the value's end), and `0`; all but `0` marked (`ChordProProblems`).
 - **A grid's start line is read as ChordPro's `Song.pm` reads it** (`GridShapes`, for every reader: parser, summary,
   text rewrites, highlighting, importers): a bare value starting with a shape (`2 Chorus`, `1+4x2+4 Intro`) is that
-  shape and the rest its label, any other the label whole; `shape="…"` is read the same way, `label` coming first. A side the shape gives a margin is a label whatever it holds,
-  never drawn, played, or transposed as a bar; a side it gives none, and a grid with no shape, keep `parseGridTokens`'
-  reading of a row without outer bar lines. A writer writes a label `GridShapes.isPlainLabel` refuses as `label="…"`.
+  shape and the rest its label, any other the label whole; `shape="…"` is read the same way, `label` coming first. A
+  shape of no cells (`0 Chorus`, `noshape`) leaves the grid its label and no shape, marked. A side the shape gives a
+  margin is a label, never drawn, played, or transposed as a bar; a side it gives none, and a grid with no shape, keep
+  `parseGridTokens`' reading of a row without outer bar lines. A label `GridShapes.isPlainLabel` refuses is written
+  `label="…"`.
 - **A backing style** (`backing/`) is `x_` directives alone, never an environment: nothing of it is drawn or rewritten.
 - **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
   and Pango spellings) in a lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text,
@@ -101,8 +103,8 @@ reads.
   text; a sung line, and a line of a mark alone, keep them as lyrics. A word is never one: `twice` is written
   `[*twice]`.
 - **A star after a chord name over a tab marks a second shape** (`G/B*`, `ChordProChordNames.withoutShapeMark`): the row
-  reads, transposes, renames, and lists the name before it, the star staying after it. `isChordName` itself stays false
-  for it, and a leading star is an annotation (`[*text]`).
+  reads, transposes, renames, and lists the name before it; `isChordName` stays false for it, and a leading star is an
+  annotation (`[*text]`).
 - **`{image}`** is a block where it stands, cutting a section as a break does; a song may be a header and a picture
   alone. Every attribute is kept in `Image.attributes`, only size, scale, alignment, and title are read; any anchor is
   read as `float`. An `id` with a `src` and nothing else only defines an asset, as ChordPro says; one with more also

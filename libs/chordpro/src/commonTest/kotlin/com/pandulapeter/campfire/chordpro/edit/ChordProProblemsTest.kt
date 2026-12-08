@@ -103,6 +103,33 @@ class ChordProProblemsTest {
     }
 
     @Test
+    fun `what ChordPro refuses in a section’s start and Campfire keeps the label beside is marked`() {
+        assertEquals(listOf(Kind.STRAY_ATTRIBUTE to "twice"), problems("{start_of_verse: label=\"Verse\" twice}\nla\n{eov}"))
+        assertEquals(listOf(Kind.STRAY_ATTRIBUTE to "foo=\"x\""), problems("  {sov: label=\"Verse 1\" foo=\"x\" }"))
+        assertEquals(listOf(Kind.STRAY_ATTRIBUTE to "shape=\"4\""), problems("{start_of_tab: shape=\"4\" label=\"Solo\"}"))
+        assertEquals(emptyList(), problems("{sov: Verse 1 twice}\n{soc: cc=\"G C\" label=Chorus}\n{sov: 0}\n{start_of_abc: label=Tune width=80%}"))
+        assertEquals(emptyList(), problems("{start_of_grid: shape=\"4\" label=\"Solo\" twice}"))
+    }
+
+    @Test
+    fun `an unclosed quote of an environment’s start or a chorus recall is marked to the end of its value`() {
+        assertEquals(listOf(Kind.UNCLOSED_QUOTE to "\"Verse"), problems("{sov: label=\"Verse}"))
+        assertEquals(listOf(Kind.UNCLOSED_QUOTE to "'Again"), problems("{chorus: label='Again }"))
+        assertEquals(listOf(Kind.UNCLOSED_QUOTE to "\"Tune"), problems("{start_of_abc: label=\"Tune}\nX:1\n{end_of_abc}"))
+        assertEquals(listOf(Kind.UNCLOSED_QUOTE to "\"X"), problems("{start_of_grid: label=\"X}"))
+        assertEquals(emptyList(), problems("{title: label=\"X}"))
+    }
+
+    @Test
+    fun `a grid’s shape of no cells is marked where it is written`() {
+        assertEquals(listOf(Kind.GRID_SHAPE_WITHOUT_CELLS to "0"), problems("{start_of_grid: 0 Chorus}\n| C . |\n{end_of_grid}"))
+        assertEquals(listOf(Kind.GRID_SHAPE_WITHOUT_CELLS to "0"), problems("{start_of_grid 0}"))
+        assertEquals(listOf(Kind.GRID_SHAPE_WITHOUT_CELLS to "shape=\"0\""), problems("{sog: shape=\"0\" label=\"X\"}"))
+        assertEquals(listOf(Kind.GRID_SHAPE_WITHOUT_CELLS to "noshape"), problems("{sog: label=X noshape}"))
+        assertEquals(emptyList(), problems("{start_of_grid: 00 Chorus}\n{start_of_grid: 2 Chorus}"))
+    }
+
+    @Test
     fun `problems are placed in the whole text and the lines outside a grid or a style are left alone`() {
         val text = "{title: x2 fast}\n| G | C | x2 fast\n{start_of_tab}\n|: e|---|\n{end_of_tab}\n" + grid("  | G :|")
         val problem = ChordProProblems.of(text).single()

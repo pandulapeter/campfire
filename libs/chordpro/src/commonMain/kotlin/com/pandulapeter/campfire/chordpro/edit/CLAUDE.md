@@ -56,14 +56,15 @@ instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackL
 
 ### `ChordProProblems`
 
-What the backing and grid readers pass over or play otherwise than written, each a `ChordProProblem` (its kind and a
-range of the whole text), drawn over the tokens as the editor draws ABC's; not tokens, since a problem may hang on lines
-far apart (a repeat left open, a meter against every track). One walk, linear in the text (a time-proportion test pins
-it). The readers stay total: this only says where they gave in, by their own functions (`BackingTrackLayout`,
-`BackingStyleLines`, `BackingStyle.resolution`, `parseGridTokens`, `ChordProGridBars.kindOf`, the playback's count and
-no-chord rules). A volta and an inner repeat are no problem; a `:|` with none open is none inside a volta's endings
-(`:|3`). A meter none of a style's tracks divides into is marked once, at its `time`, instead of every bar. Lines are
-read as written, so a backing line continued over several is not checked.
+What the backing and grid readers pass over or play otherwise than written, and what ChordPro rejects where Campfire
+reads what was meant (an environment's start or a `{chorus}`: a stray word, a quote never closed, a grid's shape of no
+cells), each a `ChordProProblem` (its kind and a range of the whole text), drawn over the tokens as the editor draws
+ABC's; not tokens, since a problem may hang on lines far apart (a repeat left open, a meter against every track). One
+walk, linear in the text (a time-proportion test pins it). The readers stay total: this only says where they gave in, by
+their own functions (`BackingTrackLayout`, `BackingStyleLines`, `BackingStyle.resolution`, `parseGridTokens`,
+`ChordProGridBars.kindOf`, the playback's count and no-chord rules). A volta and an inner repeat are no problem; a `:|`
+with none open is none inside a volta's endings (`:|3`). A meter none of a style's tracks divides into is marked once,
+at its `time`, instead of every bar. Lines are read as written, so a line continued over several is not checked.
 
 `ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
 playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's

@@ -354,7 +354,6 @@ public object ChordProHighlighter {
             !ChordProMetaItems.isReadableValue(directive.name, value) -> true
             directive.name == KEY -> !ChordProChordRewriter.isKey(value)
             directive.name == TRANSPOSE -> ChordProParser.transposeSemitones(value) == null
-            ChordProEnvironments.startOfEnvironment(directive.name) == GRID -> GridShapes.read(value).isInvalid
             directive.name == CHORD_COLOUR || directive.name == TEXT_COLOUR -> !ChordProColors.isReadable(value)
             directive.name == ChordProImageDirectives.IMAGE -> !ImageBlocks.namesPicture(value)
             ChordProMetaItems.isCoverMeta(directive) -> ChordProMetaItems.cover(directive) == null

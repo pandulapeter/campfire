@@ -10,7 +10,8 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 /**
- * Something of a ChordPro text that a reader of backing styles or grids passes over or plays otherwise than written,
+ * Something of a ChordPro text that a reader of backing styles or grids passes over or plays otherwise than written, or
+ * that ChordPro rejects and Campfire reads as the writer meant it,
  * found by [ChordProProblems]: its [kind] and the [range] of the whole text it stands on (inclusive at both ends, as an
  * [IntRange] is), never empty.
  */
@@ -61,5 +62,23 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          * reads as no count: the line is played once.
          */
         COUNT_WITH_TEXT,
+
+        /**
+         * A word of a section's or a tab's start other than its label (the word: `twice`, `foo="x"`), for which ChordPro
+         * drops the label: Campfire keeps it.
+         */
+        STRAY_ATTRIBUTE,
+
+        /**
+         * A quote of an environment's start or a `{chorus}` that nothing closes (from the quote to the value's end), for
+         * which ChordPro reads nothing of the value: Campfire reads it to the end.
+         */
+        UNCLOSED_QUOTE,
+
+        /**
+         * A grid's shape of no cells (the shape: `0`, `shape="0"`, `noshape`), for which ChordPro drops the whole start
+         * line: Campfire keeps its label, the grid having no shape.
+         */
+        GRID_SHAPE_WITHOUT_CELLS,
     }
 }

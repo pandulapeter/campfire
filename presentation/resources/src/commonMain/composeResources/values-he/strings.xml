@@ -1242,6 +1242,9 @@
     <string name="field_problem_repeat_left_open">ה־|: הזה לא נסגר אף פעם ב־:|, ולכן התיבות שאחריו מתנגנות פעם אחת.</string>
     <string name="field_problem_repeat_without_start">ל־:| הזה אין |: לפניו, ולכן הוא חוזר מתחילת הרשת או מהחזרה שלפניו.</string>
     <string name="field_problem_count_with_text">מספר חזרות בין מילים אחרות לא נקרא, ולכן השורה הזו מתנגנת פעם אחת.</string>
+    <string name="field_problem_stray_attribute">בגלל זה אפליקציות ChordPro אחרות משמיטות את שם הקטע, אז כדאי להסיר את זה כדי שהשם יישמר בכל מקום.</string>
+    <string name="field_problem_unclosed_quote">המירכאות האלה לא נסגרות, ולכן אפליקציות ChordPro אחרות מתעלמות מכל השורה. הוסיפו מירכאות סוגרות.</string>
+    <string name="field_problem_grid_shape_without_cells">לרשת לא יכולות להיות 0 משבצות, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">השיר הקודם</string>

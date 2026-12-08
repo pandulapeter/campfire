@@ -54,7 +54,7 @@ class GridShapesTest {
         assertEquals(GridShapes.StartLine(null, null, "Intro"), GridShapes.read("label=Intro"))
         assertEquals("1", GridShapes.shapeOf("label=Intro shape = '1+4x2+4'"))
         assertNull(GridShapes.shapeOf("note=\"abc shape='1+4'"))
-        assertTrue(GridShapes.read("label=X noshape").isInvalid)
+        assertEquals(GridShapes.StartLine(null, null, "X", shapeWithoutCells = "0"), GridShapes.read("label=X noshape"))
         assertNull(GridShapes.shapeOf("Intro shape=\"1+4x2+4\""))
         assertEquals("Intro shape=\"1+4x2+4\"", GridShapes.labelOf("Intro shape=\"1+4x2+4\""))
     }
@@ -90,12 +90,27 @@ class GridShapesTest {
     }
 
     @Test
-    fun `a shape of no cells is refused with its label as ChordPro refuses it`() {
-        assertTrue(GridShapes.read("0").isInvalid)
-        assertTrue(GridShapes.read("0 Chorus").isInvalid)
-        assertNull(GridShapes.labelOf("shape=\"0\" label=\"Chorus\""))
-        assertEquals(listOf<String?>(null), gridLines("{start_of_grid: 0 Chorus}\n| C . |\n{end_of_grid}").map { it.label })
+    fun `a shape of no cells that ChordPro refuses the line for leaves the grid its label and no shape`() {
+        assertEquals(GridShapes.StartLine(null, null, null, shapeWithoutCells = "0"), GridShapes.read("0"))
+        assertEquals(GridShapes.StartLine(null, null, "Chorus", shapeWithoutCells = "0"), GridShapes.read("0 Chorus"))
+        assertEquals(GridShapes.StartLine(null, null, "X", shapeWithoutCells = "1+0"), GridShapes.read("shape=\"1+0\" label=\"X\""))
+        assertEquals("Chorus", GridShapes.labelOf("shape=\"0\" label=\"Chorus\""))
+        assertNull(GridShapes.marginsOf("0 Chorus"))
+        assertEquals(listOf<String?>("Chorus"), gridLines("{start_of_grid: 0 Chorus}\n| C . |\n{end_of_grid}").map { it.label })
         assertEquals(GridShapes.StartLine("00", GridShapes.Margins(0, 0), null), GridShapes.read("00"))
+        assertFalse(GridShapes.isPlainLabel("0 Chorus"))
+    }
+
+    @Test
+    fun `a shape of no cells is found where it is written`() {
+        fun found(value: String) = GridShapes.shapeWithoutCellsIn(value)?.let(value::substring)
+        assertEquals("0", found(" 0 Chorus"))
+        assertEquals("1+0", found("1+0:Intro"))
+        assertEquals("shape=\"0\"", found("shape=\"0\" label=\"X\""))
+        assertEquals("noshape", found("label=X noshape"))
+        assertEquals("shape=0", found("shape=4 shape=0"))
+        assertNull(found("shape=0 shape=4"))
+        assertNull(found("2 Chorus"))
     }
 
     @Test
@@ -129,9 +144,9 @@ class GridShapesTest {
     }
 
     @Test
-    fun `the highlighting marks a shape of no cells and nothing else on a grid’s start line`() {
-        val invalid = ChordProHighlighter.tokenize("{start_of_grid: 0 Chorus}").map { it.type }
-        assertEquals(listOf(ChordProHighlighter.TokenType.INVALID), invalid)
+    fun `the highlighting reads a grid’s start line with a shape of no cells as one that is kept`() {
+        val kept = ChordProHighlighter.tokenize("{start_of_grid: 0 Chorus}").map { it.type }
+        assertFalse(ChordProHighlighter.TokenType.INVALID in kept)
         val valid = ChordProHighlighter.tokenize("{start_of_grid: 2 Chorus}").map { it.type }
         assertFalse(ChordProHighlighter.TokenType.INVALID in valid)
     }

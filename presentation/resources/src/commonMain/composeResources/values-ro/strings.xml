@@ -1244,6 +1244,9 @@
     <string name="field_problem_repeat_left_open">Acest |: nu e închis niciodată cu :|, așa că măsurile de după el sună o dată.</string>
     <string name="field_problem_repeat_without_start">Acest :| nu are un |: înainte, așa că repetă de la începutul grilei sau de la repetiția de dinainte.</string>
     <string name="field_problem_count_with_text">Un număr de repetări printre alte cuvinte nu este citit, așa că acest rând sună o dată.</string>
+    <string name="field_problem_stray_attribute">Din cauza aceasta, alte aplicații ChordPro renunță la numele secțiunii; elimină-l ca numele să rămână peste tot.</string>
+    <string name="field_problem_unclosed_quote">Aceste ghilimele nu sunt închise niciodată, așa că alte aplicații ChordPro ignoră tot rândul. Adaugă ghilimelele de închidere.</string>
+    <string name="field_problem_grid_shape_without_cells">O grilă nu poate avea 0 celule, așa că alte aplicații ChordPro ignoră acest rând și numele lui. Elimină forma.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Cântecul anterior</string>

@@ -40,29 +40,28 @@ internal object ChordProEnvironments {
     val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", "textblock")
 
     /**
-     * The label the start of a section, a tab, or another environment ChordPro reads as one gives it, as ChordPro reads
-     * it ([ChordProKeyValues]): the whole value (`{sov: Verse 1}`), or its `label` attribute where the value is
-     * attributes (`{sov: label="Verse 1"}`, `{soc: label=Chorus}`). Any attribute but `label`, `cc`, and `name` (the last
-     * only where `cc` says nothing) makes ChordPro refuse the label as a mistake, and so does a stray word among them
-     * (`{sov: label="Verse" twice}`), which it reads as a keyword. An empty label is null, and so is `0`, which Perl
-     * reads as false.
+     * The label the start of an environment or a `{chorus}` recall gives it, read as ChordPro reads it
+     * ([ChordProKeyValues]): the whole value (`{sov: Verse 1}`), or its `label` attribute where the value is attributes
+     * (`{sov: label="Verse 1"}`, `{soc: label=Chorus}`). An empty label is null.
+     *
+     * ChordPro refuses the label of a section or a tab beside any of [strayWords], and drops a label of `0`, which Perl
+     * reads as false: both are kept here, as the writer clearly meant them.
      */
     fun label(value: String?): String? {
         val trimmedValue = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val attributes = ChordProKeyValues.read(trimmedValue, LABEL).toMutableMap()
-        val label = attributes.remove(LABEL)
-        if (attributes.remove(CC).isFalse()) attributes.remove(NAME)
-        return label.takeIf { attributes.isEmpty() && !it.isFalse() }
+        return ChordProKeyValues.read(trimmedValue, LABEL)[LABEL]?.takeIf { it.isNotEmpty() }
     }
 
     /**
-     * The `label` attribute of the start of an environment ChordPro hands to another program, or of a `{chorus}`
-     * recall, read as ChordPro reads it ([ChordProKeyValues]): the whole value where it is no attributes, and any other
-     * attribute beside it changing nothing. An empty label is null.
+     * Where [value], the value of the start of a section or a tab, holds what ChordPro warns of as garbage and refuses
+     * the label for: any attribute but `label`, `cc`, and `name` (the last only where `cc` says nothing), and a stray word
+     * (`{sov: label="Verse" twice}`), which it reads as a keyword. A word whose quote nothing closes is left to
+     * [ChordProKeyValues.Word.unclosedQuote].
      */
-    fun labelAttribute(value: String?): String? {
-        val trimmedValue = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        return ChordProKeyValues.read(trimmedValue, LABEL)[LABEL]?.takeIf { it.isNotEmpty() }
+    fun strayWords(value: String): List<IntRange> {
+        val words = ChordProKeyValues.wordsOf(value) ?: return emptyList()
+        val allowed = if (ChordProKeyValues.keyed(words)[CC].isFalse()) setOf(LABEL, CC, NAME) else setOf(LABEL, CC)
+        return words.filter { it.key !in allowed && it.unclosedQuote == null }.map { it.range }
     }
 
     private const val CC = "cc"

@@ -1241,6 +1241,9 @@
     <string name="field_problem_repeat_left_open">Toto |: nikde neuzatvára :|, a tak takty po ňom zaznejú raz.</string>
     <string name="field_problem_repeat_without_start">Pred týmto :| nie je žiadne |:, a tak opakuje od začiatku mriežky alebo od predchádzajúceho opakovania.</string>
     <string name="field_problem_count_with_text">Počet opakovaní medzi inými slovami sa nečíta, a tak tento riadok zaznie raz.</string>
+    <string name="field_problem_stray_attribute">Kvôli tomuto iné aplikácie pre ChordPro zahodia názov časti, odstráňte to, aby názov zostal všade.</string>
+    <string name="field_problem_unclosed_quote">Tieto úvodzovky nie sú nikdy uzavreté, a tak iné aplikácie pre ChordPro celý riadok preskočia. Doplňte uzatváracie úvodzovky.</string>
+    <string name="field_problem_grid_shape_without_cells">Mriežka nemôže mať 0 políčok, a tak iné aplikácie pre ChordPro tento riadok aj jeho názov preskočia. Odstráňte tvar.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Predchádzajúca pieseň</string>

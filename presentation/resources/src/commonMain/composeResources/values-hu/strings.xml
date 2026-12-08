@@ -1195,6 +1195,9 @@
     <string name="field_problem_repeat_left_open">Ezt a |: jelet semmilyen :| nem zárja le, ezért az utána jövő ütemek egyszer szólnak.</string>
     <string name="field_problem_repeat_without_start">Ez előtt a :| előtt nincs |:, ezért a rács elejétől vagy az előző ismétléstől ismétel.</string>
     <string name="field_problem_count_with_text">A más szavak közé írt ismétlésszámot nem olvassa, ezért ez a sor egyszer szól.</string>
+    <string name="field_problem_stray_attribute">Emiatt más ChordPro-alkalmazások elhagyják a szakasz nevét, ezért töröld, hogy a név mindenhol megmaradjon.</string>
+    <string name="field_problem_unclosed_quote">Ez az idézőjel sosincs lezárva, ezért más ChordPro-alkalmazások az egész sort kihagyják. Tedd ki a záró idézőjelet.</string>
+    <string name="field_problem_grid_shape_without_cells">Egy rácsnak nem lehet 0 cellája, ezért más ChordPro-alkalmazások ezt a sort a nevével együtt kihagyják. Töröld az alakot.</string>
 
     <!-- Song details screen -->
     <string name="song_details_previous_song">Előző dal</string>
