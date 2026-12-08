@@ -49,10 +49,11 @@ internal data class PluckVoice(
 ) {
 
     /**
-     * How fast a note dies away by itself, in decibels a second, as it is heard: the string's ring, which an amp's
-     * compressor slows by its ratio for as long as the note is over its threshold.
+     * How fast a string dies away by itself, in decibels a second, which is what a damped hit's room is brought down
+     * against: the string's own ring, an amp's or not, since that fits the room of a hit rendered for its duration
+     * (`AccompanimentMixTest`), a dark note's room outlasting a bright one's.
      */
-    val decayDbPerSecond get() = 60 / ringSeconds / (amp?.ratio ?: 1.0)
+    val decayDbPerSecond get() = 60 / ringSeconds
 
     /**
      * A course's second string: tuned [detuneCents] above its note's own pitch (so a unison pair beats slowly, the
@@ -157,24 +158,25 @@ internal data class PluckVoice(
         )
 
         /**
-         * A finger on a long, heavy, wound string, plugged in: a round pluck whose top end the string loses within a
-         * tenth of a second, leaving the low partials ringing long, at a peak under the guitar's, since it holds its level where a guitar's dies. The damping stops short of a bare fundamental: it
-         * spares the few hundred hertz over 300 Hz that a phone's speaker turns into the note
-         * (`InstrumentSynthesizerTest`). Its amp is what lets a note held for a bar still be there at the bar's end, as a
-         * recorded bass is: the string alone would have lost half its level by the second beat.
+         * A finger on a long, heavy, wound string, plugged in: a soft, round pluck, slow to start, whose top end the string
+         * loses within a tenth of a second, leaving the low partials ringing long, at a peak under the guitar's, since it
+         * holds its level where a guitar's dies. The damping stops short of a bare fundamental: it spares the few hundred
+         * hertz over 300 Hz that a phone's speaker turns into the note (`InstrumentSynthesizerTest`). Its amp is what lets
+         * a note held for a bar still be there at the bar's end, as a recorded bass is, and what keeps the pluck from
+         * being heard as a click: the string alone would have lost half its level by the second beat.
          */
         val BASS = PluckVoice(
-            brightness = 0.3,
+            brightness = 0.12,
             pickPosition = 0.2,
             ringSeconds = 8.0,
             damping = 0.6,
             releaseSeconds = 0.12,
-            attackSeconds = 0.004,
+            attackSeconds = 0.012,
             gain = 0.45f,
             course = GUITAR.course,
             body = NO_BODY,
             strumSeconds = 0.0,
-            amp = PluckAmp(ratio = 4.0, threshold = 0.03, releaseSeconds = 0.2, drive = 1.6, bias = 0.15),
+            amp = PluckAmp(ratio = 4.0, threshold = 0.03, releaseSeconds = 0.2, drive = 1.0, speakerHz = 1_200.0),
         )
 
         /**

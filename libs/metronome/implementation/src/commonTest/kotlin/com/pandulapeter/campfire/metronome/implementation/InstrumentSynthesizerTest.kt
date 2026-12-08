@@ -72,6 +72,14 @@ class InstrumentSynthesizerTest {
     }
 
     @Test
+    fun `a bass note starts round rather than with a click`() = listOf(28, 33, 40, 45).forEach { note ->
+        // A click is a jump between two samples; the steepest a round note of this level gets is a few hundredths.
+        val samples = render(InstrumentHit(notes = listOf(note), durationMillis = 1_000, voice = InstrumentVoice.BASS))
+        val steepest = (1 until SAMPLE_RATE / 10).maxOf { abs(samples[it] - samples[it - 1]) }
+        assertTrue(steepest < 0.06f, "$note steps by $steepest")
+    }
+
+    @Test
     fun `an organ’s percussion is gone while its note holds`() {
         // The percussion is the octave over the note, which a drawbar holds too: A5 over an A4, 880 Hz.
         val samples = render(InstrumentHit(notes = listOf(69), durationMillis = 2_000, voice = InstrumentVoice.ORGAN))
@@ -147,7 +155,7 @@ class InstrumentSynthesizerTest {
             InstrumentVoice.UKULELE to 6404402477227929750,
             InstrumentVoice.MANDOLIN to 1747042452701662367,
             InstrumentVoice.BANJO to -3636699570760119754,
-            InstrumentVoice.BASS to 3510224190917771068,
+            InstrumentVoice.BASS to -1206950489726006628,
             InstrumentVoice.PIZZICATO to -7564332311700554032,
             InstrumentVoice.ELECTRIC_PIANO to -6085005019843516486,
             InstrumentVoice.TONE to 5485270897190920404,

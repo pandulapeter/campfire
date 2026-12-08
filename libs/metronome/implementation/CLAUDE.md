@@ -35,10 +35,12 @@ virtual time.
 - **A hit's strings are struck in its order, a few milliseconds apart** (`PluckVoice.strumSeconds`): the first on the
   hit's frame, so a strum is heard as one and a downstroke differs from an upstroke; bass and pizzicato pluck together.
 - **The bass is heard through an amp** (`PluckAmp`): a compressor (4:1 over a low threshold, started as if the pluck had
-  reached it) and a soft, biased clip. The compressor is why a note held for a bar is still there at its end (a low E
-  loses 2 dB over two seconds, 29 without it), the clip regenerates the harmonics a small speaker needs from whatever
-  still rings. It runs once over the rendered hit, and **the hit's release comes after it**, so a hit damped as it is
-  mixed is the hit rendered for its duration (tested); `PluckVoice.decayDbPerSecond` is the decay as heard.
+  reached it), a soft clip driven no further than it bends, and a speaker's low-pass. The compressor is why a note held
+  for a bar is still there at its end (a low E loses 2 dB over two seconds, 29 without it), the clip regenerates the
+  harmonics a small speaker needs from whatever still rings, and the speaker, with a dark, slow pluck, is why the note
+  starts round: the compressor brings a pluck's noise up with the note, and a clip that flattens makes it a click
+  (tested: no jump between two samples). It runs once over the rendered hit, and **the hit's release comes after it**,
+  so a hit damped as it is mixed is the hit rendered for its duration (tested).
 - `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and modulator pairs, decaying indices),
   `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on purpose, `OrganSynthesizer` the drawbar
   organ (its drawbars one wavetable, a percussion harmonic, a vibrato that restarts with every hit), and

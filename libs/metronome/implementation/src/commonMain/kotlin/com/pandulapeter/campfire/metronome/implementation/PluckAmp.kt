@@ -9,30 +9,33 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
 
 /**
  * What a plugged-in string is heard through, as a recorded one is: a compressor, which holds a note up while the string
- * under it dies away, and an amp driven a little, whose bent peaks are harmonics of whatever is still ringing. The second
- * matters on a small speaker, which plays nothing of a low note but those harmonics, and the string loses its own first.
- * Run once over a rendered hit, so it costs a note's rendering a few operations a frame and its playing nothing.
+ * under it dies away, an amp driven a little, whose bent peaks are harmonics of whatever is still ringing, and its
+ * speaker, which plays little over a kilohertz or two. The harmonics matter on a small speaker, which plays nothing of a
+ * low note but those, and the string loses its own first; the speaker is what makes the note round, taking the pluck's
+ * click, which the compressor would otherwise bring up with the rest, and the edge the amp puts on it. Run once over a
+ * rendered hit, so it costs a note's rendering a few operations a frame and its playing nothing.
  *
  * @param ratio How many decibels the strings fall for the note to fall by one, while they are over [threshold].
  * @param threshold The level, of a string's peak of one, under which a note is left to die away as its strings do.
  * @param releaseSeconds How fast the compressor follows a level that falls. Longer than the lowest note's period, or it
  *   would follow the waveform rather than the note.
- * @param drive How hard the amp is driven: the gain into its curve, which bends from nothing and is flat from one.
- * @param bias An offset into the curve, which makes it bend one half of the wave more than the other: the even
- *   harmonics, the octave above all, that a curve bending both alike has none of.
+ * @param drive How hard the amp is driven: the gain into its curve, which bends from nothing and is flat from one. Up to
+ *   one, a note is bent and never flattened, which would be heard as a buzz.
+ * @param speakerHz Where the speaker starts to fall away, by 12 dB an octave.
  */
 internal data class PluckAmp(
     val ratio: Double,
     val threshold: Double,
     val releaseSeconds: Double,
     val drive: Double,
-    val bias: Double,
+    val speakerHz: Double,
 ) {
 
     /**
@@ -42,14 +45,14 @@ internal data class PluckAmp(
     fun play(samples: FloatArray, gain: Float, sampleRate: Int) {
         val release = exp(-1 / (releaseSeconds * sampleRate))
         val smoothing = 1 - exp(-1 / (GAIN_SMOOTHING_SECONDS * sampleRate))
-        val blocking = 1 - exp(-1 / (OFFSET_SECONDS * sampleRate))
+        val speaker = 1 - exp(-2 * PI * speakerHz / sampleRate)
         val exponent = 1 / ratio - 1
-        val rest = curve(bias)
-        val scale = gain / (CURVE_PEAK + abs(rest))
+        val scale = gain / curve(1.0)
         var level = 1.0
         var wanted = 1.0
         var reduction = 1.0
-        var offset = 0.0
+        var cone = 0.0
+        var heard = 0.0
         for (frame in samples.indices) {
             val sample = samples[frame] / gain
             val magnitude = abs(sample).toDouble()
@@ -58,11 +61,9 @@ internal data class PluckAmp(
             // frames, and smoothed, so the gain follows the note and not the ripple the follower keeps of its waveform.
             if (frame % GAIN_FRAMES == 0) wanted = (if (level > threshold) level else threshold).pow(exponent)
             reduction += smoothing * (wanted - reduction)
-            val shaped = curve(sample * reduction * drive + bias) - rest
-            // The bent halves no longer cancel, which leaves an offset that moves with the note's level: taken out, or a
-            // damped note would end in a step.
-            offset += blocking * (shaped - offset)
-            samples[frame] = ((shaped - offset) * scale).toFloat()
+            cone += speaker * (curve(sample * reduction * drive) - cone)
+            heard += speaker * (cone - heard)
+            samples[frame] = (heard * scale).toFloat()
         }
     }
 
@@ -77,8 +78,5 @@ internal data class PluckAmp(
         const val CURVE_PEAK = 2.0 / 3
         const val GAIN_SMOOTHING_SECONDS = 0.01
         const val GAIN_FRAMES = 32
-
-        /** A high-pass at about 10 Hz, under any note. */
-        const val OFFSET_SECONDS = 0.016
     }
 }

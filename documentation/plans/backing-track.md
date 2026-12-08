@@ -295,9 +295,9 @@ milliseconds on the desktop. On phone speakers: a Karplus–Strong low string ke
 needed; that is reasoning and a test, still to be judged by ear on the S9 and an iPhone. The spike starts from it.
 
 **Also done:** the sheets play in the player's instrument's voice, so more voices exist (`PluckVoice`'s companion and
-`FmVoice`, golden checksums each): the **bass** (`PluckVoice.BASS`: brightness 0.3, pick position 0.2, ring 8 s,
-release 120 ms, a 4 ms attack, peak 0.45, through `PluckAmp`'s 4:1 compressor and soft clip, so a note held for a bar
-is still there at its end; a low E1 keeps partials over 300 Hz, tested), the ukulele (nylon: 0.3, 0.22,
+`FmVoice`, golden checksums each): the **bass** (`PluckVoice.BASS`: brightness 0.12, pick position 0.2, ring 8 s,
+release 120 ms, a 12 ms attack, peak 0.45, through `PluckAmp`'s 4:1 compressor, soft clip, and 1.2 kHz speaker, so a
+note held for a bar is still there at its end and starts round; a low E1 keeps partials over 300 Hz, tested), the ukulele (nylon: 0.3, 0.22,
 1.5 s, a 4 ms attack), the mandolin (0.85, 0.09, 1.1 s, unison courses 4 cents and 4 ms apart), the banjo (0.95, 0.05,
 1.2 s, a drumhead of two struck modes, 330 and 525 Hz, 0.12 and 0.08 s), the violin's pizzicato (0.3, 0.3, 0.6 s, a
 450 Hz body knock), and the twelve-string as the guitar with its courses (octaves, 6 cents and 7 ms apart). The
