@@ -1712,6 +1712,7 @@
     <string name="shortcut_group_print_preview">Afdrukvoorbeeld</string>
     <string name="shortcut_shortcuts">Sneltoetsen tonen</string>
     <string name="shortcut_back">Terug, of sluiten wat open is</string>
+    <string name="shortcut_context_menu">Het menu openen van wat de focus heeft</string>
     <string name="shortcut_find">Zoeken</string>
     <string name="shortcut_find_on">Zoeken in %1$s</string>
     <string name="shortcut_save">Opslaan, Maken of Klaar</string>

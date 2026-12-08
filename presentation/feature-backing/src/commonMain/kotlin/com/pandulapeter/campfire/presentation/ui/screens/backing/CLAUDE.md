@@ -75,7 +75,8 @@
   version cannot read. Pattern bars leaves such a track as written.
 - **A cell opens a dropdown** (`stepChoicesOf`, an `OverflowMenu`, the current choice marked): a rest, `R 3 5 7 8`, the
   whole chord, the held chord, and a hold, each a word and its token. A drum's tap toggles a hit and a rest instead, its
-  long press or right click opening the dropdown (a rest, a hit, an accent).
+  long press, right click, or Shift + F10 opening the dropdown (a rest, a hit, an accent), which a screen reader also
+  offers as actions.
 - **The playhead** is worked out from the last beat heard and the tempo (`litStepOf`), woken a step at a time and idle
   on the beat's last step (a loop per frame never lets a UI test idle); nothing per step comes from the audio thread.
   None in the count-in; the bar lit is the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the

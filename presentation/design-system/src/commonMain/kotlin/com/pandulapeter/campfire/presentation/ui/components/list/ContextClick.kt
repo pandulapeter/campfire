@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
@@ -22,11 +25,14 @@ import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 
 /**
  * Calls [onClick] when the element is clicked with a mouse's right button, which is what a pointer asks a context menu
- * with — on every platform, since a mouse can be plugged into a phone or a tablet as well. Nothing is added where
- * [onClick] is null.
+ * with — on every platform, since a mouse can be plugged into a phone or a tablet as well — and when Shift + F10
+ * ([KeyShortcut.CONTEXT_MENU]) is pressed while it or something inside it has the focus, the keyboard's way to the same
+ * menu. Put before the element's clickable, so that the key bubbling up from the clickable's focus reaches it. Nothing
+ * is added where [onClick] is null.
  *
  * It answers the click as a click, once the button is released over the element, and takes the whole press in the
  * initial pass, so that nothing inside the element and no clickable after it in the chain sees it: Android's clickables
@@ -42,7 +48,14 @@ fun Modifier.onContextClick(onClick: (() -> Unit)?): Modifier {
     return if (onClick == null) {
         this
     } else {
-        pointerInput(Unit) {
+        onKeyEvent { event ->
+            if (event.type == KeyEventType.KeyDown && KeyShortcut.CONTEXT_MENU.matches(event)) {
+                currentOnClick?.invoke()
+                true
+            } else {
+                false
+            }
+        }.pointerInput(Unit) {
             awaitEachGesture {
                 val press = awaitPointerEvent(PointerEventPass.Initial)
                 if (!press.isSecondaryMouseDown()) return@awaitEachGesture

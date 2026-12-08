@@ -43,6 +43,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -58,6 +59,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_count_in_bars
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step_hit
+import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_chart
@@ -203,6 +205,30 @@ internal class BackingFlowTest {
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_accent), "X")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == string(Res.string.backing_step_accent) }
         waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("kick") == true }
+    }
+
+    @Test
+    fun `Shift F10 opens a focused drum cell’s dropdown and a screen reader offers its choices as actions`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        // A desktop window's rail lists every main screen, the tools among them.
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
+        val kick = step(string(Res.string.backing_kick), 1)
+        fun stateOf(step: SemanticsMatcher) = onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_kick)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(kick).fetchSemanticsNodes().isNotEmpty() }
+        onNode(kick).apply { performScrollTo() }.requestFocus()
+        onNode(kick).performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.F10) } }
+        tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_accent), "X")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == string(Res.string.backing_step_accent) }
+
+        val rest = string(Res.string.backing_step_rest)
+        val actions = onNode(kick).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        runOnUiThread { actions.single { it.label == rest }.action() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == rest }
     }
 
     @Test

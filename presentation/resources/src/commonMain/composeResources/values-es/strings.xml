@@ -1712,6 +1712,7 @@
     <string name="shortcut_group_print_preview">Vista previa de impresión</string>
     <string name="shortcut_shortcuts">Mostrar los atajos de teclado</string>
     <string name="shortcut_back">Volver o cerrar lo que está abierto</string>
+    <string name="shortcut_context_menu">Abrir el menú de lo que tiene el foco</string>
     <string name="shortcut_find">Buscar</string>
     <string name="shortcut_find_on">Buscar en %1$s</string>
     <string name="shortcut_save">Guardar, Crear o Listo</string>

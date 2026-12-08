@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.shortcut_back
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
+import com.pandulapeter.campfire.presentation.resources.shortcut_context_menu
 import com.pandulapeter.campfire.presentation.resources.shortcut_edit
 import com.pandulapeter.campfire.presentation.resources.shortcut_export_setlist
 import com.pandulapeter.campfire.presentation.resources.shortcut_find
@@ -68,6 +69,7 @@ import org.jetbrains.compose.resources.StringResource
 fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures): StringResource? = when (this) {
     KeyShortcut.SHORTCUTS -> Res.string.shortcut_shortcuts
     KeyShortcut.BACK -> Res.string.shortcut_back
+    KeyShortcut.CONTEXT_MENU -> Res.string.shortcut_context_menu
     KeyShortcut.FIND -> if (scope == ShortcutScope.EDITOR) Res.string.song_editor_find else Res.string.shortcut_find
     KeyShortcut.REPLACE -> Res.string.song_editor_find_and_replace
     KeyShortcut.SAVE -> when (scope) {

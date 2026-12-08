@@ -1712,6 +1712,7 @@
     <string name="shortcut_group_print_preview">Προεπισκόπηση εκτύπωσης</string>
     <string name="shortcut_shortcuts">Εμφάνιση συντομεύσεων πληκτρολογίου</string>
     <string name="shortcut_back">Επιστροφή ή κλείσιμο όσων είναι ανοιχτά</string>
+    <string name="shortcut_context_menu">Άνοιγμα του μενού του εστιασμένου στοιχείου</string>
     <string name="shortcut_find">Αναζήτηση</string>
     <string name="shortcut_find_on">Αναζήτηση σε: %1$s</string>
     <string name="shortcut_save">Αποθήκευση, Δημιουργία ή Τέλος</string>

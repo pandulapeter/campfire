@@ -1718,6 +1718,7 @@
     <string name="shortcut_group_print_preview">Aperçu avant impression</string>
     <string name="shortcut_shortcuts">Afficher les raccourcis clavier</string>
     <string name="shortcut_back">Revenir en arrière ou fermer ce qui est ouvert</string>
+    <string name="shortcut_context_menu">Ouvrir le menu de l’élément sélectionné</string>
     <string name="shortcut_find">Rechercher</string>
     <string name="shortcut_find_on">Rechercher dans %1$s</string>
     <string name="shortcut_save">Enregistrer, Créer ou OK</string>

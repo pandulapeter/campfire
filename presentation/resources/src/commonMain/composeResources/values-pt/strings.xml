@@ -1713,6 +1713,7 @@
     <string name="shortcut_group_print_preview">Visualização de impressão</string>
     <string name="shortcut_shortcuts">Mostrar os atalhos de teclado</string>
     <string name="shortcut_back">Voltar ou fechar o que estiver aberto</string>
+    <string name="shortcut_context_menu">Abrir o menu do que tem o foco</string>
     <string name="shortcut_find">Buscar</string>
     <string name="shortcut_find_on">Buscar em %1$s</string>
     <string name="shortcut_save">Salvar, Criar ou Concluído</string>

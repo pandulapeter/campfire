@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -32,9 +33,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +87,7 @@ internal fun StepTrackCells(
     }
     val isDrum = track.instrument?.isDrum == true
     val trackName = trackNameOf(track)
+    val drumChoices = rememberDrumChoices(isDrum)
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -97,12 +101,25 @@ internal fun StepTrackCells(
                         isBeatStart = index % stepsPerBeat == 0,
                         isLit = { litStep.value.let { it != null && it.bar == bar && it.step == index } },
                         isDrum = isDrum,
+                        drumChoices = drumChoices,
                         onChanged = { change -> onCellChanged(bar, index, change) },
                     )
                 }
             }
         }
     }
+}
+
+/**
+ * A drum's dropdown choices beside the words a screen reader hears for them, offered as its cells' actions: the long
+ * press that opens the dropdown is absent on the desktop and the web, and a gesture announces itself to nobody. Read
+ * once per row and remembered on the words, so that the cells keep skipping.
+ */
+@Composable
+private fun rememberDrumChoices(isDrum: Boolean): List<Pair<BackingStep, String>> {
+    val choices = if (isDrum) stepChoicesOf(isDrum = true) else emptyList()
+    val words = choices.map { stepDescriptionOf(it, isDrum = true) }
+    return remember(words) { choices.zip(words) }
 }
 
 @Composable
@@ -121,6 +138,7 @@ private fun StepCell(
     isBeatStart: Boolean,
     isLit: () -> Boolean,
     isDrum: Boolean,
+    drumChoices: List<Pair<BackingStep, String>>,
     onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
     button = { open ->
@@ -133,6 +151,20 @@ private fun StepCell(
                     role = Role.Button,
                     onClick = if (isDrum) ({ onChanged(::drumStepTapped) }) else open,
                     onLongClick = open.takeIf { isDrum && !isDesktopPlatform },
+                )
+                .then(
+                    if (drumChoices.isEmpty()) {
+                        Modifier
+                    } else {
+                        Modifier.semantics {
+                            customActions = drumChoices.map { (choice, word) ->
+                                CustomAccessibilityAction(word) {
+                                    onChanged { choice }
+                                    true
+                                }
+                            }
+                        }
+                    },
                 ),
             step = step,
             name = name,

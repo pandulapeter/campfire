@@ -1775,6 +1775,7 @@
     <string name="shortcut_group_print_preview">Попередній перегляд друку</string>
     <string name="shortcut_shortcuts">Показати комбінації клавіш</string>
     <string name="shortcut_back">Назад або закрити відкрите</string>
+    <string name="shortcut_context_menu">Відкрити меню елемента у фокусі</string>
     <string name="shortcut_find">Пошук</string>
     <string name="shortcut_find_on">Пошук: %1$s</string>
     <string name="shortcut_save">Зберегти, Створити або Готово</string>

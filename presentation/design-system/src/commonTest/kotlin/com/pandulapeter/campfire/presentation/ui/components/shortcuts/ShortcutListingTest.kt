@@ -75,6 +75,17 @@ class ShortcutListingTest {
     }
 
     @Test
+    fun `Shift F10 is a row of its own under the app group on the desktop and the web only`() {
+        listOf(AppBuild.WINDOWS, AppBuild.MACOS, AppBuild.LINUX, AppBuild.WEB).forEach { build ->
+            val app = listed(build).single { it.scope == ShortcutScope.APP }
+            assertEquals(listOf(KeyShortcut.CONTEXT_MENU), app.rows.single { KeyShortcut.CONTEXT_MENU in it.shortcuts }.shortcuts, build.name)
+        }
+        listOf(AppBuild.ANDROID, AppBuild.IOS).forEach { build ->
+            assertTrue(listed(build).none { group -> group.rows.any { KeyShortcut.CONTEXT_MENU in it.shortcuts } }, build.name)
+        }
+    }
+
+    @Test
     fun `a phone or a tablet lists no screen numbers and no Escape and the web no Ctrl N`() {
         listOf(AppBuild.ANDROID, AppBuild.IOS).forEach { build ->
             val shortcuts = listed(build).flatMap { group -> group.rows.flatMap { it.shortcuts } }

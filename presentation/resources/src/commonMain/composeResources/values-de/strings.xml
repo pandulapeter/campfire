@@ -1712,6 +1712,7 @@
     <string name="shortcut_group_print_preview">Druckvorschau</string>
     <string name="shortcut_shortcuts">Tastenkürzel anzeigen</string>
     <string name="shortcut_back">Zurück oder Geöffnetes schließen</string>
+    <string name="shortcut_context_menu">Menü des fokussierten Elements öffnen</string>
     <string name="shortcut_find">Suchen</string>
     <string name="shortcut_find_on">Suchen in %1$s</string>
     <string name="shortcut_save">Speichern, Erstellen oder Fertig</string>

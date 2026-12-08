@@ -1772,6 +1772,7 @@
     <string name="shortcut_group_print_preview">תצוגה מקדימה להדפסה</string>
     <string name="shortcut_shortcuts">הצגת קיצורי המקלדת</string>
     <string name="shortcut_back">חזרה, או סגירת מה שפתוח</string>
+    <string name="shortcut_context_menu">פתיחת התפריט של מה שבמוקד</string>
     <string name="shortcut_find">חיפוש</string>
     <string name="shortcut_find_on">חיפוש במסכים: %1$s</string>
     <string name="shortcut_save">שמירה, יצירה או סיום</string>

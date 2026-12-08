@@ -1715,6 +1715,7 @@
     <string name="shortcut_group_print_preview">Print preview</string>
     <string name="shortcut_shortcuts">Show the keyboard shortcuts</string>
     <string name="shortcut_back">Go back, or close what is open</string>
+    <string name="shortcut_context_menu">Open the menu of what has the focus</string>
     <string name="shortcut_find">Search</string>
     <string name="shortcut_find_on">Search %1$s</string>
     <string name="shortcut_save">Save, Create, or Done</string>

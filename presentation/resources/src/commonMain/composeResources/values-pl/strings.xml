@@ -1762,6 +1762,7 @@
     <string name="shortcut_group_print_preview">Podgląd wydruku</string>
     <string name="shortcut_shortcuts">Pokaż skróty klawiszowe</string>
     <string name="shortcut_back">Wróć lub zamknij to, co otwarte</string>
+    <string name="shortcut_context_menu">Otwórz menu zaznaczonego elementu</string>
     <string name="shortcut_find">Szukaj</string>
     <string name="shortcut_find_on">Szukaj w: %1$s</string>
     <string name="shortcut_save">Zapisz, Utwórz lub Gotowe</string>

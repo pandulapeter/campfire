@@ -1772,6 +1772,7 @@
     <string name="shortcut_group_print_preview">Ukážka tlače</string>
     <string name="shortcut_shortcuts">Zobraziť klávesové skratky</string>
     <string name="shortcut_back">Späť alebo zavrieť, čo je otvorené</string>
+    <string name="shortcut_context_menu">Otvoriť ponuku prvku s fokusom</string>
     <string name="shortcut_find">Hľadať</string>
     <string name="shortcut_find_on">Hľadať v: %1$s</string>
     <string name="shortcut_save">Uložiť, Vytvoriť alebo Hotovo</string>

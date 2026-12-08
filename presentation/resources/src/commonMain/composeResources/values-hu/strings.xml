@@ -1711,6 +1711,7 @@
     <string name="shortcut_group_print_preview">Nyomtatási előnézet</string>
     <string name="shortcut_shortcuts">A billentyűparancsok megjelenítése</string>
     <string name="shortcut_back">Vissza, vagy a megnyitott elem bezárása</string>
+    <string name="shortcut_context_menu">A kijelölt elem menüjének megnyitása</string>
     <string name="shortcut_find">Keresés</string>
     <string name="shortcut_find_on">Keresés itt: %1$s</string>
     <string name="shortcut_save">Mentés, Létrehozás vagy Kész</string>

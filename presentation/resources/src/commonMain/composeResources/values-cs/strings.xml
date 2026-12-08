@@ -1768,6 +1768,7 @@
     <string name="shortcut_group_print_preview">Náhled tisku</string>
     <string name="shortcut_shortcuts">Zobrazit klávesové zkratky</string>
     <string name="shortcut_back">Zpět nebo zavřít, co je otevřené</string>
+    <string name="shortcut_context_menu">Otevřít nabídku prvku s fokusem</string>
     <string name="shortcut_find">Hledat</string>
     <string name="shortcut_find_on">Hledat v: %1$s</string>
     <string name="shortcut_save">Uložit, Vytvořit nebo Hotovo</string>

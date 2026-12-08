@@ -38,6 +38,12 @@ enum class KeyShortcut(
     /** The window's Escape, which goes back or closes what is open; a phone's or a tablet's own back is the system's. */
     BACK(KeyChord.plain(Key.Escape, label = null), ShortcutScope.APP, ShortcutPlatforms.DESKTOP_AND_WEB),
 
+    /**
+     * Opens the dropdown a right click opens on what has the focus (`onContextClick`), the keyboard's way to it on every
+     * platform with one. The context menu key is not offered: it arrives as no `Key` constant on the desktop or the web.
+     */
+    CONTEXT_MENU(KeyChord.plain(Key.F10, "F10", shift = KeyChord.Shift.REQUIRED), ShortcutScope.APP, ShortcutPlatforms.DESKTOP_AND_WEB),
+
     /** The search of the main screen on top, where it has one, and the editor's. */
     FIND(KeyChord.command(Key.F, "F"), ShortcutScope.MAIN_SCREENS, alsoIn = setOf(ShortcutScope.EDITOR)),
     REPLACE(KeyChord.command(Key.R, "R"), ShortcutScope.EDITOR),
