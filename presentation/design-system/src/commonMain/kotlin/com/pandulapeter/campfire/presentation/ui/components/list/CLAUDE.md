@@ -32,7 +32,8 @@
 - Position is estimated from average item size, excluding the pinned header, as the distance scrolled over that plus
   the distance left (`ScrollMetrics.kt`): each is exact once its end is on screen, so thumb and list reach an end
   together. The estimate shifts as rows of other heights scroll in, so a drag scrolls by the thumb's step plus a
-  bounded share of the error, never against the thumb; only a jump over a screen and the two ends are placed absolutely.
+  bounded share of the error, never against the thumb; only a jump over a screen and the two ends are placed absolutely. The bottom end is the list's own end even where its last
+  item is taller than the screen (the hint on importing).
 - **A held thumb keeps the height it was taken at** (`DraggedThumb`): its height follows that estimate, so on a short list
   of uneven rows a height that changed with the scroll changed the fraction asked for, and the list flipped between two
   places on every move.

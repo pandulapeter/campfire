@@ -439,7 +439,12 @@ private class FastScrollerState(
         val step = previous?.let { (fraction - it) * metrics.maxScrollOffset }
         when {
             fraction <= 0f -> gridState.scrollToItem(0)
-            fraction >= 1f -> gridState.scrollToItem(metrics.totalItemsCount - 1)
+            fraction >= 1f -> {
+                // The last item at the top is the end only where it is shorter than the viewport: a taller one (the hint
+                // on importing, under a short library) would stop its top under the top padding, short of the end.
+                gridState.scrollToItem(metrics.totalItemsCount - 1)
+                gridState.scrollBy(metrics.viewportHeight.toFloat())
+            }
             step != null && abs(step) <= metrics.viewportHeight -> {
                 if (step != 0f) gridState.scrollBy(fastScrollerStep(step = step, error = scrollOffset - metrics.scrollOffset - step))
             }
