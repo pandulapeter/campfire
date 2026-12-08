@@ -38,6 +38,9 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   style is found by its name as `normalized` writes one, on both sides, so a line typed by hand is found and edited
   too. `withStyleName` finds exactly the lines the reader does (either spelling, written over several lines too),
   rewrites the first, and takes out the rest.
+- `x_campfire_backing="<id or name>"` on a `{start_of_grid}` (a stored value too) names the groove that section plays
+  (`ChordProGridSections.withGroove`), carried by every section edit; a grid without it plays the song's. Several style
+  blocks may stand in one file.
 - `{x_campfire_style: name="…" time="3/4"}` opens a style: every `{x_campfire_track}` after it, up to the next style
   line or the text's end, is one of its tracks, wherever it stands. A track line before every style line belongs to
   none and is left alone. Its value is attributes as ChordPro writes them, a value quoted or bare (up to whitespace); a
@@ -81,11 +84,12 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   it in the style, else before the first track line, else after the style line. An unchanged style is the text itself,
   byte for byte.
 - `withStyleRenamed` rewrites the `name` of every style line of the name, where it stands (a bare-name line becomes
-  `name="…"`), so a shadowed one never takes the old name's place, and the `{x_campfire_backing}` line where it names
-  that style. A new name that is empty or already a
+  `name="…"`), so a shadowed one never takes the old name's place, and the `{x_campfire_backing}` line and every
+  section's groove naming that style. A new name that is empty or already a
   style's changes nothing, so a rename never hides one style behind another.
 - `withoutStyle` takes out every style of the name (style and track lines), so a shadowed one never takes its place,
-  and the `{x_campfire_backing}` line naming it, so the song never falls to a built-in of that id by surprise.
+  and the `{x_campfire_backing}` line and sections' grooves naming it, so nothing falls to a built-in of that id by
+  surprise. `withStyleReplaced` puts another style wherever one played, `withStyleReferenced` a built-in's id.
 - `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
   writes the tracks the groovebox edits at another number of steps a bar, each step kept at its time where the new bar
   has one (`BackingRegridTest`), so the grid's steps per beat is written as steps and needs no attribute.

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.backing
 
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.GridSectionGrooves
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -148,7 +150,8 @@ public object ChordProBacking {
     /**
      * [text] with the styles named [name] named [newName] instead, both as [BackingStyle.normalized] writes a name:
      * the `name` of every style line of that name rewritten where it stands, every other attribute and every other line
-     * kept as written, and the `{x_campfire_backing}` line renamed with them where it names that style. Every line of
+     * kept as written, and the `{x_campfire_backing}` line and every section's groove ([ChordProGridSections.withGroove])
+     * renamed with them where they name that style. Every line of
      * the name is renamed, not the first alone, since a later one would otherwise take the old name's place. [text]
      * itself where no style has that name, or the new one is empty or already a style's (its own included), so that a
      * rename never hides one style behind another.
@@ -162,15 +165,16 @@ public object ChordProBacking {
         val edit = BackingEdit()
         renamedBlocks.forEach { block -> edit.replace(block.styleLine, BackingStyleLines.renamed(block.styleLine.directive?.value, typed)) }
         val renamed = edit.applyTo(text)
-        return if (playedStyleName(text) == normalized) withStyleName(renamed, typed) else renamed
+        val named = if (playedStyleName(text) == normalized) withStyleName(renamed, typed) else renamed
+        return GridSectionGrooves.withGroovesRenamed(named, normalized, typed)
     }
 
     /**
      * [text] without the styles named [name] (as [BackingStyle.normalized] writes it): each one's style line and track
      * lines taken out, every other line kept as written. Every style of the name goes, not the first alone, since a
      * later one would otherwise take its place, and a second call remove that too. Where the `{x_campfire_backing}` line
-     * names it, that line goes as well, so that the song never plays a built-in of that id instead by surprise; the
-     * caller names the next style.
+     * names it, that line goes as well, and so does every section's groove naming it, so that neither the song nor a
+     * section ever plays a built-in of that id instead by surprise; the caller names the next style.
      */
     public fun withoutStyle(text: String, name: String): String {
         val normalized = BackingNormalization.name(name)
@@ -179,7 +183,37 @@ public object ChordProBacking {
         val edit = BackingEdit()
         removed.forEach { block -> (listOf(block.styleLine) + block.trackLines).forEach { edit.replace(it, newLine = null) } }
         val without = edit.applyTo(text)
-        return if (playedStyleName(text) == normalized) withStyleName(without, null) else without
+        val unnamed = if (playedStyleName(text) == normalized) withStyleName(without, null) else without
+        return GridSectionGrooves.withGroovesRenamed(unnamed, normalized, null)
+    }
+
+    /**
+     * [text] playing [style], normalized, wherever it played the styles named [name]: those taken out, the
+     * `{x_campfire_backing}` line and every section's groove naming [name] naming [style] instead, and [style] written as
+     * [withStyle] writes it, over a style of its name where there is one. So a groove replaced is replaced for every
+     * section playing it, and none is left naming one that is gone.
+     */
+    public fun withStyleReplaced(text: String, name: String, style: BackingStyle): String {
+        val normalized = style.normalized()
+        return withStyle(withNamesMoved(text, name, normalized.name), normalized)
+    }
+
+    /**
+     * [text] naming [reference] (a built-in's id) wherever it named the styles named [name], those taken out: how a style
+     * equal to a built-in is written into a song, by the id alone.
+     */
+    public fun withStyleReferenced(text: String, name: String, reference: String): String = withNamesMoved(text, name, reference)
+
+    /** [text] without the styles named [name], every line naming one (the song's and the sections') naming [newName]. */
+    private fun withNamesMoved(text: String, name: String, newName: String): String {
+        val from = BackingNormalization.name(name)
+        val to = BackingNormalization.name(newName)
+        val edit = BackingEdit()
+        blocksIn(text).filter { it.name == from }.forEach { block -> (listOf(block.styleLine) + block.trackLines).forEach { edit.replace(it, newLine = null) } }
+        val without = edit.applyTo(text)
+        if (from == to) return without
+        val named = if (playedStyleName(without) == from) withStyleName(without, to) else without
+        return GridSectionGrooves.withGroovesRenamed(named, from, to)
     }
 
     /** The name [text] plays, as [styleNameOf] reads it and [BackingStyle.normalized] writes it, or null for none. */

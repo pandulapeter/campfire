@@ -22,4 +22,9 @@ public data class GridSection(
      * a volta), which a number of passes cannot say and [ChordProGridSections.withPasses] leaves as written.
      */
     val passes: Int?,
+    /**
+     * The groove it plays, as its start line names it ([ChordProGridSections.withGroove]): a style's name or a built-in's
+     * id, or null where it names none and plays the song's.
+     */
+    val groove: String? = null,
 )

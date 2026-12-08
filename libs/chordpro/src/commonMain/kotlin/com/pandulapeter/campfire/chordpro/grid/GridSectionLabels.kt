@@ -64,13 +64,14 @@ internal object GridSectionLabels {
     }
 
     /** Where the run of whitespace ending at [index] starts, so that a label taken out takes the space before it along. */
-    private fun String.spacesBefore(index: Int): Int {
+    fun String.spacesBefore(index: Int): Int {
         var start = index
         while (start > 0 && this[start - 1].isWhitespace()) start--
         return start
     }
 
-    private fun quoted(text: String) = when {
+    /** [text] as an attribute's value, in whichever quote it does not hold, a double one dropped where it holds both. */
+    fun quoted(text: String) = when {
         '"' !in text -> "\"$text\""
         '\'' !in text -> "'$text'"
         else -> "\"" + text.filterNot { it == '"' } + "\""

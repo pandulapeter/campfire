@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -40,14 +41,37 @@ public object ChordProGridSections {
             label = GridShapes.labelOf(span.directiveValue),
             bars = ChordProGridWriter.barsOf(edit),
             passes = GridSectionPasses.passesOf(edit.written),
+            groove = GridSectionGrooves.grooveOf(span.directiveValue),
         )
     }
+
+    /**
+     * The groove each grid of [text] holding a line names ([GridSection.groove]), by its environment, read without its
+     * bars: what a player needs to arrange each section in its own.
+     */
+    public fun groovesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map { GridSectionGrooves.grooveOf(it.directiveValue) }
 
     /** [text] with the grid [environment] named [label], or named nothing where that is null or blank. */
     public fun withLabel(text: String, environment: Int, label: String?): String {
         val span = spanOf(text, environment) ?: return text
         val lines = ChordProLines.splitLines(text).toMutableList()
         val directive = GridSectionLabels.directiveOf(span.directiveName, span.directiveValue, label)
+        lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /**
+     * [text] with the grid [environment] playing [groove] (a style's name or a built-in's id, written as a style's name is
+     * written), an attribute of its start line (`{start_of_grid: label="Chorus" x_campfire_backing="Funk"}`), every other
+     * thing the line says kept; or naming none where that is null or blank, when it plays the song's groove. The groove
+     * goes wherever the section's lines go: a duplicate plays it too, a move takes it along.
+     */
+    public fun withGroove(text: String, environment: Int, groove: String?): String {
+        val span = spanOf(text, environment) ?: return text
+        val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
+        if (GridSectionGrooves.grooveOf(span.directiveValue) == wanted) return text
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val directive = GridSectionGrooves.directiveOf(span.directiveName, span.directiveValue, wanted)
         lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
         return ChordProLines.joinLines(lines, text)
     }

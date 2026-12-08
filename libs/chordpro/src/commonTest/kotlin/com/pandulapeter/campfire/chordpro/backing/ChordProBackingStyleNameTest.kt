@@ -79,7 +79,7 @@ class ChordProBackingStyleNameTest {
     }
 
     @Test
-    fun `an attribute on a grid’s start line survives every writer of the style name`() {
+    fun `a section’s groove survives the song’s style name and follows a rename or a removal of its style`() {
         val start = "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"
         val text = listOf(
             "{x_campfire_backing: Funk}",
@@ -92,9 +92,9 @@ class ChordProBackingStyleNameTest {
         listOf(
             ChordProBacking.withStyleName(text, "Rock"),
             ChordProBacking.withStyleName(text, null),
-            ChordProBacking.withStyleRenamed(text, "Funk", "Soul"),
-            ChordProBacking.withoutStyle(text, "Funk"),
         ).forEach { edited -> assertEquals(listOf(start, "| G |", "{end_of_grid}"), edited.lines().takeLast(3)) }
+        assertEquals("{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Soul\"}", ChordProBacking.withStyleRenamed(text, "Funk", "Soul").lines()[3])
+        assertEquals("{start_of_grid: label=\"Chorus\"}", ChordProBacking.withoutStyle(text, "Funk").lines()[0])
     }
 
     @Test
