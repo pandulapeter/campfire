@@ -70,7 +70,6 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.metronome.SoundLifetime
 import com.pandulapeter.campfire.presentation.ui.dialogs.SavedDialogRestorer
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.requestLibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
@@ -500,7 +499,7 @@ class CampfireViewModel(
         clearEditorDraft = editorSession::clearEditorDraft,
         followMetronomeRename = { from, to -> followPlayersRename(from, to) },
         followScreensRename = navigator::followSongRename,
-        closeScreensShowing = { navigator.closeScreensShowing(it) },
+        closeScreensShowing = { closeScreensShowingDeletedSong(it) },
         followReportedFileNames = importReportState::followReportedFileNames,
         getSongContent = getSongContent,
         createSongFile = createSong,

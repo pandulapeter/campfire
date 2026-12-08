@@ -883,6 +883,12 @@
     <string name="backing_bar_parts">חלקי התיבה</string>
     <string name="backing_bar_halves">שני אקורדים בחלק זה</string>
     <string name="backing_bar_hold">האקורד הקודם</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">אקורדים מהשיר</string>
+    <string name="chart_from_chords_bars_per_chord">תיבות לכל אקורד</string>
+    <string name="chart_from_chords_fewer_bars">פחות תיבות ל־%1$s</string>
+    <string name="chart_from_chords_more_bars">יותר תיבות ל־%1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">הפסקה</string>
     <string name="backing_step_hit">מכה</string>
@@ -1175,6 +1181,7 @@
     <string name="song_editor_tab_any_instrument">כל כלי</string>
     <string name="song_editor_section_grid">גריד</string>
     <string name="song_editor_section_strum_pattern">תבנית פריטה</string>
+    <string name="song_editor_insert_backing_style">סגנון ליווי</string>
     <string name="song_editor_insert_bar_line">קו תיבה</string>
     <string name="song_editor_section_abc">תווים</string>
     <string name="song_editor_insert_image">תמונה</string>

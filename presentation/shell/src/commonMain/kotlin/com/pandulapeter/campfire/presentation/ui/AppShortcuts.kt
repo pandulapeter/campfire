@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.ui.input.key.Key
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.SongBacking
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -84,7 +85,7 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE
     }
 
-    /** Ctrl / Cmd + Shift + S on the Backing screen, see [saveBackingAsNewByKey]. */
+    /** Ctrl / Cmd + Shift + S on the Backing screen and Edit backing, see [saveBackingAsNewByKey]. */
     data object SaveBackingAsNew : AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE_AS_NEW
     }
@@ -147,7 +148,11 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
         is CampfireDestination.EditBacking -> saveSongBackingByKey()
         else -> exportSetlistByKey()
     }
-    AppShortcut.SaveBackingAsNew -> top == CampfireDestination.Backing && saveBackingAsNewByKey()
+    AppShortcut.SaveBackingAsNew -> when (top) {
+        CampfireDestination.Backing -> saveBackingAsNewByKey(metronomeController.backingSession.draft)
+        is CampfireDestination.EditBacking -> songBacking.edited.value?.session?.draft?.let(::saveBackingAsNewByKey) == true
+        else -> false
+    }
     is AppShortcut.SelectScreen -> selectScreenByKey(shortcut.keyShortcut)
     // A field types the `?` from an event after its key-down on the desktop and on iOS, so the key-down reaches here.
     is AppShortcut.ShowKeyboardShortcuts -> if (shortcut.keyShortcut == KeyShortcut.SHORTCUTS_QUESTION_MARK && dialogHost.overlayState.isTextBeingTyped) false else showKeyboardShortcutsByKey()
@@ -209,12 +214,15 @@ private fun CampfireViewModel.saveSongBackingByKey(): Boolean {
     return true
 }
 
-/** The Backing screen's Save as new… ([BackingGrooves.saveAsNew]), under the rules of its Save ([saveBackingByKey]). */
-private fun CampfireViewModel.saveBackingAsNewByKey(): Boolean {
+/**
+ * Save as new… of the groove of [draft] ([BackingGrooves.saveAsNew]), the Backing screen's or Edit backing's, under the
+ * rules of the Backing screen's Save ([saveBackingByKey]).
+ */
+private fun CampfireViewModel.saveBackingAsNewByKey(draft: BackingDraft): Boolean {
     val overlayState = dialogHost.overlayState
     if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println("Keyboard: backing save as new")
-    backingGrooves.saveAsNew()
+    backingGrooves.saveAsNew(from = draft)
     return true
 }
 

@@ -875,6 +875,12 @@
     <string name="backing_bar_parts">Części taktu</string>
     <string name="backing_bar_halves">Dwa akordy w tej części</string>
     <string name="backing_bar_hold">Poprzedni akord</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Akordy z piosenki</string>
+    <string name="chart_from_chords_bars_per_chord">Taktów na akord</string>
+    <string name="chart_from_chords_fewer_bars">Mniej taktów dla %1$s</string>
+    <string name="chart_from_chords_more_bars">Więcej taktów dla %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Uderzenie</string>
@@ -1168,6 +1174,7 @@
     <string name="song_editor_tab_any_instrument">Dowolny instrument</string>
     <string name="song_editor_section_grid">Siatka</string>
     <string name="song_editor_section_strum_pattern">Schemat bicia</string>
+    <string name="song_editor_insert_backing_style">Styl podkładu</string>
     <string name="song_editor_insert_bar_line">Kreska taktowa</string>
     <string name="song_editor_section_abc">Nuty</string>
     <string name="song_editor_insert_image">Obraz</string>

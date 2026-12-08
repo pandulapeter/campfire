@@ -66,12 +66,16 @@ class BackingGrooves(
     /** The question a save is waiting on, or null. */
     val saving: StateFlow<GrooveSaving?> = _saving.asStateFlow()
 
+    /** The draft the question in [saving] was asked for: the groovebox's, or a song's on Edit backing ([saveAsNew]). */
+    private var askedFor: BackingDraft = draft
+
     /**
      * Save: over the library groove the draft came from, only where its file still holds what it was opened with
      * ([GrooveSaving.Changed] where it changed meanwhile); a built-in, none, or a groove sync deleted or renamed is
      * Save as new… instead.
      */
     fun save() {
+        askedFor = draft
         val style = draft.current?.let { draft.readingOf(it).style } ?: return
         val target = saveTargetOf(draft.origin.value, grooves.value) ?: return saveAsNew()
         messageSink.launchLibraryChange("Groove saved") {
@@ -88,14 +92,20 @@ class BackingGrooves(
         }
     }
 
-    /** Save as new…: asks the groove a name, its own offered. */
-    fun saveAsNew() {
-        val style = draft.current?.let { draft.readingOf(it).style } ?: return
+    /**
+     * Save as new…: asks the groove a name, its own offered. [from] is the groovebox's draft, or Edit backing's on a song
+     * (the song's style kept as a library groove for other songs), whose style is saved as it is, its name in the song
+     * and its origin untouched; one playing no style of its own has nothing to save.
+     */
+    fun saveAsNew(from: BackingDraft = draft) {
+        val style = from.current?.let { from.readingOf(it).style } ?: return
+        askedFor = from
         _saving.value = GrooveSaving.Naming(isSong = false, name = style.name)
     }
 
     /** Save as song…: asks the song a title. */
     fun saveAsSong() {
+        askedFor = draft
         _saving.value = GrooveSaving.Naming(isSong = true, name = "")
     }
 
@@ -160,15 +170,20 @@ class BackingGrooves(
     }
 
     private fun writeNamed(name: String, fileName: String?, breadcrumb: String) {
-        val style = draft.current?.let { draft.readingOf(it).style } ?: return
+        val source = askedFor
+        val style = source.current?.let { source.readingOf(it).style } ?: return
         val named = style.copy(name = name).normalized()
         messageSink.launchLibraryChange("Groove saved as new") {
-            println(breadcrumb)
+            println(if (source === draft) breadcrumb else "$breadcrumb from a song")
             val saved = useCases.saveGroove(style = named, fileName = fileName, expectedText = null) ?: return@launchLibraryChange
-            // The draft takes the name it was saved under, so that it reads as the groove it now is; an undo puts the
-            // old name back with the origin it had.
-            draft.update { BackingDraftText.withStyle(it, named) }?.let(player::update)
-            onSaved(saved)
+            if (source === draft) {
+                // The draft takes the name it was saved under, so that it reads as the groove it now is; an undo puts the
+                // old name back with the origin it had.
+                draft.update { BackingDraftText.withStyle(it, named) }?.let(player::update)
+                onSaved(saved)
+            } else {
+                messageSink.sendMessage(Message.GrooveSaved)
+            }
         }
     }
 

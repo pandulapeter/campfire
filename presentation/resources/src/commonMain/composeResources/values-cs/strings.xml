@@ -880,6 +880,12 @@
     <string name="backing_bar_parts">Části taktu</string>
     <string name="backing_bar_halves">Dva akordy v této části</string>
     <string name="backing_bar_hold">Předchozí akord</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Akordy z písně</string>
+    <string name="chart_from_chords_bars_per_chord">Taktů na akord</string>
+    <string name="chart_from_chords_fewer_bars">Méně taktů pro %1$s</string>
+    <string name="chart_from_chords_more_bars">Více taktů pro %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauza</string>
     <string name="backing_step_hit">Úder</string>
@@ -1173,6 +1179,7 @@
     <string name="song_editor_tab_any_instrument">Libovolný nástroj</string>
     <string name="song_editor_section_grid">Mřížka</string>
     <string name="song_editor_section_strum_pattern">Rytmus úderů</string>
+    <string name="song_editor_insert_backing_style">Styl doprovodu</string>
     <string name="song_editor_insert_bar_line">Taktová čára</string>
     <string name="song_editor_section_abc">Noty</string>
     <string name="song_editor_insert_image">Obrázek</string>

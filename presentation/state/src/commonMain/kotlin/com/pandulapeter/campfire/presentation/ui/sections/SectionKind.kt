@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.sections
 
+import com.pandulapeter.campfire.chordpro.grid.SungSection
+import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
@@ -53,5 +55,19 @@ fun sectionKindOf(label: String?, names: Map<SectionKind, String>): SectionKind?
  */
 fun sectionLabelOf(kind: SectionKind?, name: String?, names: Map<SectionKind, String>): String? =
     name?.trim()?.takeIf { it.isNotEmpty() } ?: kind?.let(names::get)
+
+/**
+ * What a chart's section made of a song's [section] is labelled with (Chart from chords): the song's label where it gives
+ * one, else its kind's name in the reader's language ([names]), a kind the editor has no name for in the song's own
+ * wording, capitalized ("Interlude"); a paragraph, of no kind, none.
+ */
+fun sungSectionLabelOf(section: SungSection, names: Map<SectionKind, String>): String? = section.label?.trim()?.takeIf { it.isNotEmpty() }
+    ?: when (val type = section.type) {
+        SectionType.Verse -> names[SectionKind.VERSE]
+        SectionType.Chorus -> names[SectionKind.CHORUS]
+        SectionType.Bridge -> names[SectionKind.BRIDGE]
+        is SectionType.Custom -> sectionKindOf(type.name, names)?.let(names::get) ?: type.name.replace('_', ' ').replaceFirstChar { it.uppercaseChar() }
+        SectionType.Paragraph -> null
+    }
 
 private fun comparable(text: String) = text.filterNot { it.isWhitespace() || it == '-' || it == '_' }.lowercase()

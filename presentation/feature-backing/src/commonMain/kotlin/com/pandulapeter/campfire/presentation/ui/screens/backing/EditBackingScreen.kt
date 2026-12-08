@@ -25,7 +25,9 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
@@ -48,13 +50,15 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
+import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * Edit backing: the Backing screen's workbench ([BackingWorkbench]) on a song's whole file, under a bar of the song's
  * title, a back arrow (asking first about unsaved changes, `SongBacking.unsavedChangesQuestion`), and Save, enabled
  * while the working text differs from the song's. Its tempo is the song's override on this device, never written; its
- * menu holds New groove and the Preferences alone. The working text appears once it has been read.
+ * menu holds Save as new… (the song's style kept as a library groove), New groove, and the Preferences. The working
+ * text appears once it has been read, under Chart from chords where the song has chords but no grid.
  */
 @Composable
 fun EditBackingScreen(
@@ -72,6 +76,8 @@ fun EditBackingScreen(
     val isSaving by songBacking.isSaving.collectAsStateWithLifecycle()
     val songs by holders.libraryState.songsByFileName.collectAsStateWithLifecycle()
     ChangedOnDiskQuestion(songBacking)
+    ChartFromChordsHost(songBacking = songBacking, userPreferences = holders.userPreferences)
+    GrooveSavingHost(grooves = holders.backingGrooves)
     Column(modifier = modifier.fillMaxSize()) {
         EditBackingTopAppBar(
             title = songs[songFileName]?.title.orEmpty(),
@@ -90,7 +96,7 @@ fun EditBackingScreen(
     }
 }
 
-/** The workbench on the song's [session], its tempo this device's override of the song's and its menu without saves. */
+/** The workbench on the song's [session], its tempo this device's override of the song's and its menu without the groovebox's own saves. */
 @Composable
 private fun EditBackingWorkbench(
     holders: EditBackingHolders,
@@ -119,7 +125,7 @@ private fun EditBackingWorkbench(
         menu = {
             BackingMenu(
                 onSave = null,
-                onSaveAsNew = null,
+                onSaveAsNew = { holders.backingGrooves.saveAsNew(from = session.draft) },
                 onSaveAsSong = null,
                 onNewGroove = rememberNewGroove(session),
                 onStartOver = null,
@@ -167,6 +173,22 @@ private fun EditBackingTopAppBar(
         )
     },
 )
+
+/** Chart from chords over Edit backing on a song with chords but no grid, while it waits on an answer. */
+@Composable
+private fun ChartFromChordsHost(
+    songBacking: SongBacking,
+    userPreferences: StateFlow<UserPreferences?>,
+) {
+    val sections by songBacking.chartFromChords.collectAsStateWithLifecycle()
+    val preferences by userPreferences.collectAsStateWithLifecycle()
+    ChartFromChordsSheet(
+        sections = sections ?: return,
+        notation = (preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation(),
+        onCreate = songBacking::createChart,
+        onDismiss = songBacking::skipChart,
+    )
+}
 
 /**
  * The question Save asks where the song's file changed since Edit backing read it: Save over it writes the whole working

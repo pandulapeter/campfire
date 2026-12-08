@@ -842,6 +842,12 @@
     <string name="backing_bar_parts">Parties de la mesure</string>
     <string name="backing_bar_halves">Deux accords dans cette partie</string>
     <string name="backing_bar_hold">Accord précédent</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Grille à partir des accords</string>
+    <string name="chart_from_chords_bars_per_chord">Mesures par accord</string>
+    <string name="chart_from_chords_fewer_bars">Moins de mesures pour %1$s</string>
+    <string name="chart_from_chords_more_bars">Plus de mesures pour %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Silence</string>
     <string name="backing_step_hit">Frappe</string>
@@ -1133,6 +1139,7 @@
     <string name="song_editor_tab_any_instrument">Tout instrument</string>
     <string name="song_editor_section_grid">Grille</string>
     <string name="song_editor_section_strum_pattern">Rythmique</string>
+    <string name="song_editor_insert_backing_style">Style d’accompagnement</string>
     <string name="song_editor_insert_bar_line">Barre de mesure</string>
     <string name="song_editor_section_abc">Partition</string>
     <string name="song_editor_insert_image">Image</string>

@@ -839,6 +839,12 @@
     <string name="backing_bar_parts">Delen van de maat</string>
     <string name="backing_bar_halves">Twee akkoorden in dit deel</string>
     <string name="backing_bar_hold">Vorig akkoord</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Akkoorden uit het lied</string>
+    <string name="chart_from_chords_bars_per_chord">Maten per akkoord</string>
+    <string name="chart_from_chords_fewer_bars">Minder maten voor %1$s</string>
+    <string name="chart_from_chords_more_bars">Meer maten voor %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Rust</string>
     <string name="backing_step_hit">Slag</string>
@@ -1129,6 +1135,7 @@
     <string name="song_editor_tab_any_instrument">Elk instrument</string>
     <string name="song_editor_section_grid">Raster</string>
     <string name="song_editor_section_strum_pattern">Slagpatroon</string>
+    <string name="song_editor_insert_backing_style">Begeleidingsstijl</string>
     <string name="song_editor_insert_bar_line">Maatstreep</string>
     <string name="song_editor_section_abc">Bladmuziek</string>
     <string name="song_editor_insert_image">Afbeelding</string>

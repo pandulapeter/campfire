@@ -840,6 +840,12 @@
     <string name="backing_bar_parts">Partes do compasso</string>
     <string name="backing_bar_halves">Dois acordes nesta parte</string>
     <string name="backing_bar_hold">Acorde anterior</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Acordes da música</string>
+    <string name="chart_from_chords_bars_per_chord">Compassos por acorde</string>
+    <string name="chart_from_chords_fewer_bars">Menos compassos de %1$s</string>
+    <string name="chart_from_chords_more_bars">Mais compassos de %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Batida</string>
@@ -1130,6 +1136,7 @@
     <string name="song_editor_tab_any_instrument">Qualquer instrumento</string>
     <string name="song_editor_section_grid">Grade</string>
     <string name="song_editor_section_strum_pattern">Batida</string>
+    <string name="song_editor_insert_backing_style">Estilo de base</string>
     <string name="song_editor_insert_bar_line">Barra de compasso</string>
     <string name="song_editor_section_abc">Partitura</string>
     <string name="song_editor_insert_image">Imagem</string>

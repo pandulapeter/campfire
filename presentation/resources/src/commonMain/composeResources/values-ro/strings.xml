@@ -884,6 +884,12 @@
     <string name="backing_bar_parts">Părțile măsurii</string>
     <string name="backing_bar_halves">Două acorduri în această parte</string>
     <string name="backing_bar_hold">Acordul anterior</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Acorduri din cântec</string>
+    <string name="chart_from_chords_bars_per_chord">Măsuri pe acord</string>
+    <string name="chart_from_chords_fewer_bars">Mai puține măsuri pentru %1$s</string>
+    <string name="chart_from_chords_more_bars">Mai multe măsuri pentru %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pauză</string>
     <string name="backing_step_hit">Lovitură</string>
@@ -1177,6 +1183,7 @@
     <string name="song_editor_tab_any_instrument">Orice instrument</string>
     <string name="song_editor_section_grid">Grilă</string>
     <string name="song_editor_section_strum_pattern">Model de ritm</string>
+    <string name="song_editor_insert_backing_style">Stil de acompaniament</string>
     <string name="song_editor_insert_bar_line">Bară de măsură</string>
     <string name="song_editor_section_abc">Partitură</string>
     <string name="song_editor_insert_image">Imagine</string>

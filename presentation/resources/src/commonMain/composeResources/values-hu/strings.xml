@@ -839,6 +839,12 @@
     <string name="backing_bar_parts">Az ütem részei</string>
     <string name="backing_bar_halves">Két akkord ebben a részben</string>
     <string name="backing_bar_hold">Előző akkord</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Akkordok a dalból</string>
+    <string name="chart_from_chords_bars_per_chord">Ütem akkordonként</string>
+    <string name="chart_from_chords_fewer_bars">Kevesebb ütem: %1$s</string>
+    <string name="chart_from_chords_more_bars">Több ütem: %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Szünet</string>
     <string name="backing_step_hit">Ütés</string>
@@ -1128,6 +1134,7 @@
     <string name="song_editor_tab_any_instrument">Bármely hangszer</string>
     <string name="song_editor_section_grid">Rács</string>
     <string name="song_editor_section_strum_pattern">Pengetésminta</string>
+    <string name="song_editor_insert_backing_style">Kíséret stílusa</string>
     <string name="song_editor_insert_bar_line">Ütemvonal</string>
     <string name="song_editor_section_abc">Kotta</string>
     <string name="song_editor_insert_image">Kép</string>

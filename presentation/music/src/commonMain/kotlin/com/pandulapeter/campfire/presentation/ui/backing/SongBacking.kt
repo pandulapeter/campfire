@@ -10,6 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.NewGridSection
+import com.pandulapeter.campfire.chordpro.grid.SungSection
 import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.groove.StoredSongBacking
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -50,7 +54,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * asking first where the file changed meanwhile ([isChangedOnDisk]).
  *
  * One song at a time: opened by the screen as it is shown ([open]), let go of once no Edit backing is on the back stack,
- * its slot cleared with it unless something is still unsaved, which the next launch reopens ([startRecovery]).
+ * its slot cleared with it unless something is still unsaved, which the next launch reopens ([startRecovery]), and at
+ * once where the song is deleted ([forgetDeletedSong]). A song with chords but no grid is offered Chart from chords as
+ * it opens ([chartFromChords]).
  *
  * @param builtIns The built-in styles, read once (`BackingGrooves.builtIns`).
  */
@@ -95,6 +101,15 @@ class SongBacking(
         edited?.let { overrides.effectiveTempoOf(songFileName = it.fileName, setlistFileName = null) }
     }.asState(scope, null)
 
+    private val _chartFromChords = MutableStateFlow<List<SungSection>?>(null)
+
+    /**
+     * The sections a song with chords but no grid is sung in, which Chart from chords offers as Edit backing opens on its
+     * file ([createChart], [skipChart]), null once answered and where it is not offered: a song with a grid, or none
+     * with a chord, and a working text reopened, which has its chart already.
+     */
+    val chartFromChords: StateFlow<List<SungSection>?> = _chartFromChords.asStateFlow()
+
     /** The song being opened, so that a second composition of the screen does not read it again. */
     private var opening: String? = null
 
@@ -118,7 +133,9 @@ class SongBacking(
         scope.launch {
             try {
                 val stored = loadStored()?.takeIf { it.fileName == fileName && it.text != it.openedText }
+                var sung: List<SungSection>? = null
                 val start = stored ?: songTextStore.readSongText(fileName)?.let { fileText ->
+                    sung = sungSectionsWithoutGridOf(fileText)
                     val opened = SongBackingText.openedTextOf(fileText, builtIns(), SongBackingText.startingChartOf(sectionLabel))
                     StoredSongBacking(fileName = fileName, fileText = fileText, openedText = opened, text = opened)
                 }
@@ -133,10 +150,38 @@ class SongBacking(
                 val session = BackingSession(draft = draft, player = metronomeController.backingPlayer, played = ::played)
                 _edited.value = EditedSongBacking(fileName = fileName, fileText = start.fileText, openedText = start.openedText, session = session)
                 metronomeController.songBackingSession = session
+                _chartFromChords.value = sung?.takeIf { it.isNotEmpty() }?.also { println("Chart from chords offered") }
             } finally {
                 if (opening == fileName) opening = null
             }
         }
+    }
+
+    /** The sections of a song holding [text] that Chart from chords offers: none where it has a grid already. */
+    private fun sungSectionsWithoutGridOf(text: String) =
+        if (ChordProGridSections.sectionsOf(text).isEmpty()) ChordProChartFromChords.sungSectionsOf(BackingDraftReading(text).song) else null
+
+    /**
+     * Chart from chords' Create: [chart] above the song's first section in place of the empty Verse Edit backing opened
+     * with, the song's style as it opened ([SongBackingText.openedTextOf]); one undo step, written into the file only by
+     * Save. [barsPerChord] only names the sheet's choice in the breadcrumb.
+     */
+    fun createChart(chart: List<NewGridSection>, barsPerChord: Int) {
+        val edited = _edited.value ?: return
+        if (_chartFromChords.value == null || chart.isEmpty()) return
+        _chartFromChords.value = null
+        println("Chart from chords created: ${chart.size} sections, $barsPerChord bars per chord")
+        scope.launch {
+            val text = SongBackingText.openedTextOf(edited.fileText, builtIns(), chart)
+            if (_edited.value?.session == edited.session) edited.session.draft.update { text }?.let(edited.session::heard)
+        }
+    }
+
+    /** Chart from chords put away without Create: the song stays on the empty Verse it opened with. */
+    fun skipChart() {
+        if (_chartFromChords.value == null) return
+        println("Chart from chords skipped")
+        _chartFromChords.value = null
     }
 
     /** What the player hears of [text]: the song at its tempo on this device, which the file never holds. */
@@ -216,8 +261,7 @@ class SongBacking(
         println("Edit backing discarded")
         dialogHost.dismissDialog()
         slotWrite.set(Slot(null))
-        _edited.value = null
-        metronomeController.songBackingSession = null
+        letGo()
         navigator.popBackStack()
     }
 
@@ -225,6 +269,23 @@ class SongBacking(
     fun cancelLeaving() {
         println("Edit backing's unsaved changes question answered: cancel")
         dialogHost.dismissDialog()
+    }
+
+    /**
+     * Lets go of Edit backing open on [fileName], a song just deleted, its working text dropped with it rather than kept
+     * for the next launch, which would find no song to reopen it over; before the screens showing it are closed.
+     */
+    fun forgetDeletedSong(fileName: String) {
+        if (_edited.value?.fileName != fileName) return
+        println("Edit backing's song deleted: working text dropped")
+        slotWrite.set(Slot(null))
+        letGo()
+    }
+
+    private fun letGo() {
+        _edited.value = null
+        _chartFromChords.value = null
+        metronomeController.songBackingSession = null
     }
 
     /** Follows the song's file renamed from [from] to [to] (`SongFilesController`), keeping Edit backing open on it. */
@@ -271,8 +332,7 @@ class SongBacking(
         if (stack.any { it is CampfireDestination.EditBacking }) return
         if (_edited.value == null) return
         if (!isUnsaved.value) slotWrite.set(Slot(null))
-        _edited.value = null
-        metronomeController.songBackingSession = null
+        letGo()
     }
 
     /** Hands a tempo stepped on this device to the backing playing, from the next beat. */

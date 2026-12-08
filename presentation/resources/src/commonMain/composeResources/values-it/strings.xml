@@ -839,6 +839,12 @@
     <string name="backing_bar_parts">Parti della battuta</string>
     <string name="backing_bar_halves">Due accordi in questa parte</string>
     <string name="backing_bar_hold">Accordo precedente</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Accordi dalla canzone</string>
+    <string name="chart_from_chords_bars_per_chord">Battute per accordo</string>
+    <string name="chart_from_chords_fewer_bars">Meno battute di %1$s</string>
+    <string name="chart_from_chords_more_bars">Più battute di %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Pausa</string>
     <string name="backing_step_hit">Colpo</string>
@@ -1129,6 +1135,7 @@
     <string name="song_editor_tab_any_instrument">Qualsiasi strumento</string>
     <string name="song_editor_section_grid">Griglia</string>
     <string name="song_editor_section_strum_pattern">Pennata ritmica</string>
+    <string name="song_editor_insert_backing_style">Stile della base</string>
     <string name="song_editor_insert_bar_line">Stanghetta</string>
     <string name="song_editor_section_abc">Spartito</string>
     <string name="song_editor_insert_image">Immagine</string>

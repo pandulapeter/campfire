@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.presentation.ui.backing.SongBacking
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import kotlinx.coroutines.flow.filterNotNull
@@ -42,6 +43,15 @@ internal fun CampfireViewModel.songBackingOf(useCases: LibraryUseCases, pendingW
 internal fun CampfireViewModel.unsavedChangesQuestionOver(top: CampfireDestination?): DialogType? = when {
     top is CampfireDestination.SongEditor && editorSession.hasUnsavedEditorChanges.value -> DialogType.UnsavedChanges
     else -> songBacking.unsavedChangesQuestion(top)
+}
+
+/**
+ * Closes the screens showing the song file [fileName] that has just been deleted, Edit backing open on it letting go of
+ * its working text first, which would otherwise wait for a launch with no song to reopen it over.
+ */
+internal fun CampfireViewModel.closeScreensShowingDeletedSong(fileName: String) {
+    songBacking.forgetDeletedSong(fileName)
+    navigator.closeScreensShowing(fileName)
 }
 
 /** The players a song's rename reaches: the click playing for it, and Edit backing open on it. */

@@ -884,6 +884,12 @@
     <string name="backing_bar_parts">Частини такту</string>
     <string name="backing_bar_halves">Два акорди в цій частині</string>
     <string name="backing_bar_hold">Попередній акорд</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Акорди з пісні</string>
+    <string name="chart_from_chords_bars_per_chord">Тактів на акорд</string>
+    <string name="chart_from_chords_fewer_bars">Менше тактів для %1$s</string>
+    <string name="chart_from_chords_more_bars">Більше тактів для %1$s</string>
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Пауза</string>
     <string name="backing_step_hit">Удар</string>
@@ -1177,6 +1183,7 @@
     <string name="song_editor_tab_any_instrument">Будь-який інструмент</string>
     <string name="song_editor_section_grid">Сітка</string>
     <string name="song_editor_section_strum_pattern">Ритм бою</string>
+    <string name="song_editor_insert_backing_style">Стиль акомпанементу</string>
     <string name="song_editor_insert_bar_line">Тактова риска</string>
     <string name="song_editor_section_abc">Ноти</string>
     <string name="song_editor_insert_image">Зображення</string>

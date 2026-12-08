@@ -36,8 +36,9 @@ import org.jetbrains.compose.resources.painterResource
  * Save as new… where the groove has no library file to write over), Save as new… (Ctrl / Cmd + Shift + S), Save as
  * song…, New groove (a blank groove in place of the draft's, the rest of the draft kept, one undo step), Start over (the
  * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
- * the pill has no room for more buttons. Edit backing has no groove saves and no Start over (each left null): its Save
- * writes the song, in its bar, and the song it opened on is what Discard goes back to.
+ * the pill has no room for more buttons. Edit backing has no Save, Save as song…, or Start over (each left null): its
+ * Save writes the song, in its bar, and the song it opened on is what Discard goes back to; its Save as new… keeps the
+ * song's style as a library groove.
  */
 @Composable
 internal fun BackingMenu(

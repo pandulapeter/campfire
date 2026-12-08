@@ -843,6 +843,12 @@
     <string name="backing_bar_parts">Parts of the bar</string>
     <string name="backing_bar_halves">Two chords in this part</string>
     <string name="backing_bar_hold">Previous chord</string>
+    <!-- Chart from chords: Edit backing's sheet on a song with chords but no grid, and the editor's Grid menu entry
+         that writes a grid of the chords of the section the caret is in. -->
+    <string name="chart_from_chords">Chart from chords</string>
+    <string name="chart_from_chords_bars_per_chord">Bars per chord</string>
+    <string name="chart_from_chords_fewer_bars">Fewer bars of %1$s</string>
+    <string name="chart_from_chords_more_bars">More bars of %1$s</string>
     <!-- What a step of the Backing screen's grid can hold, as its dropdown lists it: a name, then the style's token. -->
     <string name="backing_step_choice">%1$s (%2$s)</string>
     <string name="backing_step_rest">Rest</string>
@@ -1134,6 +1140,7 @@
     <string name="song_editor_tab_any_instrument">Any instrument</string>
     <string name="song_editor_section_grid">Grid</string>
     <string name="song_editor_section_strum_pattern">Strum pattern</string>
+    <string name="song_editor_insert_backing_style">Backing style</string>
     <string name="song_editor_insert_bar_line">Bar line</string>
     <string name="song_editor_section_abc">Sheet music</string>
     <string name="song_editor_insert_image">Image</string>
