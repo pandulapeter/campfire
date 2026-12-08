@@ -165,15 +165,17 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
-    fun `a Google Drive link is not made yet and its copy is deleted`() = runTest {
+    fun `a Google Drive link is listed under its service with its file id`() = runTest {
         val driveId = "1aBcD_eFgHiJkLmNoPqRsTuVwXyZ-0123"
         val provider = FakeSyncProvider().apply { onCreateSharedLink = { SharedLinkResult.Created(SyncProviderId.GOOGLE_DRIVE, listOf(driveId)) } }
 
-        val result = repository(provider).share(SharedLinkKind.SONG, "song.cho", "Song")
+        val share = assertIs<CreateShareResult.Shared>(repository(provider).share(SharedLinkKind.SONG, "song.cho", "Song")).share
 
-        assertEquals(CreateShareResult.Failed(SharingFailure.REFUSED), result)
-        assertTrue(provider.sharedFiles.isEmpty())
-        assertNull(provider.documents[SharedLinksFormat.NAME])
+        val entry = registry(provider).links.single()
+        assertEquals(share.shareId, entry.shareId)
+        assertEquals(SyncProviderId.GOOGLE_DRIVE, entry.providerId)
+        assertEquals(listOf(driveId), entry.linkParts)
+        assertEquals(setOf(share.shareId), provider.sharedFiles.keys)
     }
 
     @Test

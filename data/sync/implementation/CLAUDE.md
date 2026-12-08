@@ -102,8 +102,9 @@ the provider holds a lock across some requests, which the action would wait for 
 Settled, the Drive is judged by ids too (`DriveLayout.settledProblems`): one live file per folder document and shared
 copy, each share naming its public copy, nothing live outside the folders read or in a duplicate folder, and no version
 only in the trash: every trashed file but a deletion's leads through its `supersededBy` marks, never in a circle, to a
-live file or a deleted one. No share reaches Drive yet (a Drive link is not made, `SERVICES_MAKING_LINKS`, the plan's P3), and
-the simulated devices keep no preferences, so no folder document is written there either.
+live file or a deleted one. The simulated devices keep no preferences, so the list of shares is the one folder document
+written there; where two library folders each hold a version of it, `DriveLayout` reads them merged, as the provider
+will leave them.
 
 The upgrade-5.2.0 test resources, here and in
 `:data:source:local:implementation`, are what the 5.2.0 release's own code wrote; never regenerate them with today's

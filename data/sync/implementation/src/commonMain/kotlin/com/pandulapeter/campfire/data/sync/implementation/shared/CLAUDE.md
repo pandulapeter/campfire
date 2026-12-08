@@ -13,7 +13,7 @@
 
 - **Registry**: `shared-links.json` at the cloud folder's root, the account's one list of shares, edited by every
   device. An entry names its service and link parts in `provider` and `parts`, both absent for Dropbox's (`fileId` and
-  `rlkey`, as older versions read them). A Google Drive link is not made yet (`SERVICES_MAKING_LINKS`).
+  `rlkey`, as older versions read them).
   - Edited only as operations (`SharedLinksRegistry.edit`): read, change, write against the revision read, and on a
     conflict all again, up to 3 times. No lock (not even the run's), no base in the index.
   - Every share an edit takes out (a stop, a replaced dead share) is noted in `stopped` (the newest 1,000), an unknown

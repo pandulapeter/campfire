@@ -401,15 +401,7 @@ internal class SharedLinksRepositoryImpl(
  * service's under its own name in `provider` and `parts`.
  */
 private fun SharedLinksEntry.withLinkParts(link: SharedLinkResult.Created) = when {
-    link.provider !in SERVICES_MAKING_LINKS -> this
     link.provider != SyncProviderId.DROPBOX -> copy(provider = link.provider.id, parts = link.parts)
     link.parts.size == 2 -> copy(fileId = link.parts[0], rlkey = link.parts[1])
     else -> this
 }
-
-/**
- * The services whose links are made. A Google Drive link is read, opened, listed, and kept current, but not made yet: a
- * Drive can hold two library folders for a while, each with a list of shares, and its listing keeps one of the two, so
- * a share listed only in the other would be lost while its public copy stays (the Google Drive plan's P3).
- */
-private val SERVICES_MAKING_LINKS = setOf(SyncProviderId.DROPBOX)
