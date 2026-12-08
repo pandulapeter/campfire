@@ -56,7 +56,7 @@ internal class BackingTextTest {
     @Test
     fun `Text shows the whole draft in a field and the choice is kept through a second start`() = runAppTest {
         openBacking()
-        tap(hasContentDescription(string(Res.string.backing_view_text)) and hasClickAction())
+        tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         onNode(draftField() and hasText("{x_campfire_style:", substring = true) and hasText(BackingDraftText.STARTING_GRID, substring = true))
             .assertExists()
@@ -66,14 +66,14 @@ internal class BackingTextTest {
         restart()
         openBacking()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasContentDescription(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap(viewChoice(Res.string.backing_view_visual))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { !isGone(Res.string.backing_groove) && onAllNodes(draftField()).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
     fun `a chord typed into a grid is read back in Visual and its run of typing is one undo step`() = runAppTest {
         openBacking()
-        tap(hasContentDescription(string(Res.string.backing_view_text)) and hasClickAction())
+        tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         val field = onNode(draftField())
         val typed = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
@@ -87,7 +87,7 @@ internal class BackingTextTest {
         waitForLibrary { storedBackingDraft()?.contains("| G . . . | Am . . . |") == true }
         draft.isTypingRestAllowed.value = true
 
-        tap(hasContentDescription(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap(viewChoice(Res.string.backing_view_visual))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(laneBar(2)).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { barChord(2) == "Am" }
 
@@ -99,7 +99,7 @@ internal class BackingTextTest {
     @Test
     fun `while the loop plays the bar heard is lit behind its text and nothing is lit while typing has not rested`() = runAppTest {
         openBacking()
-        tap(hasContentDescription(string(Res.string.backing_view_text)) and hasClickAction())
+        tap(viewChoice(Res.string.backing_view_text))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         val unlit = fieldPixels()
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
@@ -158,6 +158,9 @@ internal class BackingTextTest {
 
     private fun AppTestScope.barChord(number: Int) =
         onNode(laneBar(number)).apply { performScrollTo() }.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+
+    /** A segment of the Visual / Text choice, named by its text where the row has room for it, else by its icon. */
+    private fun AppTestScope.viewChoice(name: StringResource) = string(name).let { (hasText(it) or hasContentDescription(it)) and hasClickAction() }
 
     private fun draftField() = hasSetTextAction() and hasText("{start_of_grid", substring = true)
 

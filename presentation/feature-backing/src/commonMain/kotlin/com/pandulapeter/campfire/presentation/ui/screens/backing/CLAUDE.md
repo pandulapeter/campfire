@@ -17,8 +17,9 @@
   `toggleMetronomeByKey`); neither moves for the choice. Under them, full width, the style and time signature pills
   (`BackingSettingsRow`), the style's giving up its width first. All within the 360 × 640 dp budget.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
-  switched unfaded: two 56 dp icon segments named by tooltips, all the pill and play leave at 360 dp, where "Visual"
-  fits few languages. Breadcrumbs: the view picked.
+  switched unfaded: two segments of an icon and its name where the row's room holds both names whole (measured,
+  `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips, all the pill and play leave at
+  360 dp, where "Visual" fits few languages; the two forms grow into each other. Breadcrumbs: the view picked.
 - **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart**
   (the key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
   the pinned controls; none scrolls by itself. A tap on the bar scrolls the page to the top.

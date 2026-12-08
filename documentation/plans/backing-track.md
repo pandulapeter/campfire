@@ -580,6 +580,12 @@ the styles songs define, read at scan time into `Song.backingStyles`), the groov
 it asks first, checked under the write lock), Save as new… (Replace or another name on a name taken), Save as song…,
 and Start over in the pill's three-dot menu. **Next:** Edit backing and Chart from chords.
 
+**The owner's rulings after the third hand check (2026-12-08):**
+
+- **Visual / Text names itself where it can**: an icon and its name in each segment where the row has the room
+  (measured, never a breakpoint), the icons alone where it has not (360 dp in the long languages), the one growing into
+  the other.
+
 **The owner's rulings after the second hand check (2026-12-08):**
 
 - **The toggle heads the screen.** Visual / Text sits at the start of the top row, beside the pill and play (where a
