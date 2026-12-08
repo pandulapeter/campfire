@@ -25,6 +25,7 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class ApplyImportUseCaseImpl(
     private val importFiles: ImportFilesUseCase,
+    private val importGrooves: ImportGrooves,
     private val rememberDemoLibraryFiles: RememberDemoLibraryFilesUseCaseImpl,
     private val rememberSharedLinkImport: RememberSharedLinkImportUseCaseImpl,
 ) : ApplyImportUseCase {
@@ -43,7 +44,7 @@ internal class ApplyImportUseCaseImpl(
                 plan = plan,
                 choices = choices,
                 onProgress = onProgress,
-            ).also { result ->
+            ).let { result -> importGrooves(plan = plan, choices = choices, result = result) }.also { result ->
                 val demoSongFileNames = bookkeeping.demoSongFileNames
                 val demoSetlistFileNames = bookkeeping.demoSetlistFileNames
                 if (demoSongFileNames != null && demoSetlistFileNames != null) {

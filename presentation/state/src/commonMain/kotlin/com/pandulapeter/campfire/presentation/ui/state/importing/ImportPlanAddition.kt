@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * of this plan keeps its place, which is what the review's choices are keyed by; what [added] holds comes after it.
  *
  * Whatever the review lists already is left out rather than listed again, so the same archive dropped twice changes
- * nothing: a song whose text an entry has, a setlist an entry is, and a file name already skipped. The one exception is
+ * nothing: a song whose text an entry has, a setlist an entry is, a groove whose text an entry has, and a file name
+ * already skipped. The one exception is
  * a song a setlist of [added] names, which stays as a repeat of the entry it matches (unlisted, as a repeat within one
  * batch is), since the setlist finds its songs by the names they arrived under.
  *
@@ -72,10 +73,11 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
         addedIndices[index] = songs.size + addedSongs.size
         addedSongs += kept
     }
+    val addedGrooves = added.grooves.filter { entry -> grooves.none { it.groove.text == entry.groove.text } }
     val newSkipped = added.skippedFileNames.filterNot { it in skippedFileNames }
     val newOversized = added.oversizedFileNames.filterNot { it in oversizedFileNames }
     val newUnreadable = added.unreadableDocumentFileNames.filterNot { it in unreadableDocumentFileNames }
-    if (addedSongs.isEmpty() && addedSetlists.isEmpty() && newSkipped.isEmpty() && newOversized.isEmpty() && newUnreadable.isEmpty()) return this
+    if (addedSongs.isEmpty() && addedSetlists.isEmpty() && addedGrooves.isEmpty() && newSkipped.isEmpty() && newOversized.isEmpty() && newUnreadable.isEmpty()) return this
     val keptLibrarySongs = (songs + addedSongs).filter { it.isLibraryCopy }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
     val askedSongs = songs.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
     val keptLibrarySetlists = (setlists + addedSetlists).filter { it.status == ImportPlan.Status.IDENTICAL }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
@@ -88,6 +90,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
                 val shifted = entry.copy(origin = entry.origin?.plus(originOffset))
                 if (shifted.isConflictAbout(keptLibrarySetlists) || shifted.isConflictAbout(askedSetlists)) shifted.numbered() else shifted
             },
+        grooves = grooves + addedGrooves,
         skippedFileNames = skippedFileNames + newSkipped,
         oversizedFileNames = oversizedFileNames + newOversized,
         unreadableDocumentFileNames = unreadableDocumentFileNames + newUnreadable,
@@ -115,6 +118,7 @@ private fun ImportPlan.SetlistEntry.numbered() = copy(status = ImportPlan.Status
 internal fun ImportPlan.isConflicting(key: ImportEntryKey) = when (key.kind) {
     ImportEntryKey.Kind.SONG -> songs.getOrNull(key.index)?.status
     ImportEntryKey.Kind.SETLIST -> setlists.getOrNull(key.index)?.status
+    ImportEntryKey.Kind.GROOVE -> grooves.getOrNull(key.index)?.status
 } == ImportPlan.Status.CONFLICTING
 
 /**

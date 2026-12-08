@@ -130,6 +130,11 @@
         <item quantity="few">%1$d liste importate</item>
         <item quantity="other">%1$d de liste importate</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove importat</item>
+        <item quantity="few">%1$d groove-uri importate</item>
+        <item quantity="other">%1$d de groove-uri importate</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d fișier lipsă adăugat</item>
         <item quantity="few">%1$d fișiere lipsă adăugate</item>
@@ -251,6 +256,11 @@
         <item quantity="one">%1$d listă</item>
         <item quantity="few">%1$d liste</item>
         <item quantity="other">%1$d de liste</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="few">%1$d groove-uri</item>
+        <item quantity="other">%1$d de groove-uri</item>
     </plurals>
     <string name="import_review_will_be_numbered">Va fi numerotat lângă cel pe care îl ai</string>
     <string name="import_review_will_replace">Îl va înlocui pe cel pe care îl ai: %1$s</string>

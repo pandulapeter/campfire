@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_attachment
 import com.pandulapeter.campfire.presentation.resources.import_review_images_left_out
 import com.pandulapeter.campfire.presentation.resources.import_status_oversized
 import com.pandulapeter.campfire.presentation.resources.import_status_partial
+import com.pandulapeter.campfire.presentation.resources.import_result_grooves
 import com.pandulapeter.campfire.presentation.resources.import_status_setlists
 import com.pandulapeter.campfire.presentation.resources.import_status_skipped
 import com.pandulapeter.campfire.presentation.resources.import_status_left_out
@@ -200,5 +201,6 @@ private val ImportReportSection.Kind.label: PluralStringResource
         ImportReportSection.Kind.FILES_LEFT_OUT -> Res.plurals.import_status_files_left_out
         ImportReportSection.Kind.SONGS -> Res.plurals.import_status_songs
         ImportReportSection.Kind.SETLISTS -> Res.plurals.import_status_setlists
+        ImportReportSection.Kind.GROOVES -> Res.plurals.import_result_grooves
         ImportReportSection.Kind.DUPLICATES -> Res.plurals.import_status_duplicates
     }

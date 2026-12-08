@@ -116,6 +116,10 @@
         <item quantity="one">%1$d setlist geïmporteerd</item>
         <item quantity="other">%1$d setlists geïmporteerd</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove geïmporteerd</item>
+        <item quantity="other">%1$d grooves geïmporteerd</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d ontbrekend bestand toegevoegd</item>
         <item quantity="other">%1$d ontbrekende bestanden toegevoegd</item>
@@ -222,6 +226,10 @@
     <plurals name="import_review_setlists">
         <item quantity="one">%1$d setlist</item>
         <item quantity="other">%1$d setlists</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="other">%1$d grooves</item>
     </plurals>
     <string name="import_review_will_be_numbered">Wordt genummerd naast je bestaande versie</string>
     <string name="import_review_will_replace">Vervangt je bestaande versie: %1$s</string>

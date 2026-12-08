@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.DocumentRepository
+import com.pandulapeter.campfire.data.repository.api.GrooveRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
@@ -56,6 +57,7 @@ internal class PrepareImportUseCaseImpl(
     private val songRepository: SongRepository,
     private val songContentRepository: SongContentRepository,
     private val setlistRepository: SetlistRepository,
+    private val grooveRepository: GrooveRepository,
     private val documentRepository: DocumentRepository,
     private val imageRepository: ImageRepository,
     private val pictureLinks: IncomingPictureLinks,
@@ -75,6 +77,7 @@ internal class PrepareImportUseCaseImpl(
     private suspend fun plan(files: List<ImportedFile>, onProgress: (ImportProgress) -> Unit): ImportPlan {
         val songFiles = mutableListOf<IncomingFile>()
         val setlistFiles = mutableListOf<IncomingFile>()
+        val grooveFiles = mutableListOf<ImportedFile>()
         val documentFiles = mutableListOf<IncomingFile>()
         val imageFiles = mutableListOf<ImportedFile>()
         val triage = ImportTriage()
@@ -107,13 +110,15 @@ internal class PrepareImportUseCaseImpl(
                         songFiles += IncomingFile(file = file, origin = origin)
                     }
                 }
-                extension !in SONG_EXTENSIONS && extension !in DOCUMENT_EXTENSIONS && extension != SETLIST_EXTENSION -> triage.skippedFileNames += file.name
+                extension !in SONG_EXTENSIONS && extension !in DOCUMENT_EXTENSIONS && extension != SETLIST_EXTENSION &&
+                    extension != GROOVE_EXTENSION -> triage.skippedFileNames += file.name
                 file.isTooLarge || file.bytes.size > minOf(ImportLimits.maxSizeOf(file.name), remaining) -> triage.oversizedFileNames += file.name
                 else -> {
                     remaining -= file.bytes.size
                     val incoming = IncomingFile(file = file, origin = origin)
                     when (extension) {
                         SETLIST_EXTENSION -> setlistFiles += incoming
+                        GROOVE_EXTENSION -> grooveFiles += file
                         in DOCUMENT_EXTENSIONS -> documentFiles += incoming
                         else -> songFiles += incoming
                     }
@@ -189,6 +194,12 @@ internal class PrepareImportUseCaseImpl(
         return ImportPlan(
             songs = songs,
             setlists = planSetlists(parsedSetlists, songs),
+            grooves = GroovePlanner.plan(
+                files = grooveFiles,
+                libraryGrooves = if (grooveFiles.isEmpty()) emptyList() else grooveRepository.loadGroovesIfNeeded().orEmpty(),
+                parse = grooveRepository::parseGroove,
+                onSkipped = { triage.skippedFileNames += it },
+            ),
             skippedFileNames = triage.skippedFileNames,
             oversizedFileNames = triage.oversizedFileNames,
             unreadableDocumentFileNames = triage.unreadableDocumentFileNames,
@@ -351,8 +362,8 @@ internal class PrepareImportUseCaseImpl(
     private fun String.prettified() = ChordProPrettifier.prettify(ChordProNotation.convertText(this, ChordNotation.STANDARD, ChordNotation.STANDARD))
 
     /**
-     * Whether this is a file an import would read anything from: not hidden, a song, a document or a setlist by its
-     * name, and actually read. A bare `.json` does not count, since inside another app's container it is that app's
+     * Whether this is a file an import would read anything from: not hidden, a song, a document, a setlist, or a groove by
+     * its name, and actually read. A bare `.json` does not count, since inside another app's container it is that app's
      * configuration, and neither does an entry handed over unread, or an empty one, which holds nothing to import. A
      * text kept for its bytes, and a `.txt`, count only with the structure of a song (or a `.txt` too large to tell):
      * an e-book's chapters and a licence are texts too, and the container they came in is the one file that was picked.
@@ -364,7 +375,7 @@ internal class PrepareImportUseCaseImpl(
             extension.equals(LibraryFiles.TEXT_EXTENSION.removePrefix("."), ignoreCase = true) ->
                 isTooLarge || ChordSheetStructure.hasSongStructure(bytes.decodeLibraryText())
             else -> extension.lowercase() in SONG_EXTENSIONS || extension.lowercase() in DOCUMENT_EXTENSIONS ||
-                name.endsWith(LibraryFiles.SETLIST_EXTENSION, ignoreCase = true)
+                name.endsWith(LibraryFiles.SETLIST_EXTENSION, ignoreCase = true) || extension.lowercase() == GROOVE_EXTENSION
         }
     }
 
@@ -385,5 +396,7 @@ internal class PrepareImportUseCaseImpl(
 
         /** ".setlist.json" ends in this, and a plain ".json" is worth trying to parse as a setlist too. */
         const val SETLIST_EXTENSION = "json"
+
+        val GROOVE_EXTENSION = LibraryFiles.GROOVE_EXTENSION.removePrefix(".")
     }
 }

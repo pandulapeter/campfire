@@ -55,6 +55,7 @@ import com.pandulapeter.campfire.presentation.resources.import_result_setlists_a
 import com.pandulapeter.campfire.presentation.resources.import_result_files_restored
 import com.pandulapeter.campfire.presentation.resources.import_result_songs_already_there
 import com.pandulapeter.campfire.presentation.resources.import_result_nothing
+import com.pandulapeter.campfire.presentation.resources.import_result_grooves
 import com.pandulapeter.campfire.presentation.resources.import_result_setlists
 import com.pandulapeter.campfire.presentation.resources.import_result_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_attachments_left_out
@@ -293,9 +294,10 @@ private const val MAXIMUM_NAMED_FILES = 3
 private fun importCounts(result: ImportResult) = listOf(
     Res.plurals.import_result_songs to result.importedSongFileNames.size,
     Res.plurals.import_result_setlists to result.importedSetlistFileNames.size,
+    Res.plurals.import_result_grooves to result.importedGrooveFileNames.size,
     // One list holds both, and a bare count beside "1 setlist imported" would read as that many setlists.
     Res.plurals.import_result_files_restored to result.restoredFileCount,
-    Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) },
+    Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) && !LibraryFiles.isGrooveFileName(it) },
     Res.plurals.import_result_setlists_already_there to result.duplicateFileNames.count(LibraryFiles::isSetlistFileName),
     Res.plurals.import_result_skipped to result.skippedFileNames.size,
     Res.plurals.import_review_images_left_out to result.songsWithFilesLeftOut.sumOf { it.pictureCount },

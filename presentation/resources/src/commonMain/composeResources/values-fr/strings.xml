@@ -116,6 +116,10 @@
         <item quantity="one">%1$d setlist importée</item>
         <item quantity="other">%1$d setlists importées</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove importé</item>
+        <item quantity="other">%1$d grooves importés</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d fichier manquant ajouté</item>
         <item quantity="other">%1$d fichiers manquants ajoutés</item>
@@ -223,6 +227,10 @@
     <plurals name="import_review_setlists">
         <item quantity="one">%1$d setlist</item>
         <item quantity="other">%1$d setlists</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="other">%1$d grooves</item>
     </plurals>
     <string name="import_review_will_be_numbered">Sera numérotée à côté de celle que tu as</string>
     <string name="import_review_will_replace">Remplacera celle que tu as : %1$s</string>

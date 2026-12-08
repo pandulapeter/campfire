@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.sections
 import androidx.compose.ui.state.ToggleableState
+import com.pandulapeter.campfire.data.model.groove.Groove
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
@@ -53,6 +54,28 @@ class ImportReviewSectionsTest {
     }
 
     @Test
+    fun `grooves are listed in a group of their own and counted as written`() {
+        val plan = ImportPlan(
+            grooves = listOf(
+                groove("folk_strum.groove", "Folk strum", ImportPlan.Status.NEW),
+                groove("waltz.groove", "Waltz", ImportPlan.Status.CONFLICTING),
+                groove("mine.groove", "Mine", ImportPlan.Status.IDENTICAL),
+            ),
+        )
+
+        val sections = importReviewSections(plan, emptyList(), emptyList())
+
+        assertEquals(listOf(Kind.CONFLICTS, Kind.GROOVES, Kind.DUPLICATES), sections.map { it.kind })
+        assertEquals(listOf("Folk strum"), sections.first { it.kind == Kind.GROOVES }.rows.map { it.title })
+        assertEquals("waltz.groove", sections.first { it.kind == Kind.CONFLICTS }.rows.single().libraryFileName)
+        val summary = importReviewSummary(plan, ImportChoices())
+        assertEquals(2, summary.importCount)
+        assertEquals(1, summary.alreadyThereCount)
+        assertTrue(summary.hasNameTaken)
+        assertTrue(plan.hasEntriesToChoose)
+    }
+
+    @Test
     fun `a setlist says how many of its songs arrive with it`() {
         val row = importReviewSections(PLAN, LIBRARY_SONGS, emptyList()).first { it.kind == Kind.SETLISTS }.rows.single()
 
@@ -81,6 +104,7 @@ class ImportReviewSectionsTest {
             ImportReviewSummary(
                 songCount = 3,
                 setlistCount = 1,
+                grooveCount = 0,
                 replacedCount = 0,
                 numberedCount = 1,
                 alreadyThereCount = 1,
@@ -243,6 +267,13 @@ class ImportReviewSectionsTest {
             fileName = fileName, title = title, artist = "", key = null, transpose = 0,
             tags = emptyList(), languages = emptyList(), coverArtUrl = null, hasChords = false,
             canUpdateFileName = false, lastModified = 0L, size = 0L,
+        )
+
+        fun groove(fileName: String, name: String, status: ImportPlan.Status) = ImportPlan.GrooveEntry(
+            fileName = fileName,
+            groove = Groove(fileName = fileName, name = name, text = "", size = 0),
+            status = status,
+            sourceFileName = fileName,
         )
     }
 }

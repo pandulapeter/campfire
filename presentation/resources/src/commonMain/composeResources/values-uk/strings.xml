@@ -130,6 +130,11 @@
         <item quantity="few">Імпортовано %1$d сетлисти</item>
         <item quantity="other">Імпортовано %1$d сетлистів</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">Імпортовано %1$d грув</item>
+        <item quantity="few">Імпортовано %1$d груви</item>
+        <item quantity="other">Імпортовано %1$d грувів</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">Додано %1$d відсутній файл</item>
         <item quantity="few">Додано %1$d відсутні файли</item>
@@ -251,6 +256,11 @@
         <item quantity="one">%1$d сетлист</item>
         <item quantity="few">%1$d сетлисти</item>
         <item quantity="other">%1$d сетлистів</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d грув</item>
+        <item quantity="few">%1$d груви</item>
+        <item quantity="other">%1$d грувів</item>
     </plurals>
     <string name="import_review_will_be_numbered">Отримає номер поруч із наявним</string>
     <string name="import_review_will_replace">Замінить наявний: %1$s</string>

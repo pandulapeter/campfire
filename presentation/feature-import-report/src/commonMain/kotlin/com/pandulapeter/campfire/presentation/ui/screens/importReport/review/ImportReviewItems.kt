@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_files_empty
 import com.pandulapeter.campfire.presentation.resources.import_review_conflicts
+import com.pandulapeter.campfire.presentation.resources.import_review_grooves
 import com.pandulapeter.campfire.presentation.resources.import_review_setlists
 import com.pandulapeter.campfire.presentation.resources.import_review_shared_updates
 import com.pandulapeter.campfire.presentation.resources.import_review_songs
@@ -178,6 +179,7 @@ private val ImportReviewSection.Kind.label: PluralStringResource
         ImportReviewSection.Kind.CONFLICTS -> Res.plurals.import_review_conflicts
         ImportReviewSection.Kind.SONGS -> Res.plurals.import_review_songs
         ImportReviewSection.Kind.SETLISTS -> Res.plurals.import_review_setlists
+        ImportReviewSection.Kind.GROOVES -> Res.plurals.import_review_grooves
         ImportReviewSection.Kind.DUPLICATES -> Res.plurals.import_status_duplicates
         ImportReviewSection.Kind.SKIPPED -> Res.plurals.import_status_skipped
         ImportReviewSection.Kind.OVERSIZED -> Res.plurals.import_status_oversized

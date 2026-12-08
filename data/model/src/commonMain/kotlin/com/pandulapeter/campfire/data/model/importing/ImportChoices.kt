@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.data.model.importing
 
-/** One entry of an [ImportPlan], by its place in [ImportPlan.songs] or [ImportPlan.setlists]; names are not unique within a batch. */
+/**
+ * One entry of an [ImportPlan], by its place in [ImportPlan.songs], [ImportPlan.setlists], or [ImportPlan.grooves]; names are
+ * not unique within a batch.
+ */
 data class ImportEntryKey(
     val kind: Kind,
     val index: Int,
@@ -17,6 +20,7 @@ data class ImportEntryKey(
     enum class Kind {
         SONG,
         SETLIST,
+        GROOVE,
     }
 }
 

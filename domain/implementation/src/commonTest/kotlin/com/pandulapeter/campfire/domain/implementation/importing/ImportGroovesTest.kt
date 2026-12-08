@@ -1,0 +1,135 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.domain.implementation.importing
+
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.ImportChoices
+import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
+import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
+import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.domain.implementation.FakeGrooveRepository
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** Grooves planned against the library's and written after the songs, as a library backup brings them. */
+class ImportGroovesTest {
+
+    private val repository = FakeGrooveRepository()
+
+    @Test
+    fun `a groove the library lacks is new and written under its name`() = runTest {
+        val plan = plan(file("folk_strum.groove", FOLK))
+
+        assertEquals(listOf(ImportPlan.Status.NEW), plan.grooves.map { it.status })
+        val result = write(plan)
+        assertEquals(listOf("folk_strum.groove"), result.importedGrooveFileNames)
+        assertEquals(FOLK, repository.files["folk_strum.groove"])
+    }
+
+    @Test
+    fun `a groove the library holds under another name is the same groove`() = runTest {
+        repository.files["mine.groove"] = FOLK
+
+        val plan = plan(file("folk_strum.groove", FOLK))
+
+        assertEquals("mine.groove", plan.grooves.single().fileName)
+        assertEquals(ImportPlan.Status.IDENTICAL, plan.grooves.single().status)
+        val result = write(plan)
+        assertEquals(emptyList(), result.importedGrooveFileNames)
+        assertEquals(listOf("mine.groove"), result.duplicateFileNames)
+        assertEquals(setOf("mine.groove"), repository.files.keys)
+    }
+
+    @Test
+    fun `a name the library gives another style is a conflict kept both by default`() = runTest {
+        repository.files["folk_strum.groove"] = styleText("Folk strum", beats = 3)
+
+        val plan = plan(file("folk_strum.groove", FOLK))
+
+        assertEquals(ImportPlan.Status.CONFLICTING, plan.grooves.single().status)
+        assertEquals(listOf("folk_strum_2.groove"), write(plan).importedGrooveFileNames)
+        assertEquals(setOf("folk_strum.groove", "folk_strum_2.groove"), repository.files.keys)
+    }
+
+    @Test
+    fun `replace writes over the library groove`() = runTest {
+        repository.files["folk_strum.groove"] = styleText("Folk strum", beats = 3)
+        val plan = plan(file("folk_strum.groove", FOLK))
+
+        write(plan, ImportChoices(conflictResolution = ImportConflictResolution.REPLACE))
+
+        assertEquals(mapOf("folk_strum.groove" to FOLK), repository.files)
+    }
+
+    @Test
+    fun `an unticked groove is left alone`() = runTest {
+        val plan = plan(file("folk_strum.groove", FOLK))
+
+        val result = write(plan, ImportChoices(leftOut = setOf(ImportEntryKey(ImportEntryKey.Kind.GROOVE, 0))))
+
+        assertEquals(listOf("folk_strum.groove"), result.leftOutFileNames)
+        assertEquals(emptyMap(), repository.files)
+    }
+
+    @Test
+    fun `the same style twice in one batch is written once`() = runTest {
+        val plan = plan(file("a/folk_strum.groove", FOLK), file("b/folk_strum.groove", FOLK))
+
+        assertEquals(listOf(ImportPlan.Status.NEW, ImportPlan.Status.IDENTICAL), plan.grooves.map { it.status })
+        assertEquals(listOf("folk_strum.groove"), write(plan).importedGrooveFileNames)
+    }
+
+    @Test
+    fun `a file holding no style is skipped`() = runTest {
+        val skipped = mutableListOf<String>()
+
+        val grooves = GroovePlanner.plan(listOf(file("notes.groove", "Just words")), emptyList(), repository::parseGroove, skipped::add)
+
+        assertEquals(emptyList(), grooves)
+        assertEquals(listOf("notes.groove"), skipped)
+    }
+
+    @Test
+    fun `nothing is written after the songs failed`() = runTest {
+        val plan = plan(file("folk_strum.groove", FOLK))
+
+        val result = ImportGrooves(repository, Logger {})(plan, ImportChoices(), ImportResult(isFailed = true))
+
+        assertEquals(listOf("folk_strum.groove"), result.unprocessedFileNames)
+        assertEquals(emptyMap(), repository.files)
+    }
+
+    private suspend fun plan(vararg files: ImportedFile) = ImportPlan(
+        grooves = GroovePlanner.plan(files.toList(), repository.loadGroovesIfNeeded(), repository::parseGroove) {},
+    )
+
+    private suspend fun write(plan: ImportPlan, choices: ImportChoices = ImportChoices()) = ImportGrooves(repository, Logger {})(plan, choices, ImportResult())
+
+    private fun file(name: String, text: String) = ImportedFile(name, text.encodeToByteArray())
+
+    private companion object {
+        fun styleText(name: String, beats: Int) = ChordProBacking.linesOf(
+            BackingStyle(
+                name = name,
+                tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(emptyList()))),
+                beats = beats,
+            ),
+        ).joinToString(separator = "\n", postfix = "\n")
+
+        val FOLK = styleText("Folk strum", beats = 4)
+    }
+}

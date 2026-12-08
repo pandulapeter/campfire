@@ -129,6 +129,11 @@
         <item quantity="few">%1$d setlisty importované</item>
         <item quantity="other">%1$d setlistov importovaných</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove importovaný</item>
+        <item quantity="few">%1$d groovy importované</item>
+        <item quantity="other">%1$d groovov importovaných</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">Doplnený %1$d chýbajúci súbor</item>
         <item quantity="few">Doplnené %1$d chýbajúce súbory</item>
@@ -249,6 +254,11 @@
         <item quantity="one">%1$d setlist</item>
         <item quantity="few">%1$d setlisty</item>
         <item quantity="other">%1$d setlistov</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="few">%1$d groovy</item>
+        <item quantity="other">%1$d groovov</item>
     </plurals>
     <string name="import_review_will_be_numbered">Dostane číslo vedľa tej, ktorú už máš</string>
     <string name="import_review_will_replace">Nahradí tú, ktorú už máš: %1$s</string>

@@ -116,6 +116,10 @@
         <item quantity="one">%1$d scaletta importata</item>
         <item quantity="other">%1$d scalette importate</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove importato</item>
+        <item quantity="other">%1$d groove importati</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d file mancante aggiunto</item>
         <item quantity="other">%1$d file mancanti aggiunti</item>
@@ -222,6 +226,10 @@
     <plurals name="import_review_setlists">
         <item quantity="one">%1$d scaletta</item>
         <item quantity="other">%1$d scalette</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="other">%1$d groove</item>
     </plurals>
     <string name="import_review_will_be_numbered">Verrà numerata accanto a quella che hai</string>
     <string name="import_review_will_replace">Sostituirà quella che hai: %1$s</string>

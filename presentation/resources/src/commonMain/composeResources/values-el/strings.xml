@@ -116,6 +116,10 @@
         <item quantity="one">%1$d setlist προστέθηκε</item>
         <item quantity="other">%1$d setlist προστέθηκαν</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove προστέθηκε</item>
+        <item quantity="other">%1$d groove προστέθηκαν</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d αρχείο που έλειπε προστέθηκε</item>
         <item quantity="other">%1$d αρχεία που έλειπαν προστέθηκαν</item>
@@ -222,6 +226,10 @@
     <plurals name="import_review_setlists">
         <item quantity="one">%1$d setlist</item>
         <item quantity="other">%1$d setlist</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="other">%1$d groove</item>
     </plurals>
     <string name="import_review_will_be_numbered">Θα αριθμηθεί δίπλα σε αυτό που έχεις</string>
     <string name="import_review_will_replace">Θα αντικαταστήσει αυτό που έχεις: %1$s</string>

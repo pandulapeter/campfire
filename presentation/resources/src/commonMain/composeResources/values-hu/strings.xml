@@ -116,6 +116,10 @@
         <item quantity="one">%1$d lista importálva</item>
         <item quantity="other">%1$d lista importálva</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">%1$d groove importálva</item>
+        <item quantity="other">%1$d groove importálva</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">%1$d hiányzó fájl pótolva</item>
         <item quantity="other">%1$d hiányzó fájl pótolva</item>
@@ -222,6 +226,10 @@
     <plurals name="import_review_setlists">
         <item quantity="one">%1$d lista</item>
         <item quantity="other">%1$d lista</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">%1$d groove</item>
+        <item quantity="other">%1$d groove</item>
     </plurals>
     <string name="import_review_will_be_numbered">Számozva kerül a meglévő mellé</string>
     <string name="import_review_will_replace">Felülírja a meglévőt: %1$s</string>

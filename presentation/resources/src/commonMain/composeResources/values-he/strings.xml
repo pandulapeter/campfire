@@ -129,6 +129,11 @@
         <item quantity="two">שני סט־ליסטים יובאו</item>
         <item quantity="other">%1$d סט־ליסטים יובאו</item>
     </plurals>
+    <plurals name="import_result_grooves">
+        <item quantity="one">גרוב אחד יובא</item>
+        <item quantity="two">שני גרובים יובאו</item>
+        <item quantity="other">%1$d גרובים יובאו</item>
+    </plurals>
     <plurals name="import_result_files_restored">
         <item quantity="one">קובץ חסר אחד נוסף</item>
         <item quantity="two">שני קבצים חסרים נוספו</item>
@@ -250,6 +255,11 @@
         <item quantity="one">סט־ליסט אחד</item>
         <item quantity="two">שני סט־ליסטים</item>
         <item quantity="other">%1$d סט־ליסטים</item>
+    </plurals>
+    <plurals name="import_review_grooves">
+        <item quantity="one">גרוב אחד</item>
+        <item quantity="two">שני גרובים</item>
+        <item quantity="other">%1$d גרובים</item>
     </plurals>
     <string name="import_review_will_be_numbered">יקבל מספר לצד הקיים</string>
     <string name="import_review_will_replace">יחליף את הקיים: %1$s</string>

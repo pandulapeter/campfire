@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.model.importing
 
+import com.pandulapeter.campfire.data.model.groove.Groove
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 
@@ -23,7 +24,8 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 data class ImportPlan(
     val songs: List<SongEntry> = emptyList(),
     val setlists: List<SetlistEntry> = emptyList(),
-    /** Files that are neither a song nor a setlist, could not be decoded, or held nothing to import. */
+    val grooves: List<GrooveEntry> = emptyList(),
+    /** Files that are neither a song, a setlist, nor a groove, could not be decoded, or held nothing to import. */
     val skippedFileNames: List<String> = emptyList(),
     /** Files the import would have looked inside but did not read, because they are larger than [ImportLimits] allows. */
     val oversizedFileNames: List<String> = emptyList(),
@@ -39,9 +41,11 @@ data class ImportPlan(
 ) {
 
     /** True while nothing about this import needs answering, which is every import into an untouched name. */
-    val hasConflicts get() = songs.any { it.status == Status.CONFLICTING } || setlists.any { it.status == Status.CONFLICTING }
+    val hasConflicts
+        get() = songs.any { it.status == Status.CONFLICTING } || setlists.any { it.status == Status.CONFLICTING } ||
+            grooves.any { it.status == Status.CONFLICTING }
 
-    val isEmpty get() = songs.isEmpty() && setlists.isEmpty()
+    val isEmpty get() = songs.isEmpty() && setlists.isEmpty() && grooves.isEmpty()
 
     data class SongEntry(
         /**
@@ -145,6 +149,20 @@ data class ImportPlan(
         val origin: Int? = null,
         /** See [ParsedSetlist.isDated]: false where the date [setlist] carries is only the day it is imported on. */
         val isDated: Boolean = true,
+    )
+
+    /**
+     * A groove, a backing style saved in the library. Nothing points at a groove by its name (a song holds a copy of the
+     * style), so unlike a setlist it is planned once, before anything is written, and compared by the style it holds.
+     */
+    data class GrooveEntry(
+        /** The name it wants in the library or, for an [Status.IDENTICAL] entry, the library file that already holds it. */
+        val fileName: String,
+        /** The groove as it arrived, under the name it wants. */
+        val groove: Groove,
+        val status: Status,
+        /** The name of the file it arrived in. */
+        val sourceFileName: String,
     )
 
     /** What the library already has under the name the entry wants. */

@@ -16,6 +16,7 @@ package com.pandulapeter.campfire.data.model.importing
 data class ImportResult(
     val importedSongFileNames: List<String> = emptyList(),
     val importedSetlistFileNames: List<String> = emptyList(),
+    val importedGrooveFileNames: List<String> = emptyList(),
     val skippedFileNames: List<String> = emptyList(),
     /**
      * Files the library already had under the same name and with the same content, each named once, however many copies
