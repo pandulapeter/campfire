@@ -93,3 +93,6 @@ label, the passes, a bar appended, a section added, duplicated, moved, or remove
 - A section is moved by swapping it with its neighbour, whatever stands between them (a song's lyrics) staying put, one
   left open getting its `{end_of_grid}` so it takes no line in; a section removed takes one blank line with it; the
   last section is never removed.
+- **A new section never lands inside a song's section** (`GridSectionPlaces`): one added after a grid inside a
+  `{start_of_chorus}` goes after the chorus's end, and a chart inserted at a line (`withChartInserted`, above
+  `chartLineOf`, a song's first section) goes before the start of the section or grid that line stands in.

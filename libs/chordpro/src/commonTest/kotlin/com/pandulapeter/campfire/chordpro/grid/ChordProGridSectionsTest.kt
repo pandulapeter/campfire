@@ -231,6 +231,68 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a section added after a grid inside a chorus goes after the chorus whatever ends it`() {
+        val bars = listOf(listOf(listOf("A")))
+        val closed = text("{title: Song}", "{start_of_chorus}", "Sing along", "{start_of_grid: Chorus}", "| G | C |", "{end_of_grid}", "La la", "{end_of_chorus}", "", "Last words")
+        assertEquals(
+            text("{title: Song}", "{start_of_chorus}", "Sing along", "{start_of_grid: Chorus}", "| G | C |", "{end_of_grid}", "La la", "{end_of_chorus}", "", "{start_of_grid: Outro}", "| A |", "{end_of_grid}", "", "Last words"),
+            ChordProGridSections.withSectionAdded(closed, after = null, label = "Outro", bars = bars),
+        )
+        val endedByGrid = text("{soc}", "{sog}", "| G |", "{eoc}", "Words")
+        assertEquals(text("{soc}", "{sog}", "| G |", "{eoc}", "", "{start_of_grid}", "| A |", "{end_of_grid}", "Words"), ChordProGridSections.withSectionAdded(endedByGrid, after = 0, label = null, bars = bars))
+        val leftOpen = text("{start_of_chorus}", "{sog}", "| G |", "{eog}", "La la", "{start_of_verse}", "Words", "{end_of_verse}")
+        assertEquals(
+            text("{start_of_chorus}", "{sog}", "| G |", "{eog}", "La la", "", "{start_of_grid}", "| A |", "{end_of_grid}", "{start_of_verse}", "Words", "{end_of_verse}"),
+            ChordProGridSections.withSectionAdded(leftOpen, after = null, label = null, bars = bars),
+        )
+        val openToTheEnd = text("{start_of_chorus}", "{sog}", "| G |", "{eog}", "La la")
+        val added = ChordProGridSections.withSectionAdded(openToTheEnd, after = null, label = "Outro", bars = bars)
+        assertEquals(text("{start_of_chorus}", "{sog}", "| G |", "{eog}", "La la", "{end_of_chorus}", "", "{start_of_grid: Outro}", "| A |", "{end_of_grid}"), added)
+        val chorus = ChordProParser.parse(added).blocks.filterIsInstance<ChordProBlock.Section>().first()
+        assertEquals(1, chorus.lines.filterIsInstance<ChordProLine.Grid>().size)
+        assertEquals(listOf(null to "G", "Outro" to "A"), heard(added))
+    }
+
+    @Test
+    fun `a grid outside any section is still followed directly by a section added after it`() {
+        val text = text("{start_of_verse}", "Words", "{end_of_verse}", "{sog: A}", "| G |", "{eog}", "{start_of_chorus}", "Chorus words", "{end_of_chorus}")
+        assertEquals(
+            text("{start_of_verse}", "Words", "{end_of_verse}", "{sog: A}", "| G |", "{eog}", "", "{start_of_grid: B}", "| C |", "{end_of_grid}", "{start_of_chorus}", "Chorus words", "{end_of_chorus}"),
+            ChordProGridSections.withSectionAdded(text, after = 0, label = "B", bars = listOf(listOf(listOf("C")))),
+        )
+    }
+
+    @Test
+    fun `a chart inserted above a song’s first section stands apart from it and never lands inside one`() {
+        val song = text("{title: Song}", "{key: G}", "", "{start_of_chorus}", "Sing", "{start_of_grid: Chorus}", "| G | C |", "{end_of_grid}", "{end_of_chorus}")
+        val chart = listOf(NewGridSection("Verse", listOf(listOf(listOf("G")), listOf(listOf("D")))), NewGridSection("Chorus", List(5) { listOf(listOf("C")) }))
+        val line = ChordProGridSections.chartLineOf(song)
+        assertEquals(3, line)
+        val inserted = ChordProGridSections.withChartInserted(song, line, chart)
+        assertEquals(
+            text(
+                "{title: Song}", "{key: G}", "",
+                "{start_of_grid: Verse}", "| G | D |", "{end_of_grid}", "",
+                "{start_of_grid: Chorus}", "| C | C | C | C |", "| C |", "{end_of_grid}", "",
+                "{start_of_chorus}", "Sing", "{start_of_grid: Chorus}", "| G | C |", "{end_of_grid}", "{end_of_chorus}",
+            ),
+            inserted,
+        )
+        assertEquals(listOf("Verse" to "G D", "Chorus" to "C C C C C", "Chorus" to "G C"), heard(inserted))
+        // A line inside the chorus, or inside its grid, puts the chart above the chorus all the same.
+        listOf(4, 6).forEach { inside -> assertEquals(inserted, ChordProGridSections.withChartInserted(song, inside, chart)) }
+        assertEquals(song, ChordProGridSections.withChartInserted(song, line, emptyList()))
+    }
+
+    @Test
+    fun `a chart inserted into a text with no body goes at its end and an empty bar holds`() {
+        val text = text("{title: Song}")
+        val inserted = ChordProGridSections.withChartInserted(text, ChordProGridSections.chartLineOf(text), listOf(NewGridSection("Verse", List(4) { emptyList() })))
+        assertEquals(text("{title: Song}", "", "{start_of_grid: Verse}", "| . | . | . | . |", "{end_of_grid}"), inserted)
+        assertEquals(listOf("Verse"), ChordProGridSections.sectionsOf(inserted).map { it.label })
+    }
+
+    @Test
     fun `a section duplicated follows itself and one moved swaps with its neighbour leaving the rest in place`() {
         val text = chart("Verse" to "| G | C |", "Chorus" to "| D | G |")
         val duplicated = ChordProGridSections.withSectionDuplicated(text, 1)

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import kotlin.math.abs
@@ -83,16 +84,43 @@ public object ChordProGridSections {
     /**
      * [text] with a new section named [label] of [bars] (each a bar's cells, at least one), [ROW_BARS] to a row, after the
      * grid [after], or after the last grid where that is null, or at the end of a text with none; a blank line before it.
+     * A grid standing inside a section of the song (`{start_of_chorus}`) is followed by the section's end, so the new one
+     * goes after that, never inside the chorus; at the text's end, after an end written for a section never closed.
      */
     public fun withSectionAdded(text: String, after: Int?, label: String?, bars: List<List<List<String>>>): String {
         val spans = GridEnvironmentSpan.spansOf(text)
         val anchor = if (after == null) spans.lastOrNull() else spans.getOrNull(after) ?: return text
         val lines = ChordProLines.splitLines(text).toMutableList()
-        val block = listOf("", GridSectionLabels.directiveOf(START_OF_GRID, null, label)) +
-            bars.ifEmpty { listOf(emptyList()) }.chunked(ROW_BARS).map(::rowOf) + END_OF_GRID
-        lines.addAll(anchor?.let { it.end + 1 } ?: lines.size, block)
+        val place = anchor?.let { GridSectionPlaces.after(text, it) }
+        val block = listOfNotNull(place?.closing) + listOf("") + blockOf(NewGridSection(label, bars))
+        lines.addAll(place?.line ?: lines.size, block)
         return ChordProLines.joinLines(lines, text)
     }
+
+    /**
+     * The line a chart written for a song goes above ([withChartInserted]): the song's first section, the first line of
+     * its body (lyrics, an environment's start, or a directive that makes a block), or past the end of one with none.
+     */
+    public fun chartLineOf(text: String): Int = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text))
+
+    /**
+     * [text] with [sections], each a grid as [withSectionAdded] writes one, a blank line between them, inserted before the
+     * line [line] (held to the text's lines), or before the start of the section or grid that line stands in, so that a
+     * chart never lands inside one; a blank line kept on either side where the text has none there. Unchanged for none.
+     */
+    public fun withChartInserted(text: String, line: Int, sections: List<NewGridSection>): String {
+        if (sections.isEmpty()) return text
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val at = GridSectionPlaces.before(text, line.coerceIn(0, lines.size))
+        val chart = sections.flatMapIndexed { index, section -> listOfNotNull("".takeIf { index > 0 }) + blockOf(section) }
+        val before = listOfNotNull("".takeIf { at > 0 && lines[at - 1].isNotBlank() })
+        val after = listOfNotNull("".takeIf { at < lines.size && lines[at].isNotBlank() })
+        lines.addAll(at, before + chart + after)
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    private fun blockOf(section: NewGridSection) = listOf(GridSectionLabels.directiveOf(START_OF_GRID, null, section.label)) +
+        section.bars.ifEmpty { listOf(emptyList()) }.chunked(ROW_BARS).map(::rowOf) + END_OF_GRID
 
     /** [text] with a copy of the grid [environment] right after it, a blank line between them. */
     public fun withSectionDuplicated(text: String, environment: Int): String {
