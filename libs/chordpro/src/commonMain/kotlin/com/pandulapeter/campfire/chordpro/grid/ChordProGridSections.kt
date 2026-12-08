@@ -126,10 +126,17 @@ public object ChordProGridSections {
         val other = spans[environment + step]
         val (first, second) = if (moved.start < other.start) moved to other else other to moved
         val lines = ChordProLines.splitLines(text)
-        val swapped = lines.subList(0, first.start) + lines.subList(second.start, second.end + 1) +
-            lines.subList(first.end + 1, second.start) + lines.subList(first.start, first.end + 1) + lines.subList(second.end + 1, lines.size)
+        val swapped = lines.subList(0, first.start) + blockOf(lines, second) +
+            lines.subList(first.end + 1, second.start) + blockOf(lines, first) + lines.subList(second.end + 1, lines.size)
         return ChordProLines.joinLines(swapped, text)
     }
+
+    /**
+     * The lines of [span], closed by an `{end_of_grid}` where it was left open: placed before other lines, an open grid
+     * would take them in as its own.
+     */
+    private fun blockOf(lines: List<String>, span: GridEnvironmentSpan) =
+        lines.subList(span.start, span.end + 1) + listOfNotNull(END_OF_GRID.takeUnless { span.isClosed })
 
     /**
      * [text] without the grid [environment], and without the blank line before it where there is one (else the one after

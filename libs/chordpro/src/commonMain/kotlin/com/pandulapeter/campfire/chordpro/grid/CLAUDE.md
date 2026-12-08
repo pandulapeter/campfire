@@ -86,5 +86,6 @@ label, the passes, a bar appended, a section added, duplicated, moved, or remove
   no count to the playback.
 - **A chart grows as a chart is written**: a bar appended ends the last row until it holds four bars (or the first
   row's number, where more), then starts a row inside the section's repeat.
-- A section is moved by swapping it with its neighbour, whatever stands between them (a song's lyrics) staying put; a
-  section removed takes one blank line with it; the last section is never removed.
+- A section is moved by swapping it with its neighbour, whatever stands between them (a song's lyrics) staying put, one
+  left open getting its `{end_of_grid}` so it takes no line in; a section removed takes one blank line with it; the
+  last section is never removed.

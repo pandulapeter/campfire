@@ -146,6 +146,17 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a section left open moved before other lines is closed so they stay out of it`() {
+        val text = text("{start_of_grid: label=\"B\"}", "| G |", "{end_of_grid}", "Some lyrics", "{start_of_grid: label=\"A\"}", "| C |")
+        val moved = ChordProGridSections.withSectionMoved(text, 1, -1)
+        assertEquals(
+            text("{start_of_grid: label=\"A\"}", "| C |", "{end_of_grid}", "Some lyrics", "{start_of_grid: label=\"B\"}", "| G |", "{end_of_grid}"),
+            moved,
+        )
+        assertEquals(listOf("A" to "C", "B" to "G"), heard(moved))
+    }
+
+    @Test
     fun `a section moved several places passes each section between one place back`() {
         val text = chart("Intro" to "| A |", "Verse" to "| G |", "Chorus" to "| D |", "Bridge" to "| Em |")
         val down = ChordProGridSections.withSectionMoved(text, 0, 3)

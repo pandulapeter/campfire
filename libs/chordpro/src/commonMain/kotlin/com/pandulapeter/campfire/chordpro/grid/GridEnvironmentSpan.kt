@@ -25,6 +25,8 @@ internal class GridEnvironmentSpan(
     val end: Int,
     /** How many lines the start directive is written over, continued by a trailing backslash; one where it is not. */
     val startLineCount: Int,
+    /** Whether an `{end_of_grid}` (or another environment's end) closes it, rather than the next start or the text's end. */
+    val isClosed: Boolean,
     /** The start directive's name as written (`sog`, `start_of_grid`), kept when the line is written again. */
     val directiveName: String,
     val directiveValue: String?,
@@ -38,10 +40,10 @@ internal class GridEnvironmentSpan(
             var open: ChordProLineScanner.ScannedLine? = null
             var hasLine = false
             var lastLine = 0
-            fun close(end: Int) {
+            fun close(end: Int, isClosed: Boolean) {
                 val start = open ?: return
                 val directive = start.directive ?: return
-                if (hasLine) spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, directive.name, directive.value)
+                if (hasLine) spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, isClosed, directive.name, directive.value)
                 open = null
                 hasLine = false
             }
@@ -54,16 +56,16 @@ internal class GridEnvironmentSpan(
                     if (ChordProDirectives.hasSelectorSuffix(directive.name)) continue
                     val start = ChordProEnvironments.startOfEnvironment(directive.name)
                     if (start != null) {
-                        close(line.index - 1)
+                        close(line.index - 1, isClosed = false)
                         if (start.lowercase() == ChordProVocabulary.GRID) open = line
                     } else if (ChordProEnvironments.endOfEnvironment(directive.name) != null) {
-                        close(line.index)
+                        close(line.index, isClosed = true)
                     }
                     continue
                 }
                 if (open != null && line.trimmed.isNotEmpty()) hasLine = true
             }
-            close(lastLine)
+            close(lastLine, isClosed = false)
             return spans
         }
     }
