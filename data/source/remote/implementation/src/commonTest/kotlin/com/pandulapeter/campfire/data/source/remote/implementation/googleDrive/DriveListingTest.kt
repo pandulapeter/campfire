@@ -145,9 +145,34 @@ class DriveListingTest {
     fun `two writers of a folder document leave the older one listed`() {
         val resolution = DriveListing.resolve(
             mapOf(DriveRole.Documents to listOf(file("late", "shared-links.json", time = 2, bytes = "b"), file("early", "shared-links.json", time = 1, bytes = "a"))),
+            newestLibraryCreated = null,
         )
         assertEquals(expected = listOf("early"), actual = resolution.listed.getValue(DriveRole.Documents).map { it.file.id })
         assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "late", supersededBy = "early")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a folder document written since the newest library folder was made stands over one from before it`() {
+        val resolution = resolveDocuments(
+            documents = listOf(
+                file("restored", "shared-links.json", time = 1, bytes = "restored"),
+                file("current", "shared-links.json", time = 5, bytes = "current"),
+                file("later", "shared-links.json", time = 6, bytes = "later"),
+            ),
+            newestLibraryCreated = 3,
+        )
+        assertEquals(expected = listOf("shared-links.json" to "current"), actual = resolution.documents())
+        assertEquals(
+            expected = setOf<DriveRepair>(DriveRepair.Trash(id = "restored", supersededBy = "current"), DriveRepair.Trash(id = "later", supersededBy = "current")),
+            actual = resolution.repairs.toSet(),
+        )
+    }
+
+    @Test
+    fun `a folder document from before the newest library folder stands where nothing was written since`() {
+        val resolution = resolveDocuments(documents = listOf(file("restored", "preferences.json", time = 1)), newestLibraryCreated = 3)
+        assertEquals(expected = listOf("preferences.json" to "restored"), actual = resolution.documents())
+        assertTrue(resolution.repairs.isEmpty())
     }
 
     @Test
@@ -183,7 +208,7 @@ class DriveListingTest {
                 },
             )
         },
-        read = { DriveListing.resolve(it) },
+        read = { DriveListing.resolve(it, newestLibraryCreated = null) },
     )
 
     @Test
@@ -194,16 +219,23 @@ class DriveListingTest {
                 SONGS to List(size) { index -> file(id = "id$index", name = "song.cho", time = index.toLong(), bytes = "${index / 2}") },
             )
         },
-        read = { DriveListing.resolve(it) },
+        read = { DriveListing.resolve(it, newestLibraryCreated = null) },
     )
 
     private fun resolve(
         songs: List<DriveFile> = emptyList(),
         setlists: List<DriveFile> = emptyList(),
         files: List<DriveFile> = emptyList(),
-    ) = DriveListing.resolve(mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files))
+    ) = DriveListing.resolve(mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files), newestLibraryCreated = null)
+
+    private fun resolveDocuments(documents: List<DriveFile>, newestLibraryCreated: Long?) = DriveListing.resolve(
+        children = mapOf(DriveRole.Documents to documents),
+        newestLibraryCreated = newestLibraryCreated?.let(::timeOf),
+    )
 
     private fun DriveListing.Resolution.songs() = listed.getValue(SONGS).map { it.name to it.file.id }
+
+    private fun DriveListing.Resolution.documents() = listed.getValue(DriveRole.Documents).map { it.name to it.file.id }
 
     private fun file(
         id: String,
@@ -218,10 +250,12 @@ class DriveListingTest {
         headRevisionId = "head-$id",
         sha256Checksum = bytes?.let { "sha-$it" },
         size = bytes?.length?.toLong() ?: 1,
-        createdTime = "2026-12-07T10:00:${time.toString().padStart(6, '0')}Z",
+        createdTime = timeOf(time),
         replaces = replaces,
         supersededBy = supersededBy,
     )
+
+    private fun timeOf(time: Long) = "2026-12-07T10:00:${time.toString().padStart(6, '0')}Z"
 
     private companion object {
         val SONGS = DriveRole.Collection(LibraryCollections.SONGS)

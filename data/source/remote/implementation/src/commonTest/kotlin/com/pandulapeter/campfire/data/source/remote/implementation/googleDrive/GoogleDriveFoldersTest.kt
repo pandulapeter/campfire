@@ -132,6 +132,31 @@ class GoogleDriveFoldersTest {
         assertEquals(expected = 2, actual = drive.allFiles().count { it.appProperties["campfire"] == "library" })
     }
 
+    @Test
+    fun `a library restored from the trash keeps its songs beside the current ones and its documents give way`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val song = written(device.upload(SONGS, "song.cho", "before".encodeToByteArray(), expectedRevision = null))
+        val preferences = written(device.uploadDocument("preferences.json", "before".encodeToByteArray(), expectedRevision = null))
+        written(device.uploadDocument("shared-links.json", "before".encodeToByteArray(), expectedRevision = null))
+        val restored = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(restored.id, trashed = true)
+        device.list()
+        written(device.upload(SONGS, "song.cho", "after".encodeToByteArray(), expectedRevision = song))
+        written(device.uploadDocument("preferences.json", "after".encodeToByteArray(), expectedRevision = preferences))
+        written(device.uploadDocument("shared-links.json", "after".encodeToByteArray(), expectedRevision = null))
+        drive.update(restored.id, trashed = false)
+        device.list()
+        val other = drive.provider()
+        val songs = other.list().files.map { it.name }.toSet()
+        assertEquals(expected = setOf("song.cho", "song (2).cho"), actual = songs)
+        assertEquals(expected = setOf("before", "after"), actual = songs.map { other.download(SONGS, it, maxSize = 100).bytes.decodeToString() }.toSet())
+        listOf("preferences.json", "shared-links.json").forEach { name ->
+            assertEquals(expected = "after", actual = other.downloadDocument(name)!!.bytes.decodeToString())
+            val versions = drive.allFiles().filter { it.name == name && !it.trashed }
+            assertEquals(expected = listOf("after"), actual = versions.map { it.bytes!!.decodeToString() })
+        }
+    }
+
     private companion object {
         val SONGS = LibraryCollections.SONGS
     }

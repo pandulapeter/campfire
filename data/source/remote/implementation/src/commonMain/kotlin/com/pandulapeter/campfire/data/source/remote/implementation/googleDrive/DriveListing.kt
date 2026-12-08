@@ -30,6 +30,11 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
  * - Different bytes elsewhere are trashed: a content file is named by its bytes (another one under that name is damaged,
  *   and the engine replaces a damaged copy from an intact side), and a folder document or a shared copy cannot be
  *   numbered (a document's writer looks again after writing, and the later one withdraws).
+ * - While the library has several folders, a **folder document** written since the newest of them was made comes before
+ *   any older one. A library the user trashed and restored weeks later is the oldest folder, and its documents the
+ *   oldest files; the devices meanwhile wrote into a library made after the trash, so their preferences and shares
+ *   stand, and the restored ones are trashed (the owner's ruling). The rule rests on creation times alone, so it still
+ *   holds once the merge has moved every document into one folder.
  *
  * Pure and deterministic: devices repairing the same folder at once agree, whatever order Drive listed it in. The
  * provider lists what this answers whether or not the repairs then succeed, so the engine never sees two files under
@@ -37,14 +42,24 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
  */
 internal object DriveListing {
 
-    fun resolve(children: Map<DriveRole, List<DriveFile>>): Resolution {
+    /**
+     * @param newestLibraryCreated The creation time of the newest library folder where there are several (null where
+     *   there is one): the folder documents written since come first.
+     */
+    fun resolve(children: Map<DriveRole, List<DriveFile>>, newestLibraryCreated: String?): Resolution {
         val repairs = mutableListOf<DriveRepair>()
-        val listed = children.mapValues { (role, files) -> resolveRole(role, files, repairs) }
+        val listed = children.mapValues { (role, files) ->
+            val order = if (role == DriveRole.Documents && newestLibraryCreated != null) {
+                compareBy<DriveFile> { it.createdTime < newestLibraryCreated }.then(CREATION_ORDER)
+            } else {
+                CREATION_ORDER
+            }
+            resolveRole(role, files.distinctBy { it.id }.sortedWith(order), repairs)
+        }
         return Resolution(listed = listed, repairs = repairs)
     }
 
-    private fun resolveRole(role: DriveRole, files: List<DriveFile>, repairs: MutableList<DriveRepair>): List<ListedFile> {
-        val ordered = files.distinctBy { it.id }.sortedWith(CREATION_ORDER)
+    private fun resolveRole(role: DriveRole, ordered: List<DriveFile>, repairs: MutableList<DriveRepair>): List<ListedFile> {
         val replacedBy = HashMap<String, DriveFile>()
         ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
         val current = ordered.filter { file ->

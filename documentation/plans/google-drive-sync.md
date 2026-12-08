@@ -699,7 +699,14 @@ the current ones go to the trash (`supersededBy`, restorable): preferences roll 
 list, their links working on. The options were to keep that (rare, and what the user restored) or to let the folder
 document of the library this device was writing into win over one from another library folder; the owner chose the
 second, so the current preferences and shares stand and the restored ones go to the trash. Songs are unchanged: both
-versions stay, numbered. Built in D3's merge, with a test on `FakeDrive` (trash, edit on, restore, and a run).
+versions stay, numbered. **Built** (2026-12-08) in `DriveListing`, not in the folders' moves: while the library has
+several folders, a folder document made since the newest library folder was made comes before an older one. "The
+library this device was writing into" is read as that, the newest library, so that every device (a new one with no
+stored folder ids too) decides alike, and the rule rests on creation times, which the merge's moves of the documents
+into the oldest library leave as they were. Tested in `DriveListingTest` and on `FakeDrive`
+(`GoogleDriveFoldersTest`: trash, edit on, restore, and a run). Its edge: two devices connecting to an empty Drive at
+once, one writing a document before the other's library exists, now keep the later document instead of the earlier;
+either is a race the preferences' merge and the registry's retries already answer.
 
 **Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
 

@@ -164,7 +164,11 @@ internal class DriveFolderView(
             }
             confirmed.forEach { (id, current) -> if (current == null) roleFiles.remove(id) else roleFiles[id] = current }
         }
-        val resolution = DriveListing.resolve(files.mapValues { it.value.values.toList() })
+        val libraries = found.folders[DriveRole.Documents].orEmpty()
+        val resolution = DriveListing.resolve(
+            children = files.mapValues { it.value.values.toList() },
+            newestLibraryCreated = libraries.takeIf { it.size > 1 }?.maxOf { it.createdTime },
+        )
         val roles = files.flatMap { (role, roleFiles) -> roleFiles.keys.map { it to role } }.toMap()
         repair(resolution.repairs, roles)
         return resolution.listed.mapValues { (_, listed) -> listed.map { it.file.copy(name = it.name) } }

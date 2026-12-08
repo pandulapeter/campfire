@@ -19,6 +19,10 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   read; their files move into the oldest (a collection folder left in a duplicate library too), and a duplicate a
   listing showed empty is trashed only once that listing saw a file made a day after it (Drive's times, never the
   device's clock) and nothing is live in it just before, so a device still writing into it is never lost.
+- **A library the user trashed and restored** is the oldest folder, so it is written into and its songs keep their names
+  (the current versions numbered beside them), but its folder documents give way: while there are several libraries, a
+  document made since the newest library folder was made stands over an older one (`DriveListing`), so preferences and
+  shares made meanwhile are kept and the restored ones go to the trash (the owner's ruling, 2026-12-07).
 - **Versions are files**: Drive has no conditional write. An edit creates a new file (`replaces=<old id>`), then trashes
   the old one marked `supersededBy=<new id>`; a revision is `<fileId>:<headRevisionId>`. A head that moved in between
   (a writer outside Campfire) untrashes the old one, so both stand. Two Campfire devices editing at once both stand
