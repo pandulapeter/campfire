@@ -47,6 +47,35 @@ internal object GridShapes {
         return ChordProEnvironments.label(ChordProTokens.words(trimmed).drop(1).joinToString(" ") { it.value })
     }
 
+    /**
+     * Whether [label] can be a `{start_of_grid}`'s whole value (`{start_of_grid: Chorus}`) and be read back as that label
+     * alone, by Campfire and by ChordPro's own reader alike: not empty, no space around it, no `"` or `=` (which could
+     * make it attributes), and nothing either reader takes for a shape. ChordPro reads a bare value as its legacy shape
+     * followed by a label where it starts like one, and as the label otherwise.
+     */
+    fun isPlainLabel(label: String): Boolean = label.isNotEmpty() && label.trim() == label && '"' !in label && '=' !in label &&
+        !startsWithShape(label) && labelOf(label) == label && shapeOf(label) == null
+
+    /**
+     * Whether ChordPro's reader takes the start of a bare value for a shape: its pattern, `(\d+\+)?\d+(x\d+)?(\+\d+)?`
+     * then the end or one of space, `:`, and `+` before a label, comes down to a number, an `x` and a number where one
+     * follows, then the end, a space, `:`, or `+` (`4`, `4x2`, `2 Chorus`, `3+Intro`). Walked by hand, since the
+     * platforms' regex engines disagree on digits and spaces.
+     */
+    private fun startsWithShape(text: String): Boolean {
+        val bars = text.digitsEnd(0)
+        if (bars == 0) return false
+        val beats = if (text.getOrNull(bars)?.let { it == 'x' || it == 'X' } == true) text.digitsEnd(bars + 1) else bars
+        val end = if (beats == bars + 1) bars else beats
+        return end == text.length || text[end].let { it == ':' || it == '+' || it.isWhitespace() }
+    }
+
+    private fun String.digitsEnd(start: Int): Int {
+        var index = start
+        while (index < length && this[index].isDigit()) index++
+        return index
+    }
+
     /** The shape the older form writes as the first word of the value, which only one with a `+` or an `x` is. */
     private fun legacyShapeOf(trimmed: String) = ChordProTokens.words(trimmed).firstOrNull()?.value
         ?.takeIf { word -> (word.contains('+') || word.contains('x') || word.contains('X')) && shapeRegex.matches(word) }

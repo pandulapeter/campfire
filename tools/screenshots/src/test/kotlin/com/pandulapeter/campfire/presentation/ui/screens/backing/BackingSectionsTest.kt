@@ -234,7 +234,7 @@ internal class BackingSectionsTest {
     private fun AppTestScope.draft() = storedBackingDraft()
 
     private fun draftOf(vararg names: String): String {
-        val grids = names.joinToString(separator = "\n") { name -> "{start_of_grid: label=\"$name\"}\n| G . . . | C . . . |\n{end_of_grid}\n" }
+        val grids = names.joinToString(separator = "\n") { name -> "{start_of_grid: $name}\n| G . . . | C . . . |\n{end_of_grid}\n" }
         return BackingDraftText.of(bpm = 120, style = null).substringBefore("{start_of_grid}") + grids
     }
 }

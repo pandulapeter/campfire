@@ -533,8 +533,8 @@ iPhone, and laptop speakers.
 The owner's ask (after playing the groovebox): named sections and repeat marks instead of one endless row of bars, so
 the groovebox reads like the chord charts ChordPro players know, and the easiest way both to write a new song there
 and to work on the groove of a song that has its chords already. **No new format**: a section is a standard labelled
-grid (`{start_of_grid: label="Chorus"}`), its repeats the grid's own signs, which `:libs:chordpro` already reads and
-plays; so a section written here is what the song view draws, and a song's grids are the groovebox's sections.
+grid (`{start_of_grid: Chorus}`, `label="…"` where a name could be read as a shape), its repeats the grid's own signs,
+which `:libs:chordpro` already reads and plays; so a section written here is what the song view draws, and a song's grids are the groovebox's sections.
 
 **Sections on the groovebox** (the chord lane becomes a chart):
 
@@ -792,7 +792,8 @@ section while practicing it.
   (`{start_of_grid: label="Chorus" x_campfire_backing="Funk"}`), which every section edit already carries and
   `withStyleName` never sees (both pinned by tests); in keeping with the style line, whose value is attributes too,
   though unlike it on a standard directive, which a program that does not read attributes shows whole as the section's
-  label (as it shows `label="Chorus"` today).
+  label (as it would show `label="Chorus"`, which a section is written as only where its name could be read as a
+  shape).
 
   What the candidate leaves open: `{tempo}` and `{time}` are standard directives and cannot move into the start line, so
   a section's tempo and meter stay lines before its grid, which Move, Duplicate, and Remove leave behind exactly as they

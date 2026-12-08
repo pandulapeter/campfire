@@ -18,7 +18,9 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class GridShapesTest {
 
@@ -57,6 +59,37 @@ class GridShapesTest {
         assertNull(GridShapes.labelOf("1+4x2+4"))
         assertEquals("Intro", GridShapes.labelOf("shape=\"1+4x2+4\" label=\"Intro\""))
         assertEquals(listOf<String?>(null), gridLines("{start_of_grid 1+4x2+4}\nA | C . |\n{end_of_grid}").map { it.label })
+    }
+
+    @Test
+    fun `a plain argument that is no shape is the grid’s label to every reader and gives it no margin`() {
+        val text = "{start_of_grid: Pre-chorus}\nA | C . | G . |\n{end_of_grid}"
+        assertEquals("Pre-chorus", GridShapes.labelOf("Pre-chorus"))
+        assertNull(GridShapes.shapeOf("Pre-chorus"))
+        assertNull(GridShapes.marginsOf("Pre-chorus"))
+        val section = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Section>().single()
+        assertEquals("Pre-chorus", section.label)
+        assertEquals(GridToken.Chord("A"), gridLines(text).single().tokens.first())
+        assertEquals(text.replace("A |", "B |").replace("C .", "D .").replace("G .", "A ."), ChordProTransposer.transposeText(text, 2))
+        val tokens = ChordProHighlighter.tokenize(text)
+        assertEquals(listOf("A", "C", "G"), tokens.filter { it.type == ChordProHighlighter.TokenType.CHORD }.map { text.substring(it.start, it.end) })
+        assertTrue(tokens.none { it.type == ChordProHighlighter.TokenType.INVALID })
+    }
+
+    @Test
+    fun `a grid labelled by its plain argument reads as one labelled by the attribute with its environments numbered alike`() {
+        val plain = "{sog: Chorus}\n| G |\n{eog}\nWords\n{sog: Pre-chorus}\n| C |\n{eog}\n{sog}\n| D |\n{eog}"
+        val attributes = plain.replace("{sog: Chorus}", "{sog: label=\"Chorus\"}").replace("{sog: Pre-chorus}", "{sog: label=\"Pre-chorus\"}")
+        assertEquals(ChordProParser.parse(attributes), ChordProParser.parse(plain))
+        assertEquals(listOf(0, 1, 2), gridLines(plain).map { it.environment })
+    }
+
+    @Test
+    fun `a label is plain where neither Campfire nor ChordPro reads it as a shape or as attributes`() {
+        listOf("Intro", "Pre-chorus", "2nd chorus", "Coda x2", "4xmas", "Refrén", "Припев", "サビ").forEach { assertTrue(GridShapes.isPlainLabel(it), it) }
+        listOf("", " Intro", "Intro ", "4", "4x2", "1+4x2+4", "2 Chorus", "3+Intro", "1:Intro", "a=b", "Say \"hi\"").forEach {
+            assertFalse(GridShapes.isPlainLabel(it), it)
+        }
     }
 
     @Test

@@ -111,7 +111,7 @@ internal class BackingSectionDragTest {
         onAllNodes(matcher, useUnmergedTree)[0].fetchSemanticsNode().positionInRoot.y
 
     /** The section names in the order the draft writes their grids. */
-    private fun labelsIn(draft: String, names: List<String>) = names.sortedBy { draft.indexOf("label=\"$it\"") }
+    private fun labelsIn(draft: String, names: List<String>) = names.sortedBy { draft.indexOf("{start_of_grid: $it}") }
 
     private fun AppTestScope.px(value: Dp) = with(density) { value.toPx() }
 
@@ -120,7 +120,7 @@ internal class BackingSectionDragTest {
     /** A draft of six sections of four bars each, named [SECTION_NAMES], playing the first built-in style. */
     private fun sixSectionsDraft(): String {
         val grids = SECTION_NAMES.joinToString(separator = "\n") { name ->
-            "{start_of_grid: label=\"$name\"}\n| G . . . | C . . . | D . . . | G . . . |\n{end_of_grid}\n"
+            "{start_of_grid: $name}\n| G . . . | C . . . | D . . . | G . . . |\n{end_of_grid}\n"
         }
         val style = runBlocking { BuiltInBackingStyles.read(BuiltInBackingStyles.ids.first()) }
         return BackingDraftText.withStyle("{key: G}\n{tempo: 120}\n{time: 4/4}\n\n$grids", checkNotNull(style))

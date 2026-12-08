@@ -77,9 +77,11 @@ Backing screen's chord lane; its KDoc and tests pin the details.
 `ChordProGridSections` reads a text's grids as the named sections of a chart (the Backing screen's) and edits them: a
 label, the passes, a bar appended, a section added, duplicated, moved, or removed; its KDoc and tests pin the details.
 
-- **A section is a standard labelled grid** (`{start_of_grid: label="Chorus"}`), numbered as the song view numbers its
-  grids, so nothing about it is Campfire's. A label is written in whatever form the start line had (attributes kept, an
-  older form's shape made an attribute).
+- **A section is a standard labelled grid** (`{start_of_grid: Chorus}`), numbered as the song view numbers its grids,
+  so nothing about it is Campfire's. A label is written as the plain argument where ChordPro's reader too reads it back
+  as the label alone (`GridShapes.isPlainLabel`: no `"` or `=`, no space around it, nothing it takes for a shape, such
+  as `4x2` or `2 Chorus`), else as `label="…"`. A start line holding attributes keeps them, the label among them, and
+  an older form's shape is made an attribute.
 - **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
   counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
   text after its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is

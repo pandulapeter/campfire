@@ -98,8 +98,9 @@ class ChordProGridSectionsTest {
     @Test
     fun `a label is written in each form a start of grid can take`() {
         fun relabel(line: String, label: String?) = ChordProGridSections.withLabel(text(line, "| G |", "{end_of_grid}"), 0, label).lines().first()
-        assertEquals("{start_of_grid: label=\"Chorus\"}", relabel("{start_of_grid}", "Chorus"))
-        assertEquals("{sog: label=\"Chorus\"}", relabel("{sog: Verse}", "Chorus"))
+        assertEquals("{start_of_grid: Chorus}", relabel("{start_of_grid}", "Chorus"))
+        assertEquals("{sog: Chorus}", relabel("{sog: Verse}", "Chorus"))
+        assertEquals("{sog}", relabel("{sog: Verse}", null))
         assertEquals("{start_of_grid: shape=\"1+4x2+4\" label=\"Coda\"}", relabel("{start_of_grid: shape=\"1+4x2+4\" label='A'}", "Coda"))
         assertEquals("{start_of_grid: shape=\"1+4x2+4\" label=\"Outro\"}", relabel("{start_of_grid 1+4x2+4 Intro}", "Outro"))
         assertEquals("{start_of_grid: shape=\"1+4x2+4\"}", relabel("{start_of_grid: shape=\"1+4x2+4\" label=\"A\"}", " "))
@@ -107,6 +108,49 @@ class ChordProGridSectionsTest {
         val relabelled = ChordProGridSections.withLabel(chart("Verse" to "| G |"), 0, "Chorus")
         assertEquals("Chorus", ChordProGridSections.sectionsOf(relabelled).single().label)
         assertEquals(relabelled, ChordProGridSections.withLabel(relabelled, 0, "Chorus"))
+    }
+
+    @Test
+    fun `a label is written as the grid’s plain argument where it reads back as the same label`() {
+        fun added(label: String) = ChordProGridSections.withSectionAdded(text("{title: Song}"), after = null, label = label, bars = listOf(listOf(listOf("G"))))
+        fun relabelled(label: String) = ChordProGridSections.withLabel(text("{start_of_grid}", "| G |", "{end_of_grid}"), 0, label)
+        val written = listOf("Intro", "Verse", "Pre-chorus", "Chorus", "Bridge", "Solo", "Outro", "Refrén", "Припев", "סולו", "サビ", "2nd chorus", "Rock 'n' roll")
+        written.forEach { label ->
+            listOf(added(label), relabelled(label), twice(relabelled(label)) { ChordProGridSections.withLabel(it, 0, label) }).forEach { text ->
+                assertEquals("{start_of_grid: $label}", text.lines().first { it.startsWith("{start_of_grid") })
+                assertEquals(label, ChordProGridSections.sectionsOf(text).single().label)
+                assertEquals(listOf(label to "G"), heard(text))
+            }
+        }
+    }
+
+    @Test
+    fun `a label that could be read as a shape or as attributes keeps the label attribute`() {
+        val attributes = mapOf(
+            "4x2" to "label=\"4x2\"",
+            "1+4x2+4" to "label=\"1+4x2+4\"",
+            "2 Chorus" to "label=\"2 Chorus\"",
+            "3+Intro" to "label=\"3+Intro\"",
+            "4" to "label=\"4\"",
+            "Say \"hi\"" to "label='Say \"hi\"'",
+            "a=b" to "label=\"a=b\"",
+            "Coda shape=\"1+4\"" to "label='Coda shape=\"1+4\"'",
+        )
+        attributes.forEach { (label, value) ->
+            val text = ChordProGridSections.withLabel(text("{start_of_grid}", "| G |", "{end_of_grid}"), 0, label)
+            assertEquals("{start_of_grid: $value}", text.lines().first())
+            assertEquals(label, ChordProGridSections.sectionsOf(text).single().label)
+            assertEquals(listOf(label to "G"), heard(text))
+        }
+    }
+
+    @Test
+    fun `a start line written with attributes or the older shape keeps the attribute form`() {
+        fun relabel(line: String) = ChordProGridSections.withLabel(text(line, "| G |", "{end_of_grid}"), 0, "Chorus").lines().first()
+        assertEquals("{start_of_grid: label=\"Chorus\"}", relabel("{start_of_grid: label=\"Verse\"}"))
+        assertEquals("{start_of_grid: shape=\"4x4\" label=\"Chorus\"}", relabel("{start_of_grid: shape=\"4x4\"}"))
+        assertEquals("{start_of_grid: shape=\"4x2\" label=\"Chorus\"}", relabel("{start_of_grid: 4x2}"))
+        assertEquals("{start_of_grid: x_campfire_backing=\"Funk\" label=\"Chorus\"}", relabel("{start_of_grid: x_campfire_backing=\"Funk\"}"))
     }
 
     @Test
@@ -150,7 +194,7 @@ class ChordProGridSectionsTest {
         assertEquals(listOf("Verse", "Bridge", "Chorus"), ChordProGridSections.sectionsOf(bridge).map { it.label })
         assertEquals(listOf("Verse" to "G C", "Bridge" to "Em C", "Chorus" to "D G"), heard(bridge))
         val outro = ChordProGridSections.withSectionAdded(text, after = null, label = "Outro", bars = List(5) { listOf(listOf("G")) })
-        assertEquals(text + text("", "{start_of_grid: label=\"Outro\"}", "| G | G | G | G |", "| G |", "{end_of_grid}"), outro)
+        assertEquals(text + text("", "{start_of_grid: Outro}", "| G | G | G | G |", "| G |", "{end_of_grid}"), outro)
         val first = ChordProGridSections.withSectionAdded(text("{title: Song}"), after = null, label = null, bars = listOf(listOf(listOf("A"))))
         assertEquals(text("{title: Song}", "", "{start_of_grid}", "| A |", "{end_of_grid}"), first)
     }

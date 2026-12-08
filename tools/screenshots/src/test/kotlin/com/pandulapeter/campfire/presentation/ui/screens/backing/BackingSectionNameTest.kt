@@ -41,13 +41,13 @@ internal class BackingSectionNameTest {
         val chorus = string(Res.string.song_editor_section_chorus)
         tapScrolledTo(hasText(string(Res.string.backing_section_untitled, 1)) and hasClickAction())
         tap(hasText(chorus) and hasClickAction() and inSheet)
-        waitForLibrary { draft()?.contains("{start_of_grid: label=\"$chorus\"}") == true }
+        waitForLibrary { draft()?.contains("{start_of_grid: $chorus}") == true }
         onNode(hasText(chorus) and hasClickAction() and inSheet).assertIsSelected()
 
         tap(hasText(string(Res.string.backing_section_other_name)) and hasClickAction() and inSheet)
         onNode(hasSetTextAction() and inSheet).performTextInput("Last chorus, loud")
         tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
-        waitForLibrary { draft()?.contains("{start_of_grid: label=\"Last chorus, loud\"}") == true }
+        waitForLibrary { draft()?.contains("{start_of_grid: Last chorus, loud}") == true }
         onNode(hasText("Last chorus, loud") and hasClickAction() and inSheet).assertIsSelected()
     }
 
