@@ -34,18 +34,11 @@ class StepGridTest {
     private val root = BackingStep.Note(BackingRole.ROOT)
 
     @Test
-    fun `the resolutions are eighths triplets and sixteenths of the meter`() {
-        assertEquals(listOf(8, 12, 16), gridResolutionsOf(4, 4))
-        assertEquals(listOf(6, 9, 12), gridResolutionsOf(3, 4))
-        assertEquals(listOf(6, 9, 12), gridResolutionsOf(6, 8))
-    }
-
-    @Test
     fun `the grid takes the coarsest resolution the most tracks divide into`() {
-        assertEquals(8, gridResolutionOf(style("bass: R . 5 .", "guitar: x x x x x x x x")))
-        assertEquals(16, gridResolutionOf(style("hat: x x x x x x x x x x x x x x x x", "kick: x . . .")))
-        assertEquals(12, gridResolutionOf(style("guitar: x x x x x x x x x x x x", "pad: ~")))
-        assertEquals(8, gridResolutionOf(style("guitar: strum")))
+        assertEquals(8, stepGridOf(style("bass: R . 5 .", "guitar: x x x x x x x x")).steps)
+        assertEquals(16, stepGridOf(style("hat: x x x x x x x x x x x x x x x x", "kick: x . . .")).steps)
+        assertEquals(12, stepGridOf(style("guitar: x x x x x x x x x x x x", "pad: ~")).steps)
+        assertEquals(8, stepGridOf(style("guitar: strum")).steps)
     }
 
     @Test

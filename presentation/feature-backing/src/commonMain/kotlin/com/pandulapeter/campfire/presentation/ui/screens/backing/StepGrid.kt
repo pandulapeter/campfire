@@ -56,28 +56,9 @@ internal data class StepGridTrack(
     fun rowOf(gridBars: Int) = bars?.let { own -> List(gridBars) { bar -> own[bar % own.size] } }
 }
 
-/**
- * The step counts a bar of [beats] beats of a [unit] note may be cut into, coarsest first: eighths, triplets, and
- * sixteenths of a quarter-note beat (in 6/8, eighths and sixteenths, nine being its triplet), those a whole number.
- */
-internal fun gridResolutionsOf(beats: Int, unit: Int) = listOf(2, 3, 4).mapNotNull { perQuarter ->
-    (beats * perQuarter * 4).takeIf { it % unit == 0 }?.div(unit)
-}.ifEmpty { listOf(beats) }
-
-/**
- * The one resolution [style] is drawn at: the coarsest of [gridResolutionsOf] that the most tracks divide into, so that
- * a finer track is never squeezed, and the grid is no finer than its tracks need.
- */
-internal fun gridResolutionOf(style: BackingStyle): Int {
-    val stepCounts = style.tracks.mapNotNull { (it.pattern as? BackingPattern.Steps)?.bars?.map { bar -> bar.size } }
-    return gridResolutionsOf(style.beats, style.unit).maxWith(
-        compareBy<Int> { steps -> stepCounts.count { counts -> counts.all { steps % it == 0 } } }.thenByDescending { it },
-    )
-}
-
 /** [style] as the step grid draws it, see [StepGrid]. */
 internal fun stepGridOf(style: BackingStyle): StepGrid {
-    val steps = gridResolutionOf(style)
+    val steps = style.resolution()
     val tracks = style.tracks.mapIndexed { index, track ->
         val instrument = track.kind
         val pattern = track.pattern as? BackingPattern.Steps
