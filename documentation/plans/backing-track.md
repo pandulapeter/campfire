@@ -683,6 +683,26 @@ section while practicing it.
   step 2's: what a song's `{x_campfire_backing}` after its first grid means to a reader that does not know it (plays the
   first groove throughout: "plays less, loses nothing"; no release ships before step 10, and 5.8.x ignores every `x_`
   directive).
+
+  **To settle first in this step: where a section's groove is written** (the 73rd review). What is built contradicts a
+  body directive: `withStyleName` (and `withStyleRenamed` and `withoutStyle` through it) keeps one `{x_campfire_backing}`
+  line of the whole text and takes out every other, and `withSectionMoved`, `withSectionDuplicated`, and
+  `withSectionRemoved` carry a grid's own lines only, so a directive before a grid stays behind and changes hands (the
+  moved section loses its groove, the one now after the directive gains it, a duplicate plays the groove before it).
+  The candidate is an attribute of the section's own start line
+  (`{start_of_grid: label="Chorus" x_campfire_backing="Funk"}`), which every section edit already carries and
+  `withStyleName` never sees (both pinned by tests); in keeping with the style line, whose value is attributes too,
+  though unlike it on a standard directive, which a program that does not read attributes shows whole as the section's
+  label (as it shows `label="Chorus"` today).
+
+  What the candidate leaves open: `{tempo}` and `{time}` are standard directives and cannot move into the start line, so
+  a section's tempo and meter stay lines before its grid, which Move, Duplicate, and Remove leave behind exactly as they
+  would a groove directive. If the section edits learn to carry the directives standing directly before a start line,
+  the body directive works as planned and only `withStyleName` needs limiting to the lines before the first grid; if
+  they do not, the attribute solves the groove alone. One rule for all three is the thing to decide, with the owner. To
+  check then, not guessed now: whether ChordPro's reference implementation takes an unknown attribute on
+  `{start_of_grid}` silently (its CLI over a three-line sample), and what a section without the attribute plays (the
+  song's groove, so a reorder changes the order alone, or the groove before it).
 - **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
   picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
   section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within

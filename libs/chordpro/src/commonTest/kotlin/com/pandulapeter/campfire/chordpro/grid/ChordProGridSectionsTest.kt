@@ -260,6 +260,21 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `an attribute the start line holds beside the label travels with its section through every edit`() {
+        val start = "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"
+        val text = text("{start_of_grid: label=\"Verse\"}", "| G |", "{end_of_grid}", "", start, "| D |", "{end_of_grid}", "", "{sog: Bridge}", "| Em |", "{eog}")
+        assertEquals("Chorus", ChordProGridSections.sectionsOf(text)[1].label)
+        val relabelled = ChordProGridSections.withLabel(text, 1, "Refrain")
+        assertEquals(text.replace(start, "{start_of_grid: label=\"Refrain\" x_campfire_backing=\"Funk\"}"), relabelled)
+        assertEquals(start, ChordProGridSections.withPasses(text, 1, 2).lines()[4])
+        assertEquals(start, ChordProGridSections.withBarAppended(text, 1, listOf(listOf("A"))).lines()[4])
+        assertEquals(2, ChordProGridSections.withSectionDuplicated(text, 1).lines().count { it == start })
+        val moved = ChordProGridSections.withSectionMoved(text, 1, -1).lines()
+        assertEquals(listOf(start, "| D |"), moved.subList(0, 2))
+        assertEquals(start, ChordProGridSections.withSectionRemoved(text, 0).lines()[0])
+    }
+
+    @Test
     fun `sections are numbered as the song view numbers its grids whatever stands around them`() {
         val text = text("{sov}", "{sog: A}", "| Am |", "{eog}", "{eov}", "{start_of_grid}", "{end_of_grid}", "{start_of_grid: label=\"B\"}", "| C |")
         assertEquals(listOf(0 to "A", 1 to "B"), ChordProGridSections.sectionsOf(text).map { it.environment to it.label })

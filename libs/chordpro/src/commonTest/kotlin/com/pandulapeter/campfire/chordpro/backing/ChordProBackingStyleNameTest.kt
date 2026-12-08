@@ -79,6 +79,25 @@ class ChordProBackingStyleNameTest {
     }
 
     @Test
+    fun `an attribute on a grid’s start line survives every writer of the style name`() {
+        val start = "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"Funk\"}"
+        val text = listOf(
+            "{x_campfire_backing: Funk}",
+            "{x_campfire_style: name=\"Funk\"}",
+            "{x_campfire_track: kick: x . x .}",
+            start,
+            "| G |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        listOf(
+            ChordProBacking.withStyleName(text, "Rock"),
+            ChordProBacking.withStyleName(text, null),
+            ChordProBacking.withStyleRenamed(text, "Funk", "Soul"),
+            ChordProBacking.withoutStyle(text, "Funk"),
+        ).forEach { edited -> assertEquals(listOf(start, "| G |", "{end_of_grid}"), edited.lines().takeLast(3)) }
+    }
+
+    @Test
     fun `a style line typed by hand is found and edited by the name it is read back with`() {
         val text = listOf(
             "{x_campfire_backing: Rock [live]}",
