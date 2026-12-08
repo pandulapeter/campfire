@@ -53,6 +53,16 @@ class PendingAuthorizationStoreTest {
     }
 
     @Test
+    fun `an authorization abandoned beside a connection the platform holds keeps the account`() = runTest {
+        storage.credentials = """{"providerId":"googleDrive","accountId":"account","displayName":"Name","email":"name@example.com"}"""
+
+        store.clearPendingAuthorization()
+
+        assertEquals("account", storage.document?.accountId)
+        assertEquals("name@example.com", storage.document?.email)
+    }
+
+    @Test
     fun `an authorization abandoned before any token arrived leaves no document behind`() = runTest {
         store.savePendingAuthorization(SyncProviderId.DROPBOX, REQUEST)
 

@@ -49,9 +49,10 @@ internal class PendingAuthorizationStoreImpl(
 
     /**
      * An authorization that was abandoned before any token arrived leaves a document with nothing in it, so the
-     * document goes rather than sitting there empty.
+     * document goes rather than sitting there empty. One naming an account is a connection even without a token of its
+     * own: a connection the platform's accounts hold stores the account alone.
      */
     override suspend fun clearPendingAuthorization() = credentialsStore.update { credentials ->
-        credentials?.copy(pending = null)?.takeIf { it.refreshToken.isNotEmpty() } to Unit
+        credentials?.copy(pending = null)?.takeIf { it.refreshToken.isNotEmpty() || it.accountId.isNotEmpty() } to Unit
     }
 }
