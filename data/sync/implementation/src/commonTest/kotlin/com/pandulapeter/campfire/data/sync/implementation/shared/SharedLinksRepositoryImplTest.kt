@@ -139,14 +139,31 @@ class SharedLinksRepositoryImplTest {
         val repository = repository(provider)
         val other = entry(shareId = "aaaaaaaaaaaaaaaa", fileName = "gig.setlist.json")
         provider.onUploadDocument = { name ->
-            if (provider.documents[name] == null) provider.writeDocumentElsewhere(name, encode(other))
+            if (provider.documents[name] == null) {
+                provider.sharedFiles[other.shareId] = copy to "s-other"
+                provider.writeDocumentElsewhere(name, encode(other))
+            }
         }
 
         val share = assertIs<CreateShareResult.Shared>(repository.share(SharedLinkKind.SETLIST, "gig.setlist.json", "Gig")).share
 
         assertEquals(other.shareId, share.shareId)
         assertEquals(listOf(other.shareId), registry(provider).links.map { it.shareId })
+        assertEquals(setOf(other.shareId), provider.sharedFiles.keys)
+    }
+
+    @Test
+    fun `a share the list still names after another device deleted its copy is not answered and is left in the list`() = runTest {
+        val provider = FakeSyncProvider()
+        val stopped = assertIs<CreateShareResult.Shared>(repository(provider).share(SharedLinkKind.SONG, "stopped.cho", "Stopped")).share
+        // Another device's stop deleted the copy, and the version of the list this device reads has not lost the entry yet.
+        provider.sharedFiles -= stopped.shareId
+
+        val result = repository(provider).share(SharedLinkKind.SONG, "stopped.cho", "Stopped")
+
+        assertEquals(CreateShareResult.Failed(SharingFailure.UNKNOWN), result)
         assertTrue(provider.sharedFiles.isEmpty())
+        assertEquals(listOf(stopped.shareId), registry(provider).links.map { it.shareId })
     }
 
     @Test
@@ -158,6 +175,7 @@ class SharedLinksRepositoryImplTest {
         provider.onUploadDocument = { name ->
             if (provider.documents[name] == null) {
                 withdrawn = provider.sharedFiles.keys.single()
+                provider.sharedFiles[other.shareId] = copy to "s-other"
                 provider.writeDocumentElsewhere(name, encode(other))
             }
         }

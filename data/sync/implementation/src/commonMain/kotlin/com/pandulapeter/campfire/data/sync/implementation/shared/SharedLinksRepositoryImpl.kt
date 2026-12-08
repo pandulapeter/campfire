@@ -152,6 +152,14 @@ internal class SharedLinksRepositoryImpl(
                 when (edit) {
                     is SharedLinksRegistry.Edit.Done -> {
                         isKept = edit.result.shareId == shareId
+                        // A share found in the list is answered only while its copy is there: a list read from a version
+                        // another device's stop has not reached yet may still name it, and its link opens nothing. It is
+                        // not replaced on this one answer, which may be wrong, leaving a working link no screen lists;
+                        // the next run marks a share whose copy is gone, and a share then replaces it.
+                        if (!isKept && !folder.holdsSharedCopy(edit.result)) {
+                            environment.logger.log("Sharing: the item's share in the list has no copy, so it is not answered")
+                            return@withContext CreateShareResult.Failed(SharingFailure.UNKNOWN)
+                        }
                         edit.result.toShare()?.let(CreateShareResult::Shared) ?: CreateShareResult.Failed(SharingFailure.UNKNOWN)
                     }
 

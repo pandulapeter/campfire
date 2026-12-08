@@ -54,7 +54,9 @@
 - A copy is built by `SharedCopyBuilder`, as a run builds it, by the library's listing (`ListedNames`; a run's is its
   index, `IndexedNames`), so the first run uploads nothing; named by a fresh `ShareIds` id, uploaded, linked, then
   added. A share of the same item found while adding (another device's, by `LibraryFiles.isSameLibraryName`) is
-  answered instead, so an item never has two links. Where an attempt before wrote this share's entry, it is noted in
+  answered instead, so an item never has two links, but only while its copy is there (`holdsSharedCopy`: a list read
+  from a version another device's stop has not reached may still name it); one without fails the share and is not
+  replaced on that one answer, which may be wrong: the next run marks it `copyMissing`. Where an attempt before wrote this share's entry, it is noted in
   `stopped`: the version of the list that lost may come back (a Google Drive folder restored) and be merged. A share whose copy is gone (`copyMissing`) is never answered: the
   new entry replaces it in the same write.
 - Whatever fails after the upload deletes the copy again, best effort, only where the list surely does not name it: the
