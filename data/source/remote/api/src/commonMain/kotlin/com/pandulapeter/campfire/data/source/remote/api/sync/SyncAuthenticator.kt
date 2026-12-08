@@ -50,6 +50,16 @@ interface SyncAuthenticator {
     ): AuthorizationOutcome
 
     /**
+     * Asks the platform's own accounts for [scopes], for a provider that signs in without a browser
+     * ([SyncConnection.redirect] null; Google's Identity Services on Android): silently where the grant stands, else
+     * through the platform's own consent, which the user may back out of. Answers [AuthorizationOutcome.Granted], or
+     * [AuthorizationOutcome.Cancelled] as [authorize] does. Nothing survives the process: killed during the consent,
+     * the user connects again, silently where the grant was given meanwhile. A platform without such accounts says why.
+     */
+    suspend fun authorizeNatively(scopes: List<String>): AuthorizationOutcome =
+        AuthorizationOutcome.Cancelled("This platform has no accounts of its own to sign in with.")
+
+    /**
      * A redirect this platform received while the app was not running, consumed exactly once. The web's ordinary case,
      * and Android's when the process was killed behind the browser and the redirect started a new one; the other two
      * platforms answer null. May hand out a redirect that nothing is waiting for any more, which the caller has to tell
@@ -64,6 +74,12 @@ interface SyncAuthenticator {
 
         /** The app navigated away. Whatever happens next happens after a restart, see [consumePendingRedirect]. */
         data object Redirected : AuthorizationOutcome
+
+        /**
+         * The platform granted a native sign-in ([authorizeNatively]): a token, and the scopes it carries, for the
+         * provider to ask the account with. Not a data class, so that no log line built from it can print the token.
+         */
+        class Granted(val accessToken: String, val grantedScopes: List<String>) : AuthorizationOutcome
 
         /**
          * The authorization ended without a redirect. [message] is null when the user backed out - closed the browser,

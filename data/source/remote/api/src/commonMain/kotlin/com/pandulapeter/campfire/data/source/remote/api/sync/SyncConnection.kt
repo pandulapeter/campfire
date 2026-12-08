@@ -29,8 +29,16 @@ interface SyncConnection {
     /**
      * Where this provider's consent page sends the user back to, as registered with its service. The connection hands
      * it to the platform's [SyncAuthenticator] for every authorization, so that no platform assumes one provider's.
+     *
+     * Null for a provider that signs in through the platform's own accounts instead, with no browser, no redirect, no
+     * code, and no refresh token (Google Drive on Android, where Google allows nothing else): the connection then asks
+     * [SyncAuthenticator.authorizeNatively] for [nativeScopes] and completes with [completeNativeAuthorization], and
+     * the provider asks the platform for every later token itself.
      */
-    val redirect: OAuthRedirectConfiguration
+    val redirect: OAuthRedirectConfiguration?
+
+    /** The permissions a native sign-in asks the platform for, by the service's names for them; see [redirect]. */
+    val nativeScopes: List<String> get() = emptyList()
 
     /** True once there are credentials to work with, whether or not they still work. */
     suspend fun isConnected(): Boolean
@@ -53,6 +61,19 @@ interface SyncConnection {
         verifier: String,
         redirectUri: String?,
     ): SyncAccount
+
+    /**
+     * Stores the connection a native sign-in ([redirect] null) ended in and returns who the user turned out to be, as
+     * [completeAuthorization] does for a code: by the same rules, nothing stored before the account is known, and a
+     * [SyncNetworkException] or [SyncAuthorizationException] thrown before anything was stored. Asked only of a provider
+     * whose [redirect] is null.
+     *
+     * @param accessToken The token the platform's grant answered, which this provider asks the account with.
+     * @param grantedScopes What the platform says was granted: without what [nativeScopes] asked for, the connection
+     *   fails and nothing is stored.
+     */
+    suspend fun completeNativeAuthorization(accessToken: String, grantedScopes: List<String>): SyncAccount =
+        throw UnsupportedOperationException("$id signs in through a consent page, not through the platform's accounts.")
 
     /**
      * Forgets the stored credentials at once, without a request, and answers the request that tells the service to drop

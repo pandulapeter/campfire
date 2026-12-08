@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncEnvironment
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexStore
 import com.pandulapeter.campfire.data.sync.implementation.SyncStateHolder
-import com.pandulapeter.campfire.data.sync.implementation.index.indexKey
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunScheduler
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.SyncRunner
 import com.pandulapeter.campfire.data.sync.implementation.scheduling.toFailureReason
@@ -27,8 +26,6 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.api.SyncIndexLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.sync.PendingAuthorizationStore
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
-import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthorizationException
-import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
@@ -91,6 +88,17 @@ internal class SyncConnectionManager(
     private val connectionBefore = ConnectionBeforeConnecting(stateHolder, scheduler)
 
     private val cleanUp = ConnectionCleanUp(pendingAuthorizationStore, environment.logger)
+
+    private val completion = AuthorizationCompletion(
+        stateHolder = stateHolder,
+        indexStore = indexStore,
+        runner = runner,
+        syncIndexLocalSource = syncIndexLocalSource,
+        connectionBefore = connectionBefore,
+        cleanUp = cleanUp,
+        forgetSteps = ::forgetSteps,
+        logger = environment.logger,
+    )
 
     /** A consent page's answer [forgetStoredConnection] took up and left for [restoreConnection] to finish. */
     private var redirectKeptForRestore: String? = null
@@ -253,18 +261,23 @@ internal class SyncConnectionManager(
         stateHolder.update { SyncState.Connecting(providerId) }
         return try {
             revocations.cancelAll()
-            // The provider's own redirect, as registered with its service: the platform has none of its own.
-            val redirectUri = authenticator.prepareRedirectUri(provider.redirect)
-            val request = provider.buildAuthorizationRequest(redirectUri)
-            // Written down before the browser is opened: on the web the app stops existing at the next line, and
-            // the verifier still has to be there when it starts again.
-            pendingAuthorizationStore.savePendingAuthorization(providerId, request)
-            when (val outcome = authenticator.authorize(
-                authorizationUrl = request.authorizationUrl,
-                redirect = provider.redirect,
-                completionPage = completionPage,
-            )) {
+            // The provider's own redirect, as registered with its service: the platform has none of its own. None at all
+            // is a sign-in through the platform's own accounts, with nothing written down: it never outlives the process.
+            val redirect = provider.redirect
+            val outcome = if (redirect == null) {
+                authenticator.authorizeNatively(provider.nativeScopes)
+            } else {
+                val request = provider.buildAuthorizationRequest(authenticator.prepareRedirectUri(redirect))
+                // Written down before the browser is opened: on the web the app stops existing at the next line, and
+                // the verifier still has to be there when it starts again.
+                pendingAuthorizationStore.savePendingAuthorization(providerId, request)
+                authenticator.authorize(authorizationUrl = request.authorizationUrl, redirect = redirect, completionPage = completionPage)
+            }
+            when (outcome) {
                 is SyncAuthenticator.AuthorizationOutcome.Received -> completePendingAuthorization(outcome.redirectUri)
+                is SyncAuthenticator.AuthorizationOutcome.Granted -> completion.complete(provider) {
+                    provider.completeNativeAuthorization(accessToken = outcome.accessToken, grantedScopes = outcome.grantedScopes)
+                }
                 // The app is on its way to the consent page; whatever it says arrives at the next start up.
                 SyncAuthenticator.AuthorizationOutcome.Redirected -> false
                 is SyncAuthenticator.AuthorizationOutcome.Cancelled -> {
@@ -434,54 +447,11 @@ internal class SyncConnectionManager(
                 reason = SyncFailureReason.UNKNOWN,
                 message = "The redirect does not belong to the authorization that was started.",
             )
-            else -> try {
-                val account = provider.completeAuthorization(
+            else -> completion.complete(provider) {
+                provider.completeAuthorization(
                     response = RemoteAuthorizationResponse(code = code, state = state),
                     verifier = pending.verifier,
                     redirectUri = pending.redirectUri,
-                )
-                // Connected on this installation, so whatever an earlier one left in the store has just been written
-                // over, and a forgetting still owed for it must not take this connection down at the next start up.
-                quietly("note that the sync credentials are this installation's") {
-                    syncIndexLocalSource.setForgettingCredentialsOwed(false)
-                }
-                // The account decides which remote folder the index describes, so one written for a different
-                // account is worthless rather than merely stale. One that cannot be read is left for the run to find:
-                // replaced here, it could be the good index of this very account. Under the run lock, as in disconnect:
-                // a run started for the account before can still be writing its index on its way out, and none may
-                // start between the reset and the new account's state.
-                runner.withRunLock {
-                    val document = indexStore.loadOrNull()?.adoptedBy(account)
-                    if (document != null && document.accountId != account.indexKey()) {
-                        indexStore.save(SyncIndexDocument())
-                        forgetSteps()
-                    }
-                    connectionBefore.forget()
-                    stateHolder.update {
-                        SyncState.Connected(account = account, progress = null, lastSyncedAt = null, lastOutcome = null)
-                    }
-                }
-                true
-            } catch (exception: CancellationException) {
-                // Giving up during the token exchange is not the exchange failing: connect() answers it by going back
-                // to Disconnected, which it can only do if this arrives there as a cancellation. The tokens may be
-                // stored by now - a provider writes them before it asks whose they are - and left there, the next
-                // launch would find itself connected to an account the screen said was not, and sync it.
-                withContext(NonCancellable) { cleanUp.forgetCredentialsOf(provider) }
-                throw exception
-            } catch (exception: Exception) {
-                // A network or authorization failure comes from the exchange, before anything was stored (see
-                // completeAuthorization), so a reconnect of a stored connection still has its working tokens.
-                if ((exception is SyncNetworkException || exception is SyncAuthorizationException) && connectionBefore.hasStoredConnection) {
-                    environment.logger.log("The reconnect could not be completed, the connection stays: ${exception.message}")
-                    connectionBefore.backOut()
-                    return false
-                }
-                withContext(NonCancellable) { cleanUp.forgetCredentialsOf(provider) }
-                stateHolder.fail(
-                    providerId = pending.providerId,
-                    reason = exception.toFailureReason(),
-                    message = "The authorization could not be completed: ${exception.message}",
                 )
             }
         }

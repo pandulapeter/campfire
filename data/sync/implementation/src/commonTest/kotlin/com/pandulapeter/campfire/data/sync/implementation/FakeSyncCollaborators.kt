@@ -147,6 +147,15 @@ internal class FakeSyncAuthenticator(
         return outcome ?: throw UnsupportedOperationException()
     }
 
+    /** The scopes every native sign-in asked for, in order. */
+    val nativeRequests = mutableListOf<List<String>>()
+
+    override suspend fun authorizeNatively(scopes: List<String>): SyncAuthenticator.AuthorizationOutcome {
+        nativeRequests += scopes
+        onAuthorize()
+        return outcome ?: throw UnsupportedOperationException()
+    }
+
     override suspend fun consumePendingRedirect() = pendingRedirect.also { pendingRedirect = null }
 }
 

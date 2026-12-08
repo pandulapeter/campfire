@@ -34,4 +34,15 @@ class OAuthRedirectConfigurationTest {
     @Test
     fun `a file opened with the app is not a redirect`() =
         assertFalse(redirect.isRedirect("content://downloads/notes/signin.txt"))
+
+    @Test
+    fun `a redirect without a host is the scheme and its path alone`() {
+        val google = OAuthRedirectConfiguration(scheme = "com.googleusercontent.apps.123-abc", host = "", desktopPort = 0, path = "/oauth2redirect")
+        assertEquals(expected = "com.googleusercontent.apps.123-abc:/oauth2redirect", actual = google.uri)
+        assertTrue(google.isRedirect("com.googleusercontent.apps.123-abc:/oauth2redirect?code=abc123&state=deadbeef"))
+    }
+
+    @Test
+    fun `a path follows the host`() =
+        assertEquals(expected = "notes://signin/done", actual = redirect.copy(path = "/done").uri)
 }

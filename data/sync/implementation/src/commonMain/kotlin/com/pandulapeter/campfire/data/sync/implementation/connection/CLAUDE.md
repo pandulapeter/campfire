@@ -32,6 +32,9 @@
   first connection does.
 - `connect` never throws but cancellation; every exit not ending connected forgets the credentials the authorization
   stored, so an abandoned authorization is never restored next launch.
+- A provider without a redirect signs in through the platform's own accounts (`authorizeNatively`, Google Drive on
+  Android): nothing is written down, so nothing outlives the process, and its grant ends in `AuthorizationCompletion`
+  like a code, so every rule here holds for it too.
 - An authorization ending with another account resets the index and the run steps (`SyncRunStep.forget`) under the run
   lock, as `disconnect` does, and shows the new account inside it. Not covered: the shared links' journal applier and
   sharing actions never take that lock, so one started for the old account a moment before could write into the new

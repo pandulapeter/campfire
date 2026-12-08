@@ -56,6 +56,10 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
   `consumePendingRedirect` picks the answer up at the next start (web always, Android after process death).
   `prepareRedirectUri` exists because the desktop's loopback socket must be opened first. Both are handed the
   provider's own `SyncConnection.redirect` (`OAuthRedirectConfiguration`); no authenticator owns a redirect.
+- A provider whose `redirect` is null signs in natively: `SyncAuthenticator.authorizeNatively` asks the platform's
+  own accounts for its `nativeScopes` (no browser, no code, no refresh token; Google Drive on Android), and
+  `completeNativeAuthorization` takes the grant's token and scopes by the rules of `completeAuthorization`. The provider
+  then asks the platform for every later token itself.
 - `PendingAuthorizationStore` keeps the PKCE verifier across a full page reload.
 - The completion page is the only Campfire text shown outside the app, so the UI hands its translated strings down.
 

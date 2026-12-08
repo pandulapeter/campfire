@@ -69,7 +69,7 @@ internal class FakeSyncProvider(
     private val resolvesListedNames: Boolean = false,
     val confirmsAbsences: Boolean = false,
     override val id: SyncProviderId = SyncProviderId.DROPBOX,
-    override val redirect: OAuthRedirectConfiguration = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
+    override val redirect: OAuthRedirectConfiguration? = OAuthRedirectConfiguration(scheme = "campfire", host = "oauth", desktopPort = 53682),
 ) : SyncProvider {
 
     /** The provider's own map from a folded name to the spelling the folder holds, for [resolvesListedNames]. */
@@ -136,6 +136,16 @@ internal class FakeSyncProvider(
         verifier: String,
         redirectUri: String?,
     ): SyncAccount = onCompleteAuthorization()
+
+    override val nativeScopes = listOf(NATIVE_SCOPE)
+
+    /** The grants a native sign-in completed with, in order: how a test sees the platform's token reach the provider. */
+    val nativeGrants = mutableListOf<String>()
+
+    override suspend fun completeNativeAuthorization(accessToken: String, grantedScopes: List<String>): SyncAccount {
+        nativeGrants += accessToken
+        return onCompleteAuthorization()
+    }
 
     override suspend fun disconnect(): suspend () -> Unit {
         connected = false
@@ -493,3 +503,6 @@ internal class FakeSyncProvider(
         size = sizes[key] ?: bytes.size.toLong(),
     )
 }
+
+/** What [FakeSyncProvider] asks a native sign-in for. */
+internal const val NATIVE_SCOPE = "https://example.com/auth/files"
