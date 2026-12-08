@@ -23,7 +23,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   the empty checked-in default must keep building a fresh clone.
 - Google Drive's values (`GOOGLE_DRIVE_*`) go only to the platforms that use them (the key everywhere, a client per
   platform, none on Android), and nothing refuses to start without them until the release that turns Google Drive on;
-  until then a build without them simply offers no Google Drive.
+  until then a build without them simply offers no Google Drive, and one with them neither, while
+  `campfire.googleDrive.offered` stays off in `gradle.properties` (that release turns it on).
 
 ## Releases
 

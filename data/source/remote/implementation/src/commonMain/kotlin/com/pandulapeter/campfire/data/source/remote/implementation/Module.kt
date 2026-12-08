@@ -13,8 +13,10 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.CoverArtSearchRemoteSources
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.SongDetailsSearchRemoteSources
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.PlatformAuthorization
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
 import com.pandulapeter.campfire.data.source.remote.implementation.dropbox.DropboxSyncProvider
+import com.pandulapeter.campfire.data.source.remote.implementation.googleDrive.GoogleDriveSyncProvider
 import com.pandulapeter.campfire.data.source.remote.implementation.iTunes.ITunesRemoteSource
 import com.pandulapeter.campfire.data.source.remote.implementation.musicBrainz.MusicBrainzRemoteSource
 import com.pandulapeter.campfire.data.source.remote.implementation.musicBrainz.MusicBrainzRateLimiter
@@ -44,14 +46,17 @@ object DataRemoteSourceModule {
      *
      * A provider the build has no credentials for is left out entirely rather than offered and then failing: the
      * settings screen shows what is in this list, so an unconfigured build says so instead of inviting the user to
-     * press a button that cannot work.
+     * press a button that cannot work. Google Drive also waits for `campfire.googleDrive.offered`
+     * ([isGoogleDriveOffered]). Dropbox comes first, the order the UI offers them in.
      *
      * @param scheme The scheme of the build the shell says it is, which Dropbox's redirect is called back on.
+     * @param platformAuthorization Android's Identity Services, which Google Drive signs in through there; none elsewhere.
      */
     @Single
     internal fun syncProviders(
         httpClientHolder: HttpClientHolder,
         credentialsStore: SyncCredentialsStore,
+        platformAuthorization: PlatformAuthorization,
         logger: Logger,
         @Provided scheme: SyncRedirectScheme,
     ): SyncProviders = SyncProviders(
@@ -63,6 +68,18 @@ object DataRemoteSourceModule {
                         credentialsStore = credentialsStore,
                         configuration = campfireDropboxConfiguration(appKey = DROPBOX_APP_KEY, scheme = scheme),
                         logger = logger,
+                    ),
+                )
+            }
+            if (isGoogleDriveOffered(IS_GOOGLE_DRIVE_OFFERED, GOOGLE_DRIVE_KEYS, platformAuthorization.isAvailable)) {
+                add(
+                    GoogleDriveSyncProvider(
+                        httpClientHolder = httpClientHolder,
+                        credentialsStore = credentialsStore,
+                        configuration = campfireGoogleDriveConfiguration(GOOGLE_DRIVE_KEYS),
+                        logger = logger,
+                        timeSource = TimeSource.Monotonic,
+                        platformAuthorization = platformAuthorization,
                     ),
                 )
             }

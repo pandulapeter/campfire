@@ -11,7 +11,7 @@
 # googleDrive
 
 Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only what it made), designed in
-`documentation/plans/google-drive-sync.md` (D3–D7). Not yet in `SyncProviders`: it joins with D2's wiring.
+`documentation/plans/google-drive-sync.md` (D3–D7). In `SyncProviders` only where `campfire.googleDrive.offered` is on (off by default until plan P4) and the platform's keys are complete (the module's `CLAUDE.md`).
 
 - **Folders are found by mark, never by name**: `appProperties.campfire` = `library`, a collection id, or `shared`, so
   the user may rename or move them. Their ids are kept in the credentials' `extras` (`googleDrive.folder.*`) and

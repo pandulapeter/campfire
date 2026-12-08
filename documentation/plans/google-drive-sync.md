@@ -13,9 +13,10 @@
 what of it is built. **Done** (2026-12-07): Phase 0 (every spike passed), Phase 1 (E1, E2), D1 (but the provider joining
 `SyncProviders`), D3, D4, D5, D6's copies and links (its download address is P3's), D7's `FakeDrive`, `DriveListing`,
 per-call, and engine suites, D2's seam and its credentials fixture (`upgrade-5.8.2`), every owner step, and a review of
-all of it ("Review, 2026-12-07" below). The provider is on `main`, in no build's `SyncProviders`: nothing of it reaches
-a user. **Left:** D2 (sign-in on every platform, the token sources, the wiring), the restored library's merge the owner
-decided ("Review"), the simulation by hand with many more seeds, then Phases 3 and 4.
+all of it ("Review, 2026-12-07" below). **2026-12-08:** D2 (sign-in on every platform, the token sources, the wiring),
+D8's sign-in docs, and the restored library's merge. The provider is in `SyncProviders` only where
+`campfire.googleDrive.offered` is on (default off, D1): nothing of it reaches a user of a build made from `main`.
+**Left:** the simulation by hand with many more seeds, then Phases 3 and 4; D2's sign-in has never run live (Phase 4).
 
 **Goal:** Google Drive as a second sync provider beside Dropbox, the user picking one. Sync, the synced preferences,
 and shared links, on Android, iOS, desktop, and the web.
@@ -263,8 +264,11 @@ SyncProviderId("googleDrive")` beside `DROPBOX` in `:data:model`.
 ### D1. Build keys
 
 **Done** (2026-12-07): the per-platform `generateGoogleDriveKeys*` tasks, `GoogleDriveKeys.kt` (`decodeBuildKey`,
-`isComplete`), and the publish workflows. Left, with D2: the provider joining `SyncProviders` where `isComplete` (and,
-on Android, where Play services answer).
+`isComplete`), and the publish workflows. **Done with D2** (2026-12-08): the provider joins `SyncProviders` after
+Dropbox where `isComplete` and, on Android, Play services answer, **and only where `campfire.googleDrive.offered` is
+on** (`isGoogleDriveOffered`). That property defaults to `false` in `gradle.properties` (decided 2026-12-08, the owner
+away): the owner's Actions secrets already hold the keys, so without it the next release would offer Drive before
+Phases 3 and 4. The owner turns it on in `local.properties` to try Drive; P4 flips the default.
 
 - Properties, each defaulting to empty in `gradle.properties`: `campfire.googleDrive.iosClientId`,
   `.desktopClientId`, `.desktopClientSecret`, `.webClientId`, `.webClientSecret`, `.apiKey`, and `.webApiKey` (empty
@@ -281,6 +285,30 @@ on Android, where Play services answer).
   not added to `require_secrets.py` until the release that turns Drive on (P4), so releases before it build without.
 
 ### D2. Sign-in
+
+**Built** (2026-12-08), everything below, tested by unit tests and compiles only: no sign-in has run live (Phase 4,
+whose consent clicks are the owner's). As built:
+
+- `OAuthRedirectConfiguration` gained a `path` (`uri` is `scheme:/path` without a host), and `SyncConnection.redirect`
+  is nullable: null is the native path, with `nativeScopes`, `SyncAuthenticator.authorizeNatively` (answering
+  `AuthorizationOutcome.Granted(accessToken, grantedScopes)`), and `SyncConnection.completeNativeAuthorization`. Both
+  ways end in the connection manager's `AuthorizationCompletion` (moved out of `SyncConnectionManager`, which was at
+  its size limit), so every state of `connection/CLAUDE.md` holds for the native path; it writes no pending
+  authorization.
+- Redirects (`googleDriveRedirect`): iOS `com.googleusercontent.apps.<id>:/oauth2redirect` (the reversed client id),
+  the desktop port 0, the web its page; Android none. The secret is sent on the desktop and the web, none on iOS.
+- Token sources (`auth/AccessTokens`): `OAuthTokens`, and `PlatformTokens` over `PlatformAuthorization` (Android's
+  `PlayServicesAuthorization`, a no-op elsewhere): in memory, the account pinned by the stored email, renewed at 45
+  minutes or once after a 401 (`clearToken` first), a resolution during a run `SyncAuthorizationException`, any failure
+  of Play services `SyncNetworkException`. A native connection is the stored account (email and id), no refresh token.
+- Android: the consent's `PendingIntent` goes to the activity (`syncConsentRequests`, launched with
+  `StartIntentSenderForResult`) and comes back through `onSyncConsentResult`; `play-services-auth` 22.0.0 and what it
+  brings (Base, Auth Base, Auth API Phone, FIDO, kotlinx-coroutines-play-services) are credited.
+- The two review bullets: `about.get` at sign-in goes through the retrying transport (a rate limit is waited out), and
+  a connection made or ended forgets the generated ids, the folder view's folders, names, and ids seen, the overlay,
+  and Android's cached token.
+
+The text below is the design it was built from.
 
 **The seam: done** (2026-12-06). `SyncConnection.redirect` (`OAuthRedirectConfiguration`, now in the api) is the
 provider's own, handed to `prepareRedirectUri` and `authorize` by `SyncConnectionManager.connect`; no authenticator
@@ -522,13 +550,15 @@ and the import's answer to a copy flagged as abusive.
 
 ### D7. Tests
 
-**Done** (2026-12-07): items 1–4 and 6, and item 5's feed and error mapper (401 renewal, 429, and 5xx among them).
+**Done** (2026-12-07): items 1–4 and 6, and item 5's feed and error mapper (401 renewal, 429, and 5xx among them);
+(2026-12-08) item 5's token sources and D2's list (`GoogleDriveSignInTest`, `GoogleDriveNativeSignInTest`,
+`SyncConnectionManagerNativeTest`, `CampfireGoogleDriveConfigurationTest`, `DesktopSyncAuthenticatorTest`).
 The Drive run of the simulation has Drive's measured faults as its norm (three listings in four still showing files
 trashed seconds ago, in either reading of S6; a folder search missing a new folder; a lost answer resent inside the
 call; trash purges; the overlay's window expiring), and judges a settled folder from `FakeDrive`'s own files: one live
 file per name, no live file outside the folders, nothing in a duplicate folder, and **no version only in the trash**
 (every trashed file was deleted by a device or leads through `supersededBy` to a live one, without a cycle). 10,000
-seeds by hand pass. Left: item 5's token sources and D2's list; and with P3, shares reaching Drive in the simulation
+seeds by hand pass. Left: with P3, shares reaching Drive in the simulation
 (a link is refused until then, so its checks that a registry entry names its one public copy by id cannot fail yet).
 
 The order of worth, highest first. A test is behaviour, not a mirror of the code.
@@ -560,9 +590,10 @@ The order of worth, highest first. A test is behaviour, not a mirror of the code
 
 ### D8. Docs, in the same changes
 
-**Done so far:** the Drive package's own `CLAUDE.md` (the module's points to it), `remote/api/CLAUDE.md`'s `stillHolds`
-and redirects, `sync/run/CLAUDE.md`'s known limit, and `shared/CLAUDE.md`'s note on a deleted copy. Left, with D2:
-sign-in per platform and the native authorization.
+**Done:** the Drive package's own `CLAUDE.md` (the module's points to it), `remote/api/CLAUDE.md`'s `stillHolds`,
+redirects, and native authorization, `sync/run/CLAUDE.md`'s known limit, `shared/CLAUDE.md`'s note on a deleted copy,
+and (2026-12-08) sign-in per platform, the token sources, and the `offered` gate (the module's, the package's,
+`connection/`, `app/android/`, `.github/`).
 
 `data/source/remote/implementation/CLAUDE.md` (a Google Drive section: versions are files, the folders, the overlay,
 the feed, links, sign-in per platform, never revoke; the provider-core section's redirects), `remote/api/CLAUDE.md`
@@ -640,8 +671,8 @@ is Dropbox's address alone.
 
 ### P4. Release
 
-- `require_secrets.py` gains the Drive secrets in the release that turns it on, so no store build ships half
-  configured.
+- `campfire.googleDrive.offered` flips to `true` in `gradle.properties` (D1), and `require_secrets.py` gains the Drive
+  secrets in the same release, so no store build ships half configured.
 - The Mac App Store build already holds `com.apple.security.network.server` (`app/desktop/app-store.entitlements`); an
   any-port loopback needs nothing more. Its justification text and the comment beside it name the Dropbox redirect:
   reword both.
@@ -670,7 +701,11 @@ app can touch only its own folder); the consent clicks are the owner's.
   and its trash; a share made on two devices at once; 300 songs deleted on one while the other syncs; a first upload of
   3,000 songs (time it against Dropbox's); the library folder renamed, then trashed, then restored in Drive; and the
   five measurements the review left ("Review, 2026-12-07").
-- **Sign-in on each platform once**: Android emulator (debug app, then with a second Google account on the device),
+- **`campfire.googleDrive.offered=true`** in the `local.properties` of the builds tried (D1): without it no build offers
+  Drive.
+- **Sign-in on each platform once**: Android emulator (debug app, then with a second Google account on the device:
+  Connect asks `authorize()` with no account pinned, so check which account a silent answer names and that the consent
+  lets the user pick; and the activity rotated during the consent),
   iOS simulator, desktop, and the web on `localhost:8080`, each ending in a completed run; then a token left to expire
   (an hour) and a run after it; then the grant removed in the Google account and the app's answer.
 - **A Drive link opened** on each platform by a device connected to Dropbox and by one connected to nothing, and from
@@ -721,9 +756,8 @@ either is a race the preferences' merge and the registry's retries already answe
 
 **Left, where it belongs:**
 
-- D2: `about.get` at sign-in is asked once, so a rate limit there reads as a refusal; and the folder view, the
-  overlay, and the names kept in memory are not cleared when another account connects in the same process (the next
-  `list` replaces them; a call before it would use the old account's ids).
+- ~~D2: `about.get` at sign-in asked once; the folder view, overlay, and names not cleared on another account.~~ Both
+  done with D2 (2026-12-08).
 - P3: `hasSharedFile` knows a copy's id only from this process's listings and writes, so a fresh process whose listing
   hides a copy (S6: after a folder merge's move) answers "gone" and the share is marked dead for good; give it the id
   the registry entry stores, which P3 adds.
