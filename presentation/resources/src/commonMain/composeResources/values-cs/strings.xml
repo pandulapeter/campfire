@@ -1864,6 +1864,9 @@
     <string name="edit_backing_saved">Doprovod uložen</string>
     <string name="backing_groove_titled">Rytmus · %1$s</string>
     <string name="backing_groove_edited">Rytmus · %1$s *</string>
+    <string name="backing_groove_name_edited">%1$s *</string>
+    <string name="backing_songs_groove">Rytmus písně</string>
+    <string name="backing_groove_heard">Hraje</string>
     <string name="shortcut_backing_save">Uložit rytmus</string>
     <string name="shortcut_backing_save_as_new">Uložit rytmus jako nový</string>
     <string name="backing_actions">Akce rytmu</string>

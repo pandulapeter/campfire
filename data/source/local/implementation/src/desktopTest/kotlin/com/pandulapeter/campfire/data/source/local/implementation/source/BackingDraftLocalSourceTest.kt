@@ -68,6 +68,17 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
+    fun `the origins of the sections’ grooves are read back with the song’s and without it`() = runBlocking {
+        val grooves = mapOf("Funk" to GrooveOrigin.BuiltIn("funk"), "Mine" to GrooveOrigin.Library(fileName = "mine.groove", text = "{x_campfire_style: name=\"Mine\"}\n"))
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock"), grooveOrigins = grooves)
+        localSource.saveBackingDraft(draft)
+        assertEquals(draft, localSource.loadBackingDraft())
+
+        localSource.saveBackingDraft(draft.copy(origin = null))
+        assertEquals(draft.copy(origin = null), localSource.loadBackingDraft())
+    }
+
+    @Test
     fun `an unreadable origin costs only the origin`() = runBlocking {
         localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock")))
         val originName = fileStorage.listNames(StorageDirectory.PREFERENCES).single { it.endsWith(".json") }

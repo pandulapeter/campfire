@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.StateFlow
  * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
  * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
  * every row together (a plain scroll, never paged by the bar), the rows scrolling down with the screen's page. The
- * cell being heard is lit, worked out per frame from the last beat heard and the tempo, so that nothing per step comes
+ * cell being heard is lit while the loop plays the grid's [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes
  * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
  * while another plays. A head opens its track's sheet, and Add track, the steps per beat, and the pattern's length
  * follow the rows ([StepGridFooter]), scrolling with them.
@@ -55,6 +55,7 @@ internal fun BackingStepGrid(
     grid: StepGrid,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
+    groove: String?,
     trackMix: BackingTrackMix,
     onCellChanged: (track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     onTrackHeadClicked: (track: Int) -> Unit,
@@ -65,7 +66,10 @@ internal fun BackingStepGrid(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val heardStep = rememberHeardStep(heardBeat = heardBeat, loop = loop, beats = grid.beats, steps = grid.steps)
-    val litStep = remember(heardStep, grid.bars) { derivedStateOf { heardStep.value?.litIn(grid.bars) } }
+    // Only a bar playing this groove lights a cell: another groove's steps are not this grid's.
+    val litStep = remember(heardStep, grid.bars, loop, groove) {
+        derivedStateOf { heardStep.value?.takeIf { loop?.grooveAt(it.loopBar)?.name == groove }?.litIn(grid.bars) }
+    }
     val horizontalScrollState = rememberScrollState()
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN * 2

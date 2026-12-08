@@ -1808,6 +1808,9 @@
     <string name="edit_backing_saved">Begeleiding opgeslagen</string>
     <string name="backing_groove_titled">Ritme · %1$s</string>
     <string name="backing_groove_edited">Ritme · %1$s *</string>
+    <string name="backing_groove_name_edited">%1$s *</string>
+    <string name="backing_songs_groove">Ritme van het liedje</string>
+    <string name="backing_groove_heard">Speelt</string>
     <string name="shortcut_backing_save">Het ritme opslaan</string>
     <string name="shortcut_backing_save_as_new">Het ritme opslaan als nieuw</string>
     <string name="backing_actions">Ritmeacties</string>

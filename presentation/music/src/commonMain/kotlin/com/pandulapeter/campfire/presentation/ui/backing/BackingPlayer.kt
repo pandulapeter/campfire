@@ -100,17 +100,17 @@ class BackingPlayer(
      */
     val heardBeat = _heardBeat.asStateFlow()
 
-    private val _trackMix = MutableStateFlow(BackingTrackMix())
+    private val _trackMix = MutableStateFlow(BackingTrackMixes())
 
     /**
-     * The groovebox's mute, solo, and volume per track, the session's (never written): applied to every loop of a style
-     * of its own or a built-in, from the next beat, nothing arranged again. The Backing screen is the one place that
-     * sets it; a song's play button is to start from an empty one rather than inherit the screen's.
+     * The groovebox's mute, solo, and volume per track of each groove, the session's (never written): applied to every
+     * loop of a style of its own or a built-in, from the next beat, nothing arranged again. The Backing screen is the
+     * one place that sets it; a song's play button is to start from an empty one rather than inherit the screen's.
      */
     val trackMix = _trackMix.asStateFlow()
 
     /** Changes [trackMix], which reaches the loop that plays from the next beat. */
-    fun updateTrackMix(change: BackingTrackMix.() -> BackingTrackMix) {
+    fun updateTrackMix(change: BackingTrackMixes.() -> BackingTrackMixes) {
         _trackMix.value = _trackMix.value.change()
     }
 

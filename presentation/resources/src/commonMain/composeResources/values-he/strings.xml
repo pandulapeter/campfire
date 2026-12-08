@@ -1868,6 +1868,9 @@
     <string name="edit_backing_saved">הליווי נשמר</string>
     <string name="backing_groove_titled">קצב · %1$s</string>
     <string name="backing_groove_edited">קצב · %1$s *</string>
+    <string name="backing_groove_name_edited">%1$s *</string>
+    <string name="backing_songs_groove">קצב השיר</string>
+    <string name="backing_groove_heard">מתנגן</string>
     <string name="shortcut_backing_save">שמירת הקצב</string>
     <string name="shortcut_backing_save_as_new">שמירת הקצב כחדש</string>
     <string name="backing_actions">פעולות קצב</string>

@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
- * One opening of the time signature sheet, which its picks share: each refits the [style] the sheet opened on, so that
- * browsing meters cuts no step, and all of them are one undo step, this opening (compared by identity) being their
- * merge.
+ * One opening of the time signature sheet, which its picks share: each refits the [styles] the sheet opened on (every
+ * groove of the draft, the song's and the sections'), so that browsing meters cuts no step, and all of them are one undo
+ * step, this opening (compared by identity) being their merge.
  */
-internal class TimeSignatureSheetOpening(val style: BackingStyle?)
+internal class TimeSignatureSheetOpening(val styles: List<BackingStyle>)

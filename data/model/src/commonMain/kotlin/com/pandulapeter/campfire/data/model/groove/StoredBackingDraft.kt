@@ -9,8 +9,13 @@
  */
 package com.pandulapeter.campfire.data.model.groove
 
-/** The Backing screen's draft as it is kept on the device: its ChordPro [text], and where its groove came from, if known. */
+/**
+ * The Backing screen's draft as it is kept on the device: its ChordPro [text], and where its groove came from, if known.
+ *
+ * @param grooveOrigins Where each groove a section plays other than the song's came from, by the name the text names it.
+ */
 data class StoredBackingDraft(
     val text: String,
     val origin: GrooveOrigin?,
+    val grooveOrigins: Map<String, GrooveOrigin> = emptyMap(),
 )

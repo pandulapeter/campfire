@@ -39,7 +39,6 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
-import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
@@ -96,7 +95,8 @@ internal fun BackingWorkbench(
     val settled = settledText ?: draft
     // After any edit the draft already holds this text's reading, so drawing it parses nothing.
     val reading = remember(session, settled) { session.draft.readingOf(settled) }
-    val style = reading.style
+    val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
+    val style = reading.grooveNamed(editedGroove)
     val grid = remember(style) { style?.let(::stepGridOf) }
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val opened = openedTrack
@@ -105,12 +105,12 @@ internal fun BackingWorkbench(
             index = opened,
             grid = grid,
             canRemove = style.tracks.size > 1,
+            groove = style.name,
             player = player,
             onStyleChanged = edits::changeStyle,
             onDismiss = { openedTrack = null },
         )
     }
-    val origin by session.draft.origin.collectAsStateWithLifecycle()
     Column(
         // A backing is played along with, both hands on the instrument, as a click is.
         modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
@@ -141,25 +141,16 @@ internal fun BackingWorkbench(
                     onUndo = { session.undo() },
                     onRedo = { session.redo() },
                     problems = rememberChordProProblems(settled),
-                    playhead = rememberTextPlayhead(settled = reading, grid = grid, player = player),
+                    playhead = rememberTextPlayhead(settled = reading, player = player),
                     contentPadding = contentPadding.only(start = true, end = true, bottom = true),
                 )
             } else {
                 BackingVisualPage(
                     scrollState = scrollState,
                     sectionDragScroll = sectionDragScroll,
-                    grooveName = rememberGrooveName(grooves = grooves, style = style, origin = origin),
-                    styleControls = { modifier ->
-                        StyleControls(
-                            modifier = modifier,
-                            style = style,
-                            origin = origin,
-                            grooves = grooves,
-                            timeSignature = reading.timeSignature,
-                            session = session,
-                            edits = edits,
-                        )
-                    },
+                    session = session,
+                    grooves = grooves,
+                    style = style,
                     grid = grid,
                     reading = reading,
                     player = player,
@@ -176,15 +167,17 @@ internal fun BackingWorkbench(
 }
 
 /**
- * The Visual side, one page: the groove, the tempo, and the chart, in sight while the loop plays, each headed by its
- * name, scrolling under the pinned controls together.
+ * The Visual side, one page: the groove (the [style] edited, the song's or a section's, and where it came from), the
+ * tempo, and the chart, in sight while the loop plays, each headed by its name, scrolling under the pinned controls
+ * together.
  */
 @Composable
 private fun BackingVisualPage(
     scrollState: ScrollState,
     sectionDragScroll: SectionDragScroll,
-    grooveName: GrooveName?,
-    styleControls: @Composable (Modifier) -> Unit,
+    session: BackingSession,
+    grooves: BackingGrooves,
+    style: BackingStyle?,
     grid: StepGrid?,
     reading: BackingDraftReading,
     player: BackingPlayer,
@@ -202,9 +195,35 @@ private fun BackingVisualPage(
         .bounceVerticalScroll(scrollState)
         .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
 ) {
+    val songOrigin by session.draft.origin.collectAsStateWithLifecycle()
+    val grooveOrigins by session.draft.grooveOrigins.collectAsStateWithLifecycle()
+    val origin = if (style == null || style.name == reading.style?.name) songOrigin else grooveOrigins[style.name]
     BackingGroovePart(
-        grooveName = grooveName,
-        styleControls = styleControls,
+        grooveName = rememberGrooveName(grooves = grooves, style = style, origin = origin),
+        grooveChips = { startPadding, endPadding ->
+            BackingGrooveChips(
+                reading = reading,
+                edited = style,
+                songOrigin = songOrigin,
+                grooveOrigins = grooveOrigins,
+                grooves = grooves,
+                session = session,
+                startPadding = startPadding,
+                endPadding = endPadding,
+            )
+        },
+        styleControls = { modifier ->
+            StyleControls(
+                modifier = modifier,
+                style = style,
+                allGrooves = reading.grooves,
+                origin = origin,
+                grooves = grooves,
+                timeSignature = reading.timeSignature,
+                session = session,
+                edits = edits,
+            )
+        },
         grid = grid,
         player = player,
         edits = edits,
@@ -218,19 +237,22 @@ private fun BackingVisualPage(
         player = player,
         edits = edits,
         isSong = isSong,
+        grooves = grooves,
+        session = session,
         userPreferences = userPreferences,
         contentPadding = contentPadding.only(start = true, end = true),
     )
 }
 
 /**
- * The style and time signature pills, at the groove's head, each pick written into the session's text; a style
- * picked clears the session's mix, and its breadcrumb names the picker's tab, never the style.
+ * The style and time signature pills, at the groove's head, each pick written into the session's text: a style picked
+ * replaces the groove edited ([BackingSession.pick]), and a time signature refits every groove of the text ([allGrooves]).
  */
 @Composable
 private fun StyleControls(
     modifier: Modifier,
     style: BackingStyle?,
+    allGrooves: List<BackingStyle>,
     origin: GrooveOrigin?,
     grooves: BackingGrooves,
     timeSignature: TimeSignature,
@@ -239,20 +261,16 @@ private fun StyleControls(
 ) = BackingSettingsRow(
     modifier = modifier,
     style = style,
+    grooves = allGrooves,
     origin = origin,
     choices = grooves.choices.collectAsStateWithLifecycle().value,
     timeSignature = timeSignature,
-    onGroovePicked = { picked, tab ->
-        println("Backing style picked: ${tab.name.lowercase()}")
-        // The mix was set for the tracks of the style replaced, which the picked one's need not match.
-        session.player.updateTrackMix { BackingTrackMix() }
-        edits.pick(picked)
-    },
+    onGroovePicked = session::pick,
     onNewGroove = rememberNewGroove(session),
     onTimeSignatureChanged = { picked, opening ->
         if (picked != timeSignature) {
             println("Backing time signature changed: $picked")
-            edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.style) }
+            edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.styles) }
         }
     },
 )

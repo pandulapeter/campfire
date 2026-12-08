@@ -1808,6 +1808,9 @@
     <string name="edit_backing_saved">Η συνοδεία αποθηκεύτηκε</string>
     <string name="backing_groove_titled">Ρυθμός · %1$s</string>
     <string name="backing_groove_edited">Ρυθμός · %1$s *</string>
+    <string name="backing_groove_name_edited">%1$s *</string>
+    <string name="backing_songs_groove">Ρυθμός του τραγουδιού</string>
+    <string name="backing_groove_heard">Παίζει</string>
     <string name="shortcut_backing_save">Αποθήκευση του ρυθμού</string>
     <string name="shortcut_backing_save_as_new">Αποθήκευση του ρυθμού ως νέου</string>
     <string name="backing_actions">Ενέργειες ρυθμού</string>

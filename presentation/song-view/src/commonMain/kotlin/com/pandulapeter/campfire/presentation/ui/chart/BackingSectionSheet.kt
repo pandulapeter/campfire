@@ -33,11 +33,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_groove
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_title
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.duplicate
 import com.pandulapeter.campfire.presentation.resources.ic_duplicate
 import com.pandulapeter.campfire.presentation.resources.ic_move_down
@@ -45,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_move_up
 import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
+import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
@@ -63,11 +66,13 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What a section's head opens: its name (a kind, or Other, its own), how many times it plays (where its repeats
- * are not written in its bars, which it then says), Duplicate, Move up and Move down where the section can move, with
+ * What a section's head opens: its name (a kind, or Other, its own), the groove it plays (a pill naming its [groove], or
+ * the song's, that opens the caller's groove picker), how many times it plays (where its repeats are not written in its
+ * bars, which it then says), Duplicate, Move up and Move down where the section can move, with
  * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
  * next beat, so the close button only closes it.
  *
+ * @param groove The name of the groove it plays, or null where it plays the song's.
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
@@ -75,11 +80,13 @@ import org.jetbrains.compose.resources.painterResource
 fun BackingSectionSheet(
     title: String,
     label: String?,
+    groove: String?,
     passes: Int?,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     canRemove: Boolean,
     onLabelChanged: (String?) -> Unit,
+    onGrooveClicked: () -> Unit,
     onPassesChanged: (Int) -> Unit,
     onDuplicate: () -> Unit,
     onMoved: ((offset: Int) -> Unit)?,
@@ -109,6 +116,14 @@ fun BackingSectionSheet(
     ) {
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_name))
         SectionNames(label = label, onLabelChanged = onLabelChanged)
+        val grooveTitle = stringResource(Res.string.backing_groove)
+        SettingsSectionTitle(text = grooveTitle)
+        PickerChip(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            text = groove ?: stringResource(Res.string.backing_songs_groove),
+            onClickLabel = grooveTitle,
+            onClick = onGrooveClicked,
+        )
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))
         if (passes == null) {
             SettingsMessage(text = stringResource(Res.string.backing_section_repeats_written))

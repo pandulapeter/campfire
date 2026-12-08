@@ -287,12 +287,12 @@ class BackingPlayerTest {
     @Test
     fun `the groovebox’s mute solo and volume reach the tracks and a change reaches them from the next beat`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
-        player.updateTrackMix { withTrack(1) { copy(volume = 0.5f) } }
+        player.updateTrackMix { with("Test") { withTrack(1) { copy(volume = 0.5f) } } }
         player.start(draft("C . . ."))
         assertEquals(listOf(1f, 0.5f), metronome.starts.single().accompaniment?.tracks?.map { it.level })
-        player.updateTrackMix { withTrack(1) { copy(isSoloed = true) } }
+        player.updateTrackMix { with("Test") { withTrack(1) { copy(isSoloed = true) } } }
         assertEquals(listOf(0f, 0.5f), metronome.updates.last().first.accompaniment?.tracks?.map { it.level })
-        player.updateTrackMix { withTrack(1) { copy(isMuted = true) } }
+        player.updateTrackMix { with("Test") { withTrack(1) { copy(isMuted = true) } } }
         val (pattern, fromNextBar) = metronome.updates.last()
         assertFalse(fromNextBar)
         assertEquals(listOf(0f, 0f), pattern.accompaniment?.tracks?.map { it.level })

@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.ui.input.key.Key
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.SongBacking
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -149,8 +149,8 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
         else -> exportSetlistByKey()
     }
     AppShortcut.SaveBackingAsNew -> when (top) {
-        CampfireDestination.Backing -> saveBackingAsNewByKey(metronomeController.backingSession.draft)
-        is CampfireDestination.EditBacking -> songBacking.edited.value?.session?.draft?.let(::saveBackingAsNewByKey) == true
+        CampfireDestination.Backing -> saveBackingAsNewByKey(metronomeController.backingSession)
+        is CampfireDestination.EditBacking -> songBacking.edited.value?.session?.let(::saveBackingAsNewByKey) == true
         else -> false
     }
     is AppShortcut.SelectScreen -> selectScreenByKey(shortcut.keyShortcut)
@@ -218,11 +218,11 @@ private fun CampfireViewModel.saveSongBackingByKey(): Boolean {
  * Save as new… of the groove of [draft] ([BackingGrooves.saveAsNew]), the Backing screen's or Edit backing's, under the
  * rules of the Backing screen's Save ([saveBackingByKey]).
  */
-private fun CampfireViewModel.saveBackingAsNewByKey(draft: BackingDraft): Boolean {
+private fun CampfireViewModel.saveBackingAsNewByKey(session: BackingSession): Boolean {
     val overlayState = dialogHost.overlayState
     if (!isUncovered || overlayState.isValueBeingTyped || overlayState.isTextBeingTyped) return false
     println("Keyboard: backing save as new")
-    backingGrooves.saveAsNew(from = draft)
+    backingGrooves.saveAsNew(from = session)
     return true
 }
 

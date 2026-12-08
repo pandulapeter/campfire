@@ -32,27 +32,32 @@ internal class TextPlayhead(
     private val ranges: State<TextHeardRanges?>,
     private val heardStep: State<HeardStep?>,
     private val loop: State<BackingLoop?>,
+    private val songGroove: String?,
 ) {
 
     /**
      * What to light over the field's [shown] text: nothing while nothing is heard, and nothing while the field holds text
      * the ranges were not read from (typing not yet rested, or its ranges still being read), rather than a wrong place.
-     * A track's step is lit only while the loop plays the text's own style, whose lines the steps are.
+     * A track's step is lit only while the loop plays the song's own style, whose lines the steps are, never in a bar
+     * playing a section's groove.
      */
     fun highlightsOver(shown: CharSequence): HeardHighlights? {
         val step = heardStep.value ?: return null
         val read = ranges.value?.takeIf { it.text.contentEquals(shown) } ?: return null
-        return heardHighlightsOf(read, step, lightsTracks = loop.value?.styleKind == BackingStyleKind.CUSTOM)
+        val heard = loop.value?.grooveAt(step.loopBar)
+        val lightsTracks = heard?.kind == BackingStyleKind.CUSTOM && heard.name == songGroove
+        return heardHighlightsOf(read, step, lightsTracks = lightsTracks)
     }
 }
 
 /**
  * The [TextPlayhead] of the [settled] draft, its ranges read off the main thread once per settled text, and the step
- * heard counted at the [grid]'s resolution (a beat at a time where the draft has no style of its own).
+ * heard counted at the resolution of the song's style's grid (a beat at a time where the draft has no style of its own).
  */
 @Composable
-internal fun rememberTextPlayhead(settled: BackingDraftReading, grid: StepGrid?, player: BackingPlayer): TextPlayhead {
+internal fun rememberTextPlayhead(settled: BackingDraftReading, player: BackingPlayer): TextPlayhead {
     val loop = player.loop.collectAsStateWithLifecycle()
+    val grid = remember(settled.style) { settled.style?.let(::stepGridOf) }
     val beats = grid?.beats ?: settled.timeSignature.beats
     val steps = grid?.steps ?: beats
     val heardStep = rememberHeardStep(heardBeat = player.heardBeat, loop = loop.value, beats = beats, steps = steps)
@@ -60,5 +65,6 @@ internal fun rememberTextPlayhead(settled: BackingDraftReading, grid: StepGrid?,
     val ranges = produceState<TextHeardRanges?>(initialValue = null, settled, steps) {
         value = withContext(Dispatchers.Default) { TextHeardRanges.of(settled.text, settled.song, steps) }
     }
-    return remember(ranges, heardStep, loop) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop) }
+    val songGroove = settled.style?.name
+    return remember(ranges, heardStep, loop, songGroove) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop, songGroove = songGroove) }
 }

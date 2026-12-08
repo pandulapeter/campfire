@@ -46,12 +46,16 @@ internal fun rememberGrooveName(grooves: BackingGrooves, style: BackingStyle?, o
 internal fun rememberGrooveSaveEnabled(grooves: BackingGrooves, session: BackingSession): Boolean? {
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     val library by grooves.grooves.collectAsStateWithLifecycle()
-    val origin by session.draft.origin.collectAsStateWithLifecycle()
+    val songOrigin by session.draft.origin.collectAsStateWithLifecycle()
+    val grooveOrigins by session.draft.grooveOrigins.collectAsStateWithLifecycle()
+    val editedGroove by session.editedGroove.collectAsStateWithLifecycle()
     val text by session.draft.text.collectAsStateWithLifecycle()
     val settled by session.draft.settled.collectAsStateWithLifecycle()
     val read = settled ?: text
-    return remember(read, origin, library, builtIns) {
-        val style = read?.let { session.draft.readingOf(it).style }
+    return remember(read, songOrigin, grooveOrigins, editedGroove, library, builtIns) {
+        val reading = read?.let(session.draft::readingOf)
+        val style = reading?.grooveNamed(editedGroove)
+        val origin = if (style == null || style.name == reading.style?.name) songOrigin else grooveOrigins[style.name]
         grooveSaveEnabledOf(style = style, origin = origin, grooves = library, builtIns = builtIns)
     }
 }

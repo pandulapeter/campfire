@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -32,6 +33,22 @@ class BackingDraftReading(val text: String) {
 
     /** The style [text] defines and names, normalized as it is read; null where it plays a built-in by id or none. */
     val style: BackingStyle? by lazy { ChordProBacking.styleNameOf(song.metadata)?.let { ChordProBacking.styleIn(text, it) } }
+
+    /** The groove each section names on its start line, by its environment; null for one playing the song's. */
+    val sectionGrooves: List<String?> by lazy { ChordProGridSections.groovesOf(text) }
+
+    /**
+     * Every groove of the chart a step grid can edit, each a style [text] defines, by name: the song's ([style]) first,
+     * then the sections' own in the order the chart first names them. A section naming a built-in by its id alone, or
+     * nothing [text] defines, has none here, and plays as `backingLoopOf` resolves it.
+     */
+    val grooves: List<BackingStyle> by lazy {
+        val own = sectionGrooves.filterNotNull().distinct().mapNotNull { ChordProBacking.styleIn(text, it)?.normalized() }
+        (listOfNotNull(style) + own).distinctBy { it.name }
+    }
+
+    /** The groove named [name] ([grooves]), or the song's where [name] is null or names none of them. */
+    fun grooveNamed(name: String?): BackingStyle? = name?.let { grooves.firstOrNull { groove -> groove.name == it } } ?: style
 
     /** The tempo the grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
     val tempo: Int by lazy { MetronomePattern.coerceBpm(firstGrid?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM) }

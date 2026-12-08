@@ -31,6 +31,9 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.chords.libraryKeys
 import kotlinx.coroutines.flow.StateFlow
@@ -52,6 +55,8 @@ internal fun BackingChordLaneHost(
     loop: BackingLoop?,
     userPreferences: StateFlow<UserPreferences?>,
     readingOf: (text: String) -> BackingDraftReading,
+    grooves: BackingGrooves,
+    session: BackingSession,
     onDraftChanged: (change: (String) -> String) -> Unit,
     canReorder: Boolean,
 ) {
@@ -72,7 +77,12 @@ internal fun BackingChordLaneHost(
     // next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
     val change = { edit: ChordLane.(String) -> String ->
-        if (removedFrom == null) onDraftChanged { current -> chordLaneOf(readingOf(current))?.edit(current) ?: current }
+        if (removedFrom == null) {
+            onDraftChanged { current ->
+                val changed = chordLaneOf(readingOf(current))?.edit(current) ?: current
+                if (changed == current) current else BackingDraftText.withoutGroovesLeft(current, changed)
+            }
+        }
     }
     val opened = openedBar
     val shown = removedFrom ?: lane
@@ -105,7 +115,10 @@ internal fun BackingChordLaneHost(
     }
     SectionSheetHost(
         lane = lane,
+        reading = reading,
         openedSection = openedSection,
+        grooves = grooves,
+        session = session,
         change = change,
         onMoved = if (canReorder) { to: Int -> openedSection = to } else null,
         onDismiss = { openedSection = null },
@@ -113,6 +126,7 @@ internal fun BackingChordLaneHost(
     BackingChordLane(
         modifier = modifier,
         lane = lane,
+        songGroove = reading.style?.name,
         sectionDragScroll = sectionDragScroll,
         readLitBar = { litBar.value },
         readLitPass = { litPass.value },
@@ -122,7 +136,11 @@ internal fun BackingChordLaneHost(
             println("Backing bar added")
             change { current -> withBarAdded(current, section) }
         },
-        onSectionClicked = { openedSection = it },
+        onSectionClicked = { index ->
+            openedSection = index
+            // The groove part edits the groove of the section last opened.
+            session.edit(lane.sections.getOrNull(index)?.groove?.takeUnless { it == reading.style?.name })
+        },
         onSectionAdded = { label ->
             println("Backing section added")
             change { current -> withSectionAdded(current, label) }
@@ -135,25 +153,40 @@ internal fun BackingChordLaneHost(
 }
 
 /**
- * The sheet of the section at [openedSection] of [lane], which follows the section when it is moved ([onMoved]). Once Remove is pressed it shows the section as it was until it
+ * The sheet of the section at [openedSection] of [lane], which follows the section when it is moved ([onMoved]), and its
+ * groove picker ([SectionGroovePicker]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none.
  */
 @Composable
 private fun SectionSheetHost(
     lane: ChordLane,
+    reading: BackingDraftReading,
     openedSection: Int?,
+    grooves: BackingGrooves,
+    session: BackingSession,
     change: (edit: ChordLane.(String) -> String) -> Unit,
     onMoved: ((to: Int) -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
+    var isPickingGroove by remember { mutableStateOf(false) }
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
+    if (isPickingGroove && !isRemoved) {
+        SectionGroovePicker(
+            section = section,
+            reading = reading,
+            grooves = grooves,
+            session = session,
+            onDismiss = { isPickingGroove = false },
+        )
+    }
     val edit = { action: ChordLane.(String) -> String -> if (!isRemoved) change(action) }
     BackingSectionSheet(
         title = sectionTitleOf(section, index),
         label = section.label,
+        groove = section.groove?.takeUnless { it == reading.style?.name },
         passes = section.passes,
         canMoveUp = index > 0,
         canMoveDown = index < lane.sections.lastIndex,
@@ -162,6 +195,7 @@ private fun SectionSheetHost(
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
         },
+        onGrooveClicked = { if (!isRemoved) isPickingGroove = true },
         onPassesChanged = { passes ->
             println("Backing section played $passes times")
             edit { current -> withPasses(current, index, passes) }

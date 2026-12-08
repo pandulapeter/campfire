@@ -36,6 +36,7 @@ import sh.calvin.reorderable.ReorderableColumn
 fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
+    songGroove: String?,
     sectionDragScroll: SectionDragScroll,
     readLitBar: () -> Int?,
     readLitPass: () -> Int?,
@@ -81,6 +82,7 @@ fun BackingChordLane(
                     ),
                     title = sectionTitleOf(section, index),
                     passes = section.passes,
+                    groove = section.groove?.takeUnless { it == songGroove },
                     litPass = litPass.takeIf { litSection == index },
                     isLit = litSection == index,
                     isReorderable = isReorderable,

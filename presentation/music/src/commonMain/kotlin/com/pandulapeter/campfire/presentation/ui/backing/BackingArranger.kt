@@ -19,12 +19,24 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 
 /**
  * [sections] (each a `PlayableGrid`'s bars, in playing order, naming the shapes fingered, see [BackingPitch]) played one
- * after another in [style] as the engine's loop, which is the chart's heard bars: one track for each of the style's
- * tracks, in its order, a track on an instrument Campfire does not know muted (no hits, at level 0), so a mixer's rows can
- * follow the style's. A pattern restarts where each section starts ([barsIntoSectionOf]). The rules are
- * `ui/backing/CLAUDE.md`'s.
+ * after another in [style] as the engine's loop: [arrangeBacking] with one groove for every section.
+ */
+fun arrangeBacking(
+    sections: List<List<GridPlayedBar>>,
+    style: BackingStyle,
+    setting: BackingSetting,
+    guitarVoicingOf: (chordName: String) -> ChordVoicing?,
+): Accompaniment? = arrangeBacking(sections, listOf(style), List(sections.size) { 0 }, setting, guitarVoicingOf)
+
+/**
+ * [sections] (each a `PlayableGrid`'s bars, in playing order, naming the shapes fingered, see [BackingPitch]) played one
+ * after another as the engine's loop, which is the chart's heard bars, each section in the groove of [styles] that
+ * [grooveOfSection] names for it: one track for each track of each of [styles], in their order, the tracks of a groove
+ * sounding only in the bars of the sections playing it, a track on an instrument Campfire does not know muted (no hits,
+ * at level 0), so a mixer's rows can follow the styles'. A pattern restarts where each section starts
+ * ([barsIntoSectionOf]). The rules are `ui/backing/CLAUDE.md`'s.
  *
- * Only the first [MAX_LOOP_BARS] bars are heard. Null where the style is written for another meter than
+ * Only the first [MAX_LOOP_BARS] bars are heard. Null where a style is written for another meter than
  * [BackingSetting.timeSignature], or no section has a bar: the caller plays [playedStyleOf] instead, which is the style
  * itself where it fits and the automatic one of the meter otherwise.
  *
@@ -33,22 +45,25 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
  */
 fun arrangeBacking(
     sections: List<List<GridPlayedBar>>,
-    style: BackingStyle,
+    styles: List<BackingStyle>,
+    grooveOfSection: List<Int>,
     setting: BackingSetting,
     guitarVoicingOf: (chordName: String) -> ChordVoicing?,
 ): Accompaniment? {
-    if (!style.fits(setting.timeSignature)) return null
+    if (styles.any { !it.fits(setting.timeSignature) }) return null
     // Every grid of a chart is heard one after another, so a text of several long grids could pass what one loop holds.
     val heard = sections.asSequence().flatten().take(MAX_LOOP_BARS).toList().takeIf { it.isNotEmpty() } ?: return null
     val loopBars = heard.size
     val barsIntoSection = barsIntoSectionOf(sections, loopBars)
+    val grooveOfBar = sections.indices.asSequence().flatMap { section -> List(sections[section].size) { grooveOfSection.getOrElse(section) { 0 } } }.take(loopBars).toList()
     val timing = BackingTiming(beats = setting.timeSignature.beats, bpm = setting.bpm.coerceAtLeast(1), loopBars = loopBars)
     val chords = mutableMapOf<String, SoundingChord?>()
     val chordOf = { name: String -> chords.getOrPut(name) { soundingChordOf(name, setting.capo, guitarVoicingOf) } }
-    val tracks = style.tracks.mapIndexed { index, track ->
+    val tracks = styles.flatMapIndexed { groove, style -> style.tracks.map { groove to it } }.mapIndexed { index, (groove, track) ->
         val instrument = track.kind ?: return@mapIndexed AccompanimentTrack(hits = emptyList(), level = 0f)
         val notes = BackingInstrumentNotes(instrument, chordOf)
         val written = (0 until loopBars).map { loopBar ->
+            if (grooveOfBar[loopBar] != groove) return@map emptyList()
             val previousChord = if (instrument == BackingInstrument.BASS) chordBefore(heard, loopBar) else null
             soundsOf(track.pattern, heard[loopBar], barsIntoSection[loopBar], setting.timeSignature.beats, instrument == BackingInstrument.BASS, previousChord)
         }

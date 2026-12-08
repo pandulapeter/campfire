@@ -412,8 +412,7 @@ class CampfireViewModel(
 
     internal val backingGrooves: BackingGrooves = BackingGrooves(
         scope = viewModelScope,
-        draft = metronomeController.backingDraft,
-        player = metronomeController.backingPlayer,
+        session = metronomeController.backingSession,
         songs = libraryState.songsByFileName,
         useCases = libraryUseCases,
         messageSink = messageSink,

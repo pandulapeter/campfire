@@ -1813,6 +1813,9 @@
     <string name="edit_backing_saved">Backing saved</string>
     <string name="backing_groove_titled">Groove · %1$s</string>
     <string name="backing_groove_edited">Groove · %1$s *</string>
+    <string name="backing_groove_name_edited">%1$s *</string>
+    <string name="backing_songs_groove">Song’s groove</string>
+    <string name="backing_groove_heard">Playing</string>
     <string name="shortcut_backing_save">Save the groove</string>
     <string name="shortcut_backing_save_as_new">Save the groove as new</string>
     <string name="backing_actions">Groove actions</string>

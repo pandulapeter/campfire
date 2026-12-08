@@ -202,8 +202,8 @@ class BackingDraftTextTest {
             tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(List(2) { List(8) { hit } }))),
         ).normalized()
         val text = BackingDraftText.of(bpm = 120, style = kick)
-        val shorter = BackingDraftText.withTimeSignature(text, TimeSignature(2, 4), from = kick)
-        val back = BackingDraftText.withTimeSignature(shorter, TimeSignature(4, 4), from = kick)
+        val shorter = BackingDraftText.withTimeSignature(text, TimeSignature(2, 4), from = listOf(kick))
+        val back = BackingDraftText.withTimeSignature(shorter, TimeSignature(4, 4), from = listOf(kick))
         assertEquals(kick, BackingDraftText.styleOf(back))
     }
 
@@ -220,15 +220,15 @@ class BackingDraftTextTest {
             ),
         ).normalized()
         val text = BackingDraftText.of(bpm = 120, style = bass)
-        val waltz = BackingDraftText.withTimeSignature(text, TimeSignature(3, 4), from = bass)
-        val back = BackingDraftText.withTimeSignature(waltz, TimeSignature(4, 4), from = bass)
+        val waltz = BackingDraftText.withTimeSignature(text, TimeSignature(3, 4), from = listOf(bass))
+        val back = BackingDraftText.withTimeSignature(waltz, TimeSignature(4, 4), from = listOf(bass))
         assertEquals(bass, BackingDraftText.styleOf(back))
     }
 
     @Test
     fun `a draft saved as a song is titled and keeps its own style`() {
         val text = BackingDraftText.of(bpm = 96, style = folk)
-        val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInId = null)
+        val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInIdOf = { null })
         val metadata = ChordProParser.parse(song).metadata
         assertEquals("Campfire blues", metadata.title)
         assertEquals(folk.normalized(), BackingDraftText.styleOf(song))
@@ -238,7 +238,7 @@ class BackingDraftTextTest {
     @Test
     fun `a draft saved as a song names a built-in it still plays by its id alone`() {
         val text = BackingDraftText.of(bpm = 120, style = folk)
-        val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInId = "folk")
+        val song = BackingDraftText.asSong(text, title = "Campfire blues", builtInIdOf = { "folk" })
         assertEquals("folk", ChordProBacking.styleNameOf(ChordProParser.parse(song).metadata))
         assertTrue(ChordProBacking.stylesIn(song).isEmpty())
     }

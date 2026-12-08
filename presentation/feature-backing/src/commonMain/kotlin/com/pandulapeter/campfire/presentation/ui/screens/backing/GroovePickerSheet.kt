@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_groove
+import com.pandulapeter.campfire.presentation.resources.backing_songs_groove
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
@@ -62,6 +63,7 @@ import org.jetbrains.compose.resources.painterResource
  * A groove picked is a copy loaded onto the draft, and closes the sheet. The sheet opens on the tab of the groove the
  * draft came from; a groove is marked only while the draft plays it as picked from there, unchanged
  * ([GrooveChoice.isPlayed]). New groove, in the header across from the close button, is there whichever tab is open.
+ * A section's picker has none, and leads every tab with the song's groove instead ([onSongsGroovePicked]).
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -72,19 +74,23 @@ internal fun GroovePickerSheet(
     origin: GrooveOrigin?,
     timeSignature: TimeSignature,
     onPicked: (GrooveChoice, GroovePickerTab) -> Unit,
-    onNewGroove: () -> Unit,
+    onNewGroove: (() -> Unit)?,
+    isSongsGroovePicked: Boolean = false,
+    onSongsGroovePicked: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
     title = stringResource(Res.string.backing_style),
-    actions = { close ->
-        CampfireIconButton(
-            icon = painterResource(Res.drawable.ic_add),
-            label = stringResource(Res.string.backing_new_groove),
-            onClick = {
-                onNewGroove()
-                close()
-            },
-        )
+    actions = onNewGroove?.let { newGroove ->
+        { close ->
+            CampfireIconButton(
+                icon = painterResource(Res.drawable.ic_add),
+                label = stringResource(Res.string.backing_new_groove),
+                onClick = {
+                    newGroove()
+                    close()
+                },
+            )
+        }
     },
     onDismiss = onDismiss,
 ) { contentPadding ->
@@ -115,6 +121,16 @@ internal fun GroovePickerSheet(
                 .bounceVerticalScroll(scrollState)
                 .padding(bottom = 8.dp),
         ) {
+            if (onSongsGroovePicked != null) {
+                RadioListItem(
+                    title = stringResource(Res.string.backing_songs_groove),
+                    isSelected = isSongsGroovePicked,
+                    onSelected = {
+                        onSongsGroovePicked()
+                        sheet.close()
+                    },
+                )
+            }
             if (choices != null) {
                 val all = when (tab) {
                     GroovePickerTab.BUILT_IN -> choices.builtIns

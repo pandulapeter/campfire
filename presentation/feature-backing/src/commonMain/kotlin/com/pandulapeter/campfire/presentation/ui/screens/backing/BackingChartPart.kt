@@ -27,7 +27,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import kotlinx.coroutines.flow.StateFlow
 
@@ -44,6 +46,8 @@ internal fun BackingChartPart(
     player: BackingPlayer,
     edits: BackingEdits,
     isSong: Boolean,
+    grooves: BackingGrooves,
+    session: BackingSession,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
 ) = BackingPart(
@@ -76,6 +80,8 @@ internal fun BackingChartPart(
             loop = loop,
             userPreferences = userPreferences,
             readingOf = edits::readingOf,
+            grooves = grooves,
+            session = session,
             onDraftChanged = { change -> edits.change(change = change) },
             canReorder = !isSong,
         )

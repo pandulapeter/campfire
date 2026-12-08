@@ -9,17 +9,78 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 /**
  * A text the Backing screen edits and plays: the groovebox's own draft, or Edit backing's working text, a song's whole
  * file. Each is a [draft] played by the one [player], through [played], what the player hears of a text: the text
  * itself for the groovebox, the song at the tempo it plays at on this device for Edit backing, whose tempo is never
- * written into the file.
+ * written into the file. Each edits one groove at a time ([editedGroove]): the song's, or one a section plays.
  */
 class BackingSession(
     val draft: BackingDraft,
     val player: BackingPlayer,
     private val played: (String) -> String,
 ) {
+
+    private val _editedGroove = MutableStateFlow<String?>(null)
+
+    /**
+     * The groove the step grid edits and the saves act on, by the name the draft names it: null for the song's, which a
+     * name the draft no longer plays falls back to ([BackingDraftReading.grooveNamed]).
+     */
+    val editedGroove: StateFlow<String?> = _editedGroove.asStateFlow()
+
+    /** Makes the groove named [groove] (the song's where null) the one edited. */
+    fun edit(groove: String?) {
+        if (_editedGroove.value != groove) println(if (groove == null) "Backing song's groove edited" else "Backing section's groove edited")
+        _editedGroove.value = groove
+    }
+
+    /** The groove edited, renamed from [from] to [to] (a save under another name), still the one edited. */
+    fun renamed(from: String, to: String) {
+        if (_editedGroove.value == from) _editedGroove.value = to
+    }
+
+    /** The style of the groove edited, as the draft holds it now. */
+    fun editedStyle() = draft.current?.let { draft.readingOf(it).grooveNamed(_editedGroove.value) }
+
+    /** The name of the groove edited where it is a section's, null where it is the song's, in [text]. */
+    private fun editedSectionGroove(text: String): String? {
+        val reading = draft.readingOf(text)
+        return reading.grooveNamed(_editedGroove.value)?.name?.takeUnless { it == reading.style?.name }
+    }
+
+    /**
+     * Picks [choice] for the groove edited, in place of it wherever it plays (the song and every section naming it), its
+     * origin the choice's, one undo step; the session's mix of the groove replaced is cleared. Breadcrumb: the [tab].
+     */
+    fun pick(choice: GrooveChoice, tab: GroovePickerTab) {
+        println("Backing style picked: ${tab.name.lowercase()}")
+        val text = draft.current ?: return
+        val replaced = editedSectionGroove(text)
+        val before = draft.readingOf(text).grooveNamed(replaced)?.name
+        draft.pick(choice.origin, groove = choice.style.name) { BackingDraftText.withGrooveReplaced(it, replaced, choice.style) }?.let { written ->
+            player.updateTrackMix { without(before) }
+            heard(written)
+        }
+        if (replaced != null) _editedGroove.value = choice.style.normalized().name
+    }
+
+    /**
+     * Gives the section of the grid [environment] a copy of [choice]'s groove, or the song's where that is null, its
+     * origin the choice's, one undo step; the groove edited becomes the one picked. Breadcrumb: the [tab], or that the
+     * section's groove was cleared.
+     */
+    fun pickForSection(environment: Int, choice: GrooveChoice?, tab: GroovePickerTab?) {
+        println(if (choice == null) "Backing section's groove cleared" else "Backing section's groove picked: ${tab?.name?.lowercase()}")
+        val change = { text: String -> BackingDraftText.withSectionGroove(text, environment, choice?.style) }
+        val written = if (choice == null) draft.update(change = change) else draft.pick(choice.origin, groove = choice.style.normalized().name, change = change)
+        written?.let(::heard)
+        _editedGroove.value = choice?.style?.normalized()?.name
+    }
 
     /** Hands [text], a text the draft wrote, to the player, heard from the next beat as every edit is. */
     fun heard(text: String) = player.update(played(text))
@@ -30,16 +91,20 @@ class BackingSession(
     }
 
     /**
-     * New groove: a blank groove named [name] in place of the draft's ([BackingDraftText.withNewGroove]), everything else
-     * of the draft kept, with no origin, so that Save asks a name; one undo step, never confirmed, the session's mix
-     * cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft.
+     * New groove: a blank groove named [name] in place of the groove edited ([BackingDraftText.withNewGroove]),
+     * everything else of the draft kept, with no origin, so that Save asks a name; one undo step, never confirmed, the
+     * session's mix cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft.
      */
     fun newGroove(name: String) {
         println("Backing new groove")
-        draft.pick(origin = null) { BackingDraftText.withNewGroove(it, name) }?.let { text ->
-            player.updateTrackMix { BackingTrackMix() }
-            heard(text)
+        val text = draft.current ?: return
+        val replaced = editedSectionGroove(text)
+        val before = draft.readingOf(text).grooveNamed(replaced)?.name
+        draft.pick(origin = null, groove = name) { BackingDraftText.withNewGroove(it, name, replaced) }?.let { written ->
+            player.updateTrackMix { without(before) }
+            heard(written)
         }
+        if (replaced != null) _editedGroove.value = name
     }
 
     /** Undoes the last edit, from its button or its keys; answers whether there was one. */
@@ -50,13 +115,13 @@ class BackingSession(
 
     /**
      * Moves the draft through its history, keeping the session's mix in step with the tracks it then has
-     * ([BackingTrackMix.alignedTo]), and hands it to the player.
+     * ([BackingTrackMixes.alignedTo]), and hands it to the player.
      */
     private fun move(move: () -> String?, breadcrumb: String): Boolean {
         val before = draft.current
         val after = move() ?: return false
         println(breadcrumb)
-        player.updateTrackMix { alignedTo(before = before?.let(BackingDraftText::styleOf), after = BackingDraftText.styleOf(after)) }
+        player.updateTrackMix { alignedTo(before = before, after = after) }
         heard(after)
         return true
     }

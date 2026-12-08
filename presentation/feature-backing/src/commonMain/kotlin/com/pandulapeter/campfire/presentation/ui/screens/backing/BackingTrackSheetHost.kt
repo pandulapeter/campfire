@@ -20,7 +20,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 
 /**
- * The sheet of the track at [index] of [grid]: its mix is the player's for the session, its instrument and its removal
+ * The sheet of the track at [index] of [grid], the groove named [groove]'s: its mix is the player's for the session, kept
+ * per groove, its instrument and its removal
  * are written into the draft's style. A track removed takes its place in the mix with it, so the tracks after it keep
  * their own. Once Remove is pressed the sheet shows the track and its level as they were until it has slid out, every
  * control inert: [index] then names the next track, whose title and mix the sheet would show, or none, which would take
@@ -31,6 +32,7 @@ internal fun BackingTrackSheetHost(
     index: Int,
     grid: StepGrid,
     canRemove: Boolean,
+    groove: String,
     player: BackingPlayer,
     onStyleChanged: (edit: (BackingStyle, StepGrid) -> BackingStyle) -> Unit,
     onDismiss: () -> Unit,
@@ -38,7 +40,7 @@ internal fun BackingTrackSheetHost(
     var removed by remember { mutableStateOf<Pair<StepGridTrack, BackingTrackLevel>?>(null) }
     val trackMix by player.trackMix.collectAsStateWithLifecycle()
     val track = removed?.first ?: grid.tracks.getOrNull(index) ?: return
-    val level = removed?.second ?: trackMix.of(track.index)
+    val level = removed?.second ?: trackMix.of(groove).of(track.index)
     val isRemoved = removed != null
     BackingTrackSheet(
         title = trackNameOf(track),
@@ -51,7 +53,7 @@ internal fun BackingTrackSheetHost(
                 changed.isMuted != level.isMuted -> println(if (changed.isMuted) "Backing track muted" else "Backing track unmuted")
                 changed.isSoloed != level.isSoloed -> println(if (changed.isSoloed) "Backing track soloed" else "Backing track unsoloed")
             }
-            player.updateTrackMix { withTrack(track.index) { changed } }
+            player.updateTrackMix { with(groove) { withTrack(track.index) { changed } } }
         },
         onInstrumentPicked = onInstrumentPicked@{ instrument ->
             if (isRemoved) return@onInstrumentPicked
@@ -62,7 +64,7 @@ internal fun BackingTrackSheetHost(
             if (isRemoved) return@onRemove
             removed = track to level
             println("Backing track removed")
-            player.updateTrackMix { withoutTrack(track.index) }
+            player.updateTrackMix { with(groove) { withoutTrack(track.index) } }
             onStyleChanged { current, _ -> current.withTrackRemoved(track.index) }
         },
         onDismiss = onDismiss,

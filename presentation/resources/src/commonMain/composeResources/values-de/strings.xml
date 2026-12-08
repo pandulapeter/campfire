@@ -1808,6 +1808,9 @@
     <string name="edit_backing_saved">Begleitung gespeichert</string>
     <string name="backing_groove_titled">Rhythmus · %1$s</string>
     <string name="backing_groove_edited">Rhythmus · %1$s *</string>
+    <string name="backing_groove_name_edited">%1$s *</string>
+    <string name="backing_songs_groove">Rhythmus des Lieds</string>
+    <string name="backing_groove_heard">Läuft</string>
     <string name="shortcut_backing_save">Den Rhythmus speichern</string>
     <string name="shortcut_backing_save_as_new">Den Rhythmus als neu speichern</string>
     <string name="backing_actions">Rhythmus-Aktionen</string>

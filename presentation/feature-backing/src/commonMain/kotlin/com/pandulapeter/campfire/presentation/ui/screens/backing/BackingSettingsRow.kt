@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 internal fun BackingSettingsRow(
     modifier: Modifier = Modifier,
     style: BackingStyle?,
+    grooves: List<BackingStyle>,
     origin: GrooveOrigin?,
     choices: GrooveChoices?,
     timeSignature: TimeSignature,
@@ -86,7 +87,7 @@ internal fun BackingSettingsRow(
         PickerChip(
             text = timeSignature.toString(),
             onClickLabel = stringResource(Res.string.metronome_time_signature),
-            onClick = { sheetOpening = TimeSignatureSheetOpening(style) },
+            onClick = { sheetOpening = TimeSignatureSheetOpening(grooves) },
         )
     }
 }

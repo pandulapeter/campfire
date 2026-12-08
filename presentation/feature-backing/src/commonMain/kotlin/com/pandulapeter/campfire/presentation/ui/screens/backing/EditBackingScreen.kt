@@ -126,7 +126,7 @@ private fun EditBackingWorkbench(
             BackingMenu(
                 onSave = null,
                 isSaveEnabled = false,
-                onSaveAsNew = { holders.backingGrooves.saveAsNew(from = session.draft) },
+                onSaveAsNew = { holders.backingGrooves.saveAsNew(from = session) },
                 onSaveAsSong = null,
                 onNewGroove = rememberNewGroove(session),
                 onStartOver = null,
