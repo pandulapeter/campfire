@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
+import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import kotlinx.serialization.Serializable
 
 /**
@@ -74,7 +75,7 @@ internal data class UserPreferencesDocument(
     val isDockTunerEnabled: Boolean = true,
     val areBackingTracksEnabled: Boolean = true,
     val backingMixer: Map<String, BackingChannelDocument> = emptyMap(),
-    val backingCountInBars: Int = 1,
+    val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
     val backingDraft: String = "",
     val instrument: String = "",
     val tunings: Map<String, String> = emptyMap(),
