@@ -89,7 +89,7 @@ Import, export, partage et synchro
 • Importe ChordPro, texte, PDF, Word, ABC, archives zip et sauvegardes d'autres apps de chansonnier
 • Export PDF prêt à imprimer, à ton format de papier et tes colonnes
 • Partage une chanson ou une setlist par lien ou code QR, ouvert par tous dans Campfire et tenu à jour
-• Synchro facultative via ton Dropbox, automatique à chaque modification
+• Synchro automatique facultative via ton Dropbox ou Google Drive
 
 À ton image
 • Thèmes clair et sombre, curseur sépia et dix palettes de couleurs

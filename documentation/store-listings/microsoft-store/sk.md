@@ -89,7 +89,7 @@ Import, export, zdieľanie a synchronizácia
 • Exportuj piesne alebo setlist do PDF pripraveného na tlač, s tvojím formátom papiera, stĺpcami a voľbami
 • Zdieľaj pieseň alebo setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire, vždy s tvojimi poslednými zmenami
 • Zálohuj celú knižnicu do súboru zip
-• Voliteľná synchronizácia cez tvoj vlastný Dropbox, automaticky po každej zmene
+• Voliteľná synchronizácia cez tvoj vlastný Dropbox alebo Disk Google, automaticky po každej zmene
 
 Po tvojom
 • Svetlý a tmavý motív, posuvník sépie, ktorý zohreje pozadie, a desať farebných schém
@@ -98,7 +98,7 @@ Po tvojom
 • Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina a gréčtina, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
-Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Na internet sa pripojí len raz denne na anonymnú kontrolu aktualizácií a kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox, bez akéhokoľvek servera medzi tým, aby otvoril zdieľaný odkaz, aby stiahol obaly, podrobnosti piesní a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.
+Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Na internet sa pripojí len raz denne na anonymnú kontrolu aktualizácií a kvôli tomu, o čo ho požiadaš: aby synchronizoval a zdieľal cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek servera medzi tým, aby otvoril zdieľaný odkaz, aby stiahol obaly, podrobnosti piesní a obrázky, na ktoré piesne odkazujú, a aby v tvojom zariadení prečítal webovú stránku, ktorej odkaz vložíš. Všetko môžeš kedykoľvek exportovať.
 
 Campfire je open source pod licenciou Mozilla Public License 2.0.
 ```
@@ -157,7 +157,7 @@ Exportuj piesne a setlisty do PDF pripraveného na tlač, s tvojím formátom pa
 Zdieľaj pieseň alebo setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire
 ```
 ```
-Voliteľná synchronizácia cez tvoj vlastný Dropbox, bez akéhokoľvek ďalšieho servera medzi tým
+Voliteľná synchronizácia cez tvoj vlastný Dropbox alebo Disk Google, bez akéhokoľvek ďalšieho servera medzi tým
 ```
 ```
 Svetlý a tmavý motív, pozadie v sépii a desať farebných schém, ktorým sa prispôsobí ikona na paneli úloh

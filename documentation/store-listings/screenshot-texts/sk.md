@@ -25,7 +25,7 @@ Import z iných aplikácií, PDF a Wordu
 ```
 
 ```
-Synchronizácia cez tvoj Dropbox
+Synchronizuj cez Dropbox alebo Disk Google
 ```
 
 ## 02-song headline (50 characters max)

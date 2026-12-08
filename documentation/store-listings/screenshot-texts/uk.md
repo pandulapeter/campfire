@@ -25,7 +25,7 @@ Translated from `en.md`, whose note says how the texts are used.
 ```
 
 ```
-Синхронізація через твій Dropbox
+Синхронізуй через Dropbox або Google Диск
 ```
 
 ## 02-song headline (50 characters max)

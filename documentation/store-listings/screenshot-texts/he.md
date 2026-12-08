@@ -25,7 +25,7 @@ Translated from `en.md`, whose note says how the texts are used.
 ```
 
 ```
-סנכרון דרך ה־Dropbox שלכם
+סנכרון דרך Dropbox או Google Drive
 ```
 
 ## 02-song headline (50 characters max)

@@ -80,7 +80,7 @@ Importieren, exportieren, teilen und synchronisieren
 • Import von ChordPro-, Text-, PDF-, Word- und ABC-Dateien, Zip-Archiven und Backups anderer Songbook-Apps
 • Druckfertiger PDF-Export mit Papierformat und Spalten nach Wahl
 • Song oder Setlist als Link oder QR-Code teilen, den jeder in Campfire öffnet, immer aktuell
-• Optionaler Sync über deine Dropbox, automatisch nach jeder Änderung
+• Optionaler automatischer Sync über deine Dropbox oder dein Google Drive
 
 Ganz nach deinem Geschmack
 • Helles und dunkles Design, Sepia-Regler und zehn Farbschemata oder Farben deines Hintergrundbilds

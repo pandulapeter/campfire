@@ -90,7 +90,7 @@ Importar, exportar, compartilhar e sincronizar
 • Exporte músicas ou um repertório como PDF pronto para imprimir, com o seu tamanho de papel, suas colunas e suas opções
 • Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire, sempre atualizado com as suas alterações
 • Faça backup da biblioteca inteira num arquivo zip
-• Sincronização opcional pelo seu próprio Dropbox, automática a cada alteração
+• Sincronização opcional pelo seu próprio Dropbox ou Google Drive, automática a cada alteração
 
 Do seu jeito
 • Temas claro e escuro, um controle de sépia que esquenta o fundo e dez esquemas de cores
@@ -99,7 +99,7 @@ Do seu jeito
 • Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês e grego, alternáveis dentro do app
 
 Suas músicas são suas
-Sua biblioteca é uma pasta de arquivos de texto ChordPro comuns no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta nada pessoal: sem anúncios e sem rastreamento. Ele só se conecta para uma verificação diária e anônima de atualizações e para o que você pede: sincronizar e compartilhar pelo seu próprio Dropbox, sem nenhum servidor no meio, abrir um link compartilhado, buscar capas, detalhes das músicas e as imagens vinculadas nas músicas, e ler no seu dispositivo a página da web cujo link você cola. Você pode exportar tudo a qualquer momento.
+Sua biblioteca é uma pasta de arquivos de texto ChordPro comuns no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta nada pessoal: sem anúncios e sem rastreamento. Ele só se conecta para uma verificação diária e anônima de atualizações e para o que você pede: sincronizar e compartilhar pelo seu próprio Dropbox ou Google Drive, sem nenhum servidor no meio, abrir um link compartilhado, buscar capas, detalhes das músicas e as imagens vinculadas nas músicas, e ler no seu dispositivo a página da web cujo link você cola. Você pode exportar tudo a qualquer momento.
 
 O Campfire é de código aberto, sob a Mozilla Public License 2.0.
 ```
@@ -158,7 +158,7 @@ Exporte músicas e repertórios como PDF pronto para imprimir, com o seu tamanho
 Compartilhe uma música ou um repertório como link ou QR code que qualquer pessoa abre no Campfire
 ```
 ```
-Sincronização opcional pelo seu próprio Dropbox, sem nenhum outro servidor no meio
+Sincronização opcional pelo seu próprio Dropbox ou Google Drive, sem nenhum outro servidor no meio
 ```
 ```
 Temas claro e escuro, um fundo sépia e dez esquemas de cores que o ícone da barra de tarefas segue

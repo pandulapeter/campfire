@@ -89,7 +89,7 @@ Importálás, exportálás, megosztás és szinkronizálás
 • Dalok vagy listák exportálása nyomtatásra kész PDF-be a választott papírmérettel, hasábszámmal és beállításokkal
 • Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, és a link követi a változtatásaidat
 • A teljes könyvtár biztonsági mentése egyetlen zip-fájlba
-• Opcionális szinkronizálás a saját Dropboxodon keresztül, minden változtatás után automatikusan
+• Opcionális szinkronizálás a saját Dropboxodon vagy Google Drive-odon keresztül, minden változtatás után automatikusan
 
 Szabd magadra
 • Világos és sötét téma, a hátteret melegebbre hangoló szépia csúszka és tíz színséma
@@ -98,7 +98,7 @@ Szabd magadra
 • Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland és görög nyelv, az appon belül váltható
 
 A dalaid a tieid
-A könyvtárad egy mappa az eszközödön, tele közönséges ChordPro-szövegfájlokkal. A Campfire offline is működik, nem kell hozzá fiók, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak naponta egyszer megy online, hogy névtelenül frissítést keressen, és akkor, ha kéred: szinkronizáláshoz és megosztáshoz a saját Dropboxodon át, köztes szerver nélkül, megosztott link megnyitásához, borítóképek, daladatok és a dalokban linkelt képek letöltéséhez, és hogy az eszközödön beolvassa a weboldalt, amelynek a linkjét beilleszted. Bármikor mindent exportálhatsz.
+A könyvtárad egy mappa az eszközödön, tele közönséges ChordPro-szövegfájlokkal. A Campfire offline is működik, nem kell hozzá fiók, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak naponta egyszer megy online, hogy névtelenül frissítést keressen, és akkor, ha kéred: szinkronizáláshoz és megosztáshoz a saját Dropboxodon vagy Google Drive-odon át, köztes szerver nélkül, megosztott link megnyitásához, borítóképek, daladatok és a dalokban linkelt képek letöltéséhez, és hogy az eszközödön beolvassa a weboldalt, amelynek a linkjét beilleszted. Bármikor mindent exportálhatsz.
 
 A Campfire nyílt forráskódú, a Mozilla Public License 2.0 alatt.
 ```
@@ -157,7 +157,7 @@ Dalok és listák exportálása nyomtatásra kész PDF-be a választott papírm�
 Ossz meg egy dalt vagy listát linkként vagy QR-kóddal, amelyet bárki megnyithat a Campfire-ben
 ```
 ```
-Opcionális szinkronizálás a saját Dropboxodon keresztül, köztes szerver nélkül
+Opcionális szinkronizálás a saját Dropboxodon vagy Google Drive-odon keresztül, köztes szerver nélkül
 ```
 ```
 Világos és sötét téma, szépia háttér és tíz színséma, amelyet a tálcaikon is követ

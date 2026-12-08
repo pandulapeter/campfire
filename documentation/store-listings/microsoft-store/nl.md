@@ -89,7 +89,7 @@ Importeren, exporteren, delen en synchroniseren
 • Exporteer nummers of een setlist als printklare PDF met jouw papierformaat, kolommen en opties
 • Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, altijd bijgewerkt met je wijzigingen
 • Maak een back-up van de hele bibliotheek als zip
-• Optionele synchronisatie via je eigen Dropbox, automatisch na elke wijziging
+• Optionele synchronisatie via je eigen Dropbox of Google Drive, automatisch na elke wijziging
 
 Helemaal van jou
 • Lichte en donkere thema's, een sepiaschuif die de achtergrond warmer maakt, en tien kleurenschema's
@@ -98,7 +98,7 @@ Helemaal van jou
 • Engels, Hongaars, Roemeens, Duits, Spaans, Frans, Italiaans, Hebreeuws, Portugees, Pools, Tsjechisch, Slowaaks, Oekraïens, Nederlands en Grieks, te wisselen in de app
 
 Je nummers zijn van jou
-Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt niets persoonlijks: geen advertenties en geen tracking. Het gaat alleen online voor een anonieme dagelijkse updatecheck en voor wat je zelf vraagt: om te synchroniseren en te delen via je eigen Dropbox, zonder server ertussen, om een gedeelde link te openen, om albumhoezen, gegevens van nummers en de afbeeldingen waar nummers naar linken op te halen, en om op je apparaat een webpagina te lezen waarvan je de link plakt. Je kunt alles op elk moment exporteren.
+Je bibliotheek is een map met gewone ChordPro-tekstbestanden op je apparaat. Campfire werkt offline, heeft geen account nodig en verzamelt niets persoonlijks: geen advertenties en geen tracking. Het gaat alleen online voor een anonieme dagelijkse updatecheck en voor wat je zelf vraagt: om te synchroniseren en te delen via je eigen Dropbox of Google Drive, zonder server ertussen, om een gedeelde link te openen, om albumhoezen, gegevens van nummers en de afbeeldingen waar nummers naar linken op te halen, en om op je apparaat een webpagina te lezen waarvan je de link plakt. Je kunt alles op elk moment exporteren.
 
 Campfire is open source onder de Mozilla Public License 2.0.
 ```
@@ -157,7 +157,7 @@ Exporteer nummers en setlists als printklare PDF's met jouw papierformaat, kolom
 Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent
 ```
 ```
-Optionele synchronisatie via je eigen Dropbox, zonder andere server ertussen
+Optionele synchronisatie via je eigen Dropbox of Google Drive, zonder andere server ertussen
 ```
 ```
 Lichte en donkere thema's, een sepia-achtergrond en tien kleurenschema's, gevolgd door het icoon op de taakbalk

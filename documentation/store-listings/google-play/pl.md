@@ -80,7 +80,7 @@ Import, eksport, udostępnianie i synchronizacja
 • Importuj pliki ChordPro, tekstowe, PDF, Word i ABC, archiwa zip oraz kopie zapasowe innych aplikacji
 • Eksport do PDF gotowego do druku, z twoim formatem papieru i kolumnami
 • Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze aktualny
-• Opcjonalna synchronizacja przez twojego Dropboxa, automatyczna po każdej zmianie
+• Opcjonalna automatyczna synchronizacja z twoim Dropboxem albo Dyskiem Google
 
 Po twojemu
 • Jasny i ciemny motyw, suwak sepii i dziesięć schematów kolorów albo kolory twojej tapety

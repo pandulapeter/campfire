@@ -89,7 +89,7 @@ Import, export, megosztás, szinkronizálás
 • Importálj ChordPro-, szöveg-, PDF-, Word- és ABC-fájlokat, zip archívumokat és más daloskönyv-appok mentéseit
 • Nyomtatásra kész PDF-export saját papírmérettel és hasábszámmal
 • Ossz meg dalt vagy listát linkként vagy QR-kóddal: bárki megnyithatja a Campfire-ben, és a link naprakész marad
-• Opcionális, minden változtatás után automatikus szinkronizálás a Dropboxodon át
+• Opcionális, automatikus szinkronizálás a Dropboxodon vagy Google Drive-odon át
 
 Szabd magadra
 • Világos és sötét téma, szépia csúszka és tíz színséma

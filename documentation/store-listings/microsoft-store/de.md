@@ -89,7 +89,7 @@ Importieren, exportieren, teilen und synchronisieren
 • Exportiere Songs oder eine Setlist als druckfertiges PDF mit deinem Papierformat, deinen Spalten und Optionen
 • Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann, immer auf dem Stand deiner Änderungen
 • Sichere die ganze Bibliothek als Zip
-• Optionale Synchronisierung über deine eigene Dropbox, automatisch nach jeder Änderung
+• Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, automatisch nach jeder Änderung
 
 Mach sie zu deiner
 • Helles und dunkles Design, ein Sepia-Regler, der den Hintergrund wärmer macht, und zehn Farbschemata
@@ -98,7 +98,7 @@ Mach sie zu deiner
 • Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch und Griechisch, in der App umschaltbar
 
 Deine Songs gehören dir
-Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Songangaben und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
+Deine Bibliothek ist ein Ordner mit ganz normalen ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur für eine anonyme tägliche Update-Prüfung und für das, worum du es bittest: zum Synchronisieren und Teilen über deine eigene Dropbox oder dein eigenes Google Drive, ohne Server dazwischen, zum Öffnen eines geteilten Links, zum Laden von Coverbildern, Songangaben und den Bildern, auf die Songs verlinken, und zum Lesen einer Webseite, deren Link du einfügst, auf deinem Gerät. Du kannst jederzeit alles exportieren.
 
 Campfire ist Open Source unter der Mozilla Public License 2.0.
 ```
@@ -157,7 +157,7 @@ Exportiere Songs und Setlists als druckfertige PDFs mit deinem Papierformat, dei
 Teile einen Song oder eine Setlist als Link oder QR-Code, den jeder in Campfire öffnen kann
 ```
 ```
-Optionale Synchronisierung über deine eigene Dropbox, ohne weiteren Server dazwischen
+Optionale Synchronisierung über deine eigene Dropbox oder dein eigenes Google Drive, ohne weiteren Server dazwischen
 ```
 ```
 Helles und dunkles Design, ein Sepia-Hintergrund und zehn Farbschemata, denen das Symbol in der Taskleiste folgt

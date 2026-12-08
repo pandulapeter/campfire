@@ -25,7 +25,7 @@ Importeer uit andere apps, PDF en Word
 ```
 
 ```
-Sync via je eigen Dropbox
+Sync via Dropbox of Google Drive
 ```
 
 ## 02-song headline (50 characters max)

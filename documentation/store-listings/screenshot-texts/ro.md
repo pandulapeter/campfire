@@ -25,7 +25,7 @@ Import din alte aplicații, PDF și Word
 ```
 
 ```
-Sincronizare prin Dropboxul tău
+Sincronizare cu Dropbox sau Google Drive
 ```
 
 ## 02-song headline (50 characters max)

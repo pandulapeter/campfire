@@ -76,7 +76,7 @@ Import, export, share, and sync
 • Import ChordPro, text, PDF, Word, and ABC files, zip archives, and other songbook apps' backups
 • Print-ready PDF export with your paper size and columns
 • Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date
-• Optional sync through your own Dropbox, automatic after every change
+• Optional automatic sync through your own Dropbox or Google Drive
 
 Make it yours
 • Light and dark themes, a sepia slider, and ten color schemes
@@ -112,7 +112,7 @@ The microphone is used only by the Tuner tab (and the tuner sheet opened from a 
 
 The one request the app makes on its own is the update check: at most once a day it downloads a small file from campfire-songbook.com (the app's own website) whose address names only the platform and the app's version, and, if a newer version is out, says so and offers to open the Mac App Store page. Nothing else is sent but the app's name and version in the request's User-Agent: no identifier and nothing of the user, the Mac, the settings, or the library. Settings → Features → Update check turns it off.
 
-Every other network use is a feature the user starts: optional sync with the user's own Dropbox account (Settings → Sync, not needed to review anything else); sharing a song or setlist as a public link in that same Dropbox; opening a shared link, which downloads it from dl.dropboxusercontent.com with no account; cover art for songs, an image downloaded from the address a song names and a search of MusicBrainz and the iTunes Search API, opened by clicking the cover in the "About the song" sheet; the song details lookup, which searches the same two services; pictures named by an https address, downloaded once into the library when the user enters one with From a link in the editor's Image menu, clicks Download on a missing picture, or opens the review of an import whose songs name one (Settings → Features → Pictures from links turns that off); and a web page pasted as its address alone, read once on the device, offscreen in the system's own WebKit web view, keeping only its text for the import (public https hosts only, never the local network; Settings → Features → Pages from links turns that off). Everything else works offline.
+Every other network use is a feature the user starts: optional sync with the user's own Dropbox or Google Drive account (Settings → Sync, not needed to review anything else); sharing a song or setlist as a public link in that same Dropbox or Google Drive; opening a shared link, which downloads it from dl.dropboxusercontent.com or www.googleapis.com with no account; cover art for songs, an image downloaded from the address a song names and a search of MusicBrainz and the iTunes Search API, opened by clicking the cover in the "About the song" sheet; the song details lookup, which searches the same two services; pictures named by an https address, downloaded once into the library when the user enters one with From a link in the editor's Image menu, clicks Download on a missing picture, or opens the review of an import whose songs name one (Settings → Features → Pictures from links turns that off); and a web page pasted as its address alone, read once on the device, offscreen in the system's own WebKit web view, keeping only its text for the import (public https hosts only, never the local network; Settings → Features → Pages from links turns that off). Everything else works offline.
 ```
 
 ## App Sandbox Information
@@ -122,11 +122,11 @@ Every other network use is a feature the user starts: optional sync with the use
 ```
 
 ```
-[com.apple.security.network.client] Features the user starts: optional sync and shared links through the user's own Dropbox account (Settings → Sync), off until the user connects one; opening a shared link from dl.dropboxusercontent.com; cover images a song names; pictures a song names by their https address, downloaded once into the library; searches of MusicBrainz and the iTunes Search API for cover art and song details; and a web page the user pastes as its https address alone, read once offscreen in the system's WebKit web view for its text (Settings → Features → Pages from links turns that off). On its own, only the update check: at most once a day, a small file from campfire-songbook.com, the app's own website, whose address names only the platform and the app's version (Settings → Features → Update check turns it off). Campfire has no other server of its own.
+[com.apple.security.network.client] Features the user starts: optional sync and shared links through the user's own Dropbox or Google Drive account (Settings → Sync), off until the user connects one; opening a shared link from dl.dropboxusercontent.com or www.googleapis.com; cover images a song names; pictures a song names by their https address, downloaded once into the library; searches of MusicBrainz and the iTunes Search API for cover art and song details; and a web page the user pastes as its https address alone, read once offscreen in the system's WebKit web view for its text (Settings → Features → Pages from links turns that off). On its own, only the update check: at most once a day, a small file from campfire-songbook.com, the app's own website, whose address names only the platform and the app's version (Settings → Features → Update check turns it off). Campfire has no other server of its own.
 ```
 
 ```
-[com.apple.security.network.server] Loopback-only (127.0.0.1) sockets: one receives the Dropbox OAuth redirect during sign-in (RFC 8252), the other passes files and links from a second launch of the app to the window that is already open. Nothing outside the Mac can connect to them.
+[com.apple.security.network.server] Loopback-only (127.0.0.1) sockets: one receives the OAuth redirect while the user signs in to sync (RFC 8252), Dropbox's on 127.0.0.1:53682 and Google Drive's consent redirect on a loopback port the system picks, open only for that one sign-in; the other passes files and links from a second launch of the app to the window that is already open. Nothing outside the Mac can connect to them.
 ```
 
 ```

@@ -89,7 +89,7 @@ Import, export, zdieľanie a synchronizácia
 • Importuj súbory ChordPro, textové, PDF, Word a ABC, archívy zip aj zálohy iných spevníkových aplikácií
 • Export do PDF pripraveného na tlač, s tvojím formátom papiera a stĺpcami
 • Zdieľaj pieseň či setlist ako odkaz alebo QR kód, ktorý ktokoľvek otvorí v Campfire, vždy aktuálny
-• Voliteľná synchronizácia cez tvoj Dropbox, automaticky po každej zmene
+• Voliteľná automatická synchronizácia cez tvoj Dropbox alebo Disk Google
 
 Po tvojom
 • Svetlý a tmavý motív, posuvník sépie a desať farebných schém

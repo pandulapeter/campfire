@@ -89,7 +89,7 @@ Import, eksport, udostępnianie i synchronizacja
 • Eksportuj piosenki lub setlistę do PDF gotowego do druku, z twoim formatem papieru, kolumnami i opcjami
 • Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze z twoimi najnowszymi zmianami
 • Zrób kopię zapasową całej biblioteki w pliku zip
-• Opcjonalna synchronizacja przez twojego Dropboxa, automatyczna po każdej zmianie
+• Opcjonalna synchronizacja przez twojego Dropboxa albo twój Dysk Google, automatyczna po każdej zmianie
 
 Po twojemu
 • Jasny i ciemny motyw, suwak sepii, który ociepla tło, i dziesięć schematów kolorów
@@ -98,7 +98,7 @@ Po twojemu
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki i grecki, do przełączenia w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera niczego osobistego: żadnych reklam ani śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboxa, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
+Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera niczego osobistego: żadnych reklam ani śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboxa albo twój Dysk Google, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
 
 Campfire jest open source na licencji Mozilla Public License 2.0.
 ```
@@ -157,7 +157,7 @@ Eksportuj piosenki i setlisty do PDF gotowego do druku, z twoim formatem papieru
 Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire
 ```
 ```
-Opcjonalna synchronizacja przez twojego Dropboxa, bez żadnego innego serwera pośrodku
+Opcjonalna synchronizacja przez twojego Dropboxa albo twój Dysk Google, bez żadnego innego serwera pośrodku
 ```
 ```
 Jasny i ciemny motyw, tło w sepii i dziesięć schematów kolorów, za którymi podąża ikona na pasku zadań

@@ -89,7 +89,7 @@ Import, export, partajare și sincronizare
 • Exportă cântece sau o listă ca PDF gata de tipar, cu formatul de hârtie, coloanele și opțiunile alese de tine
 • Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire, ținut la zi cu modificările tale
 • Fă backup întregii biblioteci într-o arhivă zip
-• Sincronizare opțională prin propriul tău Dropbox, automată după fiecare modificare
+• Sincronizare opțională prin propriul tău Dropbox sau Google Drive, automată după fiecare modificare
 
 Pe gustul tău
 • Temă deschisă sau întunecată, un glisor sepia care încălzește fundalul și zece scheme de culori
@@ -98,7 +98,7 @@ Pe gustul tău
 • Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză și greacă, de ales din aplicație
 
 Cântecele tale sunt ale tale
-Biblioteca ta este un folder cu fișiere text ChordPro obișnuite, pe dispozitivul tău. Campfire funcționează offline, nu cere cont și nu colectează nimic personal: fără reclame și fără urmărire. Iese pe internet doar pentru o verificare zilnică anonimă a actualizărilor și pentru ce îi ceri: ca să sincronizeze și să partajeze prin propriul tău Dropbox, fără niciun server la mijloc, ca să deschidă un link partajat, ca să descarce coperte, detalii despre cântece și imaginile spre care trimit cântecele și ca să citească, pe dispozitivul tău, pagina web al cărei link îl lipești. Poți exporta totul oricând.
+Biblioteca ta este un folder cu fișiere text ChordPro obișnuite, pe dispozitivul tău. Campfire funcționează offline, nu cere cont și nu colectează nimic personal: fără reclame și fără urmărire. Iese pe internet doar pentru o verificare zilnică anonimă a actualizărilor și pentru ce îi ceri: ca să sincronizeze și să partajeze prin propriul tău Dropbox sau Google Drive, fără niciun server la mijloc, ca să deschidă un link partajat, ca să descarce coperte, detalii despre cântece și imaginile spre care trimit cântecele și ca să citească, pe dispozitivul tău, pagina web al cărei link îl lipești. Poți exporta totul oricând.
 
 Campfire este open source, sub licența Mozilla Public License 2.0.
 ```
@@ -157,7 +157,7 @@ Exportă cântece și liste ca PDF gata de tipar, cu formatul de hârtie, coloan
 Partajează un cântec sau o listă ca link sau cod QR pe care oricine îl deschide în Campfire
 ```
 ```
-Sincronizare opțională prin propriul tău Dropbox, fără niciun alt server la mijloc
+Sincronizare opțională prin propriul tău Dropbox sau Google Drive, fără niciun alt server la mijloc
 ```
 ```
 Temă deschisă sau întunecată, fundal sepia și zece scheme de culori, urmate și de pictograma din bara de activități

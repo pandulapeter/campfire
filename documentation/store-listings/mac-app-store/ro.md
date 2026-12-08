@@ -78,7 +78,7 @@ Import, export, partajare, sincronizare
 • Import de fișiere ChordPro, text, PDF, Word și ABC, arhive zip și backupuri din alte aplicații de cântece
 • Export PDF gata de tipar, cu formatul de hârtie și coloanele tale
 • Partajezi un cântec sau o listă ca link sau cod QR, deschis de oricine în Campfire și ținut la zi
-• Sincronizare opțională prin Dropboxul tău, automată după fiecare modificare
+• Sincronizare automată opțională prin Dropboxul tău sau Google Drive
 
 Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori

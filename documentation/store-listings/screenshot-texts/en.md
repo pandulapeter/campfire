@@ -30,7 +30,7 @@ Import from other apps, PDF, and Word
 ```
 
 ```
-Syncs through your own Dropbox
+Syncs through Dropbox or Google Drive
 ```
 
 ## 02-song headline (50 characters max)

@@ -25,7 +25,7 @@ Importálj más appokból, PDF-ből és Wordből
 ```
 
 ```
-Szinkron a saját Dropboxodon át
+Szinkron Dropboxon vagy Google Drive-on
 ```
 
 ## 02-song headline (50 characters max)

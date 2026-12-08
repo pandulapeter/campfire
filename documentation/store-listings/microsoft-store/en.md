@@ -87,7 +87,7 @@ Import, export, share, and sync
 • Export songs or a setlist as a print-ready PDF with your paper size, columns, and options
 • Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date with your changes
 • Back up the whole library as a zip
-• Optional sync through your own Dropbox, automatic after every change
+• Optional sync through your own Dropbox or Google Drive, automatic after every change
 
 Make it yours
 • Light and dark themes, a sepia slider that warms the background, and ten color schemes
@@ -96,7 +96,7 @@ Make it yours
 • English, Hungarian, Romanian, German, Spanish, French, Italian, Hebrew, Portuguese, Polish, Czech, Slovak, Ukrainian, Dutch, and Greek, switchable inside the app
 
 Your songs are yours
-Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only for an anonymous daily update check and for what you ask of it: to sync and share through your own Dropbox, with no server in between, to open a shared link, to fetch cover images, song details, and the pictures songs link to, and to read, on your device, a web page whose link you paste. You can export everything at any time.
+Your library is a folder of ordinary ChordPro text files on your device. Campfire works offline, needs no account, and collects nothing personal: no ads and no tracking. It goes online only for an anonymous daily update check and for what you ask of it: to sync and share through your own Dropbox or Google Drive, with no server in between, to open a shared link, to fetch cover images, song details, and the pictures songs link to, and to read, on your device, a web page whose link you paste. You can export everything at any time.
 
 Campfire is open source under the Mozilla Public License 2.0.
 ```
@@ -155,7 +155,7 @@ Export songs and setlists as print-ready PDFs with your paper size, columns, and
 Share a song or setlist as a link or QR code that anyone opens in Campfire
 ```
 ```
-Optional sync through your own Dropbox, with no other server in between
+Optional sync through your own Dropbox or Google Drive, with no other server in between
 ```
 ```
 Light and dark themes, a sepia background, and ten color schemes that the taskbar icon follows

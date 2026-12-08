@@ -25,7 +25,7 @@ Importa da altre app, PDF e Word
 ```
 
 ```
-Sincronizza col tuo Dropbox
+Sincronizza con Dropbox o Google Drive
 ```
 
 ## 02-song headline (50 characters max)

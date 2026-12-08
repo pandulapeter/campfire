@@ -78,7 +78,7 @@ Import, export, share, and sync
 • Import ChordPro, text, PDF, Word, and ABC files, zip archives, and other songbook apps' backups
 • Print-ready PDF export with your paper size and columns
 • Share a song or setlist as a link or QR code that anyone opens in Campfire, kept up to date
-• Optional sync through your own Dropbox, automatic after every change
+• Optional automatic sync through your own Dropbox or Google Drive
 
 Make it yours
 • Light and dark themes, a sepia slider, and ten color schemes, or your wallpaper's colors

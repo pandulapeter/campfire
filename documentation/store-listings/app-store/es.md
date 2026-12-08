@@ -90,7 +90,7 @@ Importar, exportar, compartir y sincronizar
 • Importa ChordPro, texto, PDF, Word, ABC, zip y copias de seguridad de otras apps de cancioneros
 • PDF listo para imprimir, con tu tamaño de papel y columnas
 • Comparte canciones o repertorios como enlace o QR que cualquiera abre en Campfire, al día
-• Sincronización opcional con tu Dropbox, automática tras cada cambio
+• Sincronización automática opcional con tu Dropbox o Google Drive
 
 A tu manera
 • Temas claro y oscuro, un control de sepia y diez paletas de colores
