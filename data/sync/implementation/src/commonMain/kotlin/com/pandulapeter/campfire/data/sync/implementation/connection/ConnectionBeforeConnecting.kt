@@ -70,12 +70,22 @@ internal class ConnectionBeforeConnecting(
 
 /**
  * Whether the provider still holds credentials, which is what the next launch restores a connection from. A store that
- * cannot be read counts as holding none: what is asked after an authorization's clean up, which forgot what it could.
+ * cannot be read counts as holding none: backing out to a connection nothing may be behind would show an account that
+ * cannot sync.
  */
-internal suspend fun SyncProvider.hasStoredCredentials() = try {
+internal suspend fun SyncProvider.hasStoredCredentials() = holdsCredentials(ifUnreadable = false)
+
+/**
+ * Whether a connection that just failed may still have credentials stored, for [SyncState.ConnectionFailed.isStored]. A
+ * store that cannot be read counts as holding some, as it does at a restore: saying none would offer the other service
+ * over credentials that are probably there, and connecting it would replace them without a disconnect.
+ */
+internal suspend fun SyncProvider.mayHoldStoredCredentials() = holdsCredentials(ifUnreadable = true)
+
+private suspend fun SyncProvider.holdsCredentials(ifUnreadable: Boolean) = try {
     isConnected()
 } catch (exception: CancellationException) {
     throw exception
 } catch (exception: Exception) {
-    false
+    ifUnreadable
 }

@@ -36,7 +36,8 @@
   UI offers. A refusal at restore or in a run, and credentials unreadable at restore, are stored (a run finding them
   gone is not); a failure of `connect`
   or of a consent page's answer asks the provider after its clean up, so a first connection is not stored and a
-  reconnect that kept the old tokens is.
+  reconnect that kept the old tokens is; credentials that cannot be read then count as stored too
+  (`mayHoldStoredCredentials`), since offering the other service over them would replace them without a disconnect.
 - A provider without a redirect signs in through the platform's own accounts (`authorizeNatively`, Google Drive on
   Android): nothing is written down, so nothing outlives the process, and its grant ends in `AuthorizationCompletion`
   like a code, so every rule here holds for it too.

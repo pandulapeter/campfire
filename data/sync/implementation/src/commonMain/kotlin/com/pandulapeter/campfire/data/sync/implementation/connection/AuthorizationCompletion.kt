@@ -90,7 +90,7 @@ internal class AuthorizationCompletion(
             stateHolder.fail(
                 providerId = provider.id,
                 reason = exception.toFailureReason(),
-                isStored = provider.hasStoredCredentials(),
+                isStored = provider.mayHoldStoredCredentials(),
                 message = "The authorization could not be completed: ${exception.message}",
             )
         }

@@ -314,7 +314,7 @@ internal class SyncConnectionManager(
      * that left none behind, and answers false.
      */
     private suspend fun failed(provider: SyncProvider, reason: SyncFailureReason): Boolean {
-        val isStored = provider.hasStoredCredentials()
+        val isStored = provider.mayHoldStoredCredentials()
         stateHolder.update { SyncState.ConnectionFailed(provider.id, reason, isStored) }
         return false
     }
@@ -462,14 +462,14 @@ internal class SyncConnectionManager(
             code == null -> stateHolder.fail(
                 providerId = pending.providerId,
                 reason = SyncFailureReason.AUTHORIZATION,
-                isStored = provider.hasStoredCredentials(),
+                isStored = provider.mayHoldStoredCredentials(),
                 message = "The service refused the authorization: ${parameters["error"].orEmpty()}",
             )
             // The value the app generated has to come back untouched, or this redirect was not asked for by it.
             state != pending.state -> stateHolder.fail(
                 providerId = pending.providerId,
                 reason = SyncFailureReason.UNKNOWN,
-                isStored = provider.hasStoredCredentials(),
+                isStored = provider.mayHoldStoredCredentials(),
                 message = "The redirect does not belong to the authorization that was started.",
             )
             else -> completion.complete(provider) {

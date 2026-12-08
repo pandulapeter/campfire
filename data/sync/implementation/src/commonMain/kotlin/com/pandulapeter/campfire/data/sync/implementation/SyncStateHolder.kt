@@ -60,7 +60,7 @@ internal class SyncStateHolder(
                 SyncState.Disconnected -> "disconnected"
                 is SyncState.Connecting -> "connecting"
                 is SyncState.Connected -> "connected (${after.account.providerId.id})"
-                is SyncState.ConnectionFailed -> "connection failed (${after.reason})"
+                is SyncState.ConnectionFailed -> "connection failed (${after.reason}, ${if (after.isStored) "credentials kept" else "nothing stored"})"
             },
         )
     }

@@ -568,6 +568,29 @@ class SyncConnectionManagerTest {
     }
 
     @Test
+    fun `a failed reconnect whose credentials cannot be read right now still counts them as stored`() = runTest {
+        val provider = FakeSyncProvider(
+            files = mapOf(song(1) to "One".encodeToByteArray()),
+            onDownload = { throw SyncAuthorizationException("Refused") },
+            account = TEST_ACCOUNT,
+        )
+        val repository = syncRepository(
+            provider = provider,
+            authenticator = FakeSyncAuthenticator(
+                onAuthorize = { provider.onIsConnected = { throw LibraryStorageException("Keystore busy") } },
+                outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled("The browser could not be opened."),
+            ),
+        )
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        repository.syncState.first { it is SyncState.ConnectionFailed }
+
+        assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
+
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN, isStored = true), repository.syncState.value)
+    }
+
+    @Test
     fun `reconnecting a refused connection that ends with a reason keeps its credentials stored`() = runTest {
         val provider = FakeSyncProvider(
             files = mapOf(song(1) to "One".encodeToByteArray()),
