@@ -56,6 +56,15 @@ internal suspend fun GlanceAppWidget.drawNow(context: Context, glanceId: GlanceI
 internal fun GlanceAppWidget.drawNowAsync(context: Context, appWidgetIds: IntArray) {
     CoroutineScope(Dispatchers.Default).launch {
         val manager = GlanceAppWidgetManager(context)
-        appWidgetIds.forEach { drawNow(context = context, glanceId = manager.getGlanceIdBy(it)) }
+        appWidgetIds.forEach { appWidgetId ->
+            // Android also names widgets the launcher has let go of since, which Glance refuses to look up.
+            val glanceId = try {
+                manager.getGlanceIdBy(appWidgetId)
+            } catch (exception: IllegalArgumentException) {
+                println("Could not draw a widget at once: ${exception.message}")
+                return@forEach
+            }
+            drawNow(context = context, glanceId = glanceId)
+        }
     }
 }
