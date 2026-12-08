@@ -20,10 +20,13 @@ text's grid as a layer of the click's engine, with the per-device mixer and the 
 built (step 7): the Backing screen plays a draft of its own, its style edited on a step grid with track controls and its
 progression on a chord lane, both written through `:libs:chordpro`'s writers and heard from the next beat, with its
 tempo, time signature, key, and click, its strings in every language and a UI test. The owner has played the groovebox
-for a while and is happy with how it sounds (the listening of steps 1 and 5, done). Next: step 8, sections and the
-groovebox saved (the owner's ask: named sections with repeat marks instead of one endless row of bars, and the
-easiest way both to write a new song on the groovebox and to work on the groove of a song that has its chords already),
-before the backing in a song (step 9), then fills and feel (step 10). No release ships until the feature is whole. Asked for in
+for a while and is happy with how it sounds (the listening of steps 1 and 5, done). Step 8 is under way (the owner's
+ask: named sections with repeat marks instead of one endless row of bars, and the easiest way both to write a new song
+on the groovebox and to work on the groove of a song that has its chords already). Built: sections, section kinds
+shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, and grooves in
+the library's data layer (storage, sync, export, import, backup, and Delete library). Next: the Visual / Text toggle,
+then saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
+fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -141,8 +144,8 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
   summaries; the editor shows them as the directives they are.
 - **Reusing a style copies it.** Picking a custom style for a song writes its lines into that song, so a song never
   depends on another file to sound right, and a shared song plays the same on another device. The styles offered are the
-  built-ins and every distinct style found in the library (read with the song summaries), each named with the
-  song it came from.
+  built-ins, then the library's grooves, then the styles the library's songs define (read with the song summaries), each
+  of those named with the song it came from.
 - **Per device, never in the file:** volume per instrument kind and mutes (the cheap answer to "I play the bass part
   myself"), on the Preferences' Backing page and its Settings tab.
 
@@ -160,7 +163,8 @@ whatever they like.
   style is built and heard on one surface, while it loops, rather than picked from a list and edited as text.
   - **The step grid**: a row per track (its instrument, mute, solo, and volume at its head) and a cell per step; a tap
     cycles a cell (rest, hit, accent; on a melodic track the chord role), and the playhead lights the step being heard.
-    Tracks are added, removed, and given an instrument; a pattern is one or two bars.
+    Tracks are added, removed, and given an instrument; a pattern is 1, 2, 4, or 8 bars, picked from a
+    pill's dropdown beside Add track (`StepGridFooter.kt`).
   - **The chord lane** under it, a chart of named sections (step 8): each a bar per cell (tap to pick its chord, add,
     remove, repeat), its repeat signs drawn; a bar
     splits into cells (and a cell into halves) for a change inside it, each part its own chord. The pattern plays over
@@ -189,8 +193,8 @@ whatever they like.
     editor's draft, so it survives a restart and is never synced until saved; Save as song
     adds a `{title}` and nothing else. Mute and solo are the session's, never written; the per-device mixer is the one
     in a song.
-  - Opened from the main menu, it starts from its last state and writes nothing; **Save as song** makes a song of it
-    (asking for a title), which then opens in song details.
+  - Opened from the main menu, it starts from its last state and writes nothing but what **Save** (a groove, into
+    `library/grooves`) and **Save as song** write, the latter making a song of it (asking for a title), which then opens in song details.
   - Opened on a song (Edit backing), it edits that song's backing only: **Save** writes the grid and the style back into
     the file, and leaving with changes asks save / discard / cancel, as the editor does. Nothing but Save writes.
   - A song's grids are its sections there, all of them (step 8). A song with no grid starts from Chart from chords
@@ -198,7 +202,7 @@ whatever they like.
   - On a song the key is shown, not edited (transposition is the dock's, per device), the tempo pill is the song's
     existing per-device override and writes nothing, and the time signature writes the `{time}` in force at that grid
     (the header's only where the grid has none of its own): `ui/playing`'s rule that only the time signature is written.
-  - Its working text is the song's file, kept per song like the editor's draft (surviving a restart), never the
+  - Its working text is the song's file, kept in one slot of its own, like the editor's draft (surviving a restart), never the
     Backing screen's draft, which an Edit backing must not overwrite. Every writer keeps the lines it does not edit, so
     the groovebox changes only the grids, the style, and `{time}`; Save asks first where the file changed on disk
     meanwhile.
@@ -244,8 +248,8 @@ where it would not have held. What it changed, so that nothing is built against 
   lines or directives stand inside it; a heard bar is matched to the drawn one by the grid's `environment`, the `line`,
   and the bar's index, which the song view's runs keep. Chord names are those of the song passed in, so the backing
   passes the song the view draws, transposed. Under it: `GridToken` (`:libs:chordpro`'s `model/ChordProLine.kt`) and the strum rows (`syntax/GridStrums.kt`);
-  `ui/songLayout/GridBars.kt` (`:presentation:song-view`) already reads a line into `GridBar`s with beats, holds, and
-  repeats, internal to the layout.
+  `ui/songLayout/GridBars.kt` (`:presentation:song-view`) draws from `ChordProGridBars` (`:libs:chordpro`), each of its
+  bars becoming a `GridBar` with beats, holds, and repeats, internal to the layout.
 - The engine: `Metronome` / `MetronomePattern` (`:libs:metronome:api`), `ClickMixer` and `ClickSynthesizer`
   (`:libs:metronome:implementation`); the web output schedules each sound on the `AudioContext` clock.
 - **The hit and its voices**: `InstrumentHit` (MIDI notes struck together, how long they ring in milliseconds, a level,
@@ -469,8 +473,10 @@ Ctrl / Cmd + its number, its own icon), gone with the Features switch. Its draft
 `{key}`, `{tempo}`, `{time}`, a grid starting as `| G . . . | C . . . | D . . . | G . . . |`, and a style of its own,
 kept as `UserPreferences.backingDraft` (on the device, never synced or in the library; a new data source would have
 taken a constructor parameter the view model has no room for); a draft kept without a `{key}` is in its grid's first
-chord's key, written on its next edit. Pinned: the tempo (the song's tempo pill), the click (the backing's own, offered
-only while it plays, since a click alone there would count the Metronome tab's tempo), and play / stop; then the style
+chord's key, written on its next edit. Pinned: the style and time signature pills, a floating pill of Undo, Redo, the
+click, and Preferences, then play / stop (the tempo now heads the Chart part, `BackingSongControls`; the click is always
+offered, choosing while stopped whether the clicks sound when it starts, since a click alone would count the Metronome
+tab's tempo); then the style
 picker (the built-ins of the grid's meter, each loaded as a copy, the draft's own style taken out with `withoutStyle`),
 the time signature (`{time}` rewritten and the style refitted by beats, `BackingStyle.refitted`), and the key (the
 editor's stepper, moving the grid with `{key}`). The step grid: all of a pattern's bars in one sideways row, one
@@ -479,7 +485,8 @@ written back as they were until edited, a track that cannot be edited (strum, un
 shown so and played as written; a tap toggles a drum's hit and opens a melodic cell's dropdown of steps (a drum's on a
 long press or right click); the playhead is worked out from `heardBeat` and the tempo. Track
 controls: a sheet per track with its mute, solo, and volume (the session's, never written) and its instrument, Add
-track, Remove, and a one- or two-bar pattern; the style writers step 2 left (`withStyle` writing a changed track order,
+track, Remove, and a pattern of 1, 2, 4, or 8 bars, picked from a pill's
+dropdown beside Add track (`StepGridFooter.kt`); the style writers step 2 left (`withStyle` writing a changed track order,
 `withStyleRenamed`, `withoutStyle`). The chord lane: the grid's written bars through the grid writer
 (`ChordProGridWriter`: `barsOf`, `withBar`, `withBarAdded`, `withBarRemoved`), the bar heard lit, a bar's sheet
 dividing it into parts and a part into halves, each part's chord picked from the keys and the Chords tab's qualities,
@@ -546,15 +553,18 @@ plays; so a section written here is what the song view draws, and a song's grids
 
 **Built:** the sections, all of the above (`ChordProGridSections` in `:libs:chordpro`, the chart, the section sheet, the
 player taking every grid, the click toggle chosen before Play too), sections dragged into a new order, the key over the
-chart (read as every song's key is), and the first hand check's fixes. **Next:** the owner's rulings below, then saving.
+chart (read as every song's key is), Undo and Redo (the pill's buttons and Ctrl/Cmd+Z, Shift+Z or Y, over 50 in-memory
+texts), Groove over Chart on one page each with its own Edit / Preview / Split (which the planned Visual / Text toggle
+replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
+`SectionPickerSheet`, and the first hand check's fixes. **Next:** the owner's rulings below, then saving.
 
 **The owner's rulings after the first hand check (2026-12-08):**
 
 - **Two things, one page.** The groove (Campfire's own step notation) and the chart (standard ChordPro grids) are
   different outputs, so the screen shows them as two headed parts, **Groove** (the step grid) over **Chart** (the tempo,
   the key, the sections), both in sight on one scrolling page (the owner's, after trying two tabs), under the pinned
-  transport (the style, the time signature, Undo, Redo, the click, the menu, and play). It must stay as fun as it is: no confirmation, no mode, the loop never
-  stopped by a tab switch.
+  transport (the style, the time signature, Undo, Redo, the click, Preferences, and play; Preferences becomes the menu once Save
+  as song joins it). It must stay as fun as it is: no confirmation, no mode, the loop never stopped by an edit.
 - **One toggle for the page, Visual or Text** (the owner's, after trying a toggle per part; not built yet). "Preview"
   is the wrong word for the file's raw look, and the raw text should be editable: the draft is one ChordPro text that
   every control edits, a song before it is saved, so Text is that file, typed into, not a second thing. **Visual** is
@@ -565,7 +575,7 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
   - **Syntax highlighting, errors above all, shared with the editor** (the owner's): the field, its
     `ChordProOutputTransformation`, and the token cache move from `:presentation:feature-editor` into a shared module
     (moved verbatim first), so the editor and the Backing screen highlight one way. The highlighter
-    (`ChordProHighlighter`, next to the parser) learns the backing lines (`{x_campfire_style}`, `{x_campfire_track}`:
+    (`ChordProHighlighter`, in `:libs:chordpro`'s `edit/` package) learns the backing lines (`{x_campfire_style}`, `{x_campfire_track}`:
     the instrument, the steps, a track's name) and a grid's cells and repeat signs; and **problems** in the error
     colour, as the editor draws ABC's today: from the backing reader (a track of an instrument Campfire does not
     play, a step it cannot read, bars that do not divide into the style's resolution, a style naming a meter its steps
@@ -591,8 +601,7 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
 
 - `library/grooves/<normalized name>.groove`, one style per file, the style block alone (`ChordProBacking.linesOf`,
   normalized; no `{x_campfire_backing}`). **Not `.cho`**: every release's importer files a zip entry by its extension
-  alone (`PrepareImportUseCaseImpl`), so a backup's `grooves/x.cho` would arrive in an older version as a song; check
-  that the last tag's archive policy skips `.groove` (a test against that tag's code, as the upgrade fixtures are).
+  alone (`PrepareImportUseCaseImpl`), so a backup's `grooves/x.cho` would arrive in an older version as a song.
 - A `SyncCollection` of its own (`LibraryCollections`, id `grooves`, `role = DOCUMENT`): older versions ignore an
   unknown folder on Dropbox and Drive and drop its index entries only on a downgraded device, settled by content after
   (the survey of 2026-12-08). It counts in the deletion guard. Local storage (`StorageDirectory`, every platform), a
@@ -616,8 +625,8 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
   then opens the song in song details; the draft stays the groovebox's.
 - **Edit backing** on a song (its menu until step 9 gives it a place in the dock) opens the groovebox on the song: its
   title over it, a back arrow, and Save. The working text is the song's whole file, every writer keeping every line it
-  does not edit, so the groovebox changes only the grids, the style, and `{time}`; it is kept per song like the
-  editor's draft (surviving a restart), never in the groovebox's own. Save writes the file and asks first where the file
+  does not edit, so the groovebox changes only the grids, the style, and `{time}`; it is kept in one slot of its
+  own, like the editor's draft (surviving a restart), never in the groovebox's own. Save writes the file and asks first where the file
   changed on disk meanwhile; leaving with changes asks save, discard, or cancel, as the editor does. On a song, the
   sections keep the song's order (no Move), a section added goes after the last grid, the key is shown and not edited,
   and the tempo is the song's per-device override, writing nothing (`ui/playing`).
@@ -628,8 +637,6 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
   section of each, named as the song names it, one grid row per lyric line, written together as a chart above the
   song's first section; nothing is written until the groovebox's Save. A song with no chords either starts from one
   empty Verse of four bars.
-- **The picker offers the library's styles** beside the built-ins: the summary reads the style names a song defines
-  (deferred from step 2), and picking one copies it, as "Reusing a style copies it" says.
 - The editor: a backing style's lines in the Shortcuts' Grid menu (a built-in's text to start from) and the directives
   reference, and Chart from chords for the section at the caret.
 - Strings in every language, breadcrumbs (a section added, duplicated, moved, removed, renamed by kind, its passes; a
@@ -672,8 +679,9 @@ section while practicing it.
   per section reach the engine at the section's first bar (one clock, the click following, as a song's later tempo
   does); the loop is the whole chart, a groove change heard from the bar it starts on. `backingLoopOf` becomes a list of
   spans (bars, style, tempo, meter); the lit bar and the pass count are unchanged. Decided in this step and tested as
-  step 2's: what a song's `{x_campfire_backing}` after its first grid means in a reader before this step (plays the
-  first groove throughout: "plays less, loses nothing").
+  step 2's: what a song's `{x_campfire_backing}` after its first grid means to a reader that does not know it (plays the
+  first groove throughout: "plays less, loses nothing"; no release ships before step 10, and 5.8.x ignores every `x_`
+  directive).
 - **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
   picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
   section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within
@@ -681,8 +689,8 @@ section while practicing it.
   the step finds a use the arranger does not cover):
   - **Membership is closed**: a style is its style lines and track lines, nothing else. Parts are style lines of one
     name with a `part` attribute; swing and the chain are attributes of the first part's line (`swing="0.6"`,
-    `chain="verse verse chorus"`); a fill is a track header word (`kick fill:`, which the reader before this step takes
-    for a muted track of an unknown instrument). No new `x_campfire_*` directive joins a style, so nothing joins
+    `chain="verse verse chorus"`); a fill is a track header word (`kick fill:`, which a reader that does not know it takes
+    for a muted track of an unknown instrument; no release ships before step 10, and 5.8.x ignores every `x_` directive). No new `x_campfire_*` directive joins a style, so nothing joins
     `ChordProMetadata.custom` and no writer can orphan a line.
   - **A part's meter is the first part's**, written on the first line alone (`time` on a later part's line ignored),
     so `BackingDraftText.withTimeSignature` refits every part together.
