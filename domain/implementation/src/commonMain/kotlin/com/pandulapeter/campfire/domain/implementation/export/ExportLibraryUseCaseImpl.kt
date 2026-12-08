@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.library.ArchiveEntry
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
+import com.pandulapeter.campfire.data.repository.api.GrooveRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
@@ -31,6 +32,7 @@ internal class ExportLibraryUseCaseImpl(
     private val songRepository: SongRepository,
     private val songContentRepository: SongContentRepository,
     private val setlistRepository: SetlistRepository,
+    private val grooveRepository: GrooveRepository,
     private val archiveRepository: ArchiveRepository,
     private val exportFileRepository: ExportFileRepository,
     private val imageRepository: ImageRepository,
@@ -47,7 +49,7 @@ internal class ExportLibraryUseCaseImpl(
      * is read, so the archive holds every song file there is, and names the ones it could not read or would not open.
      * The setlists are taken from the folder too, and exported as they are stored rather than as the scan decoded
      * them: a setlist hand-edited into JSON that no longer decodes is skipped by the scan and left on disk as the
-     * user's to fix, and a backup is exactly where it should be kept.
+     * user's to fix, and a backup is exactly where it should be kept. The grooves likewise, as their files hold them.
      *
      * The archive is written into a file as it is read, never held whole: the songs are read [READ_BATCH_SIZE] at a time
      * rather than one after another, each batch when the archive reaches it and let go of as its songs are written, and
@@ -62,16 +64,19 @@ internal class ExportLibraryUseCaseImpl(
         // they will file away as a backup and find out about years later.
         songRepository.loadSongsIfNeeded() ?: return@withContext null
         setlistRepository.loadSetlistsIfNeeded() ?: return@withContext null
+        grooveRepository.loadGroovesIfNeeded() ?: return@withContext null
         val songFileSizes = songRepository.loadSongFileSizes()
         val setlistFileSizes = setlistRepository.loadSetlistFileSizes()
-        if (songFileSizes.isEmpty() && setlistFileSizes.isEmpty()) return@withContext null
+        val grooveFileSizes = grooveRepository.loadGrooveFileSizes()
+        if (songFileSizes.isEmpty() && setlistFileSizes.isEmpty() && grooveFileSizes.isEmpty()) return@withContext null
         val skipped = mutableListOf<String>()
         val images = ExportedImages.of(imageRepository)
-        val fileCount = songFileSizes.size + setlistFileSizes.size + images.entries.size
+        val fileCount = songFileSizes.size + setlistFileSizes.size + grooveFileSizes.size + images.entries.size
         val largestFileSize = maxOf(
             imageRepository.loadLibraryFileSizes().values.maxOrNull() ?: 0L,
             songFileSizes.values.maxOrNull() ?: 0L,
             setlistFileSizes.values.maxOrNull() ?: 0L,
+            grooveFileSizes.values.maxOrNull() ?: 0L,
         )
         if (!ExportLibraryUseCase.fits(fileCount, largestFileSize, memoryBudget)) {
             throw ExportLibraryUseCase.TooLargeException(fileCount = fileCount, largestFileSize = largestFileSize)
@@ -100,11 +105,18 @@ internal class ExportLibraryUseCaseImpl(
                 document?.let { ArchiveEntry(name = "$SETLISTS_DIRECTORY/$fileName", bytes = it.encodeToByteArray()) }
             }
         }
+        val grooves = grooveFileSizes.keys.sorted().map { fileName ->
+            suspend {
+                val text = if (grooveFileSizes.getValue(fileName) > ImportLimits.MAX_TEXT_FILE_SIZE) null else readGroove(fileName)
+                if (text == null) skipped += fileName
+                text?.let { ArchiveEntry(name = "$GROOVES_DIRECTORY/$fileName", bytes = it.encodeToByteArray()) }
+            }
+        }
         val file = exportedArchive(
             archiveRepository = archiveRepository,
             exportFileRepository = exportFileRepository,
             name = ARCHIVE_NAME,
-            entries = songs + setlists,
+            entries = songs + setlists + grooves,
             images = images,
         ) ?: return@withContext null
         ExportLibraryUseCase.Result(file = file, skippedFileNames = skipped)
@@ -113,6 +125,15 @@ internal class ExportLibraryUseCaseImpl(
     /** Null where the setlist is gone or could not be read, which costs the archive that one file. */
     private suspend fun readSetlist(fileName: String) = try {
         setlistRepository.loadSetlistDocument(fileName)
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Null where the groove is gone or could not be read, as [readSetlist]. */
+    private suspend fun readGroove(fileName: String) = try {
+        grooveRepository.loadGroove(fileName)?.text
     } catch (exception: CancellationException) {
         throw exception
     } catch (_: Exception) {
@@ -139,6 +160,7 @@ internal class ExportLibraryUseCaseImpl(
         const val ARCHIVE_NAME = "campfire_library.zip"
         const val SONGS_DIRECTORY = "songs"
         const val SETLISTS_DIRECTORY = "setlists"
+        const val GROOVES_DIRECTORY = "grooves"
 
         /** The batch the song scan and the sync preparation read in, for the same reason: bounded concurrency. */
         const val READ_BATCH_SIZE = 64

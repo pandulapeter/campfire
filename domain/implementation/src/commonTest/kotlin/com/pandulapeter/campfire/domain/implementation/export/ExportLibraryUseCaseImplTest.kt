@@ -9,8 +9,13 @@
  */
 package com.pandulapeter.campfire.domain.implementation.export
 
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeExportFileRepository
+import com.pandulapeter.campfire.domain.implementation.FakeGrooveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
@@ -44,6 +49,7 @@ class ExportLibraryUseCaseImplTest {
     private val songContents = FakeSongContentRepository()
     private val images = FakeImageRepository()
     private val exportFiles = FakeExportFileRepository()
+    private val grooves = FakeGrooveRepository()
 
     @Test
     fun `exports nothing when the song scan failed`() = runTest {
@@ -64,6 +70,27 @@ class ExportLibraryUseCaseImplTest {
         val result = useCase(songs = emptyList(), setlists = emptyList()).invoke()
 
         assertNull(result)
+    }
+
+    @Test
+    fun `exports the grooves into a folder of their own`() = runTest {
+        grooves.files["folk_strum.groove"] = GROOVE
+
+        val result = useCase(songs = listOf(song("a")), setlists = emptyList()).invoke()
+
+        assertNotNull(result)
+        assertEquals(setOf("songs/a.cho", "grooves/folk_strum.groove"), archive.packed.keys)
+        assertEquals(GROOVE, archive.packed.getValue("grooves/folk_strum.groove").decodeToString())
+    }
+
+    @Test
+    fun `a library of grooves alone is exported`() = runTest {
+        grooves.files["folk_strum.groove"] = GROOVE
+
+        val result = useCase(songs = emptyList(), setlists = emptyList()).invoke()
+
+        assertNotNull(result)
+        assertEquals(setOf("grooves/folk_strum.groove"), archive.packed.keys)
     }
 
     @Test
@@ -260,6 +287,7 @@ class ExportLibraryUseCaseImplTest {
                 else -> setlistDocument
             }
         },
+        grooveRepository = grooves,
         archiveRepository = archive,
         exportFileRepository = exportFiles,
         imageRepository = images,
@@ -293,5 +321,12 @@ class ExportLibraryUseCaseImplTest {
         fun song(name: String) = testSong(fileName = "$name.cho")
 
         fun setlist(name: String) = testSetlist(fileName = "$name.setlist.json")
+
+        val GROOVE = ChordProBacking.linesOf(
+            BackingStyle(
+                name = "Folk strum",
+                tracks = listOf(BackingTrack(name = null, instrument = "kick", pattern = BackingPattern.Steps(emptyList()))),
+            ),
+        ).joinToString(separator = "\n", postfix = "\n")
     }
 }
