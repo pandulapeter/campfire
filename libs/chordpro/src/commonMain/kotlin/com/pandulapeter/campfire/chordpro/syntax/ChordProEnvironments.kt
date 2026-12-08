@@ -40,18 +40,41 @@ internal object ChordProEnvironments {
     val delegateEnvironments = setOf(ChordProVocabulary.ABC, "ly", "svg", "textblock")
 
     /**
-     * The label an environment directive gives its section: the whole value (`{sov: Verse 1}`), or its `label`
-     * attribute where the value is written as attributes (`{sov label="Verse 1"}`, in either quotes). A value made of
-     * attributes that has no label (`{start_of_grid shape="1+4x2+4"}`) gives none, rather than showing the attributes
-     * as a heading. An empty label is null.
+     * The label the start of a section, a tab, or another environment ChordPro reads as one gives it, as ChordPro reads
+     * it ([ChordProKeyValues]): the whole value (`{sov: Verse 1}`), or its `label` attribute where the value is
+     * attributes (`{sov: label="Verse 1"}`, `{soc: label=Chorus}`). Any attribute but `label`, `cc`, and `name` (the last
+     * only where `cc` says nothing) makes ChordPro refuse the label as a mistake, and so does a stray word among them
+     * (`{sov: label="Verse" twice}`), which it reads as a keyword. An empty label is null, and so is `0`, which Perl
+     * reads as false.
      */
     fun label(value: String?): String? {
         val trimmedValue = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        if (!isAttributes(trimmedValue)) return trimmedValue
-        return attributeOf(trimmedValue, LABEL)?.value?.takeIf { it.isNotEmpty() }
+        val attributes = ChordProKeyValues.read(trimmedValue, LABEL).toMutableMap()
+        val label = attributes.remove(LABEL)
+        if (attributes.remove(CC).isFalse()) attributes.remove(NAME)
+        return label.takeIf { attributes.isEmpty() && !it.isFalse() }
     }
 
-    /** One `name="value"` attribute of a directive's value, as [attributesOf] finds it. */
+    /**
+     * The `label` attribute of the start of an environment ChordPro hands to another program, or of a `{chorus}`
+     * recall, read as ChordPro reads it ([ChordProKeyValues]): the whole value where it is no attributes, and any other
+     * attribute beside it changing nothing. An empty label is null.
+     */
+    fun labelAttribute(value: String?): String? {
+        val trimmedValue = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return ChordProKeyValues.read(trimmedValue, LABEL)[LABEL]?.takeIf { it.isNotEmpty() }
+    }
+
+    private const val CC = "cc"
+    private const val NAME = "name"
+
+    /** Whether Perl reads this as false: no value, an empty one, or `0`. */
+    private fun String?.isFalse() = isNullOrEmpty() || this == "0"
+
+    /**
+     * One `name="value"` attribute of a directive's value, as [attributesOf] finds it: where it stands, for the rewrites
+     * that replace one in place. What a value says is [ChordProKeyValues]' to read.
+     */
     class Attribute(
         val name: String,
         /** Where its name starts in the value. */

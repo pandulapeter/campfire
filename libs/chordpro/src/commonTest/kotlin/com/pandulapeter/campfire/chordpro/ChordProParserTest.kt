@@ -1397,6 +1397,21 @@ class ChordProParserTest {
         assertEquals("B", ChordProParser.summarize("{key: B}\n{start_of_abc}\n[H] abc\n{end_of_abc}").metadata.key)
     }
 
+    @Test
+    fun `environment labels are read as ChordPro reads each kind of start`() {
+        fun labels(text: String) = ChordProParser.parse(text).blocks.map {
+            when (it) {
+                is ChordProBlock.Section -> it.label
+                is ChordProBlock.ChorusRecall -> "recall " + it.label
+                else -> null
+            }
+        }
+        assertEquals(listOf<String?>("Chorus", "recall Again"), labels("{soc: label=Chorus}\n[G]la\n{eoc}\n{chorus: label=Again}"))
+        assertEquals(listOf<String?>(null), labels("{sov: label=\"Verse\" twice}\nla\n{eov}"))
+        assertEquals(listOf<String?>("Verse 1"), labels("{sov: Verse 1}\nla\n{eov}"))
+        assertEquals(listOf<String?>("Tune"), labels("{start_of_abc: label=Tune width=80%}\nX:1\n{end_of_abc}"))
+    }
+
     private companion object {
         val GERMAN_PROBE_PIECES = listOf(
             "{key: H}", "{key: B}", "{key: Bb}", "{key: h}", "{key: Hm}",

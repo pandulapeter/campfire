@@ -37,20 +37,16 @@ internal object GridShapes {
 
     private val none = StartLine(shape = null, margins = null, label = null)
 
-    /** What ChordPro's `parse_kv` takes for the start of `key=value` attributes rather than a bare value. */
-    private val keyValueStart = Regex("^[A-Za-z0-9_]+=(?:['\"]|[-+]?[0-9]|[A-Za-z0-9_])")
-
-    /** What [value], the value of a `{start_of_grid}` as written, says. */
+    /**
+     * What [value], the value of a `{start_of_grid}` as written, says: its attributes read as ChordPro reads them
+     * ([ChordProKeyValues], a bare value being its `shape`), any but `shape` and `label` changing nothing.
+     */
     fun read(value: String?): StartLine {
         val trimmed = value?.trim()?.takeIf { it.isNotEmpty() } ?: return none
-        val isAttributes = ChordProEnvironments.isAttributes(trimmed)
-        // Attributes mixed with text (`label=Intro shape="4"`) are no shape followed by a label: ChordPro reads them as
-        // attributes of its own looser kind. The shape attribute is taken where it stands, and the label is what every
-        // other environment's would be.
-        if (!isAttributes && !keyValueStart.containsMatchIn(trimmed)) return readBare(trimmed)
-        val shaped = shapeAttributeOf(trimmed)?.value?.let(::readBare) ?: none
+        val attributes = ChordProKeyValues.read(trimmed, SHAPE)
+        val shaped = attributes[SHAPE]?.takeIf { it.isNotEmpty() }?.let(::readBare) ?: none
         if (shaped.isInvalid) return shaped
-        return shaped.copy(label = ChordProEnvironments.label(trimmed) ?: shaped.label.takeIf { isAttributes })
+        return shaped.copy(label = attributes[ChordProEnvironments.LABEL]?.takeIf { it.isNotEmpty() } ?: shaped.label)
     }
 
     /**

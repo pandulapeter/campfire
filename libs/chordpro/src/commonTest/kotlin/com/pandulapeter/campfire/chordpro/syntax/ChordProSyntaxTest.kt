@@ -67,29 +67,58 @@ class ChordProSyntaxTest {
     }
 
     @Test
-    fun `a label is the value or its label attribute in either quotes`() {
+    fun `a label is the value or its label attribute in either quotes or none`() {
         assertEquals("Verse 1", ChordProEnvironments.label("Verse 1"))
         assertEquals("Verse 1", ChordProEnvironments.label("label=\"Verse 1\""))
         assertEquals("Verse 1", ChordProEnvironments.label("label='Verse 1'"))
-        assertEquals("Solo", ChordProEnvironments.label("shape=\"1+4x2+4\" label=\"Solo\""))
-        assertNull(ChordProEnvironments.label("shape=\"1+4x2+4\""))
+        assertEquals("Intro", ChordProEnvironments.label("label=Intro"))
+        assertEquals("Припев", ChordProEnvironments.label("label=Припев"))
+        assertEquals("Verse 1", ChordProEnvironments.label("cc=\"G C\" label=\"Verse 1\""))
+        assertEquals("Verse 1", ChordProEnvironments.label("name=v label=\"Verse 1\""))
         assertNull(ChordProEnvironments.label("  "))
         assertNull(ChordProEnvironments.label("label=\"\""))
+        assertNull(ChordProEnvironments.label("0"))
+    }
+
+    @Test
+    fun `any other attribute or a stray word makes ChordPro refuse a section’s label`() {
+        assertNull(ChordProEnvironments.label("shape=\"1+4x2+4\" label=\"Solo\""))
+        assertNull(ChordProEnvironments.label("shape=\"1+4x2+4\""))
+        assertNull(ChordProEnvironments.label("label=\"Verse\" twice"))
+        assertNull(ChordProEnvironments.label("cc=x name=v label=\"Verse 1\""))
+        assertEquals("Solo", ChordProEnvironments.labelAttribute("shape=\"1+4x2+4\" label=\"Solo\""))
+        assertEquals("Verse", ChordProEnvironments.labelAttribute("label=\"Verse\" twice"))
     }
 
     @Test
     fun `a label attribute is never read inside another attribute’s quoted value`() {
-        assertNull(ChordProEnvironments.label("title=\"a label='x'\""))
-        assertEquals("x", ChordProEnvironments.label("title=\"a\" label='x'"))
+        assertNull(ChordProEnvironments.labelAttribute("title=\"a label='x'\""))
+        assertEquals("x", ChordProEnvironments.labelAttribute("title=\"a\" label='x'"))
     }
 
     @Test
-    fun `a label attribute is read with spaces around its equals sign and by its exact name only`() {
-        assertEquals("x", ChordProEnvironments.label("label = \"x\""))
-        assertEquals("x", ChordProEnvironments.label("label= 'x'"))
-        assertNull(ChordProEnvironments.label("Label=\"x\""))
-        assertEquals("label=Intro", ChordProEnvironments.label("label=Intro"))
-        assertEquals("a", ChordProEnvironments.label("label=\"a\" label=\"b\""))
+    fun `a value is attributes only where a word and an equals sign start it as ChordPro tests it`() {
+        assertEquals("label = \"x\"", ChordProEnvironments.label("label = \"x\""))
+        assertEquals("label= 'x'", ChordProEnvironments.label("label= 'x'"))
+        assertEquals("Verse 1 (key=G)", ChordProEnvironments.label("Verse 1 (key=G)"))
+        assertEquals("x", ChordProEnvironments.labelAttribute("Label=\"y\" label=\"x\""))
+        assertNull(ChordProEnvironments.labelAttribute("Label=\"x\""))
+        assertEquals("b", ChordProEnvironments.label("label=\"a\" label=\"b\""))
+    }
+
+    @Test
+    fun `attribute values are read as ChordPro’s parse_kv reads them`() {
+        assertEquals(mapOf("label" to "Say \"hi\""), ChordProKeyValues.read("label=\"Say \\\"hi\\\"\"", "label"))
+        assertEquals(mapOf("label" to "a\nb"), ChordProKeyValues.read("label=\"a\\nb\"", "label"))
+        assertEquals(mapOf("label" to "a b"), ChordProKeyValues.read("label='a b'", "label"))
+        assertEquals(mapOf("shape" to "4", "label" to "Intro"), ChordProKeyValues.read("shape=4 label=Intro", "shape"))
+        assertEquals(mapOf("x" to "-1"), ChordProKeyValues.read("x=-1", "label"))
+        assertEquals(mapOf("label" to "label=-x"), ChordProKeyValues.read("label=-x", "label"))
+        assertEquals(mapOf("label" to "a\"b\"c"), ChordProKeyValues.read("label=a\"b\"c", "label"))
+        assertEquals(mapOf("shape" to "4", "Chorus" to "1"), ChordProKeyValues.read("shape=\"4\" Chorus", "shape"))
+        assertEquals(mapOf("label" to "A", "border" to "0", "center" to "2"), ChordProKeyValues.read("label=A noborder center center", "label"))
+        assertEquals(emptyMap(), ChordProKeyValues.read("label=\"unclosed", "label"))
+        assertEquals(mapOf("label" to "x", "=" to "1", "'y'" to "1"), ChordProKeyValues.read("label=x = 'y'", "label"))
     }
 
     @Test

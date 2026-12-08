@@ -47,9 +47,14 @@ class GridShapesTest {
     }
 
     @Test
-    fun `a shape attribute is read in attributes mixed with text but not after a bare word`() {
-        assertEquals("1+4x2+4", GridShapes.shapeOf("label=Intro shape = '1+4x2+4'"))
-        assertEquals("1+4", GridShapes.shapeOf("note=\"abc shape='1+4'"))
+    fun `attributes are read as ChordPro reads them and not after a bare word`() {
+        assertEquals(GridShapes.StartLine("4", GridShapes.Margins(0, 0), "Intro"), GridShapes.read("shape=4 label=Intro"))
+        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), "Chorus"), GridShapes.read("label=Chorus shape=1+4x2+4"))
+        assertEquals(GridShapes.StartLine("4", GridShapes.Margins(0, 0), null), GridShapes.read("shape=\"4\" Chorus"))
+        assertEquals(GridShapes.StartLine(null, null, "Intro"), GridShapes.read("label=Intro"))
+        assertEquals("1", GridShapes.shapeOf("label=Intro shape = '1+4x2+4'"))
+        assertNull(GridShapes.shapeOf("note=\"abc shape='1+4'"))
+        assertTrue(GridShapes.read("label=X noshape").isInvalid)
         assertNull(GridShapes.shapeOf("Intro shape=\"1+4x2+4\""))
         assertEquals("Intro shape=\"1+4x2+4\"", GridShapes.labelOf("Intro shape=\"1+4x2+4\""))
     }

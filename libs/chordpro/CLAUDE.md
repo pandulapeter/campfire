@@ -77,6 +77,9 @@ dependencies at all**, not even Koin: stateless `object`s called directly. Every
 - **A grid row opened by `|S` (or `|s`, without bar lines) is a strum pattern** (`GridStrums`): its strokes are never
   chords, whatever the notation; each stroke is a `GridStroke` (down, up, muted), what it is rather than how it is drawn;
   the song view draws the arrows and reads the words. A grid's bars, as written and as heard, are `grid/`'s.
+- **An environment's start and a `{chorus}` recall read their attributes as ChordPro's `parse_kv` does**
+  (`ChordProKeyValues`: quoted or not, `label=Intro` too, a stray word a keyword); a section's or tab's label is refused
+  beside any other attribute but `cc` and `name`, as ChordPro refuses it. Writers still write quoted attributes.
 - **A grid's start line is read as ChordPro's `Song.pm` reads it** (`GridShapes`, for every reader: parser, summary,
   text rewrites, highlighting, importers): a bare value starting with a shape (`4`, `2 Chorus`, `1+4x2+4 Intro`,
   `3+Intro`) is that shape and the rest its label, any other bare value (`2nd chorus`, `4X2`) the label whole;
