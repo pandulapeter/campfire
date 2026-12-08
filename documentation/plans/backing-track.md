@@ -24,8 +24,8 @@ for a while and is happy with how it sounds (the listening of steps 1 and 5, don
 ask: named sections with repeat marks instead of one endless row of bars, and the easiest way both to write a new song
 on the groovebox and to work on the groove of a song that has its chords already). Built: sections, section kinds
 shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, grooves in
-the library's data layer (storage, sync, export, import, backup, and Delete library), and the Visual / Text toggle.
-Next: the Text side's problems drawn, then saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
+the library's data layer (storage, sync, export, import, backup, and Delete library), and the Visual / Text toggle
+with its problems drawn. Next: steps per beat on the step grid, then saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
 fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
@@ -571,8 +571,32 @@ plays; so a section written here is what the song view draws, and a song's grids
 player taking every grid, the click toggle chosen before Play too), sections dragged into a new order, the key over the
 chart (read as every song's key is), Undo and Redo (the pill's buttons and Ctrl/Cmd+Z, Shift+Z or Y, over 50 in-memory
 texts), Groove over Chart on one page, the Visual / Text toggle (the draft in a file of its own, typing one undo step
-per run and heard once it rests; its problems not drawn yet), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
-`SectionPickerSheet`, and the first hand check's fixes. **Next:** the owner's rulings below, then saving.
+per run and heard once it rests; its problems drawn, their reasons on hover), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
+`SectionPickerSheet`, and the first hand check's fixes. **Next:** steps per beat (the second hand check's, below),
+then saving.
+
+**The owner's rulings after the second hand check (2026-12-08):**
+
+- **The toggle heads the screen.** Visual / Text sits at the start of the top row, beside the pill and play (where a
+  list screen has its search and New), and the style and time signature pills get a row of their own under it, the
+  whole width theirs.
+- **Steps per beat, chosen** (planned): the grid's resolution is worked out today (the coarsest of eighths, triplets,
+  and sixteenths the most tracks divide into), so a style written in quarters (Boom-chuck, Waltz) shows spread over
+  eighths, and nothing turns a straight groove into a sixteenth or a triplet one. A pill beside Pattern bars, under
+  the rows, names the grid's steps per beat and offers what the meter allows (`BackingStyle.resolutionsOf`, gaining
+  quarters: 1, 2, 3, or 4 a quarter-note beat in 4/4 and 3/4; a compound meter's own, as 6, 9, and 12 in 6/8), the
+  grid opening on the worked-out one as today, quarters joining the automatic choice so a style written in quarters
+  shows as written.
+  - **One rule for every change**: a step keeps its time where the new grid has a step at that time, and the new steps
+    between are filled as a coarser track is spread today (holds after a melodic step, rests after a hit); a step whose
+    time the new grid lacks is dropped. So finer (eighths to sixteenths) is heard the same, and coarser or sideways
+    (sixteenths to eighths, eighths to triplets) keeps every step on a beat or a shared subdivision. No confirmation
+    (the loop is never stopped, and Undo brings dropped steps back, one undo step whatever it rewrites), but the
+    dropdown marks a choice that would drop a sounding step, so the loss is never a surprise.
+  - The choice is the style's, written as its tracks' steps, so it travels with the file and needs no new attribute;
+    a track the grid cannot edit is left as written. A writer in `:libs:chordpro` (`BackingStyle.atResolution`), pure
+    and tested both ways, beside `refitted`; breadcrumbs: the steps per beat picked. Swing (step 10) reads the
+    resolution so picked.
 
 **The owner's rulings after the first hand check (2026-12-08):**
 
