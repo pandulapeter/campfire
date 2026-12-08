@@ -19,8 +19,10 @@ something the code cannot say has its own `CLAUDE.md`; read the nearest one befo
 
 Only these, all in `:data:source:remote:implementation`, the only module that makes a network call:
 
-- **Sync**, off until the user connects their own cloud folder in Settings; no Campfire server exists. While the app
-  is in front it also holds one long poll open on the folder's change feed.
+- **Sync**, off until the user connects their own cloud folder in Settings (Dropbox, or Google Drive through
+  `www.googleapis.com`, `oauth2.googleapis.com`, and `accounts.google.com`; Android gets Drive's token from Play
+  services); no Campfire server exists. While the app is in front it also watches the folder's change feed (Dropbox: one
+  long poll held open; Google Drive: a poll every 30 seconds).
 - **Cover images**: downloaded once from the address a song file names (public `https` hosts only, never the local
   network), then kept on the device; an address that answers with no cover is remembered as such. On Android and iOS,
   once a home screen widget is placed, the covers of the songs it can show are fetched so, for its thumbnails.
@@ -36,8 +38,9 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
   is shown or stored. The "Pages from links" switch in Settings → Features removes it; the web build, and a desktop
   without WebView2 or WebKitGTK, have no web view and never read one.
 - **Shared links**: sharing a song or setlist publishes a copy (with the pictures and, within a budget of their own,
-  the attachments its songs name) as a public link in the Dropbox connected for Sync, kept current by sync runs; opening
-  one downloads that zip from `dl.dropboxusercontent.com`, needing no account and keeping nothing beyond the import.
+  the attachments its songs name) as a public link in the Dropbox or Google Drive connected for Sync, kept current by
+  sync runs; opening one downloads that zip from `dl.dropboxusercontent.com` or `www.googleapis.com`, needing no account
+  and keeping nothing beyond the import.
 - **Update check** (Android, iOS, macOS, Windows, Linux; not the web): asks
   `campfire-songbook.com/latest/<platform>/<version>.json` at most once per UTC day per installation, counted there as
   one active device; the platform and the version in the path (the version again in the User-Agent) are all it carries
@@ -204,7 +207,9 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - No Campfire server. Content decides what changed, never a clock; an edit beats a deletion; a rename reaches sync as
   delete + create; a run that would delete most of the library, or of its songs, setlists, or grooves, on either side
   stops and asks: `data/sync/implementation`.
-- A shared link is a copy in the user's own Dropbox, kept current by sync, ended only by an explicit action:
+- One service at a time. Google Drive's folder is Campfire's own: the app gets access only to the files it created,
+  so files added there by hand are not seen: `ui/screens/settings`, `data/source/remote/implementation/googleDrive`.
+- A shared link is a copy in the user's own Dropbox or Google Drive, kept current by sync, ended only by an explicit action:
   `data/sync/implementation/shared`, `ui/screens/export`.
 - Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.
 - Only Disconnect's "Move to another service" (offered once a build has two services) leaves a note for the devices
@@ -245,8 +250,8 @@ The importer is scored by hand against private corpora named in `local.propertie
 - **Everything configurable is a `campfire.*` property** with a default in `gradle.properties`, read with
   `project.property(...)` (never findProperty, so a typo fails the build; inside `tasks.register(...) { }` it must be
   `project.property`). **`local.properties` overrides any of them and is never committed**; `settings.gradle.kts`
-  copies its entries onto every project. Defaults use the committed debug keystore and an empty Dropbox key, so a fresh
-  clone builds everything (unpublishable, sync not configured). Real signing and sync need:
+  copies its entries onto every project. Defaults use the committed debug keystore and empty Dropbox and Google Drive
+  keys, so a fresh clone builds everything (unpublishable, sync not configured). Real signing and sync need:
 
   ```properties
   campfire.android.keyAlias=...
@@ -254,6 +259,7 @@ The importer is scored by hand against private corpora named in `local.propertie
   campfire.android.keystoreFile=release.keystore   # relative to app/android (a worktree falls back to the main checkout's), or absolute
   campfire.android.keystorePassword=...
   campfire.dropbox.appKey=...
+  campfire.googleDrive.*=...                         # per platform, see gradle.properties
   ```
 - **Debug builds are apps of their own**, told apart by their build, never by sniffing: Android's `.debug` ID with the
   sign-in scheme `campfire-debug`, iOS's `com.pandulapeter.campfire.debug` with the URL scheme `campfire-debug` (`Debug.xcconfig`; its
