@@ -15,8 +15,6 @@ What's planned for Campfire, grouped by area.
 - Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
   tapping / clicking on the field should bring up a confirmation step.
 - Metronome: cowbell sounds bad. See if we can improve the samples based on the Backing feature
-- The groove selector could be a separate dialog with built-in and custom tabs.
-- Grooves could be embedded into ChordPro files...? Then the Groove selector could get a third option (From song...?)
 - Backing tracks Preferences should be revisited
 - Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
   showing a failed connection.
