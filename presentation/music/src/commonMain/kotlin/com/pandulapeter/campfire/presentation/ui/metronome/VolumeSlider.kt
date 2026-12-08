@@ -23,16 +23,21 @@ import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.ui.components.CampfireSlider
 import kotlin.math.roundToInt
 
-/** A volume from 0 to 1 in the click's steps, as the Click section, the backing's mixer, and the Backing screen's tracks set one. */
+/**
+ * A volume from 0 to 1 in the click's steps, as the Click section, the backing's mixer, and the Backing screen's tracks set one.
+ *
+ * @param label What a screen reader names the slider, the label drawn over it where it has one, so that what is heard
+ *   is what is seen.
+ */
 @Composable
 fun VolumeSlider(
     volume: Float,
     onVolumeChanged: (Float) -> Unit,
+    label: String = stringResource(Res.string.metronome_volume),
 ) {
-    val volumeDescription = stringResource(Res.string.metronome_volume)
     val step = (volume * MetronomeSettings.VOLUME_STEPS).roundToInt()
     CampfireSlider(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = volumeDescription },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = label },
         value = step.toFloat(),
         onValueChange = { value ->
             value.roundToInt().let { if (it != step) onVolumeChanged(it / MetronomeSettings.VOLUME_STEPS.toFloat()) }

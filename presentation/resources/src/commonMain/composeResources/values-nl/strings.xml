@@ -801,6 +801,7 @@
     <string name="backing_add_track">Spoor toevoegen</string>
     <string name="backing_track_mute">Dempen</string>
     <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_level">Niveau</string>
     <string name="backing_track_settings">Spoorinstellingen</string>
     <string name="backing_track_step">%1$s, stap %2$s</string>
     <string name="backing_track_muted">Gedempt</string>

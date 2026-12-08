@@ -845,6 +845,7 @@
     <string name="backing_add_track">Додати доріжку</string>
     <string name="backing_track_mute">Вимкнути звук</string>
     <string name="backing_track_solo">Соло</string>
+    <string name="backing_track_level">Рівень</string>
     <string name="backing_track_settings">Налаштування доріжки</string>
     <string name="backing_track_step">%1$s, крок %2$s</string>
     <string name="backing_track_muted">Звук вимкнено</string>

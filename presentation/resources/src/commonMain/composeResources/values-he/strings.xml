@@ -844,6 +844,7 @@
     <string name="backing_add_track">הוספת ערוץ</string>
     <string name="backing_track_mute">השתקה</string>
     <string name="backing_track_solo">סולו</string>
+    <string name="backing_track_level">רמה</string>
     <string name="backing_track_settings">הגדרות הערוץ</string>
     <string name="backing_track_step">%1$s, צעד %2$s</string>
     <string name="backing_track_muted">מושתק</string>

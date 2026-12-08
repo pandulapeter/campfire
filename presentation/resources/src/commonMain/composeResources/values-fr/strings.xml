@@ -804,6 +804,7 @@
     <string name="backing_add_track">Ajouter une piste</string>
     <string name="backing_track_mute">Muet</string>
     <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_level">Niveau</string>
     <string name="backing_track_settings">Réglages de la piste</string>
     <string name="backing_track_step">%1$s, pas %2$s</string>
     <string name="backing_track_muted">En sourdine</string>

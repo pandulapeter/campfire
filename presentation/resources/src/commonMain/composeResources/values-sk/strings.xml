@@ -842,6 +842,7 @@
     <string name="backing_add_track">Pridať stopu</string>
     <string name="backing_track_mute">Stlmiť</string>
     <string name="backing_track_solo">Sólo</string>
+    <string name="backing_track_level">Úroveň</string>
     <string name="backing_track_settings">Nastavenia stopy</string>
     <string name="backing_track_step">%1$s, krok %2$s</string>
     <string name="backing_track_muted">Stlmená</string>

@@ -802,6 +802,7 @@
     <string name="backing_add_track">Adicionar faixa</string>
     <string name="backing_track_mute">Silenciar</string>
     <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_level">Nível</string>
     <string name="backing_track_settings">Ajustes da faixa</string>
     <string name="backing_track_step">%1$s, passo %2$s</string>
     <string name="backing_track_muted">Silenciada</string>

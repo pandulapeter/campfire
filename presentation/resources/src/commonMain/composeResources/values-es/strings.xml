@@ -801,6 +801,7 @@
     <string name="backing_add_track">Añadir pista</string>
     <string name="backing_track_mute">Silenciar</string>
     <string name="backing_track_solo">Solo</string>
+    <string name="backing_track_level">Nivel</string>
     <string name="backing_track_settings">Ajustes de la pista</string>
     <string name="backing_track_step">%1$s, paso %2$s</string>
     <string name="backing_track_muted">Silenciada</string>

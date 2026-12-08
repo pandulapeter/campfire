@@ -27,8 +27,10 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_track_level
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
+import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.settings_instrument
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
@@ -39,11 +41,13 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
 /**
- * What a track's head opens: its mute, solo, and volume (the session's, heard from the next beat and never written) and
- * the instrument it plays on (written into the draft's style), with Remove in the header where the style keeps another
- * track. Nothing to save: every change is made as it is picked, so the close button only closes it.
+ * What a track's head opens: its Volume section, mute, solo, and the level (the session's, heard from the next beat and
+ * never written), then the instrument it plays on (written into the draft's style), with Remove in the header where the
+ * style keeps another track. Nothing to save: every change is made as it is picked, so the close button only closes it.
  *
  * @param instrument The instrument the track plays on, or null for one Campfire does not play, which none of the
  *   choices is until one is picked.
@@ -79,8 +83,9 @@ internal fun BackingTrackSheet(
             .fadingTopEdge(scrollState, sheetContainerColor())
             .bounceVerticalScroll(scrollState)
             .padding(contentPadding)
-            .padding(top = 8.dp, bottom = 8.dp),
+            .padding(bottom = 16.dp),
     ) {
+        SettingsSectionTitle(text = stringResource(Res.string.metronome_volume))
         SwitchListItem(
             title = stringResource(Res.string.backing_track_mute),
             isChecked = level.isMuted,
@@ -91,16 +96,15 @@ internal fun BackingTrackSheet(
             isChecked = level.isSoloed,
             onCheckedChange = { onLevelChanged(level.copy(isSoloed = it)) },
         )
-        VolumeSlider(
-            volume = level.volume,
-            onVolumeChanged = { onLevelChanged(level.copy(volume = it)) },
-        )
-        Text(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-            text = stringResource(Res.string.settings_instrument),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        val levelLabel = stringResource(Res.string.backing_track_level)
+        SettingsSubsection(title = levelLabel) {
+            VolumeSlider(
+                volume = level.volume,
+                onVolumeChanged = { onLevelChanged(level.copy(volume = it)) },
+                label = levelLabel,
+            )
+        }
+        SettingsSectionTitle(text = stringResource(Res.string.settings_instrument))
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

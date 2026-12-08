@@ -91,7 +91,7 @@
 - **A head is the track's name** (`trackNameOf`, the sheet's title too): the instrument, then the file's own track name
   ("Guitar · rhythm"), else its number among the tracks of its instrument from the second on ("Guitar 2"). 64 dp wide,
   two lines at most, a row growing taller at a large text size. It opens the track's sheet (`BackingTrackSheet`,
-  nothing to save): mute, solo, volume, the instrument, and Remove while another track is left.
+  nothing to save): Volume (mute, solo, a Level slider), the instrument, and Remove while another track is left.
 - **Mute, solo, and volume are the session's** (`BackingPlayer.trackMix`), never written: the format has no per-track
   level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded, and
   a screen reader hears it muted, soloed, or not heard.

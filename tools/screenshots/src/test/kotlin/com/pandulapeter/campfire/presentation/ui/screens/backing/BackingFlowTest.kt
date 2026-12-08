@@ -72,6 +72,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_hit
 import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_style_none_for_meter
+import com.pandulapeter.campfire.presentation.resources.backing_track_level
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_muted
 import com.pandulapeter.campfire.presentation.resources.backing_track_not_heard
@@ -86,6 +87,7 @@ import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
@@ -548,6 +550,8 @@ internal class BackingFlowTest {
         fun stateOf(head: String) = onNode(trackHead(head)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
         assertEquals(null, stateOf(bass))
         tap(trackHead(bass))
+        onNode(hasText(string(Res.string.metronome_volume)) and isHeading() and inSheet).assertExists("The sheet has no Volume section.")
+        onNode(hasContentDescription(string(Res.string.backing_track_level)) and inSheet).assertExists("The level slider is not named.")
         tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(bass) == string(Res.string.backing_track_muted) }
