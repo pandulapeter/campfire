@@ -88,6 +88,16 @@ class ImportGroovesTest {
     }
 
     @Test
+    fun `a groove wanting a library groove’s name is still asked about after a copy of that library groove`() = runTest {
+        repository.files["folk_strum.groove"] = FOLK
+        val waltz = styleText("Folk strum", beats = 6)
+
+        val plan = plan(file("a/folk_strum.groove", FOLK), file("b/folk_strum.groove", waltz))
+
+        assertEquals(listOf(ImportPlan.Status.IDENTICAL, ImportPlan.Status.CONFLICTING), plan.grooves.map { it.status })
+    }
+
+    @Test
     fun `an unticked groove is left alone`() = runTest {
         val plan = plan(file("folk_strum.groove", FOLK))
 

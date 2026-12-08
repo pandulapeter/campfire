@@ -46,10 +46,11 @@ internal object GroovePlanner {
             val sameInLibrary = library.firstOrNull { (_, libraryStyles) -> libraryStyles == styles }?.first?.fileName
             val sameInBatch = planned.firstOrNull { (_, batchStyles) -> batchStyles == styles }?.first?.fileName
             // The question is about one library file, so it is raised once: a later groove wanting the same file has
-            // nothing left to replace, and goes in numbered, as a song does.
+            // nothing left to replace, and goes in numbered, as a song does. A groove the library already holds raised
+            // no question, so one after it still does.
             val takenBy = library.firstOrNull { (libraryGroove, _) -> LibraryFiles.isSameLibraryName(libraryGroove.fileName, groove.fileName) }
                 ?.first
-                ?.takeIf { taken -> planned.none { (entry, _) -> LibraryFiles.isSameLibraryName(entry.fileName, taken.fileName) } }
+                ?.takeIf { taken -> planned.none { (entry, _) -> entry.status == ImportPlan.Status.CONFLICTING && LibraryFiles.isSameLibraryName(entry.fileName, taken.fileName) } }
             val entry = when {
                 sameInLibrary != null -> entryOf(file, groove, sameInLibrary, ImportPlan.Status.IDENTICAL)
                 sameInBatch != null -> entryOf(file, groove, sameInBatch, ImportPlan.Status.IDENTICAL)
