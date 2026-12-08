@@ -35,10 +35,12 @@ import kotlinx.coroutines.flow.StateFlow
 internal fun BackingChordLaneHost(
     modifier: Modifier = Modifier,
     draft: String,
+    key: String?,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
     userPreferences: StateFlow<UserPreferences?>,
     onDraftChanged: (change: (String) -> String) -> Unit,
+    onKeyMoved: (semitones: Int) -> Unit,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
@@ -96,6 +98,7 @@ internal fun BackingChordLaneHost(
     BackingChordLane(
         modifier = modifier,
         lane = lane,
+        key = key,
         litBar = litBar,
         litPass = litPass,
         notation = notation,
@@ -109,6 +112,7 @@ internal fun BackingChordLaneHost(
             println("Backing section added")
             change { current -> withSectionAdded(current, label) }
         },
+        onKeyMoved = onKeyMoved,
     )
 }
 

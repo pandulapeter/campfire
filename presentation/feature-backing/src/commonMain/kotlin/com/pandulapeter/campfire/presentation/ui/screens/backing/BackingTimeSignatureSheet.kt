@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignaturePicker
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
@@ -39,6 +40,7 @@ internal fun BackingTimeSignatureSheet(
     title = stringResource(Res.string.metronome_time_signature),
     onDismiss = onDismiss,
 ) { contentPadding ->
+    CountAsOverlay()
     val scrollState = rememberScrollState()
     TimeSignaturePicker(
         modifier = Modifier

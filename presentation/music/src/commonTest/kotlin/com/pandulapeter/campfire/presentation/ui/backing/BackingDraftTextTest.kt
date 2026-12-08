@@ -108,14 +108,16 @@ class BackingDraftTextTest {
     }
 
     @Test
-    fun `a draft naming no key is in the key its grid starts on and names it once edited`() {
+    fun `a draft naming no key is in the key its chords are heard in and names it once edited`() {
         val unnamed = BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "")
         assertEquals("G", BackingDraftText.keyOf(unnamed))
         val named = BackingDraftText.withKeyNamed(unnamed)
         assertEquals("G", ChordProParser.parse(named).metadata.key)
         assertEquals(named, BackingDraftText.withKeyNamed(named))
         assertEquals("A", ChordProParser.parse(BackingDraftText.withKeyMoved(unnamed, 2)).metadata.key)
-        val minor = unnamed.replace("| G . . . | C", "| Am7 . . . | C")
+        val startingAway = unnamed.replace("| G . . . | C . . . | D . . . | G . . . |", "| C . . . | G . . . | D . . . | G . . . |")
+        assertEquals("G", BackingDraftText.keyOf(startingAway))
+        val minor = unnamed.replace("| G . . . | C . . . | D . . . | G . . . |", "| Am . . . | Dm . . . | E7 . . . | Am . . . |")
         assertEquals("Am", BackingDraftText.keyOf(minor))
     }
 

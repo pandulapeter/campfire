@@ -16,8 +16,8 @@
   Redo, the click, and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
   `toggleMetronomeByKey`). Where the row cannot hold the whole tempo pill beside them (360 dp), the tempo gives up its
   minus and plus, keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`), the
-  buttons sliding in and out on a resize; then the style, time signature,
-  and key pills (`BackingSettingsRow`), the style's giving up its width first, the key's one width for every key. The
+  buttons sliding in and out on a resize; then the style and time signature
+  pills (`BackingSettingsRow`), the style's giving up its width first. The
   step grid scrolls under them, within the 360 × 640 dp budget (the pill is no taller than the play button).
 - **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
@@ -28,8 +28,12 @@
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
   meter browsed and put back loses no step.
-- **The key** is the editor's text transposition stepper (`TextTranspositionControls`): it moves the draft's grid and
-  `{key}` a semitone at a time, as the editor moves a file, never relabels; `?` only where the grid plays no chord.
+- **The key** is the editor's text transposition stepper (`TextTranspositionControls`) beside the chord lane's title,
+  since it moves the chords and nothing of the style: the draft's grids and `{key}` a semitone at a time, as the editor
+  moves a file, never relabels; one width for every key. A draft naming no key is in the key a song naming none is read
+  in everywhere (`inferredKeyOf`); `?` only where none can be told.
+- **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
+  close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,
   the loop keeping its place.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), always available: while the backing

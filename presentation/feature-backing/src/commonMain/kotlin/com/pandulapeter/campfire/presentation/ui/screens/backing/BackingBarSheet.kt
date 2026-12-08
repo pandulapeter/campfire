@@ -39,13 +39,12 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar_halves
 import com.pandulapeter.campfire.presentation.resources.backing_bar_parts
 import com.pandulapeter.campfire.presentation.resources.backing_hold
 import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
-import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
@@ -75,20 +74,14 @@ internal fun BackingBarSheet(
     title = stringResource(Res.string.backing_bar, number),
     actions = if (canRemove) {
         { close ->
-            BottomSheetConfirmButton(
-                // Ctrl / Cmd + S presses Save, Create, or Done, never a removal.
-                isSaveShortcut = false,
-                onClick = {
-                    onRemove()
-                    close()
-                },
-            ) { Text(stringResource(Res.string.song_file_remove)) }
+            SheetRemoveButton(onRemove = onRemove, close = close)
         }
     } else {
         null
     },
     onDismiss = onDismiss,
 ) { contentPadding ->
+    CountAsOverlay()
     val scrollState = rememberScrollState()
     var picked by remember { mutableStateOf(BarPart(cell = 0, part = 0)) }
     val selected = picked.within(cells)

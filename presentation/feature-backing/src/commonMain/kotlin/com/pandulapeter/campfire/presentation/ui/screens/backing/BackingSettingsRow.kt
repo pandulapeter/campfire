@@ -40,7 +40,6 @@ import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
-import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
@@ -51,18 +50,16 @@ import kotlin.coroutines.cancellation.CancellationException
  * grid's meter (a style picked is a copy loaded onto the draft, never a link to the built-in; its name is the file's
  * own, English for now; a built-in is marked only while the draft plays it unchanged; where none is of the meter, a
  * line in the dropdown says so); the time signature, on a pill opening the shared picker in a sheet, every pick of one
- * opening passed with it ([TimeSignatureSheetOpening]); and the key, on the editor's text transposition stepper, which
- * moves the grid with it. The style pill gives up its width first.
+ * opening passed with it ([TimeSignatureSheetOpening]). The style pill gives up its width first. The key is the chords',
+ * over the chord lane ([BackingChordLane]), since it moves them and nothing of the style.
  */
 @Composable
 internal fun BackingSettingsRow(
     modifier: Modifier = Modifier,
     style: BackingStyle?,
     timeSignature: TimeSignature,
-    key: String?,
     onStylePicked: (BackingStyle) -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
-    onKeyMoved: (semitones: Int) -> Unit,
     contentPadding: PaddingValues,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -96,13 +93,6 @@ internal fun BackingSettingsRow(
             text = timeSignature.toString(),
             onClickLabel = stringResource(Res.string.metronome_time_signature),
             onClick = { sheetOpening = TimeSignatureSheetOpening(style) },
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        TextTranspositionControls(
-            key = key,
-            isEnabled = true,
-            widestValues = WIDEST_KEYS,
-            onTransposed = onKeyMoved,
         )
     }
 }
@@ -159,6 +149,3 @@ private suspend fun readBuiltInStyles() = BuiltInBackingStyles.ids.mapNotNull { 
 }
 
 private val MENU_WIDTH = 220.dp
-
-/** The longest keys a step can reach, a minor with an accidental, so that the key pill keeps its width between keys. */
-private val WIDEST_KEYS = listOf("C#m", "D#m", "Ebm", "F#m", "G#m", "Abm", "A#m", "Bbm")

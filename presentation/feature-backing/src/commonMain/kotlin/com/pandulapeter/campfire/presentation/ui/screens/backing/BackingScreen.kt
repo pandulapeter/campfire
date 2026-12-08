@@ -115,7 +115,6 @@ fun BackingScreen(
         BackingSettingsRow(
             style = style,
             timeSignature = timeSignature,
-            key = key,
             onStylePicked = { picked: BackingStyle ->
                 println("Backing style picked: built-in")
                 // The mix was set for the tracks of the style replaced, which the picked one's need not match.
@@ -127,10 +126,6 @@ fun BackingScreen(
                     println("Backing time signature changed: $picked")
                     edits.change(merge = opening) { current -> BackingDraftText.withTimeSignature(current, picked, opening.style) }
                 }
-            },
-            onKeyMoved = { semitones ->
-                println("Backing key moved")
-                edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
             },
             contentPadding = contentPadding.only(start = true, end = true),
         )
@@ -159,10 +154,15 @@ fun BackingScreen(
             ) {
                 BackingChordLaneHost(
                     draft = draft,
+                    key = key,
                     heardBeat = player.heardBeat,
                     loop = loop,
                     userPreferences = holders.userPreferences,
                     onDraftChanged = { change -> edits.change(change = change) },
+                    onKeyMoved = { semitones ->
+                        println("Backing key moved")
+                        edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
+                    },
                 )
             }
         }

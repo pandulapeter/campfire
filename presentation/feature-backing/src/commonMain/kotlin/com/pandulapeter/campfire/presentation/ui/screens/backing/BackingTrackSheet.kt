@@ -29,13 +29,12 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
 import com.pandulapeter.campfire.presentation.resources.settings_instrument
-import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
-import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
@@ -63,20 +62,14 @@ internal fun BackingTrackSheet(
     title = title,
     actions = if (canRemove) {
         { close ->
-            BottomSheetConfirmButton(
-                // Ctrl / Cmd + S presses Save, Create, or Done, never a removal.
-                isSaveShortcut = false,
-                onClick = {
-                    onRemove()
-                    close()
-                },
-            ) { Text(stringResource(Res.string.song_file_remove)) }
+            SheetRemoveButton(onRemove = onRemove, close = close)
         }
     } else {
         null
     },
     onDismiss = onDismiss,
 ) { contentPadding ->
+    CountAsOverlay()
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier

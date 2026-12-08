@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_name_title
 import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetConfirmButton
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.TextFieldBottomSheet
@@ -51,6 +52,7 @@ internal fun SectionNameSheet(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
     val named = { onNamed(value.text.trim().takeIf { it.isNotEmpty() }) }
+    CountAsOverlay()
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.backing_section_name_title),

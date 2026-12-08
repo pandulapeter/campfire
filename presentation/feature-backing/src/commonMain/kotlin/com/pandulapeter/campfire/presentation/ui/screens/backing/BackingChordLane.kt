@@ -75,13 +75,14 @@ import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
+import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * The chord lane under the step grid, a chart of the draft's sections: each its name (with the times it plays), which
  * opens its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
- * being heard lit, and Add bar after its last; under them Add section. A bar is as wide as its names need
+ * being heard lit, and Add bar after its last; under them Add section. The key, over them, moves them all. A bar is as wide as its names need
  * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
  * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
  * step grid's time does, the names, tooltips, and the title in the app's direction.
@@ -90,6 +91,7 @@ import org.jetbrains.compose.resources.painterResource
 internal fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
+    key: String?,
     litBar: Int?,
     litPass: Int?,
     notation: ChordNotation,
@@ -97,11 +99,25 @@ internal fun BackingChordLane(
     onBarAdded: (section: Int) -> Unit,
     onSectionClicked: (Int) -> Unit,
     onSectionAdded: (label: String?) -> Unit,
+    onKeyMoved: (semitones: Int) -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
-    SettingsSectionTitle(
-        text = stringResource(Res.string.chords),
-        contentPadding = PaddingValues(top = 24.dp, bottom = 0.dp),
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingsSectionTitle(
+            modifier = Modifier.weight(1f),
+            text = stringResource(Res.string.chords),
+            contentPadding = PaddingValues(),
+        )
+        // The key moves the chords below it, every section's, as the editor's stepper moves a file, never the style.
+        TextTranspositionControls(
+            key = key,
+            isEnabled = true,
+            widestValues = WIDEST_KEYS,
+            onTransposed = onKeyMoved,
+        )
+    }
     val litSection = litBar?.let(lane::sectionOf)
     lane.sections.forEachIndexed { index, section ->
         val first = lane.firstBarOf(index)
@@ -362,3 +378,6 @@ private fun Modifier.repeatSigns(opens: Boolean, closes: Boolean, color: Color) 
         if (closes) signAt(size.width - lineX, size.width - dotX)
     }
 }
+
+/** The longest keys a step can reach, a minor with an accidental, so that the key pill keeps its width between keys. */
+private val WIDEST_KEYS = listOf("C#m", "D#m", "Ebm", "F#m", "G#m", "Abm", "A#m", "Bbm")
