@@ -132,6 +132,16 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a section moved several places passes each section between one place back`() {
+        val text = chart("Intro" to "| A |", "Verse" to "| G |", "Chorus" to "| D |", "Bridge" to "| Em |")
+        val down = ChordProGridSections.withSectionMoved(text, 0, 3)
+        assertEquals(chart("Verse" to "| G |", "Chorus" to "| D |", "Bridge" to "| Em |", "Intro" to "| A |"), down)
+        assertEquals(text, ChordProGridSections.withSectionMoved(down, 3, -3))
+        assertEquals(chart("Intro" to "| A |", "Chorus" to "| D |", "Verse" to "| G |", "Bridge" to "| Em |"), ChordProGridSections.withSectionMoved(text, 2, -1))
+        assertEquals(text, ChordProGridSections.withSectionMoved(text, 1, 3))
+    }
+
+    @Test
     fun `a section removed takes one blank line with it and the last one is never removed`() {
         val text = chart("Verse" to "| G | C |", "Chorus" to "| D | G |", "Bridge" to "| Em |")
         assertEquals(chart("Verse" to "| G | C |", "Bridge" to "| Em |"), ChordProGridSections.withSectionRemoved(text, 1))

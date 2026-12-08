@@ -116,7 +116,7 @@ internal data class ChordLane(
     fun withSectionDuplicated(text: String, section: Int) =
         sections.getOrNull(section)?.let { ChordProGridSections.withSectionDuplicated(text, it.environment) } ?: text
 
-    /** The text with the section at [section] swapped with the one [offset] places from it. */
+    /** The text with the section at [section] moved [offset] places, the ones it passes each one place back. */
     fun withSectionMoved(text: String, section: Int, offset: Int) =
         sections.getOrNull(section)?.let { ChordProGridSections.withSectionMoved(text, it.environment, offset) } ?: text
 

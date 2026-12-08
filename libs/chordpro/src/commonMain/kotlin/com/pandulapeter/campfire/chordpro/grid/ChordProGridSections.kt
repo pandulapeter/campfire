@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
+import kotlin.math.abs
 
 /**
  * A text's grids as the named sections of a chart, read and edited: each a standard labelled `{start_of_grid}`, its
@@ -100,13 +101,28 @@ public object ChordProGridSections {
     }
 
     /**
-     * [text] with the grid [environment] swapped with the grid [offset] places from it (-1 the one before, 1 the one
-     * after), whatever stands between them staying where it is; unchanged where there is none there.
+     * [text] with the grid [environment] moved [offset] places (-1 before the one before it, 2 after the two after it),
+     * the grids it passes each moving one place back towards where it stood: a move is one swap with a neighbour at a
+     * time, so whatever stands between two grids (a blank line, a verse's lyrics) stays where it is. Unchanged where
+     * there is no grid that far.
      */
     public fun withSectionMoved(text: String, environment: Int, offset: Int): String {
+        val count = GridEnvironmentSpan.spansOf(text).size
+        if (offset == 0 || environment !in 0 until count || environment + offset !in 0 until count) return text
+        val step = if (offset > 0) 1 else -1
+        var moved = text
+        var at = environment
+        repeat(abs(offset)) {
+            moved = withNeighbourSwapped(moved, at, step)
+            at += step
+        }
+        return moved
+    }
+
+    private fun withNeighbourSwapped(text: String, environment: Int, step: Int): String {
         val spans = GridEnvironmentSpan.spansOf(text)
-        val moved = spans.getOrNull(environment) ?: return text
-        val other = spans.getOrNull(environment + offset)?.takeIf { offset != 0 } ?: return text
+        val moved = spans[environment]
+        val other = spans[environment + step]
         val (first, second) = if (moved.start < other.start) moved to other else other to moved
         val lines = ChordProLines.splitLines(text)
         val swapped = lines.subList(0, first.start) + lines.subList(second.start, second.end + 1) +
