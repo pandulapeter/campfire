@@ -101,15 +101,19 @@ object BackingDraftText {
     }
 
     /**
-     * [text] as a song titled [title], every line of the draft kept, but each groove equal to a built-in, which
-     * [builtInIdOf] names: the song and its sections name that one by its id alone (`{x_campfire_backing: <id>}`), as a
-     * built-in picked in a song is named.
+     * [text] as a song titled [title], every line of the draft kept, but each groove equal to a built-in, named by its id
+     * alone ([withBuiltInsNamed]).
      */
-    fun asSong(text: String, title: String, builtInIdOf: (BackingStyle) -> String?): String {
-        val named = BackingDraftReading(text).grooves.fold(text) { written, groove ->
-            builtInIdOf(groove)?.let { ChordProBacking.withStyleReferenced(written, groove.name, it) } ?: written
-        }
-        return ChordProMetadataFields.set(named, mapOf(ChordProMetadataFields.Field.TITLE to title))
+    fun asSong(text: String, title: String, builtInIdOf: (BackingStyle) -> String?) =
+        ChordProMetadataFields.set(withBuiltInsNamed(text, builtInIdOf), mapOf(ChordProMetadataFields.Field.TITLE to title))
+
+    /**
+     * [text] with each groove equal to a built-in, which [builtInIdOf] names, named by that one's id alone: its copy
+     * taken out, and the song (`{x_campfire_backing: <id>}`) and its sections naming the id, as a built-in picked in a
+     * song is named; every other line as it is.
+     */
+    fun withBuiltInsNamed(text: String, builtInIdOf: (BackingStyle) -> String?) = BackingDraftReading(text).grooves.fold(text) { written, groove ->
+        builtInIdOf(groove)?.let { ChordProBacking.withStyleReferenced(written, groove.name, it) } ?: written
     }
 
     /** [text] with [style] written over its own copy of the style of that name, every other line kept as written. */

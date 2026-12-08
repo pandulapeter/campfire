@@ -52,7 +52,7 @@ rules are `ui/metronome/CLAUDE.md`'s).
   (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit).
 - **Edit backing edits a song's whole file the same way** (`SongBacking`, its own `BackingSession` and draft, no `{key}`
   written), kept in `preferences/song-backing.json` beside the file's text it opened on, never the groovebox's slot: it
-  opens a built-in named alone as a copy and names it alone again while unchanged (`SongBackingText`), a song with no
+  opens a built-in the song or a section names alone as a copy and names it alone again while unchanged (`SongBackingText`), a song with no
   grid on one empty Verse of four bars (or Chart from chords, offered where it has chords), and plays at the song's
   tempo override, which the file never holds. A song deleted while it is open takes its working text with it.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A

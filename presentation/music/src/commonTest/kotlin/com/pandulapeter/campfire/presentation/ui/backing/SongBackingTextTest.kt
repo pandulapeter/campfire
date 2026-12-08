@@ -72,6 +72,19 @@ class SongBackingTextTest {
     }
 
     @Test
+    fun `a section naming a built in by id opens on a copy of it and is saved by the id alone when unchanged`() {
+        val song = text(
+            "{title: Song}", "",
+            "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
+            "{start_of_grid: label=\"Chorus\" x_campfire_backing=\"folk\"}", "| C . . . |", "{end_of_grid}",
+        )
+        val opened = SongBackingText.openedTextOf(song, builtIns, chart)
+        assertEquals(listOf(null, "Folk"), ChordProGridSections.groovesOf(opened))
+        assertEquals(folk.normalized(), BackingDraftReading(opened).grooveNamed("Folk"))
+        assertEquals(song, SongBackingText.savedTextOf(opened, builtIns))
+    }
+
+    @Test
     fun `a song with no style is saved as it is`() {
         val song = text("{title: Song}", "", "{start_of_grid}", "| G . . . |", "{end_of_grid}")
         assertEquals(song, SongBackingText.savedTextOf(song, builtIns))

@@ -24,16 +24,21 @@ object SongBackingText {
     const val STARTING_BARS = 4
 
     /**
-     * What Edit backing opens on for a song holding [text]: a built-in the song names by id alone ([builtIns]) as a copy
-     * of its own, which the step grid edits as any style, and, where the song has no grid, [startingChart] ([startingChartOf])
-     * above its first section ([ChordProGridSections.chartLineOf]).
+     * What Edit backing opens on for a song holding [text]: a built-in the song or a section names by id alone
+     * ([builtIns]) as a copy of its own, which the step grid edits as any style, and, where the song has no grid,
+     * [startingChart] ([startingChartOf]) above its first section ([ChordProGridSections.chartLineOf]).
      */
     fun openedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>, startingChart: List<NewGridSection>): String {
         val reading = BackingDraftReading(text)
         val namedBuiltIn = ChordProBacking.styleNameOf(reading.song.metadata)
             ?.takeIf { reading.style == null }
             ?.let { name -> builtIns.firstOrNull { it.first == name }?.second }
-        val styled = namedBuiltIn?.let { BackingDraftText.withStyle(text, it) } ?: text
+        val songStyled = namedBuiltIn?.let { BackingDraftText.withStyle(text, it) } ?: text
+        val ownNames = ChordProBacking.stylesIn(songStyled).map { it.name }.toSet()
+        // A section naming a built-in by id is given the copy, named as the copy is, unless the text has a style of that name.
+        val styled = reading.sectionGrooves.filterNotNull().distinct().filter { it !in ownNames }.fold(songStyled) { written, id ->
+            builtIns.firstOrNull { it.first == id }?.second?.let { ChordProBacking.withStyleReplaced(written, id, it) } ?: written
+        }
         return if (ChordProGridSections.sectionsOf(styled).isNotEmpty()) {
             styled
         } else {
@@ -48,14 +53,13 @@ object SongBackingText {
     fun startingChartOf(label: String?) = listOf(NewGridSection(label = label, bars = List(STARTING_BARS) { emptyList() }))
 
     /**
-     * What Save writes of [text], the working text: a style equal to a built-in ([builtIns], compared as read) named
-     * alone by the built-in's id (`{x_campfire_backing: <id>}`), as a built-in picked in a song is named, its copy taken
-     * out; every other line as it is.
+     * What Save writes of [text], the working text: each groove (the song's and its sections') equal to a built-in
+     * ([builtIns], compared as read) named alone by the built-in's id (`{x_campfire_backing: <id>}`, or the start line's
+     * attribute), as a built-in picked in a song is named, its copy taken out; every other line as it is
+     * ([BackingDraftText.withBuiltInsNamed]).
      */
-    fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>): String {
-        val style = BackingDraftText.styleOf(text) ?: return text
+    fun savedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>) = BackingDraftText.withBuiltInsNamed(text) { style ->
         val normalized = style.normalized()
-        val id = builtIns.firstOrNull { (_, builtIn) -> builtIn.normalized() == normalized }?.first ?: return text
-        return ChordProBacking.withStyleName(ChordProBacking.withoutStyle(text, style.name), id)
+        builtIns.firstOrNull { (_, builtIn) -> builtIn.normalized() == normalized }?.first
     }
 }
