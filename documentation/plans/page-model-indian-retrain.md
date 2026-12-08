@@ -9,10 +9,14 @@
 -->
 # Plan: retrain the page model with Indian songs
 
-**Status (2026-12-07):** the scope grew. Runs 1 and 2, the plain gates, are done. Runs 3 and 4, the marked gates, are
-training and now serve only as a reading, since the corpus changes before the gates that decide. Pages for every app
-language are being collected (below, "More pages in every language"). Once they are merged, all four gates run again
-on the bigger corpus, and the decision rests on those. The redump of 2026-12-06 changed no document.
+**Status (2026-12-08):** round 1 (all four gates on the corpus with the Indian pages) is done and read below; its runs
+are kept as `.runs/gate-{plain,marked}-indian-round1-s{7,11}`. The pages of every app language are merged (2,631 pages,
+1,224 new `urls.tsv` rows, 47 pages recollected; what they replaced is in `.runs/before-merge-2026-12-08`), and the
+documents were made up, dumped, and aligned again (2,665 labelled, 417 skipped). Round 2, the four gates that decide,
+runs from `.runs/round2/queue.sh` (its header says how to restart it after a reboot; a finished gate is skipped and an
+unfinished one resumes), logging to `.runs/round2/queue.log`, until about 2026-12-11. `.runs/round2/compare.py`
+compares runs page by page (`--base`, `--new`, the mean of each side's seeds). The queue runs this worktree's code:
+leave the worktree in place until it ends.
 
 ## Why
 
@@ -131,7 +135,7 @@ An Indian row that is weak because it has few pages needs more pages of that kin
 
 *Each run's scores against its baseline go here as they finish.*
 
-### Plain model: `gate-plain-indian-s7` and `-s11` against `gate-plain-greek`
+### Round 1, plain model: `gate-plain-indian-round1-s7` and `-s11` against `gate-plain-greek`
 
 The pages and documents all three runs scored (1,914), with the `unsure` crop the app runs. Each new figure is the mean
 of the two seeds.
@@ -156,3 +160,25 @@ of the two seeds.
 - **Why Czech fell:** one page, on one seed only (`0a736d9d5bd5`, a GitHub file, 0.973 and 0.096), and
   kytaristka.cz's `ad470bed805a`, whose labels changed since the baseline (keeping everything: 0.524 → 0.385), so its
   two scores do not compare.
+
+### Round 1, marked model: `gate-marked-indian-round1-s7` and `-s11` against `flex-marks-s7` and `-s11`
+
+The baseline was gated on a much smaller corpus, so only 1,646 pages and documents are common to all four runs. Each
+figure is the mean of two seeds.
+
+| Group | Pages | F1, baseline → new | Song lines lost, baseline → new |
+|---|---|---|---|
+| Ultimate Guitar | 86 | 0.973 → 0.987 | 9.5 → 47 |
+| Documents | 627 | 0.905 → 0.939 | 321.5 → 204.5 |
+| English | 383 | 0.925 → 0.960 | 50.5 → 105 |
+| Hungarian | 48 | 0.906 → 0.906 | 7 → 7 |
+
+- **Ultimate Guitar's lost lines** are one page's seed noise: `19f1aa3e8397` (321 song lines) loses 19 and 35 here,
+  and 1 and 37 on the plain model's two seeds.
+- **Every other common row holds or rises.** Hungarian holds on every site but dalszoveg.hu's one page
+  (`baf084455202`, 0.718 → 0.235); gitarkotta.com rises (0.615 → 0.702).
+- **Indian rows,** keeping everything → the crop: Hindi in Latin letters (31 pages) 0.398 → 0.923, Hindi (7) 0.395 →
+  0.878, Telugu (4) 0.371 → 0.783, Malayalam (2) 0.391 → 0.822, and every other one 0.93 or better.
+- **Song and no-song pages:** 220 and 226 of 232 told as none (baseline 172 and 173 of 185); titles 933 and 913 of
+  1,074, artists 415 and 428 of 548.
+
