@@ -846,8 +846,15 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      answer shows a mark that was not there before (another device replaced it in between) trashes it again. Seed 31350
      settles. The extra request shifts the simulation's request-numbered faults, so seeds 1 to 35,000 now draw other
      scenarios: 24062 and 32307 no longer fail, and 13092, 16777, and 31600 lose a saved version, each failing the same
-     way with the old deletion and a dummy request in its place, so not this fix's. Not traced; 31600 has 32307's
-     ingredients (a failed write, then a rename back).
+     way with the old deletion and a dummy request in its place, so not this fix's.
+   - **13092, 16777, and 31600 (traced 2026-12-08): all three are 24062's.** In each, device X renames a song or
+     setlist back onto the name another device had just renamed it away from, so the name has no index entry on X. X's
+     next listing re-shows that trashed file (4, 16, and 24 s after its trash; X's previous listing in the same process
+     had already left it out), with the same bytes; the planner records a twin in step, uploads nothing, and trashes the
+     rename's old name. X's next run confirms the trash by `stillHolds` and deletes the only copy (13092: A's
+     `song_1 (2)` = v6; 16777: A's `CAFÉ` = v10; 31600: B's `gig` = v5, after a purge). 31600's failed write only made B
+     forget `gig`'s entry; it is not 32307's sequence. Not a provider bug, and Dropbox users are not exposed (as for
+     24062). 24062's rule covers all three; so would the provider-side alternative, since none had a restarted process.
    - Also found, not this mechanism: Dropbox simulation seed 31953 loses a picture (`44f53bd737577450.png`) after two
      partial first listings and a refused upload: a song deleted locally by a partial listing and the picture pruned.
      Dropbox's listings were never partial when measured, so the simulation's fault exceeds Dropbox's. Not traced
