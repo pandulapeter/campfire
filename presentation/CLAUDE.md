@@ -72,7 +72,7 @@ The Features are listed in `ui/screens/settings`, the song preferences in `ui/pr
 ## Haptics
 
 - Only what the eye cannot easily follow, through `LocalHapticFeedback` (no app switch; nothing on desktop). Felt: the
-  fast scroller, setlist reorder lift/pass/drop, each repeat of a held stepper (not a tap), a `SwitchListItem` flip, and
+  fast scroller, setlist and Backing section reorder lift/pass/drop, each repeat of a held stepper (not a tap), a `SwitchListItem` flip, and
   a song row's long press (a missing song's too).
 - Not felt: plain buttons, menus, sheets, checkboxes, and **Tap tempo** (a buzz would compete with the beat).
 
