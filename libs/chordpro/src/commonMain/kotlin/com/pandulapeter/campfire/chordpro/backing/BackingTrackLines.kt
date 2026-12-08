@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.backing
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
-import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 
 /**
@@ -23,7 +22,6 @@ internal object BackingTrackLines {
     private const val HEADER_END = ':'
     private const val BAR = '|'
     private const val STRUM = "strum"
-    private const val COMMENT = '#'
     private const val LINE_START = "{$BACKING_TRACK: "
     private const val LINE_END = "}"
 
@@ -41,28 +39,17 @@ internal object BackingTrackLines {
     )
     private val tokensOfSteps = stepTokens.entries.associate { (token, step) -> step to token }
 
-    /** The track a track directive's [value] writes, or null where it writes none. */
+    /**
+     * The track a track directive's [value] writes, or null where it writes none: read where [BackingTrackLayout] finds
+     * its parts, so that what the editor marks is what plays.
+     */
     fun read(value: String?): BackingTrack? {
-        if (value == null || value.trimStart().startsWith(COMMENT)) return null
-        val headerEnd = value.indexOf(HEADER_END).takeIf { it >= 0 } ?: return null
-        val header = ChordProTokens.words(value.substring(0, headerEnd)).map { it.value }
-        val instrument = header.lastOrNull() ?: return null
-        val steps = value.substring(headerEnd + 1).trim()
+        val layout = value?.let(BackingTrackLayout::of) ?: return null
         return BackingTrack(
-            name = header.dropLast(1).joinToString(" ").takeIf { it.isNotEmpty() },
-            instrument = instrument,
-            pattern = if (steps.equals(STRUM, ignoreCase = true)) BackingPattern.Strum else BackingPattern.Steps(barsOf(steps)),
+            name = layout.name.joinToString(" ") { value.substring(it) }.takeIf { it.isNotEmpty() },
+            instrument = value.substring(layout.instrument),
+            pattern = if (layout.strum != null) BackingPattern.Strum else BackingPattern.Steps(layout.bars.map { bar -> bar.map { it.step } }),
         )
-    }
-
-    /** The bars of [steps], `|` between them whether or not spaces stand around it; a bar of no steps is none. */
-    private fun barsOf(steps: String): List<List<BackingStep>> {
-        val bars = mutableListOf<List<BackingStep>>()
-        steps.split(BAR).forEach { bar ->
-            val tokens = ChordProTokens.words(bar).map { it.value }
-            if (tokens.isNotEmpty()) bars += tokens.map(::stepOf)
-        }
-        return bars
     }
 
     /** The step [token] writes; a lowercase root is read as the root, so that a hand-written `r` is never unknown. */

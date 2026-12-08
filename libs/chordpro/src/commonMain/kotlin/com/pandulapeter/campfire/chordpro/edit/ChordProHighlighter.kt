@@ -20,7 +20,6 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNashville
 import com.pandulapeter.campfire.chordpro.chords.ChordProSargam
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
-import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
@@ -32,6 +31,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.KEY
@@ -55,7 +55,10 @@ import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
 public object ChordProHighlighter {
 
     public enum class TokenType {
-        /** `{title` and the colon after it, plus the `}` that closes the directive: everything that is not the value. */
+        /**
+         * `{title` and the colon after it, plus the `}` that closes the directive: everything that is not the value. A
+         * backing track's instrument and the colon after it are one too, the header of what the line plays.
+         */
         DIRECTIVE_NAME,
 
         /** What the directive is set to, without the closing brace. */
@@ -64,11 +67,16 @@ public object ChordProHighlighter {
         /**
          * A bracketed chord over the lyrics, or one written without brackets: a chord cell of a grid, a name of a line
          * of a tab that holds chord names only (which the viewer draws as chords), or a quoted chord symbol of an ABC
-         * tune, quotes included.
+         * tune, quotes included. What sounds the chord is one too: a stroke of a grid's strum row, and a step of a
+         * backing track that is struck (a hit, a note, `~`, `strum`).
          */
         CHORD,
 
-        /** `[*text]`, spaces inside the brackets allowed, which the viewer shows in the lyrics rather than as a chord. */
+        /**
+         * `[*text]`, spaces inside the brackets allowed, which the viewer shows in the lyrics rather than as a chord, and
+         * the marks around chords: a chord row's bar lines and repeat counts, a grid's bar lines, repeat signs, voltas,
+         * beats, `%`, `/`, `~`, and trailing count, and a backing track's rests, holds, and `|`.
+         */
         ANNOTATION,
 
         /** A whole `#` line, which never reaches the rendered song. */
@@ -234,7 +242,7 @@ public object ChordProHighlighter {
             // brackets there are part of the tablature or of the notation, and the viewer leaves them alone too. The
             // other lines of a tab are rows of chord names, whose brackets the transposition renames. A grid has no
             // brackets at all: its cells are chords as they are, and the transposition renames them.
-            scanned.environment == GRID -> tokens += gridChordTokens(line, lineStart, before.gridMargins)
+            scanned.environment == GRID -> tokens += GridLineHighlights.tokensOf(line, lineStart, before.gridMargins)
 
             // An ABC tune is the one delegated environment whose chords the app reads: its chord symbols, which the
             // notation draws over the staff and the import reads into the grid. A `%%begintext` block is free text.
@@ -367,16 +375,6 @@ public object ChordProHighlighter {
         ?.takeIf { kind -> MetadataKind.of(kind)?.let { it.isRepeatable || it.isCredit || it.isTimingChange } != true }
 
     /**
-     * The chord cells of a grid line, read the way the parser reads them, so that a margin label or a `/` is left
-     * plain. The words are counted on the line as it is written rather than trimmed, which is the same words at the
-     * offsets the editor needs.
-     */
-    private fun gridChordTokens(line: String, lineStart: Int, margins: GridShapes.Margins?): List<Token> = ChordProTokens.words(line)
-        .zip(ChordProTokens.parseGridTokens(line.trim(), margins))
-        .filter { (_, token) -> token is GridToken.Chord }
-        .map { (word, _) -> Token(TokenType.CHORD, lineStart + word.range.first, lineStart + word.range.last + 1) }
-
-    /**
      * The chords of the text of a comment or a label, offsets into [text]: the brackets the transposition moves there.
      * Only a whole chord name counts (a lowercase minor included), since such a text is drawn as it is written: a
      * `[Chorus x2]` is not moved and a `[*softly]` is not lifted out of it the way an annotation is lifted out of the
@@ -397,6 +395,7 @@ public object ChordProHighlighter {
      * [ChordProDirectives.hasChordsInValue]): those brackets are moved by the transposition, and the editor says so.
      */
     private fun ChordProDirectives.Directive.valueTokens(value: String, valueStart: Int): List<Token> {
+        if (name == BACKING_TRACK) BackingTrackHighlights.tokensOf(value, valueStart)?.let { return it }
         val chords = when {
             ChordProDirectives.hasChordsInValue(name) -> chordsOfShownText(value).map { it.copy(start = valueStart + it.start, end = valueStart + it.end) }
             // The chord a definition names is the first word of its value, in brackets or not.

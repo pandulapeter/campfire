@@ -292,16 +292,83 @@ class ChordProHighlighterTest {
     }
 
     @Test
-    fun `the chord cells of a grid are chords and its margins and bars and beats are not`() {
+    fun `the chord cells of a grid are chords and its bars and beats and count are marks and its margin is plain`() {
         val text = "{start_of_grid}\nA |: Am . C~G | / % :| x2\n{end_of_grid}\nAm"
         assertEquals(
             listOf(
                 TokenType.DIRECTIVE_NAME to "{start_of_grid}",
+                TokenType.ANNOTATION to "|:",
                 TokenType.CHORD to "Am",
-                TokenType.CHORD to "C~G",
+                TokenType.ANNOTATION to ".",
+                TokenType.CHORD to "C",
+                TokenType.ANNOTATION to "~",
+                TokenType.CHORD to "G",
+                TokenType.ANNOTATION to "|",
+                TokenType.ANNOTATION to "/",
+                TokenType.ANNOTATION to "%",
+                TokenType.ANNOTATION to ":|",
+                TokenType.ANNOTATION to "x2",
                 TokenType.DIRECTIVE_NAME to "{end_of_grid}",
             ),
             spans(text),
+        )
+    }
+
+    @Test
+    fun `a grid’s voltas and strokes are read and text after its last bar that is no count stays plain`() {
+        val text = "{sog}\n| G |1 C :|2 D | fast x2\n|S d~u . |\n{eog}"
+        assertEquals(
+            listOf(
+                TokenType.ANNOTATION to "|",
+                TokenType.CHORD to "G",
+                TokenType.ANNOTATION to "|1",
+                TokenType.CHORD to "C",
+                TokenType.ANNOTATION to ":|2",
+                TokenType.CHORD to "D",
+                TokenType.ANNOTATION to "|",
+                TokenType.ANNOTATION to "|S",
+                TokenType.CHORD to "d~u",
+                TokenType.ANNOTATION to ".",
+                TokenType.ANNOTATION to "|",
+            ),
+            spans(text).filter { it.first != TokenType.DIRECTIVE_NAME },
+        )
+    }
+
+    @Test
+    fun `a backing track is read as its name and instrument and steps`() {
+        assertEquals(
+            listOf(
+                TokenType.DIRECTIVE_NAME to "{x_campfire_track:",
+                TokenType.DIRECTIVE_VALUE to "rhythm",
+                TokenType.DIRECTIVE_NAME to "guitar:",
+                TokenType.CHORD to "x",
+                TokenType.ANNOTATION to ".",
+                TokenType.ANNOTATION to "-",
+                TokenType.ANNOTATION to "|",
+                TokenType.CHORD to "R",
+                TokenType.DIRECTIVE_VALUE to "q",
+                TokenType.CHORD to "~",
+                TokenType.DIRECTIVE_NAME to "}",
+            ),
+            spans("{x_campfire_track: rhythm guitar: x . -|R q ~}"),
+        )
+        assertEquals(
+            listOf(
+                TokenType.DIRECTIVE_NAME to "{x_campfire_track:",
+                TokenType.DIRECTIVE_NAME to "pad:",
+                TokenType.CHORD to "Strum",
+                TokenType.DIRECTIVE_NAME to "}",
+            ),
+            spans("{x_campfire_track: pad: Strum}"),
+        )
+    }
+
+    @Test
+    fun `a backing line that is no track is a plain value`() {
+        assertEquals(
+            listOf(TokenType.DIRECTIVE_NAME to "{x_campfire_track:", TokenType.DIRECTIVE_VALUE to " # kick: x", TokenType.DIRECTIVE_NAME to "}"),
+            spans("{x_campfire_track: # kick: x}"),
         )
     }
 

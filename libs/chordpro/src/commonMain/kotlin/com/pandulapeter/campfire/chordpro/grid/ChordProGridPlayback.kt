@@ -113,6 +113,12 @@ public object ChordProGridPlayback {
         (match.groupValues[1].ifEmpty { match.groupValues[2] }).toIntOrNull()?.coerceAtMost(MAX_COUNT)?.takeIf { it >= 2 }
     }
 
+    /** Whether [text] is written as a count, whatever the number it asks for (`x1`, `x0` among them). */
+    internal fun isCount(text: String) = countRegex.matchEntire(text.trim()) != null
+
+    /** Whether [name], a chord of a cell, is a no chord (`N.C.`), which plays silence. */
+    internal fun isNoChord(name: String) = name in noChordNames
+
     /** A repeat being played: where it starts, and which pass of it this is. */
     private class Repeat(val start: Int, var pass: Int = 1)
 
