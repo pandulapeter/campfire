@@ -474,6 +474,15 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a folder named like a shared copy is never deleted as one`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val shared = drive.allFiles().single { it.appProperties["campfire"] == "shared" }
+        val folder = drive.create(name = "share1.zip", parentId = shared.id, bytes = null)!!
+        device.deleteSharedFile("share1", linkParts = listOf(folder.id))
+        assertFalse(drive.file(folder.id)!!.trashed)
+    }
+
+    @Test
     fun `a shared copy deleted while it is being updated answers a conflict`() = runTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.uploadSharedFile("share1", "zip1".encodeToByteArray(), expectedRevision = null))

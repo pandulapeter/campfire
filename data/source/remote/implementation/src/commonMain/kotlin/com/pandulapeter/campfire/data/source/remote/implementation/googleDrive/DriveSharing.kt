@@ -97,7 +97,8 @@ internal class DriveSharing(
      * share dead for good): the shared folder listed now, the id the last listing or this process's write knew, every id
      * this process ever saw under the name (a copy a listing hides once it moved, merging a duplicate folder), and
      * [linkedId], the id the share's link serves, which a fresh process whose listing hides the copy knows only from the
-     * list of shares; each confirmed by id, and by its name, since a list anyone can edit may name another file.
+     * list of shares; each confirmed by id, as a file, and by its name, since a list anyone can edit may name another file
+     * (or a folder the user renamed to a copy's name, which a deletion for good would take with all it holds).
      */
     private suspend fun liveCopies(shareId: String, linkedId: String? = null): List<DriveFileResource> {
         val known = view.fileNamed(DriveRole.Shared, nameOf(shareId))?.id
@@ -106,7 +107,7 @@ internal class DriveSharing(
         val folders = view.library().folderIds(DriveRole.Shared)
         return (listOfNotNull(listed, known, linkedId) + seen).distinct().mapNotNull { id ->
             requests.get(id)?.takeIf { copy ->
-                !copy.trashed && LibraryFiles.isSameLibraryName(copy.name, nameOf(shareId)) && copy.parents.any { it in folders || isSharedFolder(it) }
+                !copy.trashed && !copy.isFolder && LibraryFiles.isSameLibraryName(copy.name, nameOf(shareId)) && copy.parents.any { it in folders || isSharedFolder(it) }
             }
         }
     }
