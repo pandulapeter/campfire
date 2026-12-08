@@ -19,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -56,6 +57,13 @@ class BackingDraft(
     val settled: StateFlow<String?> = _settled.asStateFlow()
 
     private var settling: Job? = null
+
+    /**
+     * Whether a run of typing may end by resting: always, but in a UI test, which holds it back around two edits meant
+     * as one run, since a slow machine can take longer than [TYPING_REST_MILLIS] between them. A rest held back ends as
+     * soon as it is let go of.
+     */
+    internal val isTypingRestAllowed = MutableStateFlow(true)
 
     private val undoTexts = ArrayDeque<String>()
     private val redoTexts = ArrayDeque<String>()
@@ -108,6 +116,7 @@ class BackingDraft(
         write(text, isTyped = true)
         settling = scope.launch {
             delay(TYPING_REST_MILLIS)
+            isTypingRestAllowed.first { it }
             settling = null
             if (lastMerge == Typing) lastMerge = null
             settle(text)

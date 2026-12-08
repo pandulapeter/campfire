@@ -54,6 +54,21 @@ class BackingDraftTypingTest {
     }
 
     @Test
+    fun `a rest held back ends the run of typing only once let go of`() = runTest {
+        val draft = storedDraft()
+        draft.isTypingRestAllowed.value = false
+        draft.type("storeda", onSettled = heard::add)
+        advanceTimeBy(BackingDraft.TYPING_REST_MILLIS * 3)
+        draft.type("storedab", onSettled = heard::add)
+        advanceTimeBy(BackingDraft.TYPING_REST_MILLIS * 3)
+        assertEquals("stored", draft.settled.value)
+        draft.isTypingRestAllowed.value = true
+        runCurrent()
+        assertEquals(listOf("storedab"), heard)
+        assertEquals("stored", draft.undo())
+    }
+
+    @Test
     fun `an undo while typing settles at once and the typing is never heard after it`() = runTest {
         val draft = storedDraft()
         draft.type("storeda", onSettled = heard::add)

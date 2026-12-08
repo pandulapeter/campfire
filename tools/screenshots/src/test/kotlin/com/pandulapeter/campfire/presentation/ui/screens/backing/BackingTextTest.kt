@@ -65,10 +65,15 @@ internal class BackingTextTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         val field = onNode(draftField())
         val typed = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
-        // Two keystrokes in a row, C turned into A and then Am, the way a typist changes a chord.
+        // Two keystrokes in a row, C turned into A and then Am, the way a typist changes a chord. The rest that ends a run
+        // of typing is real time on the view model's thread, which a slow machine can let pass between the two, so it is
+        // held back until both have landed.
+        val draft = viewModel.metronomeController.backingDraft
+        draft.isTypingRestAllowed.value = false
         field.performTextReplacement(typed.replace("| C . . .", "| A . . ."))
         field.performTextReplacement(typed.replace("| C . . .", "| Am . . ."))
         waitForLibrary { storedBackingDraft()?.contains("| G . . . | Am . . . |") == true }
+        draft.isTypingRestAllowed.value = true
 
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(laneBar(2)).fetchSemanticsNodes().isNotEmpty() }
