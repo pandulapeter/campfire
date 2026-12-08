@@ -24,6 +24,10 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   (the current versions numbered beside them), but its folder documents give way: while there are several libraries, a
   document made since the newest library folder was made stands over an older one (`DriveListing`), so preferences
   made meanwhile are kept and the restored ones go to the trash (the owner's ruling, 2026-12-07).
+- **A restored folder brings back every version** (Drive untrashes every file in it, those trashed before it too; measured
+  2026-12-08): a live file whose `supersededBy` chain (`SupersededChains`, through trashed versions asked by id) reaches
+  a live file goes back to the trash; only one reaching nothing live is the user's restore (the owner's ruling,
+  2026-12-08). Songs deleted within the trash's 30 days come back too, accepted: Drive cannot tell them apart.
 - **Two live versions of a folder document with a merge** (`FolderDocumentMerges`, the engine's: `shared-links.json`
   alone) are merged, never one trashed (the owner's ruling, 2026-12-08): two library folders each written by devices
   that saw only their own both hold current shares. Only a full `list` merges (`DriveDocumentMerger`): the kept
@@ -36,11 +40,12 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   live folder marked `shared`, and a stop deletes the copy in any such folder a mark search finds, besides its own.
 - **Versions are files**: Drive has no conditional write. An edit creates a new file (`replaces=<old id>`), then trashes
   the old one marked `supersededBy=<new id>`; a revision is `<fileId>:<headRevisionId>`. A head that moved in between
-  (a writer outside Campfire) untrashes the old one, so both stand. Two Campfire devices editing at once both stand
-  too, and `DriveListing` numbers the later as a conflict copy (songs, setlists), merges it (a folder document with a
+  (a writer outside Campfire) untrashes the old one, marked `keptBeside=<new id>` in the same call (a merge's
+  replacement too), so both stand: while it names the file `supersededBy` does, the listing never trashes it again.
+  Two Campfire devices editing at once both stand too, and `DriveListing` numbers the later as a conflict copy (songs, setlists), merges it (a folder document with a
   merge), or keeps the oldest (anything else).
   A deletion asks the file by id first: one trashed already (deleted, or replaced) is left in the trash, never taken out
-  of it, since a replaced version live again would read as the user's restore and keep the name from its replacement.
+  of it, since live again a deleted one would come back, and a replaced one until a listing trashes it again.
 - **Names repeat in Drive**; `DriveListing` turns each folder into the unique names (folded by `LibraryFiles.identityKey`)
   the engine expects, and the repairs it asks for are best effort: a failed one is asked again by the next listing.
 - **Listings make no promise** (S6): this process's own writes are laid over them for ten minutes (`DriveOverlay`),

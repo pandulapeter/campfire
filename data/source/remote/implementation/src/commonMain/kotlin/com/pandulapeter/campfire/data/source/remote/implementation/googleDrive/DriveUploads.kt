@@ -120,15 +120,17 @@ internal class DriveUploads(
 
     /**
      * Trashes the version [created] replaces, marked as superseded by it, asking for its head in the same call. A head
-     * that moved means a writer outside Campfire changed it in between: it is taken out of the trash at once (keeping the
-     * mark, so the listing reads it as a duplicate and keeps both). Whatever happens here, the new file exists and the
+     * that moved means a writer outside Campfire changed it in between: it is taken out of the trash at once, marked as
+     * kept beside the new file, so the listing reads it as a duplicate and keeps both. A version live again with only
+     * `supersededBy` came back with its folder or by hand, and goes back to the trash ([DriveListing]); the mark is set in
+     * the untrash's own call, so no moment shows it live without it. Whatever happens here, the new file exists and the
      * upload was written: a failure is the next listing's to finish.
      */
     private suspend fun supersede(role: DriveRole, replaced: DriveFileResource, created: DriveFile) {
         try {
             val trashed = requests.update(id = replaced.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to created.id))
             if (trashed != null && trashed.headRevisionId != replaced.headRevisionId) {
-                requests.update(id = replaced.id, trashed = false)
+                requests.update(id = replaced.id, trashed = false, appProperties = mapOf(DriveRequests.KEPT_BESIDE to created.id))
             } else {
                 view.trashed(role, replaced.id)
             }

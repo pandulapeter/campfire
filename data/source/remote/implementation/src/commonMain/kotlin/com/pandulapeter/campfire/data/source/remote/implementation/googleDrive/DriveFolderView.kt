@@ -184,12 +184,38 @@ internal class DriveFolderView(
         val libraries = found.folders[DriveRole.Documents].orEmpty()
         val resolution = DriveListing.resolve(
             children = files.mapValues { it.value.values.toList() },
+            supersededTrashed = supersededTrashed(files.values.flatMap { it.values }),
             newestLibraryCreated = libraries.takeIf { it.size > 1 }?.maxOf { it.createdTime },
             mergedNames = merger.mergedNames,
         )
         val roles = files.flatMap { (role, roleFiles) -> roleFiles.keys.map { it to role } }.toMap()
         repair(resolution.repairs.filter { isMerging || it !is DriveRepair.Merge }, roles, found)
         return resolution.listed.mapValues { (_, listed) -> listed.map { it.file.copy(name = it.name) } }
+    }
+
+    /**
+     * The trashed versions between a live file carrying `supersededBy` and the live file its chain leads to, asked by id
+     * where the listing does not show its replacement live: a version the user took back out of the trash whose
+     * replacement was edited since ([DriveListing]). Costs a request per listing for each version restored by hand whose
+     * chain leads to nothing live, which stays an ordinary file.
+     */
+    private suspend fun supersededTrashed(listed: List<DriveFile>): Map<String, String> = coroutineScope {
+        val liveIds = listed.mapTo(hashSetOf()) { it.id }
+        val permits = Semaphore(DriveFolders.PARALLEL_CHANGES)
+        listed.filter { !it.isKeptBeside }.mapNotNull { it.supersededBy }.filter { it !in liveIds }.distinct().map { start ->
+            async {
+                val found = mutableListOf<Pair<String, String>>()
+                var id = start
+                repeat(SupersededChains.MAXIMUM_VERSIONS_FOLLOWED) {
+                    if (id in liveIds) return@async found
+                    val version = permits.withPermit { requests.get(id) }?.takeIf { it.trashed } ?: return@async found
+                    val next = version.appProperties[DriveRequests.SUPERSEDED_BY] ?: return@async found
+                    found += id to next
+                    id = next
+                }
+                found
+            }
+        }.awaitAll().flatten().toMap()
     }
 
     /**

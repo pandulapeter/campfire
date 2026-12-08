@@ -347,6 +347,12 @@ internal class DriveRequests(
         const val SUPERSEDED_BY = "supersededBy"
 
         /**
+         * The `appProperties` key a replaced version is marked with as it is taken back out of the trash, naming its
+         * replacement, where a writer outside Campfire changed it between the edit's check and its trash: both stand.
+         */
+        const val KEPT_BESIDE = "keptBeside"
+
+        /**
          * The `appProperties` key a merged folder document's version names the versions it holds all of with
          * (comma-separated), carried on to the versions that replace it ([DriveDocumentMerger]).
          */

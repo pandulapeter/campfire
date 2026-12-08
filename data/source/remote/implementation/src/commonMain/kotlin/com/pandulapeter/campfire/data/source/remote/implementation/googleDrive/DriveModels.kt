@@ -44,6 +44,7 @@ internal data class DriveFileResource(
             createdTime = createdTime,
             replaces = appProperties[DriveRequests.REPLACES],
             supersededBy = appProperties[DriveRequests.SUPERSEDED_BY],
+            keptBeside = appProperties[DriveRequests.KEPT_BESIDE],
             merged = appProperties[DriveRequests.MERGED]?.split(',')?.filter { it.isNotEmpty() }.orEmpty(),
         )
     }

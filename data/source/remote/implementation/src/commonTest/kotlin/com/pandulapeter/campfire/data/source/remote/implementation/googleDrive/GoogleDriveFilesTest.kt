@@ -240,6 +240,17 @@ class GoogleDriveFilesTest {
         drive.beforeRequest = {}
         assertEquals(expected = setOf("outside", "mine"), actual = liveSongs().toSet())
         assertEquals(expected = 2, actual = drive.provider().list().files.size)
+        assertEquals(expected = setOf("outside", "mine"), actual = liveSongs().toSet())
+    }
+
+    @Test
+    fun `a version taken back out of the trash by hand while its replacement stands goes back to the trash`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val base = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val edited = written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = base))
+        drive.update(DriveRevision.idOf(base), trashed = false)
+        assertEquals(expected = listOf("song.cho" to edited), actual = drive.provider().list().files.map { it.name to it.revision })
+        assertEquals(expected = listOf("v2"), actual = liveSongs())
     }
 
     @Test

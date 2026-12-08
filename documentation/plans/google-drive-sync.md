@@ -396,9 +396,9 @@ this step's tests. The redirects per platform:
   indexed file gone, and the deletion guard asks, as it does when Dropbox's folder is deleted. Restored later, it is a
   duplicate and merges. **Measured 2026-12-08 (Phase 4), not as assumed:** untrashing a folder untrashes every file
   inside it, also those trashed before the folder was (`explicitlyTrashed` cleared), so a restore brings back every
-  song deleted and every version superseded in the trash's 30 days, each superseded one taking its name back from the
-  current version (numbered); and a folder's trash reaches its children over tens of seconds (3,000 files), during
-  which they still read as live.
+  song deleted and every version superseded in the trash's 30 days; and a folder's trash reaches its children over tens
+  of seconds (3,000 files), during which they still read as live. The superseded ones go back to the trash (D4's
+  step 4, the owner's ruling 2026-12-08).
 - Not supported, and said in the support page: sharing the folder with another person, moving it to a shared drive,
   adding files to it by hand (O2).
 
@@ -437,7 +437,11 @@ succeed**, so the engine never sees two files under one key; repairs are best ef
    which Drive's listing does not.
 4. `DriveListing`'s rules, per folded name (`LibraryFiles.identityKey`) within a role:
    - **Superseded**: a live file another live file names in `replaces`, itself without `supersededBy` → not listed;
-     repair: finish its trash. (With `supersededBy` it was restored from the trash by the user: a duplicate, below.)
+     repair: finish its trash. A live file with `supersededBy` came back from the trash (by hand, or with its folder):
+     where its chain of `supersededBy` (trashed versions asked by id, five at most) reaches a live file, it is
+     superseded too and trashed again in favour of the one standing at the chain's end; where it reaches nothing live,
+     it is the user's restore, a duplicate below (the owner's ruling, 2026-12-08). One marked `keptBeside` equal to
+     its `supersededBy` was untrashed by an edit that met a writer outside Campfire, and stands.
    - **Same bytes** (equal checksum and size): the oldest is listed; repair: trash the rest. A retried create and two
      devices importing one song end here.
    - **Different bytes, a document collection**: the oldest keeps the name; each other is listed under the next
@@ -754,8 +758,8 @@ about a whole library at once; and smaller contract breaches (spelling, a copy's
 request).
 
 **Decided by the owner** (2026-12-07): the second option, built before Phase 4. A library the user trashes in Drive and restores weeks later merges as the *older* duplicate, and
-the oldest file keeps a name: every song edited since comes back in its old version beside the current one (numbered,
-nothing lost), but `preferences.json` and `shared-links.json` cannot be numbered, so the restored, older ones win and
+the oldest file keeps a name: every song edited since the trash comes back in its old version beside the current one
+(numbered, nothing lost), but `preferences.json` and `shared-links.json` cannot be numbered, so the restored, older ones win and
 the current ones go to the trash (`supersededBy`, restorable): preferences roll back and shares made since leave the
 list, their links working on. The options were to keep that (rare, and what the user restored) or to let the folder
 document of the library this device was writing into win over one from another library folder; the owner chose the
@@ -769,6 +773,13 @@ into the oldest library leave as they were. Tested in `DriveListingTest` and on 
 once, one writing a document before the other's library exists, now keep the later document instead of the earlier;
 the preferences' merge answers that race, and the registry's by share id since "Open questions, 2026-12-08" 1, which
 also merges a restored library's shares back beside the current ones rather than trashing them.
+
+**Measured 2026-12-08, and decided by the owner the same day:** a restore brings back more than the songs edited since
+the trash. Drive's untrash of a folder untrashes every file in it, those trashed before it too, so every version
+superseded in the trash's 30 days came back, each taking its name from the current version (numbered), shared copies
+rebuilt from the old versions, and an older `preferences.json` able to win. Now a live version carrying `supersededBy`
+whose chain reaches a live file goes back to the trash (D4's step 4; `GoogleDriveFoldersTest`, `DriveListingTest`),
+the versions an edit untrashed beside a writer outside Campfire excepted by their `keptBeside` mark.
 
 **Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
 
@@ -943,4 +954,5 @@ Known, rare, and left: each is a moment's race on top of a listing that lagged, 
   app killed before the untrash: that outside edit is in the trash until restored by hand.
 - Which of two concurrent versions keeps the name is Drive's creation order, not the engine's rule (this device's
   edit keeps the name). Both are kept either way.
-- Drive's trash shows every replaced version for 30 days (O4), and a restored one comes back as a numbered copy.
+- Drive's trash shows every replaced version for 30 days (O4); one restored by hand goes back to the trash while a
+  version after it is live, and comes back as a numbered copy only where none is.

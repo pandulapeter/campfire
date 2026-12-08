@@ -38,8 +38,8 @@ internal class DriveDeletions(
      * by id first: gone, or trashed already (deleted by another device, or replaced by its edit), is deleted, and is left
      * as it is; a head that moved means the file changed since, and is left too, counted as deleted, as the contract says,
      * for the next run to see as changed. Else it is trashed, asking for the head in the answer, and a head that moved in
-     * between is taken out of the trash again. The trash must never be undone for a file that was in it before: a version
-     * another device replaced, live again, would read as the user's restore and keep the name from its replacement. The
+     * between is taken out of the trash again. The trash must never be undone for a file that was in it before: one another
+     * device deleted would come back for good, and one it replaced until a listing trashes it again ([DriveListing]). The
      * trash's own answer cannot tell that file apart, since a version a writer outside Campfire changed during an edit
      * stands live with the same mark (`DriveUploads`), so only the look first can. A deletion can never destroy an edit
      * made meanwhile, since an edit is another file.

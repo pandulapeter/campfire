@@ -144,11 +144,33 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a library trashed and restored lists the current versions under their names and trashes the versions they replaced again`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val first = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val second = written(device.upload(SONGS, "song.cho", "v2".encodeToByteArray(), expectedRevision = first))
+        written(device.upload(SONGS, "song.cho", "v3".encodeToByteArray(), expectedRevision = second))
+        val preferences = written(device.uploadDocument("preferences.json", "p1".encodeToByteArray(), expectedRevision = null))
+        written(device.uploadDocument("preferences.json", "p2".encodeToByteArray(), expectedRevision = preferences))
+        val library = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(library.id, trashed = true)
+        drive.update(library.id, trashed = false)
+        val other = drive.provider()
+        assertEquals(expected = listOf("song.cho"), actual = other.list().files.map { it.name })
+        assertEquals(expected = "v3", actual = other.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
+        assertEquals(expected = "p2", actual = other.downloadDocument("preferences.json")!!.bytes.decodeToString())
+        assertEquals(expected = setOf("v3", "p2"), actual = drive.allFiles().filter { !it.trashed && !it.isFolder }.map { it.bytes!!.decodeToString() }.toSet())
+    }
+
+    @Test
     fun `a library restored from the trash keeps its songs beside the current ones - its preferences give way and its shares are merged`() = runTest {
         val device = drive.provider().also { it.list() }
-        val song = written(device.upload(SONGS, "song.cho", "before".encodeToByteArray(), expectedRevision = null))
-        val preferences = written(device.uploadDocument("preferences.json", "before".encodeToByteArray(), expectedRevision = null))
-        written(device.uploadDocument("shared-links.json", "before".encodeToByteArray(), expectedRevision = null))
+        // Each edited once before the trash: the versions replaced come back with the folder too, and go back to the trash.
+        val older = written(device.upload(SONGS, "song.cho", "older".encodeToByteArray(), expectedRevision = null))
+        val song = written(device.upload(SONGS, "song.cho", "before".encodeToByteArray(), expectedRevision = older))
+        val olderPreferences = written(device.uploadDocument("preferences.json", "older".encodeToByteArray(), expectedRevision = null))
+        val preferences = written(device.uploadDocument("preferences.json", "before".encodeToByteArray(), expectedRevision = olderPreferences))
+        val olderLinks = written(device.uploadDocument("shared-links.json", "older".encodeToByteArray(), expectedRevision = null))
+        written(device.uploadDocument("shared-links.json", "before".encodeToByteArray(), expectedRevision = olderLinks))
         val restored = drive.allFiles().single { it.appProperties["campfire"] == "library" }
         drive.update(restored.id, trashed = true)
         device.list()
@@ -188,6 +210,29 @@ class GoogleDriveFoldersTest {
         assertEquals(expected = listOf("first\nsecond"), actual = lists.map { it.bytes!!.decodeToString() })
         assertEquals(expected = "first\nsecond", actual = drive.provider().downloadDocument("shared-links.json")!!.bytes.decodeToString())
         assertEquals(expected = 1, actual = drive.allFiles().count { it.name == "preferences.json" && !it.trashed })
+    }
+
+    @Test
+    fun `a list of shares a writer outside Campfire changes while a merge replaces it keeps that change`() = runTest {
+        val first = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val second = drive.provider().also { it.list() }
+        written(first.uploadDocument("shared-links.json", "first".encodeToByteArray(), expectedRevision = null))
+        written(second.uploadDocument("shared-links.json", "second".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        val kept = drive.allFiles().single { it.name == "shared-links.json" && it.bytes!!.decodeToString() == "first" }
+        drive.beforeRequest = { request ->
+            val isTrashOrMark = request.method == "PATCH" && request.fileId == kept.id && request.parameters["addParents"] == null
+            if (isTrashOrMark && drive.file(kept.id)!!.bytes!!.decodeToString() == "first") {
+                drive.locked { update(kept.id, bytes = "first\noutside".encodeToByteArray()) }
+            }
+        }
+        val third = drive.provider()
+        third.list()
+        drive.beforeRequest = {}
+        repeat(3) { third.list() }
+        val lists = drive.allFiles().filter { it.name == "shared-links.json" && !it.trashed }.map { it.bytes!!.decodeToString().lines().toSet() }
+        assertEquals(expected = listOf(setOf("first", "second", "outside")), actual = lists)
     }
 
     @Test

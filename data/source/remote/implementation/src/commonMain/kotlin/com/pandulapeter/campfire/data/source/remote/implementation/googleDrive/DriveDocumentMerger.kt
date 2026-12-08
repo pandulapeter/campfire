@@ -64,9 +64,9 @@ internal class DriveDocumentMerger(
             appProperties = mapOf(DriveRequests.REPLACES to kept.id, DriveRequests.MERGED to markOf(held - heldAlready.toSet())),
         ).toDriveFile() ?: return Merged(written = null, trashed = trashed)
         val superseded = requests.update(id = kept.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to created.id))
-        // A head that moved in between is a writer outside Campfire: both versions stand, as an edit leaves them.
+        // A head that moved in between is a writer outside Campfire: both versions stand, as an edit leaves them, marked so.
         val isSuperseded = superseded != null && superseded.headRevisionId == kept.headRevisionId
-        if (superseded != null && !isSuperseded) requests.update(id = kept.id, trashed = false)
+        if (superseded != null && !isSuperseded) requests.update(id = kept.id, trashed = false, appProperties = mapOf(DriveRequests.KEPT_BESIDE to created.id))
         return Merged(written = created, trashed = if (isSuperseded) trashed + kept.id else trashed)
     }
 

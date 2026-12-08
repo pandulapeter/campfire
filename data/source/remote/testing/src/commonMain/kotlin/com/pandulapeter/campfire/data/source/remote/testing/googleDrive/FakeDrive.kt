@@ -172,7 +172,8 @@ class FakeDrive {
 
     /**
      * Changes a file: its name, trash flag, `appProperties` (merged, a null value removing the key), parents, or content.
-     * Trashing a folder trashes what it holds, and taking it back out takes back what that trashed, as Drive does.
+     * Trashing a folder trashes what it holds, and taking it back out takes back everything it holds, also what was
+     * trashed on its own before the folder was, as Drive does (measured 2026-12-08).
      */
     fun update(
         id: String,
@@ -188,7 +189,6 @@ class FakeDrive {
         val updated = current.copy(
             name = name ?: current.name,
             trashed = trashed ?: current.trashed,
-            isTrashedWithParent = if (trashed != null) false else current.isTrashedWithParent,
             appProperties = (current.appProperties + appProperties).mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
             parents = (current.parents - removeParents.toSet() + addParents).distinct(),
             bytes = bytes ?: current.bytes,
@@ -198,8 +198,8 @@ class FakeDrive {
         if (updated.isFolder && trashed != null && trashed != current.trashed) {
             descendantsOf(id).forEach { child ->
                 when {
-                    trashed && !child.trashed -> write(child.copy(trashed = true, isTrashedWithParent = true))
-                    !trashed && child.isTrashedWithParent -> write(child.copy(trashed = false, isTrashedWithParent = false))
+                    trashed && !child.trashed -> write(child.copy(trashed = true))
+                    !trashed && child.trashed -> write(child.copy(trashed = false))
                 }
             }
         }
@@ -283,7 +283,6 @@ data class FakeDriveFile(
     val headRevisionId: String?,
     val createdTime: String,
     val appProperties: Map<String, String>,
-    val isTrashedWithParent: Boolean = false,
     val isPublic: Boolean = false,
 ) {
     val isFolder get() = bytes == null

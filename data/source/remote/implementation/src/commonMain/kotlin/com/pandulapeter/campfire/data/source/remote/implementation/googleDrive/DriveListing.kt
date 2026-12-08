@@ -20,8 +20,14 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
  * make two. So, per role and per name folded by [LibraryFiles.identityKey]:
  *
  * - A live file another live file of its role `replaces` is **superseded**, the trash of an edit not finished (the
- *   writer stopped in between): not listed, and its trash finished. Unless it carries `supersededBy` itself, which only
- *   a trash writes: then the user took it back out of the trash, and it is an ordinary file.
+ *   writer stopped in between): not listed, and its trash finished.
+ * - A live file carrying `supersededBy`, which only a trash writes, was taken back out of the trash: with its folder
+ *   (Drive's untrash of a folder untrashes every file in it, those trashed before it too) or by hand. Where following
+ *   its `supersededBy` (through the trashed versions the provider asked about, [supersededTrashed]) leads to a live
+ *   file, it is **superseded** as well, and goes back to the trash in favour of the version standing at the chain's end
+ *   (the owner's ruling, 2026-12-08): a restored folder lists its current versions under their names. Where it leads
+ *   to nothing live, the user brought back a version nothing replaces now, and it is an ordinary file. Unless it is
+ *   [DriveFile.isKeptBeside]: a writer outside Campfire changed it during an edit, and it stands beside the edit.
  * - Of the rest, **the oldest keeps the name** (Drive's creation time, then the id). One with the same bytes as an older
  *   one (checksum and size) is a resent create or two devices writing the same thing: trashed.
  * - Different bytes in a **document collection** are both versions of a conflict reached without a lock: each newer
@@ -50,11 +56,19 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
 internal object DriveListing {
 
     /**
+     * @param supersededTrashed The trashed versions a live file's `supersededBy` passes through before a live file, by
+     *   id, each with the id of the file that superseded it: what the provider asked about by id, the listing showing only
+     *   live files.
      * @param newestLibraryCreated The creation time of the newest library folder where there are several (null where
      *   there is one): the folder documents written since come first.
      * @param mergedNames The folder documents with a merge, by [LibraryFiles.identityKey].
      */
-    fun resolve(children: Map<DriveRole, List<DriveFile>>, newestLibraryCreated: String?, mergedNames: Set<String>): Resolution {
+    fun resolve(
+        children: Map<DriveRole, List<DriveFile>>,
+        supersededTrashed: Map<String, String>,
+        newestLibraryCreated: String?,
+        mergedNames: Set<String>,
+    ): Resolution {
         val repairs = mutableListOf<DriveRepair>()
         val listed = children.mapValues { (role, files) ->
             val order = if (role == DriveRole.Documents && newestLibraryCreated != null) {
@@ -62,19 +76,26 @@ internal object DriveListing {
             } else {
                 CREATION_ORDER
             }
-            resolveRole(role, files.distinctBy { it.id }.sortedWith(order), repairs, mergedNames.takeIf { role == DriveRole.Documents }.orEmpty())
+            val ordered = files.distinctBy { it.id }.sortedWith(order)
+            resolveRole(role, current(ordered, supersededTrashed, repairs), repairs, mergedNames.takeIf { role == DriveRole.Documents }.orEmpty())
         }
         return Resolution(listed = listed, repairs = repairs)
     }
 
-    private fun resolveRole(role: DriveRole, ordered: List<DriveFile>, repairs: MutableList<DriveRepair>, mergedNames: Set<String>): List<ListedFile> {
+    /** The files of a role that are not superseded, in their order; a superseded one gets its trash as a repair. */
+    private fun current(ordered: List<DriveFile>, supersededTrashed: Map<String, String>, repairs: MutableList<DriveRepair>): List<DriveFile> {
         val replacedBy = HashMap<String, DriveFile>()
         ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
-        val current = ordered.filter { file ->
-            val replacement = replacedBy[file.id]?.takeIf { file.supersededBy == null && it.id != file.id }
-            if (replacement != null) repairs += DriveRepair.Trash(id = file.id, supersededBy = replacement.id)
-            replacement == null
+        val chains = SupersededChains(live = ordered.associateBy { it.id }, supersededTrashed = supersededTrashed)
+        return ordered.filter { file ->
+            val replacement = if (file.supersededBy == null) replacedBy[file.id] else chains.nextLive(file)
+            val standing = replacement?.let(chains::standing)?.takeIf { it.id != file.id }
+            if (standing != null) repairs += DriveRepair.Trash(id = file.id, supersededBy = standing.id)
+            standing == null
         }
+    }
+
+    private fun resolveRole(role: DriveRole, current: List<DriveFile>, repairs: MutableList<DriveRepair>, mergedNames: Set<String>): List<ListedFile> {
         val groups = current.groupBy { LibraryFiles.identityKey(it.name) }
         val takenKeys = groups.keys.toHashSet()
         val isNumbered = (role as? DriveRole.Collection)?.collection?.role == SyncCollection.Role.DOCUMENT

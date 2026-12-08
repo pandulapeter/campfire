@@ -53,15 +53,82 @@ class DriveListingTest {
     }
 
     @Test
-    fun `a version the user took back out of the trash is kept as a conflict copy`() {
+    fun `a version taken back out of the trash while its replacement stands goes back to the trash`() {
         val resolution = resolve(
             songs = listOf(
                 file("old", "song.cho", time = 1, bytes = "v1", supersededBy = "new"),
                 file("new", "song.cho", time = 2, bytes = "v2", replaces = "old"),
             ),
         )
+        assertEquals(expected = listOf("song.cho" to "new"), actual = resolution.songs())
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "old", supersededBy = "new")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a version taken back out of the trash whose replacement was edited since goes back to the trash in favour of the last edit`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("old", "song.cho", time = 1, bytes = "v1", supersededBy = "middle"),
+                file("new", "song.cho", time = 3, bytes = "v3", replaces = "middle"),
+            ),
+            supersededTrashed = mapOf("middle" to "new"),
+        )
+        assertEquals(expected = listOf("song.cho" to "new"), actual = resolution.songs())
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Trash(id = "old", supersededBy = "new")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a version taken back out of the trash whose versions after it are all gone is the user’s restore`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("old", "song.cho", time = 1, bytes = "v1", supersededBy = "middle"),
+                file("other", "Song.cho", time = 3, bytes = "other"),
+            ),
+            supersededTrashed = mapOf("middle" to "deleted"),
+        )
+        assertEquals(expected = listOf("song.cho" to "old", "Song (2).cho" to "other"), actual = resolution.songs())
+        assertEquals(expected = listOf<DriveRepair>(DriveRepair.Rename(id = "other", name = "Song (2).cho")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a restored folder bringing back every version of a name lists only the last`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("v2", "song.cho", time = 2, bytes = "2", replaces = "v1", supersededBy = "v3"),
+                file("v3", "song.cho", time = 3, bytes = "3", replaces = "v2"),
+                file("v1", "song.cho", time = 1, bytes = "1", supersededBy = "v2"),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "v3"), actual = resolution.songs())
+        assertEquals(
+            expected = setOf<DriveRepair>(DriveRepair.Trash(id = "v1", supersededBy = "v3"), DriveRepair.Trash(id = "v2", supersededBy = "v3")),
+            actual = resolution.repairs.toSet(),
+        )
+    }
+
+    @Test
+    fun `a version a writer outside Campfire changed during an edit stands beside the edit`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("old", "song.cho", time = 1, bytes = "outside", supersededBy = "new", keptBeside = "new"),
+                file("new", "song.cho", time = 2, bytes = "v2", replaces = "old"),
+            ),
+        )
         assertEquals(expected = listOf("song.cho" to "old", "song (2).cho" to "new"), actual = resolution.songs())
         assertEquals(expected = listOf<DriveRepair>(DriveRepair.Rename(id = "new", name = "song (2).cho")), actual = resolution.repairs)
+    }
+
+    @Test
+    fun `a version kept beside an edit and replaced by its own edit since goes back to the trash once restored`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("old", "song.cho", time = 1, bytes = "outside", supersededBy = "edited", keptBeside = "new"),
+                file("new", "song.cho", time = 2, bytes = "v2", replaces = "old"),
+                file("edited", "song.cho", time = 3, bytes = "v3", replaces = "old"),
+            ),
+        )
+        assertEquals(expected = setOf("song.cho" to "new", "song (2).cho" to "edited"), actual = resolution.songs().toSet())
+        assertTrue(DriveRepair.Trash(id = "old", supersededBy = "edited") in resolution.repairs)
     }
 
     @Test
@@ -145,6 +212,7 @@ class DriveListingTest {
     fun `two writers of a folder document leave the older one listed`() {
         val resolution = DriveListing.resolve(
             mapOf(DriveRole.Documents to listOf(file("late", "shared-links.json", time = 2, bytes = "b"), file("early", "shared-links.json", time = 1, bytes = "a"))),
+            supersededTrashed = emptyMap(),
             newestLibraryCreated = null,
             mergedNames = emptySet(),
         )
@@ -233,7 +301,7 @@ class DriveListingTest {
                 },
             )
         },
-        read = { DriveListing.resolve(it, newestLibraryCreated = null, mergedNames = emptySet()) },
+        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     @Test
@@ -244,17 +312,44 @@ class DriveListingTest {
                 SONGS to List(size) { index -> file(id = "id$index", name = "song.cho", time = index.toLong(), bytes = "${index / 2}") },
             )
         },
-        read = { DriveListing.resolve(it, newestLibraryCreated = null, mergedNames = emptySet()) },
+        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), newestLibraryCreated = null, mergedNames = emptySet()) },
+    )
+
+    @Test
+    fun `a restored folder holding every version of one name is resolved in time proportional to their number`() = assertTakesTimeInProportion(
+        wholeSize = 3_008,
+        inputOf = { size ->
+            mapOf<DriveRole, List<DriveFile>>(
+                SONGS to List(size) { index ->
+                    file(
+                        id = "id$index",
+                        name = "song.cho",
+                        time = index.toLong(),
+                        bytes = "$index",
+                        replaces = "id${index - 1}".takeIf { index > 0 },
+                        supersededBy = "id${index + 1}".takeIf { index < size - 1 },
+                    )
+                },
+            )
+        },
+        read = { DriveListing.resolve(it, supersededTrashed = emptyMap(), newestLibraryCreated = null, mergedNames = emptySet()) },
     )
 
     private fun resolve(
         songs: List<DriveFile> = emptyList(),
         setlists: List<DriveFile> = emptyList(),
         files: List<DriveFile> = emptyList(),
-    ) = DriveListing.resolve(mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files), newestLibraryCreated = null, mergedNames = emptySet())
+        supersededTrashed: Map<String, String> = emptyMap(),
+    ) = DriveListing.resolve(
+        children = mapOf(SONGS to songs, DriveRole.Collection(LibraryCollections.SETLISTS) to setlists, FILES to files),
+        supersededTrashed = supersededTrashed,
+        newestLibraryCreated = null,
+        mergedNames = emptySet(),
+    )
 
     private fun resolveDocuments(documents: List<DriveFile>, newestLibraryCreated: Long?, mergedNames: Set<String> = emptySet()) = DriveListing.resolve(
         children = mapOf(DriveRole.Documents to documents),
+        supersededTrashed = emptyMap(),
         newestLibraryCreated = newestLibraryCreated?.let(::timeOf),
         mergedNames = mergedNames,
     )
@@ -270,6 +365,7 @@ class DriveListingTest {
         bytes: String? = id,
         replaces: String? = null,
         supersededBy: String? = null,
+        keptBeside: String? = null,
     ) = DriveFile(
         id = id,
         name = name,
@@ -279,6 +375,7 @@ class DriveListingTest {
         createdTime = timeOf(time),
         replaces = replaces,
         supersededBy = supersededBy,
+        keptBeside = keptBeside,
     )
 
     private fun timeOf(time: Long) = "2026-12-07T10:00:${time.toString().padStart(6, '0')}Z"
