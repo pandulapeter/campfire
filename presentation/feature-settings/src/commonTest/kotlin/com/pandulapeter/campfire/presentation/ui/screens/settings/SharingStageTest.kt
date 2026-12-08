@@ -38,7 +38,7 @@ class SharingStageTest {
     fun `without a working connection there are no shared links to show - whatever this device last read`() {
         val shares = listOf(share("aaaaaaaaaaaaaaaa"))
         assertNull(sharingStageOf(SyncState.Disconnected, refreshFailure = null, shares = shares))
-        assertNull(sharingStageOf(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK), refreshFailure = null, shares = shares))
+        assertNull(sharingStageOf(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK, isStored = true), refreshFailure = null, shares = shares))
         assertNull(sharingStageOf(SyncState.Connecting(SyncProviderId.DROPBOX), refreshFailure = null, shares = shares))
     }
 

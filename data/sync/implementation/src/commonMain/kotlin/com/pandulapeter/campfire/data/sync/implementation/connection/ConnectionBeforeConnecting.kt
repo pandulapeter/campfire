@@ -68,8 +68,11 @@ internal class ConnectionBeforeConnecting(
     }
 }
 
-/** Whether the provider still holds credentials, which is what the next launch restores a connection from. */
-private suspend fun SyncProvider.hasStoredCredentials() = try {
+/**
+ * Whether the provider still holds credentials, which is what the next launch restores a connection from. A store that
+ * cannot be read counts as holding none: what is asked after an authorization's clean up, which forgot what it could.
+ */
+internal suspend fun SyncProvider.hasStoredCredentials() = try {
     isConnected()
 } catch (exception: CancellationException) {
     throw exception

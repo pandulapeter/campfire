@@ -50,7 +50,7 @@ class FailedReconnectTest {
 
     @Test
     fun `a reconnect that ended in a failed connection is told by the connection itself`() {
-        val failed = SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN)
+        val failed = SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN, isStored = true)
 
         assertFalse(isFailedReconnect(stateBefore = connected, isConnected = false, stateAfter = failed, isCancelled = false))
     }

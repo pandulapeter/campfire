@@ -572,7 +572,7 @@ class SyncRepositoryImplTest {
 
         repository.restore {}
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = true), repository.syncState.value)
     }
 
     @Test

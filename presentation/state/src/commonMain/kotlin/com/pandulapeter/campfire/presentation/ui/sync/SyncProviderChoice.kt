@@ -55,11 +55,12 @@ val SyncProviderId.disconnectConfirmation
 
 /**
  * The services a Connect button is offered for in this state, in the build's order (Dropbox, then Google Drive): every
- * one [offered] while nothing is connected, and only a failed connection's own, whose credentials are still stored and
- * would be replaced by another's (Disconnect forgets them first). None while connecting or connected.
+ * one [offered] while nothing is stored, a first connection that failed included, and only a failed connection's own
+ * while its credentials are still stored, since another's would replace them (Disconnect forgets them first). None while
+ * connecting or connected.
  */
 fun SyncState.providersToConnect(offered: List<SyncProviderId>) = when (this) {
     SyncState.Disconnected -> offered
-    is SyncState.ConnectionFailed -> listOf(providerId)
+    is SyncState.ConnectionFailed -> if (isStored) listOf(providerId) else offered
     is SyncState.Connecting, is SyncState.Connected -> emptyList()
 }

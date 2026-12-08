@@ -73,11 +73,11 @@ internal class SyncProviderPickerTest {
     }
 
     @Test
-    fun `a failed connection offers only its own service and Disconnect, which brings both back`() {
+    fun `a failed connection with stored credentials offers only its own service and Disconnect, which brings both back`() {
         val repository = ConnectingSyncRepository(
             isConnected = false,
             availableProviders = bothSyncProviders,
-            initialState = SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.AUTHORIZATION),
+            initialState = SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.AUTHORIZATION, isStored = true),
         )
         runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
             openSettingsTab(string(Res.string.settings_library))

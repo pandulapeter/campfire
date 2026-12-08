@@ -124,7 +124,7 @@ class SyncConnectionManagerNativeTest {
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = false), repository.syncState.value)
         assertTrue(provider.hasForgottenCredentials)
     }
 

@@ -166,7 +166,7 @@ internal class SyncConnectionManager(
             // are is known only when that much could be read; otherwise they go to the first provider, which in a
             // build with one is right anyway.
             environment.logger.log("Could not read the stored sync credentials: ${exception.message}")
-            stateHolder.update { SyncState.ConnectionFailed((stored ?: providers.first()).id, SyncFailureReason.STORAGE) }
+            stateHolder.update { SyncState.ConnectionFailed((stored ?: providers.first()).id, SyncFailureReason.STORAGE, isStored = true) }
             return disconnectedResult
         }
         if (connected == null) {
@@ -186,7 +186,7 @@ internal class SyncConnectionManager(
         if (account == null) {
             // The credentials are there but the service will not say who they belong to, which only happens once
             // they have been revoked. Nothing is deleted here: the user is told, and disconnecting is their call.
-            stateHolder.update { SyncState.ConnectionFailed(connected.id, SyncFailureReason.AUTHORIZATION) }
+            stateHolder.update { SyncState.ConnectionFailed(connected.id, SyncFailureReason.AUTHORIZATION, isStored = true) }
             return disconnectedResult
         }
         val document = indexStore.loadOrNull() ?: SyncIndexDocument()
@@ -288,7 +288,7 @@ internal class SyncConnectionManager(
                     if (outcome.message == null) {
                         connectionBefore.backOut()
                     } else {
-                        stateHolder.update { SyncState.ConnectionFailed(providerId, SyncFailureReason.UNKNOWN) }
+                        failed(provider, SyncFailureReason.UNKNOWN)
                         connectionBefore.forget()
                     }
                     false
@@ -305,9 +305,18 @@ internal class SyncConnectionManager(
         } catch (exception: Exception) {
             environment.logger.log("Could not connect to $providerId: ${exception.message}")
             cleanUp.discardPendingAuthorization()
-            stateHolder.update { SyncState.ConnectionFailed(providerId, exception.toFailureReason()) }
-            false
+            failed(provider, exception.toFailureReason())
         }
+    }
+
+    /**
+     * Shows that connecting [provider] failed, as a failed reconnect that kept its old credentials or as a first connection
+     * that left none behind, and answers false.
+     */
+    private suspend fun failed(provider: SyncProvider, reason: SyncFailureReason): Boolean {
+        val isStored = provider.hasStoredCredentials()
+        stateHolder.update { SyncState.ConnectionFailed(provider.id, reason, isStored) }
+        return false
     }
 
     suspend fun cancelConnection() {
@@ -440,6 +449,7 @@ internal class SyncConnectionManager(
             provider == null -> stateHolder.fail(
                 providerId = pending.providerId,
                 reason = SyncFailureReason.UNKNOWN,
+                isStored = false,
                 message = "The redirect names a provider this build does not have.",
             )
             // Declined at the consent page, asked from a stored connection (Connect again): the stored tokens are as good
@@ -452,12 +462,14 @@ internal class SyncConnectionManager(
             code == null -> stateHolder.fail(
                 providerId = pending.providerId,
                 reason = SyncFailureReason.AUTHORIZATION,
+                isStored = provider.hasStoredCredentials(),
                 message = "The service refused the authorization: ${parameters["error"].orEmpty()}",
             )
             // The value the app generated has to come back untouched, or this redirect was not asked for by it.
             state != pending.state -> stateHolder.fail(
                 providerId = pending.providerId,
                 reason = SyncFailureReason.UNKNOWN,
+                isStored = provider.hasStoredCredentials(),
                 message = "The redirect does not belong to the authorization that was started.",
             )
             else -> completion.complete(provider) {

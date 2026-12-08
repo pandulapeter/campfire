@@ -43,7 +43,7 @@ internal class SyncAccountRefresh(
             stateHolder.updateConnected { connected ->
                 when {
                     connected.account.providerId != provider.id -> connected
-                    account == null -> SyncState.ConnectionFailed(provider.id, SyncFailureReason.AUTHORIZATION)
+                    account == null -> SyncState.ConnectionFailed(provider.id, SyncFailureReason.AUTHORIZATION, isStored = true)
                     else -> connected.copy(account = account)
                 }
             }

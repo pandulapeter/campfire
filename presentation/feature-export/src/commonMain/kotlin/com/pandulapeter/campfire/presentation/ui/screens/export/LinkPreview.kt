@@ -38,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -187,7 +190,8 @@ private fun LinkMessage(
 
 /**
  * What a shared link needs and, where the build offers two services, a button for each, of equal weight and in the build's
- * order: the floating button would make one of them the way to share ([linkActionOf]).
+ * order: the floating button would make one of them the way to share ([linkActionOf]). A first connection that failed
+ * says why under them, as Settings does under its Connect rows.
  */
 @Composable
 private fun NotConnected(
@@ -205,7 +209,23 @@ private fun NotConnected(
             state.providers.forEach { provider -> ConnectSyncProviderButton(provider = provider, onClick = { onConnect(provider) }) }
         }
     }
+    state.failure?.let { failure -> ConnectionFailure(failure = failure, isInList = isInList) }
 }
+
+@Composable
+private fun ConnectionFailure(
+    failure: LinkExportState.ConnectionFailed,
+    isInList: Boolean,
+) = Text(
+    text = stringResource(failure.reason.connectionFailedMessage(failure.providerId)),
+    modifier = Modifier
+        .widthIn(max = MAX_TEXT_WIDTH)
+        .padding(horizontal = if (isInList) 16.dp else 24.dp, vertical = 8.dp)
+        .semantics { liveRegion = LiveRegionMode.Polite },
+    style = if (isInList) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign = if (isInList) TextAlign.Start else TextAlign.Center,
+)
 
 /**
  * The QR code, the link under it in the monospace face, selectable since some will rather copy a part of it by hand,

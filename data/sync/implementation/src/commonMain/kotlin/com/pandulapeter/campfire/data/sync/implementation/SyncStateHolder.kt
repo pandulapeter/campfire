@@ -41,9 +41,10 @@ internal class SyncStateHolder(
         },
     )
 
-    fun fail(providerId: SyncProviderId, reason: SyncFailureReason, message: String): Boolean {
+    /** Shows that connecting [providerId] failed, [isStored] saying whether its credentials are still stored, and answers false. */
+    fun fail(providerId: SyncProviderId, reason: SyncFailureReason, isStored: Boolean, message: String): Boolean {
         logger.log(message)
-        logged(_state.getAndUpdate { SyncState.ConnectionFailed(providerId, reason) })
+        logged(_state.getAndUpdate { SyncState.ConnectionFailed(providerId, reason, isStored) })
         return false
     }
 

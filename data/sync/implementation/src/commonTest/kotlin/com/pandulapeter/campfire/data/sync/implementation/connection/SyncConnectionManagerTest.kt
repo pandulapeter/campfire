@@ -222,7 +222,7 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = true), repository.syncState.value)
     }
 
     @Test
@@ -246,7 +246,7 @@ class SyncConnectionManagerTest {
         job.cancelAndJoin()
         repository.cancelConnection()
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = true), repository.syncState.value)
     }
 
     @Test
@@ -426,22 +426,21 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK, isStored = false), repository.syncState.value)
         assertTrue(provider.hasForgottenCredentials)
     }
 
     @Test
     fun `backing out of retrying a connection that never stored credentials ends disconnected`() = runTest {
         val store = FakePendingAuthorizationStore().apply { onWrite = { throw LibraryStorageException("Full") } }
-        val provider = FakeSyncProvider()
+        val provider = FakeSyncProvider().apply { connected = false }
         val repository = syncRepository(
             provider = provider,
             authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled()),
             pendingAuthorizationStore = store,
         )
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE), repository.syncState.value)
-        provider.connected = false
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE, isStored = false), repository.syncState.value)
         store.onWrite = {}
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
@@ -535,17 +534,17 @@ class SyncConnectionManagerTest {
     @Test
     fun `a connection whose storage refuses every write ends as a failure`() = runTest {
         val store = FakePendingAuthorizationStore().apply { onWrite = { throw LibraryStorageException("Full") } }
-        val repository = syncRepository(provider = FakeSyncProvider(), pendingAuthorizationStore = store)
+        val repository = syncRepository(provider = FakeSyncProvider().apply { connected = false }, pendingAuthorizationStore = store)
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE, isStored = false), repository.syncState.value)
     }
 
     @Test
     fun `an authorization that ends with a reason reports the connection as failed`() = runTest {
         val repository = syncRepository(
-            provider = FakeSyncProvider(),
+            provider = FakeSyncProvider().apply { connected = false },
             authenticator = FakeSyncAuthenticator(
                 outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled("Timed out waiting for the browser."),
             ),
@@ -553,7 +552,58 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN, isStored = false), repository.syncState.value)
+    }
+
+    @Test
+    fun `a first connection that cannot reach the service fails with nothing stored`() = runTest {
+        val repository = syncRepository(
+            provider = FakeSyncProvider().apply { connected = false },
+            authenticator = FakeSyncAuthenticator(onAuthorize = { throw SyncNetworkException("offline") }),
+        )
+
+        assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
+
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK, isStored = false), repository.syncState.value)
+    }
+
+    @Test
+    fun `reconnecting a refused connection that ends with a reason keeps its credentials stored`() = runTest {
+        val provider = FakeSyncProvider(
+            files = mapOf(song(1) to "One".encodeToByteArray()),
+            onDownload = { throw SyncAuthorizationException("Refused") },
+            account = TEST_ACCOUNT,
+        )
+        val repository = syncRepository(
+            provider = provider,
+            authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled("The browser could not be opened.")),
+        )
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        repository.syncState.first { it is SyncState.ConnectionFailed }
+
+        assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
+
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN, isStored = true), repository.syncState.value)
+        assertTrue(provider.connected)
+    }
+
+    @Test
+    fun `a reconnect of a refused connection whose token exchange cannot reach the service keeps it stored`() = runTest {
+        val provider = FakeSyncProvider(
+            files = mapOf(song(1) to "One".encodeToByteArray()),
+            onDownload = { throw SyncAuthorizationException("Refused") },
+            account = TEST_ACCOUNT,
+        ).apply { onCompleteAuthorization = { throw SyncNetworkException("offline") } }
+        val repository = syncRepository(provider = provider, authenticator = RECONNECTING)
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        repository.syncState.first { it is SyncState.ConnectionFailed }
+
+        assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
+
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = true), repository.syncState.value)
+        assertFalse(provider.hasForgottenCredentials)
     }
 
     @Test
@@ -638,7 +688,7 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE, isStored = false), repository.syncState.value)
         assertTrue(provider.hasForgottenCredentials)
     }
 
@@ -651,7 +701,7 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.restore {}.isConnected)
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE, isStored = true), repository.syncState.value)
         assertEquals(0, provider.listCount)
     }
 
@@ -732,7 +782,7 @@ class SyncConnectionManagerTest {
 
         assertFalse(result.isConnected)
         assertTrue(returned)
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.UNKNOWN, isStored = false), repository.syncState.value)
         assertFalse(provider.connected)
         assertNull(store.pending)
     }
@@ -752,7 +802,7 @@ class SyncConnectionManagerTest {
 
         assertFalse(repository.restore {}.isConnected)
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.AUTHORIZATION, isStored = false), repository.syncState.value)
         assertFalse(provider.connected)
         assertNull(store.pending)
     }

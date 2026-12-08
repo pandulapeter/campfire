@@ -25,13 +25,19 @@ internal sealed interface LinkExportState {
 
     /**
      * No account is connected: connecting one of the [providers] the build offers is offered, and said to sync the whole
-     * library.
+     * library, with why the last attempt failed ([failure]) where a first connection failed and stored nothing.
      */
-    data class NotConnected(val providers: List<SyncProviderId>) : LinkExportState
+    data class NotConnected(
+        val providers: List<SyncProviderId>,
+        val failure: ConnectionFailed? = null,
+    ) : LinkExportState
 
     data object Connecting : LinkExportState
 
-    /** The last attempt to connect [providerId] failed, for [reason], as the Settings screen says it. */
+    /**
+     * The last attempt to connect [providerId] failed, for [reason], as the Settings screen says it, and its credentials
+     * are still stored, so Connect again is the way on.
+     */
     data class ConnectionFailed(val providerId: SyncProviderId, val reason: SyncFailureReason) : LinkExportState
 
     /** Connected, and the item is not shared yet. */
@@ -104,7 +110,9 @@ internal fun linkExportStateOf(
     when (syncState) {
         SyncState.Disconnected -> return LinkExportState.NotConnected(syncProviders)
         is SyncState.Connecting -> return LinkExportState.Connecting
-        is SyncState.ConnectionFailed -> return LinkExportState.ConnectionFailed(syncState.providerId, syncState.reason)
+        is SyncState.ConnectionFailed -> return LinkExportState.ConnectionFailed(syncState.providerId, syncState.reason).let { failure ->
+            if (syncState.isStored) failure else LinkExportState.NotConnected(syncProviders, failure)
+        }
         is SyncState.Connected -> Unit
     }
     val ownCreation = creation?.takeIf { it.target == target }

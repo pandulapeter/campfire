@@ -115,8 +115,8 @@ internal fun SyncStep(
 }
 
 /**
- * A failed connection offers only its own service, whose credentials are still stored; Settings is where they are
- * forgotten to pick the other one.
+ * A failed connection whose credentials are still stored offers only its own service; Settings is where they are
+ * forgotten to pick the other one. A first connection that failed stored nothing, and offers every service again.
  */
 @Composable
 private fun DisconnectedContent(

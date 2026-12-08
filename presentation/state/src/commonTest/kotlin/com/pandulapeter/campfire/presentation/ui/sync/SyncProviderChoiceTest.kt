@@ -29,9 +29,15 @@ class SyncProviderChoiceTest {
         assertEquals(both, SyncState.Disconnected.providersToConnect(both))
 
     @Test
-    fun `a failed connection is connected again only through its own service`() = assertEquals(
+    fun `a failed connection whose credentials are stored is connected again only through its own service`() = assertEquals(
         listOf(SyncProviderId.GOOGLE_DRIVE),
-        SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.AUTHORIZATION).providersToConnect(both),
+        SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.AUTHORIZATION, isStored = true).providersToConnect(both),
+    )
+
+    @Test
+    fun `a first connection that failed with nothing stored offers every service again`() = assertEquals(
+        both,
+        SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.NETWORK, isStored = false).providersToConnect(both),
     )
 
     @Test

@@ -47,7 +47,7 @@ class LinkExportStateTest {
         assertEquals(LinkExportState.Connecting, stateOf(SyncState.Connecting(SyncProviderId.DROPBOX), shares))
         assertEquals(
             LinkExportState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK),
-            stateOf(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK), shares),
+            stateOf(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK, isStored = true), shares),
         )
         assertEquals(LinkAction.CONNECT, linkActionOf(LinkExportState.NotConnected(listOf(SyncProviderId.DROPBOX))))
         assertEquals(LinkAction.CANCEL, linkActionOf(LinkExportState.Connecting))
@@ -55,6 +55,17 @@ class LinkExportStateTest {
             LinkAction.CONNECT_AGAIN,
             linkActionOf(LinkExportState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.NETWORK)),
         )
+    }
+
+    @Test
+    fun `a first connection that failed with nothing stored offers every service with its reason`() {
+        val both = listOf(SyncProviderId.DROPBOX, SyncProviderId.GOOGLE_DRIVE)
+        val state = stateOf(SyncState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.NETWORK, isStored = false), syncProviders = both)
+        assertEquals(
+            LinkExportState.NotConnected(both, failure = LinkExportState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.NETWORK)),
+            state,
+        )
+        assertNull(linkActionOf(state))
     }
 
     @Test

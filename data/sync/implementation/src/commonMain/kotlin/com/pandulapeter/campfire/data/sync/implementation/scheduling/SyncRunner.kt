@@ -112,7 +112,7 @@ internal class SyncRunner(
             } ?: run {
                 // The credentials are gone while the screen still shows the account - a disconnect that did not get to
                 // the end, a storage that lost them. Saying so is the only way the user gets a button that works.
-                stateHolder.updateConnected { SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION) }
+                stateHolder.updateConnected { SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION, isStored = false) }
                 return@withLock
             }
             val connected = stateHolder.value as? SyncState.Connected ?: return@withLock
@@ -235,7 +235,7 @@ internal class SyncRunner(
                         // is what ConnectionFailed offers. Kept Connected, the one way on would be Disconnect, which
                         // deletes the index and brings back everything deleted since the last run once the same
                         // account is connected again. Connecting keeps it (completePendingAuthorization).
-                        SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION)
+                        SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION, isStored = true)
                     } else {
                         it.copy(progress = null, lastOutcome = SyncOutcome.Failure(exception.toFailureReason()))
                     }

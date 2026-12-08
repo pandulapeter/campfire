@@ -52,8 +52,18 @@ sealed interface SyncState {
      * was refused, the redirect did not match, the code could not be exchanged or the stored credentials were turned
      * down at start up. Offers what [Disconnected] offers, plus the reason - without it, all of that looks exactly
      * like a button that did nothing.
+     *
+     * @param isStored Whether the connection's credentials are still stored: a connection the service refused at start up
+     *   or in a run, or one whose credentials could not be read, or a reconnect that failed and kept the old ones. The
+     *   next launch would restore it, and another service's connection would replace it, so only this service is
+     *   offered, and Disconnect forgets it. Not stored is a first connection that never got that far, which leaves
+     *   nothing behind: every service is offered again, and there is nothing to disconnect.
      */
-    data class ConnectionFailed(val providerId: SyncProviderId, val reason: SyncFailureReason) : SyncState
+    data class ConnectionFailed(
+        val providerId: SyncProviderId,
+        val reason: SyncFailureReason,
+        val isStored: Boolean,
+    ) : SyncState
 
     /** The browser has been opened and the authorization has not come back yet. */
     data class Connecting(val providerId: SyncProviderId) : SyncState

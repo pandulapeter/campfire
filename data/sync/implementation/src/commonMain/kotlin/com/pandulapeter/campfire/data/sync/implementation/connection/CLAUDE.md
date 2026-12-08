@@ -32,6 +32,11 @@
   first connection does.
 - `connect` never throws but cancellation; every exit not ending connected forgets the credentials the authorization
   stored, so an abandoned authorization is never restored next launch.
+- `ConnectionFailed.isStored` says whether the next launch would restore the failed connection, which decides what the
+  UI offers. A refusal at restore or in a run, and credentials unreadable at restore, are stored (a run finding them
+  gone is not); a failure of `connect`
+  or of a consent page's answer asks the provider after its clean up, so a first connection is not stored and a
+  reconnect that kept the old tokens is.
 - A provider without a redirect signs in through the platform's own accounts (`authorizeNatively`, Google Drive on
   Android): nothing is written down, so nothing outlives the process, and its grant ends in `AuthorizationCompletion`
   like a code, so every rule here holds for it too.

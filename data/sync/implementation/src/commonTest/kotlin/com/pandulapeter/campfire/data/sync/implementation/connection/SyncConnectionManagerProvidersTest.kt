@@ -104,7 +104,7 @@ class SyncConnectionManagerProvidersTest {
 
         repository.restore {}
 
-        assertEquals(SyncState.ConnectionFailed(OTHER, SyncFailureReason.STORAGE), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(OTHER, SyncFailureReason.STORAGE, isStored = true), repository.syncState.value)
     }
 
     @Test
@@ -117,7 +117,7 @@ class SyncConnectionManagerProvidersTest {
 
         repository.restore {}
 
-        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE), repository.syncState.value)
+        assertEquals(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.STORAGE, isStored = true), repository.syncState.value)
     }
 
     @Test

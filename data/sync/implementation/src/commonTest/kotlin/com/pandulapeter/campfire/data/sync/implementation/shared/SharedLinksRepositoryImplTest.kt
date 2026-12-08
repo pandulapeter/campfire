@@ -736,7 +736,7 @@ class SharedLinksRepositoryImplTest {
     fun `without stored credentials an item the mirror does not name notes nothing`() = runTest {
         val provider = FakeSyncProvider().apply { connected = false }
         val localSource = FakeSharedLinksLocalSource()
-        val failed = SyncStateHolder(Logger.Standard).apply { update { SyncState.ConnectionFailed(provider.id, SyncFailureReason.NETWORK) } }
+        val failed = SyncStateHolder(Logger.Standard).apply { update { SyncState.ConnectionFailed(provider.id, SyncFailureReason.NETWORK, isStored = false) } }
 
         listOf(SyncStateHolder(Logger.Standard), failed).forEach { stateHolder ->
             repository(provider, stateHolder = stateHolder, localSource = localSource).run {
@@ -753,7 +753,7 @@ class SharedLinksRepositoryImplTest {
     fun `a failing connection with stored credentials notes what the mirror does not name`() = runTest {
         val provider = FakeSyncProvider()
         val localSource = FakeSharedLinksLocalSource()
-        val failed = SyncStateHolder(Logger.Standard).apply { update { SyncState.ConnectionFailed(provider.id, SyncFailureReason.NETWORK) } }
+        val failed = SyncStateHolder(Logger.Standard).apply { update { SyncState.ConnectionFailed(provider.id, SyncFailureReason.NETWORK, isStored = true) } }
 
         repository(provider, stateHolder = failed, localSource = localSource).stopSharingDeleted(SharedLinkKind.SONG, "a.cho")
 
