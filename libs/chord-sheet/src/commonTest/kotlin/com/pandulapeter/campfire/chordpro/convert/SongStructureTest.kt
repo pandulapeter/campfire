@@ -19,20 +19,24 @@ class SongStructureTest {
     fun `a grid’s shape printed over it is the grid’s not a section’s label`() {
         fun line(text: String, bold: Boolean = false, size: Double = 12.0) =
             ChordSheet.Line(text.mapIndexed { index, c -> ChordSheet.Span(c.toString(), index * 7.0, (index + 1) * 7.0, size, isBold = bold) })
-        val lines = listOf(
-            line("Song", bold = true, size = 20.0),
-            line("4x4", bold = true, size = 11.0),
-            line("| A7 . . . | D7 . . . |", bold = true),
-            line("| E7 . . . | A7 . . . |", bold = true),
-            line("Verse", bold = true, size = 11.0),
-            line("A7          D7", bold = true),
-            line("Woke up this morning"),
-        )
-        assertEquals(
-            "{title: Song}\n\n{start_of_grid: 4x4}\n| A7 . . . | D7 . . . |\n| E7 . . . | A7 . . . |\n{end_of_grid}\n" +
-                "{start_of_verse: Verse}\n[A7]Woke up this [D7]morning\n{end_of_verse}\n",
-            ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single(),
-        )
+        // ChordPro reads a shape's x in lowercase only, so a printed X is written as one.
+        listOf("4x4", "4X4").forEach { shape ->
+            val lines = listOf(
+                line("Song", bold = true, size = 20.0),
+                line(shape, bold = true, size = 11.0),
+                line("| A7 . . . | D7 . . . |", bold = true),
+                line("| E7 . . . | A7 . . . |", bold = true),
+                line("Verse", bold = true, size = 11.0),
+                line("A7          D7", bold = true),
+                line("Woke up this morning"),
+            )
+            assertEquals(
+                "{title: Song}\n\n{start_of_grid: 4x4}\n| A7 . . . | D7 . . . |\n| E7 . . . | A7 . . . |\n{end_of_grid}\n" +
+                    "{start_of_verse: Verse}\n[A7]Woke up this [D7]morning\n{end_of_verse}\n",
+                ChordSheetConverter.convert(ChordSheet(listOf(ChordSheet.Page(lines)))).single(),
+                shape,
+            )
+        }
     }
 
     @Test

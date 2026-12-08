@@ -84,7 +84,8 @@ public object ChordProHighlighter {
 
         /**
          * A whole directive line whose value the app reads as something - a time signature, a tempo, a capo, a
-         * duration, a transposition, a cover, a link, a language or a chord's shape - but cannot make sense of, so that it is as good as
+         * duration, a transposition, a cover, a link, a language, a chord's shape or a grid's (one of no cells, which ChordPro
+         * refuses with its label) - but cannot make sense of, so that it is as good as
          * missing from the song, or a key that names none (`S`). The parser keeps any key and the app shows it as written, so a key
          * that starts with a note is never one, whatever follows it (`a-moll`, `D dorian`). It takes the place of the directive's own
          * tokens rather than lying over them.
@@ -353,6 +354,7 @@ public object ChordProHighlighter {
             !ChordProMetaItems.isReadableValue(directive.name, value) -> true
             directive.name == KEY -> !ChordProChordRewriter.isKey(value)
             directive.name == TRANSPOSE -> ChordProParser.transposeSemitones(value) == null
+            ChordProEnvironments.startOfEnvironment(directive.name) == GRID -> GridShapes.read(value).isInvalid
             directive.name == CHORD_COLOUR || directive.name == TEXT_COLOUR -> !ChordProColors.isReadable(value)
             directive.name == ChordProImageDirectives.IMAGE -> !ImageBlocks.namesPicture(value)
             ChordProMetaItems.isCoverMeta(directive) -> ChordProMetaItems.cover(directive) == null

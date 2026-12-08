@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.abc
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProLiteralText
+import com.pandulapeter.campfire.chordpro.grid.GridSectionLabels
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 
 /**
@@ -21,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 public object AbcToChordPro {
 
     private const val COMMENT_PREFIX = "%"
+    private const val START_OF_GRID = "start_of_grid"
 
     /**
      * The song [tune] (one tune, as [AbcTunes.split] cuts it) becomes. Total: a text that isn't ABC still gives a song,
@@ -37,7 +39,7 @@ public object AbcToChordPro {
         val grids = AbcGrid.sections(AbcBars.lines(lines.subList(headerEnd, lines.size)))
         val text = listOf(
             headerLines(header, title, subtitle = titles.getOrNull(1)),
-            grids.flatMap { grid -> listOf(grid.label?.let { label -> "{start_of_grid: ${label.filterNot { it == '{' || it == '}' }}}" } ?: "{start_of_grid}") + grid.lines + "{end_of_grid}" + "" }.dropLast(1),
+            grids.flatMap { grid -> listOf(gridStart(grid.label)) + grid.lines + "{end_of_grid}" + "" }.dropLast(1),
             verses(fields(lines)).flatMap { verse -> listOf("{start_of_verse}") + verse + "{end_of_verse}" + "" }.dropLast(1),
             abcBlock(lines),
         ).filter { it.isNotEmpty() }.joinToString("\n\n") { it.joinToString("\n") }
@@ -107,6 +109,13 @@ public object AbcToChordPro {
         if (verse.isNotEmpty()) verses += verse
         return verses
     }
+
+    /**
+     * The `{start_of_grid}` of a part named [label]: the name as the whole value where it reads back as itself, and as a
+     * `label` attribute where ChordPro would read the start of it as the grid's shape (a part named `2 B`), as
+     * [GridSectionLabels] writes a section's.
+     */
+    private fun gridStart(label: String?) = GridSectionLabels.directiveOf(START_OF_GRID, null, label)
 
     /**
      * The tune in its block. A line ChordPro would read as a directive there (an `{end_of_abc}` closing the block

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -120,6 +121,36 @@ class ChordProGridSectionsTest {
                 assertEquals("{start_of_grid: $label}", text.lines().first { it.startsWith("{start_of_grid") })
                 assertEquals(label, ChordProGridSections.sectionsOf(text).single().label)
                 assertEquals(listOf(label to "G"), heard(text))
+            }
+        }
+    }
+
+    @Test
+    fun `a relabelled grid keeps a bare shape as an attribute that reads back as the same shape`() {
+        fun relabel(line: String, label: String?) = ChordProGridSections.withLabel(text(line, "| G |", "{end_of_grid}"), 0, label).lines().first()
+        assertEquals("{start_of_grid: shape=\"2\" label=\"Verse\"}", relabel("{start_of_grid: 2 Chorus}", "Verse"))
+        assertEquals("{start_of_grid: shape=\"2\"}", relabel("{start_of_grid: 2 Chorus}", null))
+        assertEquals("{start_of_grid: shape=\"4\" label=\"Intro\"}", relabel("{start_of_grid: 4}", "Intro"))
+        assertEquals("{sog: shape=\"3\" label=\"Kórus\"}", relabel("{sog: 3+Intro}", "Kórus"))
+        assertEquals("{sog: shape=\"1\" label=\"Припев\"}", relabel("{sog 1:Intro}", "Припев"))
+        assertEquals("{start_of_grid: shape=\"4x2\" label=\"2 Chorus\"}", relabel("{start_of_grid: 4x2}", "2 Chorus"))
+        assertEquals("{start_of_grid: Bridge}", relabel("{start_of_grid: 2nd chorus}", "Bridge"))
+        assertEquals("{start_of_grid: shape=\"2\" label=\"Verse\"}", relabel("{start_of_grid: shape=\"2 Chorus\"}", "Verse"))
+        assertEquals("{start_of_grid: label=\"Verse\"}", relabel("{start_of_grid: shape=\"Intro\"}", "Verse"))
+        assertEquals("{start_of_grid: Verse}", relabel("{start_of_grid: 0 Chorus}", "Verse"))
+    }
+
+    @Test
+    fun `a relabelled grid reads back with its shape and its new label`() {
+        listOf("2 Chorus", "1+4x2+4 Intro", "4", "4x2", "3+Intro", "1:Intro", "2nd chorus", "1+4x2+4Intro").forEach { value ->
+            val text = text("{start_of_grid: $value}", "A | C . | G . |", "{end_of_grid}")
+            listOf("Verse", "2 Chorus", "Ének", null).forEach { label ->
+                val relabelled = ChordProGridSections.withLabel(text, 0, label)
+                val start = relabelled.lines().first().substringAfter(": ", "").removeSuffix("}")
+                assertEquals(GridShapes.shapeOf(value), GridShapes.shapeOf(start), relabelled)
+                assertEquals(GridShapes.marginsOf(value), GridShapes.marginsOf(start), relabelled)
+                assertEquals(label, ChordProGridSections.sectionsOf(relabelled).single().label, relabelled)
+                assertEquals(heard(text).single().second, heard(relabelled).single().second, relabelled)
             }
         }
     }

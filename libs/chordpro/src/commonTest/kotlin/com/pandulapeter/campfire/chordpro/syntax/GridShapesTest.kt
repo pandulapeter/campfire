@@ -47,18 +47,88 @@ class GridShapesTest {
     }
 
     @Test
-    fun `a shape attribute is read in a value that is not all attributes`() {
-        assertEquals("1+4x2+4", GridShapes.shapeOf("Intro shape=\"1+4x2+4\""))
+    fun `a shape attribute is read in attributes mixed with text but not after a bare word`() {
         assertEquals("1+4x2+4", GridShapes.shapeOf("label=Intro shape = '1+4x2+4'"))
         assertEquals("1+4", GridShapes.shapeOf("note=\"abc shape='1+4'"))
+        assertNull(GridShapes.shapeOf("Intro shape=\"1+4x2+4\""))
+        assertEquals("Intro shape=\"1+4x2+4\"", GridShapes.labelOf("Intro shape=\"1+4x2+4\""))
     }
 
     @Test
-    fun `the older form’s shape is no part of the label`() {
+    fun `a bare value starting with a shape is that shape and the rest its label as ChordPro reads it`() {
+        assertEquals(GridShapes.StartLine("4", GridShapes.Margins(0, 0), null), GridShapes.read("4"))
+        assertEquals(GridShapes.StartLine("2", GridShapes.Margins(0, 0), "Chorus"), GridShapes.read("2 Chorus"))
+        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), "Intro"), GridShapes.read("1+4x2+4 Intro"))
+        assertEquals(GridShapes.StartLine("3", GridShapes.Margins(0, 0), "Intro"), GridShapes.read("3+Intro"))
+        assertEquals(GridShapes.StartLine("1", GridShapes.Margins(0, 0), "Intro"), GridShapes.read("1:Intro"))
+        assertEquals(GridShapes.StartLine("4x2", GridShapes.Margins(0, 0), null), GridShapes.read("4x2"))
+        assertEquals(GridShapes.StartLine("1+4x2+4", GridShapes.Margins(1, 4), null), GridShapes.read("1+4x2+4"))
+        assertEquals(GridShapes.StartLine("12", GridShapes.Margins(0, 0), "Ének"), GridShapes.read("12 Ének"))
+        assertEquals(GridShapes.StartLine("2", GridShapes.Margins(0, 0), "Припев"), GridShapes.read("2 Припев"))
+    }
+
+    @Test
+    fun `the optional parts of a shape give way as ChordPro’s backtracking gives them`() {
+        assertEquals(GridShapes.StartLine("1+4x2", GridShapes.Margins(1, 0), "4Intro"), GridShapes.read("1+4x2+4Intro"))
+        assertEquals(GridShapes.StartLine("4+1", GridShapes.Margins(4, 0), null), GridShapes.read("4+1"))
+        assertEquals(GridShapes.StartLine("4x2+1", GridShapes.Margins(0, 1), null), GridShapes.read("4x2+1"))
+    }
+
+    @Test
+    fun `a value not starting with a whole shape is the label as a whole`() {
+        listOf("Intro", "2nd chorus", "4X2", "4x", "1.5 Bridge", "سلام", "第2節", "Refrén 2").forEach { value ->
+            assertEquals(GridShapes.StartLine(null, null, value), GridShapes.read(value), value)
+            assertTrue(GridShapes.isPlainLabel(value), value)
+        }
+        assertFalse(GridShapes.isPlainLabel("2 Chorus"))
+        assertFalse(GridShapes.isPlainLabel("label=\"A\""))
+    }
+
+    @Test
+    fun `a shape of no cells is refused with its label as ChordPro refuses it`() {
+        assertTrue(GridShapes.read("0").isInvalid)
+        assertTrue(GridShapes.read("0 Chorus").isInvalid)
+        assertNull(GridShapes.labelOf("shape=\"0\" label=\"Chorus\""))
+        assertEquals(listOf<String?>(null), gridLines("{start_of_grid: 0 Chorus}\n| C . |\n{end_of_grid}").map { it.label })
+        assertEquals(GridShapes.StartLine("00", GridShapes.Margins(0, 0), null), GridShapes.read("00"))
+    }
+
+    @Test
+    fun `a shape attribute is read as a bare value with the label attribute coming first`() {
+        assertEquals(GridShapes.StartLine("2", GridShapes.Margins(0, 0), "Chorus"), GridShapes.read("shape=\"2 Chorus\""))
+        assertEquals("Verse", GridShapes.labelOf("shape=\"2 Chorus\" label=\"Verse\""))
+        assertEquals(GridShapes.StartLine(null, null, "Intro"), GridShapes.read("shape=\"Intro\""))
+    }
+
+    @Test
+    fun `the shape is no part of the label`() {
         assertEquals("Intro", GridShapes.labelOf("1+4x2+4 Intro"))
         assertNull(GridShapes.labelOf("1+4x2+4"))
         assertEquals("Intro", GridShapes.labelOf("shape=\"1+4x2+4\" label=\"Intro\""))
         assertEquals(listOf<String?>(null), gridLines("{start_of_grid 1+4x2+4}\nA | C . |\n{end_of_grid}").map { it.label })
+        assertEquals(listOf<String?>("Chorus"), gridLines("{start_of_grid: 2 Chorus}\n| C . |\n{end_of_grid}").map { it.label })
+        assertEquals(listOf<String?>(null), gridLines("{sog: 4}\n| C . |\n{end_of_grid}").map { it.label })
+        assertEquals(listOf<String?>("2nd chorus"), gridLines("{sog 2nd chorus}\n| C . |\n{end_of_grid}").map { it.label })
+    }
+
+    @Test
+    fun `a shape without margins reads a row without outer bar lines as cells as no shape does`() {
+        val text = "{start_of_grid: 4 Intro}\nA | C . | G . |\n{end_of_grid}"
+        assertEquals(GridToken.Chord("A"), gridLines(text).single().tokens.first())
+        assertEquals(
+            ChordProGridPlayback.barsOf(gridLines(text.replace("4 Intro", "Intro")).map { it.tokens }),
+            ChordProGridPlayback.barsOf(gridLines(text).map { it.tokens }),
+        )
+        val chords = ChordProHighlighter.tokenize(text).filter { it.type == ChordProHighlighter.TokenType.CHORD }.map { text.substring(it.start, it.end) }
+        assertEquals(listOf("A", "C", "G"), chords)
+    }
+
+    @Test
+    fun `the highlighting marks a shape of no cells and nothing else on a grid’s start line`() {
+        val invalid = ChordProHighlighter.tokenize("{start_of_grid: 0 Chorus}").map { it.type }
+        assertEquals(listOf(ChordProHighlighter.TokenType.INVALID), invalid)
+        val valid = ChordProHighlighter.tokenize("{start_of_grid: 2 Chorus}").map { it.type }
+        assertFalse(ChordProHighlighter.TokenType.INVALID in valid)
     }
 
     @Test

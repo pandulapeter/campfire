@@ -115,7 +115,8 @@ internal object SongStructure {
             if (kinds[index] != LineKind.SECTION && kinds[index] != LineKind.BLANK) flushChanges()
             // A grid's shape printed over it, as ChordPro writes it in the grid's own directive, opens no section.
             if (kinds[index] == LineKind.SECTION && gridShape.matches(headingLabel(line.text)) && nextContent(index)?.let { kinds[it] } == LineKind.GRID) {
-                pendingGridShape = headingLabel(line.text)
+                // ChordPro reads a shape's `x` in lowercase only, and an `X` or a `×` would make the shape the label.
+                pendingGridShape = headingLabel(line.text).map { if (it == 'X' || it == '×') 'x' else it }.joinToString("")
                 index++
                 continue
             }

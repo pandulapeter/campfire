@@ -140,4 +140,14 @@ class AbcToChordProTest {
         assertFalse("start_of_grid" in song.text)
         assertFalse(ChordProParser.parse(song.text).hasChords)
     }
+
+    @Test
+    fun `a part named with a leading number is written so that ChordPro reads no shape in it`() {
+        val text = AbcToChordPro.convert("X:1\nT:Tune\nK:G\nP:2 B\n\"G\"GABc|\nP:A\n\"D\"dedB|").text
+        assertTrue("{start_of_grid: label=\"2 B\"}" in text, text)
+        assertTrue("{start_of_grid: A}" in text, text)
+        val labels = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Section>()
+            .flatMap { it.lines }.filterIsInstance<ChordProLine.Grid>().map { it.label }.distinct()
+        assertEquals(listOf<String?>("2 B", "A"), labels)
+    }
 }

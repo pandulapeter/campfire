@@ -20,7 +20,9 @@ internal object GridSectionLabels {
     /**
      * The start directive [name] (as written) with [value] (as written) labelling its grid [label], or no label where that
      * is null or blank. An attribute value keeps its other attributes, the label's replaced where it stands or added
-     * after them; the older form's shape (`{start_of_grid 1+4x2+4 Intro}`) becomes a `shape` attribute beside it. A grid
+     * after them, and a label its `shape` goes on with (`shape="2 Chorus"`) taken out of it. A value that is not
+     * attributes keeps its shape ([GridShapes]: `{start_of_grid: 2 Chorus}`, `{start_of_grid 1+4x2+4 Intro}`) as a
+     * `shape` attribute beside a `label` one, which ChordPro reads back as the same shape whatever the label says. A grid
      * whose start line says nothing else, or a label alone (`{sog: Verse}`), is labelled by its plain argument
      * (`{start_of_grid: Chorus}`) where that reads back as the label ([GridShapes.isPlainLabel]), else by a `label`
      * attribute, which is also how any other environment is labelled. A label is written as a directive's value may hold
@@ -35,11 +37,12 @@ internal object GridSectionLabels {
         val written = when {
             trimmed.isEmpty() -> plain ?: wanted.orEmpty()
             ChordProEnvironments.isAttributes(trimmed) -> {
-                val attribute = ChordProEnvironments.attributeOf(trimmed, ChordProEnvironments.LABEL)
+                val shaped = withShapeAlone(trimmed)
+                val attribute = ChordProEnvironments.attributeOf(shaped, ChordProEnvironments.LABEL)
                 when {
-                    attribute == null -> listOfNotNull(trimmed, wanted).joinToString(" ")
-                    wanted == null -> trimmed.removeRange(trimmed.spacesBefore(attribute.start), attribute.end).trim()
-                    else -> trimmed.replaceRange(attribute.start, attribute.end, wanted)
+                    attribute == null -> listOfNotNull(shaped.takeIf { it.isNotEmpty() }, wanted).joinToString(" ")
+                    wanted == null -> shaped.removeRange(shaped.spacesBefore(attribute.start), attribute.end).trim()
+                    else -> shaped.replaceRange(attribute.start, attribute.end, wanted)
                 }
             }
             else -> GridShapes.shapeOf(trimmed)?.let { shape -> listOfNotNull("shape=" + quoted(shape), wanted).joinToString(" ") }
@@ -47,6 +50,17 @@ internal object GridSectionLabels {
                 ?: wanted.orEmpty()
         }
         return if (written.isEmpty()) "{$name}" else "{$name: $written}"
+    }
+
+    /** [trimmed], a value made of attributes, with its `shape` naming the shape alone, or without it where it names none. */
+    private fun withShapeAlone(trimmed: String): String {
+        val attribute = GridShapes.shapeAttributeOf(trimmed) ?: return trimmed
+        val shape = GridShapes.shapeOfAttributeValue(attribute.value)
+        return when (shape) {
+            attribute.value -> trimmed
+            null -> trimmed.removeRange(trimmed.spacesBefore(attribute.start), attribute.end).trim()
+            else -> trimmed.replaceRange(attribute.start, attribute.end, "shape=" + quoted(shape))
+        }
     }
 
     /** Where the run of whitespace ending at [index] starts, so that a label taken out takes the space before it along. */
