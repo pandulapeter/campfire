@@ -479,6 +479,7 @@
     <string name="settings">Ajustes</string>
     <string name="settings_library">Biblioteca</string>
     <string name="settings_library_summary">Músicas: %1$d · Repertórios: %2$d</string>
+    <string name="settings_library_summary_with_grooves">Músicas: %1$d · Repertórios: %2$d · Grooves: %3$d</string>
     <string name="settings_library_size">%1$s em disco</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -487,6 +488,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Músicas %1$s</string>
     <string name="settings_library_size_setlists">Repertórios %1$s</string>
+    <string name="settings_library_size_grooves">Grooves %1$s</string>
     <string name="settings_library_size_pictures">Imagens %1$s</string>
     <string name="settings_library_size_attachments">Anexos %1$s</string>
     <string name="settings_library_cover_art_cache">Cache de capas</string>
@@ -494,7 +496,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">As imagens de capa guardadas neste dispositivo serão excluídas. Cada uma é baixada de novo na próxima vez que for exibida.</string>
     <string name="settings_library_cover_art_cache_clear_action">Limpar</string>
     <string name="settings_library_delete">Excluir biblioteca</string>
-    <string name="settings_library_delete_confirmation">Todas as músicas e repertórios deste dispositivo serão excluídos. Não é possível desfazer.</string>
+    <string name="settings_library_delete_confirmation">Todas as músicas, repertórios e grooves deste dispositivo serão excluídos. Não é possível desfazer.</string>
     <string name="settings_library_delete_confirmation_shared">Todos os links compartilhados deixam de funcionar.</string>
     <string name="settings_library_delete_confirmation_sync">A sincronização com o Dropbox começa assim que eles forem excluídos e também os exclui da sua pasta do Dropbox e de todos os dispositivos sincronizados com ela.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">A sincronização com o Google Drive começa assim que eles forem excluídos e também os exclui da sua pasta do Google Drive e de todos os dispositivos sincronizados com ela.</string>

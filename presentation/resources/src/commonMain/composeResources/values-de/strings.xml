@@ -478,6 +478,7 @@
     <string name="settings">Einstellungen</string>
     <string name="settings_library">Bibliothek</string>
     <string name="settings_library_summary">Songs: %1$d · Setlists: %2$d</string>
+    <string name="settings_library_summary_with_grooves">Songs: %1$d · Setlists: %2$d · Grooves: %3$d</string>
     <string name="settings_library_size">%1$s belegt</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -486,6 +487,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Songs %1$s</string>
     <string name="settings_library_size_setlists">Setlists %1$s</string>
+    <string name="settings_library_size_grooves">Grooves %1$s</string>
     <string name="settings_library_size_pictures">Bilder %1$s</string>
     <string name="settings_library_size_attachments">Anhänge %1$s</string>
     <string name="settings_library_cover_art_cache">Cover-Cache</string>
@@ -493,7 +495,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Die auf diesem Gerät gespeicherten Cover werden gelöscht. Jedes wird erneut heruntergeladen, wenn es das nächste Mal angezeigt wird.</string>
     <string name="settings_library_cover_art_cache_clear_action">Leeren</string>
     <string name="settings_library_delete">Bibliothek löschen</string>
-    <string name="settings_library_delete_confirmation">Alle Songs und Setlists auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="settings_library_delete_confirmation">Alle Songs, Setlists und Grooves auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
     <string name="settings_library_delete_confirmation_shared">Alle geteilten Links funktionieren dann nicht mehr.</string>
     <string name="settings_library_delete_confirmation_sync">Sobald sie gelöscht sind, startet die Dropbox-Synchronisierung und löscht sie auch aus deinem Dropbox-Ordner und von allen damit synchronisierten Geräten.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Sobald sie gelöscht sind, startet die Google-Drive-Synchronisierung und löscht sie auch aus deinem Google-Drive-Ordner und von allen damit synchronisierten Geräten.</string>

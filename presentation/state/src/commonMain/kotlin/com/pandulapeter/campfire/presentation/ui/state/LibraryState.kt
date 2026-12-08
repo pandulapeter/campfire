@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
-import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
 import com.pandulapeter.campfire.presentation.ui.components.labels.labelsOnEverySongOf
@@ -45,9 +44,8 @@ import kotlinx.coroutines.launch
  */
 class LibraryState(
     private val scope: CoroutineScope,
-    getScreenData: GetScreenDataUseCase,
+    private val useCases: LibraryUseCases,
     songFilter: StateFlow<SongFilter>,
-    private val loadScreenData: LoadScreenDataUseCase,
     private val normalizeSearchText: NormalizeSearchTextUseCase,
     libraryFileSizes: StateFlow<LibraryFileSizes?>,
 ) {
@@ -57,7 +55,7 @@ class LibraryState(
      * [GetScreenDataUseCase] directly, which would re-run the whole repository combine once per state. Started
      * eagerly so that the data is loaded into memory as the app starts, rather than when a screen first asks for it.
      */
-    val screenData: StateFlow<DataState<ScreenData>> = getScreenData(songFilter).stateIn(
+    val screenData: StateFlow<DataState<ScreenData>> = useCases.getScreenData(songFilter).stateIn(
         scope = scope,
         started = SharingStarted.Eagerly,
         // Loading, not Failure: nothing has been asked for yet, which is not something to show an error for.
@@ -173,26 +171,12 @@ class LibraryState(
     val songsByFileName = songLookup.map { it.songsByFileName }.asState(scope, emptyMap())
 
     /**
-     * Null until the library has actually been read and its files listed, so that the settings screen never flashes a
-     * count of zero, nor a size that grows by its pictures a moment later. The songs' and setlists' sizes are added up
-     * from what the scan read off every file, so they cost no listing of their own and arrive in the same value as the
-     * counts.
+     * Null until the library and its grooves have actually been read and its files listed, so that the settings screen
+     * never flashes a count of zero, nor a size that grows by its pictures or grooves a moment later. The songs',
+     * setlists', and grooves' sizes are added up from what the reads took off every file, so they cost no listing of
+     * their own and arrive in the same value as the counts.
      */
-    val librarySummary = combine(screenData, libraryFileSizes) { state, fileSizes ->
-        // A library with an unreadable part standing in empty is not one to count.
-        state.data?.takeIf { it.isWholeLibrary }?.let { data ->
-            fileSizes?.let {
-                LibrarySummary(
-                    songCount = data.unfilteredSongs.size,
-                    setlistCount = data.setlists.size,
-                    songsSize = data.unfilteredSongs.sumOf { it.size },
-                    setlistsSize = data.setlists.sumOf { it.size },
-                    picturesSize = fileSizes.picturesSize,
-                    attachmentsSize = fileSizes.attachmentsSize,
-                )
-            }
-        }
-    }.asState(scope, null)
+    val librarySummary = combine(screenData, libraryFileSizes, useCases.getGrooves(), ::librarySummaryOf).asState(scope, null)
 
     /** When the last rescan started or, once it has finished, finished; see [refreshIfStale]. */
     private var lastRescanAt: TimeMark? = null
@@ -201,7 +185,7 @@ class LibraryState(
         // Marked as it starts as well, so that the focus that follows a start, which comes right behind it on the
         // desktop, does not ask for a second rescan while the first is still running.
         lastRescanAt = TimeSource.Monotonic.markNow()
-        loadScreenData(true)
+        useCases.loadScreenData(true)
         lastRescanAt = TimeSource.Monotonic.markNow()
     }
 
@@ -216,7 +200,7 @@ class LibraryState(
     }
 
     /** Reads the library for the first time. */
-    private fun startLoading() = scope.launch { loadScreenData(false) }
+    private fun startLoading() = scope.launch { useCases.loadScreenData(false) }
 
     /**
      * The state [isLoading] and [indexedSongs] are folded from.

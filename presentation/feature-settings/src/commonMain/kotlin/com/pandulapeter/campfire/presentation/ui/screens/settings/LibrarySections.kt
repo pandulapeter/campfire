@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_cover_a
 import com.pandulapeter.campfire.presentation.resources.settings_library_delete
 import com.pandulapeter.campfire.presentation.resources.settings_library_size
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_attachments
+import com.pandulapeter.campfire.presentation.resources.settings_library_size_grooves
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_pictures
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_setlists
 import com.pandulapeter.campfire.presentation.resources.settings_library_size_songs
@@ -50,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_storage
 import com.pandulapeter.campfire.presentation.resources.settings_library_storage_offline_granted
 import com.pandulapeter.campfire.presentation.resources.settings_library_storage_online_only
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary
+import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_grooves
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.formattedSize
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
@@ -163,10 +165,20 @@ private fun OnThisDeviceSection(
     val coverArtCacheSize by coverArtCacheSizeFlow.collectAsStateWithLifecycle()
     AnimatedSettingsRow(value = librarySummary) { summary ->
         DeletableSettingsRow(
-            title = stringResource(Res.string.settings_library_summary, summary.songCount, summary.setlistCount),
+            // Grooves only where there are any: most libraries hold none, and nothing in the app saves one yet.
+            title = if (summary.grooveCount > 0) {
+                stringResource(
+                    Res.string.settings_library_summary_with_grooves,
+                    summary.songCount,
+                    summary.setlistCount,
+                    summary.grooveCount,
+                )
+            } else {
+                stringResource(Res.string.settings_library_summary, summary.songCount, summary.setlistCount)
+            },
             description = { LibrarySizeDescription(summary) },
             deleteLabel = stringResource(Res.string.settings_library_delete),
-            isEnabled = summary.songCount + summary.setlistCount > 0 && !isImporting && !isPerformanceModeEnabled,
+            isEnabled = !summary.isEmpty && !isImporting && !isPerformanceModeEnabled,
             onClick = { showDialog(DialogType.DeleteLibrary) },
         )
     }
@@ -222,6 +234,7 @@ private val LibraryPart.label
     get() = when (this) {
         LibraryPart.SONGS -> Res.string.settings_library_size_songs
         LibraryPart.SETLISTS -> Res.string.settings_library_size_setlists
+        LibraryPart.GROOVES -> Res.string.settings_library_size_grooves
         LibraryPart.PICTURES -> Res.string.settings_library_size_pictures
         LibraryPart.ATTACHMENTS -> Res.string.settings_library_size_attachments
     }

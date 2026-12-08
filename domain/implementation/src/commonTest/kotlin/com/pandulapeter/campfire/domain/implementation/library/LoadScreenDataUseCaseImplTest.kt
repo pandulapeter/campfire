@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.domain.implementation.library
 
+import com.pandulapeter.campfire.data.model.groove.Groove
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.implementation.GrooveRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
@@ -56,6 +58,17 @@ class LoadScreenDataUseCaseImplTest {
         }
     }
 
+    private val grooves = object : GrooveRepositoryStub() {
+        override suspend fun loadGroovesIfNeeded(): List<Groove> {
+            calls += "grooves loaded"
+            return emptyList()
+        }
+
+        override suspend fun rescan() {
+            calls += "grooves rescanned"
+        }
+    }
+
     private val preferences = object : UserPreferencesRepositoryStub() {
         override suspend fun loadUserPreferencesIfNeeded(): UserPreferences {
             calls += "preferences loaded"
@@ -66,19 +79,20 @@ class LoadScreenDataUseCaseImplTest {
     private val loadScreenData = LoadScreenDataUseCaseImpl(
         setlistRepository = setlists,
         songRepository = songs,
+        grooveRepository = grooves,
         userPreferencesRepository = preferences,
     )
 
     @Test
     fun `a first load reads what is not loaded yet`() = runTest {
         loadScreenData(isRescan = false)
-        assertEquals(setOf("songs loaded", "setlists loaded", "preferences loaded"), calls.toSet())
+        assertEquals(setOf("songs loaded", "setlists loaded", "grooves loaded", "preferences loaded"), calls.toSet())
     }
 
     @Test
     fun `a rescan reads the library again and the preferences only if needed`() = runTest {
         loadScreenData(isRescan = true)
-        assertEquals(setOf("songs rescanned", "setlists rescanned", "preferences loaded"), calls.toSet())
+        assertEquals(setOf("songs rescanned", "setlists rescanned", "grooves rescanned", "preferences loaded"), calls.toSet())
     }
 
     @Test
@@ -86,7 +100,7 @@ class LoadScreenDataUseCaseImplTest {
         val gate = CompletableDeferred<Unit>().also { songGate = it }
         val load = launch { loadScreenData(isRescan = false) }
         runCurrent()
-        assertEquals(setOf("setlists loaded", "preferences loaded"), calls.toSet())
+        assertEquals(setOf("setlists loaded", "grooves loaded", "preferences loaded"), calls.toSet())
         assertFalse(load.isCompleted)
         gate.complete(Unit)
         load.join()

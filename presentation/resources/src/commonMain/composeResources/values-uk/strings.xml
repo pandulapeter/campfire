@@ -521,6 +521,7 @@
     <string name="settings">Параметри</string>
     <string name="settings_library">Бібліотека</string>
     <string name="settings_library_summary">Пісні: %1$d · Сетлисти: %2$d</string>
+    <string name="settings_library_summary_with_grooves">Пісні: %1$d · Сетлисти: %2$d · Груви: %3$d</string>
     <string name="settings_library_size">%1$s на диску</string>
     <string name="settings_library_size_bytes">%1$s Б</string>
     <string name="settings_library_size_kilobytes">%1$s КБ</string>
@@ -529,6 +530,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Пісні: %1$s</string>
     <string name="settings_library_size_setlists">Сетлисти: %1$s</string>
+    <string name="settings_library_size_grooves">Груви: %1$s</string>
     <string name="settings_library_size_pictures">Зображення: %1$s</string>
     <string name="settings_library_size_attachments">Вкладення: %1$s</string>
     <string name="settings_library_cover_art_cache">Кеш обкладинок</string>
@@ -536,7 +538,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Обкладинки, збережені на цьому пристрої, буде видалено. Кожну з них буде завантажено знову, коли її наступного разу буде показано.</string>
     <string name="settings_library_cover_art_cache_clear_action">Очистити</string>
     <string name="settings_library_delete">Видалити бібліотеку</string>
-    <string name="settings_library_delete_confirmation">Усі пісні та сетлисти на цьому пристрої буде видалено. Цю дію не можна скасувати.</string>
+    <string name="settings_library_delete_confirmation">Усі пісні, сетлисти та груви на цьому пристрої буде видалено. Цю дію не можна скасувати.</string>
     <string name="settings_library_delete_confirmation_shared">Усі спільні посилання перестануть працювати.</string>
     <string name="settings_library_delete_confirmation_sync">Щойно їх буде видалено, почнеться синхронізація з Dropbox, яка видалить їх і з твоєї папки Dropbox, і з усіх синхронізованих з нею пристроїв.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Щойно їх буде видалено, почнеться синхронізація з Google Диском, яка видалить їх і з твоєї папки на Google Диску, і з усіх синхронізованих з нею пристроїв.</string>

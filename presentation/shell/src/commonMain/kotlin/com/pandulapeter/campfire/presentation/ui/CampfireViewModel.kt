@@ -44,13 +44,11 @@ import com.pandulapeter.campfire.domain.api.sharing.StopSharingUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.EditSongsUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.GetCoverArtCacheSizeUseCase
-import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncProvidersUseCase
 import com.pandulapeter.campfire.domain.api.sync.GetSyncStateUseCase
 import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.library.IsFirstRunUseCase
-import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.catalogue.LoadSongCreditsUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
@@ -95,6 +93,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReportSta
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
+import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
 import com.pandulapeter.campfire.presentation.ui.state.ModeEndings
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -133,11 +132,10 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class CampfireViewModel(
-    getScreenData: GetScreenDataUseCase,
+    libraryUseCases: LibraryUseCases,
     getUserPreferences: GetUserPreferencesUseCase,
     getSyncState: GetSyncStateUseCase,
     getSyncProviders: GetSyncProvidersUseCase,
-    loadScreenData: LoadScreenDataUseCase,
     isFirstRun: IsFirstRunUseCase,
     private val getSongContent: GetSongContentUseCase,
     editorUseCases: EditorUseCases,
@@ -209,9 +207,8 @@ class CampfireViewModel(
 
     internal val libraryState: LibraryState = LibraryState(
         scope = viewModelScope,
-        getScreenData = getScreenData,
+        useCases = libraryUseCases,
         songFilter = _songFilter,
-        loadScreenData = loadScreenData,
         normalizeSearchText = normalizeSearchText,
         libraryFileSizes = songTextUseCases.getLibraryFileSizes(),
     )
@@ -611,7 +608,7 @@ class CampfireViewModel(
         screenData = libraryState.screenData,
         userPreferencesState = preferencesController.userPreferencesState,
         songFilter = _songFilter,
-        getScreenData = getScreenData,
+        getScreenData = libraryUseCases.getScreenData,
         updateUserPreferences = updateUserPreferences,
         openOnboarding = { navigator.openOnboarding(isOpenedFromSettings = false) },
         isOnboardingOnLastStep = { navigator.isOnboardingOnLastStep },

@@ -478,6 +478,7 @@
     <string name="settings">Ρυθμίσεις</string>
     <string name="settings_library">Βιβλιοθήκη</string>
     <string name="settings_library_summary">Τραγούδια: %1$d · Setlist: %2$d</string>
+    <string name="settings_library_summary_with_grooves">Τραγούδια: %1$d · Setlist: %2$d · Groove: %3$d</string>
     <string name="settings_library_size">%1$s στη συσκευή</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -486,6 +487,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Τραγούδια %1$s</string>
     <string name="settings_library_size_setlists">Setlist %1$s</string>
+    <string name="settings_library_size_grooves">Groove %1$s</string>
     <string name="settings_library_size_pictures">Εικόνες %1$s</string>
     <string name="settings_library_size_attachments">Συνημμένα %1$s</string>
     <string name="settings_library_cover_art_cache">Προσωρινή μνήμη εξωφύλλων</string>
@@ -493,7 +495,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Τα εξώφυλλα που είναι αποθηκευμένα σε αυτή τη συσκευή θα διαγραφούν. Καθένα κατεβαίνει ξανά την επόμενη φορά που θα εμφανιστεί.</string>
     <string name="settings_library_cover_art_cache_clear_action">Εκκαθάριση</string>
     <string name="settings_library_delete">Διαγραφή βιβλιοθήκης</string>
-    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια και όλες οι setlist σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
+    <string name="settings_library_delete_confirmation">Όλα τα τραγούδια, όλες οι setlist και όλα τα groove σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
     <string name="settings_library_delete_confirmation_shared">Όλοι οι κοινόχρηστοι σύνδεσμοι παύουν να λειτουργούν.</string>
     <string name="settings_library_delete_confirmation_sync">Ο συγχρονισμός με το Dropbox ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Dropbox και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">Ο συγχρονισμός με το Google Drive ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Google Drive και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>

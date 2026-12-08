@@ -478,6 +478,7 @@
     <string name="settings">Ajustes</string>
     <string name="settings_library">Biblioteca</string>
     <string name="settings_library_summary">Canciones: %1$d · Repertorios: %2$d</string>
+    <string name="settings_library_summary_with_grooves">Canciones: %1$d · Repertorios: %2$d · Grooves: %3$d</string>
     <string name="settings_library_size">%1$s en disco</string>
     <string name="settings_library_size_bytes">%1$s B</string>
     <string name="settings_library_size_kilobytes">%1$s KB</string>
@@ -486,6 +487,7 @@
     <string name="settings_library_size_decimal_separator">,</string>
     <string name="settings_library_size_songs">Canciones %1$s</string>
     <string name="settings_library_size_setlists">Repertorios %1$s</string>
+    <string name="settings_library_size_grooves">Grooves %1$s</string>
     <string name="settings_library_size_pictures">Imágenes %1$s</string>
     <string name="settings_library_size_attachments">Adjuntos %1$s</string>
     <string name="settings_library_cover_art_cache">Caché de portadas</string>
@@ -493,7 +495,7 @@
     <string name="settings_library_cover_art_cache_clear_confirmation">Se eliminarán las portadas guardadas en este dispositivo. Cada una se volverá a descargar la próxima vez que se muestre.</string>
     <string name="settings_library_cover_art_cache_clear_action">Vaciar</string>
     <string name="settings_library_delete">Eliminar biblioteca</string>
-    <string name="settings_library_delete_confirmation">Se eliminarán todas las canciones y todos los repertorios de este dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="settings_library_delete_confirmation">Se eliminarán todas las canciones, todos los repertorios y todos los grooves de este dispositivo. Esta acción no se puede deshacer.</string>
     <string name="settings_library_delete_confirmation_shared">Todos los enlaces compartidos dejarán de funcionar.</string>
     <string name="settings_library_delete_confirmation_sync">La sincronización con Dropbox empezará en cuanto se eliminen, y también los eliminará de tu carpeta de Dropbox y de todos los dispositivos sincronizados con ella.</string>
     <string name="settings_library_delete_confirmation_sync_google_drive">La sincronización con Google Drive empezará en cuanto se eliminen, y también los eliminará de tu carpeta de Google Drive y de todos los dispositivos sincronizados con ella.</string>
