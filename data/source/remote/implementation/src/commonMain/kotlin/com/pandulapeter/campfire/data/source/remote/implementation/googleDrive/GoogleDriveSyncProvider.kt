@@ -233,8 +233,9 @@ internal class GoogleDriveSyncProvider(
         val credentials = credentialsStore.load()?.takeIf { it.providerId == id.id } ?: return null
         return try {
             val user = requests.about()
+            // Credentials that are no longer this provider's by now are another connection's, and stay as they are.
             credentialsStore.update { current ->
-                current?.takeIf { it.providerId == id.id }?.copy(accountId = user.permissionId, displayName = user.displayName, email = user.emailAddress) to Unit
+                (current?.takeIf { it.providerId == id.id }?.copy(accountId = user.permissionId, displayName = user.displayName, email = user.emailAddress) ?: current) to Unit
             }
             accountOf(user)
         } catch (exception: CancellationException) {
