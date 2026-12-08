@@ -801,7 +801,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Podkłady</string>
-    <string name="settings_backing_tracks_description">Perkusja, bas, gitara i plama w pętli pod progresją akordów, na osobnym ekranie</string>
+    <string name="settings_backing_tracks_description">Syntetyczny zespół w pętli pod progresją akordów, na osobnym ekranie</string>
     <string name="backing_drums">Perkusja</string>
     <string name="backing_pad">Plama</string>
     <string name="backing_keys">Klawisze</string>

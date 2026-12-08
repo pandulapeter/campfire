@@ -767,7 +767,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Begeleidingstracks</string>
-    <string name="settings_backing_tracks_description">Slagwerk, bas, gitaar en klanktapijt in een lus over een akkoordenschema, op een eigen scherm</string>
+    <string name="settings_backing_tracks_description">Een gesynthetiseerde band in een lus over een akkoordenschema, op een eigen scherm</string>
     <string name="backing_drums">Slagwerk</string>
     <string name="backing_pad">Klanktapijt</string>
     <string name="backing_keys">Toetsen</string>

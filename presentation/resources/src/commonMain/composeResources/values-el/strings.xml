@@ -767,7 +767,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Συνοδευτικά κομμάτια</string>
-    <string name="settings_backing_tracks_description">Ντραμς, μπάσο, κιθάρα και ηχητικό χαλί σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική τους οθόνη</string>
+    <string name="settings_backing_tracks_description">Μια συνθετική μπάντα σε επανάληψη πάνω σε μια αλληλουχία συγχορδιών, σε δική της οθόνη</string>
     <string name="backing_drums">Ντραμς</string>
     <string name="backing_pad">Ηχητικό χαλί</string>
     <string name="backing_keys">Πλήκτρα</string>

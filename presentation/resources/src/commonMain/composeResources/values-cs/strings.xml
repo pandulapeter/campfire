@@ -806,7 +806,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Doprovodné stopy</string>
-    <string name="settings_backing_tracks_description">Bicí, baskytara, kytara a plocha ve smyčce nad sledem akordů, na vlastní obrazovce</string>
+    <string name="settings_backing_tracks_description">Syntetizovaná kapela ve smyčce nad sledem akordů, na vlastní obrazovce</string>
     <string name="backing_drums">Bicí</string>
     <string name="backing_pad">Plocha</string>
     <string name="backing_keys">Klávesy</string>

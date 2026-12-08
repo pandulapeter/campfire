@@ -767,7 +767,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Pistas de acompañamiento</string>
-    <string name="settings_backing_tracks_description">Batería, bajo, guitarra y colchón en bucle sobre una progresión de acordes, en su propia pantalla</string>
+    <string name="settings_backing_tracks_description">Una banda sintetizada en bucle sobre una progresión de acordes, en su propia pantalla</string>
     <string name="backing_drums">Batería</string>
     <string name="backing_pad">Colchón</string>
     <string name="backing_keys">Teclados</string>

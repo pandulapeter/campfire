@@ -767,7 +767,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Begleitspuren</string>
-    <string name="settings_backing_tracks_description">Schlagzeug, Bass, Gitarre und Flächenklang in einer Schleife über einer Akkordfolge, auf einem eigenen Bildschirm</string>
+    <string name="settings_backing_tracks_description">Eine synthetische Band in einer Schleife über einer Akkordfolge, auf einem eigenen Bildschirm</string>
     <string name="backing_drums">Schlagzeug</string>
     <string name="backing_pad">Flächenklang</string>
     <string name="backing_keys">Tasten</string>

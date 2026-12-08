@@ -767,7 +767,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Basi di accompagnamento</string>
-    <string name="settings_backing_tracks_description">Batteria, basso, chitarra e tappeto in loop su un giro di accordi, in una schermata tutta loro</string>
+    <string name="settings_backing_tracks_description">Una band sintetizzata in loop su un giro di accordi, in una schermata tutta sua</string>
     <string name="backing_drums">Batteria</string>
     <string name="backing_pad">Tappeto</string>
     <string name="backing_keys">Tastiere</string>

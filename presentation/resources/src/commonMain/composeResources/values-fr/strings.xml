@@ -770,7 +770,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Pistes d’accompagnement</string>
-    <string name="settings_backing_tracks_description">Batterie, basse, guitare et nappe en boucle sur une grille d’accords, sur un écran dédié</string>
+    <string name="settings_backing_tracks_description">Un groupe synthétisé en boucle sur une grille d’accords, sur un écran dédié</string>
     <string name="backing_drums">Batterie</string>
     <string name="backing_pad">Nappe</string>
     <string name="backing_keys">Claviers</string>

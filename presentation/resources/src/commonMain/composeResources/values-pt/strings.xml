@@ -768,7 +768,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Faixas de acompanhamento</string>
-    <string name="settings_backing_tracks_description">Bateria, baixo, violão e tapete sonoro em loop sobre uma progressão de acordes, numa tela própria</string>
+    <string name="settings_backing_tracks_description">Uma banda sintetizada em loop sobre uma progressão de acordes, numa tela própria</string>
     <string name="backing_drums">Bateria</string>
     <string name="backing_pad">Tapete sonoro</string>
     <string name="backing_keys">Teclados</string>

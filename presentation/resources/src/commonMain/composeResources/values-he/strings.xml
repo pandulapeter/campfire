@@ -809,7 +809,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">רצועות ליווי</string>
-    <string name="settings_backing_tracks_description">תופים, בס, גיטרה ופד בלופ מעל מהלך אקורדים, במסך משלהם</string>
+    <string name="settings_backing_tracks_description">להקה מסונתזת בלופ מעל מהלך אקורדים, במסך משלה</string>
     <string name="backing_drums">תופים</string>
     <string name="backing_pad">פד</string>
     <string name="backing_keys">קלידים</string>

@@ -810,7 +810,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Акомпанемент</string>
-    <string name="settings_backing_tracks_description">Барабани, бас, гітара й пед у циклі над послідовністю акордів, на окремому екрані</string>
+    <string name="settings_backing_tracks_description">Синтезований гурт у циклі над послідовністю акордів, на окремому екрані</string>
     <string name="backing_drums">Барабани</string>
     <string name="backing_pad">Пед</string>
     <string name="backing_keys">Клавішні</string>

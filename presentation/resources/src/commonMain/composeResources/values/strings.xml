@@ -767,7 +767,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Backing tracks</string>
-    <string name="settings_backing_tracks_description">Drums, bass, guitar, and pad looped over a chord progression, on a screen of their own</string>
+    <string name="settings_backing_tracks_description">A synthesized band looped over a chord progression, on a screen of its own</string>
     <string name="backing_drums">Drums</string>
     <string name="backing_pad">Pad</string>
     <string name="backing_keys">Keys</string>
