@@ -12,10 +12,14 @@ package com.pandulapeter.campfire.chordpro.backing
 /** The steps a bar of a style is cut into, see [BackingStyle.resolution]. */
 internal object BackingResolution {
 
-    /** Eighths, triplets, and sixteenths, as steps of a quarter note. */
-    private val stepsPerQuarter = listOf(2, 3, 4)
+    /** Quarters, eighths, triplets, and sixteenths, as steps of a quarter note. */
+    private val stepsPerQuarter = listOf(1, 2, 3, 4)
 
-    fun resolutionsOf(beats: Int, unit: Int): List<Int> = stepsPerQuarter.mapNotNull { perQuarter ->
+    /**
+     * Quarters only where the beat is a quarter note or longer: in a compound meter a quarter would fall between its
+     * dotted beats.
+     */
+    fun resolutionsOf(beats: Int, unit: Int): List<Int> = stepsPerQuarter.filter { it > 1 || unit in 1..4 }.mapNotNull { perQuarter ->
         (beats * perQuarter * 4).takeIf { unit > 0 && it % unit == 0 }?.div(unit)
     }.ifEmpty { listOf(beats) }
 
@@ -25,10 +29,21 @@ internal object BackingResolution {
         unit = style.unit,
     )
 
-    /** The resolution of a style of [beats] beats of a [unit] note whose step tracks' bars hold [stepCounts] steps. */
-    fun of(stepCounts: List<List<Int>>, beats: Int, unit: Int): Int = resolutionsOf(beats, unit).maxWith(
-        compareBy<Int> { steps -> stepCounts.count { counts -> fits(counts, steps) } }.thenByDescending { it },
-    )
+    /**
+     * The resolution of a style of [beats] beats of a [unit] note whose step tracks' bars hold [stepCounts] steps. Quarters
+     * are a candidate only where a bar is written in them, so a style that names no step finer than a pad's held chord,
+     * or none at all, opens on eighths as before quarters were offered, and a style written in quarters shows as written.
+     */
+    fun of(stepCounts: List<List<Int>>, beats: Int, unit: Int): Int {
+        val resolutions = resolutionsOf(beats, unit)
+        val quarters = beats * 4 / unit
+        val candidates = resolutions.filter { steps ->
+            unit !in 1..4 || steps != quarters || resolutions.size == 1 || stepCounts.any { counts -> quarters in counts }
+        }
+        return candidates.maxWith(
+            compareBy<Int> { steps -> stepCounts.count { counts -> fits(counts, steps) } }.thenByDescending { it },
+        )
+    }
 
     /** Whether bars of [counts] steps each divide into [steps] cells. */
     fun fits(counts: List<Int>, steps: Int) = counts.all { it > 0 && steps % it == 0 }

@@ -17,10 +17,16 @@ class BackingResolutionTest {
     private fun track(vararg steps: Int) = BackingTrack(null, "kick", BackingPattern.Steps(steps.map { List(it) { BackingStep.Rest } }))
 
     @Test
-    fun `a meter is cut into eighths and triplets and sixteenths where they are whole numbers`() {
-        assertEquals(listOf(8, 12, 16), BackingStyle.resolutionsOf(4, 4))
-        assertEquals(listOf(6, 9, 12), BackingStyle.resolutionsOf(3, 4))
+    fun `a meter is cut into quarters and eighths and triplets and sixteenths where they are whole numbers`() {
+        assertEquals(listOf(4, 8, 12, 16), BackingStyle.resolutionsOf(4, 4))
+        assertEquals(listOf(3, 6, 9, 12), BackingStyle.resolutionsOf(3, 4))
+        assertEquals(listOf(4, 8, 12, 16), BackingStyle.resolutionsOf(2, 2))
+    }
+
+    @Test
+    fun `a compound meter is cut into its own steps and never into quarters`() {
         assertEquals(listOf(6, 9, 12), BackingStyle.resolutionsOf(6, 8))
+        assertEquals(listOf(12, 18, 24), BackingStyle.resolutionsOf(12, 8))
     }
 
     @Test
@@ -29,5 +35,14 @@ class BackingResolutionTest {
         assertEquals(12, BackingStyle("A", listOf(track(3), track(6), track(4))).resolution())
         assertEquals(8, BackingStyle("A", listOf(track(5))).resolution())
         assertEquals(16, BackingStyle("A", listOf(track(16, 8), track(16))).resolution())
+    }
+
+    @Test
+    fun `a style written in quarters is cut into quarters and one of no quarter bar into eighths`() {
+        assertEquals(4, BackingStyle("A", listOf(track(4), track(4))).resolution())
+        assertEquals(3, BackingStyle("A", listOf(track(3, 3)), beats = 3).resolution())
+        assertEquals(8, BackingStyle("A", listOf(track(1))).resolution())
+        assertEquals(8, BackingStyle("A", listOf(track(2), track(1))).resolution())
+        assertEquals(8, BackingStyle("A", emptyList()).resolution())
     }
 }

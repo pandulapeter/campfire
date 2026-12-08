@@ -39,19 +39,34 @@ public data class BackingStyle(
     public fun refitted(beats: Int, unit: Int): BackingStyle = BackingRefit.style(this, beats, unit)
 
     /**
+     * The style with every track the step grid edits at its [resolution] written at [steps] steps a bar, as the
+     * groovebox's steps per beat writes it, so the choice travels with the file as its tracks' steps: a step keeps its
+     * time where a new step falls on it, a new step between them is a hold on a melodic track and a rest on a drum (as a
+     * coarser track is spread over the grid), and a step whose time the new bar lacks is dropped. A track of an
+     * instrument Campfire does not play, one following the strum row, one holding a step this version cannot read, one
+     * of no bar, and one whose bars do not divide into the [resolution] are left as written.
+     */
+    public fun atResolution(steps: Int): BackingStyle = BackingRegrid.style(this, steps)
+
+    /** Whether [atResolution] at [steps] would drop a step that sounds (not a rest or a hold), which the grid warns of. */
+    public fun dropsSoundingStepAt(steps: Int): Boolean = BackingRegrid.dropsSoundingStep(this, steps)
+
+    /**
      * The steps one bar of the style is cut into where its tracks are drawn and checked together: of the meter's
      * [resolutionsOf], the coarsest that the most tracks divide into (every bar of a track's pattern dividing it), so
-     * that a finer track is never squeezed and the grid is no finer than its tracks need. A track whose bars do not
-     * divide into it can only be played as written.
+     * that a finer track is never squeezed and the grid is no finer than its tracks need. Quarters are chosen only where
+     * a bar is written in them, so a style of no step finer than a held chord opens on eighths. A track whose bars do
+     * not divide into it can only be played as written.
      */
     public fun resolution(): Int = BackingResolution.of(this)
 
     public companion object {
 
         /**
-         * The step counts a bar of [beats] beats of a [unit] note may be cut into, coarsest first: eighths, triplets,
-         * and sixteenths of a quarter-note beat, those a whole number (six, nine, and twelve in 6/8),
-         * or the beats alone where none is.
+         * The step counts a bar of [beats] beats of a [unit] note may be cut into, coarsest first: quarters where the
+         * beat is a quarter note or longer, then eighths, triplets, and sixteenths of a quarter note, those a whole
+         * number (six, nine, and twelve in 6/8, where a quarter would fall between the dotted beats), or the beats alone
+         * where none is.
          */
         public fun resolutionsOf(beats: Int, unit: Int): List<Int> = BackingResolution.resolutionsOf(beats, unit)
 
