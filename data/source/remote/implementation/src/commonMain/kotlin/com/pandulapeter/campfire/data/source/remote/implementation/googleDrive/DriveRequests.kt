@@ -225,6 +225,18 @@ internal class DriveRequests(
      * more than [maxSize] arrives (see [boundedBody]). Whether it is whole is the caller's to check against the checksum.
      */
     suspend fun media(id: String, declaredSize: Long, maxSize: Long): Media {
+        val (response, bytes) = mediaAnswer(id, declaredSize, maxSize, isAbuseAcknowledged = false).let { answer ->
+            // Drive scans what it stores, and refuses a file it flags until the request says the risk is known, which only
+            // its owner may say. The file is the user's own, uploaded by this app: refused, no other device would ever get it.
+            val isFlagged = answer.first.status == HttpStatusCode.Forbidden && answer.first.driveErrorReason() == FLAGGED_FILE
+            if (isFlagged) mediaAnswer(id, declaredSize, maxSize, isAbuseAcknowledged = true) else answer
+        }
+        if (response.status == HttpStatusCode.NotFound) return Media.Gone
+        response.ensureDriveSuccess()
+        return bytes?.let(Media::Read) ?: Media.TooLarge
+    }
+
+    private suspend fun mediaAnswer(id: String, declaredSize: Long, maxSize: Long, isAbuseAcknowledged: Boolean): Pair<HttpResponse, ByteArray?> {
         var bytes: ByteArray? = null
         val response = http.request { accessToken ->
             bytes = null
@@ -232,6 +244,7 @@ internal class DriveRequests(
                 attributes.put(BrowserCallTimeout, maxOf(DOWNLOAD_BROWSER_TIMEOUT_MILLIS, maxSize * 1000L / DOWNLOAD_BROWSER_BYTES_PER_SECOND))
                 header("Authorization", "Bearer $accessToken")
                 parameter("alt", "media")
+                if (isAbuseAcknowledged) parameter("acknowledgeAbuse", true)
             }.execute { response ->
                 if (response.status.isSuccess()) {
                     bytes = boundedBody(response, declaredSize = declaredSize, maxSize = maxSize)
@@ -241,9 +254,7 @@ internal class DriveRequests(
                 }
             }
         }
-        if (response.status == HttpStatusCode.NotFound) return Media.Gone
-        response.ensureDriveSuccess()
-        return bytes?.let(Media::Read) ?: Media.TooLarge
+        return response to bytes
     }
 
     sealed interface Media {
@@ -336,6 +347,9 @@ internal class DriveRequests(
         const val API_URL = "https://www.googleapis.com/drive/v3"
         const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3"
         const val FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
+
+        /** The reason of the 403 a download of a file Drive's scan flagged is answered with, until the risk is acknowledged. */
+        const val FLAGGED_FILE = "cannotDownloadAbusiveFile"
 
         /** The `appProperties` key a library's folders are found by: `library`, a collection's id, or `shared`. */
         const val CAMPFIRE_MARK = "campfire"

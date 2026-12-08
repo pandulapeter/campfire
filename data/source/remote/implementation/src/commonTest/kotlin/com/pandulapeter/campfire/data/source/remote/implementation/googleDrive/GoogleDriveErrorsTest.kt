@@ -67,6 +67,16 @@ class GoogleDriveErrorsTest {
     }
 
     @Test
+    fun `a file Drive flagged is downloaded by its owner acknowledging it`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        drive.answerInstead = { request ->
+            FakeDriveError(403, "cannotDownloadAbusiveFile").takeIf { request.parameters["alt"] == "media" && request.parameters["acknowledgeAbuse"] != "true" }
+        }
+        assertEquals(expected = "v1", actual = device.download(SONGS, "song.cho", maxSize = 100).bytes.decodeToString())
+    }
+
+    @Test
     fun `a domain that blocks the app ends the run as a refusal`() = runTest {
         drive.answerInstead = { FakeDriveError(403, "domainPolicy") }
         assertFailsWith<SyncAuthorizationException> { drive.provider().list() }
