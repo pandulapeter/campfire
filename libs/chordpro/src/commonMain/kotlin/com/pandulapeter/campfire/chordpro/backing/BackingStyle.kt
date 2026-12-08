@@ -38,7 +38,22 @@ public data class BackingStyle(
      */
     public fun refitted(beats: Int, unit: Int): BackingStyle = BackingRefit.style(this, beats, unit)
 
+    /**
+     * The steps one bar of the style is cut into where its tracks are drawn and checked together: of the meter's
+     * [resolutionsOf], the coarsest that the most tracks divide into (every bar of a track's pattern dividing it), so
+     * that a finer track is never squeezed and the grid is no finer than its tracks need. A track whose bars do not
+     * divide into it can only be played as written.
+     */
+    public fun resolution(): Int = BackingResolution.of(this)
+
     public companion object {
+
+        /**
+         * The step counts a bar of [beats] beats of a [unit] note may be cut into, coarsest first: eighths, triplets,
+         * and sixteenths of a quarter-note beat, those a whole number (six, nine, and twelve in 6/8),
+         * or the beats alone where none is.
+         */
+        public fun resolutionsOf(beats: Int, unit: Int): List<Int> = BackingResolution.resolutionsOf(beats, unit)
 
         /** The meter a style with no `time` attribute is written for: 4/4. */
         public const val DEFAULT_BEATS: Int = 4

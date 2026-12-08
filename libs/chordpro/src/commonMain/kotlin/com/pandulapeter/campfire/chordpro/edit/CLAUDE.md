@@ -54,5 +54,16 @@ Grids and backing tracks are read in the kinds there are, so the editor's colour
 beats, `%`, `/`, `~`, a count the playback reads, rests, holds, and a track's `|` are `ANNOTATION`; a track's
 instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
 
+### `ChordProProblems`
+
+What the backing and grid readers pass over or play otherwise than written, each a `ChordProProblem` (its kind and a
+range of the whole text), drawn over the tokens as the editor draws ABC's; not tokens, since a problem may hang on lines
+far apart (a repeat left open, a meter against every track). One walk, linear in the text (a time-proportion test pins
+it). The readers stay total: this only says where they gave in, by their own functions (`BackingTrackLayout`,
+`BackingStyleLines`, `BackingStyle.resolution`, `parseGridTokens`, `ChordProGridBars.kindOf`, the playback's count and
+no-chord rules). A volta and an inner repeat are no problem; a `:|` with none open is none inside a volta's endings
+(`:|3`). A meter none of a style's tracks divides into is marked once, at its `time`, instead of every bar. Lines are
+read as written, so a backing line continued over several is not checked.
+
 `ChordProAbcTunes` cuts the `abc` blocks into tunes as the song view does (at a blank line or a directive) and places a
 renderer's line and column back on the text, on the token `AbcTokens.around` finds there.

@@ -1,0 +1,33 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.backing
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class BackingResolutionTest {
+
+    private fun track(vararg steps: Int) = BackingTrack(null, "kick", BackingPattern.Steps(steps.map { List(it) { BackingStep.Rest } }))
+
+    @Test
+    fun `a meter is cut into eighths and triplets and sixteenths where they are whole numbers`() {
+        assertEquals(listOf(8, 12, 16), BackingStyle.resolutionsOf(4, 4))
+        assertEquals(listOf(6, 9, 12), BackingStyle.resolutionsOf(3, 4))
+        assertEquals(listOf(6, 9, 12), BackingStyle.resolutionsOf(6, 8))
+    }
+
+    @Test
+    fun `a style is cut as the most tracks divide into and a tie as the coarsest`() {
+        assertEquals(8, BackingStyle("A", listOf(track(4), track(8))).resolution())
+        assertEquals(12, BackingStyle("A", listOf(track(3), track(6), track(4))).resolution())
+        assertEquals(8, BackingStyle("A", listOf(track(5))).resolution())
+        assertEquals(16, BackingStyle("A", listOf(track(16, 8), track(16))).resolution())
+    }
+}

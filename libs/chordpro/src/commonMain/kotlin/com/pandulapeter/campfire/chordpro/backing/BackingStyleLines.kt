@@ -27,7 +27,7 @@ internal object BackingStyleLines {
     class Header(val name: String, val beats: Int, val unit: Int, val otherAttributes: List<String>)
 
     /** An item of a style line's value: an attribute, or a bare word among them, whose [name] is null. */
-    private class Attribute(val name: String?, val value: String, val written: String)
+    private class Attribute(val name: String?, val value: String, val written: String, val start: Int)
 
     fun read(value: String?): Header {
         val trimmed = value?.trim().orEmpty()
@@ -39,6 +39,16 @@ internal object BackingStyleLines {
             unit = time?.second ?: BackingStyle.DEFAULT_UNIT,
             otherAttributes = attributes.filter { it.name != NAME && it.name != TIME }.map { it.written },
         )
+    }
+
+    /**
+     * Where the `time` attribute [read] takes the meter from stands in the style line's [value] (an index range of
+     * [value] itself, untrimmed), and whether it names a meter [ChordProTime] reads; null where the line names none.
+     */
+    fun timeAttributeOf(value: String): Pair<IntRange, Boolean>? {
+        val offset = value.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return null
+        val time = attributesOf(value.trim())?.firstOrNull { it.name == TIME } ?: return null
+        return (offset + time.start until offset + time.start + time.written.length) to (ChordProTime.parse(time.value) != null)
     }
 
     /** The line opening [style], already normalized, in place of the one [written] was read from, if any. */
@@ -81,7 +91,7 @@ internal object BackingStyleLines {
             if (keyEnd == start || value.getOrNull(index) != '=') {
                 index = start
                 while (index < value.length && !value[index].isWhitespace()) index++
-                items += Attribute(name = null, value = "", written = value.substring(start, index))
+                items += Attribute(name = null, value = "", written = value.substring(start, index), start = start)
                 isStrict = false
             } else {
                 index++
@@ -98,7 +108,7 @@ internal object BackingStyleLines {
                     quote != null -> value.substring(index + 1)
                     else -> value.substring(index, end)
                 }
-                items += Attribute(name = value.substring(start, keyEnd).lowercase(), value = attributeValue, written = value.substring(start, end))
+                items += Attribute(name = value.substring(start, keyEnd).lowercase(), value = attributeValue, written = value.substring(start, end), start = start)
                 if (close == null) isStrict = false
                 index = end
             }

@@ -63,7 +63,8 @@ and it splits no section or paragraph wherever it stands. There is no environmen
 
 - Reading is total: any other token is kept (`BackingStep.Unknown`): heard as a rest, written back as it was; the
   groovebox locks its track. A bar of no steps is none. A bar's step count is its subdivision (eight steps in 4/4 are
-  eighths), each bar and each track its own.
+  eighths), each bar and each track its own. `BackingStyle.resolution` is the one step count a style's bars are checked
+  against (`ChordProProblems`).
 
 ## Writing
 
