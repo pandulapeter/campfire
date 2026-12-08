@@ -176,6 +176,70 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `every section edit keeps the text’s line separator and its final line break or none`() {
+        val text = chart("Verse" to "| G | C | D | G |", "Chorus" to "| D | G |")
+        val edits = listOf<(String) -> String>(
+            { ChordProGridSections.withSectionAdded(it, after = 0, label = "Bridge", bars = listOf(listOf(listOf("Em")))) },
+            { ChordProGridSections.withSectionDuplicated(it, 0) },
+            { ChordProGridSections.withSectionMoved(it, 1, -1) },
+            { ChordProGridSections.withSectionRemoved(it, 0) },
+            { ChordProGridSections.withBarAppended(it, 0, listOf(listOf("A"))) },
+        )
+        val crlf = text.replace("\n", "\r\n")
+        val unterminated = text.removeSuffix("\n")
+        edits.forEach { edit ->
+            val lf = edit(text)
+            assertEquals(lf.replace("\n", "\r\n"), edit(crlf))
+            assertEquals(lf.removeSuffix("\n"), edit(unterminated))
+            assertEquals(lf.removeSuffix("\n").replace("\n", "\r\n"), edit(crlf.removeSuffix("\r\n")))
+        }
+    }
+
+    @Test
+    fun `lyrics and a comment between grids stay in place as a section is duplicated or removed`() {
+        val song = text("{title: Song}", "", "{sog: A}", "| G |", "{eog}", "Some words", "{comment: Softly}", "", "{sog: B}", "| C |", "{eog}", "", "{sog: C}", "| D |", "{eog}")
+        assertEquals(
+            text("{title: Song}", "", "{sog: A}", "| G |", "{eog}", "", "{sog: A}", "| G |", "{eog}", "Some words", "{comment: Softly}", "", "{sog: B}", "| C |", "{eog}", "", "{sog: C}", "| D |", "{eog}"),
+            ChordProGridSections.withSectionDuplicated(song, 0),
+        )
+        assertEquals(
+            text("{title: Song}", "", "{sog: A}", "| G |", "{eog}", "Some words", "{comment: Softly}", "", "{sog: C}", "| D |", "{eog}"),
+            ChordProGridSections.withSectionRemoved(song, 1),
+        )
+        assertEquals(
+            text("{title: Song}", "Some words", "{comment: Softly}", "", "{sog: B}", "| C |", "{eog}", "", "{sog: C}", "| D |", "{eog}"),
+            ChordProGridSections.withSectionRemoved(song, 0),
+        )
+    }
+
+    @Test
+    fun `bars appended after a first row wider than four fill each row to its width`() {
+        var text = chart("Verse" to "| G | C | D | G | Em | C |\n| D |")
+        repeat(5) { text = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("A"))) }
+        assertEquals(listOf("| G | C | D | G | Em | C |", "| D | A | A | A | A | A |", "{end_of_grid}"), text.lines().subList(2, 5))
+        text = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("B")))
+        assertEquals(listOf("| D | A | A | A | A | A |", "| B |", "{end_of_grid}"), text.lines().subList(3, 6))
+    }
+
+    @Test
+    fun `a row appended to a counted section of several rows keeps the count on its new last row`() {
+        val text = chart("Verse" to "|: G | C | D | G |\n| Em | C | D | G :| x3")
+        val appended = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("A")))
+        assertEquals(listOf("|: G | C | D | G |", "| Em | C | D | G |", "| A :| x3", "{end_of_grid}"), appended.lines().subList(2, 6))
+        assertEquals(3, ChordProGridSections.sectionsOf(appended).single().passes)
+        assertEquals(listOf("Verse" to List(3) { "G C D G Em C D G A" }.joinToString(" ")), heard(appended))
+    }
+
+    @Test
+    fun `a row appended under a strum row goes after it leaving the strokes under their own row`() {
+        val strokes = "|S d u d u | d u d u | d u d u | d u d u |"
+        val appended = ChordProGridSections.withBarAppended(chart("Verse" to "| G | C | D | G |\n$strokes"), 0, listOf(listOf("A")))
+        assertEquals(listOf("| G | C | D | G |", strokes, "| A |", "{end_of_grid}"), appended.lines().subList(2, 6))
+        val bars = ChordProGrids.gridsOf(ChordProParser.parse(appended)).single().bars
+        assertEquals(List(4) { true } + false, bars.map { !it.strokes.isNullOrEmpty() })
+    }
+
+    @Test
     fun `sections are numbered as the song view numbers its grids whatever stands around them`() {
         val text = text("{sov}", "{sog: A}", "| Am |", "{eog}", "{eov}", "{start_of_grid}", "{end_of_grid}", "{start_of_grid: label=\"B\"}", "| C |")
         assertEquals(listOf(0 to "A", 1 to "B"), ChordProGridSections.sectionsOf(text).map { it.environment to it.label })
