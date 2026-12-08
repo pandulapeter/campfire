@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,10 +46,12 @@ internal fun BackingChordLaneHost(
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
     val lane = remember(draft) { chordLaneOf(draft) } ?: return
-    val beat by heardBeat.collectAsStateWithLifecycle()
-    val loopBar = beat?.accompanimentBar?.takeIf { loop != null }
-    val litBar = loopBar?.let(lane::litBarOf)
-    val litPass = loopBar?.let(lane::litPassOf)
+    val beat = heardBeat.collectAsStateWithLifecycle()
+    // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
+    // lit bar or pass changes. The lane and the loop are keys rather than updated states, so a new draft's lit bar is
+    // worked out from the new lane in the same frame.
+    val litBar = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let(lane::litBarOf) } }
+    val litPass = remember(lane, loop) { derivedStateOf { beat.value?.accompanimentBar?.takeIf { loop != null }?.let(lane::litPassOf) } }
     var openedBar by remember { mutableStateOf<Int?>(null) }
     var openedSection by remember { mutableStateOf<Int?>(null) }
     // The lane as it was when Remove was pressed, drawn until the sheet has slid out: the bar's index then names the
@@ -96,8 +99,8 @@ internal fun BackingChordLaneHost(
     BackingChordLane(
         modifier = modifier,
         lane = lane,
-        litBar = litBar,
-        litPass = litPass,
+        readLitBar = { litBar.value },
+        readLitPass = { litPass.value },
         notation = notation,
         onBarClicked = { openedBar = it },
         onBarAdded = { section ->

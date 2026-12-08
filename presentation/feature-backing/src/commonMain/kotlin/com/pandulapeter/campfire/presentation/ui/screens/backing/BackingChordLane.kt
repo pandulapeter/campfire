@@ -102,8 +102,8 @@ import org.jetbrains.compose.resources.painterResource
 internal fun BackingChordLane(
     modifier: Modifier = Modifier,
     lane: ChordLane,
-    litBar: Int?,
-    litPass: Int?,
+    readLitBar: () -> Int?,
+    readLitPass: () -> Int?,
     notation: ChordNotation,
     onBarClicked: (Int) -> Unit,
     onBarAdded: (section: Int) -> Unit,
@@ -111,6 +111,8 @@ internal fun BackingChordLane(
     onSectionAdded: (label: String?) -> Unit,
     onSectionMoved: (section: Int, offset: Int) -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
+    val litBar = readLitBar()
+    val litPass = readLitPass()
     val litSection = litBar?.let(lane::sectionOf)
     val hapticFeedback = LocalHapticFeedback.current
     val isReorderable = lane.sections.size > 1
