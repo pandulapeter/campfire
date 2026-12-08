@@ -27,8 +27,8 @@ import kotlin.test.assertTrue
  * picture, another of the same size or not, which is all its index entry knows). Each case goes through what a pass
  * does before planning (`preparePass` folds the names) and is held to the promises that keep a library from being lost,
  * judged on what the plan does to the files: a deletion only of a version the last run saw on that side, never one
- * version deleted on both sides, never a picture a song here names, and never a file left missing on a side where the
- * other changed it. [SyncPlannerTest] holds the readable examples.
+ * version deleted (or downloaded over) on both sides, never a picture a song here names, and never a file left missing
+ * on a side where the other changed it. [SyncPlannerTest] holds the readable examples.
  *
  * The folder holds at most one spelling of a name in every case, since every provider takes two spellings for one file
  * (the `SyncFolder` contract). A picture has one spelling only: its name is lowercase hex, and any other spelling is
@@ -210,7 +210,11 @@ class SyncPlannerTableTest {
                 add("deletes a picture in a pass that changes which songs there are")
             }
             // A picture's version is its name: two of one size are two versions, though the index knows both by it.
-            val versionsDeletedHere = deletedHere.mapTo(mutableSetOf()) { it.kind to if (it.kind == LibraryCollections.FILES) it.name else local[it] }
+            // A download over a song here takes the version it holds from this side as a deletion does.
+            val overwrittenHere = operations.filterIsInstance<SyncOperation.Download>().map { it.key }
+                .filter { it.kind != LibraryCollections.FILES && it in local }
+            val versionsDeletedHere = (deletedHere + overwrittenHere)
+                .mapTo(mutableSetOf()) { it.kind to if (it.kind == LibraryCollections.FILES) it.name else local[it] }
             val versionsDeletedThere = deletedThere.mapTo(mutableSetOf()) { it.kind to if (it.kind == LibraryCollections.FILES) it.name else index[it]?.localHash }
             (versionsDeletedHere intersect versionsDeletedThere).forEach { add("deletes the version ${it.second} on both sides") }
             (local.keys + remote.keys).forEach { key ->

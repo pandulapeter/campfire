@@ -249,6 +249,27 @@ abstract class TwoDeviceSyncTest {
     }
 
     @Test
+    fun `a song renamed back over a name whose download failed keeps both versions`() = cloudTest {
+        val (a, b) = devicesInStep()
+        a.library.files[song("song_one")] = a.library.files.remove(song(1))!!
+        a.sync(cloud)
+        a.library.files[song(1)] = "New on A".encodeToByteArray()
+        a.sync(cloud)
+        // B makes the same rename, and the new song under the old name cannot be written here, so B's index still knows
+        // that name holding the renamed song's bytes.
+        b.library.files[song("song_one")] = b.library.files.remove(song(1))!!
+        b.library.onWrite = { if (it == song(1)) throw IllegalStateException("Disk full") }
+        b.sync(cloud)
+        b.library.onWrite = {}
+        b.library.files[song(1)] = b.library.files.remove(song("song_one"))!!
+        b.sync(cloud)
+        a.sync(cloud)
+
+        assertEverywhere(sharedContents() + ("song_1.cho" to "New on A") + ("song_one.cho" to "Song 1"), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
     fun `a device that sees most of the library deleted elsewhere asks before following`() = cloudTest {
         val a = Device(librarySongs(10))
         val b = Device()

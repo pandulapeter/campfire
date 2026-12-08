@@ -33,7 +33,8 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
  * already knows the new name holding the same bytes (a run cut off between uploading a rename and deleting its old
  * name, or a document held twice), the renamed file reads as that file unchanged, and a deletion of it elsewhere would win
  * while the rename's other half deletes the old name from the folder. So a pass never deletes one version on both
- * sides: a local deletion of bytes the same plan deletes remotely under another name puts the file back instead.
+ * sides: a local deletion of bytes the same plan deletes remotely under another name puts the file back instead, and so
+ * does, the other way round, a download over a local file the index calls unchanged ([withOverwrittenBytesKept]).
  *
  * Content files (a [SyncCollection.Role.CONTENT_FILE] collection: in Campfire, pictures and attachments) follow the
  * documents that name them ([SyncReferences]), by one more rule, the twin of the edit beating the deletion: **a
@@ -67,13 +68,13 @@ internal object SyncPlanner {
         val kept = (localByKey.keys + remoteByKey.keys + index.keys).mapNotNull { key ->
             operationFor(key = key, local = localByKey[key], remote = remoteByKey[key], indexEntry = index[key])
         }.withImagesKept(imageReferences, referencing)
-        val operations = kept.operations
+        val operations = kept.operations.withOverwrittenBytesKept(localByKey, remote, index)
         // Renames only: a content file has none, and its index hash is its size, which two such files may share.
         val deletedRemotely = operations.filterIsInstance<SyncOperation.DeleteRemote>()
             .filter { it.key.kind.role != SyncCollection.Role.CONTENT_FILE }
             .mapNotNull { operation -> index[operation.key]?.let { operation.key.kind to it.localHash } }
             .toSet()
-        if (deletedRemotely.isEmpty()) return kept
+        if (deletedRemotely.isEmpty()) return kept.copy(operations = operations)
         return kept.copy(
             operations = operations.map { operation ->
                 val hash = localByKey[operation.key]?.hash
@@ -84,6 +85,40 @@ internal object SyncPlanner {
                 }
             },
         )
+    }
+
+    /**
+     * The mirror image of a local deletion put back: a download over a local file the index calls unchanged destroys the
+     * bytes it holds here, so a remote deletion of those bytes under another name in the same plan brings that file back
+     * down instead. A rename back onto a name whose download failed is how it happens: the index still pairs the name
+     * with the renamed file's bytes, though the folder holds another file under it now, and the rename's other half
+     * would delete the only other copy. Both names then hold what the folder holds, as on the device that made them.
+     *
+     * Not where the listing shows the folder keeping the same bytes under a name the plan leaves there (a conflict copy
+     * another device made of them): the version stays, and the deletion was asked for.
+     */
+    private fun List<SyncOperation>.withOverwrittenBytesKept(
+        localByKey: Map<SyncKey, LocalFileState>,
+        remote: List<RemoteFileState>,
+        index: Map<SyncKey, SyncIndexEntry>,
+    ): List<SyncOperation> {
+        val overwrittenHere = filterIsInstance<SyncOperation.Download>()
+            .filter { it.key.kind.role != SyncCollection.Role.CONTENT_FILE }
+            .mapNotNull { operation -> localByKey[operation.key]?.let { operation.key.kind to it.hash } }
+            .toSet()
+        if (overwrittenHere.isEmpty()) return this
+        val deletedKeys = filterIsInstance<SyncOperation.DeleteRemote>().mapTo(hashSetOf()) { it.key }
+        val keptInFolder = remote.filter { it.key !in deletedKeys && it.contentHash != null }.mapTo(hashSetOf()) { it.key.kind to it.contentHash }
+        val remoteByKey = remote.associateBy { it.key }
+        return map { operation ->
+            val deletedHash = (operation as? SyncOperation.DeleteRemote)?.let { index[it.key]?.localHash }
+            val isKeptInFolder = remoteByKey[operation.key]?.let { it.contentHash != null && (it.key.kind to it.contentHash) in keptInFolder } == true
+            if (operation is SyncOperation.DeleteRemote && (operation.key.kind to deletedHash) in overwrittenHere && !isKeptInFolder) {
+                SyncOperation.Download(operation.key, operation.revision)
+            } else {
+                operation
+            }
+        }
     }
 
     /**

@@ -189,6 +189,27 @@ class SyncPlannerTest {
         )
     }
 
+    /**
+     * A song renamed back onto a name whose download failed, the index still pairing that name with the song's bytes:
+     * downloading over it while deleting the renamed file from the folder would leave the song on no device.
+     */
+    @Test
+    fun `a file deleted remotely comes back down when the same pass downloads over its bytes under another name`() {
+        val renamed = SyncKey(LibraryCollections.SONGS, "Artist - Old title.cho")
+        assertEquals(
+            expected = listOf(
+                SyncOperation.Download(SONG, revision = "r3"),
+                SyncOperation.Download(renamed, revision = "r2"),
+            ),
+            actual = SyncPlanner.plan(
+                local = listOf(local(SONG, "a")),
+                remote = listOf(remote(SONG, "r3"), remote(renamed, "r2")),
+                index = mapOf(SONG to entry(hash = "a", revision = "r1"), renamed to entry(hash = "a", revision = "r2")),
+                referencing = CAMPFIRE_REFERENCING,
+            ),
+        )
+    }
+
     /** Songs and setlists are separate folders, so the same name in each is two different files. */
     @Test
     fun `the same name in the two folders is two files`() {
