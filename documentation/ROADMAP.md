@@ -14,7 +14,6 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
   tapping / clicking on the field should bring up a confirmation step.
-- Backing tracks: Swap transpose and tempo, add a tempo slider
 - Debug builds with custom icons depending on the theme should get the debug-version of the icon.
 - Metronome: cowbell sounds bad. See if we can improve the samples based on the Backing feature
 - Backing: Tempo could have a separate section, it's not necessarily part of Chart. But we'll need to support tempo changes anyway so

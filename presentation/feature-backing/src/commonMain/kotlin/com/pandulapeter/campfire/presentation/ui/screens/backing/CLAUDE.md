@@ -36,10 +36,11 @@
   style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
   meter browsed and put back loses no step.
 - **The tempo and the key are the song's**, not the style's, so they head the chart part
-  (`BackingSongControls`): the song's tempo pill, which gives up its minus and plus where the row cannot hold it whole
-  (360 dp), keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`); and the
-  editor's text transposition stepper (`TextTranspositionControls`), which moves the draft's grids and `{key}` a
-  semitone at a time, as the editor moves a file, never relabels; one width for every key. A draft naming no key is in
+  (`BackingSongControls`): first the editor's text transposition stepper (`TextTranspositionControls`), which moves
+  the draft's grids and `{key}` a semitone at a time, as the editor moves a file, never relabels, one width for every
+  key; then the song's tempo pill at the row's end, which gives up its minus and plus where the row cannot hold it
+  whole (360 dp), keeping its typed value and Tap, decided by the width the row leaves it (`tempoStepperWidth`), with
+  the Metronome tab's slider under them, a drag one undo step like a run of the pill's. A draft naming no key is in
   the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
   close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).
