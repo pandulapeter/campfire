@@ -43,18 +43,21 @@ import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
-import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
+import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
+import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.SheetFooterFrame
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
 /**
  * The style pill's sheet: the grooves of the grid's meter in three tabs, the built-ins, the library's own (Yours), and
- * the styles the library's songs define (From songs), each saying so in a line where none is of the meter. Only the
- * tabs are pinned under the header; the list scrolls. A groove picked is a copy loaded onto the draft, and closes the
- * sheet. The sheet opens on the tab of the groove the draft came from; a groove is marked only while the draft plays it
- * as picked from there, unchanged ([GrooveChoice.isPlayed]).
+ * the styles the library's songs define (From songs), each saying so in a line where none is of the meter. The tabs are
+ * pinned at the sheet's bottom, as the Preferences' page buttons are ([SheetFooterFrame]), the list scrolling above them.
+ * A groove picked is a copy loaded onto the draft, and closes the sheet. The sheet opens on the tab of the groove the
+ * draft came from; a groove is marked only while the draft plays it as picked from there, unchanged
+ * ([GrooveChoice.isPlayed]).
  *
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
@@ -72,46 +75,52 @@ internal fun GroovePickerSheet(
 ) { contentPadding ->
     CountAsOverlay()
     var tab by remember { mutableStateOf(openingTabOf(choices, style, origin)) }
-    SegmentedChoice(
-        modifier = Modifier.padding(bottom = 8.dp),
-        options = listOf(
-            GroovePickerTab.BUILT_IN to stringResource(Res.string.backing_style_built_in),
-            GroovePickerTab.YOURS to stringResource(Res.string.backing_style_yours),
-            GroovePickerTab.FROM_SONGS to stringResource(Res.string.backing_style_from_songs),
-        ),
-        selected = tab,
-        onSelected = { tab = it },
-    )
-    val scrollState = rememberScrollState()
     val sheet = this
-    Column(
-        modifier = Modifier
-            .weight(1f, fill = false)
-            .fillMaxWidth()
-            .fadingTopEdge(scrollState, sheetContainerColor())
-            .bounceVerticalScroll(scrollState)
-            .padding(contentPadding),
+    SheetFooterFrame(
+        modifier = Modifier.weight(1f, fill = false),
+        isFooterShown = true,
+        footer = {
+            SegmentedChoice(
+                modifier = Modifier.padding(contentPadding.only(bottom = true)).padding(top = 8.dp),
+                options = listOf(
+                    GroovePickerTab.BUILT_IN to stringResource(Res.string.backing_style_built_in),
+                    GroovePickerTab.YOURS to stringResource(Res.string.backing_style_yours),
+                    GroovePickerTab.FROM_SONGS to stringResource(Res.string.backing_style_from_songs),
+                ),
+                selected = tab,
+                onSelected = { tab = it },
+            )
+        },
     ) {
-        if (choices != null) {
-            val all = when (tab) {
-                GroovePickerTab.BUILT_IN -> choices.builtIns
-                GroovePickerTab.YOURS -> choices.yours
-                GroovePickerTab.FROM_SONGS -> choices.fromSongs
-            }
-            val fitting = all.filter { it.style.fits(timeSignature) }
-            if (fitting.isEmpty()) {
-                GroovePickerLine(text = emptyLineOf(tab = tab, isEmpty = all.isEmpty(), timeSignature = timeSignature))
-            }
-            fitting.forEach { choice ->
-                RadioListItem(
-                    title = choice.style.name,
-                    description = choice.description,
-                    isSelected = choice.isPlayed(style, origin),
-                    onSelected = {
-                        onPicked(choice, tab)
-                        sheet.close()
-                    },
-                )
+        val scrollState = rememberScrollState()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fadingVerticalEdges(scrollState, sheetContainerColor())
+                .bounceVerticalScroll(scrollState)
+                .padding(bottom = 8.dp),
+        ) {
+            if (choices != null) {
+                val all = when (tab) {
+                    GroovePickerTab.BUILT_IN -> choices.builtIns
+                    GroovePickerTab.YOURS -> choices.yours
+                    GroovePickerTab.FROM_SONGS -> choices.fromSongs
+                }
+                val fitting = all.filter { it.style.fits(timeSignature) }
+                if (fitting.isEmpty()) {
+                    GroovePickerLine(text = emptyLineOf(tab = tab, isEmpty = all.isEmpty(), timeSignature = timeSignature))
+                }
+                fitting.forEach { choice ->
+                    RadioListItem(
+                        title = choice.style.name,
+                        description = choice.description,
+                        isSelected = choice.isPlayed(style, origin),
+                        onSelected = {
+                            onPicked(choice, tab)
+                            sheet.close()
+                        },
+                    )
+                }
             }
         }
     }

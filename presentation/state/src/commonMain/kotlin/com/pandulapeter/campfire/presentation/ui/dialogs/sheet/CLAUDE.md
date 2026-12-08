@@ -27,7 +27,8 @@
   so the sheet never trails the keyboard. Checklists shift rows by what the sheet still has to grow
   (`followSheetGrowth`) so a ticked row stays under the finger, and a row pinned under the content keeps the sheet's
   bottom edge (`LocalSheetHeightLag`, read where the row's parent is placed, never by the row itself: a row only moved is
-  placed again a frame late).
+  placed again a frame late). A sheet's page switch pinned under its content is a `SheetFooterFrame` (the Preferences'
+  page buttons, the groove picker's tabs), which does that placing.
 - **The sheet keeps the status bar clear itself** (`animateSheetContentHeight`; `contentWindowInsets` is empty):
   Material pads by the sheet's offset, which follows its height a frame late, so a sheet growing to its tallest would
   draw its header under the status bar for a frame. Content is offered only the room below the inset, at every offset (a

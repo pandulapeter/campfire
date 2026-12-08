@@ -68,7 +68,8 @@
 - **The style picker** is a sheet (`GroovePickerSheet`) of three tabs, each listing only the grid's meter: Built-in
   (each named by its file's English `name`), Yours (the library's grooves by name, namesakes told apart by their file
   names), and From songs (the distinct styles songs define, by the first title, but those equal to a built-in or one of
-  yours; read at scan time, `Song.backingStyles`). It opens on the tab the draft's groove came from. A pick loads a
+  yours; read at scan time, `Song.backingStyles`). The tabs are pinned at the sheet's bottom, as the Preferences' page
+  buttons are (`SheetFooterFrame`), the list scrolling above them. It opens on the tab the draft's groove came from. A pick loads a
   copy, never a link, and sets the draft's origin (none for a song's). A row is marked only while the draft plays it
   unchanged and from there: an edited or refitted copy marks none, and picking it again is the reset. A tab with none
   of the meter says so in a line, once the built-ins are read; none is refitted. Breadcrumb: the tab picked from.

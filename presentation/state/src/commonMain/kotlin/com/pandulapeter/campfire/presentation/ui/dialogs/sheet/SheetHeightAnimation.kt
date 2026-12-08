@@ -92,7 +92,7 @@ internal fun Modifier.animateSheetContentHeight(state: SheetHeightAnimation, top
 /**
  * What [animateSheetContentHeight] animates, the maximum height it was offered last and the height it snapped to for
  * that, which is not state: it is only read and written by its measure pass. [heightLag] is, since the content reads
- * it as it is placed ([followSheetGrowth], `PreferencesFrame`), in the same frame.
+ * it as it is placed ([followSheetGrowth], `SheetFooterFrame`), in the same frame.
  */
 internal class SheetHeightAnimation {
     var animatable: Animatable<Float, AnimationVector1D>? = null
