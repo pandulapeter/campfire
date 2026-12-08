@@ -414,8 +414,8 @@ for a style of another meter, where `playedStyleOf` gives the automatic one (bui
 a guitar on `strum`). The grid is read from the song moved to the shapes fingered (`backingPitchOf`, `ui/playing`'s
 capo rule), so a guitar track plays the shape `ui/chords` picks, raised by the capo; the other tracks' notes come from
 `ChordProChords`, in a register per instrument, a pad's (and a shapeless guitar's) chord the inversion nearest the one
-before. The loop lasts until the grid and every pattern come round together. Humanizing is seeded by track and tick,
-moving a hit up to 10 ms later (drums 4 ms), never before its step.
+before. A pattern restarts at each section and runs on through its passes; the loop is the chart. Humanizing is
+seeded by track and tick, moving a hit up to 10 ms later (drums 4 ms), never before its step.
 
 - A `PlayableGrid`'s heard bars + style + time signature + voicings + transposition and capo → the accompaniment; voice
   leading and humanizing (later only, never across a beat line backward) here. Every position is a fraction of a bar

@@ -18,13 +18,13 @@ import kotlin.math.floor
 internal data class LitStep(val bar: Int, val step: Int)
 
 /**
- * The step being heard [millisSinceBeat] after the beat [beatIndex] of the loop's bar [loopBar] was heard, at [bpm]: the
- * engine reports beats alone, and the playhead moves between them by the tempo, never past the beat's last step, so a
- * late beat holds it rather than letting it run into the next. The grid's bar is the loop's bar come round the
- * [bars] of the pattern, which the arranger loops from the loop's first bar.
+ * The step being heard [millisSinceBeat] after the beat [beatIndex] was heard in the bar [patternBar] into its section,
+ * at [bpm]: the engine reports beats alone, and the playhead moves between them by the tempo, never past the beat's last
+ * step, so a late beat holds it rather than letting it run into the next. The grid's bar is the bar into the section come
+ * round the [bars] of the pattern, which the arranger restarts where each section starts.
  */
 internal fun litStepOf(
-    loopBar: Int,
+    patternBar: Int,
     beatIndex: Int,
     millisSinceBeat: Long,
     bpm: Int,
@@ -36,7 +36,7 @@ internal fun litStepOf(
     val beatMillis = 60_000.0 / bpm
     val stepInBeat = floor(millisSinceBeat.coerceAtLeast(0) / beatMillis * stepsPerBeat).toInt().coerceAtMost(maxOf(0, stepsPerBeat.toInt() - 1))
     val step = floor(beatIndex * stepsPerBeat).toInt() + stepInBeat
-    return LitStep(bar = loopBar.mod(maxOf(1, bars)), step = step.coerceIn(0, steps - 1))
+    return LitStep(bar = patternBar.mod(maxOf(1, bars)), step = step.coerceIn(0, steps - 1))
 }
 
 /**

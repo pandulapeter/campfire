@@ -16,8 +16,8 @@ import kotlin.test.assertNull
 
 class StepPlayheadTest {
 
-    private fun lit(loopBar: Int = 0, beatIndex: Int, millis: Long, bpm: Int = 120, beats: Int = 4, steps: Int = 8, bars: Int = 1) =
-        litStepOf(loopBar = loopBar, beatIndex = beatIndex, millisSinceBeat = millis, bpm = bpm, beats = beats, steps = steps, bars = bars)
+    private fun lit(patternBar: Int = 0, beatIndex: Int, millis: Long, bpm: Int = 120, beats: Int = 4, steps: Int = 8, bars: Int = 1) =
+        litStepOf(patternBar = patternBar, beatIndex = beatIndex, millisSinceBeat = millis, bpm = bpm, beats = beats, steps = steps, bars = bars)
 
     @Test
     fun `a beat lights its first step and the playhead moves on by the tempo`() {
@@ -37,9 +37,9 @@ class StepPlayheadTest {
     }
 
     @Test
-    fun `the loop bar comes round the pattern bars`() {
-        assertEquals(1, lit(loopBar = 3, beatIndex = 0, millis = 0, bars = 2).bar)
-        assertEquals(0, lit(loopBar = 3, beatIndex = 0, millis = 0, bars = 1).bar)
+    fun `the bar into the section comes round the pattern bars`() {
+        assertEquals(1, lit(patternBar = 3, beatIndex = 0, millis = 0, bars = 2).bar)
+        assertEquals(0, lit(patternBar = 3, beatIndex = 0, millis = 0, bars = 1).bar)
     }
 
     @Test

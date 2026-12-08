@@ -90,6 +90,20 @@ class BackingLoopTest {
     }
 
     @Test
+    fun `the pattern bar each loop bar plays is how far into its section it is`() = runTest {
+        val loop = loopOf(
+            "{start_of_grid: label=\"Intro\"}",
+            "| C . . . | G . . . |",
+            "{end_of_grid}",
+            "{start_of_grid: label=\"Verse\"}",
+            "|: F . . . | C . . . :|",
+            "{end_of_grid}",
+        )!!
+        assertEquals(listOf(0, 1, 0, 1, 2, 3), loop.barsIntoSection)
+        assertEquals(loop.accompaniment.bars, loop.barsIntoSection.size)
+    }
+
+    @Test
     fun `a text with no grid plays nothing`() = runTest {
         assertNull(loopOf("{title: Nothing}", "[C]Words"))
     }

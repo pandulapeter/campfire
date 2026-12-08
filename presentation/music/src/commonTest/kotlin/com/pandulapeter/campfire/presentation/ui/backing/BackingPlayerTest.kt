@@ -199,6 +199,26 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `an edit adding a bar to a chart under a longer pattern makes the loop the chart’s length`() = runTest(UnconfinedTestDispatcher()) {
+        fun chart(vararg verse: String) = listOf(
+            "{x_campfire_backing: Test}",
+            "{x_campfire_style: name=\"Test\"}",
+            "{x_campfire_track: kick: x . . . | . x . . | . . x . | . . . x | x . . . | . x . . | . . x . | . . . x}",
+            "{start_of_grid}",
+            "| C . . . | G . . . |",
+            "{end_of_grid}",
+            "{start_of_grid}",
+            verse.joinToString(" | ", prefix = "| ", postfix = " |"),
+            "{end_of_grid}",
+        ).joinToString("\n")
+        val player = player()
+        player.start(chart("F . . .", "C . . .", "G . . ."))
+        assertEquals(5, metronome.starts.single().accompaniment?.bars)
+        player.update(chart("F . . .", "C . . .", "G . . .", "C . . ."))
+        assertEquals(6, metronome.updates.single().first.accompaniment?.bars)
+    }
+
+    @Test
     fun `an edit while nothing plays plays nothing`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.update(draft("C . . ."))

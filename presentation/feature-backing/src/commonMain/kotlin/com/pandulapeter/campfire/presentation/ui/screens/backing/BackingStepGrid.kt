@@ -170,10 +170,11 @@ private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>
             val heardAt = withFrameMillis { it }
             var millisSinceBeat = 0L
             while (true) {
-                val bpm = currentLoop?.bpm ?: break
+                val playing = currentLoop ?: break
+                val bpm = playing.bpm
                 val played = currentGrid
                 litStep = litStepOf(
-                    loopBar = loopBar,
+                    patternBar = playing.barsIntoSection.let { it.getOrNull(loopBar.mod(it.size.coerceAtLeast(1))) } ?: loopBar,
                     beatIndex = beat.beatIndex,
                     millisSinceBeat = millisSinceBeat,
                     bpm = bpm,

@@ -40,6 +40,10 @@ class BackingArrangerTest {
         return ChordProGrids.gridsOf(ChordProTransposer.transpose(song, transposition)).single().bars
     }
 
+    /** Each grid of the text the lines of [grids] make, its bars a section. */
+    private fun sections(vararg grids: String): List<List<GridPlayedBar>> =
+        ChordProGrids.gridsOf(ChordProParser.parse(grids.joinToString("\n") { "{start_of_grid}\n$it\n{end_of_grid}" })).map { it.bars }
+
     private fun style(vararg tracks: String, time: String = "4/4") =
         ChordProBacking.stylesIn((listOf("{x_campfire_style: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n")).single()
 
@@ -50,8 +54,17 @@ class BackingArrangerTest {
         capo: Int = 0,
         bpm: Int = 120,
         voicingOf: (String) -> ChordVoicing? = { null },
+    ) = arrangeSections(listOf(bars), *tracks, time = time, capo = capo, bpm = bpm, voicingOf = voicingOf)
+
+    private fun arrangeSections(
+        sections: List<List<GridPlayedBar>>,
+        vararg tracks: String,
+        time: String = "4/4",
+        capo: Int = 0,
+        bpm: Int = 120,
+        voicingOf: (String) -> ChordVoicing? = { null },
     ) = arrangeBacking(
-        bars = bars,
+        sections = sections,
         style = style(*tracks, time = time),
         setting = BackingSetting(timeSignature = TimeSignature.parse(time)!!, bpm = bpm, capo = capo),
         guitarVoicingOf = voicingOf,
@@ -129,18 +142,55 @@ class BackingArrangerTest {
         assertEquals(listOf(listOf(57, 61, 64)), arrange(bars("| G |"), "guitar: x", capo = 2).hits.placed(0))
     }
 
-    @Test
-    fun `a pattern longer than the grid plays all its bars before the loop repeats`() {
-        val accompaniment = arrange(bars("| C |"), "bass: R . . . | 5 . . .")
-        assertEquals(2, accompaniment.bars)
-        assertEquals(listOf(listOf(36), listOf(43)), accompaniment.hits.placed(0, 1920))
+    /**
+     * The pattern bar each loop bar of [sections] plays under a kick pattern of [patternBars] bars whose bar *i* hits on
+     * its step *i* alone, read off where each loop bar's one hit falls.
+     */
+    private fun patternBarsOf(sections: List<List<GridPlayedBar>>, patternBars: Int): List<Int> {
+        val pattern = (0 until patternBars).joinToString(" | ") { bar -> (0 until 8).joinToString(" ") { if (it == bar) "x" else "." } }
+        val accompaniment = arrangeSections(sections, "kick: $pattern")
+        val hits = accompaniment.hits
+        assertEquals(accompaniment.bars, hits.size)
+        hits.forEachIndexed { loopBar, hit -> assertEquals(loopBar, hit.tick / 1920) }
+        return hits.map { it.tick % 1920 / 240 }
     }
+
+    @Test
+    fun `a pattern shorter than a section comes round within it`() =
+        assertEquals(listOf(0, 1, 0), patternBarsOf(sections("| C | F | G |"), patternBars = 2))
+
+    @Test
+    fun `a pattern longer than a section plays its first bars and all of them once the section’s passes reach`() {
+        assertEquals(listOf(0, 1, 2, 3), patternBarsOf(sections("| C | F | G | C |"), patternBars = 8))
+        assertEquals((0..7).toList(), patternBarsOf(sections("|: C | F | G | C :|"), patternBars = 8))
+    }
+
+    @Test
+    fun `a pattern restarts where each section starts and the loop is the chart’s length`() {
+        assertEquals(listOf(0, 1, 2, 0, 1, 2, 3, 0, 1), patternBarsOf(sections("| C | F | G |", "| C | F | G | C | F | G |"), patternBars = 4))
+        assertEquals(listOf(0, 1, 0, 1, 2), patternBarsOf(sections("| C | G |", "| F | G | C |"), patternBars = 8))
+    }
+
+    @Test
+    fun `a pattern runs on through a section’s repeat passes`() =
+        assertEquals(listOf(0, 1, 2, 3, 0), patternBarsOf(sections("|: C | G :|", "| F |"), patternBars = 4))
+
+    @Test
+    fun `a section longer than its pattern starts the pattern again inside it`() =
+        assertEquals(List(12) { it % 8 }, patternBarsOf(sections(List(12) { "C" }.joinToString(" | ", prefix = "| ", postfix = " |")), patternBars = 8))
 
     @Test
     fun `a chart longer than a loop holds plays its first bars`() {
         val bar = bars("| C |").single()
-        val accompaniment = arrange(List(5_000) { bar }, "bass: R . . .")
-        assertEquals(4_096, accompaniment.bars)
+        val sections = listOf(List(2_500) { bar }, List(2_500) { bar })
+        assertEquals(4_096, arrangeSections(sections, "bass: R . . .").bars)
+        assertEquals(4_096, barsIntoSectionOf(sections, 4_096).size)
+    }
+
+    @Test
+    fun `a bass moves to a new section’s chord and a pad holds its chord over a section boundary`() {
+        assertEquals(listOf(31, 36), arrangeSections(sections("| G |", "| C |"), "bass: 5 . . .").singleNotes)
+        arrangeSections(sections("| G |", "| G | C |"), "pad: ~").hits.placed(0, 3840)
     }
 
     @Test
@@ -258,7 +308,7 @@ class BackingArrangerTest {
     fun `a style of another meter is not arranged and the automatic style of the grid’s meter plays`() {
         val waltz = style("bass: R . .", time = "3/4")
         val common = TimeSignature.COMMON_TIME
-        assertNull(arrangeBacking(bars("| C |"), waltz, BackingSetting(timeSignature = common, bpm = 120), guitarVoicingOf = { null }))
+        assertNull(arrangeBacking(listOf(bars("| C |")), waltz, BackingSetting(timeSignature = common, bpm = 120), guitarVoicingOf = { null }))
         val played = playedStyleOf(waltz, common)
         assertEquals(4 to 4, played.beats to played.unit)
         assertEquals(BackingPattern.Strum, played.tracks.single().pattern)

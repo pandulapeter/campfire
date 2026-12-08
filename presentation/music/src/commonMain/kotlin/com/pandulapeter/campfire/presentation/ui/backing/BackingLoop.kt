@@ -57,6 +57,8 @@ enum class BackingStyleKind {
  *
  * @param instruments The instrument of each of the accompaniment's tracks, in its order, null for one Campfire does not
  *   play: what [mixedBy] sets their levels by, so a fader changes nothing that was arranged.
+ * @param barsIntoSection The bar of the pattern each loop bar plays (how far into its section it is, round the pattern's
+ *   own length), [Accompaniment.bars] long: the bar the step grid lights.
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
@@ -64,6 +66,7 @@ data class BackingLoop(
     val timeSignature: TimeSignature,
     val styleKind: BackingStyleKind,
     val instruments: List<BackingInstrument?>,
+    val barsIntoSection: List<Int>,
 ) {
 
     /**
@@ -103,8 +106,9 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         custom != null -> BackingStyleKind.CUSTOM
         else -> BackingStyleKind.BUILT_IN
     }
+    val sections = grids.map { it.bars }
     val accompaniment = arrangeBacking(
-        bars = grids.flatMap { it.bars },
+        sections = sections,
         style = style,
         setting = BackingSetting(timeSignature = timeSignature, bpm = bpm, capo = source.pitch.capo, referencePitch = referencePitch),
         guitarVoicingOf = guitarVoicingsOf(song, storedShapes),
@@ -115,6 +119,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         timeSignature = timeSignature,
         styleKind = styleKind,
         instruments = style.tracks.map { it.kind },
+        barsIntoSection = barsIntoSectionOf(sections, accompaniment.bars),
     )
 }
 
