@@ -615,8 +615,8 @@ internal class SyncSimulation(
     /**
      * [device]'s run, however it ended, deleted no more on a side its answer did not waive than the guard lets through,
      * all its passes together: more than half of the songs and setlists its index knew at any point (at least
-     * [DeletionGuard.MIN_DELETIONS_TO_ASK]) or all of them asks, and so does any remote deletion from a device whose
-     * library listed nothing. A file a first pass brought down counts as one the run knew, so a second pass deleting it
+     * [DeletionGuard.MIN_DELETIONS_TO_ASK]) or all of them asks, as does more than half of either collection alone (at
+     * least as many), and so does any remote deletion from a device whose library listed nothing. A file a first pass brought down counts as one the run knew, so a second pass deleting it
      * again counts as well. The index a plan is made from is never larger than the one the device reported, so a count
      * that is too many against that one was too many for the plans as well.
      */
@@ -624,15 +624,20 @@ internal class SyncSimulation(
         val run = deletedByRun.remove(device) ?: return
         val index = device.documentIndexKeysOfLastAttempt.mapTo(mutableSetOf()) { it.folded() }
         val indexSize = index.size
-        val deletedLocally = run.local.count { it in index }
-        val deletedRemotely = run.remote.count { it in index }
-        fun Int.isTooMany() = this > 0 && (this == indexSize || (this >= DeletionGuard.MIN_DELETIONS_TO_ASK && this * 2 > indexSize))
+        val deletedLocally = run.local.filter { it in index }
+        val deletedRemotely = run.remote.filter { it in index }
+        // A folded key starts with its collection's id.
+        fun String.collection() = substringBefore('/')
+        val indexSizeByCollection = index.groupingBy { it.collection() }.eachCount()
+        fun Int.isTooMany(total: Int) = this >= DeletionGuard.MIN_DELETIONS_TO_ASK && this * 2 > total
+        fun List<String>.isTooMany() = isNotEmpty() && (size == indexSize || size.isTooMany(indexSize)) ||
+            groupingBy { it.collection() }.eachCount().any { (kind, count) -> count.isTooMany(indexSizeByCollection.getValue(kind)) }
         if (!run.policy.waivesLocalGuard) {
-            check(!deletedLocally.isTooMany()) { "${device.label}: $deletedLocally of $indexSize files deleted locally without asking" }
+            check(!deletedLocally.isTooMany()) { "${device.label}: ${deletedLocally.size} of $indexSize files deleted locally without asking" }
         }
         if (!run.policy.waivesRemoteGuard) {
-            check(!deletedRemotely.isTooMany()) { "${device.label}: $deletedRemotely of $indexSize files deleted remotely without asking" }
-            check(run.listsAnything || indexSize == 0 || deletedRemotely == 0) {
+            check(!deletedRemotely.isTooMany()) { "${device.label}: ${deletedRemotely.size} of $indexSize files deleted remotely without asking" }
+            check(run.listsAnything || indexSize == 0 || deletedRemotely.isEmpty()) {
                 "${device.label}: an empty library deleted from the folder without asking"
             }
         }

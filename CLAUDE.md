@@ -202,7 +202,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 ### Sync and sharing
 
 - No Campfire server. Content decides what changed, never a clock; an edit beats a deletion; a rename reaches sync as
-  delete + create; a run that would delete most of the library on either side stops and asks: `data/sync/implementation`.
+  delete + create; a run that would delete most of the library, or of its songs, setlists, or grooves, on either side
+  stops and asks: `data/sync/implementation`.
 - A shared link is a copy in the user's own Dropbox, kept current by sync, ended only by an explicit action:
   `data/sync/implementation/shared`, `ui/screens/export`.
 - Cover search and song details lookup only fill the form's draft; Save is the only write: `ui/dialogs/lookup`.

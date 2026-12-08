@@ -45,6 +45,9 @@ internal class RunDeletions {
             localDeletions = local.size,
             remoteDeletions = remote.size,
             indexSize = known.size,
+            localByCollection = local.groupingBy { it.kind }.eachCount(),
+            remoteByCollection = remote.groupingBy { it.kind }.eachCount(),
+            indexSizeByCollection = known.groupingBy { it.kind }.eachCount(),
             isLocalFolderLost = isLocalFolderLost,
             policy = policy,
         )

@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
-import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 
@@ -20,7 +20,15 @@ internal object DeletionGuard {
     const val MIN_DELETIONS_TO_ASK = 5
 
     /**
-     * The question to ask before [plan] moves, or null where it may go ahead.
+     * The question to ask before [localDeletions] documents are deleted here and [remoteDeletions] in the folder, out of
+     * the [indexSize] the index knows, or null where they may go. The counts are given rather than read from a plan, so
+     * that a run's later pass counts what its earlier ones deleted ([RunDeletions]); content files are not among them,
+     * since they follow the documents that name them, and a question about deleting much of a library counts what the
+     * user keeps: a song with three photos is one song.
+     *
+     * A side is also due where its deletions are too many of one document collection ([localByCollection] and
+     * [remoteByCollection] out of [indexSizeByCollection]), so that a large collection beside the one emptied cannot
+     * hide it; the question still names the whole side's count and the whole index.
      *
      * This device is asked about first: it is the side the user is looking at, and the one they can still fix. An
      * answer waives only the guard it was given for, so where both sides are due there are two questions, one per run -
@@ -28,38 +36,24 @@ internal object DeletionGuard {
      * missing folder, since no file is gone from both sides, and [SyncEngine] then carries out the answer about this
      * device before it returns the question about the folder.
      *
-     * @param planningIndexSize How many documents the index the plan was made from knows.
-     * @param isLocalFolderLost Whether this device listed no document at all, or [plan] deletes in the cloud what a folder
-     *   missing here held.
-     */
-    fun check(
-        plan: List<SyncOperation>,
-        planningIndexSize: Int,
-        isLocalFolderLost: Boolean,
-        policy: SyncDeletionPolicy,
-    ) = check(
-        // Content files follow the documents that name them, so a question about deleting much of a library counts what
-        // the user keeps: a song with three photos is one song.
-        localDeletions = plan.count { it is SyncOperation.DeleteLocal && it.key.kind.isDocument },
-        remoteDeletions = plan.count { it is SyncOperation.DeleteRemote && it.key.kind.isDocument },
-        indexSize = planningIndexSize,
-        isLocalFolderLost = isLocalFolderLost,
-        policy = policy,
-    )
-
-    /**
-     * The question to ask before [localDeletions] documents are deleted here and [remoteDeletions] in the
-     * folder, out of the [indexSize] the index knows, or null where they may go: what [check] of a plan asks, with the
-     * counts given, so that a run's later pass counts what its earlier ones deleted ([RunDeletions]).
+     * @param isLocalFolderLost Whether this device listed no document at all, or the plan deletes in the cloud what a
+     *   folder missing here held.
      */
     fun check(
         localDeletions: Int,
         remoteDeletions: Int,
         indexSize: Int,
+        localByCollection: Map<SyncCollection, Int>,
+        remoteByCollection: Map<SyncCollection, Int>,
+        indexSizeByCollection: Map<SyncCollection, Int>,
         isLocalFolderLost: Boolean,
         policy: SyncDeletionPolicy,
     ): SyncEngine.Result.DeletionsNeedConfirmation? {
-        if (!policy.waivesLocalGuard && indexSize > 0 && localDeletions.isTooManyToDeleteOutOf(indexSize)) {
+        fun Map<SyncCollection, Int>.isTooManyOfAnyPart() = any { (kind, count) -> count.isTooManyOfPart(indexSizeByCollection[kind] ?: 0) }
+        if (!policy.waivesLocalGuard &&
+            indexSize > 0 &&
+            (localDeletions.isTooManyToDeleteOutOf(indexSize) || localByCollection.isTooManyOfAnyPart())
+        ) {
             return SyncEngine.Result.DeletionsNeedConfirmation(
                 count = localDeletions,
                 total = indexSize,
@@ -72,7 +66,7 @@ internal object DeletionGuard {
         if (!policy.waivesRemoteGuard &&
             indexSize > 0 &&
             remoteDeletions > 0 &&
-            (isLocalFolderLost || remoteDeletions.isTooManyToDeleteOutOf(indexSize))
+            (isLocalFolderLost || remoteDeletions.isTooManyToDeleteOutOf(indexSize) || remoteByCollection.isTooManyOfAnyPart())
         ) {
             return SyncEngine.Result.DeletionsNeedConfirmation(
                 count = remoteDeletions,
@@ -93,4 +87,11 @@ internal object DeletionGuard {
      */
     internal fun Int.isTooManyToDeleteOutOf(total: Int) =
         this > 0 && (this == total || (this >= MIN_DELETIONS_TO_ASK && this * 2 > total))
+
+    /**
+     * Whether [this] many deletions are too many of a collection of [total] documents: the proportional rule of
+     * [isTooManyToDeleteOutOf] alone. Its "all of it" clause stays the whole index's, since applied to one collection it
+     * would ask every time someone deletes their only groove or their two setlists.
+     */
+    internal fun Int.isTooManyOfPart(total: Int) = this >= MIN_DELETIONS_TO_ASK && this * 2 > total
 }

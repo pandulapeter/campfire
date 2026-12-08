@@ -35,8 +35,9 @@
   file system that tells them apart. The index records the revision the download fetched. Every local change happens under `LibraryFileLock`,
   which the repositories hold from their check to their write, so a save is never overwritten or deleted silently.
 - **Deletion guard** (`DeletionGuard`): a plan stops with `Result.DeletionsNeedConfirmation` if its deletions on one
-  side exceed half the index (at least `MIN_DELETIONS_TO_ASK`) or are all of it, or if it would delete remotely while
-  the local listing holds no document, or what a collection's missing folder held (it lists as empty everywhere; the app
+  side exceed half the index (at least `MIN_DELETIONS_TO_ASK`) or are all of it, or exceed half of one document
+  collection's part of it (at least `MIN_DELETIONS_TO_ASK`), since a large collection beside the one emptied would
+  hide it, or if it would delete remotely while the local listing holds no document, or what a collection's missing folder held (it lists as empty everywhere; the app
   never removes one, so a folder emptied file by file does not ask).
   - The missing folders asked about stay in the index (`SyncIndexDocument.missingFolders`) until a run completes: a save
     made while the question is open makes the folder again.

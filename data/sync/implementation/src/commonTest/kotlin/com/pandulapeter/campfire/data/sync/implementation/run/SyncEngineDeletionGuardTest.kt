@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.sync.implementation.FakeLibraryFileLocalSo
 import com.pandulapeter.campfire.data.sync.implementation.FakeSyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.GIG
 import com.pandulapeter.campfire.data.sync.implementation.GIG_COPY
+import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 import com.pandulapeter.campfire.data.sync.implementation.indexOf
 import com.pandulapeter.campfire.data.sync.implementation.librarySongs
@@ -266,6 +267,46 @@ class SyncEngineDeletionGuardTest {
 
         assertEquals(2, assertIs<SyncEngine.Result.Completed>(result).summary.deletedRemotely)
         assertEquals(songs.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `an emptied songs folder beside many grooves stops and asks`() = runTest {
+        val songs = librarySongs(10)
+        val grooves = (1..12).associate { SyncKey(kind = LibraryCollections.GROOVES, name = "groove_$it.groove") to "Groove $it".encodeToByteArray() }
+        val provider = FakeSyncProvider(files = songs + grooves)
+
+        val result = synchronize(FakeLibraryFileLocalSource(files = grooves), provider, syncedIndexOf(songs + grooves))
+
+        assertEquals(
+            SyncEngine.Result.DeletionsNeedConfirmation(count = 10, total = 22, direction = SyncDeletionDirection.REMOTE),
+            result,
+        )
+        assertEquals((songs + grooves).keys, provider.files.keys)
+    }
+
+    /** The rule's cost, on purpose: a tidy-up of a small collection elsewhere is asked about on the device that follows. */
+    @Test
+    fun `most of a small collection deleted elsewhere asks on the device that follows`() = runTest {
+        val songs = librarySongs(30)
+        val setlists = (1..6).associate { SyncKey(kind = LibraryCollections.SETLISTS, name = "set_$it.setlist.json") to "{}".encodeToByteArray() }
+        val library = songs + setlists
+
+        val gone = setlists.keys.take(5).toSet()
+        val local = FakeLibraryFileLocalSource(files = library)
+        val result = synchronize(local, FakeSyncProvider(files = library - gone), syncedIndexOf(library))
+
+        assertEquals(
+            SyncEngine.Result.DeletionsNeedConfirmation(count = 5, total = 36, direction = SyncDeletionDirection.LOCAL),
+            result,
+        )
+        assertEquals(library.keys, local.files.keys)
+
+        val fewer = setlists.keys.take(4).toSet()
+        val following = FakeLibraryFileLocalSource(files = library)
+        val completed = synchronize(following, FakeSyncProvider(files = library - fewer), syncedIndexOf(library))
+
+        assertEquals(4, assertIs<SyncEngine.Result.Completed>(completed).summary.deletedLocally)
+        assertEquals((library - fewer).keys, following.files.keys)
     }
 
     @Test

@@ -9,9 +9,8 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.run
 
-import com.pandulapeter.campfire.data.sync.implementation.SyncKey
-import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
+import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionDirection
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import kotlin.test.Test
@@ -92,23 +91,62 @@ class DeletionGuardTest {
         assertNull(check(localDeletions = 6, total = 10, policy = SyncDeletionPolicy.DELETE_LOCALLY))
     }
 
+    @Test
+    fun `most of one collection beside a larger one asks on either side`() {
+        val index = mapOf(LibraryCollections.SONGS to 10, LibraryCollections.GROOVES to 12)
+
+        assertEquals(question(10, 22, SyncDeletionDirection.LOCAL), check(local = mapOf(LibraryCollections.SONGS to 10), index = index))
+        assertEquals(question(10, 22, SyncDeletionDirection.REMOTE), check(remote = mapOf(LibraryCollections.SONGS to 10), index = index))
+    }
+
+    @Test
+    fun `all of a collection of fewer than five goes ahead`() {
+        val index = mapOf(LibraryCollections.SONGS to 20, LibraryCollections.GROOVES to 4)
+
+        assertNull(check(local = mapOf(LibraryCollections.GROOVES to 4), index = index))
+        assertNull(check(remote = mapOf(LibraryCollections.GROOVES to 4), index = index))
+    }
+
+    @Test
+    fun `six of ten grooves beside many songs ask`() {
+        val index = mapOf(LibraryCollections.SONGS to 30, LibraryCollections.GROOVES to 10)
+
+        assertEquals(question(6, 40, SyncDeletionDirection.LOCAL), check(local = mapOf(LibraryCollections.GROOVES to 6), index = index))
+        assertNull(check(local = mapOf(LibraryCollections.GROOVES to 5), index = index))
+    }
+
+    /** Deletions of songs alone, out of an index of songs alone, where the rule for one collection is the whole one's. */
     private fun check(
         localDeletions: Int = 0,
         remoteDeletions: Int = 0,
         total: Int,
         isLocalFolderLost: Boolean = false,
         policy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
+    ) = check(
+        local = mapOf(LibraryCollections.SONGS to localDeletions),
+        remote = mapOf(LibraryCollections.SONGS to remoteDeletions),
+        index = mapOf(LibraryCollections.SONGS to total),
+        isLocalFolderLost = isLocalFolderLost,
+        policy = policy,
+    )
+
+    private fun check(
+        local: Map<SyncCollection, Int> = emptyMap(),
+        remote: Map<SyncCollection, Int> = emptyMap(),
+        index: Map<SyncCollection, Int>,
+        isLocalFolderLost: Boolean = false,
+        policy: SyncDeletionPolicy = SyncDeletionPolicy.ASK,
     ) = DeletionGuard.check(
-        plan = List(localDeletions) { SyncOperation.DeleteLocal(key(it)) } +
-            List(remoteDeletions) { SyncOperation.DeleteRemote(key(100 + it), revision = "r") } +
-            SyncOperation.Upload(key(1_000), expectedRevision = null),
-        planningIndexSize = total,
+        localDeletions = local.values.sum(),
+        remoteDeletions = remote.values.sum(),
+        indexSize = index.values.sum(),
+        localByCollection = local,
+        remoteByCollection = remote,
+        indexSizeByCollection = index,
         isLocalFolderLost = isLocalFolderLost,
         policy = policy,
     )
 
     private fun question(count: Int, total: Int, direction: SyncDeletionDirection) =
         SyncEngine.Result.DeletionsNeedConfirmation(count = count, total = total, direction = direction)
-
-    private fun key(number: Int) = SyncKey(kind = LibraryCollections.SONGS, name = "song_$number.cho")
 }
