@@ -250,6 +250,22 @@ class LibraryMoveTest {
     }
 
     @Test
+    fun `a device that moved and disconnects again before any run takes its own note as read where it returns`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { documents[LibraryMovedNote.FILE_NAME] = note("moved") to "r9" }
+        val stateLocalSource = FakeSyncIndexLocalSource().apply { isArrivingFromMove = true }
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+
+        repository.disconnect()
+        assertTrue(stateLocalSource.isArrivingFromMove)
+        provider.connected = true
+        val restarted = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        restarted.restore {}
+
+        assertNull(restarted.run().libraryMovedNotice)
+    }
+
+    @Test
     fun `the mark of a move is crossed off by the first completed run so a note written after it shows`() = runTest {
         val provider = FakeSyncProvider(account = TEST_ACCOUNT)
         val stateLocalSource = FakeSyncIndexLocalSource().apply { isArrivingFromMove = true }

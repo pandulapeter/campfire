@@ -354,7 +354,10 @@ internal class SyncConnectionManager(
             runner.withRunLock {
                 indexStore.clear()
                 forgetSteps()
-                quietly("note how the sync connection ended") { syncIndexLocalSource.setArrivingFromMove(isMoving || wasMoveNoticeShown) }
+                // A mark no run has crossed off yet stays: the connection it was left for ended before it read the folder.
+                quietly("note how the sync connection ended") {
+                    syncIndexLocalSource.setArrivingFromMove(isMoving || wasMoveNoticeShown || syncIndexLocalSource.isArrivingFromMove())
+                }
                 connectionBefore.forget()
                 stateHolder.update { SyncState.Disconnected }
             }
