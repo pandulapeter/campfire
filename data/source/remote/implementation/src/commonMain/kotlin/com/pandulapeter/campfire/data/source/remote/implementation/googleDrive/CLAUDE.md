@@ -72,8 +72,9 @@ platform's keys are complete
 - **Sign-in** (D2 of the plan at `c95eeaf34`): iOS, the desktop, and the web take a consent page with
   PKCE, `access_type=offline` and `prompt=consent` (without both a second consent brings no refresh token), the secret
   in the exchange and every renewal on the desktop and the web, none on iOS. Android has no redirect: Identity Services
-  grants a token (`completeNativeAuthorization`), the account is stored without a refresh token and pinned by its email
-  for every later token (`PlatformTokens`). Either way the answer must name `drive.file` and the account is read
+  grants a token (`completeNativeAuthorization`) for the account picked in its own choice, which Connect makes it offer
+  where the device has several by forgetting the one it remembers (`PlayServicesAuthorization`); the account is stored
+  without a refresh token and pinned by its email for every later token (`PlatformTokens`). Either way the answer must name `drive.file` and the account is read
   (`about.get`, retried like any call) before anything is stored, and a connection made or ended forgets this process's
   folders, names, ids, and overlay, which belong to the account before.
 - **`googleDriveSyncProvider` is the one public way in**, for the app's wiring and other modules' tests alike; the class

@@ -102,9 +102,9 @@ internal class AndroidSyncAuthenticator(
     }
 
     /**
-     * Silent where the grant stands (connecting again, or after the process died during the consent); otherwise the
-     * consent goes to the activity and its answer comes back through [onConsentResult]. The user backing out of it is a
-     * cancelled result; a failure Play services report says why.
+     * Play services' account choice (where the device has several Google accounts) and consent go to the activity as one
+     * screen, and its answer comes back through [onConsentResult]; silent where neither is needed. The user backing out of
+     * either is a cancelled result; a failure Play services report says why.
      */
     override suspend fun authorizeNatively(scopes: List<String>): SyncAuthenticator.AuthorizationOutcome = try {
         when (val answer = playServices.authorize(scopes, account = null)) {

@@ -29,8 +29,9 @@
   view model (the rest of sign-in: `data/source/remote/implementation/CLAUDE.md`).
 - Google Drive signs in through Play services, not a redirect: the activity launches the consent screens
   `syncConsentRequests` hands it (`StartIntentSenderForResult`, registered so a rotation keeps the result) and hands each
-  result to `onSyncConsentResult`. Killed during the consent, nothing is restored: the user taps Connect again, which is
-  silent once the grant was given. Without Play services the device offers no Google Drive.
+  result to `onSyncConsentResult`. Killed during the consent, nothing is restored: the user taps Connect again, which asks
+  only for the account (where the device has several) once the grant was given. Without Play services the device offers
+  no Google Drive.
 
 - **The screen tour** (`ScreenTourStart.kt`, `ScreenTour`) replaces the start when the system property
   `debug.campfire.screen_tour` is `true`, which only the shell sets (`start_android_release_build.sh`), and ends the

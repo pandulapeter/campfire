@@ -62,10 +62,14 @@ internal class PlayServicesAuthorization(
 
     /**
      * Asks for [scopes], for [account] where one is named (an email address, pinned so another account signed in on the
-     * device is never used), else for whichever the user picks in the consent. Any failure of Play services itself (busy,
-     * updating, offline) is [SyncNetworkException]: only an answer asking for the user's consent says the grant is gone.
+     * device is never used), else for whichever the user picks in Play services' own account choice ahead of the consent
+     * ([forgetRememberedAccount]). Any failure of Play services itself (busy, updating, offline) is [SyncNetworkException]:
+     * only an answer asking for the user's consent says the grant is gone.
      */
     suspend fun authorize(scopes: List<String>, account: String?): Answer {
+        if (account == null) {
+            forgetRememberedAccount()
+        }
         val request = AuthorizationRequest.Builder()
             .setRequestedScopes(scopes.map(::Scope))
             .apply { if (account != null) setAccount(Account(account, GOOGLE_ACCOUNT_TYPE)) }
@@ -79,6 +83,26 @@ internal class PlayServicesAuthorization(
         }
         val pendingIntent = result.pendingIntent
         return if (result.hasResolution() && pendingIntent != null) Answer.NeedsConsent(pendingIntent) else Answer.Granted(result)
+    }
+
+    /**
+     * Play services remember the account an app was last authorized for and, asked with none, go straight to its consent,
+     * so a device with two Google accounts could never pick the other one (measured, API 30). Signing out forgets it, and
+     * the authorization opens with Play services' account choice where the device has several accounts, as on a first
+     * connection. Not the system's account picker (`AccountManager.newChooseAccountIntent`): it lists even a single
+     * account, and no app can count the device's accounts without seeing them all. The sign-in client is deprecated in
+     * favour of Credential Manager, a library this one call does not justify. A failure only costs the choice.
+     */
+    @Suppress("DEPRECATION")
+    private suspend fun forgetRememberedAccount() {
+        try {
+            Identity.getSignInClient(context).signOut().await()
+            logger.log("Google's remembered account was forgotten, so the sign-in asks which account to use.")
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            logger.log("Could not forget Google's remembered account, so the sign-in may skip the account choice: ${exception::class.simpleName}")
+        }
     }
 
     /** The answer the consent screen sent back to the activity; throws `ApiException` where Play services report a failure. */
