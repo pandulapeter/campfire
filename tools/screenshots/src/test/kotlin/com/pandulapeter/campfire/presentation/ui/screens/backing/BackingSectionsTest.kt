@@ -27,11 +27,16 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_add_bar
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_bar
+import com.pandulapeter.campfire.presentation.resources.backing_bar_halves
 import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
+import com.pandulapeter.campfire.presentation.resources.backing_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_other_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.duplicate
 import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
@@ -152,6 +157,38 @@ internal class BackingSectionsTest {
         tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
         waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.map { it.label }?.let { it.size == 2 && it.last() == BRIDGE } == true }
         assertEquals(listOf(first, BRIDGE), headsOnLane(first, BRIDGE))
+    }
+
+    @Test
+    fun `a section played twice is duplicated and its bars are added to, divided, halved, and repeated`() = runAppTest {
+        openBacking()
+        val first = string(Res.string.backing_section_untitled, 1)
+        fun sections() = draft()?.let { ChordProGridSections.sectionsOf(it) }.orEmpty()
+        openSheetOf(first)
+        tap(hasText("2") and hasClickAction() and inSheet)
+        waitForLibrary { sections().singleOrNull()?.passes == 2 }
+        tap(hasText(string(Res.string.duplicate)) and hasClickAction() and inSheet)
+        waitForLibrary { sections().map { it.passes } == listOf(2, 2) }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+
+        val bars = sections().first().bars.size
+        val addBar = onAllNodes(hasContentDescription(string(Res.string.backing_add_bar)) and hasClickAction())[0]
+        addBar.performScrollTo()
+        addBar.performClick()
+        waitForLibrary { sections().first().bars.size == bars + 1 }
+
+        val firstBar = hasContentDescription(string(Res.string.backing_bar, 1)) and hasClickAction() and !inSheet
+        onNode(firstBar).performScrollTo()
+        tap(firstBar)
+        tap(hasText("2") and hasClickAction() and inSheet)
+        waitForLibrary { sections().first().bars.first().cells.size == 2 }
+        tap(hasText(string(Res.string.backing_bar_halves)) and inSheet)
+        waitForLibrary { sections().first().bars.first().cells.any { it.size == 2 } }
+        val repeatBar = hasText(string(Res.string.backing_repeat_bar)) and hasClickAction() and inSheet
+        onNode(repeatBar).performScrollTo()
+        tap(repeatBar)
+        waitForLibrary { sections().first().bars.size == bars + 2 }
     }
 
     /** A section's name on the lane, which opens its sheet. */
