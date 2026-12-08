@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.backing
+package com.pandulapeter.campfire.presentation.ui.groovePicker
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,7 +68,7 @@ import org.jetbrains.compose.resources.painterResource
  * @param choices Null until the built-ins are read, so that a line saying none fits never flashes in a meter that has some.
  */
 @Composable
-internal fun GroovePickerSheet(
+fun GroovePickerSheet(
     choices: GrooveChoices?,
     style: BackingStyle?,
     origin: GrooveOrigin?,
