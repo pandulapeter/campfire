@@ -571,7 +571,7 @@ internal class BackingFlowTest {
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(trackHead(mandolin)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(trackHead(guitar)).fetchSemanticsNodes().isEmpty(), "The guitar row kept its name.")
-        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("mandolin") == true }
+        waitForLibrary { storedBackingDraft()?.contains("mandolin") == true }
     }
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */

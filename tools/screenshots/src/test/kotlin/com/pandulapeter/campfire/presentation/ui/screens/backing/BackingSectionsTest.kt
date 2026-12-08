@@ -207,11 +207,9 @@ internal class BackingSectionsTest {
 
     @Test
     fun `a section whose repeats are written in its bars says so instead of offering how many times it plays`() = runAppTest(
-        extraPreferences = mapOf(
-            "backingDraft" to JsonPrimitive(
-                BackingDraftText.of(bpm = 120, style = null).substringBefore("{start_of_grid}") +
-                    "{start_of_grid: label=\"$VERSE\"}\n| G . . . |: C . . . :| D . . . |\n{end_of_grid}\n",
-            ),
+        preferenceFiles = mapOf(
+            BACKING_DRAFT_FILE to BackingDraftText.of(bpm = 120, style = null).substringBefore("{start_of_grid}") +
+                "{start_of_grid: label=\"$VERSE\"}\n| G . . . |: C . . . :| D . . . |\n{end_of_grid}\n",
         ),
     ) {
         openBacking()
