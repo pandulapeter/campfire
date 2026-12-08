@@ -802,7 +802,7 @@ section while practicing it.
   offered in a strummed track's cell dropdown. An older reader takes them as steps it cannot read (rests, the track not
   editable there): it plays less and loses nothing. Then whether the chord lane shows and edits a grid's strum row,
   which would give a `strum` track a use on the groovebox (today the lane leaves the row out, so one plays plain
-  downstrokes, and the built-in Strum style is written in steps instead); a track on `strum` stays addable only if it does.
+  downstrokes, and the built-in Strum style is written in steps instead); Add track offers a `strum` track only if it does.
 - **Swing**: a style's `swing` (a share of the off-beat's delay, eighths or sixteenths, as the style's resolution
   says), written in the file since it is the music's; the arranger moves the off-beat steps, humanizing still only
   later. A control on the groovebox beside the time signature.
