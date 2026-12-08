@@ -35,7 +35,8 @@
     (connected, or `ConnectionFailed` with credentials; a failed first connection stores none, and nothing would forget
     what it noted), since another device may have shared the item since the mirror was read. A deletion the mirror (as
     the journal would leave it) does not name is a `StopItem` by name, a deleted library adds a `StopAll`; both are
-    resolved against the list when applied, which the applier then reads first (for any stop). Without credentials,
+    resolved against the list when applied, which the applier then reads first (for any stop; where it is of a later
+    version, a `Stop` still deletes its copy, asked without a link, and stays in the journal). Without credentials,
     only what the mirror names is noted.
   - A `Rename` names its share (`shareId`) where the mirror knew it, and moves only that one. Accepted edges: a
     `StopAll` applied late also stops a share another device made after the deletion; a `Rename` without a `shareId`

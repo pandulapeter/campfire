@@ -49,11 +49,14 @@ internal class SharedLinksJournalApplier(
             val pending = journal.load()
             // Only a stop needs the list: to say which shares a stop by name or of everything stops, and the link of each,
             // by which a service may find a copy no listing shows yet. The final edit reads it again, and removes by id, so
-            // a list that changes in between is still edited right.
+            // a list that changes in between is still edited right. A list of a later version is left alone, but a stop by
+            // id still deletes its copy, asked without a link: nothing else here ends the link of a deleted item until
+            // this version is updated, and the entry stays in the journal, since the edit writes nothing.
+            val isResolvedByList = pending.any { it is SharedLinksJournal.Entry.StopItem || it == SharedLinksJournal.Entry.StopAll }
             val document = if (pending.any { it !is SharedLinksJournal.Entry.Rename }) {
                 when (val read = registry.read(folder)) {
                     is SharedLinksRegistry.Read.Readable -> read.document
-                    is SharedLinksRegistry.Read.FromNewerVersion -> return@whileApplying null
+                    is SharedLinksRegistry.Read.FromNewerVersion -> if (isResolvedByList) return@whileApplying null else SharedLinksDocument()
                 }
             } else {
                 SharedLinksDocument()

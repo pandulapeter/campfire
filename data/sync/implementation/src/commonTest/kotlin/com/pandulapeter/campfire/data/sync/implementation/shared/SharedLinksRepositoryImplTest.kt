@@ -371,10 +371,29 @@ class SharedLinksRepositoryImplTest {
         repository.stopSharingDeleted(SharedLinkKind.SONG, "deleted.cho")
         runCurrent()
 
-        assertEquals(listOf("id-${stopped.shareId}", "key"), provider.sharedDeletionLinkParts[stopped.shareId])
-        assertEquals(linkParts[deleted.shareId], provider.sharedDeletionLinkParts[deleted.shareId])
-        assertEquals(listOf("id-${deleted.shareId}", "key"), linkParts[deleted.shareId])
+        // Every deletion of each, the one before its entry goes and the one after alike, asks by the link.
+        listOf(stopped.shareId, deleted.shareId).forEach { shareId ->
+            val asked = provider.sharedDeletions.filter { it.first == shareId }.map { it.second }
+            assertTrue(asked.isNotEmpty())
+            assertEquals(List(asked.size) { listOf("id-$shareId", "key") }, asked)
+            assertEquals(listOf("id-$shareId", "key"), linkParts[shareId])
+        }
         assertTrue(provider.sharedFiles.isEmpty())
+    }
+
+    @Test
+    fun `a deleted shared item still ends its link where the list is of a newer version and its stop waits in the journal`() = runTest {
+        val provider = FakeSyncProvider()
+        val localSource = FakeSharedLinksLocalSource()
+        val repository = repository(provider, localSource = localSource)
+        val deleted = assertIs<CreateShareResult.Shared>(repository.share(SharedLinkKind.SONG, "deleted.cho", "Deleted")).share
+        provider.writeDocumentElsewhere(SharedLinksFormat.NAME, """{"version": 2, "links": "elsewhere"}""".encodeToByteArray())
+
+        repository.stopSharingDeleted(SharedLinkKind.SONG, "deleted.cho")
+        runCurrent()
+
+        assertTrue(provider.sharedFiles.isEmpty())
+        assertTrue(localSource.journal.orEmpty().contains(deleted.shareId))
     }
 
     @Test
