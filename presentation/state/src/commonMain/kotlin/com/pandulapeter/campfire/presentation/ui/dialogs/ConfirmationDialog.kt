@@ -9,8 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +55,8 @@ fun ConfirmationDialog(
             ) { Text(confirmLabel) }
         },
         dismissButton = {
-            Row {
+            // Wrapped, never squeezed: a long extra button on a narrow window would leave the dismiss button no width.
+            FlowRow(horizontalArrangement = Arrangement.End) {
                 extraButton?.invoke()
                 TextButton(onClick = onDismiss) { Text(dismissLabel) }
             }
