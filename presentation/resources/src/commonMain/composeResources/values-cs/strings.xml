@@ -1839,6 +1839,7 @@
     <string name="backing_save_as_new">Uložit jako nový…</string>
     <string name="backing_save_as_song">Uložit jako píseň…</string>
     <string name="backing_start_over">Začít znovu</string>
+    <string name="backing_new_groove">Nový rytmus</string>
     <string name="backing_save_as_new_title">Uložit jako nový rytmus</string>
     <string name="backing_save_as_song_title">Uložit jako píseň</string>
     <string name="backing_groove_name">Název</string>
@@ -1852,5 +1853,6 @@
     <string name="backing_groove_titled">Rytmus · %1$s</string>
     <string name="backing_groove_edited">Rytmus · %1$s *</string>
     <string name="shortcut_backing_save">Uložit rytmus</string>
+    <string name="shortcut_backing_save_as_new">Uložit rytmus jako nový</string>
     <string name="backing_actions">Akce rytmu</string>
 </resources>

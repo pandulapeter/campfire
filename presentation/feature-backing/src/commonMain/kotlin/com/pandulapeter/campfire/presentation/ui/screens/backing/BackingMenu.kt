@@ -31,9 +31,9 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The transport pill's last button, a three-dot menu now that it holds more than the Preferences: Save (Ctrl / Cmd + S,
- * Save as new… where the groove has no library file to write over), Save as new…, Save as song…, Start over (the
- * starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu: the pill
- * has no room for more buttons.
+ * Save as new… where the groove has no library file to write over), Save as new… (Ctrl / Cmd + Shift + S), Save as
+ * song…, Start over (the starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry
+ * stays in the menu: the pill has no room for more buttons.
  */
 @Composable
 internal fun BackingMenu(
@@ -60,6 +60,7 @@ internal fun BackingMenu(
         ActionsMenuItem(
             title = stringResource(Res.string.backing_save_as_new),
             icon = painterResource(Res.drawable.ic_duplicate),
+            shortcut = KeyShortcut.SAVE_AS_NEW,
             isAlwaysInMenu = true,
             onClick = onSaveAsNew,
         ),

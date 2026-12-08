@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components.shortcuts
 
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
+import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.shortcut_metronome
 import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
 import kotlin.test.Test
@@ -176,5 +177,14 @@ class ShortcutListingTest {
         val listed = backing.rows.flatMap { it.shortcuts }
         assertTrue(listOf(KeyShortcut.UNDO, KeyShortcut.REDO, KeyShortcut.REDO_ALTERNATE).all { it in listed })
         assertFalse(ShortcutScope.BACKING in listed(AppBuild.WINDOWS, everything.copy(areBackingTracksEnabled = false)).map { it.scope })
+    }
+
+    @Test
+    fun `the backing group lists Save as new beside Save but not on the web`() {
+        val backing = listed(AppBuild.WINDOWS).single { it.scope == ShortcutScope.BACKING }.rows.flatMap { it.shortcuts }
+        assertTrue(KeyShortcut.SAVE in backing && KeyShortcut.SAVE_AS_NEW in backing)
+        val web = listed(AppBuild.WEB).single { it.scope == ShortcutScope.BACKING }.rows.flatMap { it.shortcuts }
+        assertFalse(KeyShortcut.SAVE_AS_NEW in web)
+        assertEquals(Res.string.shortcut_backing_save_as_new, KeyShortcut.SAVE_AS_NEW.descriptionIn(ShortcutScope.BACKING, everything))
     }
 }

@@ -48,8 +48,18 @@ enum class KeyShortcut(
     FIND(KeyChord.command(Key.F, "F"), ShortcutScope.MAIN_SCREENS, alsoIn = setOf(ShortcutScope.EDITOR)),
     REPLACE(KeyChord.command(Key.R, "R"), ShortcutScope.EDITOR),
 
-    /** Saves a sheet or the editor; on song details and a setlist, Share or export. */
-    SAVE(KeyChord.command(Key.S, "S"), ShortcutScope.APP, alsoIn = setOf(ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.EDITOR, ShortcutScope.BACKING)),
+    /** Saves a sheet or the editor; on song details and a setlist, Share or export. Without Shift, which is [SAVE_AS_NEW]. */
+    SAVE(
+        KeyChord.command(Key.S, "S", shift = KeyChord.Shift.ABSENT),
+        ShortcutScope.APP,
+        alsoIn = setOf(ShortcutScope.LISTS, ShortcutScope.SONG, ShortcutScope.EDITOR, ShortcutScope.BACKING),
+    ),
+
+    /**
+     * The Backing screen's Save as new…, the key desktop programs save a copy by. Not on the web, where Edge's web capture
+     * and Firefox's screenshot take it before the page hears it.
+     */
+    SAVE_AS_NEW(KeyChord.command(Key.S, "S", shift = KeyChord.Shift.REQUIRED), ShortcutScope.BACKING, ShortcutPlatforms.NOT_WEB),
     EDIT(KeyChord.command(Key.E, "E"), ShortcutScope.SONG),
     PASTE(KeyChord.command(Key.V, "V"), ShortcutScope.LISTS),
     ZOOM_IN(KeyChord.command(Key.Equals, "+", alternates = setOf(Key.Plus, Key.NumPadAdd)), ShortcutScope.SONG),

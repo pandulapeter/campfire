@@ -1784,6 +1784,7 @@
     <string name="backing_save_as_new">Salvar como novo…</string>
     <string name="backing_save_as_song">Salvar como música…</string>
     <string name="backing_start_over">Recomeçar</string>
+    <string name="backing_new_groove">Novo ritmo</string>
     <string name="backing_save_as_new_title">Salvar como novo ritmo</string>
     <string name="backing_save_as_song_title">Salvar como música</string>
     <string name="backing_groove_name">Nome</string>
@@ -1797,5 +1798,6 @@
     <string name="backing_groove_titled">Ritmo · %1$s</string>
     <string name="backing_groove_edited">Ritmo · %1$s *</string>
     <string name="shortcut_backing_save">Salvar o ritmo</string>
+    <string name="shortcut_backing_save_as_new">Salvar o ritmo como novo</string>
     <string name="backing_actions">Ações do ritmo</string>
 </resources>

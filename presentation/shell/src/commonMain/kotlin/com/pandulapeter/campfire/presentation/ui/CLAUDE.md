@@ -14,7 +14,7 @@ The view model facade and the composition root. The view model's holders are `:p
 
 ## `CampfireApp`
 
-- **App-wide shortcuts** (`AppKeyboardShortcuts.kt`, `AppShortcuts.kt`): Ctrl / Cmd + F, V, plus, minus, zero, N, A, S,
+- **App-wide shortcuts** (`AppKeyboardShortcuts.kt`, `AppShortcuts.kt`): Ctrl / Cmd + F, V, plus, minus, zero, N, A, S, Shift + S,
   1 to 8, and slash, and M, T, U, and `?`, are heard at the root after everything under it, on every platform with a
   keyboard that has them (`KeyShortcut.platforms`); the root takes the focus whenever nothing under it holds it (not
   under a dialog or menu), since keys travel only along the focus path. A held key acts once; the keys held are

@@ -1783,6 +1783,7 @@
     <string name="backing_save_as_new">Αποθήκευση ως νέου…</string>
     <string name="backing_save_as_song">Αποθήκευση ως τραγουδιού…</string>
     <string name="backing_start_over">Από την αρχή</string>
+    <string name="backing_new_groove">Νέος ρυθμός</string>
     <string name="backing_save_as_new_title">Αποθήκευση ως νέου ρυθμού</string>
     <string name="backing_save_as_song_title">Αποθήκευση ως τραγουδιού</string>
     <string name="backing_groove_name">Όνομα</string>
@@ -1796,5 +1797,6 @@
     <string name="backing_groove_titled">Ρυθμός · %1$s</string>
     <string name="backing_groove_edited">Ρυθμός · %1$s *</string>
     <string name="shortcut_backing_save">Αποθήκευση του ρυθμού</string>
+    <string name="shortcut_backing_save_as_new">Αποθήκευση του ρυθμού ως νέου</string>
     <string name="backing_actions">Ενέργειες ρυθμού</string>
 </resources>

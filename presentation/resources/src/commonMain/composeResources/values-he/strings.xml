@@ -1843,6 +1843,7 @@
     <string name="backing_save_as_new">שמירה כחדש…</string>
     <string name="backing_save_as_song">שמירה כשיר…</string>
     <string name="backing_start_over">התחלה מחדש</string>
+    <string name="backing_new_groove">קצב חדש</string>
     <string name="backing_save_as_new_title">שמירה כקצב חדש</string>
     <string name="backing_save_as_song_title">שמירה כשיר</string>
     <string name="backing_groove_name">שם</string>
@@ -1856,5 +1857,6 @@
     <string name="backing_groove_titled">קצב · %1$s</string>
     <string name="backing_groove_edited">קצב · %1$s *</string>
     <string name="shortcut_backing_save">שמירת הקצב</string>
+    <string name="shortcut_backing_save_as_new">שמירת הקצב כחדש</string>
     <string name="backing_actions">פעולות קצב</string>
 </resources>

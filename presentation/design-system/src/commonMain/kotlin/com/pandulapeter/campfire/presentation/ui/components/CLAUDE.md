@@ -31,7 +31,8 @@ The shared building blocks of the screens; subpackages with something to say hav
   (`LocalShowsShortcutHints`), Apple's symbols on an Apple keyboard (`⌘S`), names translated elsewhere (`Strg+S`).
   **The table's platform column** (`ShortcutPlatforms`) says where a shortcut works: elsewhere it matches nothing and
   shows no hint. The web has no Ctrl / Cmd + N (Chrome opens a window before the page hears it) and no Ctrl / Cmd +
-  Shift + I (the editor's Image; the browsers' developer tools); Ctrl / Cmd + 1 to 8 and Shift + F10 (a right click's
+  Shift + I (the editor's Image; the browsers' developer tools) or S (the Backing screen's Save as new; Edge's web
+  capture, Firefox's screenshot); Ctrl / Cmd + 1 to 8 and Shift + F10 (a right click's
   menu, heard by `onContextClick`) are the desktop's and the web's only.
 - **Its scope column** (`ShortcutScope`) is where the keys are heard and the group the **shortcuts sheet**
   (`dialogs/shortcuts`, Ctrl / Cmd + slash or `?`) and the system lists (Android's Meta + /, iOS's Command-hold overlay,

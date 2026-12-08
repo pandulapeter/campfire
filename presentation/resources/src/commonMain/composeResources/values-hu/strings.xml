@@ -1782,6 +1782,7 @@
     <string name="backing_save_as_new">Mentés újként…</string>
     <string name="backing_save_as_song">Mentés dalként…</string>
     <string name="backing_start_over">Újrakezdés</string>
+    <string name="backing_new_groove">Új ritmus</string>
     <string name="backing_save_as_new_title">Mentés új ritmusként</string>
     <string name="backing_save_as_song_title">Mentés dalként</string>
     <string name="backing_groove_name">Név</string>
@@ -1795,5 +1796,6 @@
     <string name="backing_groove_titled">Ritmus · %1$s</string>
     <string name="backing_groove_edited">Ritmus · %1$s *</string>
     <string name="shortcut_backing_save">A ritmus mentése</string>
+    <string name="shortcut_backing_save_as_new">A ritmus mentése újként</string>
     <string name="backing_actions">Ritmusműveletek</string>
 </resources>

@@ -69,8 +69,19 @@ class KeyChordTest {
     }
 
     @Test
+    fun `Ctrl or Cmd with Shift and S saves as new where Save refuses Shift - everywhere but the web - whose browsers own it`() {
+        assertTrue(KeyShortcut.SAVE_AS_NEW.chord.matches(Key.S, isCtrlOrMeta = true, isShift = true, isAlt = false))
+        assertFalse(KeyShortcut.SAVE_AS_NEW.chord.matches(Key.S, isCtrlOrMeta = true, isShift = false, isAlt = false))
+        assertFalse(KeyShortcut.SAVE.chord.matches(Key.S, isCtrlOrMeta = true, isShift = true, isAlt = false))
+        assertTrue(KeyShortcut.SAVE.chord.matches(Key.S, isCtrlOrMeta = true, isShift = false, isAlt = false))
+        assertTrue(ShortcutPlatforms.NOT_WEB == KeyShortcut.SAVE_AS_NEW.platforms)
+        assertEquals("Ctrl+Shift+S", KeyShortcut.SAVE_AS_NEW.chord.label(isApple = false, names = english))
+        assertEquals("⇧⌘S", KeyShortcut.SAVE_AS_NEW.chord.label(isApple = true, names = english))
+    }
+
+    @Test
     fun `Shift is ignored and refused or required as the chord says and Alt is always refused`() {
-        assertTrue(KeyShortcut.SAVE.chord.matches(Key.S, isCtrlOrMeta = true, isShift = true, isAlt = false))
+        assertTrue(KeyShortcut.FIND.chord.matches(Key.F, isCtrlOrMeta = true, isShift = true, isAlt = false))
         assertFalse(KeyShortcut.ITALIC.chord.matches(Key.I, isCtrlOrMeta = true, isShift = true, isAlt = false))
         assertTrue(KeyShortcut.ITALIC.chord.matches(Key.I, isCtrlOrMeta = true, isShift = false, isAlt = false))
         val redo = KeyChord.command(Key.Z, "Z", shift = KeyChord.Shift.REQUIRED)

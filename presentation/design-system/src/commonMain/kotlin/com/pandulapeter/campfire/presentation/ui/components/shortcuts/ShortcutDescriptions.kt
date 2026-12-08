@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.resources.share_or_export
 import com.pandulapeter.campfire.presentation.resources.shortcut_back
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save
+import com.pandulapeter.campfire.presentation.resources.shortcut_backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.shortcut_context_menu
 import com.pandulapeter.campfire.presentation.resources.shortcut_edit
 import com.pandulapeter.campfire.presentation.resources.shortcut_export_setlist
@@ -80,6 +81,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
         ShortcutScope.BACKING -> Res.string.shortcut_backing_save
         else -> Res.string.shortcut_save
     }
+    KeyShortcut.SAVE_AS_NEW -> Res.string.shortcut_backing_save_as_new
     KeyShortcut.EDIT -> Res.string.shortcut_edit
     KeyShortcut.PASTE -> Res.string.shortcut_paste
     KeyShortcut.ZOOM_IN -> Res.string.shortcut_zoom

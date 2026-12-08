@@ -76,6 +76,13 @@ class AppShortcutsTest {
     }
 
     @Test
+    fun `Ctrl or Cmd with Shift and S is Save as new and never Save`() {
+        // The browsers keep Ctrl or Cmd with Shift and S (Edge's web capture, Firefox's screenshot), so the web has none.
+        assertEquals(AppShortcut.SaveBackingAsNew.takeIf { KeyShortcut.SAVE_AS_NEW.isAvailable }, shortcut(Key.S, isCtrlOrMeta = true, isShift = true))
+        assertNull(shortcut(Key.S, isShift = true))
+    }
+
+    @Test
     fun `Ctrl or Cmd and a digit from 1 to 8 select a main screen - from either row of digits - where the system leaves them to the app`() {
         // A phone's or a tablet's system keeps these keys (ShortcutPlatforms.DESKTOP_AND_WEB), and the tests run on iOS too.
         val isAvailable = KeyShortcut.SCREEN_1.isAvailable

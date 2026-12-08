@@ -1846,6 +1846,7 @@
     <string name="backing_save_as_new">Зберегти як новий…</string>
     <string name="backing_save_as_song">Зберегти як пісню…</string>
     <string name="backing_start_over">Почати спочатку</string>
+    <string name="backing_new_groove">Новий ритм</string>
     <string name="backing_save_as_new_title">Зберегти як новий ритм</string>
     <string name="backing_save_as_song_title">Зберегти як пісню</string>
     <string name="backing_groove_name">Назва</string>
@@ -1859,5 +1860,6 @@
     <string name="backing_groove_titled">Ритм · %1$s</string>
     <string name="backing_groove_edited">Ритм · %1$s *</string>
     <string name="shortcut_backing_save">Зберегти ритм</string>
+    <string name="shortcut_backing_save_as_new">Зберегти ритм як новий</string>
     <string name="backing_actions">Дії з ритмом</string>
 </resources>

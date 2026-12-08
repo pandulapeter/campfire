@@ -1846,6 +1846,7 @@
     <string name="backing_save_as_new">Salvează ca nou…</string>
     <string name="backing_save_as_song">Salvează ca cântec…</string>
     <string name="backing_start_over">Ia-o de la capăt</string>
+    <string name="backing_new_groove">Ritm nou</string>
     <string name="backing_save_as_new_title">Salvează ca ritm nou</string>
     <string name="backing_save_as_song_title">Salvează ca cântec</string>
     <string name="backing_groove_name">Nume</string>
@@ -1859,5 +1860,6 @@
     <string name="backing_groove_titled">Ritm · %1$s</string>
     <string name="backing_groove_edited">Ritm · %1$s *</string>
     <string name="shortcut_backing_save">Salvează ritmul</string>
+    <string name="shortcut_backing_save_as_new">Salvează ritmul ca nou</string>
     <string name="backing_actions">Acțiuni pentru ritm</string>
 </resources>
