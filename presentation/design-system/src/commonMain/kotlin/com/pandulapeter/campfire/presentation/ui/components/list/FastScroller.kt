@@ -42,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -363,22 +362,16 @@ private class FastScrollerState(
     private val touchSlack: Float,
 ) {
     var trackHeight by mutableIntStateOf(0)
-    var isDragging by mutableStateOf(false)
-        private set
     var isDraggedByTouch by mutableStateOf(false)
         private set
-    private var draggedThumbTop by mutableFloatStateOf(0f)
+    private var dragged by mutableStateOf<DraggedThumb?>(null)
+    val isDragging: Boolean get() = dragged != null
+
+    /** The end of the track the dragged thumb is held against ([DraggedThumb.end]), if any. */
+    val draggedEnd: TrackEnd? get() = dragged?.end
 
     /** The fraction the list was last scrolled to by this drag, which the next one is a step from; null before there is one. */
     private var scrolledFraction: Float? = null
-
-    /**
-     * The end of the track the dragged thumb is held against, decided by where the finger asked it to be rather than by
-     * where it was drawn: the thumb's range follows the estimated size of the list, which changes as rows of another
-     * height scroll in, and a thumb pushed into the bottom would otherwise leave it and come back to it on every frame.
-     */
-    var draggedEnd by mutableStateOf<TrackEnd?>(null)
-        private set
 
     /** Only the newest pointer position matters before a frame; receiving it consumes that request exactly once. */
     val scrollRequests = Channel<Float>(Channel.CONFLATED)
@@ -393,10 +386,11 @@ private class FastScrollerState(
     val isScrollable: Boolean get() = trackHeight > 0 && metrics != null
 
     val thumbHeight: Float
-        get() = metrics?.let { max(it.viewportFraction * trackHeight, minThumbHeight).coerceAtMost(trackHeight.toFloat()) } ?: 0f
+        get() = (dragged?.height ?: metrics?.let { max(it.viewportFraction * trackHeight, minThumbHeight) } ?: 0f)
+            .coerceAtMost(trackHeight.toFloat())
 
     val thumbTop: Float
-        get() = if (isDragging) draggedThumbTop else scrollFraction * thumbRange
+        get() = dragged?.top ?: (scrollFraction * thumbRange)
 
     val thumbCenter: Float get() = thumbTop + thumbHeight / 2
 
@@ -417,33 +411,18 @@ private class FastScrollerState(
      * jump with, or null if there was none.
      */
     fun startDrag(pressY: Float, isTouch: Boolean): Float? {
-        draggedThumbTop = thumbTop
-        draggedEnd = trackEnd(draggedThumbTop)
+        val thumb = DraggedThumb(height = thumbHeight, top = thumbTop, trackHeight = trackHeight)
         isDraggedByTouch = isTouch
-        isDragging = true
-        scrolledFraction = thumbRange.takeIf { it > 0f }?.let { draggedThumbTop / it }
+        dragged = thumb
+        scrolledFraction = thumb.fraction(trackHeight)
         return if (pressY in thumbTop - touchSlack..thumbTop + thumbHeight + touchSlack) null else dragBy(pressY - thumbCenter)
     }
 
     /** Moves the thumb by [delta] pixels and returns the new scroll fraction. */
-    fun dragBy(delta: Float): Float {
-        val range = thumbRange
-        if (range <= 0f) return 0f
-        val requestedTop = draggedThumbTop + delta
-        draggedEnd = trackEnd(requestedTop)
-        draggedThumbTop = requestedTop.coerceIn(0f, range)
-        return draggedThumbTop / range
-    }
-
-    private fun trackEnd(top: Float) = when {
-        thumbRange <= 0f -> null
-        top <= 0f -> TrackEnd.TOP
-        top >= thumbRange -> TrackEnd.BOTTOM
-        else -> null
-    }
+    fun dragBy(delta: Float): Float = dragged?.dragBy(delta, trackHeight) ?: 0f
 
     fun endDrag() {
-        isDragging = false
+        dragged = null
     }
 
     /**

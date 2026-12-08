@@ -33,6 +33,9 @@
   the distance left (`ScrollMetrics.kt`): each is exact once its end is on screen, so thumb and list reach an end
   together. The estimate shifts as rows of other heights scroll in, so a drag scrolls by the thumb's step plus a
   bounded share of the error, never against the thumb; only a jump over a screen and the two ends are placed absolutely.
+- **A held thumb keeps the height it was taken at** (`DraggedThumb`): its height follows that estimate, so on a short list
+  of uneven rows a height that changed with the scroll changed the fraction asked for, and the list flipped between two
+  places on every move.
 - Haptics (touch only): a tick per row, a notch per section letter and at the ends, the end decided by where the finger
   asked the thumb to be. Pointer events go through a conflated channel read once per frame, so they can't cancel the
   frame wait or a scroll.
