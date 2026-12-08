@@ -394,7 +394,11 @@ this step's tests. The redirects per platform:
   writing into it under an id it resolved before the merge is still read. Names doubled by a merge are D4's duplicates.
 - **A library trashed by the user in Drive** is no library: a new one is made, the listing is empty, E1 finds every
   indexed file gone, and the deletion guard asks, as it does when Dropbox's folder is deleted. Restored later, it is a
-  duplicate and merges.
+  duplicate and merges. **Measured 2026-12-08 (Phase 4), not as assumed:** untrashing a folder untrashes every file
+  inside it, also those trashed before the folder was (`explicitlyTrashed` cleared), so a restore brings back every
+  song deleted and every version superseded in the trash's 30 days, each superseded one taking its name back from the
+  current version (numbered); and a folder's trash reaches its children over tens of seconds (3,000 files), during
+  which they still read as live.
 - Not supported, and said in the support page: sharing the folder with another person, moving it to a shared drive,
   adding files to it by hand (O2).
 
