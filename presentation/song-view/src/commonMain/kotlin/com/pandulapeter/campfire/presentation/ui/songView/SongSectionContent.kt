@@ -17,20 +17,15 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionPart
 import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStarts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextDirection
@@ -446,44 +441,4 @@ private fun CardTitleRow(
     )
 }
 
-/**
- * What folds a run of tablature or a grid that shares its section with other lines, or sits in a section without a
- * header, and what is left of the run once it is folded, pressed as [FoldGestures] says. It is named like a section
- * that is nothing but that run would be, and hangs into the section's padding the way a header pill does, so that its
- * text starts on the keyline of the lyrics around it.
- */
-@Composable
-private fun FoldToggleRow(
-    modifier: Modifier = Modifier,
-    kind: FoldableKind,
-    label: String,
-    toggle: FoldToggle,
-    style: TextStyle,
-    chevronSize: Dp,
-) = FoldGestures(toggle = toggle) { gestures, chevronGestures ->
-    Row(
-        modifier = modifier
-            .offset(x = -FOLD_TOGGLE_HORIZONTAL_PADDING)
-            .clip(MaterialTheme.shapes.small)
-            .then(gestures)
-            .padding(horizontal = FOLD_TOGGLE_HORIZONTAL_PADDING, vertical = FOLD_TOGGLE_VERTICAL_PADDING),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = style,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FoldChevron(
-            modifier = Modifier.padding(start = FOLD_CHEVRON_GAP).size(chevronSize).then(chevronGestures),
-            kind = kind,
-            isExpanded = toggle.isExpanded,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 private val INLINE_COMMENT_GAP = 12.dp
-
-private val FOLD_TOGGLE_HORIZONTAL_PADDING = 8.dp
-private val FOLD_TOGGLE_VERTICAL_PADDING = 4.dp
