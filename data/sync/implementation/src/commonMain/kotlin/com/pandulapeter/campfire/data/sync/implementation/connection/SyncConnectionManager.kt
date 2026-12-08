@@ -442,6 +442,13 @@ internal class SyncConnectionManager(
                 reason = SyncFailureReason.UNKNOWN,
                 message = "The redirect names a provider this build does not have.",
             )
+            // Declined at the consent page, asked from a stored connection (Connect again): the stored tokens are as good
+            // as they were, so the connection goes back to what it was, as it does when the page is closed.
+            code == null && parameters["error"] == ACCESS_DENIED && connectionBefore.hasStoredConnection -> {
+                environment.logger.log("The authorization was declined, and the stored connection is kept.")
+                connectionBefore.backOut()
+                false
+            }
             code == null -> stateHolder.fail(
                 providerId = pending.providerId,
                 reason = SyncFailureReason.AUTHORIZATION,
@@ -464,6 +471,9 @@ internal class SyncConnectionManager(
     }
 
     private companion object {
+        /** What a consent page answers, by the OAuth standard, where the user said no. */
+        const val ACCESS_DENIED = "access_denied"
+
         val disconnectedResult = RestoredConnection(
             isConnected = false,
             wasInterrupted = false,

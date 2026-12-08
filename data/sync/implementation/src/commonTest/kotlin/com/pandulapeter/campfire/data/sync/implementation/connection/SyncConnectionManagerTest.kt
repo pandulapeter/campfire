@@ -351,6 +351,21 @@ class SyncConnectionManagerTest {
     }
 
     @Test
+    fun `declining the consent page while reconnecting a working connection keeps it connected`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val repository = syncRepository(
+            provider = provider,
+            authenticator = FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Received("campfire://sync?error=access_denied&state=state")),
+        )
+        repository.restore {}
+
+        assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE))
+
+        assertIs<SyncState.Connected>(repository.syncState.value)
+        assertTrue(provider.connected)
+    }
+
+    @Test
     fun `another account at the consent page resets the index under the run lock`() = runTest {
         val document = indexWithOneSong(accountId = TEST_ACCOUNT.indexKey())
         val stateLocalSource = FakeSyncIndexLocalSource(index = document.encoded())
