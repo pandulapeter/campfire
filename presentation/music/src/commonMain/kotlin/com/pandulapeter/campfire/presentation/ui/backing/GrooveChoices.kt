@@ -114,5 +114,17 @@ fun isGrooveEdited(style: BackingStyle?, origin: GrooveOrigin?, builtIns: List<P
 fun saveTargetOf(origin: GrooveOrigin?, grooves: List<Groove>?): GrooveOrigin.Library? =
     (origin as? GrooveOrigin.Library)?.takeIf { library -> grooves == null || grooves.any { it.fileName == library.fileName } }
 
+/**
+ * Whether the menu offers Save, and whether it can be pressed: only for a groove of the library, which Save writes over
+ * (null for a built-in's, a song's, a new one, or one whose file is gone, which only Save as new… keeps), pressable
+ * while it differs from its file, as its `*` says.
+ */
+fun grooveSaveEnabledOf(
+    style: BackingStyle?,
+    origin: GrooveOrigin?,
+    grooves: List<Groove>?,
+    builtIns: List<Pair<String, BackingStyle>>?,
+): Boolean? = saveTargetOf(origin, grooves)?.let { isGrooveEdited(style = style, origin = origin, builtIns = builtIns) }
+
 /** The library groove of a name the same file would take as [name] (`LibraryFiles.isSameLibraryName`), if any. */
 fun grooveNamed(name: String, grooves: List<Groove>?) = grooves?.firstOrNull { LibraryFiles.isSameLibraryName(it.name, name.trim()) }

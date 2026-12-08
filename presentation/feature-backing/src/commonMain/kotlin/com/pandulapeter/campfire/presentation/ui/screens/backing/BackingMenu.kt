@@ -32,8 +32,9 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The transport pill's last button, a three-dot menu now that it holds more than the Preferences: Save (Ctrl / Cmd + S,
- * Save as new… where the groove has no library file to write over), Save as new… (Ctrl / Cmd + Shift + S), Save as
+ * The transport pill's last button, a three-dot menu now that it holds more than the Preferences: Save (Ctrl / Cmd + S),
+ * only where the groove has a library file to write over and pressable while it differs from it ([isSaveEnabled]), Save
+ * as new… (Ctrl / Cmd + Shift + S), Save as
  * song…, New groove (a blank groove in place of the draft's, the rest of the draft kept, one undo step), Start over (the
  * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
  * the pill has no room for more buttons. Edit backing has no Save, Save as song…, or Start over (each left null): its
@@ -44,6 +45,7 @@ import org.jetbrains.compose.resources.painterResource
 internal fun BackingMenu(
     modifier: Modifier = Modifier,
     onSave: (() -> Unit)?,
+    isSaveEnabled: Boolean,
     onSaveAsNew: (() -> Unit)?,
     onSaveAsSong: (() -> Unit)?,
     onNewGroove: () -> Unit,
@@ -60,6 +62,7 @@ internal fun BackingMenu(
             ActionsMenuItem(
                 title = stringResource(Res.string.save),
                 icon = painterResource(Res.drawable.ic_save),
+                isEnabled = isSaveEnabled,
                 shortcut = KeyShortcut.SAVE,
                 isAlwaysInMenu = true,
                 onClick = it,

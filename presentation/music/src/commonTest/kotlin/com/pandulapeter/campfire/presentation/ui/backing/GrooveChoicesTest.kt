@@ -102,6 +102,17 @@ class GrooveChoicesTest {
     }
 
     @Test
+    fun `Save is offered only for a library groove and pressable only while it differs from its file`() {
+        val saved = groove("Rock.groove", rock)
+        val origin = GrooveOrigin.Library(saved.fileName, saved.text)
+        assertEquals(false, grooveSaveEnabledOf(rock, origin, listOf(saved), builtIns))
+        assertEquals(true, grooveSaveEnabledOf(folk.copy(name = "Rock"), origin, listOf(saved), builtIns))
+        assertNull(grooveSaveEnabledOf(rock, origin, emptyList(), builtIns))
+        assertNull(grooveSaveEnabledOf(folk, GrooveOrigin.BuiltIn("folk"), listOf(saved), builtIns))
+        assertNull(grooveSaveEnabledOf(folk, null, listOf(saved), builtIns))
+    }
+
+    @Test
     fun `a name is taken by a groove the same file would hold`() {
         val saved = groove("Folk.cho", folk)
         assertEquals(saved, grooveNamed(" folk ", listOf(saved)))

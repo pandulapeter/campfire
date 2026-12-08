@@ -78,8 +78,8 @@ internal class BackingGroovesTest {
         editFirstBassStep()
         assertTitled(BOOM_CHUCK, isEdited = true)
 
-        // A built-in is never written over: its Save asks a name.
-        openMenuEntry(string(Res.string.save))
+        // A built-in is never written over: its menu has no Save, and Save as new asks a name.
+        openMenuEntry(string(Res.string.backing_save_as_new))
         name(MY_GROOVE, confirm = string(Res.string.save))
         waitForLibrary { grooveFiles().any { it.readText().contains("name=\"$MY_GROOVE\"") } }
         assertTitled(MY_GROOVE, isEdited = false)
@@ -173,10 +173,10 @@ internal class BackingGroovesTest {
         assertTitled(BOOM_CHUCK, isEdited = false)
         onNode(bassStep).assertExists("Undo did not bring the groove back.")
 
-        // With no origin, Save asks the new groove a name, its own offered.
+        // With no origin, Save's key asks the new groove a name, its own offered, as Save as new does.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
         assertTitled(string(Res.string.backing_new_groove), isEdited = false)
-        openMenuEntry(string(Res.string.save))
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(hasSetTextAction() and inSheet and hasText(string(Res.string.backing_new_groove))).fetchSemanticsNodes().isNotEmpty()
         }

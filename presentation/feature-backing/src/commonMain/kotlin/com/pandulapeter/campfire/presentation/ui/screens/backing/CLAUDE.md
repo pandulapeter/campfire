@@ -33,7 +33,8 @@
   screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
   Scales); play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): Save (Ctrl / Cmd + S,
-  `saveBackingByKey`, under Undo's rules), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the
+  `saveBackingByKey`, under Undo's rules; in the menu only for a library groove, pressable while its `*` shows,
+  `grooveSaveEnabledOf`, the owner's: else it would only repeat Save as new…, which its key still opens), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the
   web, whose browsers take the keys; Save refuses Shift), Save as song…, New groove, Start over (the whole starting
   draft, one undo step, the mix cleared), and Preferences (`ic_tune`, song details' entry's icon and name), whose sheet
   (`PreferencesContext.BACKING`: General, Metronome, and Backing) opens on the Backing page, where the count-in and mix

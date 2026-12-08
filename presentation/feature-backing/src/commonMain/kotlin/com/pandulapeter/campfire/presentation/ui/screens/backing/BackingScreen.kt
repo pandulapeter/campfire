@@ -65,8 +65,10 @@ fun BackingScreen(
             )
         },
         menu = {
+            val isSaveEnabled = rememberGrooveSaveEnabled(grooves = grooves, session = session)
             BackingMenu(
-                onSave = grooves::save,
+                onSave = if (isSaveEnabled != null) grooves::save else null,
+                isSaveEnabled = isSaveEnabled == true,
                 onSaveAsNew = grooves::saveAsNew,
                 onSaveAsSong = grooves::saveAsSong,
                 onNewGroove = rememberNewGroove(session),

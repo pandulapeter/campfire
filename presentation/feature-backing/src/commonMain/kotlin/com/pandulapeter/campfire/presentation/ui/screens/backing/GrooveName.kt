@@ -16,6 +16,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.grooveSaveEnabledOf
 import com.pandulapeter.campfire.presentation.ui.backing.isGrooveEdited
 
 /**
@@ -33,5 +35,23 @@ internal fun rememberGrooveName(grooves: BackingGrooves, style: BackingStyle?, o
     val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
     return remember(style, origin, builtIns) {
         style?.let { GrooveName(name = it.name, isEdited = isGrooveEdited(style = it, origin = origin, builtIns = builtIns)) }
+    }
+}
+
+/**
+ * Whether the groovebox's menu offers Save and whether it can be pressed ([grooveSaveEnabledOf]), read from the draft's
+ * settled text, as its name and `*` are.
+ */
+@Composable
+internal fun rememberGrooveSaveEnabled(grooves: BackingGrooves, session: BackingSession): Boolean? {
+    val builtIns by grooves.builtIns.collectAsStateWithLifecycle()
+    val library by grooves.grooves.collectAsStateWithLifecycle()
+    val origin by session.draft.origin.collectAsStateWithLifecycle()
+    val text by session.draft.text.collectAsStateWithLifecycle()
+    val settled by session.draft.settled.collectAsStateWithLifecycle()
+    val read = settled ?: text
+    return remember(read, origin, library, builtIns) {
+        val style = read?.let { session.draft.readingOf(it).style }
+        grooveSaveEnabledOf(style = style, origin = origin, grooves = library, builtIns = builtIns)
     }
 }
