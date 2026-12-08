@@ -555,11 +555,25 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
   the key, the sections), both in sight on one scrolling page (the owner's, after trying two tabs), under the pinned
   transport (the style, the time signature, Undo, Redo, the click, the menu, and play). It must stay as fun as it is: no confirmation, no mode, the loop never
   stopped by a tab switch.
-- **Each part shows what it writes**, as the editor does: Edit, Preview, and Split (Split only where both fit, the
-  editor's `shownPanes` rule). The Chart's preview is the ChordPro the chart writes, its grids as a song file holds
-  them; the Groove's is its style block. Read only in this step; the text stays the truth, so a later step may make
-  them typed into.
-- **Grooves are saved in the library** (`library/grooves/`, below), so a groove is a thing of its own, used by any
+- **One toggle for the page, Visual or Text** (the owner's, after trying a toggle per part; not built yet). "Preview"
+  is the wrong word for the file's raw look, and the raw text should be editable: the draft is one ChordPro text that
+  every control edits, a song before it is saved, so Text is that file, typed into, not a second thing. **Visual** is
+  the groove's step grid over the chart; **Text** the whole draft in the song editor's field, everything the editor's
+  text pane has that fits (its highlighting, its search, its formatting keys), every edit through the draft's history
+  and heard from the next beat, as a visual edit is. A text the readers cannot make sense of plays what they can read
+  and the visual side shows what it understands; nothing is lost, since the text is the truth.
+  - **Syntax highlighting, errors above all, shared with the editor** (the owner's): the field, its
+    `ChordProOutputTransformation`, and the token cache move from `:presentation:feature-editor` into a shared module
+    (moved verbatim first), so the editor and the Backing screen highlight one way. The highlighter
+    (`ChordProHighlighter`, next to the parser) learns the backing lines (`{x_campfire_style}`, `{x_campfire_track}`:
+    the instrument, the steps, a track's name) and a grid's cells and repeat signs; and **problems** in the error
+    colour, as the editor draws ABC's today: from the backing reader (a track of an instrument Campfire does not
+    play, a step it cannot read, bars that do not divide into the style's resolution, a style naming a meter its steps
+    do not fill) and the grid reader (a cell it cannot read, a repeat sign left open, a count after text), each with
+    its reason on hover or in the line's tooltip. They show in the song editor too, so a song's backing typed by hand
+    is checked there as well.
+
+- **Grooves are saved in the library** (`library/grooves/`, below; the data layer built), so a groove is a thing of its own, used by any
   song. The groove being edited is named over the step grid, **with a `*` while it differs from its saved version**
   (a built-in's or the library's, normalized); **Save** writes it over the library groove it came from, and a built-in is
   never written: its Save is **Save as new…** (a name sheet), which the menu also offers for any groove. **Leaving the
@@ -584,7 +598,9 @@ chart (read as every song's key is), and the first hand check's fixes. **Next:**
   (the survey of 2026-12-08). It counts in the deletion guard. Local storage (`StorageDirectory`, every platform), a
   repository modelled on setlists', the library export and import (a `grooves/` folder in the zip, a review row as a
   setlist has), Delete library, the Android backup rules and `DeviceBackup.isInDeviceBackup`, and every `CLAUDE.md`
-  listing the layout.
+  listing the layout (built). **Checked against 5.8.2: it imports a backup's `.groove` entries as empty songs** (its
+  importer reads an unknown extension by its content, and an `x_` directive counts as a song's); the owner accepts it,
+  an old version given a new backup being rare.
 - **A song holds a copy**, never a link: a song using a library groove writes the style block into the file, as a
   picked style is a copy today, so a song shared, exported, or opened in another app still plays as saved. A built-in
   used as it ships is named alone (`{x_campfire_backing: <id>}`), as now. The picker lists the built-ins, then the
