@@ -96,6 +96,14 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a label written over a start of grid continued on a second line replaces both lines`() {
+        val text = text("{start_of_grid: shape=\"1+4+1\" \\", "label=\"A\"}", "| G |", "{end_of_grid}")
+        assertEquals("A", ChordProGridSections.sectionsOf(text).single().label)
+        val relabelled = twice(text) { ChordProGridSections.withLabel(it, 0, "B") }
+        assertEquals(text("{start_of_grid: shape=\"1+4+1\" label=\"B\"}", "| G |", "{end_of_grid}"), relabelled)
+    }
+
+    @Test
     fun `a bar appended fills the last row to four bars then starts a row inside the section’s repeat`() {
         val text = chart("Verse" to "|: G | C | D :|")
         val four = ChordProGridSections.withBarAppended(text, 0, listOf(listOf("G")))

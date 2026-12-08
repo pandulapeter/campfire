@@ -23,6 +23,8 @@ internal class GridEnvironmentSpan(
     val environment: Int,
     val start: Int,
     val end: Int,
+    /** How many lines the start directive is written over, continued by a trailing backslash; one where it is not. */
+    val startLineCount: Int,
     /** The start directive's name as written (`sog`, `start_of_grid`), kept when the line is written again. */
     val directiveName: String,
     val directiveValue: String?,
@@ -39,7 +41,7 @@ internal class GridEnvironmentSpan(
             fun close(end: Int) {
                 val start = open ?: return
                 val directive = start.directive ?: return
-                if (hasLine) spans += GridEnvironmentSpan(spans.size, start.index, end, directive.name, directive.value)
+                if (hasLine) spans += GridEnvironmentSpan(spans.size, start.index, end, start.writtenLines.size, directive.name, directive.value)
                 open = null
                 hasLine = false
             }

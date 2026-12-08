@@ -45,7 +45,8 @@ public object ChordProGridSections {
     public fun withLabel(text: String, environment: Int, label: String?): String {
         val span = spanOf(text, environment) ?: return text
         val lines = ChordProLines.splitLines(text).toMutableList()
-        lines[span.start] = GridSectionLabels.directiveOf(span.directiveName, span.directiveValue, label)
+        val directive = GridSectionLabels.directiveOf(span.directiveName, span.directiveValue, label)
+        lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
         return ChordProLines.joinLines(lines, text)
     }
 
