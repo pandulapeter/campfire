@@ -28,6 +28,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
@@ -90,6 +94,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.tools
+import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
+import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -382,6 +388,16 @@ internal class BackingFlowTest {
         onNode(hasContentDescription(play) and hasClickAction()).performMouseInput { enter(center) }
         val tooltip = hasText(play, substring = true) and hasText(keys(KeyShortcut.METRONOME), substring = true)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
+
+        // The keyboard shortcuts sheet lists the screen's own group, M named for the backing rather than the click.
+        // The tooltip's popup is a root of its own, so the keys go to the window's.
+        onAllNodes(isRoot())[0].performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Slash) } }
+        val inSheet = hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.keyboard_shortcuts)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        val backingPlay = hasText(string(Res.string.shortcut_backing_play), substring = true)
+        onAllNodes(hasScrollToNodeAction() and inSheet)[0].performScrollToNode(backingPlay)
+        onAllNodes(backingPlay and inSheet)[0].assertExists()
+        onAllNodes(hasText(backing) and isHeading() and inSheet)[0].assertExists()
     }
 
     @Test
