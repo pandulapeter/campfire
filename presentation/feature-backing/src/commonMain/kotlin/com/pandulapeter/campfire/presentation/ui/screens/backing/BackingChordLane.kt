@@ -138,7 +138,8 @@ internal fun BackingChordLane(
                 SectionBars(
                     section = section,
                     firstBar = lane.firstBarOf(index),
-                    litBar = litBar,
+                    // Only the section holding the lit bar is handed it, so a beat recomposes that section's bars alone.
+                    litBar = litBar.takeIf { litSection == index },
                     notation = notation,
                     onBarClicked = onBarClicked,
                     onBarAdded = { onBarAdded(index) },
@@ -298,7 +299,7 @@ private fun SectionBars(
                         val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
                         bars.forEach { (indexInSection, bar) ->
                             val index = firstBar + indexInSection
-                            val texts = laneBarTextsOf(bar, notation)
+                            val texts = remember(bar, notation) { laneBarTextsOf(bar, notation) }
                             val layout = remember(texts, textStyle, rowWidth, metrics) {
                                 val widths = texts.map { textMeasurer.measure(text = it, style = textStyle, softWrap = false, maxLines = 1).size.width.toFloat() }
                                 laneBarLayoutOf(textWidths = widths, maxWidth = rowWidth, metrics = metrics)
