@@ -10,43 +10,40 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
-import com.pandulapeter.campfire.presentation.ui.state.DebouncedPreference
-import com.pandulapeter.campfire.presentation.ui.state.asState
+import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * The Backing screen's draft ([BackingDraftText]), kept on the device as `UserPreferences.backingDraft` so that it
- * survives a restart, written once it holds still like every dragged preference ([preference]), and never synced or
- * written into the library. Before anything is changed on the screen it is the first built-in style of 4/4 over the
- * starting grid, written nowhere.
+ * The Backing screen's draft ([BackingDraftText]), kept on the device in a file of its own (`SaveBackingDraftUseCase`)
+ * so that it survives a restart, written once it holds still ([storedWrite]), and never synced or written into the
+ * library. Before anything is changed on the screen it is the first built-in style of 4/4 over the starting grid,
+ * written nowhere.
  *
  * Its edits can be undone and redone ([undo], [redo]): the last [MAX_UNDO_STEPS] texts before them are kept in memory
  * only, so that they survive switching tabs and leaving the screen, not a restart, after which the stored draft is the
  * start of an empty history.
  *
+ * @param loadStored Reads the draft a previous run left, null where there is none (`GetBackingDraftUseCase`).
+ * @param storedWrite What writes the draft once it holds still, and on the way out (`PendingWrites.write`).
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
  */
 class BackingDraft(
     scope: CoroutineScope,
-    userPreferences: StateFlow<UserPreferences?>,
-    private val preference: DebouncedPreference<String>,
+    loadStored: suspend () -> String?,
+    private val storedWrite: DebouncedWrite<String>,
     readBuiltInStyle: suspend (String) -> BackingStyle?,
 ) {
-    private val startingText = MutableStateFlow<String?>(null)
+    private val _text = MutableStateFlow<String?>(null)
 
-    /** The draft's text, or null until the preferences are read and the starting style with them. */
-    val text: StateFlow<String?> = combine(userPreferences, preference.pending, startingText) { preferences, pending, starting ->
-        pending ?: preferences?.backingDraft ?: starting.takeIf { preferences != null }
-    }.asState(scope, null)
+    /** The draft's text, or null until the stored one is read (and, where there is none, the starting style). */
+    val text: StateFlow<String?> = _text.asStateFlow()
 
     private val undoTexts = ArrayDeque<String>()
     private val redoTexts = ArrayDeque<String>()
@@ -60,8 +57,8 @@ class BackingDraft(
     /** Whether an undone edit can be made again, until the next edit. */
     val canRedo: StateFlow<Boolean> = _canRedo.asStateFlow()
 
-    /** The draft as it is now: the edit not written yet, else [text]. */
-    val current get() = preference.pending.value ?: text.value
+    /** The draft as it is now, the last edit in it whether or not it is written yet. */
+    val current get() = _text.value
 
     /**
      * Changes the draft as it is now, not as a screen last drew it, so that two edits handled before the screen draws
@@ -104,7 +101,8 @@ class BackingDraft(
     }
 
     private fun write(text: String): String {
-        preference.set(text)
+        _text.value = text
+        storedWrite.set(text)
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
         readingOf(text)
@@ -125,6 +123,11 @@ class BackingDraft(
 
     init {
         scope.launch {
+            val stored = loadStored()
+            if (stored != null) {
+                _text.value = stored
+                return@launch
+            }
             // A missing or unreadable file only costs the starting style: the draft then plays the automatic one.
             val style = BuiltInBackingStyles.ids.firstNotNullOfOrNull { id ->
                 try {
@@ -135,7 +138,7 @@ class BackingDraft(
                     null
                 }
             }
-            startingText.value = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style)
+            _text.value = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style)
         }
     }
 

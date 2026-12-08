@@ -17,6 +17,8 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
+import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.TapTempo
@@ -71,7 +73,7 @@ class MetronomeController(
     private val songsByFileName: StateFlow<Map<String, Song>>,
     private val songsBeingRenamed: StateFlow<Map<String, Song>>,
     private val messageSink: MessageSink,
-    private val updateUserPreferences: UpdateUserPreferencesUseCase,
+    private val useCases: UseCases,
     pendingWrites: PendingWrites,
 ) {
 
@@ -110,8 +112,8 @@ class MetronomeController(
     /** What the Backing screen plays and edits, kept on the device, see `ui/backing`. */
     val backingDraft = BackingDraft(
         scope = scope,
-        userPreferences = userPreferences,
-        preference = pendingWrites.preference<String> { copy(backingDraft = it) },
+        loadStored = useCases.getBackingDraft::invoke,
+        storedWrite = pendingWrites.write<String>(useCases.saveBackingDraft::invoke),
         readBuiltInStyle = BuiltInBackingStyles::read,
     )
 
@@ -295,7 +297,7 @@ class MetronomeController(
     /** One write rather than a debounced one, as [setBeatLevels]: a choice among three is never repeated every frame. */
     fun setBackingCountInBars(bars: Int) {
         println("Backing count-in: $bars bars")
-        scope.launch { updateUserPreferences { it.copy(backingCountInBars = bars) } }
+        scope.launch { useCases.updateUserPreferences { it.copy(backingCountInBars = bars) } }
     }
 
         fun previewMetronomeSound(sound: MetronomeSound) = metronome.preview(sound, BeatLevel.ACCENT)
@@ -319,7 +321,7 @@ class MetronomeController(
             is MetronomeContext.Song -> {
                 val settings = metronomeSettings.value
                 scope.launch {
-                    updateUserPreferences { preferences ->
+                    useCases.updateUserPreferences { preferences ->
                         preferences.copy(beatLevels = preferences.beatLevels.withSongBeatLevels(context.songFileName, timeSignature, levels, settings))
                     }
                 }
@@ -455,6 +457,13 @@ class MetronomeController(
             if (isRemoved) stopSound()
         }
     }
+
+    /** The use cases the settings are written and the Backing screen's draft is kept on the device with. */
+    class UseCases(
+        val updateUserPreferences: UpdateUserPreferencesUseCase,
+        val getBackingDraft: GetBackingDraftUseCase,
+        val saveBackingDraft: SaveBackingDraftUseCase,
+    )
 
     private companion object {
         const val SILENT_CLICK_GRACE_MILLIS = 3_000L

@@ -111,9 +111,7 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
@@ -166,7 +164,7 @@ internal class BackingFlowTest {
         metronome.beat(beatIndex = 1, accompanimentBar = 2)
         waitForIdle()
         assertNotEquals(unlitBar, colorOf(thirdBar))
-        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("| A . . . |") == true }
+        waitForLibrary { storedBackingDraft()?.contains("| A . . . |") == true }
 
         restart()
         openBacking()
@@ -213,7 +211,7 @@ internal class BackingFlowTest {
         onNode(kick).performTouchInput { longClick() }
         tap(hasText(string(Res.string.backing_step_choice, string(Res.string.backing_step_accent), "X")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(kick) == string(Res.string.backing_step_accent) }
-        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("kick") == true }
+        waitForLibrary { storedBackingDraft()?.contains("kick") == true }
     }
 
     @Test
@@ -245,7 +243,7 @@ internal class BackingFlowTest {
         openBacking()
         val bass = string(Res.string.instrument_bass)
         fun barsOf(count: Int) = pluralString(Res.plurals.backing_pattern_bars, count)
-        fun patternBars() = storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull
+        fun patternBars() = storedBackingDraft()
             ?.let(BackingDraftText::styleOf)?.tracks?.map { (it.pattern as? BackingPattern.Steps)?.bars?.size }
         val stepsPerBar = generateSequence(1) { it + 1 }.first { onAllNodes(step(bass, it + 1)).fetchSemanticsNodes().isEmpty() }
         val inMenu = hasAnyAncestor(isPopup())
@@ -311,12 +309,12 @@ internal class BackingFlowTest {
 
     @Test
     fun `a key moved at 360 dp keeps every chord of the lane in a bar that fits the row`() = runAppTest(
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(longChordsDraft())),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to longChordsDraft()),
     ) {
         openBacking()
         scrollToPart(Res.string.backing_chart)
         repeat(3) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
-        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{key: C}") == false }
+        waitForLibrary { storedBackingDraft()?.contains("{key: C}") == false }
         waitForIdle()
         val window = onRoot().fetchSemanticsNode().boundsInRoot
         val bars = (1..3).map { number -> onNode(laneBar(number)).apply { performScrollTo() }.fetchSemanticsNode() }
@@ -445,7 +443,7 @@ internal class BackingFlowTest {
         val tempoField = hasSetTextAction() and hasContentDescription("BPM", substring = true)
         tap(tempoField)
         onNode(tempoField).performTextInput("90")
-        waitForLibrary { storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.contains("{tempo: 90}") == true }
+        waitForLibrary { storedBackingDraft()?.contains("{tempo: 90}") == true }
         // Twice, and judged by the step edited before the typing: the field's own undo, which the key is on every host but
         // a Mac, may take back the typed tempo, but only the draft's undo could reach the step behind it.
         repeat(2) {
@@ -494,7 +492,7 @@ internal class BackingFlowTest {
 
     @Test
     fun `a locked track as the last row leaves the rows scrolling sideways`() = runAppTest(
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(lockedLastDraft())),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to lockedLastDraft()),
     ) {
         openBacking()
         val firstStep = onAllNodes(isStep(1))[0]
@@ -522,7 +520,7 @@ internal class BackingFlowTest {
     fun `time runs from the left on the Backing screen in Hebrew`() = runAppTest(
         appearance = TestAppearance(language = AppLanguage.HEBREW),
         // Longer than a bar of eight, which fits whole beside the heads, so that the rows scroll sideways.
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(twoBarBassDraft())),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to twoBarBassDraft()),
     ) {
         openBacking()
         fun step(number: Int) = onAllNodes(isStep(number))[0]
@@ -599,7 +597,7 @@ internal class BackingFlowTest {
 
     /** The name of the style the stored draft plays, once its write has reached the preferences. */
     private fun AppTestScope.storedStyleName() =
-        storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull?.let(BackingDraftText::styleOf)?.name
+        storedBackingDraft()?.let(BackingDraftText::styleOf)?.name
 
     /** A draft in C whose bars hold long names, parts, and halves, which a few semitones up lengthen further. */
     private fun longChordsDraft(): String {

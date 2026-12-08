@@ -76,7 +76,6 @@ internal data class UserPreferencesDocument(
     val areBackingTracksEnabled: Boolean = true,
     val backingMixer: Map<String, BackingChannelDocument> = emptyMap(),
     val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
-    val backingDraft: String = "",
     val instrument: String = "",
     val tunings: Map<String, String> = emptyMap(),
     val toolCapo: Int = 0,

@@ -50,9 +50,11 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
   together, the style untouched. A draft naming none (one kept from before drafts had a key) is in the key of its grid's
   first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.
-- `BackingDraft` keeps it as `UserPreferences.backingDraft`, debounced like a dragged preference, never synced or in
-  the library; with none stored it is the first readable built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
-- **An edit is a function of the current text** (`BackingDraft.update`), read from the waiting value, never from what a
+- `BackingDraft` keeps it in a file of its own (`preferences/backing-draft.cho`, `SaveBackingDraftUseCase`), not in the
+  preferences document, which every write would rewrite and publish whole: written once it holds still and on the way
+  out (`PendingWrites.write`), never synced, backed up, or in the library; with none stored it is the first readable
+  built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
+- **An edit is a function of the current text** (`BackingDraft.update`), read from the draft's latest, never from what a
   screen last drew: two edits handled in one frame (two cells, Add bar twice) would otherwise both start from one text,
   and the second would drop the first. An edit that changes nothing writes nothing.
 - **One reading per text** (`BackingDraftReading`: one parse, the style, tempo, meter, and key worked out from it as

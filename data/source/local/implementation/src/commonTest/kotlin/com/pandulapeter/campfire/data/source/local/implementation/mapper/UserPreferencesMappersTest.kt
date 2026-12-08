@@ -413,15 +413,6 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
-    fun `the backing draft survives saving and reloading and a blank one is none`() {
-        val draft = "{tempo: 96}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n"
-        val preferences = UserPreferencesDocument().toModel().copy(backingDraft = draft)
-        assertEquals(draft, UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel().backingDraft)
-        assertEquals(null, UserPreferencesDocumentFormat.decode("{}").document.toModel().backingDraft)
-        assertEquals(null, UserPreferencesDocument(backingDraft = " \n").toModel().backingDraft)
-    }
-
-    @Test
     fun `tuner settings survive saving and reloading and a reference pitch out of range is held within it`() {
         val settings = TunerSettings(mode = TunerSettings.Mode.CHROMATIC, referencePitch = 432, hasTurnedOnMicrophone = true)
         val preferences = UserPreferencesDocument().toModel().copy(isTunerEnabled = false, tunerSettings = settings)

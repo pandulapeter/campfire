@@ -87,6 +87,31 @@ class PendingWritesTest {
         assertNull(numbering.pending.value)
     }
 
+    @Test
+    fun `a write made by it saves the last value once it holds still`() = runTest {
+        val draft = PendingWrites(backgroundScope, DELAY, write).write<String> { events += "file $it" }
+        draft.set("a")
+        advanceTimeBy(DELAY / 2)
+        draft.set("ab")
+        runCurrent()
+        assertEquals(emptyList(), events)
+        advanceTimeBy(DELAY + 1)
+        assertEquals(listOf("file ab"), events)
+    }
+
+    @Test
+    fun `flushAll writes a waiting file after the preferences and nothing is written twice`() = runTest {
+        val pendingWrites = PendingWrites(backgroundScope, DELAY, write)
+        val fontScale = pendingWrites.preference<Float> { copy(fontScale = it) }
+        val draft = pendingWrites.write<String> { events += "file $it" }
+        fontScale.set(1.4f)
+        draft.set("text")
+        pendingWrites.flushAll()
+        assertEquals(listOf("preferences", "file text"), events)
+        advanceTimeBy(DELAY * 2)
+        assertEquals(listOf("preferences", "file text"), events)
+    }
+
     private lateinit var fontScale: DebouncedPreference<Float>
 
     private companion object {

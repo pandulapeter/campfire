@@ -48,9 +48,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -66,7 +63,7 @@ internal class BackingSectionsTest {
 
     @Test
     fun `a section moved in its sheet takes the sheet along`() = runAppTest(
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(draftOf(INTRO, VERSE, CHORUS))),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(INTRO, VERSE, CHORUS)),
     ) {
         openBacking()
         openSheetOf(VERSE)
@@ -93,7 +90,7 @@ internal class BackingSectionsTest {
 
     @Test
     fun `a removed section’s sheet slides out showing that section`() = runAppTest(
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(draftOf(INTRO, VERSE))),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(INTRO, VERSE)),
     ) {
         openBacking()
         openSheetOf(VERSE)
@@ -113,7 +110,7 @@ internal class BackingSectionsTest {
 
     @Test
     fun `a section dragged one place is one edit`() = runAppTest(
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(draftOf(INTRO, VERSE))),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(INTRO, VERSE)),
     ) {
         openBacking()
         onNode(head(VERSE)).performScrollTo()
@@ -234,7 +231,7 @@ internal class BackingSectionsTest {
     /** The section names in the order the stored draft writes their grids. */
     private fun AppTestScope.labelsInDraft() = draft()?.let { text -> ChordProGridSections.sectionsOf(text).map { it.label } }
 
-    private fun AppTestScope.draft() = storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull
+    private fun AppTestScope.draft() = storedBackingDraft()
 
     private fun draftOf(vararg names: String): String {
         val grids = names.joinToString(separator = "\n") { name -> "{start_of_grid: label=\"$name\"}\n| G . . . | C . . . |\n{end_of_grid}\n" }

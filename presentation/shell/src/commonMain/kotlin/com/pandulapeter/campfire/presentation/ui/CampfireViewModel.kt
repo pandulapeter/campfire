@@ -407,7 +407,7 @@ class CampfireViewModel(
         songsByFileName = libraryState.songsByFileName,
         songsBeingRenamed = songTextStore.songsBeingRenamed,
         messageSink = messageSink,
-        updateUserPreferences = updateUserPreferences,
+        useCases = MetronomeController.UseCases(updateUserPreferences, libraryUseCases.getBackingDraft, libraryUseCases.saveBackingDraft),
         pendingWrites = pendingWrites,
     )
 

@@ -14,10 +14,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingRole
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
-import com.pandulapeter.campfire.presentation.ui.state.DebouncedPreference
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -30,8 +28,9 @@ import kotlin.test.assertSame
 
 class BackingDraftTest {
 
-    private val preferences = MutableStateFlow<UserPreferences?>(null)
-    private val preference = DebouncedPreference<String> { copy(backingDraft = it) }
+    private val stored = CompletableDeferred<String?>()
+    private val written = mutableListOf<String>()
+    private val storedWrite = DebouncedWrite<String> { written += it }
     private val strum = BackingStyle(
         name = "Strum",
         tracks = listOf(BackingTrack(name = null, instrument = "guitar", pattern = BackingPattern.Strum)),
@@ -50,17 +49,17 @@ class BackingDraftTest {
     }
 
     @Test
-    fun `nothing is shown before the preferences are read and then the first readable built in of 4 4 is the start`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
+    fun `nothing is shown before the stored draft is read and then the first readable built in of 4 4 is the start`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = BackingDraft(backgroundScope, { stored.await() }, storedWrite, ::read)
         assertNull(draft.text.value)
-        preferences.value = testPreferences()
+        stored.complete(null)
         assertEquals(BackingDraftText.of(bpm = 120, style = strum), draft.text.value)
     }
 
     @Test
     fun `a stored draft wins over the start and an edit not yet written wins over both`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
-        preferences.value = testPreferences().copy(backingDraft = "stored")
+        val draft = BackingDraft(backgroundScope, { stored.await() }, storedWrite, ::read)
+        stored.complete("stored")
         assertEquals("stored", draft.text.value)
         draft.update { "edited" }
         assertEquals("edited", draft.text.value)
@@ -68,21 +67,23 @@ class BackingDraftTest {
 
     @Test
     fun `two edits made before the draft is read again both reach it`() = runTest {
-        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
-        preferences.value = testPreferences().copy(backingDraft = "stored")
+        val draft = BackingDraft(backgroundScope, { stored.await() }, storedWrite, ::read)
+        stored.complete("stored")
         runCurrent()
         // Nothing runs between the two, so the draft's text does not emit the first edit before the second is made.
         draft.update { it + "a" }
         draft.update { it + "b" }
-        assertEquals("storedab", preference.pending.value)
+        storedWrite.takeWaiting()()
+        assertEquals(listOf("storedab"), written)
     }
 
     @Test
     fun `an edit that changes nothing writes nothing`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
-        preferences.value = testPreferences().copy(backingDraft = "stored")
+        val draft = BackingDraft(backgroundScope, { stored.await() }, storedWrite, ::read)
+        stored.complete("stored")
         assertNull(draft.update { it })
-        assertNull(preference.pending.value)
+        storedWrite.takeWaiting()()
+        assertEquals(emptyList(), written)
     }
 
     @Test
@@ -153,16 +154,16 @@ class BackingDraftTest {
 
     @Test
     fun `a draft naming no key keeps the reading of the text its first edit wrote with the key named`() = runTest(UnconfinedTestDispatcher()) {
-        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
+        val draft = BackingDraft(backgroundScope, { stored.await() }, storedWrite, ::read)
         val unnamed = BackingDraftText.of(bpm = 120, style = strum).replace("{key: G}\n", "")
-        preferences.value = testPreferences().copy(backingDraft = unnamed)
+        stored.complete(unnamed)
         val written = draft.update { BackingDraftText.withTempo(it, 130) }!!
         val reading = draft.readingOf(written)
         assertEquals("G", reading.namedKey)
         assertSame(reading, draft.readingOf(written))
     }
 
-    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, preferences, preference, ::read).also {
-        preferences.value = testPreferences().copy(backingDraft = "stored")
+    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { stored.await() }, storedWrite, ::read).also {
+        stored.complete("stored")
     }
 }

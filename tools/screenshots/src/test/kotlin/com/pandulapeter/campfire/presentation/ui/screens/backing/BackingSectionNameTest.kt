@@ -26,8 +26,6 @@ import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import com.pandulapeter.campfire.screenshots.tapScrolledTo
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 
 /**
@@ -53,5 +51,5 @@ internal class BackingSectionNameTest {
         onNode(hasText("Last chorus, loud") and hasClickAction() and inSheet).assertIsSelected()
     }
 
-    private fun AppTestScope.draft() = storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull
+    private fun AppTestScope.draft() = storedBackingDraft()
 }

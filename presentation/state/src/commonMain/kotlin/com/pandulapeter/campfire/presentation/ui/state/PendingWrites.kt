@@ -15,7 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 
 /**
  * Every value of one view model that waits for its debounce before it is written, so that none can be made that the way
- * out does not write: a debounced preference exists only through [preference], and the tempo and capo overrides register
+ * out does not write: a debounced preference exists only through [preference], a file of its own through [write], and the tempo and capo overrides register
  * themselves ([register]). [flushAll] and [takeAll] are what leaving the app writes.
  *
  * @param delayMillis How long a value has to hold still before it is written.
@@ -28,11 +28,18 @@ class PendingWrites(
 ) {
     private val preferences = mutableListOf<DebouncedPreference<*>>()
     private val overrides = mutableListOf<PendingOverrides<*>>()
+    private val writes = mutableListOf<DebouncedWrite<*>>()
 
     /** A debounced preference, saving itself once it holds still, and flushed by [flushAll]. */
     fun <T : Any> preference(apply: UserPreferences.(T) -> UserPreferences) = DebouncedPreference(apply).also {
         it.start(scope, delayMillis, writePreferences)
         preferences += it
+    }
+
+    /** A debounced write of a file of its own ([DebouncedWrite]), written once it holds still, and by [flushAll]. */
+    fun <T : Any> write(save: suspend (T) -> Unit) = DebouncedWrite(save).also {
+        it.start(scope, delayMillis)
+        writes += it
     }
 
     /** Registers the tempo or capo overrides, whose writes [flushAll] takes too. */
@@ -47,9 +54,11 @@ class PendingWrites(
      */
     fun takeAll(): suspend () -> Unit {
         val waitingOverrides = overrides.map { it.takeWaiting() }
+        val waitingWrites = writes.map { it.takeWaiting() }
         return {
             DebouncedPreference.flushAll(*preferences.toTypedArray(), write = writePreferences)
             waitingOverrides.forEach { it() }
+            waitingWrites.forEach { it() }
         }
     }
 

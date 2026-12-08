@@ -1,0 +1,22 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.domain.implementation.backing
+
+import com.pandulapeter.campfire.data.repository.api.BackingDraftRepository
+import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
+import org.koin.core.annotation.Factory
+
+@Factory
+internal class GetBackingDraftUseCaseImpl(
+    private val backingDraftRepository: BackingDraftRepository,
+) : GetBackingDraftUseCase {
+
+    override suspend operator fun invoke() = backingDraftRepository.loadBackingDraft()
+}

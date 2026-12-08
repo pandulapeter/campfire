@@ -9,15 +9,22 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state
 
+import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
+import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
 import com.pandulapeter.campfire.domain.api.grooves.GetGroovesUseCase
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import org.koin.core.annotation.Factory
 
-/** The use cases [LibraryState] reads the library and its grooves with, which the view model passes on as one. */
+/**
+ * The use cases [LibraryState] reads the library and its grooves with, and those the Backing screen's draft is kept on
+ * the device with, which the view model passes on as one.
+ */
 @Factory
 class LibraryUseCases(
     val getScreenData: GetScreenDataUseCase,
     val loadScreenData: LoadScreenDataUseCase,
     val getGrooves: GetGroovesUseCase,
+    val getBackingDraft: GetBackingDraftUseCase,
+    val saveBackingDraft: SaveBackingDraftUseCase,
 )

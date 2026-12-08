@@ -31,9 +31,6 @@ import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -46,7 +43,7 @@ internal class BackingSectionDragTest {
 
     @Test
     fun `a section held at the page’s top scrolls the page under the finger and drops first in one edit`() = runAppTest(
-        extraPreferences = mapOf("backingDraft" to JsonPrimitive(sixSectionsDraft())),
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to sixSectionsDraft()),
     ) {
         openBacking()
         val names = SECTION_NAMES
@@ -118,7 +115,7 @@ internal class BackingSectionDragTest {
 
     private fun AppTestScope.px(value: Dp) = with(density) { value.toPx() }
 
-    private fun AppTestScope.draft() = storedPreferences()["backingDraft"]?.jsonPrimitive?.contentOrNull
+    private fun AppTestScope.draft() = storedBackingDraft()
 
     /** A draft of six sections of four bars each, named [SECTION_NAMES], playing the first built-in style. */
     private fun sixSectionsDraft(): String {
