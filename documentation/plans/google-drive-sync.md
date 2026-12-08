@@ -779,7 +779,9 @@ the trash. Drive's untrash of a folder untrashes every file in it, those trashed
 superseded in the trash's 30 days came back, each taking its name from the current version (numbered), shared copies
 rebuilt from the old versions, and an older `preferences.json` able to win. Now a live version carrying `supersededBy`
 whose chain reaches a live file goes back to the trash (D4's step 4; `GoogleDriveFoldersTest`, `DriveListingTest`),
-the versions an edit untrashed beside a writer outside Campfire excepted by their `keptBeside` mark.
+the versions an edit untrashed beside a writer outside Campfire excepted by their `keptBeside` mark. Every song deleted
+in those 30 days comes back with the folder too, and that is accepted (the owner, 2026-12-08): Drive cannot tell a
+folder's restore from the user restoring those files one by one.
 
 **Not answerable on `FakeDrive`; measure in Phase 4** (the code is defensive both ways, the fake offers both):
 
