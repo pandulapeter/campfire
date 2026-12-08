@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.setlists
+package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.painterResource
  * the box, against the button, since the button's own padding is already more of a gap than the two need.
  */
 @Composable
-internal fun DragHandle(
+fun DragHandle(
     modifier: Modifier = Modifier,
 ) = Box(
     modifier = modifier.size(width = DRAG_HANDLE_WIDTH, height = DRAG_HANDLE_HEIGHT),
