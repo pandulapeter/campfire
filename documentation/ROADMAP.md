@@ -14,6 +14,9 @@ What's planned for Campfire, grouped by area.
 ## In progress
 - Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
   tapping / clicking on the field should bring up a confirmation step.
+- Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
+  showing a failed connection.
+- Drive sync test: Permanently delete the Campfire folder in Drive while the desktop app is open; sync may fail until restart.
 - **Google Drive sync**, as a second provider beside Dropbox. Built and on `main`, offered by every build with its keys
   (the next release ships it, with the website's `drive-links` branch); every live check done.
   Plan: [google-drive-sync.md](plans/google-drive-sync.md)
