@@ -545,7 +545,51 @@ plays; so a section written here is what the song view draws, and a song's grids
   step 10's.
 
 **Built:** the sections, all of the above (`ChordProGridSections` in `:libs:chordpro`, the chart, the section sheet, the
-player taking every grid, the click toggle chosen before Play too). **Next:** saving, both ways.
+player taking every grid, the click toggle chosen before Play too), sections dragged into a new order, the key over the
+chart (read as every song's key is), and the first hand check's fixes. **Next:** the owner's rulings below, then saving.
+
+**The owner's rulings after the first hand check (2026-12-08):**
+
+- **Two things, two tabs.** The groove (Campfire's own step notation) and the chart (standard ChordPro grids) are
+  different outputs, so the screen is two tabs, **Groove** (the style picker, the time signature, the step grid) and
+  **Chart** (the key, the sections), under the pinned transport both share (tempo, Undo, Redo, the click, the menu, and
+  play), so either is edited while it plays. It must stay as fun as it is: no confirmation, no mode, the loop never
+  stopped by a tab switch.
+- **Each tab shows what it writes**, as the editor does: Edit, Preview, and Split (Split only where both fit, the
+  editor's `shownPanes` rule). The Chart's preview is the ChordPro the chart writes, its grids as a song file holds
+  them; the Groove's is its style block. Read only in this step; the text stays the truth, so a later step may make
+  them typed into.
+- **Grooves are saved in the library** (`library/grooves/`, below), so a groove is a thing of its own, used by any
+  song. The groove being edited is named over the step grid, **with a `*` while it differs from its saved version**
+  (a built-in's or the library's, normalized); **Save** writes it over the library groove it came from, and a built-in is
+  never written: its Save is **Save as new…** (a name sheet), which the menu also offers for any groove. **Leaving the
+  Backing screen with a groove unsaved asks Save, Discard, or Cancel**, as the editor's leave confirmation does
+  (Discard puts the saved version back into the draft, undoable); the chart is the draft's and asks nothing.
+- **A section has a kind and a name of its own**: the kind (Verse, Chorus, Intro, …, the editor's section kinds) and
+  an optional name ("Verse 2, quiet"). One shared picker serves the Backing section sheet and the editor's Insert
+  section; in a song the kind is the environment (`{start_of_verse: label="Verse 2, quiet"}`), in a grid the label alone
+  (a grid has no kind of its own), its kind read back from a label that is a kind's name.
+- Count-in off by default; a sheet's Remove a plain text button; Escape closes the screen's sheets first; a dropdown's
+  padding scrolls with it (all built).
+
+**Grooves in the library:**
+
+- `library/grooves/<normalized name>.groove`, one style per file, the style block alone (`ChordProBacking.linesOf`,
+  normalized; no `{x_campfire_backing}`). **Not `.cho`**: every release's importer files a zip entry by its extension
+  alone (`PrepareImportUseCaseImpl`), so a backup's `grooves/x.cho` would arrive in an older version as a song; check
+  that the last tag's archive policy skips `.groove` (a test against that tag's code, as the upgrade fixtures are).
+- A `SyncCollection` of its own (`LibraryCollections`, id `grooves`, `role = DOCUMENT`): older versions ignore an
+  unknown folder on Dropbox and Drive and drop its index entries only on a downgraded device, settled by content after
+  (the survey of 2026-12-08). It counts in the deletion guard. Local storage (`StorageDirectory`, every platform), a
+  repository modelled on setlists', the library export and import (a `grooves/` folder in the zip, a review row as a
+  setlist has), Delete library, the Android backup rules and `DeviceBackup.isInDeviceBackup`, and every `CLAUDE.md`
+  listing the layout.
+- **A song holds a copy**, never a link: a song using a library groove writes the style block into the file, as a
+  picked style is a copy today, so a song shared, exported, or opened in another app still plays as saved. A built-in
+  used as it ships is named alone (`{x_campfire_backing: <id>}`), as now. The picker lists the built-ins, then the
+  library's grooves, then the styles the library's songs define (deferred from step 2); a name used by a built-in and a
+  library groove is the library's in the picker, never in a song, whose own block wins as it does today.
+- Shared links carry a song's own blocks already; a groove alone is not shared.
 
 **Saving, both ways:**
 
@@ -576,8 +620,8 @@ player taking every grid, the click toggle chosen before Play too). **Next:** sa
   view draws with the same sections; Edit backing then Discard leaves the file unchanged; Chart from chords makes one
   section per sung section.
 
-**Later, on sections** (step 10): a section's name picks the style's part of that name, so a chorus can groove apart
-from the verse; looping one section while practicing it.
+**Later, on sections** (step 10): every section its own groove, tempo, and meter (the arranger, below); looping one
+section while practicing it.
 
 ### 9. In a song
 
@@ -600,12 +644,24 @@ from the verse; looping one section while practicing it.
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
   a cowbell, each a new instrument id (a stored value, never renamed) and golden-checksummed.
-- **Parts and fills by section**: a style holds several parts (`part="verse"`, `part="chorus"` on the style line, which
-  the writers already keep) and a one-bar fill per part, played in a part's last bar before another part begins. In a
-  song, a grid's label picks the part of its name (the first part otherwise); on the groovebox, a part is a pattern
-  slot to switch to while it loops (from the next bar), and slots chain into an arrangement. The format for the fill and
-  the chain is decided in this step, its writers and readers tested as step 2's, within these rules (the defaults taken
-  in the 72nd review, the owner's to overturn here):
+- **Every section its own groove: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). A section
+  plays the groove in force where it stands, as a later `{tempo}` or `{time}` is a change from where it stands
+  (`ui/metronome`'s rule): a `{x_campfire_backing: <name>}` before a grid switches the groove from that section on, a
+  `{tempo}` or `{time}` there its tempo and meter, so a chart is a song file any reader takes as written and Campfire
+  plays as arranged. A file may hold several style blocks (`stylesIn` reads them all already). On the Chart tab a
+  section's sheet gains **Groove** (the picker, "As before" the default, removing the directive), and its head names a
+  groove it changes to; on the Groove tab the groove edited is the one the selected section plays (a chip row of the
+  chart's grooves over the step grid, the lit one following the loop), each with its own `*` and Save. Tempo and meter
+  per section reach the engine at the section's first bar (one clock, the click following, as a song's later tempo
+  does); the loop is the whole chart, a groove change heard from the bar it starts on. `backingLoopOf` becomes a list of
+  spans (bars, style, tempo, meter); the lit bar and the pass count are unchanged. Decided in this step and tested as
+  step 2's: what a song's `{x_campfire_backing}` after its first grid means in a reader before this step (plays the
+  first groove throughout: "plays less, loses nothing").
+- **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
+  picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
+  section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within
+  these rules (the defaults taken in the 72nd review, the owner's to overturn here; `part` and `chain` dropped unless
+  the step finds a use the arranger does not cover):
   - **Membership is closed**: a style is its style lines and track lines, nothing else. Parts are style lines of one
     name with a `part` attribute; swing and the chain are attributes of the first part's line (`swing="0.6"`,
     `chain="verse verse chorus"`); a fill is a track header word (`kick fill:`, which the reader before this step takes
@@ -638,8 +694,9 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   - Step 4, the arranger (chord changes inside a bar included): 40 to 60 minutes. Step 5, the built-in styles: 15 to
     25 minutes. Step 6, the controller: 45 to 60 minutes. Step 7, the groovebox and the grid writer: 1.75 to 2.5
     hours. Fixes after the hand check: 30 to 60 minutes.
-- **Sections and the groovebox saved** (step 8): 3 to 4.5 hours more, the sections (writer, player, chart, sheet)
-  about half of it.
+- **Sections and the groovebox saved** (step 8): 6 to 9 hours more after the rulings of 2026-12-08: the two tabs and
+  their previews (1.5 to 2), section kinds shared with the editor (1 to 1.5), grooves in the library with sync, backup,
+  and import (2 to 3), saving with the leave confirmation, Save as song, and Edit backing (1.5 to 2.5).
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it.
-- **Fills and feel** (step 10): 2 to 3.5 hours more, parts and fills the most of it (a format decision, the
-  arranger, and the groovebox's slots); the new drums need the owner's listening on top.
+- **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
+  it, then fills; the new drums need the owner's listening on top.
