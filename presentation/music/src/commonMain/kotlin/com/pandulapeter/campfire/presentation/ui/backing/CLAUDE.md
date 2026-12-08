@@ -22,7 +22,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   sounds with the style's drums alone, in silence where it has none; nothing where no chord sounds anywhere), then round
   from the first, at the `{tempo}` and `{time}` in force at the first one (120 and 4/4 where none), the style
   `{x_campfire_backing}` names (the text's own before a built-in of that id; the automatic one where none is there or
-  fits), guitar shapes as `selectShape` picks them for the standard guitar.
+  fits), each grid in the groove its start line's `x_campfire_backing` names where that fits, else the song's (the
+  tracks of every groove heard, one after another, `BackingLoop.grooves`, and which section plays which, `spans`, for a
+  song screen's picker too), guitar shapes as `selectShape` picks them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind` (the drums together, bass, plucked strings, pad, and keys, the electric piano, the organ, the
   vibraphone, and the marimba together), whose ids are stored; the plucked strings are the guitar, the ukulele, the
@@ -33,9 +35,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   tuner's own, written through `TunerController` so it never races a tuner's pending write, shown with the Tuner off
   too; no play-A toggle, as a tuner's tone starts and stops only with a tuner), then a switch per kind over its volume,
   which folds away while the kind is off and is kept for its return. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
-- **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
-  has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
-  An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMix.alignedTo`, through
+- **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per groove name, in
+  `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
+  An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
   `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
 
 ## The draft
@@ -44,21 +46,24 @@ rules are `ui/metronome/CLAUDE.md`'s).
   (labelled grids, played one after another by `backingLoopOf`, at the first one's tempo and meter), and a style
   of its own (`{x_campfire_backing}` naming the `{x_campfire_style}` block), every write through `:libs:chordpro`
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
-  back. Picking a style is a copy: the draft's own style is taken out and the picked one written in its place, every
-  other line (the grid, the tempo) kept.
+  back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
+  replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
+  section's groove is a copy written beside the song's (`withSectionGroove`); a block nothing plays any longer goes
+  (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit).
 - **Edit backing edits a song's whole file the same way** (`SongBacking`, its own `BackingSession` and draft, no `{key}`
   written), kept in `preferences/song-backing.json` beside the file's text it opened on, never the groovebox's slot: it
   opens a built-in named alone as a copy and names it alone again while unchanged (`SongBackingText`), a song with no
   grid on one empty Verse of four bars (or Chart from chords, offered where it has chords), and plays at the song's
   tempo override, which the file never holds. A song deleted while it is open takes its working text with it.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
-  refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the style to refit (`from`): the screen
-  passes the one its sheet opened on, and a style in its own meter is written as it is.
+  refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the styles to refit (`from`, every groove
+  of the draft): the screen passes those its sheet opened on, and a style in its own meter is written as it is.
 - **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
   together, the style untouched. A draft naming none (one kept from before drafts had a key) is in the key of its grid's
   first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.
 - **The groove's origin** (`BackingDraft.origin`, a `GrooveOrigin`: a built-in's id, or a library groove's file name
-  and the text its file held) is kept beside the text, written with it: set by a groove picked (`pick`) or started over
+  and the text its file held) is kept beside the text, written with it, and one per section's groove (`grooveOrigins`,
+  `originOf`, let go of with the groove): set by a groove picked (`pick`) or started over
   (`starting`), cleared by a new groove (`BackingDraftText.withNewGroove`, a style of no track in the grid's meter,
   which plays silence), and set by a save (`saved`, no undo step); an undo or a redo puts back the origin its text had.
 - **The grooves** (`BackingGrooves`, the view model's): the picker's choices (`grooveChoicesOf`, pure and tested), the

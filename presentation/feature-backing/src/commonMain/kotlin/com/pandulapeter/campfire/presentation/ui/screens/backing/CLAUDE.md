@@ -52,10 +52,16 @@
   signature kept. No origin, so Save asks a name (a built-in's or a library groove's name is fine, asked about as any).
   One undo step, never confirmed, the mix cleared. It plays silence (a style of the meter is never the automatic one),
   and the step grid shows only its footer, Add track first. Start over, unlike it, puts back the whole starting draft.
+- **A groove per section** (`ui/backing`'s "The draft"): the groove part edits the groove of the section whose sheet
+  was last opened, or the one picked on a chip row over the step grid (`BackingGrooveChips`: the chart's grooves, the
+  song's first, shown only while there are two, the one heard marked); the style pill, New groove, the saves, the track
+  sheet, and the step grid act on it, and the grid lights only bars playing it. A section's sheet picks its groove
+  (`SectionGroovePicker`: "Song's groove" first, no New groove). Breadcrumbs: a section's groove picked (its tab) or
+  cleared, the groove edited switched (song's or section's).
 - **The groove's name** heads the Groove part ("Groove · Folk"), `*` beside it while the style differs from the version
   picked or saved (`isGrooveEdited`, normalized), none for a song's style, which has no saved version.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the
-  style by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the style it opened on, so a
+  draft's grooves by beats (`ui/backing`'s "The draft"). Picks in one opening of the sheet refit the grooves it opened on, so a
   meter browsed and put back loses no step.
 - **The tempo and the key are the song's**, not the style's. The tempo is a part of its own (`BackingTempoPart`, the
   owner's: it belongs to no section today, and a tempo per section is set there later): the Metronome tab's layout, the
@@ -136,7 +142,7 @@
 - **Mute, solo, and volume are the session's** (`BackingPlayer.trackMix`), never written: the format has no per-track
   level, and the mix kept is the per-device one by kind. Heard from the next beat; a head the mix silences is faded, and
   a screen reader hears it muted, soloed, or not heard.
-  Picking a style clears the mix; removing a track drops its place, the rest keeping theirs.
+  Kept per groove; picking a style clears the replaced groove's; removing a track drops its place, the rest keeping theirs.
 - **The instrument, Add track, and Remove are written** into the style (`StepGridTrackEdits.kt`, tested): a track added
   is a silent row at the grid's resolution, disabled at eight tracks (`canAddTrack`; the screen's limit, not the
   format's: a style with more plays as written); a melodic track moved onto a drum strikes where it struck and rests where

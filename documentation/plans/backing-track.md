@@ -27,7 +27,8 @@ shared with the editor, Groove over Chart on one page, Undo and Redo, patterns o
 the library's data layer (storage, sync, export, import, backup, and Delete library), the Visual / Text toggle
 with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
-from chords: step 8 is done. Next: the backing in a song (step 9), then fills and feel (step 10). No release ships until the feature is whole. Asked for in
+from chords: step 8 is done. A groove per section is built too (step 9's first item, in the song's one meter and
+tempo). Next: the backing in a song (step 9), then fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
@@ -149,6 +150,12 @@ planned wider: any style, from a strummed guitar to a worship pad over drums. `u
 - Campfire draws none of the three directives in the song view or the PDF (they are the player's data, like
   `{define}`'s numbers), never transposes or converts their values, and keeps the style's lines out of the song
   summaries; the editor shows them as the directives they are.
+- **A section's own groove is an attribute of its grid's start line**: `x_campfire_backing="<name or built-in id>"` on
+  `{start_of_grid}` (`{start_of_grid: label="Chorus" x_campfire_backing="Funk"}`), a stored value, so Move, Duplicate,
+  and Remove carry it, and a rename or a removal of its style renames or removes it. A grid without it plays the song's
+  groove. A file then holds a style block for each groove it plays, a built-in played as it ships named by its id alone.
+  Whether ChordPro's reference implementation takes the unknown attribute silently is unchecked (its CLI was not at
+  hand).
 - **Reusing a style copies it.** Picking a custom style for a song writes its lines into that song, so a song never
   depends on another file to sound right, and a shared song plays the same on another device. The styles offered are the
   built-ins, then the library's grooves, then the styles the library's songs define (read with the song summaries), each
@@ -761,6 +768,19 @@ section while practicing it.
 
 ### 9. In a song
 
+- **A groove per section** (the owner's, 2026-12-08, pulled from step 10; built): on a song's screen nobody needs a
+  groove editor, only to pick a groove per section and play, so the arranger and the Backing screen take it now and a
+  later lane gives the song screen the picker alone; the full editor stays the Backing screen and Edit backing. In the
+  song's one meter and tempo: `backingLoopOf` plays each grid in its own groove (the attribute above, else the song's,
+  else the automatic style of the meter; a groove of another meter is not offered and falls back), concatenating the
+  grooves' tracks into one loop whose `grooves` and `spans` (`BackingLoopSpan`, per section) say which plays where; the
+  lit bar and the pass count are unchanged. The section's sheet gains **Groove** (the groove picker, "Song's groove"
+  first, the default, removing the attribute), its head names a groove other than the song's, and the groove part edits
+  the groove of the section last opened, or the one picked on a chip row of the chart's grooves over the step grid
+  (shown only while there are two, the one heard marked), each with its own origin, `*`, Save, and Save as new. One name
+  is one groove: picking a style of a name the draft holds replaces that block wherever it plays. A groove nothing
+  plays any longer (its section regrooved or removed) leaves the draft with it. The session's track mix is kept per
+  groove.
 - **Measured first**, before this step makes them reachable from every song: rearranging a whole song's chart on every
   edit, and rendering it at the start, on the Galaxy S9 and in a wasm tab (the desktop is measured in step 8); the style
   names of the library's songs in the picker come from the scan's own parse, checked on the 3,000-song benchmark.
@@ -800,41 +820,14 @@ section while practicing it.
   the next beat keeps its place across the map; and `BackingPlayer.loop` gives the map instead of one tempo and
   signature. Tested on virtual time as step 3's: a change of meter and tempo at a span's bar line, the wrap from the last
   span to the first, and the count-in in the first span's meter and tempo.
-- **Every section its own groove: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). A section
-  plays the groove in force where it stands, as a later `{tempo}` or `{time}` is a change from where it stands
-  (`ui/metronome`'s rule): a `{x_campfire_backing: <name>}` before a grid switches the groove from that section on, a
-  `{tempo}` or `{time}` there its tempo and meter, so a chart is a song file any reader takes as written and Campfire
-  plays as arranged. A file may hold several style blocks (`stylesIn` reads them all already). On the chart part a
-  section's sheet gains **Groove** (the picker, "As before" the default, removing the directive), and its head names a
-  groove it changes to; on the groove part the groove edited is the one the selected section plays (a chip row of the
-  chart's grooves over the step grid, the lit one following the loop), each with its own `*` and Save. Tempo and meter
-  per section reach the engine at the section's first bar (one clock, the click following, as a song's later tempo
-  does); the loop is the whole chart, a groove change heard from the bar it starts on. `backingLoopOf` becomes a list of
-  spans (bars, style, tempo, meter); the lit bar and the pass count are unchanged. Decided in this step and tested as
-  step 2's: what a song's `{x_campfire_backing}` after its first grid means to a reader that does not know it (plays the
-  first groove throughout: "plays less, loses nothing"; no release ships before step 10, and 5.8.x ignores every `x_`
-  directive).
-
-  **To settle first in this step: where a section's groove is written** (the 73rd review). What is built contradicts a
-  body directive: `withStyleName` (and `withStyleRenamed` and `withoutStyle` through it) keeps one `{x_campfire_backing}`
-  line of the whole text and takes out every other, and `withSectionMoved`, `withSectionDuplicated`, and
-  `withSectionRemoved` carry a grid's own lines only, so a directive before a grid stays behind and changes hands (the
-  moved section loses its groove, the one now after the directive gains it, a duplicate plays the groove before it).
-  The candidate is an attribute of the section's own start line
-  (`{start_of_grid: label="Chorus" x_campfire_backing="Funk"}`), which every section edit already carries and
-  `withStyleName` never sees (both pinned by tests); in keeping with the style line, whose value is attributes too,
-  though unlike it on a standard directive, which a program that does not read attributes shows whole as the section's
-  label (as it would show `label="Chorus"`, which a section is written as only where its name could be read as a
-  shape).
-
-  What the candidate leaves open: `{tempo}` and `{time}` are standard directives and cannot move into the start line, so
-  a section's tempo and meter stay lines before its grid, which Move, Duplicate, and Remove leave behind exactly as they
-  would a groove directive. If the section edits learn to carry the directives standing directly before a start line,
-  the body directive works as planned and only `withStyleName` needs limiting to the lines before the first grid; if
-  they do not, the attribute solves the groove alone. One rule for all three is the thing to decide, with the owner. To
-  check then, not guessed now: whether ChordPro's reference implementation takes an unknown attribute on
-  `{start_of_grid}` silently (its CLI over a three-line sample), and what a section without the attribute plays (the
-  song's groove, so a reorder changes the order alone, or the groove before it).
+- **Tempo and meter per section: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). The groove
+  per section is built (step 9, the start line's attribute, decided 2026-12-08); what stays is a section's own tempo and
+  meter, reaching the engine at the section's first bar (one clock, the click following, as a song's later tempo does),
+  `backingLoopOf`'s spans gaining each its tempo and meter, the picker then offering a section the grooves of its own
+  meter. To settle first: `{tempo}` and `{time}` are standard directives and cannot move into the start line, so a
+  section's tempo and meter are lines before its grid, which Move, Duplicate, and Remove leave behind; either the
+  section edits learn to carry the directives standing directly before a start line, or the tempo and meter take
+  attributes too. Decided with the owner.
 - **Parts and fills**: with grooves per section, a style's parts are no longer how a chorus grooves apart (a section
   picks another groove); what stays is a one-bar fill per style, played in a section's last bar before another groove or
   section begins. The format for the fill is decided in this step, its writers and readers tested as step 2's, within
@@ -885,7 +878,8 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   their previews (1.5 to 2), section kinds shared with the editor (1 to 1.5), grooves in the library with sync, backup,
   and import (2 to 3), saving with the leave confirmation, Save as song, and Edit backing (1.5 to 2.5).
   - The Visual / Text toggle: the shared field moved, the problem reader, and the typing history: 2 to 3 hours more.
-- **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it.
+- **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it (the groove per
+  section built).
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
   - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over
