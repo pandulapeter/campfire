@@ -529,6 +529,7 @@
     <string name="settings_library_delete_confirmation">Toate cântecele și listele de pe acest dispozitiv vor fi șterse. Acțiunea nu poate fi anulată.</string>
     <string name="settings_library_delete_confirmation_shared">Niciun link partajat nu va mai funcționa.</string>
     <string name="settings_library_delete_confirmation_sync">Sincronizarea Dropbox pornește imediat după ștergere și le șterge și din dosarul tău Dropbox și de pe toate dispozitivele sincronizate cu el.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">Sincronizarea Google Drive pornește imediat după ștergere și le șterge și din dosarul tău Google Drive și de pe toate dispozitivele sincronizate cu el.</string>
     <string name="settings_library_delete_prompt">Scrie %1$s pentru confirmare</string>
     <string name="settings_library_storage">Stocare</string>
     <string name="settings_library_storage_granted">Browserul tău a acceptat să păstreze biblioteca până când ștergi datele acestui site.</string>
@@ -1451,9 +1452,12 @@
     <string name="settings_sync_unavailable">Această versiune de Campfire a fost creată fără date de acces pentru sincronizare, așa că nu ai la ce să te conectezi.</string>
     <string name="settings_sync_description">Păstrează aceeași bibliotecă pe toate dispozitivele printr-un dosar în cloud care îți aparține, împreună cu felul în care transpui fiecare cântec, unde pui capodastrul și în ce tempo îl cânți. Campfire nu are server: fișierele circulă direct între dispozitivele tale și spațiul tău de stocare. Un dosar conectat îți permite și să partajezi cântece și liste ca linkuri pe care le poate deschide oricine.</string>
     <string name="settings_sync_connect_dropbox">Conectează Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Conectează Google Drive</string>
+    <string name="settings_sync_google_drive_folder">Campfire vede doar fișierele pe care le pune chiar el în Google Drive-ul tău: dosarul său de acolo e o copie de consultat, nu un loc în care să adaugi sau să editezi cântece.</string>
     <string name="settings_sync_connecting">Se conectează…</string>
     <string name="settings_sync_connection_failed_network">Serviciul nu poate fi accesat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox a refuzat conexiunea.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive a refuzat conexiunea.</string>
     <string name="settings_sync_connection_failed_unknown">Conectarea nu a reușit.</string>
     <string name="settings_sync_connection_failed_storage">Campfire nu a putut citi sau salva conexiunea pe acest dispozitiv. Va încerca din nou la următoarea pornire.</string>
     <string name="settings_sync_connected_as">Conectat ca %1$s</string>
@@ -1554,6 +1558,8 @@
     <string name="onboarding_feature_scales_description">Toate gamele și modurile desenate pentru instrumentul tău și cele care se potrivesc fiecărui cântec</string>
     <string name="onboarding_sync_title">Cântecele tale, oriunde</string>
     <string name="onboarding_sync_message">Conectează Dropbox ca să ai aceeași bibliotecă pe toate dispozitivele. Nu există niciun server intermediar: fișierele ajung direct în spațiul tău de stocare.</string>
+    <string name="onboarding_sync_message_google_drive">Conectează Google Drive ca să ai aceeași bibliotecă pe toate dispozitivele. Nu există niciun server intermediar: fișierele ajung direct în spațiul tău de stocare.</string>
+    <string name="onboarding_sync_message_any">Conectează Dropbox sau Google Drive ca să ai aceeași bibliotecă pe toate dispozitivele. Nu există niciun server intermediar: fișierele ajung direct în spațiul tău de stocare.</string>
     <string name="onboarding_clipboard_link_question">Ți-a trimis cineva un cântec sau o listă?</string>
     <string name="onboarding_clipboard_link_open">Deschide</string>
     <string name="welcome_get_started">Să începem</string>
@@ -1645,6 +1651,8 @@
     <string name="print_format_link">Link</string>
     <string name="print_format_link_description">Recomandat pentru utilizatorii Campfire de acum și de mai târziu</string>
     <string name="share_not_connected">Partajează un link care se deschide direct în Campfire sau într-un browser, fără nimic de instalat. Linkurile se creează în propriul tău Dropbox, așa că mai întâi conectează-l; astfel, întreaga bibliotecă rămâne sincronizată și pe toate dispozitivele tale.</string>
+    <string name="share_not_connected_google_drive">Partajează un link care se deschide direct în Campfire sau într-un browser, fără nimic de instalat. Linkurile se creează în propriul tău Google Drive, așa că mai întâi conectează-l; astfel, întreaga bibliotecă rămâne sincronizată și pe toate dispozitivele tale.</string>
+    <string name="share_not_connected_any">Partajează un link care se deschide direct în Campfire sau într-un browser, fără nimic de instalat. Linkurile se creează în propriul tău Dropbox sau Google Drive, așa că mai întâi conectează unul dintre ele; astfel, întreaga bibliotecă rămâne sincronizată și pe toate dispozitivele tale.</string>
     <string name="share_connect_again">Reconectează</string>
     <string name="share_create">Creează link</string>
     <string name="share_try_again">Încearcă din nou</string>
@@ -1660,14 +1668,21 @@
         <item quantity="other">%1$d de atașamente lipsesc din link: prea mari pentru a fi distribuite</item>
     </plurals>
     <string name="share_scope_missing">Conectează din nou Dropbox ca să-i permiți lui Campfire să creeze linkuri.</string>
+    <string name="share_scope_missing_google_drive">Conectează din nou Google Drive ca să-i permiți lui Campfire să creeze linkuri.</string>
     <string name="share_authorization">Dropbox nu mai acceptă conexiunea. Conectează-te din nou pentru a crea linkuri.</string>
+    <string name="share_authorization_google_drive">Google Drive nu mai acceptă conexiunea. Conectează-te din nou pentru a crea linkuri.</string>
     <string name="share_too_large">Prea mare pentru a fi partajat ca link (peste %1$d MB).</string>
     <string name="share_not_public">Contul tău Dropbox nu permite linkuri publice.</string>
+    <string name="share_not_public_google_drive">Contul tău Google Drive nu permite linkuri publice.</string>
     <string name="share_network">Dropbox nu a putut fi accesat. Verifică conexiunea și încearcă din nou.</string>
+    <string name="share_network_google_drive">Google Drive nu a putut fi accesat. Verifică conexiunea și încearcă din nou.</string>
     <string name="share_remote_full">Dropboxul tău este plin.</string>
+    <string name="share_remote_full_google_drive">Google Drive-ul tău este plin.</string>
     <string name="share_newer_version">O versiune mai nouă de Campfire a modificat ultima oară linkurile acestui cont Dropbox. Actualizează Campfire ca să poți partaja de aici.</string>
+    <string name="share_newer_version_google_drive">O versiune mai nouă de Campfire a modificat ultima oară linkurile acestui cont Google Drive. Actualizează Campfire ca să poți partaja de aici.</string>
     <string name="share_missing">Acest element nu mai este în biblioteca ta.</string>
     <string name="share_copy_missing">Acest link nu mai funcționează: copia sa a fost eliminată din Dropboxul tău. Creează un link nou ca să-l partajezi din nou.</string>
+    <string name="share_copy_missing_google_drive">Acest link nu mai funcționează: copia sa a fost eliminată din Google Drive-ul tău. Creează un link nou ca să-l partajezi din nou.</string>
     <string name="share_failed">Linkul nu a putut fi creat. Încearcă din nou peste puțin timp.</string>
     <string name="share_qr_code">Codul QR al linkului</string>
     <string name="share_save_qr_code">Salvează codul QR</string>
@@ -1677,6 +1692,7 @@
     <string name="share_qr_code_saved">Cod QR salvat</string>
     <string name="share_stop_failed">Partajarea nu a putut fi oprită. Linkul funcționează în continuare.</string>
     <string name="share_stop_failed_network">Pentru a opri o partajare e nevoie de o conexiune la Dropbox. Linkul funcționează în continuare.</string>
+    <string name="share_stop_failed_network_google_drive">Pentru a opri o partajare e nevoie de o conexiune la Google Drive. Linkul funcționează în continuare.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Se creează linkul…</string>
@@ -1686,6 +1702,7 @@
     <string name="settings_group_shared_links">Linkuri partajate</string>
     <string name="settings_sharing_nothing_shared">Nimic partajat încă. Alege Link când partajezi un cântec sau o listă.</string>
     <string name="settings_sharing_stale">Linkurile nu au putut fi citite din Dropbox. Această listă arată ce a văzut ultima dată acest dispozitiv.</string>
+    <string name="settings_sharing_stale_google_drive">Linkurile nu au putut fi citite din Google Drive. Această listă arată ce a văzut ultima dată acest dispozitiv.</string>
     <string name="settings_sharing_orphaned">Nu mai este în biblioteca ta</string>
     <string name="settings_sharing_copy_missing">Linkul nu mai funcționează</string>
     <string name="settings_sharing_too_large">Prea mare pentru actualizare</string>
@@ -1699,10 +1716,13 @@
     </plurals>
     <string name="share_stop_all_failed">Nu toate partajările au putut fi oprite. Linkurile încă afișate funcționează în continuare.</string>
     <string name="share_stop_all_failed_network">Pentru a opri partajările e nevoie de o conexiune la Dropbox. Linkurile încă afișate funcționează în continuare.</string>
+    <string name="share_stop_all_failed_network_google_drive">Pentru a opri partajările e nevoie de o conexiune la Google Drive. Linkurile încă afișate funcționează în continuare.</string>
     <string name="settings_sync_disconnect_shared_links">Linkurile partajate funcționează în continuare. Conectează din nou același cont ca să le gestionezi.</string>
     <string name="settings_sync_disconnect_pending_stops">Unele cântece sau liste șterse pe acest dispozitiv nu au fost încă sincronizate. Dacă vreunul dintre ele este partajat, linkul lui funcționează în continuare, dacă nu sincronizezi înainte de deconectare.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Oprește mai întâi toate partajările</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Dropbox nu a putut fi reconectat. Conexiunea pe care o aveai funcționează în continuare.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Google Drive nu a putut fi reconectat. Conexiunea pe care o aveai funcționează în continuare.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Mută la alt serviciu</string>
     <string name="settings_sync_disconnect_move_hint">Dacă muți această bibliotecă la alt serviciu, alege Mută la alt serviciu: celelalte dispozitive care se sincronizează aici sunt anunțate să treacă și ele.</string>

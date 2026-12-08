@@ -23,7 +23,7 @@ opens it again.
   accidentals aren't asked, but the preview uses Settings'.
 - Not asked: the song layout (the first song opened asks it, where the choice can be seen), the chord names (once a capo
   matters, `screens/songDetails`), and song card details (their defaults follow the features). **Sync** only where the
-  build can connect Dropbox.
+  build can connect a service: a button for each it offers, the message naming every one, so none reads as the way.
 - Whichever page is last carries the iOS clipboard link card (`ui/firstRun/CLAUDE.md`) under its answers; an onboarding
   skipped before that page offers the link in a snackbar instead.
 - Pages are about equally long, each fitting the desktop's default window (split or use columns).

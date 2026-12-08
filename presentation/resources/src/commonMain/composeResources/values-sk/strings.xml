@@ -526,6 +526,7 @@
     <string name="settings_library_delete_confirmation">Všetky piesne a setlisty v tomto zariadení sa odstránia. Túto akciu nie je možné vrátiť späť.</string>
     <string name="settings_library_delete_confirmation_shared">Všetky zdieľané odkazy prestanú fungovať.</string>
     <string name="settings_library_delete_confirmation_sync">Synchronizácia s Dropboxom sa spustí hneď po ich odstránení a odstráni ich aj z tvojho priečinka v Dropboxe a zo všetkých zariadení, ktoré sú s ním synchronizované.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">Synchronizácia s Diskom Google sa spustí hneď po ich odstránení a odstráni ich aj z tvojho priečinka na Disku Google a zo všetkých zariadení, ktoré sú s ním synchronizované.</string>
     <string name="settings_library_delete_prompt">Na potvrdenie napíš %1$s</string>
     <string name="settings_library_storage">Úložisko</string>
     <string name="settings_library_storage_granted">Prehliadač súhlasil, že knižnicu uchová, kým nevymažeš údaje tohto webu.</string>
@@ -1448,9 +1449,12 @@
     <string name="settings_sync_unavailable">Táto verzia Campfire bola zostavená bez prihlasovacích údajov na synchronizáciu, takže sa nie je k čomu pripojiť.</string>
     <string name="settings_sync_description">Udržuj knižnicu rovnakú na každom zariadení cez priečinok v cloude, ktorý patrí tebe, spolu s tým, ako je každá pieseň transponovaná, s akým kapodastrom a ako sa hrá. Campfire nemá žiadny server: súbory idú priamo medzi tvojimi zariadeniami a tvojím vlastným úložiskom. Pripojený priečinok ti tiež umožní zdieľať piesne a setlisty ako odkazy, ktoré môže otvoriť ktokoľvek.</string>
     <string name="settings_sync_connect_dropbox">Pripojiť Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Pripojiť Disk Google</string>
+    <string name="settings_sync_google_drive_folder">Campfire vidí len súbory, ktoré na tvoj Disk Google uloží sám: jeho priečinok tam je kópia na pozretie, nie miesto na pridávanie či úpravu piesní.</string>
     <string name="settings_sync_connecting">Pripája sa…</string>
     <string name="settings_sync_connection_failed_network">Služba je nedostupná. Skontroluj pripojenie k internetu a skús to znova.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox pripojenie odmietol.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Disk Google pripojenie odmietol.</string>
     <string name="settings_sync_connection_failed_unknown">Pripojenie sa nepodarilo.</string>
     <string name="settings_sync_connection_failed_storage">Campfire nedokázal na tomto zariadení načítať ani uložiť pripojenie. Skúsi to znova pri ďalšom spustení.</string>
     <string name="settings_sync_connected_as">Pripojené ako %1$s</string>
@@ -1551,6 +1555,8 @@
     <string name="onboarding_feature_scales_description">Každá stupnica a modus nakreslené pre tvoj nástroj a tie, ktoré sedia ku každej piesni</string>
     <string name="onboarding_sync_title">Tvoje piesne všade</string>
     <string name="onboarding_sync_message">Pripoj Dropbox a maj rovnakú knižnicu na všetkých svojich zariadeniach. Nie je medzi tým žiadny server: tvoje súbory idú priamo do tvojho vlastného úložiska.</string>
+    <string name="onboarding_sync_message_google_drive">Pripoj Disk Google a maj rovnakú knižnicu na všetkých svojich zariadeniach. Nie je medzi tým žiadny server: tvoje súbory idú priamo do tvojho vlastného úložiska.</string>
+    <string name="onboarding_sync_message_any">Pripoj Dropbox alebo Disk Google a maj rovnakú knižnicu na všetkých svojich zariadeniach. Nie je medzi tým žiadny server: tvoje súbory idú priamo do tvojho vlastného úložiska.</string>
     <string name="onboarding_clipboard_link_question">Poslal ti niekto pieseň alebo setlist?</string>
     <string name="onboarding_clipboard_link_open">Otvoriť</string>
     <string name="welcome_get_started">Začať</string>
@@ -1642,6 +1648,8 @@
     <string name="print_format_link">Odkaz</string>
     <string name="print_format_link_description">Odporúčané pre súčasných aj budúcich používateľov Campfire</string>
     <string name="share_not_connected">Zdieľaj odkaz, ktorý sa otvorí priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkazy sa vytvárajú v tvojom vlastnom Dropboxe, takže ho najprv pripoj; tým sa zároveň celá tvoja knižnica synchronizuje na všetkých tvojich zariadeniach.</string>
+    <string name="share_not_connected_google_drive">Zdieľaj odkaz, ktorý sa otvorí priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkazy sa vytvárajú na tvojom vlastnom Disku Google, takže ho najprv pripoj; tým sa zároveň celá tvoja knižnica synchronizuje na všetkých tvojich zariadeniach.</string>
+    <string name="share_not_connected_any">Zdieľaj odkaz, ktorý sa otvorí priamo v Campfire alebo v prehliadači bez inštalácie čohokoľvek. Odkazy sa vytvárajú v tvojom vlastnom Dropboxe alebo na Disku Google, takže najprv pripoj jeden z nich; tým sa zároveň celá tvoja knižnica synchronizuje na všetkých tvojich zariadeniach.</string>
     <string name="share_connect_again">Pripojiť znova</string>
     <string name="share_create">Vytvoriť odkaz</string>
     <string name="share_try_again">Skúsiť znova</string>
@@ -1657,14 +1665,21 @@
         <item quantity="other">%1$d príloh je z odkazu vynechaných: sú príliš veľké na zdieľanie</item>
     </plurals>
     <string name="share_scope_missing">Pripoj Dropbox znova, aby mohol Campfire vytvárať odkazy.</string>
+    <string name="share_scope_missing_google_drive">Pripoj Disk Google znova, aby mohol Campfire vytvárať odkazy.</string>
     <string name="share_authorization">Dropbox už pripojenie neprijíma. Pripoj sa znova, aby si mohol vytvárať odkazy.</string>
+    <string name="share_authorization_google_drive">Disk Google už pripojenie neprijíma. Pripoj sa znova, aby si mohol vytvárať odkazy.</string>
     <string name="share_too_large">Príliš veľké na zdieľanie odkazom (viac ako %1$d MB).</string>
     <string name="share_not_public">Tvoj účet Dropbox nepovoľuje verejné odkazy.</string>
+    <string name="share_not_public_google_drive">Tvoj účet Disku Google nepovoľuje verejné odkazy.</string>
     <string name="share_network">Dropbox je nedostupný. Skontroluj pripojenie a skús to znova.</string>
+    <string name="share_network_google_drive">Disk Google je nedostupný. Skontroluj pripojenie a skús to znova.</string>
     <string name="share_remote_full">Tvoj Dropbox je plný.</string>
+    <string name="share_remote_full_google_drive">Tvoj Disk Google je plný.</string>
     <string name="share_newer_version">Odkazy tohto účtu Dropbox naposledy zmenila novšia verzia Campfire. Aktualizuj Campfire, aby si mohol zdieľať odtiaľto.</string>
+    <string name="share_newer_version_google_drive">Odkazy tohto účtu Disku Google naposledy zmenila novšia verzia Campfire. Aktualizuj Campfire, aby si mohol zdieľať odtiaľto.</string>
     <string name="share_missing">Toto už nie je v tvojej knižnici.</string>
     <string name="share_copy_missing">Tento odkaz už nefunguje: jeho kópia bola z tvojho Dropboxu odstránená. Vytvor nový odkaz, ak to chceš znova zdieľať.</string>
+    <string name="share_copy_missing_google_drive">Tento odkaz už nefunguje: jeho kópia bola z tvojho Disku Google odstránená. Vytvor nový odkaz, ak to chceš znova zdieľať.</string>
     <string name="share_failed">Odkaz sa nepodarilo vytvoriť. Skús to znova o chvíľu.</string>
     <string name="share_qr_code">QR kód odkazu</string>
     <string name="share_save_qr_code">Uložiť QR kód</string>
@@ -1674,6 +1689,7 @@
     <string name="share_qr_code_saved">QR kód bol uložený</string>
     <string name="share_stop_failed">Zdieľanie sa nepodarilo zastaviť. Odkaz stále funguje.</string>
     <string name="share_stop_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkaz stále funguje.</string>
+    <string name="share_stop_failed_network_google_drive">Na zastavenie zdieľania je potrebné pripojenie k Disku Google. Odkaz stále funguje.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Vytvára sa odkaz…</string>
@@ -1683,6 +1699,7 @@
     <string name="settings_group_shared_links">Zdieľané odkazy</string>
     <string name="settings_sharing_nothing_shared">Zatiaľ nič nie je zdieľané. Pri zdieľaní piesne alebo setlistu vyber Odkaz.</string>
     <string name="settings_sharing_stale">Odkazy sa z Dropboxu nepodarilo načítať. Tento zoznam je to, čo toto zariadenie videlo naposledy.</string>
+    <string name="settings_sharing_stale_google_drive">Odkazy sa z Disku Google nepodarilo načítať. Tento zoznam je to, čo toto zariadenie videlo naposledy.</string>
     <string name="settings_sharing_orphaned">Už nie je v tvojej knižnici</string>
     <string name="settings_sharing_copy_missing">Odkaz už nefunguje</string>
     <string name="settings_sharing_too_large">Príliš veľké na aktualizáciu</string>
@@ -1696,10 +1713,13 @@
     </plurals>
     <string name="share_stop_all_failed">Zdieľanie všetkého sa nepodarilo zastaviť. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
+    <string name="share_stop_all_failed_network_google_drive">Na zastavenie zdieľania je potrebné pripojenie k Disku Google. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="settings_sync_disconnect_shared_links">Zdieľané odkazy budú fungovať ďalej. Ak ich chceš spravovať, pripoj znova ten istý účet.</string>
     <string name="settings_sync_disconnect_pending_stops">Niektoré piesne alebo setlisty odstránené na tomto zariadení ešte neboli synchronizované. Ak je niektorá z nich zdieľaná, jej odkaz bude fungovať ďalej, pokiaľ pred odpojením nesynchronizuješ.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Najprv zastaviť zdieľanie všetkého</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Dropbox sa nepodarilo znova pripojiť. Pôvodné pripojenie stále funguje.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Disk Google sa nepodarilo znova pripojiť. Pôvodné pripojenie stále funguje.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Presunúť do inej služby</string>
     <string name="settings_sync_disconnect_move_hint">Ak túto knižnicu presúvaš do inej služby, zvoľ Presunúť do inej služby: ostatné zariadenia, ktoré sa tu ešte synchronizujú, dostanú správu, aby prešli tiež.</string>

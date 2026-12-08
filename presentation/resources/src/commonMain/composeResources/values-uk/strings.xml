@@ -529,6 +529,7 @@
     <string name="settings_library_delete_confirmation">Усі пісні та сетлисти на цьому пристрої буде видалено. Цю дію не можна скасувати.</string>
     <string name="settings_library_delete_confirmation_shared">Усі спільні посилання перестануть працювати.</string>
     <string name="settings_library_delete_confirmation_sync">Щойно їх буде видалено, почнеться синхронізація з Dropbox, яка видалить їх і з твоєї папки Dropbox, і з усіх синхронізованих з нею пристроїв.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">Щойно їх буде видалено, почнеться синхронізація з Google Диском, яка видалить їх і з твоєї папки на Google Диску, і з усіх синхронізованих з нею пристроїв.</string>
     <string name="settings_library_delete_prompt">Введи %1$s, щоб підтвердити</string>
     <string name="settings_library_storage">Сховище</string>
     <string name="settings_library_storage_granted">Твій браузер погодився зберігати бібліотеку, доки ти не очистиш дані цього сайту.</string>
@@ -1451,9 +1452,12 @@
     <string name="settings_sync_unavailable">Цю збірку Campfire створено без облікових даних для синхронізації, тому підключатися нема до чого.</string>
     <string name="settings_sync_description">Бібліотека однакова на всіх пристроях завдяки хмарній папці, яка належить тобі, разом із тим, як кожну пісню транспоновано, з яким каподастром і як її граєш. У Campfire немає сервера: файли йдуть просто між твоїми пристроями і твоїм сховищем. Підключена папка також дає змогу ділитися піснями та сетлистами за посиланнями, які може відкрити будь-хто.</string>
     <string name="settings_sync_connect_dropbox">Підключити Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Підключити Google Диск</string>
+    <string name="settings_sync_google_drive_folder">Campfire бачить лише ті файли, які сам кладе на твій Google Диск: його папка там – це копія для перегляду, а не місце, щоб додавати чи редагувати пісні.</string>
     <string name="settings_sync_connecting">Підключення…</string>
     <string name="settings_sync_connection_failed_network">Не вдалося зв’язатися зі службою. Перевір підключення до інтернету і спробуй ще раз.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox відхилив підключення.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Google Диск відхилив підключення.</string>
     <string name="settings_sync_connection_failed_unknown">Підключення не вдалося.</string>
     <string name="settings_sync_connection_failed_storage">Campfire не вдалося прочитати або зберегти підключення на цьому пристрої. Він спробує ще раз під час наступного запуску.</string>
     <string name="settings_sync_connected_as">Підключено як %1$s</string>
@@ -1554,6 +1558,8 @@
     <string name="onboarding_feature_scales_description">Усі гами й лади для твого інструмента, а також ті, що пасують до кожної пісні</string>
     <string name="onboarding_sync_title">Твої пісні всюди</string>
     <string name="onboarding_sync_message">Підключи Dropbox, щоб мати ту саму бібліотеку на всіх своїх пристроях. Жодного сервера посередині: файли йдуть просто у твоє власне сховище.</string>
+    <string name="onboarding_sync_message_google_drive">Підключи Google Диск, щоб мати ту саму бібліотеку на всіх своїх пристроях. Жодного сервера посередині: файли йдуть просто у твоє власне сховище.</string>
+    <string name="onboarding_sync_message_any">Підключи Dropbox або Google Диск, щоб мати ту саму бібліотеку на всіх своїх пристроях. Жодного сервера посередині: файли йдуть просто у твоє власне сховище.</string>
     <string name="onboarding_clipboard_link_question">Тобі надіслали пісню чи сетлист?</string>
     <string name="onboarding_clipboard_link_open">Відкрити</string>
     <string name="welcome_get_started">Почати</string>
@@ -1645,6 +1651,8 @@
     <string name="print_format_link">Посилання</string>
     <string name="print_format_link_description">Рекомендовано для теперішніх і майбутніх користувачів Campfire</string>
     <string name="share_not_connected">Поділися посиланням, яке відкривається просто в Campfire або в браузері без жодного встановлення. Посилання створюються у твоєму власному Dropbox, тож спершу підключи його; так уся твоя бібліотека також синхронізуватиметься на всіх твоїх пристроях.</string>
+    <string name="share_not_connected_google_drive">Поділися посиланням, яке відкривається просто в Campfire або в браузері без жодного встановлення. Посилання створюються на твоєму власному Google Диску, тож спершу підключи його; так уся твоя бібліотека також синхронізуватиметься на всіх твоїх пристроях.</string>
+    <string name="share_not_connected_any">Поділися посиланням, яке відкривається просто в Campfire або в браузері без жодного встановлення. Посилання створюються у твоєму власному Dropbox або на Google Диску, тож спершу підключи один із них; так уся твоя бібліотека також синхронізуватиметься на всіх твоїх пристроях.</string>
     <string name="share_connect_again">Підключити знову</string>
     <string name="share_create">Створити посилання</string>
     <string name="share_try_again">Спробувати ще раз</string>
@@ -1660,14 +1668,21 @@
         <item quantity="other">%1$d вкладень не ввійшли до посилання: завеликі, щоб ними поділитися</item>
     </plurals>
     <string name="share_scope_missing">Підключи Dropbox знову, щоб дозволити Campfire створювати посилання.</string>
+    <string name="share_scope_missing_google_drive">Підключи Google Диск знову, щоб дозволити Campfire створювати посилання.</string>
     <string name="share_authorization">Dropbox більше не приймає підключення. Підключи знову, щоб створювати посилання.</string>
+    <string name="share_authorization_google_drive">Google Диск більше не приймає підключення. Підключи знову, щоб створювати посилання.</string>
     <string name="share_too_large">Завелике, щоб поділитися посиланням (понад %1$d МБ).</string>
     <string name="share_not_public">Твій обліковий запис Dropbox не дозволяє публічних посилань.</string>
+    <string name="share_not_public_google_drive">Твій обліковий запис Google Диска не дозволяє публічних посилань.</string>
     <string name="share_network">Не вдалося зв’язатися з Dropbox. Перевір підключення і спробуй ще раз.</string>
+    <string name="share_network_google_drive">Не вдалося зв’язатися з Google Диском. Перевір підключення і спробуй ще раз.</string>
     <string name="share_remote_full">Твій Dropbox заповнений.</string>
+    <string name="share_remote_full_google_drive">Твій Google Диск заповнений.</string>
     <string name="share_newer_version">Посилання цього облікового запису Dropbox востаннє змінювала новіша версія Campfire. Онови Campfire, щоб ділитися звідси.</string>
+    <string name="share_newer_version_google_drive">Посилання цього облікового запису Google Диска востаннє змінювала новіша версія Campfire. Онови Campfire, щоб ділитися звідси.</string>
     <string name="share_missing">Цього вже немає у твоїй бібліотеці.</string>
     <string name="share_copy_missing">Це посилання більше не працює: його копію видалено з твого Dropbox. Створи нове посилання, щоб поділитися знову.</string>
+    <string name="share_copy_missing_google_drive">Це посилання більше не працює: його копію видалено з твого Google Диска. Створи нове посилання, щоб поділитися знову.</string>
     <string name="share_failed">Не вдалося створити посилання. Спробуй ще раз за мить.</string>
     <string name="share_qr_code">QR-код посилання</string>
     <string name="share_save_qr_code">Зберегти QR-код</string>
@@ -1677,6 +1692,7 @@
     <string name="share_qr_code_saved">QR-код збережено</string>
     <string name="share_stop_failed">Не вдалося припинити ділитися. Посилання досі працює.</string>
     <string name="share_stop_failed_network">Щоб припинити ділитися, потрібне підключення до Dropbox. Посилання досі працює.</string>
+    <string name="share_stop_failed_network_google_drive">Щоб припинити ділитися, потрібне підключення до Google Диска. Посилання досі працює.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Створення посилання…</string>
@@ -1686,6 +1702,7 @@
     <string name="settings_group_shared_links">Спільні посилання</string>
     <string name="settings_sharing_nothing_shared">Поки що нічого не поширено. Вибери «Посилання», коли ділишся піснею чи сетлистом.</string>
     <string name="settings_sharing_stale">Не вдалося прочитати посилання з Dropbox. Цей список – те, що цей пристрій бачив востаннє.</string>
+    <string name="settings_sharing_stale_google_drive">Не вдалося прочитати посилання з Google Диска. Цей список – те, що цей пристрій бачив востаннє.</string>
     <string name="settings_sharing_orphaned">Більше немає в бібліотеці</string>
     <string name="settings_sharing_copy_missing">Посилання більше не працює</string>
     <string name="settings_sharing_too_large">Завелике для оновлення</string>
@@ -1699,10 +1716,13 @@
     </plurals>
     <string name="share_stop_all_failed">Не вдалося припинити всі поширення. Посилання, що досі є в списку, досі працюють.</string>
     <string name="share_stop_all_failed_network">Щоб припинити поширення, потрібне підключення до Dropbox. Посилання, що досі є в списку, досі працюють.</string>
+    <string name="share_stop_all_failed_network_google_drive">Щоб припинити поширення, потрібне підключення до Google Диска. Посилання, що досі є в списку, досі працюють.</string>
     <string name="settings_sync_disconnect_shared_links">Спільні посилання й далі працюватимуть. Підключи той самий обліковий запис знову, щоб керувати ними.</string>
     <string name="settings_sync_disconnect_pending_stops">Деякі пісні чи сетлисти, видалені на цьому пристрої, ще не синхронізовано. Якщо якимось із них поділилися, його посилання працюватиме й далі, хіба що синхронізуєш перед відключенням.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Спершу припинити всі поширення</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Не вдалося знову підключити Dropbox. Наявне з’єднання досі працює.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Не вдалося знову підключити Google Диск. Наявне з’єднання досі працює.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Перенести до іншого сервісу</string>
     <string name="settings_sync_disconnect_move_hint">Якщо переносиш цю бібліотеку до іншого сервісу, вибери «Перенести до іншого сервісу»: інші твої пристрої, які ще синхронізуються тут, отримають повідомлення теж перейти.</string>

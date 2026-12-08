@@ -488,6 +488,7 @@
     <string name="settings_library_delete_confirmation">Όλα τα τραγούδια και όλες οι setlist σε αυτή τη συσκευή θα διαγραφούν. Η ενέργεια δεν αναιρείται.</string>
     <string name="settings_library_delete_confirmation_shared">Όλοι οι κοινόχρηστοι σύνδεσμοι παύουν να λειτουργούν.</string>
     <string name="settings_library_delete_confirmation_sync">Ο συγχρονισμός με το Dropbox ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Dropbox και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">Ο συγχρονισμός με το Google Drive ξεκινά μόλις διαγραφούν και τα διαγράφει και από τον φάκελό σου στο Google Drive και από κάθε συσκευή που συγχρονίζεται με αυτόν.</string>
     <string name="settings_library_delete_prompt">Γράψε %1$s για επιβεβαίωση</string>
     <string name="settings_library_storage">Αποθηκευτικός χώρος</string>
     <string name="settings_library_storage_granted">Ο browser σου έχει συμφωνήσει να κρατήσει τη βιβλιοθήκη μέχρι να διαγράψεις τα δεδομένα αυτού του ιστότοπου.</string>
@@ -1402,9 +1403,12 @@
     <string name="settings_sync_unavailable">Αυτή η έκδοση του Campfire φτιάχτηκε χωρίς διαπιστευτήρια συγχρονισμού, οπότε δεν υπάρχει υπηρεσία για σύνδεση.</string>
     <string name="settings_sync_description">Κράτησε την ίδια βιβλιοθήκη σε όλες τις συσκευές σου μέσω ενός δικού σου φακέλου στο cloud, μαζί με την αλλαγή τόνου, το καπό και το τέμπο κάθε τραγουδιού. Το Campfire δεν έχει διακομιστή: τα αρχεία πηγαίνουν απευθείας από τις συσκευές σου στον δικό σου αποθηκευτικό χώρο και αντίστροφα. Με έναν συνδεδεμένο φάκελο μπορείς επίσης να κοινοποιείς τραγούδια και setlist ως συνδέσμους που ανοίγουν σε όλους.</string>
     <string name="settings_sync_connect_dropbox">Σύνδεση με το Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Σύνδεση με το Google Drive</string>
+    <string name="settings_sync_google_drive_folder">Το Campfire βλέπει μόνο τα αρχεία που βάζει το ίδιο στο Google Drive σου: ο φάκελός του εκεί είναι ένα αντίγραφο για να το βλέπεις, όχι μέρος για να προσθέτεις ή να επεξεργάζεσαι τραγούδια.</string>
     <string name="settings_sync_connecting">Σύνδεση…</string>
     <string name="settings_sync_connection_failed_network">Δεν ήταν δυνατή η επικοινωνία με την υπηρεσία. Έλεγξε τη σύνδεση στο διαδίκτυο και δοκίμασε ξανά.</string>
     <string name="settings_sync_connection_failed_authorization">Το Dropbox απέρριψε τη σύνδεση.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Το Google Drive απέρριψε τη σύνδεση.</string>
     <string name="settings_sync_connection_failed_unknown">Η σύνδεση δεν ολοκληρώθηκε.</string>
     <string name="settings_sync_connection_failed_storage">Το Campfire δεν μπόρεσε να διαβάσει ή να αποθηκεύσει τη σύνδεση σε αυτή τη συσκευή. Θα δοκιμάσει ξανά την επόμενη φορά που θα ανοίξει.</string>
     <string name="settings_sync_connected_as">Συνδεδεμένος λογαριασμός: %1$s</string>
@@ -1498,6 +1502,8 @@
     <string name="onboarding_feature_scales_description">Όλες οι κλίμακες και οι τρόποι σχεδιασμένα για το όργανό σου, μαζί με όσα ταιριάζουν σε κάθε τραγούδι</string>
     <string name="onboarding_sync_title">Τα τραγούδια σου, παντού</string>
     <string name="onboarding_sync_message">Σύνδεσε το Dropbox για να έχεις την ίδια βιβλιοθήκη σε όλες τις συσκευές σου. Δεν μεσολαβεί διακομιστής: τα αρχεία σου πηγαίνουν απευθείας στον δικό σου αποθηκευτικό χώρο.</string>
+    <string name="onboarding_sync_message_google_drive">Σύνδεσε το Google Drive για να έχεις την ίδια βιβλιοθήκη σε όλες τις συσκευές σου. Δεν μεσολαβεί διακομιστής: τα αρχεία σου πηγαίνουν απευθείας στον δικό σου αποθηκευτικό χώρο.</string>
+    <string name="onboarding_sync_message_any">Σύνδεσε το Dropbox ή το Google Drive για να έχεις την ίδια βιβλιοθήκη σε όλες τις συσκευές σου. Δεν μεσολαβεί διακομιστής: τα αρχεία σου πηγαίνουν απευθείας στον δικό σου αποθηκευτικό χώρο.</string>
     <string name="onboarding_clipboard_link_question">Σου έστειλαν κάποιο τραγούδι ή κάποια setlist;</string>
     <string name="onboarding_clipboard_link_open">Άνοιγμα</string>
     <string name="welcome_get_started">Ας ξεκινήσουμε</string>
@@ -1586,6 +1592,8 @@
     <string name="print_format_link">Σύνδεσμος</string>
     <string name="print_format_link_description">Προτείνεται για όσους χρησιμοποιούν ή θα χρησιμοποιήσουν το Campfire</string>
     <string name="share_not_connected">Κοινοποίησε έναν σύνδεσμο που ανοίγει απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Οι σύνδεσμοι δημιουργούνται στο δικό σου Dropbox, οπότε σύνδεσέ το πρώτα. Έτσι συγχρονίζεται και όλη η βιβλιοθήκη σου σε όλες τις συσκευές σου.</string>
+    <string name="share_not_connected_google_drive">Κοινοποίησε έναν σύνδεσμο που ανοίγει απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Οι σύνδεσμοι δημιουργούνται στο δικό σου Google Drive, οπότε σύνδεσέ το πρώτα. Έτσι συγχρονίζεται και όλη η βιβλιοθήκη σου σε όλες τις συσκευές σου.</string>
+    <string name="share_not_connected_any">Κοινοποίησε έναν σύνδεσμο που ανοίγει απευθείας στο Campfire ή σε browser, χωρίς εγκατάσταση. Οι σύνδεσμοι δημιουργούνται στο δικό σου Dropbox ή Google Drive, οπότε σύνδεσε πρώτα ένα από τα δύο. Έτσι συγχρονίζεται και όλη η βιβλιοθήκη σου σε όλες τις συσκευές σου.</string>
     <string name="share_connect_again">Νέα σύνδεση</string>
     <string name="share_create">Δημιουργία συνδέσμου</string>
     <string name="share_try_again">Νέα προσπάθεια</string>
@@ -1600,14 +1608,21 @@
         <item quantity="other">%1$d συνημμένα δεν περιλαμβάνονται στον σύνδεσμο: είναι πολύ μεγάλα για κοινοποίηση</item>
     </plurals>
     <string name="share_scope_missing">Σύνδεσε ξανά το Dropbox για να επιτρέψεις στο Campfire να δημιουργεί συνδέσμους.</string>
+    <string name="share_scope_missing_google_drive">Σύνδεσε ξανά το Google Drive για να επιτρέψεις στο Campfire να δημιουργεί συνδέσμους.</string>
     <string name="share_authorization">Το Dropbox δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να δημιουργήσεις συνδέσμους.</string>
+    <string name="share_authorization_google_drive">Το Google Drive δεν δέχεται πλέον τη σύνδεση. Σύνδεσέ το ξανά για να δημιουργήσεις συνδέσμους.</string>
     <string name="share_too_large">Πολύ μεγάλο για κοινοποίηση ως σύνδεσμος (πάνω από %1$d MB).</string>
     <string name="share_not_public">Ο λογαριασμός σου στο Dropbox δεν επιτρέπει δημόσιους συνδέσμους.</string>
+    <string name="share_not_public_google_drive">Ο λογαριασμός σου στο Google Drive δεν επιτρέπει δημόσιους συνδέσμους.</string>
     <string name="share_network">Δεν ήταν δυνατή η επικοινωνία με το Dropbox. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>
+    <string name="share_network_google_drive">Δεν ήταν δυνατή η επικοινωνία με το Google Drive. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</string>
     <string name="share_remote_full">Το Dropbox σου είναι γεμάτο.</string>
+    <string name="share_remote_full_google_drive">Το Google Drive σου είναι γεμάτο.</string>
     <string name="share_newer_version">Οι σύνδεσμοι αυτού του λογαριασμού Dropbox άλλαξαν τελευταία φορά από νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να κοινοποιήσεις από εδώ.</string>
+    <string name="share_newer_version_google_drive">Οι σύνδεσμοι αυτού του λογαριασμού Google Drive άλλαξαν τελευταία φορά από νεότερη έκδοση του Campfire. Ενημέρωσε το Campfire για να κοινοποιήσεις από εδώ.</string>
     <string name="share_missing">Δεν υπάρχει πια στη βιβλιοθήκη σου.</string>
     <string name="share_copy_missing">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Dropbox σου. Δημιούργησε νέο σύνδεσμο για να το κοινοποιήσεις ξανά.</string>
+    <string name="share_copy_missing_google_drive">Αυτός ο σύνδεσμος δεν λειτουργεί πια: το αντίγραφό του αφαιρέθηκε από το Google Drive σου. Δημιούργησε νέο σύνδεσμο για να το κοινοποιήσεις ξανά.</string>
     <string name="share_failed">Δεν ήταν δυνατή η δημιουργία του συνδέσμου. Δοκίμασε ξανά σε λίγο.</string>
     <string name="share_qr_code">Κωδικός QR του συνδέσμου</string>
     <string name="share_save_qr_code">Αποθήκευση κωδικού QR</string>
@@ -1617,6 +1632,7 @@
     <string name="share_qr_code_saved">Ο κωδικός QR αποθηκεύτηκε</string>
     <string name="share_stop_failed">Η κοινοποίηση δεν διακόπηκε. Ο σύνδεσμος λειτουργεί ακόμη.</string>
     <string name="share_stop_failed_network">Η διακοπή της κοινοποίησης χρειάζεται σύνδεση με το Dropbox. Ο σύνδεσμος λειτουργεί ακόμη.</string>
+    <string name="share_stop_failed_network_google_drive">Η διακοπή της κοινοποίησης χρειάζεται σύνδεση με το Google Drive. Ο σύνδεσμος λειτουργεί ακόμη.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Δημιουργία συνδέσμου…</string>
@@ -1626,6 +1642,7 @@
     <string name="settings_group_shared_links">Κοινόχρηστοι σύνδεσμοι</string>
     <string name="settings_sharing_nothing_shared">Δεν έχεις κοινοποιήσει κάτι ακόμη. Διάλεξε «Σύνδεσμος» όταν κοινοποιείς ένα τραγούδι ή μια setlist.</string>
     <string name="settings_sharing_stale">Δεν ήταν δυνατή η ανάγνωση των συνδέσμων από το Dropbox. Αυτή η λίστα δείχνει ό,τι είδε τελευταία αυτή η συσκευή.</string>
+    <string name="settings_sharing_stale_google_drive">Δεν ήταν δυνατή η ανάγνωση των συνδέσμων από το Google Drive. Αυτή η λίστα δείχνει ό,τι είδε τελευταία αυτή η συσκευή.</string>
     <string name="settings_sharing_orphaned">Δεν υπάρχει πια στη βιβλιοθήκη σου</string>
     <string name="settings_sharing_copy_missing">Ο σύνδεσμος δεν λειτουργεί πια</string>
     <string name="settings_sharing_too_large">Πολύ μεγάλο για ενημέρωση</string>
@@ -1638,10 +1655,13 @@
     </plurals>
     <string name="share_stop_all_failed">Δεν διακόπηκαν όλες οι κοινοποιήσεις. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
     <string name="share_stop_all_failed_network">Η διακοπή των κοινοποιήσεων χρειάζεται σύνδεση με το Dropbox. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
+    <string name="share_stop_all_failed_network_google_drive">Η διακοπή των κοινοποιήσεων χρειάζεται σύνδεση με το Google Drive. Οι σύνδεσμοι που είναι ακόμη στη λίστα λειτουργούν.</string>
     <string name="settings_sync_disconnect_shared_links">Οι κοινόχρηστοι σύνδεσμοι συνεχίζουν να λειτουργούν. Για να τους διαχειριστείς, σύνδεσε ξανά τον ίδιο λογαριασμό.</string>
     <string name="settings_sync_disconnect_pending_stops">Κάποια τραγούδια ή κάποιες setlist που διαγράφηκαν σε αυτή τη συσκευή δεν έχουν συγχρονιστεί ακόμη. Αν κάτι από αυτά είναι κοινόχρηστο, ο σύνδεσμός του θα συνεχίσει να λειτουργεί, εκτός αν συγχρονίσεις πριν από την αποσύνδεση.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Πρώτα διακοπή όλων των κοινοποιήσεων</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Η νέα σύνδεση με το Dropbox απέτυχε. Η σύνδεση που είχες λειτουργεί ακόμη.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Η νέα σύνδεση με το Google Drive απέτυχε. Η σύνδεση που είχες λειτουργεί ακόμη.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Μεταφορά σε άλλη υπηρεσία</string>
     <string name="settings_sync_disconnect_move_hint">Αν μεταφέρεις αυτή τη βιβλιοθήκη σε άλλη υπηρεσία, επίλεξε «Μεταφορά σε άλλη υπηρεσία»: οι άλλες συσκευές σου που συγχρονίζονται ακόμη εδώ θα ενημερωθούν να αλλάξουν κι αυτές.</string>

@@ -714,7 +714,7 @@ class CampfireViewModel(
 
     /** The pages the onboarding shows with the features as they are now, see [onboardingSteps]. */
     internal fun onboardingSteps(preferences: UserPreferences?) = onboardingSteps(
-        canConnectSync = syncController.offeredSyncProvider != null,
+        canConnectSync = syncController.syncProviders.isNotEmpty(),
         areChordsEnabled = preferences?.areChordsEnabled != false,
     )
 

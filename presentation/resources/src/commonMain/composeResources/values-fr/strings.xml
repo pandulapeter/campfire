@@ -491,6 +491,7 @@
     <string name="settings_library_delete_confirmation">Toutes les chansons et setlists de cet appareil seront supprimées. Cette action est irréversible.</string>
     <string name="settings_library_delete_confirmation_shared">Tous les liens partagés cesseront de fonctionner.</string>
     <string name="settings_library_delete_confirmation_sync">La synchronisation Dropbox démarre dès leur suppression et les supprime aussi de ton dossier Dropbox et de tous les appareils synchronisés avec lui.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">La synchronisation Google Drive démarre dès leur suppression et les supprime aussi de ton dossier Google Drive et de tous les appareils synchronisés avec lui.</string>
     <string name="settings_library_delete_prompt">Saisis %1$s pour confirmer</string>
     <string name="settings_library_storage">Stockage</string>
     <string name="settings_library_storage_granted">Ton navigateur a accepté de conserver la bibliothèque jusqu\'à ce que tu effaces les données de ce site.</string>
@@ -1406,9 +1407,12 @@
     <string name="settings_sync_unavailable">Cette version de Campfire a été compilée sans identifiants de synchronisation : il n\'y a donc rien à connecter.</string>
     <string name="settings_sync_description">Garde la même bibliothèque sur tous tes appareils grâce à un dossier cloud qui t\'appartient, ainsi que la transposition, le capodastre et le jeu de chaque chanson. Campfire n\'a pas de serveur : les fichiers circulent directement entre tes appareils et ton propre stockage. Un dossier connecté te permet aussi de partager des chansons et des setlists sous forme de liens que tout le monde peut ouvrir.</string>
     <string name="settings_sync_connect_dropbox">Connecter Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Connecter Google Drive</string>
+    <string name="settings_sync_google_drive_folder">Campfire ne voit que les fichiers qu\'il place lui-même dans ton Google Drive : son dossier là-bas est une copie à consulter, pas un endroit pour ajouter ou modifier des chansons.</string>
     <string name="settings_sync_connecting">Connexion…</string>
     <string name="settings_sync_connection_failed_network">Impossible de joindre le service. Vérifie la connexion Internet et réessaie.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox a refusé la connexion.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive a refusé la connexion.</string>
     <string name="settings_sync_connection_failed_unknown">La connexion n\'a pas abouti.</string>
     <string name="settings_sync_connection_failed_storage">Campfire n\'a pas pu lire ou enregistrer la connexion sur cet appareil. Il réessaiera au prochain démarrage.</string>
     <string name="settings_sync_connected_as">Connecté en tant que %1$s</string>
@@ -1502,6 +1506,8 @@
     <string name="onboarding_feature_scales_description">Toutes les gammes et tous les modes pour ton instrument, et ceux qui vont avec chaque chanson</string>
     <string name="onboarding_sync_title">Tes chansons, partout</string>
     <string name="onboarding_sync_message">Connecte Dropbox pour garder la même bibliothèque sur tous tes appareils. Aucun serveur entre les deux : tes fichiers vont directement dans ton propre stockage.</string>
+    <string name="onboarding_sync_message_google_drive">Connecte Google Drive pour garder la même bibliothèque sur tous tes appareils. Aucun serveur entre les deux : tes fichiers vont directement dans ton propre stockage.</string>
+    <string name="onboarding_sync_message_any">Connecte Dropbox ou Google Drive pour garder la même bibliothèque sur tous tes appareils. Aucun serveur entre les deux : tes fichiers vont directement dans ton propre stockage.</string>
     <string name="onboarding_clipboard_link_question">Quelqu\'un t\'a envoyé une chanson ou une setlist ?</string>
     <string name="onboarding_clipboard_link_open">L\'ouvrir</string>
     <string name="welcome_get_started">Commencer</string>
@@ -1592,6 +1598,8 @@
     <string name="print_format_link">Lien</string>
     <string name="print_format_link_description">Recommandé pour les utilisateurs actuels et futurs de Campfire</string>
     <string name="share_not_connected">Partage un lien qui s\'ouvre directement dans Campfire, ou dans un navigateur sans rien installer. Les liens sont créés dans ton propre Dropbox : connecte-le d\'abord ; cela garde aussi toute ta bibliothèque synchronisée sur tous tes appareils.</string>
+    <string name="share_not_connected_google_drive">Partage un lien qui s\'ouvre directement dans Campfire, ou dans un navigateur sans rien installer. Les liens sont créés dans ton propre Google Drive : connecte-le d\'abord ; cela garde aussi toute ta bibliothèque synchronisée sur tous tes appareils.</string>
+    <string name="share_not_connected_any">Partage un lien qui s\'ouvre directement dans Campfire, ou dans un navigateur sans rien installer. Les liens sont créés dans ton propre Dropbox ou Google Drive : connecte d\'abord l\'un des deux ; cela garde aussi toute ta bibliothèque synchronisée sur tous tes appareils.</string>
     <string name="share_connect_again">Reconnecter</string>
     <string name="share_create">Créer le lien</string>
     <string name="share_try_again">Réessayer</string>
@@ -1606,14 +1614,21 @@
         <item quantity="other">%1$d pièces jointes sont absentes du lien : trop volumineuses pour être partagées</item>
     </plurals>
     <string name="share_scope_missing">Reconnecte Dropbox pour autoriser Campfire à créer des liens.</string>
+    <string name="share_scope_missing_google_drive">Reconnecte Google Drive pour autoriser Campfire à créer des liens.</string>
     <string name="share_authorization">Dropbox n\'accepte plus la connexion. Reconnecte-le pour créer des liens.</string>
+    <string name="share_authorization_google_drive">Google Drive n\'accepte plus la connexion. Reconnecte-le pour créer des liens.</string>
     <string name="share_too_large">Trop volumineux pour être partagé par lien (plus de %1$d Mo).</string>
     <string name="share_not_public">Ton compte Dropbox n\'autorise pas les liens publics.</string>
+    <string name="share_not_public_google_drive">Ton compte Google Drive n\'autorise pas les liens publics.</string>
     <string name="share_network">Impossible de joindre Dropbox. Vérifie la connexion et réessaie.</string>
+    <string name="share_network_google_drive">Impossible de joindre Google Drive. Vérifie la connexion et réessaie.</string>
     <string name="share_remote_full">Ton Dropbox est plein.</string>
+    <string name="share_remote_full_google_drive">Ton Google Drive est plein.</string>
     <string name="share_newer_version">Une version plus récente de Campfire a modifié en dernier les liens de ce compte Dropbox. Mets Campfire à jour pour partager depuis cet appareil.</string>
+    <string name="share_newer_version_google_drive">Une version plus récente de Campfire a modifié en dernier les liens de ce compte Google Drive. Mets Campfire à jour pour partager depuis cet appareil.</string>
     <string name="share_missing">Cet élément n\'est plus dans ta bibliothèque.</string>
     <string name="share_copy_missing">Ce lien ne fonctionne plus : sa copie a été supprimée de ton Dropbox. Crée un nouveau lien pour le partager à nouveau.</string>
+    <string name="share_copy_missing_google_drive">Ce lien ne fonctionne plus : sa copie a été supprimée de ton Google Drive. Crée un nouveau lien pour le partager à nouveau.</string>
     <string name="share_failed">Impossible de créer le lien. Réessaie dans un instant.</string>
     <string name="share_qr_code">Code QR du lien</string>
     <string name="share_save_qr_code">Enregistrer le code QR</string>
@@ -1623,6 +1638,7 @@
     <string name="share_qr_code_saved">Code QR enregistré</string>
     <string name="share_stop_failed">Impossible d\'arrêter le partage. Le lien fonctionne toujours.</string>
     <string name="share_stop_failed_network">Arrêter un partage nécessite une connexion à Dropbox. Le lien fonctionne toujours.</string>
+    <string name="share_stop_failed_network_google_drive">Arrêter un partage nécessite une connexion à Google Drive. Le lien fonctionne toujours.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Création du lien…</string>
@@ -1632,6 +1648,7 @@
     <string name="settings_group_shared_links">Liens partagés</string>
     <string name="settings_sharing_nothing_shared">Rien n\'est encore partagé. Choisis Lien en partageant une chanson ou une setlist.</string>
     <string name="settings_sharing_stale">Impossible de lire les liens depuis Dropbox. Cette liste est ce que cet appareil a vu en dernier.</string>
+    <string name="settings_sharing_stale_google_drive">Impossible de lire les liens depuis Google Drive. Cette liste est ce que cet appareil a vu en dernier.</string>
     <string name="settings_sharing_orphaned">N\'est plus dans ta bibliothèque</string>
     <string name="settings_sharing_copy_missing">Le lien ne fonctionne plus</string>
     <string name="settings_sharing_too_large">Trop volumineux pour être mis à jour</string>
@@ -1644,10 +1661,13 @@
     </plurals>
     <string name="share_stop_all_failed">Impossible d\'arrêter tous les partages. Les liens encore listés fonctionnent toujours.</string>
     <string name="share_stop_all_failed_network">Arrêter des partages nécessite une connexion à Dropbox. Les liens encore listés fonctionnent toujours.</string>
+    <string name="share_stop_all_failed_network_google_drive">Arrêter des partages nécessite une connexion à Google Drive. Les liens encore listés fonctionnent toujours.</string>
     <string name="settings_sync_disconnect_shared_links">Les liens partagés continuent de fonctionner. Reconnecte le même compte pour les gérer.</string>
     <string name="settings_sync_disconnect_pending_stops">Des chansons ou setlists supprimées sur cet appareil n\'ont pas encore été synchronisées. Si l\'une d\'elles est partagée, son lien continuera de fonctionner, sauf si tu synchronises avant de te déconnecter.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Arrêter d\'abord tous les partages</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Impossible de reconnecter Dropbox. La connexion existante fonctionne toujours.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Impossible de reconnecter Google Drive. La connexion existante fonctionne toujours.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Passer à un autre service</string>
     <string name="settings_sync_disconnect_move_hint">Si tu fais passer cette bibliothèque à un autre service, choisis Passer à un autre service : tes autres appareils encore synchronisés ici seront invités à changer aussi.</string>

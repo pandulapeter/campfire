@@ -488,6 +488,7 @@
     <string name="settings_library_delete_confirmation">Az eszközön lévő összes dal és lista törlődik. Ez nem vonható vissza.</string>
     <string name="settings_library_delete_confirmation_shared">Egyik megosztott link sem működik többé.</string>
     <string name="settings_library_delete_confirmation_sync">A Dropbox-szinkronizálás a törlés után azonnal elindul, és a Dropbox-mappádból, valamint minden vele szinkronizált eszközről is törli őket.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">A Google Drive-szinkronizálás a törlés után azonnal elindul, és a Google Drive-mappádból, valamint minden vele szinkronizált eszközről is törli őket.</string>
     <string name="settings_library_delete_prompt">A megerősítéshez írd be: %1$s</string>
     <string name="settings_library_storage">Tárhely</string>
     <string name="settings_library_storage_granted">A böngésző vállalta, hogy megőrzi a könyvtárat, amíg nem törlöd az oldal adatait.</string>
@@ -1401,9 +1402,12 @@
     <string name="settings_sync_unavailable">Ez a Campfire build szinkronizálási azonosítók nélkül készült, így nincs mihez csatlakozni.</string>
     <string name="settings_sync_description">Tartsd azonosan a könyvtárat minden eszközön egy saját felhőmappán keresztül, azzal együtt, hogy melyik dalt hogyan transzponálod, hányadik bundon capózod és milyen tempóban játszod. A Campfire-nek nincs szervere: a fájlok közvetlenül az eszközeid és a saját tárhelyed között mozognak. A csatlakoztatott mappával dalokat és listákat is megoszthatsz linkként, amelyet bárki megnyithat.</string>
     <string name="settings_sync_connect_dropbox">Dropbox csatlakoztatása</string>
+    <string name="settings_sync_connect_google_drive">Google Drive csatlakoztatása</string>
+    <string name="settings_sync_google_drive_folder">A Campfire csak azokat a fájlokat látja, amelyeket ő maga tesz a Google Drive-odba: az ottani mappája megtekinthető másolat, nem dalok hozzáadására vagy szerkesztésére való hely.</string>
     <string name="settings_sync_connecting">Csatlakozás…</string>
     <string name="settings_sync_connection_failed_network">A szolgáltatás nem érhető el. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
     <string name="settings_sync_connection_failed_authorization">A Dropbox elutasította a kapcsolódást.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">A Google Drive elutasította a kapcsolódást.</string>
     <string name="settings_sync_connection_failed_unknown">A kapcsolódás nem sikerült.</string>
     <string name="settings_sync_connection_failed_storage">A Campfire nem tudta beolvasni vagy elmenteni a kapcsolatot ezen az eszközön. A következő indításkor újra megpróbálja.</string>
     <string name="settings_sync_connected_as">Csatlakozva: %1$s</string>
@@ -1497,6 +1501,8 @@
     <string name="onboarding_feature_scales_description">Minden skála és modus a hangszeredre rajzolva, és azok, amelyek az egyes dalokhoz illenek</string>
     <string name="onboarding_sync_title">A dalaid mindenhol</string>
     <string name="onboarding_sync_message">Csatlakoztasd a Dropboxot, hogy minden eszközödön ugyanaz a könyvtár legyen elérhető. Nincs köztes szerver: a fájljaid egyenesen a saját tárhelyedre kerülnek.</string>
+    <string name="onboarding_sync_message_google_drive">Csatlakoztasd a Google Drive-ot, hogy minden eszközödön ugyanaz a könyvtár legyen elérhető. Nincs köztes szerver: a fájljaid egyenesen a saját tárhelyedre kerülnek.</string>
+    <string name="onboarding_sync_message_any">Csatlakoztasd a Dropboxot vagy a Google Drive-ot, hogy minden eszközödön ugyanaz a könyvtár legyen elérhető. Nincs köztes szerver: a fájljaid egyenesen a saját tárhelyedre kerülnek.</string>
     <string name="onboarding_clipboard_link_question">Valaki küldött neked egy dalt vagy listát?</string>
     <string name="onboarding_clipboard_link_open">Megnyitás</string>
     <string name="welcome_get_started">Kezdjük</string>
@@ -1585,6 +1591,8 @@
     <string name="print_format_link">Link</string>
     <string name="print_format_link_description">A mostani és leendő Campfire-felhasználóknak a legjobb</string>
     <string name="share_not_connected">Ossz meg egy linket, amely egyből megnyílik a Campfire-ben, vagy telepítés nélkül a böngészőben. A linkek a saját Dropboxodban készülnek, ezért előbb csatlakoztasd; így a teljes könyvtárad is szinkronban marad minden eszközödön.</string>
+    <string name="share_not_connected_google_drive">Ossz meg egy linket, amely egyből megnyílik a Campfire-ben, vagy telepítés nélkül a böngészőben. A linkek a saját Google Drive-odban készülnek, ezért előbb csatlakoztasd; így a teljes könyvtárad is szinkronban marad minden eszközödön.</string>
+    <string name="share_not_connected_any">Ossz meg egy linket, amely egyből megnyílik a Campfire-ben, vagy telepítés nélkül a böngészőben. A linkek a saját Dropboxodban vagy Google Drive-odban készülnek, ezért előbb csatlakoztasd valamelyiket; így a teljes könyvtárad is szinkronban marad minden eszközödön.</string>
     <string name="share_connect_again">Újracsatlakozás</string>
     <string name="share_create">Link létrehozása</string>
     <string name="share_try_again">Újrapróbálás</string>
@@ -1599,14 +1607,21 @@
         <item quantity="other">%1$d csatolmány kimarad a linkből: túl nagyok a megosztáshoz</item>
     </plurals>
     <string name="share_scope_missing">Csatlakoztasd újra a Dropboxot, hogy a Campfire linkeket készíthessen.</string>
+    <string name="share_scope_missing_google_drive">Csatlakoztasd újra a Google Drive-ot, hogy a Campfire linkeket készíthessen.</string>
     <string name="share_authorization">A Dropbox már nem fogadja el a kapcsolatot. Csatlakoztasd újra a linkek készítéséhez.</string>
+    <string name="share_authorization_google_drive">A Google Drive már nem fogadja el a kapcsolatot. Csatlakoztasd újra a linkek készítéséhez.</string>
     <string name="share_too_large">Túl nagy ahhoz, hogy linkként oszd meg (több mint %1$d MB).</string>
     <string name="share_not_public">A Dropbox-fiókod nem engedélyezi a nyilvános linkeket.</string>
+    <string name="share_not_public_google_drive">A Google Drive-fiókod nem engedélyezi a nyilvános linkeket.</string>
     <string name="share_network">Nem sikerült elérni a Dropboxot. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="share_network_google_drive">Nem sikerült elérni a Google Drive-ot. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
     <string name="share_remote_full">Megtelt a Dropboxod.</string>
+    <string name="share_remote_full_google_drive">Megtelt a Google Drive-od.</string>
     <string name="share_newer_version">Ennek a Dropbox-fióknak a linkjeit legutóbb a Campfire egy újabb verziója módosította. Frissítsd a Campfire-t, hogy innen is megoszthass.</string>
+    <string name="share_newer_version_google_drive">Ennek a Google Drive-fióknak a linkjeit legutóbb a Campfire egy újabb verziója módosította. Frissítsd a Campfire-t, hogy innen is megoszthass.</string>
     <string name="share_missing">Ez már nincs a könyvtáradban.</string>
     <string name="share_copy_missing">Ez a link már nem működik, mert a példányát eltávolították a Dropboxodból. Hozz létre új linket, ha újra meg szeretnéd osztani.</string>
+    <string name="share_copy_missing_google_drive">Ez a link már nem működik, mert a példányát eltávolították a Google Drive-odból. Hozz létre új linket, ha újra meg szeretnéd osztani.</string>
     <string name="share_failed">Nem sikerült elkészíteni a linket. Próbáld újra egy kicsit később.</string>
     <string name="share_qr_code">A link QR-kódja</string>
     <string name="share_save_qr_code">QR-kód mentése</string>
@@ -1616,6 +1631,7 @@
     <string name="share_qr_code_saved">QR-kód elmentve</string>
     <string name="share_stop_failed">Nem sikerült leállítani a megosztást. A link továbbra is működik.</string>
     <string name="share_stop_failed_network">A megosztás leállításához kapcsolat kell a Dropboxszal. A link továbbra is működik.</string>
+    <string name="share_stop_failed_network_google_drive">A megosztás leállításához kapcsolat kell a Google Drive-val. A link továbbra is működik.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Link létrehozása…</string>
@@ -1625,6 +1641,7 @@
     <string name="settings_group_shared_links">Megosztott linkek</string>
     <string name="settings_sharing_nothing_shared">Még nincs semmi megosztva. Egy dal vagy lista megosztásakor válaszd a Link lehetőséget.</string>
     <string name="settings_sharing_stale">Nem sikerült beolvasni a linkeket a Dropboxból. Ez a lista az, amit ez az eszköz legutóbb látott.</string>
+    <string name="settings_sharing_stale_google_drive">Nem sikerült beolvasni a linkeket a Google Drive-ból. Ez a lista az, amit ez az eszköz legutóbb látott.</string>
     <string name="settings_sharing_orphaned">Már nincs a könyvtáradban</string>
     <string name="settings_sharing_copy_missing">A link már nem működik</string>
     <string name="settings_sharing_too_large">Túl nagy a frissítéshez</string>
@@ -1637,10 +1654,13 @@
     </plurals>
     <string name="share_stop_all_failed">Nem sikerült minden megosztást leállítani. A még listázott linkek továbbra is működnek.</string>
     <string name="share_stop_all_failed_network">A megosztások leállításához kapcsolat kell a Dropboxszal. A még listázott linkek továbbra is működnek.</string>
+    <string name="share_stop_all_failed_network_google_drive">A megosztások leállításához kapcsolat kell a Google Drive-val. A még listázott linkek továbbra is működnek.</string>
     <string name="settings_sync_disconnect_shared_links">A megosztott linkek továbbra is működnek. Ugyanannak a fióknak az újbóli csatlakoztatásával kezelheted őket.</string>
     <string name="settings_sync_disconnect_pending_stops">Az ezen az eszközön törölt dalok vagy listák egy része még nincs szinkronizálva. Ha valamelyiknek van megosztott linkje, az továbbra is működik, hacsak nem szinkronizálsz a leválasztás előtt.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Előbb minden megosztás leállítása</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Nem sikerült újra csatlakoztatni a Dropboxot. A meglévő kapcsolat továbbra is működik.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Nem sikerült újra csatlakoztatni a Google Drive-ot. A meglévő kapcsolat továbbra is működik.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Áthelyezés másik szolgáltatásba</string>
     <string name="settings_sync_disconnect_move_hint">Ha ezt a könyvtárat másik szolgáltatásba viszed át, válaszd az „Áthelyezés másik szolgáltatásba” lehetőséget: az itt szinkronizáló többi eszközöd is értesítést kap, hogy váltson.</string>

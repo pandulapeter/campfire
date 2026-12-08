@@ -528,6 +528,7 @@
     <string name="settings_library_delete_confirmation">כל השירים והסט־ליסטים במכשיר הזה יימחקו. אי אפשר לבטל את הפעולה.</string>
     <string name="settings_library_delete_confirmation_shared">כל קישורי השיתוף יפסיקו לעבוד.</string>
     <string name="settings_library_delete_confirmation_sync">הסנכרון עם Dropbox יתחיל מיד אחרי המחיקה, וימחק אותם גם מתיקיית ה־Dropbox וגם מכל מכשיר שמסונכרן איתה.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">הסנכרון עם Google Drive יתחיל מיד אחרי המחיקה, וימחק אותם גם מתיקיית ה־Google Drive וגם מכל מכשיר שמסונכרן איתה.</string>
     <string name="settings_library_delete_prompt">לאישור, הקלידו %1$s</string>
     <string name="settings_library_storage">אחסון</string>
     <string name="settings_library_storage_granted">הדפדפן הסכים לשמור את הספרייה עד שנתוני האתר הזה יימחקו.</string>
@@ -1448,9 +1449,12 @@
     <string name="settings_sync_unavailable">גרסה זו של Campfire נבנתה בלי פרטי גישה לסנכרון, כך שאין למה להתחבר.</string>
     <string name="settings_sync_description">הספרייה נשארת זהה בכל מכשיר דרך תיקיית ענן בבעלותכם, יחד עם הטרנספוזיציה, הקאפו והטמפו של כל שיר. ל-Campfire אין שרת: הקבצים עוברים ישירות בין המכשירים שלכם לאחסון שלכם. תיקייה מחוברת מאפשרת גם לשתף שירים וסט־ליסטים כקישורים שכל אחד יכול לפתוח.</string>
     <string name="settings_sync_connect_dropbox">חיבור Dropbox</string>
+    <string name="settings_sync_connect_google_drive">חיבור Google Drive</string>
+    <string name="settings_sync_google_drive_folder">Campfire רואה רק את הקבצים שהוא עצמו שם ב-Google Drive שלכם: התיקייה שלו שם היא עותק לצפייה, לא מקום להוסיף או לערוך בו שירים.</string>
     <string name="settings_sync_connecting">מתחבר…</string>
     <string name="settings_sync_connection_failed_network">אין גישה לשירות. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox דחה את החיבור.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive דחה את החיבור.</string>
     <string name="settings_sync_connection_failed_unknown">החיבור לא הצליח.</string>
     <string name="settings_sync_connection_failed_storage">Campfire לא הצליח לקרוא או לשמור את החיבור במכשיר הזה. הוא ינסה שוב בהפעלה הבאה.</string>
     <string name="settings_sync_connected_as">מחובר בתור %1$s</string>
@@ -1551,6 +1555,8 @@
     <string name="onboarding_feature_scales_description">כל סולם ומודוס מצוירים לכלי שלכם, וגם אלה שמתאימים לכל שיר</string>
     <string name="onboarding_sync_title">השירים שלכם, בכל מקום</string>
     <string name="onboarding_sync_message">חברו את Dropbox כדי לשמור על אותה ספרייה בכל המכשירים. אין שרת באמצע: הקבצים עוברים ישירות לאחסון שלכם.</string>
+    <string name="onboarding_sync_message_google_drive">חברו את Google Drive כדי לשמור על אותה ספרייה בכל המכשירים. אין שרת באמצע: הקבצים עוברים ישירות לאחסון שלכם.</string>
+    <string name="onboarding_sync_message_any">חברו את Dropbox או את Google Drive כדי לשמור על אותה ספרייה בכל המכשירים. אין שרת באמצע: הקבצים עוברים ישירות לאחסון שלכם.</string>
     <string name="onboarding_clipboard_link_question">מישהו שלח לכם שיר או סט־ליסט?</string>
     <string name="onboarding_clipboard_link_open">פתיחה</string>
     <string name="welcome_get_started">בואו נתחיל</string>
@@ -1642,6 +1648,8 @@
     <string name="print_format_link">קישור</string>
     <string name="print_format_link_description">מומלץ למשתמשי Campfire של היום ושל המחר</string>
     <string name="share_not_connected">שתפו קישור שנפתח ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב-Dropbox שלכם, אז קודם חברו אותו; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
+    <string name="share_not_connected_google_drive">שתפו קישור שנפתח ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב-Google Drive שלכם, אז קודם חברו אותו; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
+    <string name="share_not_connected_any">שתפו קישור שנפתח ישירות ב-Campfire, או בדפדפן בלי להתקין כלום. הקישורים נוצרים ב-Dropbox או ב-Google Drive שלכם, אז קודם חברו אחד מהם; כך גם כל הספרייה שלכם תסונכרן בכל המכשירים.</string>
     <string name="share_connect_again">חיבור מחדש</string>
     <string name="share_create">יצירת קישור</string>
     <string name="share_try_again">ניסיון נוסף</string>
@@ -1657,14 +1665,21 @@
         <item quantity="other">%1$d קבצים מצורפים לא נכללו בקישור: גדולים מדי לשיתוף</item>
     </plurals>
     <string name="share_scope_missing">חברו את Dropbox מחדש כדי לאפשר ל-Campfire ליצור קישורים.</string>
+    <string name="share_scope_missing_google_drive">חברו את Google Drive מחדש כדי לאפשר ל-Campfire ליצור קישורים.</string>
     <string name="share_authorization">Dropbox כבר לא מקבל את החיבור. חברו מחדש כדי ליצור קישורים.</string>
+    <string name="share_authorization_google_drive">Google Drive כבר לא מקבל את החיבור. חברו מחדש כדי ליצור קישורים.</string>
     <string name="share_too_large">גדול מדי לשיתוף כקישור (יותר מ-&#x2066;%1$d MB&#x2069;).</string>
     <string name="share_not_public">חשבון ה-Dropbox שלכם לא מאפשר קישורים ציבוריים.</string>
+    <string name="share_not_public_google_drive">חשבון ה-Google Drive שלכם לא מאפשר קישורים ציבוריים.</string>
     <string name="share_network">אין גישה ל-Dropbox. בדקו את החיבור ונסו שוב.</string>
+    <string name="share_network_google_drive">אין גישה ל-Google Drive. בדקו את החיבור ונסו שוב.</string>
     <string name="share_remote_full">ה-Dropbox שלכם מלא.</string>
+    <string name="share_remote_full_google_drive">ה-Google Drive שלכם מלא.</string>
     <string name="share_newer_version">גרסה חדשה יותר של Campfire שינתה לאחרונה את הקישורים בחשבון ה-Dropbox הזה. עדכנו את Campfire כדי לשתף מכאן.</string>
+    <string name="share_newer_version_google_drive">גרסה חדשה יותר של Campfire שינתה לאחרונה את הקישורים בחשבון ה-Google Drive הזה. עדכנו את Campfire כדי לשתף מכאן.</string>
     <string name="share_missing">הפריט הזה כבר לא נמצא בספרייה שלכם.</string>
     <string name="share_copy_missing">הקישור הזה כבר לא עובד: העותק שלו הוסר מה-Dropbox שלכם. צרו קישור חדש כדי לשתף שוב.</string>
+    <string name="share_copy_missing_google_drive">הקישור הזה כבר לא עובד: העותק שלו הוסר מה-Google Drive שלכם. צרו קישור חדש כדי לשתף שוב.</string>
     <string name="share_failed">לא ניתן היה ליצור את הקישור. נסו שוב בעוד רגע.</string>
     <string name="share_qr_code">קוד QR של הקישור</string>
     <string name="share_save_qr_code">שמירת קוד QR</string>
@@ -1674,6 +1689,7 @@
     <string name="share_qr_code_saved">קוד ה-QR נשמר</string>
     <string name="share_stop_failed">לא ניתן היה להפסיק את השיתוף. הקישור עדיין עובד.</string>
     <string name="share_stop_failed_network">הפסקת שיתוף דורשת חיבור ל-Dropbox. הקישור עדיין עובד.</string>
+    <string name="share_stop_failed_network_google_drive">הפסקת שיתוף דורשת חיבור ל-Google Drive. הקישור עדיין עובד.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">יוצר קישור…</string>
@@ -1683,6 +1699,7 @@
     <string name="settings_group_shared_links">קישורי שיתוף</string>
     <string name="settings_sharing_nothing_shared">עדיין לא שותף כלום. בחרו “קישור” כשמשתפים שיר או סט־ליסט.</string>
     <string name="settings_sharing_stale">לא ניתן היה לקרוא את הקישורים מ-Dropbox. הרשימה הזו היא מה שהמכשיר ראה לאחרונה.</string>
+    <string name="settings_sharing_stale_google_drive">לא ניתן היה לקרוא את הקישורים מ-Google Drive. הרשימה הזו היא מה שהמכשיר ראה לאחרונה.</string>
     <string name="settings_sharing_orphaned">כבר לא בספרייה שלכם</string>
     <string name="settings_sharing_copy_missing">הקישור כבר לא עובד</string>
     <string name="settings_sharing_too_large">גדול מדי לעדכון</string>
@@ -1696,10 +1713,13 @@
     </plurals>
     <string name="share_stop_all_failed">לא ניתן היה להפסיק את כל השיתופים. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="share_stop_all_failed_network">הפסקת שיתופים דורשת חיבור ל-Dropbox. הקישורים שעדיין ברשימה עדיין עובדים.</string>
+    <string name="share_stop_all_failed_network_google_drive">הפסקת שיתופים דורשת חיבור ל-Google Drive. הקישורים שעדיין ברשימה עדיין עובדים.</string>
     <string name="settings_sync_disconnect_shared_links">קישורי השיתוף ממשיכים לעבוד. חברו שוב את אותו חשבון כדי לנהל אותם.</string>
     <string name="settings_sync_disconnect_pending_stops">חלק מהשירים או הסט־ליסטים שנמחקו במכשיר הזה עדיין לא סונכרנו. אם אחד מהם משותף, הקישור שלו ימשיך לעבוד אלא אם מסנכרנים לפני הניתוק.</string>
+    <string name="settings_sync_disconnect_stop_sharing">קודם להפסיק את השיתוף של הכול</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">לא ניתן היה לחבר מחדש את Dropbox. החיבור הקודם עדיין עובד.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">לא ניתן היה לחבר מחדש את Google Drive. החיבור הקודם עדיין עובד.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">העברה לשירות אחר</string>
     <string name="settings_sync_disconnect_move_hint">אם אתם מעבירים את הספרייה הזו לשירות אחר, בחרו “העברה לשירות אחר”: המכשירים האחרים שלכם שעדיין מסתנכרנים כאן יקבלו הודעה לעבור גם הם.</string>

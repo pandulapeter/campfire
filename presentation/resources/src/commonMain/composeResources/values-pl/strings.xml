@@ -520,6 +520,7 @@
     <string name="settings_library_delete_confirmation">Wszystkie piosenki i setlisty na tym urządzeniu zostaną usunięte. Tego nie da się cofnąć.</string>
     <string name="settings_library_delete_confirmation_shared">Wszystkie udostępnione linki przestaną działać.</string>
     <string name="settings_library_delete_confirmation_sync">Synchronizacja z Dropbox ruszy zaraz po ich usunięciu i usunie je również z twojego folderu Dropbox oraz ze wszystkich zsynchronizowanych z nim urządzeń.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">Synchronizacja z Dyskiem Google ruszy zaraz po ich usunięciu i usunie je również z twojego folderu na Dysku Google oraz ze wszystkich zsynchronizowanych z nim urządzeń.</string>
     <string name="settings_library_delete_prompt">Wpisz %1$s, aby potwierdzić</string>
     <string name="settings_library_storage">Pamięć</string>
     <string name="settings_library_storage_granted">Przeglądarka zgodziła się przechowywać bibliotekę, dopóki nie wyczyścisz danych tej witryny.</string>
@@ -1442,9 +1443,12 @@
     <string name="settings_sync_unavailable">Ta wersja Campfire została zbudowana bez danych dostępowych do synchronizacji, więc nie ma się z czym połączyć.</string>
     <string name="settings_sync_description">Utrzymuj tę samą bibliotekę na każdym urządzeniu dzięki własnemu folderowi w chmurze, razem z transpozycją, kapodastrem i tempem każdej piosenki. Campfire nie ma serwera: pliki trafiają prosto między twoimi urządzeniami a twoim własnym magazynem. Połączony folder pozwala też udostępniać piosenki i setlisty jako linki, które każdy może otworzyć.</string>
     <string name="settings_sync_connect_dropbox">Połącz z Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Połącz z Dyskiem Google</string>
+    <string name="settings_sync_google_drive_folder">Campfire widzi tylko pliki, które sam umieszcza na twoim Dysku Google: jego folder tam to kopia do przeglądania, a nie miejsce na dodawanie czy edytowanie piosenek.</string>
     <string name="settings_sync_connecting">Łączenie…</string>
     <string name="settings_sync_connection_failed_network">Nie można połączyć się z usługą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox odrzucił połączenie.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Dysk Google odrzucił połączenie.</string>
     <string name="settings_sync_connection_failed_unknown">Nie udało się nawiązać połączenia.</string>
     <string name="settings_sync_connection_failed_storage">Campfire nie może odczytać ani zapisać połączenia na tym urządzeniu. Spróbuje ponownie przy następnym uruchomieniu.</string>
     <string name="settings_sync_connected_as">Połączono jako %1$s</string>
@@ -1542,6 +1546,8 @@
     <string name="onboarding_feature_scales_description">Wszystkie skale i tryby rozrysowane dla twojego instrumentu oraz te pasujące do każdej piosenki</string>
     <string name="onboarding_sync_title">Twoje piosenki wszędzie</string>
     <string name="onboarding_sync_message">Połącz z Dropbox, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojego własnego magazynu.</string>
+    <string name="onboarding_sync_message_google_drive">Połącz z Dyskiem Google, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojego własnego magazynu.</string>
+    <string name="onboarding_sync_message_any">Połącz z Dropbox albo z Dyskiem Google, aby mieć tę samą bibliotekę na wszystkich urządzeniach. Nie ma serwera pośredniczącego: pliki trafiają prosto do twojego własnego magazynu.</string>
     <string name="onboarding_clipboard_link_question">Ktoś przysłał ci piosenkę lub setlistę?</string>
     <string name="onboarding_clipboard_link_open">Otwórz</string>
     <string name="welcome_get_started">Zaczynajmy</string>
@@ -1633,6 +1639,8 @@
     <string name="print_format_link">Link</string>
     <string name="print_format_link_description">Zalecany dla obecnych i przyszłych użytkowników Campfire</string>
     <string name="share_not_connected">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie, więc najpierw go połącz; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
+    <string name="share_not_connected_google_drive">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone na twoim własnym Dysku Google, więc najpierw go połącz; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
+    <string name="share_not_connected_any">Udostępnij link, który otwiera się prosto w Campfire albo w przeglądarce, bez instalowania czegokolwiek. Linki są tworzone w twoim własnym Dropboksie albo na twoim Dysku Google, więc najpierw połącz jedną z tych usług; dzięki temu cała twoja biblioteka będzie też synchronizowana na wszystkich urządzeniach.</string>
     <string name="share_connect_again">Połącz ponownie</string>
     <string name="share_create">Utwórz link</string>
     <string name="share_try_again">Spróbuj ponownie</string>
@@ -1648,14 +1656,21 @@
         <item quantity="other">%1$d załączników pominięto w linku: za duże, by je udostępnić</item>
     </plurals>
     <string name="share_scope_missing">Połącz ponownie z Dropbox, aby Campfire mógł tworzyć linki.</string>
+    <string name="share_scope_missing_google_drive">Połącz ponownie z Dyskiem Google, aby Campfire mógł tworzyć linki.</string>
     <string name="share_authorization">Dropbox nie akceptuje już połączenia. Połącz ponownie, aby tworzyć linki.</string>
+    <string name="share_authorization_google_drive">Dysk Google nie akceptuje już połączenia. Połącz ponownie, aby tworzyć linki.</string>
     <string name="share_too_large">Za duże, by udostępnić jako link (ponad %1$d MB).</string>
     <string name="share_not_public">Twoje konto Dropbox nie pozwala na publiczne linki.</string>
+    <string name="share_not_public_google_drive">Twoje konto Dysku Google nie pozwala na publiczne linki.</string>
     <string name="share_network">Nie można połączyć się z Dropbox. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="share_network_google_drive">Nie można połączyć się z Dyskiem Google. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="share_remote_full">Twój Dropbox jest pełny.</string>
+    <string name="share_remote_full_google_drive">Twój Dysk Google jest pełny.</string>
     <string name="share_newer_version">Linki tego konta Dropbox zostały ostatnio zmienione przez nowszą wersję Campfire. Zaktualizuj Campfire, aby udostępniać stąd.</string>
+    <string name="share_newer_version_google_drive">Linki tego konta Dysku Google zostały ostatnio zmienione przez nowszą wersję Campfire. Zaktualizuj Campfire, aby udostępniać stąd.</string>
     <string name="share_missing">Tego nie ma już w twojej bibliotece.</string>
     <string name="share_copy_missing">Ten link już nie działa: jego kopia została usunięta z twojego Dropboksa. Utwórz nowy link, aby znów to udostępnić.</string>
+    <string name="share_copy_missing_google_drive">Ten link już nie działa: jego kopia została usunięta z twojego Dysku Google. Utwórz nowy link, aby znów to udostępnić.</string>
     <string name="share_failed">Nie udało się utworzyć linku. Spróbuj ponownie za chwilę.</string>
     <string name="share_qr_code">Kod QR linku</string>
     <string name="share_save_qr_code">Zapisz kod QR</string>
@@ -1665,6 +1680,7 @@
     <string name="share_qr_code_saved">Zapisano kod QR</string>
     <string name="share_stop_failed">Nie udało się zakończyć udostępniania. Link nadal działa.</string>
     <string name="share_stop_failed_network">Zakończenie udostępniania wymaga połączenia z Dropbox. Link nadal działa.</string>
+    <string name="share_stop_failed_network_google_drive">Zakończenie udostępniania wymaga połączenia z Dyskiem Google. Link nadal działa.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Tworzenie linku…</string>
@@ -1674,6 +1690,7 @@
     <string name="settings_group_shared_links">Udostępnione linki</string>
     <string name="settings_sharing_nothing_shared">Nic jeszcze nie udostępniono. Wybierz Link podczas udostępniania piosenki lub setlisty.</string>
     <string name="settings_sharing_stale">Nie udało się odczytać linków z Dropbox. Ta lista pokazuje to, co to urządzenie widziało ostatnio.</string>
+    <string name="settings_sharing_stale_google_drive">Nie udało się odczytać linków z Dysku Google. Ta lista pokazuje to, co to urządzenie widziało ostatnio.</string>
     <string name="settings_sharing_orphaned">Nie ma już w bibliotece</string>
     <string name="settings_sharing_copy_missing">Link już nie działa</string>
     <string name="settings_sharing_too_large">Za duże, by zaktualizować</string>
@@ -1686,10 +1703,13 @@
     </plurals>
     <string name="share_stop_all_failed">Nie udało się zakończyć całego udostępniania. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="share_stop_all_failed_network">Zakończenie udostępniania wymaga połączenia z Dropbox. Linki nadal widoczne na liście wciąż działają.</string>
+    <string name="share_stop_all_failed_network_google_drive">Zakończenie udostępniania wymaga połączenia z Dyskiem Google. Linki nadal widoczne na liście wciąż działają.</string>
     <string name="settings_sync_disconnect_shared_links">Udostępnione linki nadal działają. Połącz ponownie to samo konto, aby nimi zarządzać.</string>
     <string name="settings_sync_disconnect_pending_stops">Niektóre piosenki lub setlisty usunięte na tym urządzeniu nie zostały jeszcze zsynchronizowane. Jeśli któraś z nich jest udostępniona, jej link będzie działać, chyba że zsynchronizujesz przed rozłączeniem.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Najpierw zakończ całe udostępnianie</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Nie udało się ponownie połączyć z Dropbox. Dotychczasowe połączenie nadal działa.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Nie udało się ponownie połączyć z Dyskiem Google. Dotychczasowe połączenie nadal działa.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Przenieś do innej usługi</string>
     <string name="settings_sync_disconnect_move_hint">Jeśli przenosisz tę bibliotekę do innej usługi, wybierz Przenieś do innej usługi: Twoje pozostałe urządzenia, które nadal synchronizują się tutaj, dostaną informację, żeby też się przenieść.</string>

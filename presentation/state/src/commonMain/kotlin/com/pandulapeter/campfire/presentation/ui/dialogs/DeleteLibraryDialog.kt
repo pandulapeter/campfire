@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_delete
 import com.pandulapeter.campfire.presentation.resources.settings_library_delete_confirmation
 import com.pandulapeter.campfire.presentation.resources.settings_library_delete_confirmation_shared
 import com.pandulapeter.campfire.presentation.resources.settings_library_delete_confirmation_sync
+import com.pandulapeter.campfire.presentation.resources.settings_library_delete_confirmation_sync_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_library_delete_prompt
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
@@ -56,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
+import com.pandulapeter.campfire.presentation.ui.sync.providerString
 
 /**
  * The one confirmation that is typed rather than tapped: every song and setlist on the device goes with it, and a
@@ -106,9 +108,15 @@ fun DeleteLibraryDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(stringResource(Res.string.settings_library_delete_confirmation))
-                if (syncState is SyncState.Connected) {
+                (syncState as? SyncState.Connected)?.let { connected ->
                     Text(
-                        text = stringResource(Res.string.settings_library_delete_confirmation_sync),
+                        text = stringResource(
+                            providerString(
+                                connected.account.providerId,
+                                Res.string.settings_library_delete_confirmation_sync,
+                                Res.string.settings_library_delete_confirmation_sync_google_drive,
+                            ),
+                        ),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }

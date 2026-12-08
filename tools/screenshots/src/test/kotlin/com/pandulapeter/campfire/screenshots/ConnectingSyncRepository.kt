@@ -20,14 +20,19 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * Sync with Dropbox, connected or not as [isConnected] says, whose disconnect leaves it disconnected and whose connect
+ * Sync in a build offering [availableProviders], connected to Dropbox or not as [isConnected] says, or in [initialState]
+ * where a test gives one, whose disconnect leaves it disconnected and whose connect
  * waits for a consent page that never answers, until it is cancelled. It records the disconnect and the cancels, and
  * runs nothing.
  */
-internal class ConnectingSyncRepository(private val isConnected: Boolean) : SyncRepository {
+internal class ConnectingSyncRepository(
+    private val isConnected: Boolean,
+    override val availableProviders: List<SyncProviderId> = listOf(SyncProviderId.DROPBOX),
+    initialState: SyncState? = null,
+) : SyncRepository {
 
-    override val syncState = MutableStateFlow<SyncState>(
-        if (isConnected) {
+    override val syncState = MutableStateFlow(
+        initialState ?: if (isConnected) {
             SyncState.Connected(
                 account = SyncAccount(providerId = SyncProviderId.DROPBOX, id = "test", displayName = "Someone", email = null),
                 progress = null,
@@ -40,8 +45,6 @@ internal class ConnectingSyncRepository(private val isConnected: Boolean) : Sync
         },
     )
 
-    override val availableProviders = listOf(SyncProviderId.DROPBOX)
-
     /** Null until a disconnect, then whether it was one to move. */
     @Volatile
     var disconnectedAsMove: Boolean? = null
@@ -52,7 +55,11 @@ internal class ConnectingSyncRepository(private val isConnected: Boolean) : Sync
     override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
         SyncRepository.RestoreResult(isConnected = isConnected, wasInterrupted = false)
 
+    /** The services connecting was asked of, in order. */
+    val connectedProviders = mutableListOf<SyncProviderId>()
+
     override suspend fun connect(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage): Boolean {
+        connectedProviders += providerId
         syncState.value = SyncState.Connecting(providerId)
         awaitCancellation()
     }

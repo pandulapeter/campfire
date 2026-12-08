@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,32 +43,46 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.resources.share_authorization
+import com.pandulapeter.campfire.presentation.resources.share_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_copy_missing
+import com.pandulapeter.campfire.presentation.resources.share_copy_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_creating
 import com.pandulapeter.campfire.presentation.resources.share_failed
 import com.pandulapeter.campfire.presentation.resources.share_missing
 import com.pandulapeter.campfire.presentation.resources.share_network
+import com.pandulapeter.campfire.presentation.resources.share_network_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_newer_version
+import com.pandulapeter.campfire.presentation.resources.share_newer_version_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_not_connected
+import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
+import com.pandulapeter.campfire.presentation.resources.share_not_connected_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_not_public
+import com.pandulapeter.campfire.presentation.resources.share_not_public_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_not_shared_setlist
 import com.pandulapeter.campfire.presentation.resources.share_not_shared_song
 import com.pandulapeter.campfire.presentation.resources.share_qr_code
 import com.pandulapeter.campfire.presentation.resources.share_remote_full
+import com.pandulapeter.campfire.presentation.resources.share_remote_full_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing
+import com.pandulapeter.campfire.presentation.resources.share_scope_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_stopping
 import com.pandulapeter.campfire.presentation.resources.share_too_large
 import com.pandulapeter.campfire.presentation.resources.share_too_large_to_update
+import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
 import com.pandulapeter.campfire.presentation.ui.share.QrCodeImage
 import com.pandulapeter.campfire.presentation.ui.share.leftOutAttachmentsText
 import com.pandulapeter.campfire.presentation.ui.share.sharedOnText
+import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderButton
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
+import com.pandulapeter.campfire.presentation.ui.sync.offeredProvidersString
+import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
@@ -80,16 +95,18 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
  * @param isInList Whether it is an item of the options' list, stacked under the format, rather than a pane of its own:
  *   there it is as tall as what it says, a message reading as the format's description does rather than centred in
  *   room it does not need, and the shared link scrolls with the list rather than on its own.
+ * @param link Its state, the service its messages name ([LinkExport.provider]), and the Connect of each service a build
+ *   offering two shows a button for while nothing is connected.
  */
 @Composable
 internal fun LinkPreview(
     modifier: Modifier,
-    state: LinkExportState,
+    link: LinkExport,
     kind: SharedLinkKind,
     isInList: Boolean,
     contentPadding: (LinkExportState) -> PaddingValues,
 ) = AnimatedContent(
-    targetState = state,
+    targetState = link.state,
     modifier = modifier,
     contentKey = { it::class },
     transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -113,31 +130,40 @@ internal fun LinkPreview(
             LinkExportState.Creating -> DelayedLoadingIndicator(label = stringResource(Res.string.share_creating))
             LinkExportState.Stopping -> DelayedLoadingIndicator(label = stringResource(Res.string.share_stopping))
             is LinkExportState.Shared -> SharedLink(state = shown, isInList = isInList)
-            else -> LinkMessage(text = linkMessageOf(shown, kind), isInList = isInList)
+            is LinkExportState.NotConnected -> NotConnected(state = shown, isInList = isInList, onConnect = link.onConnect)
+            else -> LinkMessage(text = linkMessageOf(shown, kind, link.provider), isInList = isInList)
         }
     }
 }
 
 @Composable
-private fun linkMessageOf(state: LinkExportState, kind: SharedLinkKind) = when (state) {
-    LinkExportState.NotConnected -> stringResource(Res.string.share_not_connected)
+private fun linkMessageOf(state: LinkExportState, kind: SharedLinkKind, provider: SyncProviderId?) = when (state) {
+    is LinkExportState.NotConnected -> stringResource(notConnectedMessageOf(state.providers))
     LinkExportState.Connecting -> stringResource(Res.string.settings_sync_connecting)
-    is LinkExportState.ConnectionFailed -> stringResource(state.reason.connectionFailedMessage)
+    is LinkExportState.ConnectionFailed -> stringResource(state.reason.connectionFailedMessage(state.providerId))
     LinkExportState.NotShared -> stringResource(if (kind == SharedLinkKind.SETLIST) Res.string.share_not_shared_setlist else Res.string.share_not_shared_song)
-    LinkExportState.CopyMissing -> stringResource(Res.string.share_copy_missing)
+    LinkExportState.CopyMissing -> stringResource(providerString(provider, Res.string.share_copy_missing, Res.string.share_copy_missing_google_drive))
     is LinkExportState.Failed -> when (state.problem) {
-        LinkProblem.SCOPE_MISSING -> stringResource(Res.string.share_scope_missing)
-        LinkProblem.AUTHORIZATION -> stringResource(Res.string.share_authorization)
+        LinkProblem.SCOPE_MISSING -> stringResource(providerString(provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive))
+        LinkProblem.AUTHORIZATION -> stringResource(providerString(provider, Res.string.share_authorization, Res.string.share_authorization_google_drive))
         LinkProblem.TOO_LARGE -> stringResource(Res.string.share_too_large, (ImportLimits.MAX_SHARED_COPY_SIZE shr 20).toInt())
-        LinkProblem.NOT_PUBLIC -> stringResource(Res.string.share_not_public)
-        LinkProblem.NETWORK -> stringResource(Res.string.share_network)
-        LinkProblem.REMOTE_STORAGE_FULL -> stringResource(Res.string.share_remote_full)
-        LinkProblem.NEWER_VERSION -> stringResource(Res.string.share_newer_version)
+        LinkProblem.NOT_PUBLIC -> stringResource(providerString(provider, Res.string.share_not_public, Res.string.share_not_public_google_drive))
+        LinkProblem.NETWORK -> stringResource(providerString(provider, Res.string.share_network, Res.string.share_network_google_drive))
+        LinkProblem.REMOTE_STORAGE_FULL -> stringResource(providerString(provider, Res.string.share_remote_full, Res.string.share_remote_full_google_drive))
+        LinkProblem.NEWER_VERSION -> stringResource(providerString(provider, Res.string.share_newer_version, Res.string.share_newer_version_google_drive))
         LinkProblem.MISSING -> stringResource(Res.string.share_missing)
         LinkProblem.OTHER -> stringResource(Res.string.share_failed)
     }
     LinkExportState.Creating, LinkExportState.Stopping, is LinkExportState.Shared -> ""
 }
+
+/** What a shared link needs, naming every service the build offers, so that none reads as the way to share. */
+internal fun notConnectedMessageOf(providers: List<SyncProviderId>) = offeredProvidersString(
+    providers = providers,
+    dropbox = Res.string.share_not_connected,
+    googleDrive = Res.string.share_not_connected_google_drive,
+    any = Res.string.share_not_connected_any,
+)
 
 @Composable
 private fun LinkMessage(
@@ -158,6 +184,31 @@ private fun LinkMessage(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
+}
+
+/**
+ * What a shared link needs, with Drive's line saying its folder is Campfire's own before it is connected, and, where the
+ * build offers two services, a button for each, of equal weight and in the build's order: the floating button would make
+ * one of them the way to share ([linkActionOf]).
+ */
+@Composable
+private fun NotConnected(
+    state: LinkExportState.NotConnected,
+    isInList: Boolean,
+    onConnect: (SyncProviderId) -> Unit,
+) = Column(horizontalAlignment = if (isInList) Alignment.Start else Alignment.CenterHorizontally) {
+    val message = stringResource(notConnectedMessageOf(state.providers))
+    val driveFolder = if (SyncProviderId.GOOGLE_DRIVE in state.providers) stringResource(Res.string.settings_sync_google_drive_folder) else null
+    LinkMessage(text = listOfNotNull(message, driveFolder).joinToString(separator = "\n\n"), isInList = isInList)
+    if (state.providers.size > 1) {
+        FlowRow(
+            modifier = Modifier.padding(horizontal = if (isInList) 16.dp else 24.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, if (isInList) Alignment.Start else Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            state.providers.forEach { provider -> ConnectSyncProviderButton(provider = provider, onClick = { onConnect(provider) }) }
+        }
+    }
 }
 
 /**

@@ -365,9 +365,8 @@ private fun OnboardingStepPage(
                 markModifier = markModifier,
                 syncState = syncState,
                 isCompact = isCompact,
-                onConnect = { completionPage ->
-                    holders.syncController.offeredSyncProvider?.let { holders.connectSyncProvider(it, completionPage) }
-                },
+                syncProviders = holders.syncController.syncProviders,
+                onConnect = holders.connectSyncProvider,
                 onCancel = holders.syncController::cancelSyncConnection,
             )
         }

@@ -385,7 +385,7 @@ internal fun ExportScreen(
                                             if (link != null) {
                                                 LinkPreview(
                                                     modifier = if (isSideBySide) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
-                                                    state = link.state,
+                                                    link = link,
                                                     kind = shareTargetOf(dialog)!!.kind,
                                                     isInList = !isSideBySide,
                                                     contentPadding = { shown ->
@@ -449,7 +449,7 @@ internal fun ExportScreen(
                             .padding(PAGE_MARGIN)
                             .onSizeChanged { actionButtonWidth = with(density) { it.width.toDp() } },
                         action = when {
-                            isLink -> link?.action?.takeIf { content == PrintScreenContent.LOADED }?.let { ExportButtonAction.Link(it) }
+                            isLink -> link?.action?.takeIf { content == PrintScreenContent.LOADED }?.let { ExportButtonAction.Link(it, link.provider) }
                             exportProgress != null && content == PrintScreenContent.LOADED || canSaveNow -> ExportButtonAction.Save(exportProgress)
                             else -> null
                         },

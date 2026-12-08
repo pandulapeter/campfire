@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
@@ -44,6 +45,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.resources.print_save
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_connect_again
 import com.pandulapeter.campfire.presentation.resources.share_copy
 import com.pandulapeter.campfire.presentation.resources.share_create
@@ -51,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.share_try_again
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.print.PdfExportProgress
+import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 
@@ -62,7 +65,8 @@ internal sealed interface ExportButtonAction {
 
     data class Save(val progress: PdfExportProgress?) : ExportButtonAction
 
-    data class Link(val action: LinkAction) : ExportButtonAction
+    /** @param provider The service Connect connects, whose name it says. */
+    data class Link(val action: LinkAction, val provider: SyncProviderId? = null) : ExportButtonAction
 }
 
 /**
@@ -99,7 +103,7 @@ internal fun ExportActionButton(
         val current = shown ?: return@FloatingControlVisibility
         val label = stringResource(current.label)
         // From the action kept while the button leaves, so that it does not grow again as it fades out.
-        val isExpanded = !(isInShortPane && current == ExportButtonAction.Link(LinkAction.COPY))
+        val isExpanded = !(isInShortPane && (current as? ExportButtonAction.Link)?.action == LinkAction.COPY)
         // Its label only where the button has shrunk to its icon; Save's keys wherever they save.
         val shortcut = KeyShortcut.SAVE.takeIf { current is ExportButtonAction.Save && current.progress == null }
         CampfireTooltip(label = label.takeUnless { isExpanded }, shortcut = shortcut) {
@@ -163,7 +167,7 @@ private val ExportButtonAction.label
     get() = when (this) {
         is ExportButtonAction.Save -> if (progress != null) Res.string.cancel else Res.string.print_save
         is ExportButtonAction.Link -> when (action) {
-            LinkAction.CONNECT -> Res.string.settings_sync_connect_dropbox
+            LinkAction.CONNECT -> providerString(provider, Res.string.settings_sync_connect_dropbox, Res.string.settings_sync_connect_google_drive)
             LinkAction.CONNECT_AGAIN -> Res.string.share_connect_again
             LinkAction.CANCEL -> Res.string.cancel
             LinkAction.CREATE -> Res.string.share_create

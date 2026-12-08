@@ -488,6 +488,7 @@
     <string name="settings_library_delete_confirmation">Every song and setlist on this device will be deleted. This cannot be undone.</string>
     <string name="settings_library_delete_confirmation_shared">Every shared link stops working.</string>
     <string name="settings_library_delete_confirmation_sync">Dropbox sync starts as soon as they are deleted, and deletes them from your Dropbox folder and from every device synced with it as well.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">Google Drive sync starts as soon as they are deleted, and deletes them from your Google Drive folder and from every device synced with it as well.</string>
     <string name="settings_library_delete_prompt">Type %1$s to confirm</string>
     <string name="settings_library_storage">Storage</string>
     <string name="settings_library_storage_granted">Your browser has agreed to keep the library until you clear this site\'s data.</string>
@@ -1405,9 +1406,12 @@
     <string name="settings_sync_unavailable">This build of Campfire was made without sync credentials, so there is nothing to connect to.</string>
     <string name="settings_sync_description">Keep the library the same on every device through a cloud folder you own, along with how each song is transposed, capoed, and played. Campfire has no server: the files go straight between your devices and your own storage. A connected folder also lets you share songs and setlists as links anyone can open.</string>
     <string name="settings_sync_connect_dropbox">Connect Dropbox</string>
+    <string name="settings_sync_connect_google_drive">Connect Google Drive</string>
+    <string name="settings_sync_google_drive_folder">Campfire sees only the files it puts in your Google Drive: its folder there is a copy to look at, not a place to add or edit songs.</string>
     <string name="settings_sync_connecting">Connecting…</string>
     <string name="settings_sync_connection_failed_network">Could not reach the service. Check the internet connection and try again.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox refused the connection.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive refused the connection.</string>
     <string name="settings_sync_connection_failed_unknown">The connection did not go through.</string>
     <string name="settings_sync_connection_failed_storage">Campfire could not read or save the connection on this device. It will try again the next time it starts.</string>
     <string name="settings_sync_connected_as">Connected as %1$s</string>
@@ -1501,6 +1505,8 @@
     <string name="onboarding_feature_scales_description">Every scale and mode drawn for your instrument, and the ones that fit each song</string>
     <string name="onboarding_sync_title">Your songs, everywhere</string>
     <string name="onboarding_sync_message">Connect Dropbox to keep the same library on all your devices. There is no server in between: your files go straight to your own storage.</string>
+    <string name="onboarding_sync_message_google_drive">Connect Google Drive to keep the same library on all your devices. There is no server in between: your files go straight to your own storage.</string>
+    <string name="onboarding_sync_message_any">Connect Dropbox or Google Drive to keep the same library on all your devices. There is no server in between: your files go straight to your own storage.</string>
     <string name="onboarding_clipboard_link_question">Did someone send you a song or setlist?</string>
     <string name="onboarding_clipboard_link_open">Open it</string>
     <string name="welcome_get_started">Get started</string>
@@ -1589,6 +1595,8 @@
     <string name="print_format_link">Link</string>
     <string name="print_format_link_description">Recommended for current and future Campfire users</string>
     <string name="share_not_connected">Share a link that opens straight in Campfire, or in a browser with nothing to install. Links are made in your own Dropbox, so connect it first; that also keeps your whole library in sync on all your devices.</string>
+    <string name="share_not_connected_google_drive">Share a link that opens straight in Campfire, or in a browser with nothing to install. Links are made in your own Google Drive, so connect it first; that also keeps your whole library in sync on all your devices.</string>
+    <string name="share_not_connected_any">Share a link that opens straight in Campfire, or in a browser with nothing to install. Links are made in your own Dropbox or Google Drive, so connect one of them first; that also keeps your whole library in sync on all your devices.</string>
     <string name="share_connect_again">Connect again</string>
     <string name="share_create">Create link</string>
     <string name="share_try_again">Try again</string>
@@ -1603,14 +1611,21 @@
         <item quantity="other">%1$d attachments are left out of the link: too large to share</item>
     </plurals>
     <string name="share_scope_missing">Connect Dropbox again to allow Campfire to make links.</string>
+    <string name="share_scope_missing_google_drive">Connect Google Drive again to allow Campfire to make links.</string>
     <string name="share_authorization">Dropbox no longer accepts the connection. Connect again to make links.</string>
+    <string name="share_authorization_google_drive">Google Drive no longer accepts the connection. Connect again to make links.</string>
     <string name="share_too_large">Too large to share as a link (over %1$d MB).</string>
     <string name="share_not_public">Your Dropbox account doesn't allow public links.</string>
+    <string name="share_not_public_google_drive">Your Google Drive account doesn't allow public links.</string>
     <string name="share_network">Couldn't reach Dropbox. Check the connection and try again.</string>
+    <string name="share_network_google_drive">Couldn't reach Google Drive. Check the connection and try again.</string>
     <string name="share_remote_full">Your Dropbox is full.</string>
+    <string name="share_remote_full_google_drive">Your Google Drive is full.</string>
     <string name="share_newer_version">A newer version of Campfire last changed the links of this Dropbox account. Update Campfire to share from here.</string>
+    <string name="share_newer_version_google_drive">A newer version of Campfire last changed the links of this Google Drive account. Update Campfire to share from here.</string>
     <string name="share_missing">This is no longer in your library.</string>
     <string name="share_copy_missing">This link no longer works: its copy was removed from your Dropbox. Create a new link to share it again.</string>
+    <string name="share_copy_missing_google_drive">This link no longer works: its copy was removed from your Google Drive. Create a new link to share it again.</string>
     <string name="share_failed">Couldn't make the link. Try again in a moment.</string>
     <string name="share_qr_code">QR code of the link</string>
     <string name="share_save_qr_code">Save QR code</string>
@@ -1620,6 +1635,7 @@
     <string name="share_qr_code_saved">QR code saved</string>
     <string name="share_stop_failed">Couldn't stop sharing. The link still works.</string>
     <string name="share_stop_failed_network">Stopping a share needs a connection to Dropbox. The link still works.</string>
+    <string name="share_stop_failed_network_google_drive">Stopping a share needs a connection to Google Drive. The link still works.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Creating link…</string>
@@ -1629,6 +1645,7 @@
     <string name="settings_group_shared_links">Shared links</string>
     <string name="settings_sharing_nothing_shared">Nothing shared yet. Choose Link when sharing a song or setlist.</string>
     <string name="settings_sharing_stale">Couldn't read the links from Dropbox. This list is what this device last saw.</string>
+    <string name="settings_sharing_stale_google_drive">Couldn't read the links from Google Drive. This list is what this device last saw.</string>
     <string name="settings_sharing_orphaned">No longer in your library</string>
     <string name="settings_sharing_copy_missing">Link no longer works</string>
     <string name="settings_sharing_too_large">Too large to update</string>
@@ -1641,10 +1658,13 @@
     </plurals>
     <string name="share_stop_all_failed">Couldn't stop sharing everything. The links still listed still work.</string>
     <string name="share_stop_all_failed_network">Stopping shares needs a connection to Dropbox. The links still listed still work.</string>
+    <string name="share_stop_all_failed_network_google_drive">Stopping shares needs a connection to Google Drive. The links still listed still work.</string>
     <string name="settings_sync_disconnect_shared_links">Shared links keep working. Connect the same account again to manage them.</string>
     <string name="settings_sync_disconnect_pending_stops">Some songs or setlists deleted on this device have not been synced yet. If any of them is shared, its link keeps working unless you sync before disconnecting.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Stop sharing everything first</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Couldn't connect Dropbox again. The connection you had still works.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Couldn't connect Google Drive again. The connection you had still works.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Move to another service</string>
     <string name="settings_sync_disconnect_move_hint">If you are switching this library to another service, choose Move to another service: your other devices still syncing here are told to switch too.</string>

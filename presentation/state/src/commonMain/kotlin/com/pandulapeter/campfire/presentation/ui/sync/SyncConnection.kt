@@ -13,10 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_authorization
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_network
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_storage
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_unknown
@@ -47,11 +49,15 @@ fun rememberAuthorizationCompletionPage(): AuthorizationCompletionPage {
     return remember(title, message) { AuthorizationCompletionPage(title = title, message = message) }
 }
 
-/** Why a connection failed, as the line under the Connect button says it. */
-val SyncFailureReason.connectionFailedMessage
-    get() = when (this) {
+/** Why a connection to [provider] failed, as the line under its Connect button says it. */
+fun SyncFailureReason.connectionFailedMessage(provider: SyncProviderId) =
+    when (this) {
         SyncFailureReason.NETWORK -> Res.string.settings_sync_connection_failed_network
-        SyncFailureReason.AUTHORIZATION -> Res.string.settings_sync_connection_failed_authorization
+        SyncFailureReason.AUTHORIZATION -> providerString(
+            provider = provider,
+            dropbox = Res.string.settings_sync_connection_failed_authorization,
+            googleDrive = Res.string.settings_sync_connection_failed_authorization_google_drive,
+        )
         SyncFailureReason.STORAGE,
         SyncFailureReason.LOCAL_STORAGE_FULL -> Res.string.settings_sync_connection_failed_storage
         SyncFailureReason.REMOTE_STORAGE_FULL,

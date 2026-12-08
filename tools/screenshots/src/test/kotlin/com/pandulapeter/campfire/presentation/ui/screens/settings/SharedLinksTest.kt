@@ -42,6 +42,15 @@ import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
+import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_stop_sharing
+import com.pandulapeter.campfire.presentation.resources.settings_sync_move
+import com.pandulapeter.campfire.screenshots.bothSyncProviders
+import com.pandulapeter.campfire.screenshots.connectedSyncFakesOffering
+import com.pandulapeter.campfire.screenshots.disconnectedSyncFakesOfferingBoth
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,14 +60,16 @@ import kotlin.test.assertTrue
 internal class SharedLinksTest {
 
     @Test
-    fun `without an account the library tab lists no shared links, only the invitation to connect`() = runAppTest(
+    fun `without an account the library tab lists no shared links, only the invitation to connect each service`() = runAppTest(
         window = WIDE_WINDOW,
         isSyncConnected = false,
         preferenceFiles = mapOf("shared-links.json" to MIRROR),
+        extraFakes = listOf(disconnectedSyncFakesOfferingBoth),
     ) {
         openLibraryTab()
 
         onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertExists()
+        onNode(hasText(string(Res.string.settings_sync_connect_google_drive)) and hasClickAction()).assertExists()
         onNodeWithText(string(Res.string.settings_group_shared_links)).assertDoesNotExist()
         onNodeWithText(RISING_SUN_TITLE).assertDoesNotExist()
     }
@@ -75,6 +86,22 @@ internal class SharedLinksTest {
         onNodeWithText(string(Res.string.settings_sharing_orphaned)).assertExists()
         onNodeWithText(string(Res.string.settings_sharing_nothing_shared)).assertDoesNotExist()
         onNode(hasText(string(Res.string.settings_sharing_stop_all)) and hasClickAction()).assertExists()
+    }
+
+    @Test
+    fun `disconnecting while links are shared offers to stop sharing everything first, and a move where there are two services`() = runAppTest(
+        window = WIDE_WINDOW,
+        preferenceFiles = mapOf("shared-links.json" to MIRROR),
+        extraFakes = listOf(connectedSyncFakesOffering(bothSyncProviders)),
+    ) {
+        openLibraryTab()
+        val disconnect = hasText(string(Res.string.settings_sync_disconnect)) and hasClickAction()
+        onNode(disconnect).performScrollTo()
+        tap(disconnect)
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }
+
+        onNode(hasText(string(Res.string.settings_sync_disconnect_stop_sharing)) and hasAnyAncestor(isDialog())).assertExists()
+        onNode(hasText(string(Res.string.settings_sync_move)) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     @Test

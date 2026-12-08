@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.messages
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import org.jetbrains.compose.resources.StringResource
 
@@ -95,17 +96,17 @@ sealed interface Message {
     /** A link's QR code was saved as a picture. */
     data object QrCodeSaved : Message
 
-    /** A share could not be stopped, for [reason]; its link still works. */
-    data class StopSharingFailed(val reason: SharingFailure) : Message
+    /** A share could not be stopped, for [reason]; its link still works. [provider] is the service the message names. */
+    data class StopSharingFailed(val reason: SharingFailure, val provider: SyncProviderId?) : Message
 
     /** Some of the shares Stop sharing everything was asked to stop are still shared. */
-    data class StopSharingEverythingFailed(val reason: SharingFailure) : Message
+    data class StopSharingEverythingFailed(val reason: SharingFailure, val provider: SyncProviderId?) : Message
 
     /**
-     * A reconnect of a working connection failed before the new permission was stored; the connection the user had
-     * still works.
+     * A reconnect of a working connection to [provider] failed before the new permission was stored; the connection the
+     * user had still works.
      */
-    data object ReconnectFailed : Message
+    data class ReconnectFailed(val provider: SyncProviderId) : Message
 
     /** A disconnect to move the library went ahead without its note, so the other devices were not told of the move. */
     data object LibraryMovedNoteFailed : Message

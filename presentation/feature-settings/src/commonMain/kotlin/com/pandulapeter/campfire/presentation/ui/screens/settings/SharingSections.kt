@@ -45,12 +45,16 @@ import com.pandulapeter.campfire.presentation.resources.ic_delete
 import com.pandulapeter.campfire.presentation.resources.settings_group_shared_links
 import com.pandulapeter.campfire.presentation.resources.settings_sharing_nothing_shared
 import com.pandulapeter.campfire.presentation.resources.settings_sharing_stale
+import com.pandulapeter.campfire.presentation.resources.settings_sharing_stale_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sharing_stop_all
 import com.pandulapeter.campfire.presentation.resources.settings_sharing_stop_all_confirmation
 import com.pandulapeter.campfire.presentation.resources.share_authorization
+import com.pandulapeter.campfire.presentation.resources.share_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_connect_again
 import com.pandulapeter.campfire.presentation.resources.share_newer_version
+import com.pandulapeter.campfire.presentation.resources.share_newer_version_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing
+import com.pandulapeter.campfire.presentation.resources.share_scope_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_stop
 import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
@@ -67,6 +71,7 @@ import com.pandulapeter.campfire.presentation.ui.share.StopSharingConfirmation
 import com.pandulapeter.campfire.presentation.ui.share.exportDialogOf
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
+import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -97,6 +102,7 @@ internal fun SharingSections(
     var refreshFailure by remember { mutableStateOf<SharingFailure?>(null) }
     // Derived, so that a run reporting every file it moves recomposes none of this.
     val isConnected by remember(syncState) { derivedStateOf { syncState.value is SyncState.Connected } }
+    val provider by remember(syncState) { derivedStateOf { (syncState.value as? SyncState.Connected)?.account?.providerId } }
     val stage by remember(syncState) { derivedStateOf { sharingStageOf(syncState.value, refreshFailure, shares) } }
     // The pager composes every tab with the screen, so the tab being composed is no sign of anybody looking at it.
     val isShown = selectedTab() == SettingsTab.LIBRARY
@@ -131,7 +137,11 @@ internal fun SharingSections(
                     SharingStage.CONNECT_AGAIN -> {
                         SettingsMessage(
                             text = stringResource(
-                                if (refreshFailure == SharingFailure.AUTHORIZATION) Res.string.share_authorization else Res.string.share_scope_missing,
+                                if (refreshFailure == SharingFailure.AUTHORIZATION) {
+                                    providerString(provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
+                                } else {
+                                    providerString(provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
+                                },
                             ),
                         )
                         ActionListItem(
@@ -154,10 +164,10 @@ internal fun SharingSections(
                 }
                 // A newer version's list is neither shown afresh nor changed; the one last read here still is.
                 AnimatedSettingsRow(isVisible = isConnected && refreshFailure == SharingFailure.NEWER_VERSION) {
-                    SettingsMessage(text = stringResource(Res.string.share_newer_version))
+                    SettingsMessage(text = stringResource(providerString(provider, Res.string.share_newer_version, Res.string.share_newer_version_google_drive)))
                 }
                 AnimatedSettingsRow(isVisible = isConnected && isStaleSharingList(refreshFailure)) {
-                    SettingsMessage(text = stringResource(Res.string.settings_sharing_stale))
+                    SettingsMessage(text = stringResource(providerString(provider, Res.string.settings_sharing_stale, Res.string.settings_sharing_stale_google_drive)))
                 }
                 // The section's last row, under every link it stops, as the tab keeps the rows that cannot be undone at
                 // the ends of their sections (and the library's own at its end, On this device following this section).

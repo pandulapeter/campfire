@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_disconnected
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_failed
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_interrupted
@@ -69,13 +70,17 @@ import com.pandulapeter.campfire.presentation.resources.shared_link_from_newer_v
 import com.pandulapeter.campfire.presentation.resources.clipboard_not_campfire_link
 import com.pandulapeter.campfire.presentation.resources.shared_link_not_imported
 import com.pandulapeter.campfire.presentation.resources.share_authorization
+import com.pandulapeter.campfire.presentation.resources.share_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_link_copied
 import com.pandulapeter.campfire.presentation.resources.share_qr_code_saved
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing
+import com.pandulapeter.campfire.presentation.resources.share_scope_missing_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_stop_all_failed
 import com.pandulapeter.campfire.presentation.resources.share_stop_all_failed_network
+import com.pandulapeter.campfire.presentation.resources.share_stop_all_failed_network_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_stop_failed
 import com.pandulapeter.campfire.presentation.resources.share_stop_failed_network
+import com.pandulapeter.campfire.presentation.resources.share_stop_failed_network_google_drive
 import com.pandulapeter.campfire.presentation.resources.song_editor_draft_lost
 import com.pandulapeter.campfire.presentation.resources.song_editor_draft_restored
 import com.pandulapeter.campfire.presentation.resources.song_editor_file_gone
@@ -105,6 +110,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_selection_updated
 import com.pandulapeter.campfire.presentation.resources.songs_update_file_name_partly
 import com.pandulapeter.campfire.presentation.resources.settings_sync_move_note_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_failed
+import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_failed_google_drive
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
@@ -252,23 +258,29 @@ private fun messageText(current: Message?): String? =
         // since connecting again is what lets a stop through too.
         is Message.StopSharingFailed -> stringResource(
             when (current.reason) {
-                SharingFailure.NETWORK -> Res.string.share_stop_failed_network
-                SharingFailure.SCOPE_MISSING -> Res.string.share_scope_missing
-                SharingFailure.AUTHORIZATION -> Res.string.share_authorization
+                SharingFailure.NETWORK -> providerString(current.provider, Res.string.share_stop_failed_network, Res.string.share_stop_failed_network_google_drive)
+                SharingFailure.SCOPE_MISSING -> providerString(current.provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
+                SharingFailure.AUTHORIZATION -> providerString(current.provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
                 else -> Res.string.share_stop_failed
             },
         )
         is Message.StopSharingEverythingFailed -> stringResource(
             when (current.reason) {
-                SharingFailure.NETWORK -> Res.string.share_stop_all_failed_network
-                SharingFailure.SCOPE_MISSING -> Res.string.share_scope_missing
-                SharingFailure.AUTHORIZATION -> Res.string.share_authorization
+                SharingFailure.NETWORK -> providerString(
+                    current.provider,
+                    Res.string.share_stop_all_failed_network,
+                    Res.string.share_stop_all_failed_network_google_drive,
+                )
+                SharingFailure.SCOPE_MISSING -> providerString(current.provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
+                SharingFailure.AUTHORIZATION -> providerString(current.provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
                 else -> Res.string.share_stop_all_failed
             },
         )
         Message.ClipboardLinkOffered -> stringResource(Res.string.onboarding_clipboard_link_question)
         Message.ClipboardNotCampfireLink -> stringResource(Res.string.clipboard_not_campfire_link)
-        Message.ReconnectFailed -> stringResource(Res.string.settings_sync_reconnect_failed)
+        is Message.ReconnectFailed -> stringResource(
+            providerString(current.provider, Res.string.settings_sync_reconnect_failed, Res.string.settings_sync_reconnect_failed_google_drive),
+        )
         Message.LibraryMovedNoteFailed -> stringResource(Res.string.settings_sync_move_note_failed)
         null -> null
     }

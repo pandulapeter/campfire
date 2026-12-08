@@ -14,9 +14,9 @@ what of it is built. **Done** (2026-12-07): Phase 0 (every spike passed), Phase 
 `SyncProviders`), D3, D4, D5, D6's copies and links (its download address is P3's), D7's `FakeDrive`, `DriveListing`,
 per-call, and engine suites, D2's seam and its credentials fixture (`upgrade-5.8.2`), every owner step, and a review of
 all of it ("Review, 2026-12-07" below). **2026-12-08:** D2 (sign-in on every platform, the token sources, the wiring),
-D8's sign-in docs, the restored library's merge, the simulation by hand over 50,000 seeds, and P3 but its making of
-Drive links (the format, opening a Drive link, the registry's fields, the import's memory, the website's page on a
-branch). The provider is in `SyncProviders` only where `campfire.googleDrive.offered` is on (default off, D1): nothing
+D8's sign-in docs, the restored library's merge, the simulation by hand over 50,000 seeds, P2 (the picker, switching,
+O6, and the strings; three choices in it for the owner to check), and P3 but its making of Drive links (the format,
+opening a Drive link, the registry's fields, the import's memory, the website's page on a branch). The provider is in `SyncProviders` only where `campfire.googleDrive.offered` is on (default off, D1): nothing
 of it reaches a user of a build made from `main`. **Left:** the owner's answers to "Open questions, 2026-12-08"
 (below), then Phase 4; D2's sign-in has never run live (Phase 4).
 
@@ -614,36 +614,32 @@ Nothing to add if every gate passes: both providers do everything, and the UI ne
 
 ### P2. Picker, switching, and strings
 
-- **Where Connect is offered** (`SyncController.offeredSyncProvider`, today the first provider): the Sync section of
-  Settings → Library while `Disconnected` (`DisconnectedSyncSettings`), the onboarding sync page (`SyncStep`), and the
-  export's Link tab (`ExportActionButton`, `LinkAction.CONNECT`). Each shows one button per provider of the build, with
-  the design system's own button, in the order Dropbox, Google Drive; with one provider it looks as today. No sheet.
-  Google's branding rules apply to a button naming Drive: its name in full, no altered logo.
-- **Onboarding and sharing offer the choice, never Dropbox alone** (owner, 2026-12-07): the onboarding sync page's
-  message, buttons, and any text or picture promoting Dropbox, and the export's Link tab while disconnected (its
-  explanation of what a shared link needs and its Connect), name every service the build offers and let the user pick
-  one there; nothing on either says or implies Dropbox is the way to sync or share.
-- **`ConnectionFailed` offers only its own provider** and Disconnect (done in Settings, `providerToConnect`; the
-  onboarding page and the export's Link tab offer Connect only while disconnected). The "connect again" paths
-  (Library's shared links, the Link tab's lost permission) already use the account's provider.
-- **Switching** is Disconnect, then Connect; no Switch action. The Disconnect confirmation gains, while shares exist,
-  the choice to stop sharing everything first (the old provider's links otherwise work on, frozen, until the same
-  account is connected again to manage them, as the confirmation already says; it extends today's `hasPendingStops`
-  note). **The split between devices is built**: once a build offers two providers, the confirmation's "Move to
-  another service" disconnects after leaving `library-moved.json` in the old folder, and every device still syncing
-  with that folder shows a notice in Settings until "Keep syncing here" (`data/sync/implementation/connection`); the
-  reading side ships in every build, so no line about it is needed in the dialog.
-- **Joining a folder that already holds songs** is a new device joining (E2's test).
-- **Strings**: 16 keys name Dropbox in each of the 15 languages (`settings_sync_connect_dropbox`,
-  `settings_sync_connection_failed_authorization`, `settings_sync_reconnect_failed`,
-  `settings_library_delete_confirmation_sync`, `settings_sharing_stale`, `onboarding_sync_message`, and the ten
-  `share_*` failures). The name is inflected inside sentences (Polish "w Dropboksie"), so no `%1$s` in a sentence:
-  each such key gets a Google Drive twin, chosen by the provider; the onboarding message, shown before a choice, is
-  reworded to name both. New: the stop-sharing addition to the Disconnect confirmation and O2's line (the move's strings are in). Translate all 15 in the
-  same change (the `code-style` skill's rules for `strings.xml`).
-- **UI tests** (`tools/screenshots`): the picker with two providers and with one, `ConnectionFailed` offering its own,
-  and `SharedLinksTest`'s Connect assertion updated. `Fakes.kt` and `OfflineDefinitions.kt` list `DROPBOX` alone.
-- Breadcrumbs for every new action and dead end (kinds, never content).
+**Built** (2026-12-08). What the code cannot say:
+
+- **Connect per service** (`providersToConnect`, `ui/sync/SyncProviderChoice.kt`): one per service the build offers, in
+  its order (Dropbox, Google Drive), named in full with the app's own cloud icon (no logo): Settings' rows
+  (`ActionListItem`), the onboarding's and the Link preview's buttons (`ConnectSyncProviderButton`). With one service
+  every place looks as it did. A failed connection offers only its own service, everywhere.
+- **The export's Link tab with two services** has no floating Connect: a button each in the preview, under the message
+  naming both (`share_not_connected_any`), since a single button in the corner would make one of them the way.
+  *Decided by the executing agent, for the owner to check.*
+- **Disconnect from a failed connection** is a Settings row, shown only where the build has two services (a build with
+  one looks as it did): it forgets the failed service's credentials so the other can be picked. *Decided by the
+  executing agent, for the owner to check.*
+- **Stop sharing everything first** is a checkbox in the Disconnect confirmation while anything is shared; ticked, both
+  Disconnect and Move wait for every share to stop, and a failed stop leaves the account connected, its snackbar saying
+  why. *Decided by the executing agent (a checkbox rather than a fourth button), for the owner to check.*
+- **O6 is built** (`connection/CLAUDE.md`, "Arriving from a move"): every disconnect writes `sync-arriving-from-move`,
+  the next connection's first completed run takes the note it finds as dismissed and crosses the mark off.
+- **Strings**: each of the 16 keys naming Dropbox has a `_google_drive` twin, chosen by `providerString`; the two
+  sentences shown before a choice (`onboarding_sync_message`, `share_not_connected`) also have an `_any` form naming
+  both, used only where the build offers both. New: `settings_sync_google_drive_folder` (O2, under Drive's Connect)
+  and `settings_sync_disconnect_stop_sharing`. Polish, Czech, Slovak, and Ukrainian name the service as Google's own UI
+  does (Dysk Google, Disk Google, Google Диск), inflected. A share's messages name the provider of its link (P3's
+  `SharedLink.Readable.provider`).
+- **UI tests**: `SyncProviderPickerTest` (two services, one, a failed connection), the onboarding's and the Link tab's
+  two-service tests, and `SharedLinksTest` (both Connect rows; the confirmation's choice and Move).
+  `disconnectedSyncDefinitionsOffering` and `connectedSyncFakesOffering` list both.
 
 ### P3. Share links v2
 

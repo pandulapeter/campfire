@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.data.model.share.ShareState
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.share.ShareCreation
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
@@ -22,13 +23,16 @@ import com.pandulapeter.campfire.presentation.ui.share.shareOf
 /** What the Link format shows for one song or setlist, see [linkExportStateOf]. */
 internal sealed interface LinkExportState {
 
-    /** No account is connected: connecting it is offered, and said to sync the whole library. */
-    data object NotConnected : LinkExportState
+    /**
+     * No account is connected: connecting one of the [providers] the build offers is offered, and said to sync the whole
+     * library.
+     */
+    data class NotConnected(val providers: List<SyncProviderId>) : LinkExportState
 
     data object Connecting : LinkExportState
 
-    /** The last attempt to connect failed, for [reason], as the Settings screen says it. */
-    data class ConnectionFailed(val reason: SyncFailureReason) : LinkExportState
+    /** The last attempt to connect [providerId] failed, for [reason], as the Settings screen says it. */
+    data class ConnectionFailed(val providerId: SyncProviderId, val reason: SyncFailureReason) : LinkExportState
 
     /** Connected, and the item is not shared yet. */
     data object NotShared : LinkExportState
@@ -91,15 +95,16 @@ internal enum class LinkAction { CONNECT, CONNECT_AGAIN, CANCEL, CREATE, TRY_AGA
  */
 internal fun linkExportStateOf(
     syncState: SyncState,
+    syncProviders: List<SyncProviderId>,
     target: ShareTarget,
     shares: List<Share>,
     creation: ShareCreation?,
     stoppingShareIds: Set<String>,
 ): LinkExportState {
     when (syncState) {
-        SyncState.Disconnected -> return LinkExportState.NotConnected
+        SyncState.Disconnected -> return LinkExportState.NotConnected(syncProviders)
         is SyncState.Connecting -> return LinkExportState.Connecting
-        is SyncState.ConnectionFailed -> return LinkExportState.ConnectionFailed(syncState.reason)
+        is SyncState.ConnectionFailed -> return LinkExportState.ConnectionFailed(syncState.providerId, syncState.reason)
         is SyncState.Connected -> Unit
     }
     val ownCreation = creation?.takeIf { it.target == target }
@@ -136,10 +141,12 @@ private fun SharingFailure.toLinkProblem() = when (this) {
 
 /**
  * The floating action button's action in [state], null where there is none: nothing the screen could do would change
- * the answer (a size, an account's policy, a full folder, a newer version), or nothing is to be done while it works.
+ * the answer (a size, an account's policy, a full folder, a newer version), or nothing is to be done while it works. A
+ * build offering two services offers them as buttons of equal weight in the preview instead, so that no button in the
+ * corner reads as the way to share.
  */
 internal fun linkActionOf(state: LinkExportState) = when (state) {
-    LinkExportState.NotConnected -> LinkAction.CONNECT
+    is LinkExportState.NotConnected -> LinkAction.CONNECT.takeIf { state.providers.size == 1 }
     LinkExportState.Connecting -> LinkAction.CANCEL
     is LinkExportState.ConnectionFailed -> LinkAction.CONNECT_AGAIN
     LinkExportState.NotShared, LinkExportState.CopyMissing -> LinkAction.CREATE

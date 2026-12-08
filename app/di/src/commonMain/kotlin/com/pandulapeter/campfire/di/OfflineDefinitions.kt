@@ -48,8 +48,11 @@ val offlineCoverArtDefinitions = module {
 }
 
 /** Sync as a device that never connected sees it: connecting connects nothing, and nothing ever runs. */
-val disconnectedSyncDefinitions = module {
-    single<SyncRepository> { DisconnectedSyncRepository() }
+val disconnectedSyncDefinitions = disconnectedSyncDefinitionsOffering(listOf(SyncProviderId.DROPBOX))
+
+/** [disconnectedSyncDefinitions] in a build offering [providers], for what a build with both services offers. */
+fun disconnectedSyncDefinitionsOffering(providers: List<SyncProviderId>) = module {
+    single<SyncRepository> { DisconnectedSyncRepository(providers) }
 }
 
 /**
@@ -143,11 +146,11 @@ private class OfflineCoverArtRepository : CoverArtRepository {
     override suspend fun clearCoverArtCache() = Unit
 }
 
-private class DisconnectedSyncRepository : SyncRepository {
+private class DisconnectedSyncRepository(
+    override val availableProviders: List<SyncProviderId>,
+) : SyncRepository {
 
     override val syncState = MutableStateFlow<SyncState>(SyncState.Disconnected)
-
-    override val availableProviders = listOf(SyncProviderId.DROPBOX)
 
     override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
         SyncRepository.RestoreResult(isConnected = false, wasInterrupted = false)

@@ -85,12 +85,13 @@ class ShareLinkControllerTest {
         runCurrent()
 
         assertEquals(emptySet(), controller.stoppingShareIds.value)
-        assertEquals(listOf<Message>(Message.StopSharingFailed(SharingFailure.NETWORK)), messages.messageQueue.value.map { it.value })
+        assertEquals(listOf<Message>(Message.StopSharingFailed(SharingFailure.NETWORK, SyncProviderId.DROPBOX)), messages.messageQueue.value.map { it.value })
     }
 
     @Test
     fun `stopping everything that fails says why and gives every share back`() = runTest {
         val (controller, messages) = controller(Stops(stopEverything = { SharingFailure.AUTHORIZATION }))
+        runCurrent()
 
         controller.stopEverything()
         assertTrue(controller.isStoppingEverything.value)
@@ -98,7 +99,7 @@ class ShareLinkControllerTest {
 
         assertFalse(controller.isStoppingEverything.value)
         assertEquals(
-            listOf<Message>(Message.StopSharingEverythingFailed(SharingFailure.AUTHORIZATION)),
+            listOf<Message>(Message.StopSharingEverythingFailed(SharingFailure.AUTHORIZATION, SyncProviderId.DROPBOX)),
             messages.messageQueue.value.map { it.value },
         )
     }
@@ -182,6 +183,20 @@ class ShareLinkControllerTest {
         runCurrent()
 
         assertTrue(controller.hasPendingStops.value)
+    }
+
+    @Test
+    fun `what follows stopping everything happens only once every share is stopped`() = runTest {
+        var followed = 0
+        val (failing, _) = controller(Stops(stopEverything = { SharingFailure.NETWORK }))
+        failing.stopEverything { followed++ }
+        runCurrent()
+        assertEquals(0, followed)
+
+        val (working, _) = controller(Stops(stopEverything = { null }))
+        working.stopEverything { followed++ }
+        runCurrent()
+        assertEquals(1, followed)
     }
 
     private fun TestScope.controller(

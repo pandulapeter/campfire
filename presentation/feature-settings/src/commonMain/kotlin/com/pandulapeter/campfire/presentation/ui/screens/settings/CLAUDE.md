@@ -74,16 +74,18 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - **No action takes another's place as its state changes** (a double tap's second half would hit the opposite action):
   "Sync now" stays, disabled during a run, "Stop syncing" appears under it, a connection failure's reason sits under
   Connect. A run's progress takes the status line under the account, not a row of its own.
-- A failed connection is drawn as the invitation with the reason, its Connect asking the failed account's own provider
-  (`providerToConnect`), never the one offered. Connecting is left through Cancel whether or not the attempt still runs
-  (on the web it never does).
+- **One Connect row per service the build offers** (Dropbox, then Google Drive, whose row says its folder is Campfire's
+  own, O2), so a build with one looks as it always did. A failed connection is drawn as the invitation with the reason,
+  offering only the failed service (`providersToConnect`, `ui/sync`) and, with two services, Disconnect, which forgets
+  its credentials and brings the other row back: switching is Disconnect, then Connect. Connecting is left through
+  Cancel whether or not the attempt still runs (on the web it never does).
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 - Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The
   Disconnect confirmation offers "Move to another service", and a sentence saying what it does, only where the build
-  has a second service, so a build with
-  one shows the dialog it always did; the notice shows in every build, since a device that cannot connect the new
-  service must still be told.
+  has a second service, so a build with one shows the dialog it always did; the notice shows in every build, since a
+  device that cannot connect the new service must still be told. While anything is shared the confirmation offers to
+  stop sharing everything first: the disconnect then waits for every stop, and does not happen where one fails.
 
 ## About
 

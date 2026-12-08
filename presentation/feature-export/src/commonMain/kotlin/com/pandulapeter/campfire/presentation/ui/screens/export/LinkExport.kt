@@ -41,12 +41,16 @@ import kotlinx.coroutines.launch
 
 /**
  * The Link format of one song or setlist as the export screen draws it: its [state] and what each control does.
- * [isStopAsked] is the Stop sharing question, which the screen puts up itself.
+ * [isStopAsked] is the Stop sharing question, which the screen puts up itself. [provider] is the service its sentences
+ * name and its Connect connects: the account's, a failed connection's, or the build's only one, null while the build
+ * offers two to pick from ([onConnect]).
  */
 internal class LinkExport(
     val state: LinkExportState,
+    val provider: SyncProviderId?,
     isStopAsked: MutableState<Boolean>,
     val onAction: (LinkAction) -> Unit,
+    val onConnect: (SyncProviderId) -> Unit,
     val onShare: () -> Unit,
     val onSaveQrCode: () -> Unit,
     val onStopSharing: () -> Unit,
@@ -80,7 +84,14 @@ internal fun rememberLinkExport(
     val shares by controller.shares.collectAsStateWithLifecycle()
     val creations by controller.creations.collectAsStateWithLifecycle()
     val stoppingShareIds by controller.stoppingShareIds.collectAsStateWithLifecycle()
-    val state = linkExportStateOf(syncState = syncState, target = target, shares = shares, creation = creations[target], stoppingShareIds = stoppingShareIds)
+    val state = linkExportStateOf(
+        syncState = syncState,
+        syncProviders = syncController.syncProviders,
+        target = target,
+        shares = shares,
+        creation = creations[target],
+        stoppingShareIds = stoppingShareIds,
+    )
     // Into the process log, so that a report says when an open screen followed a share made or stopped elsewhere.
     LaunchedEffect(state::class) { println("Share screen: link ${state::class.simpleName}") }
     val link = (state as? LinkExportState.Shared)?.share?.link?.landingUrl
@@ -95,18 +106,26 @@ internal fun rememberLinkExport(
     val scope = rememberCoroutineScope()
     val completionPage = rememberAuthorizationCompletionPage()
     val isOpenNow by rememberUpdatedState(isOpen)
+    val provider = when (val current = syncState) {
+        is SyncState.Connected -> current.account.providerId
+        is SyncState.ConnectionFailed -> current.providerId
+        is SyncState.Connecting -> current.providerId
+        SyncState.Disconnected -> syncController.syncProviders.singleOrNull()
+    }
+    val connect = { connected: SyncProviderId ->
+        // A connection made again for the permission to make links is what the failure asked for, so it is not shown
+        // again once the account is back. It is asked again of the account's own provider.
+        controller.forgetCreation(target)
+        onConnectSyncProvider(connected, completionPage)
+    }
     return LinkExport(
         state = state,
+        provider = provider,
         isStopAsked = isStopAsked,
+        onConnect = { if (isOpenNow) connect(it) },
         onAction = { action ->
             if (isOpenNow) when (action) {
-                LinkAction.CONNECT, LinkAction.CONNECT_AGAIN -> {
-                    // A connection made again for the permission to make links is what the failure asked for, so it is
-                    // not shown again once the account is back. It is asked again of the account's own provider.
-                    controller.forgetCreation(target)
-                    ((syncState as? SyncState.Connected)?.account?.providerId ?: syncController.offeredSyncProvider)
-                        ?.let { onConnectSyncProvider(it, completionPage) }
-                }
+                LinkAction.CONNECT, LinkAction.CONNECT_AGAIN -> provider?.let(connect)
                 LinkAction.CANCEL -> syncController.cancelSyncConnection()
                 LinkAction.CREATE, LinkAction.TRY_AGAIN -> controller.create(target, title)
                 LinkAction.COPY -> link?.let {

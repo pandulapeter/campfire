@@ -488,6 +488,7 @@
     <string name="settings_library_delete_confirmation">Elk nummer en elke setlist op dit apparaat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_library_delete_confirmation_shared">Alle gedeelde links werken niet meer.</string>
     <string name="settings_library_delete_confirmation_sync">De Dropbox-synchronisatie start zodra ze zijn verwijderd, en verwijdert ze ook uit je Dropbox-map en van elk apparaat dat ermee synchroniseert.</string>
+    <string name="settings_library_delete_confirmation_sync_google_drive">De Google Drive-synchronisatie start zodra ze zijn verwijderd, en verwijdert ze ook uit je Google Drive-map en van elk apparaat dat ermee synchroniseert.</string>
     <string name="settings_library_delete_prompt">Typ %1$s om te bevestigen</string>
     <string name="settings_library_storage">Opslag</string>
     <string name="settings_library_storage_granted">Je browser heeft toegezegd de bibliotheek te bewaren tot je de gegevens van deze site wist.</string>
@@ -1402,9 +1403,12 @@
     <string name="settings_sync_unavailable">Deze versie van Campfire is gebouwd zonder synchronisatiegegevens, dus er is niets om mee te verbinden.</string>
     <string name="settings_sync_description">Houd de bibliotheek op elk apparaat gelijk via een cloudmap van jezelf, samen met de transpositie, capo en speelwijze van elk nummer. Campfire heeft geen server: de bestanden gaan rechtstreeks tussen je apparaten en je eigen opslag. Met een verbonden map kun je ook nummers en setlists delen als links die iedereen kan openen.</string>
     <string name="settings_sync_connect_dropbox">Dropbox verbinden</string>
+    <string name="settings_sync_connect_google_drive">Google Drive verbinden</string>
+    <string name="settings_sync_google_drive_folder">Campfire ziet alleen de bestanden die het zelf in je Google Drive zet: de map daar is een kopie om in te kijken, geen plek om nummers toe te voegen of te bewerken.</string>
     <string name="settings_sync_connecting">Verbinden…</string>
     <string name="settings_sync_connection_failed_network">De dienst is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox heeft de verbinding geweigerd.</string>
+    <string name="settings_sync_connection_failed_authorization_google_drive">Google Drive heeft de verbinding geweigerd.</string>
     <string name="settings_sync_connection_failed_unknown">De verbinding is niet gelukt.</string>
     <string name="settings_sync_connection_failed_storage">Campfire kon de verbinding op dit apparaat niet lezen of opslaan. Het probeert het opnieuw bij de volgende start.</string>
     <string name="settings_sync_connected_as">Verbonden als %1$s</string>
@@ -1498,6 +1502,8 @@
     <string name="onboarding_feature_scales_description">Elke toonladder en modus voor jouw instrument, en de toonladders die bij elk nummer passen</string>
     <string name="onboarding_sync_title">Je nummers, overal</string>
     <string name="onboarding_sync_message">Verbind Dropbox om dezelfde bibliotheek op al je apparaten te hebben. Er zit geen server tussen: je bestanden gaan rechtstreeks naar je eigen opslag.</string>
+    <string name="onboarding_sync_message_google_drive">Verbind Google Drive om dezelfde bibliotheek op al je apparaten te hebben. Er zit geen server tussen: je bestanden gaan rechtstreeks naar je eigen opslag.</string>
+    <string name="onboarding_sync_message_any">Verbind Dropbox of Google Drive om dezelfde bibliotheek op al je apparaten te hebben. Er zit geen server tussen: je bestanden gaan rechtstreeks naar je eigen opslag.</string>
     <string name="onboarding_clipboard_link_question">Heeft iemand je een nummer of setlist gestuurd?</string>
     <string name="onboarding_clipboard_link_open">Openen</string>
     <string name="welcome_get_started">Aan de slag</string>
@@ -1586,6 +1592,8 @@
     <string name="print_format_link">Link</string>
     <string name="print_format_link_description">Aanbevolen voor huidige en toekomstige Campfire-gebruikers</string>
     <string name="share_not_connected">Deel een link die direct in Campfire opent, of in een browser zonder iets te installeren. Links worden gemaakt in je eigen Dropbox, dus verbind die eerst; zo blijft ook je hele bibliotheek gesynchroniseerd op al je apparaten.</string>
+    <string name="share_not_connected_google_drive">Deel een link die direct in Campfire opent, of in een browser zonder iets te installeren. Links worden gemaakt in je eigen Google Drive, dus verbind die eerst; zo blijft ook je hele bibliotheek gesynchroniseerd op al je apparaten.</string>
+    <string name="share_not_connected_any">Deel een link die direct in Campfire opent, of in een browser zonder iets te installeren. Links worden gemaakt in je eigen Dropbox of Google Drive, dus verbind eerst een van beide; zo blijft ook je hele bibliotheek gesynchroniseerd op al je apparaten.</string>
     <string name="share_connect_again">Opnieuw verbinden</string>
     <string name="share_create">Link maken</string>
     <string name="share_try_again">Opnieuw proberen</string>
@@ -1600,14 +1608,21 @@
         <item quantity="other">%1$d bijlagen zijn weggelaten uit de link: te groot om te delen</item>
     </plurals>
     <string name="share_scope_missing">Verbind Dropbox opnieuw zodat Campfire links kan maken.</string>
+    <string name="share_scope_missing_google_drive">Verbind Google Drive opnieuw zodat Campfire links kan maken.</string>
     <string name="share_authorization">Dropbox accepteert de verbinding niet meer. Verbind opnieuw om links te maken.</string>
+    <string name="share_authorization_google_drive">Google Drive accepteert de verbinding niet meer. Verbind opnieuw om links te maken.</string>
     <string name="share_too_large">Te groot om als link te delen (meer dan %1$d MB).</string>
     <string name="share_not_public">Je Dropbox-account staat geen openbare links toe.</string>
+    <string name="share_not_public_google_drive">Je Google Drive-account staat geen openbare links toe.</string>
     <string name="share_network">Dropbox is niet bereikbaar. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="share_network_google_drive">Google Drive is niet bereikbaar. Controleer de verbinding en probeer het opnieuw.</string>
     <string name="share_remote_full">Je Dropbox is vol.</string>
+    <string name="share_remote_full_google_drive">Je Google Drive is vol.</string>
     <string name="share_newer_version">Een nieuwere versie van Campfire heeft de links van dit Dropbox-account het laatst gewijzigd. Update Campfire om vanaf hier te delen.</string>
+    <string name="share_newer_version_google_drive">Een nieuwere versie van Campfire heeft de links van dit Google Drive-account het laatst gewijzigd. Update Campfire om vanaf hier te delen.</string>
     <string name="share_missing">Dit staat niet meer in je bibliotheek.</string>
     <string name="share_copy_missing">Deze link werkt niet meer: de kopie is uit je Dropbox verwijderd. Maak een nieuwe link om het opnieuw te delen.</string>
+    <string name="share_copy_missing_google_drive">Deze link werkt niet meer: de kopie is uit je Google Drive verwijderd. Maak een nieuwe link om het opnieuw te delen.</string>
     <string name="share_failed">De link kon niet worden gemaakt. Probeer het zo opnieuw.</string>
     <string name="share_qr_code">QR-code van de link</string>
     <string name="share_save_qr_code">QR-code opslaan</string>
@@ -1617,6 +1632,7 @@
     <string name="share_qr_code_saved">QR-code opgeslagen</string>
     <string name="share_stop_failed">Het delen kon niet worden gestopt. De link werkt nog.</string>
     <string name="share_stop_failed_network">Om het delen te stoppen is een verbinding met Dropbox nodig. De link werkt nog.</string>
+    <string name="share_stop_failed_network_google_drive">Om het delen te stoppen is een verbinding met Google Drive nodig. De link werkt nog.</string>
 
     <!-- Export: link, under the progress indicator while the link is made or stopped -->
     <string name="share_creating">Link maken…</string>
@@ -1626,6 +1642,7 @@
     <string name="settings_group_shared_links">Gedeelde links</string>
     <string name="settings_sharing_nothing_shared">Nog niets gedeeld. Kies Link als je een nummer of setlist deelt.</string>
     <string name="settings_sharing_stale">De links konden niet uit Dropbox worden gelezen. Deze lijst is wat dit apparaat het laatst zag.</string>
+    <string name="settings_sharing_stale_google_drive">De links konden niet uit Google Drive worden gelezen. Deze lijst is wat dit apparaat het laatst zag.</string>
     <string name="settings_sharing_orphaned">Niet meer in je bibliotheek</string>
     <string name="settings_sharing_copy_missing">Link werkt niet meer</string>
     <string name="settings_sharing_too_large">Te groot om bij te werken</string>
@@ -1638,10 +1655,13 @@
     </plurals>
     <string name="share_stop_all_failed">Het delen kon niet voor alles worden gestopt. De links die nog in de lijst staan, werken nog.</string>
     <string name="share_stop_all_failed_network">Om het delen te stoppen is een verbinding met Dropbox nodig. De links die nog in de lijst staan, werken nog.</string>
+    <string name="share_stop_all_failed_network_google_drive">Om het delen te stoppen is een verbinding met Google Drive nodig. De links die nog in de lijst staan, werken nog.</string>
     <string name="settings_sync_disconnect_shared_links">Gedeelde links blijven werken. Verbind hetzelfde account opnieuw om ze te beheren.</string>
     <string name="settings_sync_disconnect_pending_stops">Sommige nummers of setlists die op dit apparaat zijn verwijderd, zijn nog niet gesynchroniseerd. Als een ervan gedeeld is, blijft de link werken, tenzij je synchroniseert voordat je de verbinding verbreekt.</string>
+    <string name="settings_sync_disconnect_stop_sharing">Eerst alles stoppen met delen</string>
     <!-- Settings screen: sync, a reconnect that did not go through -->
     <string name="settings_sync_reconnect_failed">Kan Dropbox niet opnieuw verbinden. Je huidige verbinding werkt nog.</string>
+    <string name="settings_sync_reconnect_failed_google_drive">Kan Google Drive niet opnieuw verbinden. Je huidige verbinding werkt nog.</string>
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Verhuizen naar een andere dienst</string>
     <string name="settings_sync_disconnect_move_hint">Verhuis je deze bibliotheek naar een andere dienst, kies dan Verhuizen naar een andere dienst: je andere apparaten die hier nog synchroniseren, krijgen te horen dat ze ook moeten overstappen.</string>

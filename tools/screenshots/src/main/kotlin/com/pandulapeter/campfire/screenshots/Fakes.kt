@@ -51,10 +51,15 @@ import kotlin.time.Clock
  * heard, sent or saved: the library being shot is a copy, and the account its sync section shows may hold another one.
  */
 internal val fakes = module {
-    single<SyncRepository> { ConnectedSyncRepository() }
+    single<SyncRepository> { ConnectedSyncRepository(listOf(SyncProviderId.DROPBOX)) }
     single<Metronome> { SilentMetronome() }
     single<Tuner> { ScriptedTuner() }
     single<UpdateCheckRepository> { SilentUpdateCheckRepository() }
+}
+
+/** [fakes]' connected account in a build offering [providers], for what a build with both services offers. */
+internal fun connectedSyncFakesOffering(providers: List<SyncProviderId>) = module {
+    single<SyncRepository> { ConnectedSyncRepository(providers) }
 }
 
 /** The update check, which a run must never send: the website would count every start of the app as a device. */
@@ -66,7 +71,9 @@ private class SilentUpdateCheckRepository : UpdateCheckRepository {
  * Sync as it looks on a device that has been connected all along and synchronized a few minutes ago. It runs nothing
  * and connects nothing, whatever it is asked.
  */
-private class ConnectedSyncRepository : SyncRepository {
+private class ConnectedSyncRepository(
+    override val availableProviders: List<SyncProviderId>,
+) : SyncRepository {
 
     override val syncState = MutableStateFlow<SyncState>(
         SyncState.Connected(
@@ -81,8 +88,6 @@ private class ConnectedSyncRepository : SyncRepository {
             lastOutcome = SyncOutcome.Success(SyncSummary()),
         ),
     )
-
-    override val availableProviders = listOf(SyncProviderId.DROPBOX)
 
     override suspend fun restore(onReturnedFromAuthorization: () -> Unit) =
         SyncRepository.RestoreResult(isConnected = true, wasInterrupted = false)

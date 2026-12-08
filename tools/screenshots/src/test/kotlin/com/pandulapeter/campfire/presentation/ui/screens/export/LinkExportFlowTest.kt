@@ -14,6 +14,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
@@ -26,10 +27,17 @@ import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.dsl.module
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
+import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
+import com.pandulapeter.campfire.screenshots.bothSyncProviders
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The export screen's Link without an account: its Connect waits for the consent page, and Cancel gives up on it. */
+/**
+ * The export screen's Link without an account: its Connect waits for the consent page, and Cancel gives up on it; a build
+ * offering both services offers each in the preview instead.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class LinkExportFlowTest {
 
@@ -52,6 +60,27 @@ internal class LinkExportFlowTest {
             waitUntilShown(connect)
             assertEquals(1, repository.cancelCount)
             onNode(cancel).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a build offering both services offers each in the preview and no floating Connect`() {
+        val repository = ConnectingSyncRepository(isConnected = false, availableProviders = bothSyncProviders)
+        runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+            openSong()
+            tap(hasContentDescription(string(Res.string.songs_actions)))
+            tap(hasText(string(Res.string.share_or_export)) and hasClickAction())
+
+            val connectDrive = hasText(string(Res.string.settings_sync_connect_google_drive)) and hasClickAction()
+            waitUntilShown(connectDrive)
+            onNode(hasText(string(Res.string.share_not_connected_any), substring = true)).assertExists()
+            onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertExists()
+            onNode(hasContentDescription(string(Res.string.settings_sync_connect_dropbox))).assertDoesNotExist()
+            onNode(connectDrive).performScrollTo()
+            tap(connectDrive)
+
+            waitUntilShown(hasContentDescription(string(Res.string.cancel)) and hasClickAction())
+            assertEquals(listOf(SyncProviderId.GOOGLE_DRIVE), repository.connectedProviders)
         }
     }
 

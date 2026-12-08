@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.screenshots
 
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.di.disconnectedSyncDefinitions
+import com.pandulapeter.campfire.di.disconnectedSyncDefinitionsOffering
 import com.pandulapeter.campfire.di.offlineCoverArtDefinitions
 import com.pandulapeter.campfire.di.offlineDefinitions
 
@@ -21,6 +23,12 @@ internal val testFakes = offlineCoverArtDefinitions
  * `Fakes.kt`'s connected account. Connecting opens no browser and connects nothing, so the invitation stays.
  */
 internal val disconnectedSyncFakes = disconnectedSyncDefinitions
+
+/** Every service a build can offer, in its order, for a test of the choice between them. */
+internal val bothSyncProviders = listOf(SyncProviderId.DROPBOX, SyncProviderId.GOOGLE_DRIVE)
+
+/** [disconnectedSyncFakes] in a build offering both services. */
+internal val disconnectedSyncFakesOfferingBoth = disconnectedSyncDefinitionsOffering(bothSyncProviders)
 
 /**
  * Everything else that would reach outside, for a test that may open any of it: the random walk and the screen tour. Not

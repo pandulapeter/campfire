@@ -21,6 +21,8 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.share.ShareCreation
 import com.pandulapeter.campfire.presentation.ui.share.ShareTarget
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.share_not_connected_any
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -41,15 +43,27 @@ class LinkExportStateTest {
     @Test
     fun `without a connection the screen offers to connect - whatever is shared`() {
         val shares = listOf(share())
-        assertEquals(LinkExportState.NotConnected, stateOf(SyncState.Disconnected, shares))
+        assertEquals(LinkExportState.NotConnected(listOf(SyncProviderId.DROPBOX)), stateOf(SyncState.Disconnected, shares))
         assertEquals(LinkExportState.Connecting, stateOf(SyncState.Connecting(SyncProviderId.DROPBOX), shares))
         assertEquals(
-            LinkExportState.ConnectionFailed(SyncFailureReason.NETWORK),
+            LinkExportState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK),
             stateOf(SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK), shares),
         )
-        assertEquals(LinkAction.CONNECT, linkActionOf(LinkExportState.NotConnected))
+        assertEquals(LinkAction.CONNECT, linkActionOf(LinkExportState.NotConnected(listOf(SyncProviderId.DROPBOX))))
         assertEquals(LinkAction.CANCEL, linkActionOf(LinkExportState.Connecting))
-        assertEquals(LinkAction.CONNECT_AGAIN, linkActionOf(LinkExportState.ConnectionFailed(SyncFailureReason.NETWORK)))
+        assertEquals(
+            LinkAction.CONNECT_AGAIN,
+            linkActionOf(LinkExportState.ConnectionFailed(SyncProviderId.GOOGLE_DRIVE, SyncFailureReason.NETWORK)),
+        )
+    }
+
+    @Test
+    fun `a build offering two services leaves the floating button out and names both`() {
+        val both = listOf(SyncProviderId.DROPBOX, SyncProviderId.GOOGLE_DRIVE)
+        val state = stateOf(SyncState.Disconnected, syncProviders = both)
+        assertEquals(LinkExportState.NotConnected(both), state)
+        assertNull(linkActionOf(state))
+        assertEquals(Res.string.share_not_connected_any, notConnectedMessageOf(both))
     }
 
     @Test
@@ -136,7 +150,15 @@ class LinkExportStateTest {
         shares: List<Share> = emptyList(),
         creation: ShareCreation? = null,
         stoppingShareIds: Set<String> = emptySet(),
-    ) = linkExportStateOf(syncState = syncState, target = target, shares = shares, creation = creation, stoppingShareIds = stoppingShareIds)
+        syncProviders: List<SyncProviderId> = listOf(SyncProviderId.DROPBOX),
+    ) = linkExportStateOf(
+        syncState = syncState,
+        syncProviders = syncProviders,
+        target = target,
+        shares = shares,
+        creation = creation,
+        stoppingShareIds = stoppingShareIds,
+    )
 
     private fun share(
         kind: SharedLinkKind = target.kind,

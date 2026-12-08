@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -36,26 +34,31 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
-import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.ic_check
-import com.pandulapeter.campfire.presentation.resources.ic_cloud
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message
+import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_any
+import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_google_drive
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_title
-import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
+import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderButton
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
+import com.pandulapeter.campfire.presentation.ui.sync.offeredProvidersString
+import com.pandulapeter.campfire.presentation.ui.sync.providersToConnect
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import com.pandulapeter.campfire.presentation.ui.sync.stage
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The offer to connect Dropbox, which is the one thing in the app a newcomer would never find by using it: sync stays
+ * The offer to connect a cloud folder, one button per service the build offers ([syncProviders], named alike, so that
+ * none reads as the way to sync), which is the one thing in the app a newcomer would never find by using it: sync stays
  * off and silent until somebody connects a folder. The page goes through the same three stages the settings screen's
  * sync section does - the invitation (with the reason a connection failed under it), the wait for the consent page
  * with its way out, and the account once it is connected - crossfading between them, and leaves everything that comes
@@ -68,13 +71,21 @@ internal fun SyncStep(
     markModifier: Modifier,
     syncState: SyncState,
     isCompact: Boolean,
-    onConnect: (AuthorizationCompletionPage) -> Unit,
+    syncProviders: List<SyncProviderId>,
+    onConnect: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
     onCancel: () -> Unit,
 ) = OnboardingPage(
     modifier = modifier,
     markModifier = markModifier,
     title = stringResource(Res.string.onboarding_sync_title),
-    message = stringResource(Res.string.onboarding_sync_message),
+    message = stringResource(
+        offeredProvidersString(
+            providers = syncProviders,
+            dropbox = Res.string.onboarding_sync_message,
+            googleDrive = Res.string.onboarding_sync_message_google_drive,
+            any = Res.string.onboarding_sync_message_any,
+        ),
+    ),
     isCompact = isCompact,
 ) {
     val completionPage = rememberAuthorizationCompletionPage()
@@ -92,8 +103,9 @@ internal fun SyncStep(
         ) {
             when (state) {
                 SyncState.Disconnected, is SyncState.ConnectionFailed -> DisconnectedContent(
-                    failureReason = (state as? SyncState.ConnectionFailed)?.reason,
-                    onConnect = { onConnect(completionPage) },
+                    providers = state.providersToConnect(syncProviders),
+                    failure = state as? SyncState.ConnectionFailed,
+                    onConnect = { provider -> onConnect(provider, completionPage) },
                 )
 
                 is SyncState.Connecting -> ConnectingContent(onCancel = onCancel)
@@ -103,26 +115,29 @@ internal fun SyncStep(
     }
 }
 
+/**
+ * A failed connection offers only its own service, whose credentials are still stored; Settings is where they are
+ * forgotten to pick the other one.
+ */
 @Composable
 private fun DisconnectedContent(
-    failureReason: SyncFailureReason?,
-    onConnect: () -> Unit,
+    providers: List<SyncProviderId>,
+    failure: SyncState.ConnectionFailed?,
+    onConnect: (SyncProviderId) -> Unit,
 ) {
-    Button(onClick = onConnect) {
-        Icon(
-            modifier = Modifier.size(18.dp),
-            painter = painterResource(Res.drawable.ic_cloud),
-            contentDescription = null,
-        )
+    providers.forEach { provider -> ConnectSyncProviderButton(provider = provider, onClick = { onConnect(provider) }) }
+    if (SyncProviderId.GOOGLE_DRIVE in providers) {
         Text(
-            modifier = Modifier.padding(start = 8.dp),
-            text = stringResource(Res.string.settings_sync_connect_dropbox),
+            text = stringResource(Res.string.settings_sync_google_drive_folder),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
-    failureReason?.let { reason ->
+    failure?.let {
         Text(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            text = stringResource(reason.connectionFailedMessage),
+            text = stringResource(it.reason.connectionFailedMessage(it.providerId)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center,

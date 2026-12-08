@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -30,12 +31,22 @@ fun ConfirmationDialog(
     isDestructive: Boolean = true,
     dismissLabel: String = stringResource(Res.string.cancel),
     extraButton: (@Composable () -> Unit)? = null,
+    extraContent: (@Composable () -> Unit)? = null,
 ) {
     CloseWhenRequested(onDismiss)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(text) },
+        text = {
+            if (extraContent == null) {
+                Text(text)
+            } else {
+                Column {
+                    Text(text)
+                    extraContent()
+                }
+            }
+        },
         confirmButton = {
             TextButton(
                 colors = if (isDestructive) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors(),

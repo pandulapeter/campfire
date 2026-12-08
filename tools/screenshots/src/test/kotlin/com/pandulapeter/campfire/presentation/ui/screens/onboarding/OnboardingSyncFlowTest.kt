@@ -26,10 +26,18 @@ import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.dsl.module
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_any
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
+import com.pandulapeter.campfire.presentation.resources.settings_sync_google_drive_folder
+import com.pandulapeter.campfire.screenshots.bothSyncProviders
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The onboarding's Sync page on a build that can connect Dropbox: Connect waits for the consent page, Cancel leaves it. */
+/**
+ * The onboarding's Sync page: Connect waits for the consent page and Cancel leaves it, and a build offering both services
+ * names both and connects the one picked.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class OnboardingSyncFlowTest {
 
@@ -51,6 +59,25 @@ internal class OnboardingSyncFlowTest {
             waitUntilShown(connect)
             assertEquals(1, repository.cancelCount)
             onNode(hasText(string(Res.string.settings_sync_connecting))).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a build offering both services names both on the sync page and connects the one picked`() {
+        val repository = ConnectingSyncRepository(isConnected = false, availableProviders = bothSyncProviders)
+        runAppTest(isFirstRun = true, extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+            val connectDrive = hasText(string(Res.string.settings_sync_connect_google_drive)) and hasClickAction()
+            repeat(MAX_PAGES) {
+                if (runCatching { onNode(connectDrive).assertIsDisplayed() }.isSuccess) return@repeat
+                tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
+            }
+            onNode(hasText(string(Res.string.onboarding_sync_message_any))).assertIsDisplayed()
+            onNode(hasText(string(Res.string.settings_sync_connect_dropbox)) and hasClickAction()).assertIsDisplayed()
+            onNode(hasText(string(Res.string.settings_sync_google_drive_folder))).assertExists()
+            tap(connectDrive)
+
+            waitUntilShown(hasText(string(Res.string.settings_sync_connecting)))
+            assertEquals(listOf(SyncProviderId.GOOGLE_DRIVE), repository.connectedProviders)
         }
     }
 

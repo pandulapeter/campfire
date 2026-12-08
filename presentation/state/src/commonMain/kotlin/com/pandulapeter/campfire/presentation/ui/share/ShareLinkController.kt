@@ -110,7 +110,7 @@ class ShareLinkController(
         scope.launch {
             println("Sharing: stop a link")
             try {
-                stopSharing(share.shareId)?.let { messageSink.sendMessage(Message.StopSharingFailed(it)) }
+                stopSharing(share.shareId)?.let { messageSink.sendMessage(Message.StopSharingFailed(it, share.link.provider)) }
             } finally {
                 _stoppingShareIds.update { it - share.shareId }
             }
@@ -122,15 +122,28 @@ class ShareLinkController(
     /** Whether every share is being stopped, see [stopEverything]. */
     val isStoppingEverything = _isStoppingEverything.asStateFlow()
 
-    /** Stops every share of the account, saying so where some could not be stopped; one request at a time. */
-    fun stopEverything() {
+    /**
+     * Stops every share of the account, saying so where some could not be stopped; one request at a time.
+     *
+     * @param onStopped Called once every share is stopped, and only then: what the caller does next (a disconnect) is
+     *   one the user asked for with no link left working.
+     */
+    fun stopEverything(onStopped: () -> Unit = {}) {
         if (_isStoppingEverything.value) return
         _isStoppingEverything.value = true
         _creations.update { map -> map.filterValues { it.result !is CreateShareResult.Shared } }
+        // An account's list lives in its own service's folder, so every share in it names the same service.
+        val provider = shares.value.firstOrNull()?.link?.provider
         scope.launch {
             println("Sharing: stop everything")
             try {
-                stopSharingEverything()?.let { messageSink.sendMessage(Message.StopSharingEverythingFailed(it)) }
+                when (val failure = stopSharingEverything()) {
+                    null -> onStopped()
+                    else -> {
+                        println("Sharing: stop everything failed ($failure)")
+                        messageSink.sendMessage(Message.StopSharingEverythingFailed(failure, provider))
+                    }
+                }
             } finally {
                 _isStoppingEverything.value = false
             }

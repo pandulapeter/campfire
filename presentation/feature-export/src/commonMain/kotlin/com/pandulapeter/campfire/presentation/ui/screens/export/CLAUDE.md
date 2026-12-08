@@ -47,8 +47,9 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 
 ## Link
 
-- States (`linkExportStateOf`, tested): the connection first (Connect Dropbox saying the whole library syncs; Cancel
-  while connecting), then a share the account lists (`ui/share/`; one whose copy is gone says so and offers Create link,
+- States (`linkExportStateOf`, tested): the connection first (Connect saying the whole library syncs, naming every
+  service the build offers: with one, the FAB connects it; with two, a button each in the preview and no FAB, so none
+  reads as the way; Cancel while connecting), then a share the account lists (`ui/share/`; one whose copy is gone says so and offers Create link,
   which replaces it), then how the last Create link went. A share whose copy left attachments out for their size says
   how many under the link, never refused for them. A failure is shown by what can be done: Connect again (missing
   scope, refused authorization), Try again (network, anything unforeseen), or nothing. Create link is not held for a
