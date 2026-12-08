@@ -21,5 +21,8 @@
         path="library/setlists/" />
     <include
         domain="file"
+        path="library/grooves/" />
+    <include
+        domain="file"
         path="preferences/preferences.json" />
 </full-backup-content>

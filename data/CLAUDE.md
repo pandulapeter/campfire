@@ -19,6 +19,9 @@ Inside each platform's app-private data directory:
 ```
 library/songs/*.cho                    one song per file; the file name is its identity
 library/setlists/*.setlist.json        one setlist per file
+library/grooves/*.groove               one backing style the user saved per file, the style block alone; not `.cho`,
+                                       which an import files as a song (5.8.2 and earlier, not knowing `.groove`, still
+                                       import one from a backup as a song: an unknown text name is read by its content)
 library/files/<sha256 hex>.<ext>       the pictures songs show and the files they attach, named by content, deleted
                                        once no song names them
 preferences/preferences.json           UserPreferences; never exported (.bad keeps the last undecodable one)
@@ -42,12 +45,13 @@ instance.lock / instance.endpoint      desktop only: single-instance guard
 campfire.log / campfire.log.1          desktop only, here (the other platforms keep it elsewhere, ui/platform)
 ```
 
-The Android/iOS system backup copies `library/` (Android without `library/files/`, whose photos would pass its 25 MB
-cap; iOS without the attachments there) and `preferences.json` — never the sync credentials, the sync index, the shared
-links mirror and journal, the editor draft and its pictures, the microphone answer (Android), the iOS share inbox, the
-widgets' snapshot and covers, `covers/`, `exports/`, or `imports/` (`app/android/src/main/res/xml`; on iOS a
-device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`), and the share inbox's own exclusion). A
-first run forgets any credentials it finds, since the iOS Keychain outlives an uninstall.
+The Android/iOS system backup copies `library/` (its songs, setlists, and grooves; Android without `library/files/`,
+whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
+credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the microphone
+answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`, `exports/`, or `imports/`
+(`app/android/src/main/res/xml`; on iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`),
+and the share inbox's own exclusion). A first run forgets any credentials it finds, since the iOS Keychain outlives an
+uninstall.
 
 ## Stored formats
 

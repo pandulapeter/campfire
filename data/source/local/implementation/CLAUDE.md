@@ -18,14 +18,15 @@ Skipped or unreadable files are logged to the injected `Logger`.
   once where the exact name is missing, so a file made meanwhile under another spelling is not given a twin.
   `readTexts` is one browser call per batch on OPFS. The scan uses `listForScan` / `readScan` (size and date read with
   the text, oversized files reported and never read).
-- **Directories**: Android's backup rules in `:app:android` name `library/songs/`, `library/setlists/`, and
-  `preferences/preferences.json` by path (never `library/files/`, whose photos would pass the 25 MB quota);
-  moving a directory or renaming the file means changing those XML files. iOS backs up whole directories, so
-  `FoundationFileStorage` marks what the allow-list `isInDeviceBackup` (`storage/file/DeviceBackup.kt`) leaves out, and
-  no writer does: `covers/`, `editor-draft-images/`, and `imports/` as folders; in `library/files/` and `preferences/`
-  each file after every write, move, copy, take, and sink opened (the mark is a file attribute an atomic write drops and
-  a rename or a copy keeps). Each directory's first use in a process reconciles what is there: a folder made earlier is
-  marked, and every file of those two whose mark is wrong is set right (one listing per launch).
+- **Directories**: Android's backup rules in `:app:android` name `library/songs/`, `library/setlists/`,
+  `library/grooves/`, and `preferences/preferences.json` by path (never `library/files/`, whose photos would pass the
+  25 MB quota); moving a directory or renaming the file means changing those XML files. iOS backs up whole
+  directories, so `FoundationFileStorage` marks what the allow-list `isInDeviceBackup`
+  (`storage/file/DeviceBackup.kt`) leaves out, and no writer does: `covers/`, `editor-draft-images/`, and `imports/`
+  as folders; in `library/files/` and `preferences/` each file after every write, move, copy, take, and sink opened
+  (the mark is a file attribute an atomic write drops and a rename or a copy keeps). Each directory's first use in a
+  process reconciles what is there: a folder made earlier is marked, and every file of those two whose mark is wrong
+  is set right (one listing per launch).
 - **Text**: written as UTF-8, read through `decodeLibraryText`; a fallback-read file is written back as UTF-8. The web
   decodes valid NUL-free UTF-8 with `TextDecoder`; bytes cross the Wasm boundary as a one-char-per-byte string (typed
   array copies are per byte).

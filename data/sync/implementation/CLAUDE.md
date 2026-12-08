@@ -21,13 +21,13 @@ may wire Campfire in. The provider side is `:data:source:remote:implementation`'
 - **Collections** (`SyncCollection` in `:data:model`): an id (the folder and the index key prefix, so a stored name),
   what names it holds, a size limit, and a role. `DOCUMENT`s are counted by the deletion guard and kept both in a
   conflict; `CONTENT_FILE`s are named by their content, hashed by size, never a conflict, kept while a document names
-  them, and restored from the folder's history. → `LibraryCollections` (`songs`, `setlists`, `files`).
+  them, and restored from the folder's history. → `LibraryCollections` (`songs`, `setlists`, `grooves`, `files`).
 - **References** (`run/SyncReferences`, by collection): which content files a document names; a collection in the map
   is a referencing one, whose unreadable or oversized document holds back every content file deletion.
   **Conflict policies** (`run/ConflictPolicy`, by collection): parts a conflict may ignore. → `LibrarySyncRules` (songs
   through `libraryFilesNamedBy`, setlists' day through `SetlistComparison`).
 - **Library observer** (`scheduling/SyncLibraryObserver`): what re-reading the files means for the app; the throttle
-  stays `SyncLibraryRefresher`'s. → `LibrarySyncObserver` (the song, setlist, and image repositories).
+  stays `SyncLibraryRefresher`'s. → `LibrarySyncObserver` (the song, setlist, groove, and image repositories).
 - **Run steps** (`scheduling/SyncRunStep` in `SyncRunSteps`): what the app keeps in the folder beside the library, run
   in order after the files inside the run lock, failures reported by id in `SyncSummary.failedSteps`, forgotten with
   the index. → `shared/SharedCopyStep`; ids in `LibrarySyncSteps`. The engine's own step, first, is

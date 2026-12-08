@@ -40,6 +40,9 @@
             path="library/setlists/" />
         <include
             domain="file"
+            path="library/grooves/" />
+        <include
+            domain="file"
             path="preferences/preferences.json" />
     </cloud-backup>
     <device-transfer>
@@ -49,6 +52,9 @@
         <include
             domain="file"
             path="library/setlists/" />
+        <include
+            domain="file"
+            path="library/grooves/" />
         <include
             domain="file"
             path="preferences/preferences.json" />
