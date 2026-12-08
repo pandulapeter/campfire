@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -66,7 +65,6 @@ import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUse
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.tuner.api.Tuner
-import com.pandulapeter.campfire.presentation.ui.dialogs.lookup.filledForm
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.metronome.SoundLifetime
@@ -732,18 +730,6 @@ class CampfireViewModel(
     suspend fun settleSynchronizationBeforeExit() = appExitController.settleSynchronizationBeforeExit()
 
     // Songs
-
-    /** Puts the song details lookup up over [dialog], the metadata form, which holds [draft] at the moment. */
-    fun showSongDetailsLookup(dialog: DialogType.SongMetadata, draft: Map<ChordProMetadataFields.Field, String>) = dialogHost.showDialog(
-        DialogType.SongDetailsLookup(song = dialog.song, target = dialog.target, values = dialog.values, draft = draft, formFillCount = dialog.fillCount),
-    )
-
-    /**
-     * Fills [draft] into the metadata form [dialog] was put up over, which is still open under it and is updated where
-     * it is, see [DialogHost.updateUnderlyingDialog]; the lookup then closes as any sheet does, uncovering it.
-     */
-    fun fillSongMetadata(dialog: DialogType.SongDetailsLookup, draft: Map<ChordProMetadataFields.Field, String>) =
-        dialogHost.updateUnderlyingDialog(dialog.filledForm(draft))
 
     /** Opens the tuner sheet over the song from its tuner button or menu entry, see [TunerController.markOpenedByTap]. */
     fun openTunerSheet() {
