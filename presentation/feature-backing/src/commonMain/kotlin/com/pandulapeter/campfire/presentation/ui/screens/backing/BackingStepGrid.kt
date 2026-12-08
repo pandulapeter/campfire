@@ -23,11 +23,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,7 +115,7 @@ private fun StepGridRow(
     track: StepGridTrack,
     grid: StepGrid,
     stepWidth: Dp,
-    litStep: LitStep?,
+    litStep: State<LitStep?>,
     level: BackingTrackLevel,
     isHeard: Boolean,
     horizontalScrollState: ScrollState,
@@ -127,7 +127,7 @@ private fun StepGridRow(
         CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
             StepTrackHead(track = track, level = level, isHeard = isHeard, onClick = onHeadClicked)
         }
-        val bars = track.rowOf(grid.bars)
+        val bars = remember(track, grid.bars) { track.rowOf(grid.bars) }
         StepTrackCells(
             // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
             // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction.
@@ -145,26 +145,27 @@ private fun StepGridRow(
 }
 
 /**
- * The cell being heard, or none while nothing plays or the count-in does. Woken a step at a time, so the grid recomposes
- * once a step, and nothing waits on a frame once the beat's last step is lit: a loop asking for every frame would keep
- * the screen from ever being idle. Only a beat heard, and a loop coming or going, restart the count: every edit makes a
+ * The cell being heard, or none while nothing plays or the count-in does, as a state that only the cells' drawing reads, so
+ * a step recomposes nothing: read in a composition, the coroutine's write would recompose every row of the grid once a
+ * step. Woken a step at a time, and nothing waits on a frame once the beat's last step is lit: a loop asking for every
+ * frame would keep the screen from ever being idle. Only a beat heard, and a loop coming or going, restart the count: every edit makes a
  * new grid and every edit, mute, or fader a new loop, and one that started over would take its own moment for the
  * beat's, the lit step falling back to the beat's first; so both are read as they are when a step is worked out.
  */
 @Composable
-private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>, loop: BackingLoop?): LitStep? {
-    var litStep by remember { mutableStateOf<LitStep?>(null) }
+private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>, loop: BackingLoop?): State<LitStep?> {
+    val litStep = remember { mutableStateOf<LitStep?>(null) }
     val currentGrid by rememberUpdatedState(grid)
     val currentLoop by rememberUpdatedState(loop)
     LaunchedEffect(heardBeat, loop != null) {
         if (loop == null) {
-            litStep = null
+            litStep.value = null
             return@LaunchedEffect
         }
         heardBeat.collectLatest { beat ->
             val loopBar = beat?.accompanimentBar
             if (beat == null || loopBar == null) {
-                litStep = null
+                litStep.value = null
                 return@collectLatest
             }
             val heardAt = withFrameMillis { it }
@@ -173,7 +174,7 @@ private fun rememberLitStep(grid: StepGrid, heardBeat: StateFlow<MetronomeBeat?>
                 val playing = currentLoop ?: break
                 val bpm = playing.bpm
                 val played = currentGrid
-                litStep = litStepOf(
+                litStep.value = litStepOf(
                     patternBar = playing.barsIntoSection.let { it.getOrNull(loopBar.mod(it.size.coerceAtLeast(1))) } ?: loopBar,
                     beatIndex = beat.beatIndex,
                     millisSinceBeat = millisSinceBeat,

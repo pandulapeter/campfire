@@ -79,7 +79,8 @@
 - **The playhead** is worked out from the last beat heard and the tempo (`litStepOf`), woken a step at a time and idle
   on the beat's last step (a loop per frame never lets a UI test idle); nothing per step comes from the audio thread.
   None in the count-in; the bar lit is the pattern's bar the loop plays (`BackingLoop.barsIntoSection`) round the
-  longest pattern. The row never follows it, which would pull it away from a bar being edited.
+  longest pattern. The lit step is a state read only where the cells draw (their fill and their mark's colour), so a
+  step recomposes nothing. The row never follows it, which would pull it away from a bar being edited.
 
 ## The tracks
 

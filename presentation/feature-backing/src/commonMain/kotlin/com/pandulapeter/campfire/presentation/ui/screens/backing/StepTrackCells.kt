@@ -19,13 +19,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -61,7 +66,7 @@ internal fun StepTrackCells(
     bars: List<List<BackingStep>>?,
     beats: Int,
     stepWidth: Dp,
-    litStep: LitStep?,
+    litStep: State<LitStep?>,
     appDirection: LayoutDirection,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     lockedColor: Color,
@@ -90,7 +95,7 @@ internal fun StepTrackCells(
                         name = textResource(Res.string.backing_track_step, trackName, (bar * cells.size + index + 1).toString()),
                         width = stepWidth,
                         isBeatStart = index % stepsPerBeat == 0,
-                        isLit = litStep == LitStep(bar = bar, step = index),
+                        isLit = { litStep.value.let { it != null && it.bar == bar && it.step == index } },
                         isDrum = isDrum,
                         onChanged = { change -> onCellChanged(bar, index, change) },
                     )
@@ -114,7 +119,7 @@ private fun StepCell(
     name: String,
     width: Dp,
     isBeatStart: Boolean,
-    isLit: Boolean,
+    isLit: () -> Boolean,
     isDrum: Boolean,
     onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
@@ -148,7 +153,11 @@ private fun StepCell(
     }
 }
 
-/** A cell's look: filled while it sounds, the beat's first a shade apart, and the step lit while the playhead is on it. */
+/**
+ * A cell's look: filled while it sounds, the beat's first a shade apart, and the step lit while the playhead is on it.
+ * [isLit] is read only while drawing (the fill and the mark's [ColorProducer]), so the playhead moving on redraws two
+ * cells and composes and measures none.
+ */
 @Composable
 private fun CellMark(
     modifier: Modifier,
@@ -156,25 +165,28 @@ private fun CellMark(
     name: String,
     isDrum: Boolean,
     isBeatStart: Boolean,
-    isLit: Boolean,
+    isLit: () -> Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
     val isSounding = step !is BackingStep.Rest && step !is BackingStep.Hold
     val container = when {
-        isLit -> colors.primary
         isSounding -> colors.primaryContainer
         isBeatStart -> colors.surfaceContainerHighest
         else -> colors.surfaceContainerHigh
     }
     val content = when {
-        isLit -> colors.onPrimary
         isSounding -> colors.onPrimaryContainer
         else -> colors.onSurfaceVariant
     }
     val description = stepDescriptionOf(step, isDrum)
     Box(
         modifier = modifier
-            .background(color = container, shape = CELL_SHAPE)
+            .drawBehind {
+                drawRoundRect(
+                    color = if (isLit()) colors.primary else container,
+                    cornerRadius = CornerRadius(CELL_CORNER_RADIUS.toPx()),
+                )
+            }
             .semantics {
                 contentDescription = name
                 stateDescription = description
@@ -182,17 +194,20 @@ private fun CellMark(
         contentAlignment = Alignment.Center,
     ) {
         // The mark is the file's token; a screen reader hears the track, the step's number, and a word for what it holds instead.
-        Text(
+        BasicText(
             modifier = Modifier.clearAndSetSemantics {},
             text = stepMarkOf(step),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = if (step == BackingStep.Hit(isAccent = true)) FontWeight.Bold else FontWeight.Normal,
-            color = content,
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = if (step == BackingStep.Hit(isAccent = true)) FontWeight.Bold else FontWeight.Normal,
+            ),
+            color = ColorProducer { if (isLit()) colors.onPrimary else content },
         )
     }
 }
 
-private val CELL_SHAPE = RoundedCornerShape(8.dp)
+private val CELL_CORNER_RADIUS = 8.dp
+
+private val CELL_SHAPE = RoundedCornerShape(CELL_CORNER_RADIUS)
 
 /** As wide as the longest choice needs in any language, as the app's other choice menus are. */
 private val STEP_MENU_WIDTH = 240.dp
