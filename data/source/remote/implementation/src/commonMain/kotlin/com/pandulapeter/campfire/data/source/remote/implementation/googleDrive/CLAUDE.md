@@ -27,6 +27,8 @@ Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only 
   the old one marked `supersededBy=<new id>`; a revision is `<fileId>:<headRevisionId>`. A head that moved in between
   (a writer outside Campfire) untrashes the old one, so both stand. Two Campfire devices editing at once both stand
   too, and `DriveListing` numbers the later as a conflict copy (documents) or keeps the oldest (anything else).
+  A deletion asks the file by id first: one trashed already (deleted, or replaced) is left in the trash, never taken out
+  of it, since a replaced version live again would read as the user's restore and keep the name from its replacement.
 - **Names repeat in Drive**; `DriveListing` turns each folder into the unique names (folded by `LibraryFiles.identityKey`)
   the engine expects, and the repairs it asks for are best effort: a failed one is asked again by the next listing.
 - **Listings make no promise** (S6): this process's own writes are laid over them for ten minutes (`DriveOverlay`),

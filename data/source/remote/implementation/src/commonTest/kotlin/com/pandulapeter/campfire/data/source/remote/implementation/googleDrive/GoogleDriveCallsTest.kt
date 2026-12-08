@@ -114,6 +114,39 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a deletion of a version another device replaced after a writer outside Campfire changed it leaves it in the trash`() = runTest {
+        val deleter = drive.provider().also { it.list() }
+        val base = written(deleter.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val id = DriveRevision.idOf(base)
+        drive.update(id, bytes = "outside".encodeToByteArray())
+        val replacer = drive.provider()
+        val changed = replacer.list().files.single().revision
+        val replacement = written(replacer.upload(SONGS, "song.cho", "intact".encodeToByteArray(), expectedRevision = changed))
+        assertEquals(expected = emptyMap(), actual = deleter.delete(listOf(RemoteDeletion(SONGS, "song.cho", base))))
+        assertTrue(drive.file(id)!!.trashed)
+        assertEquals(expected = listOf(replacement), actual = drive.provider().list().files.map { it.revision })
+    }
+
+    @Test
+    fun `a deletion taking back a file changed in place puts it back in the trash when another device replaced it meanwhile`() = runTest {
+        val deleter = drive.provider().also { it.list() }
+        val base = written(deleter.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        val id = DriveRevision.idOf(base)
+        var patches = 0
+        drive.beforeRequest = { request ->
+            if (request.method == "PATCH" && request.fileId == id) {
+                when (++patches) {
+                    1 -> drive.locked { update(id, bytes = "outside".encodeToByteArray()) }
+                    2 -> drive.locked { update(id, trashed = true, appProperties = mapOf("supersededBy" to "replacement")) }
+                }
+            }
+        }
+        assertEquals(expected = emptyMap(), actual = deleter.delete(listOf(RemoteDeletion(SONGS, "song.cho", base))))
+        drive.beforeRequest = {}
+        assertTrue(drive.file(id)!!.trashed)
+    }
+
+    @Test
     fun `a deletion of a file already gone is done`() = runTest {
         val device = drive.provider().also { it.list() }
         val revision = written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))

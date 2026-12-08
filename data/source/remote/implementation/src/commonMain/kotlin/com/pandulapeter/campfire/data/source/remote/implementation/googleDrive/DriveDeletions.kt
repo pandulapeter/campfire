@@ -34,10 +34,15 @@ internal class DriveDeletions(
 ) {
 
     /**
-     * One call a file, six at once (Drive trashed about eight a second so, refusing none): trash by the id in the
-     * expected revision, asking for the head in the answer. Gone, or trashed already, is deleted. A head that moved means
-     * the file changed since: it is taken out of the trash again and counted as deleted, as the contract says, for the
-     * next run to see as changed. A deletion can never destroy an edit made meanwhile, since an edit is another file.
+     * Six files at once (Drive trashed about eight a second so, refusing none). A deletion knowing a revision asks the file
+     * by id first: gone, or trashed already (deleted by another device, or replaced by its edit), is deleted, and is left
+     * as it is; a head that moved means the file changed since, and is left too, counted as deleted, as the contract says,
+     * for the next run to see as changed. Else it is trashed, asking for the head in the answer, and a head that moved in
+     * between is taken out of the trash again. The trash must never be undone for a file that was in it before: a version
+     * another device replaced, live again, would read as the user's restore and keep the name from its replacement. The
+     * trash's own answer cannot tell that file apart, since a version a writer outside Campfire changed during an edit
+     * stands live with the same mark (`DriveUploads`), so only the look first can. A deletion can never destroy an edit
+     * made meanwhile, since an edit is another file.
      */
     suspend fun delete(deletions: List<RemoteDeletion>): Map<RemoteDeletion, String> = coroutineScope {
         val permits = Semaphore(PARALLEL_DELETIONS)
@@ -48,11 +53,19 @@ internal class DriveDeletions(
     private suspend fun deleteOne(deletion: RemoteDeletion): String? {
         val role = DriveRole.Collection(deletion.kind)
         val id = deletion.expectedRevision?.let(DriveRevision::idOf) ?: view.fileNamed(role, deletion.name)?.id ?: return null
+        val expectedHead = deletion.expectedRevision?.let(DriveRevision::headOf)
         return try {
+            val before = if (expectedHead == null) null else requests.get(id) ?: return null
+            if (before != null && (before.trashed || before.headRevisionId != expectedHead)) return null
             val trashed = requests.update(id = id, trashed = true) ?: return null
-            val expectedHead = deletion.expectedRevision?.let(DriveRevision::headOf)
             if (expectedHead != null && trashed.headRevisionId != expectedHead) {
-                requests.update(id = id, trashed = false)
+                val restored = requests.update(id = id, trashed = false)
+                // Another device's edit may have trashed it as replaced between the two requests, which the second one
+                // undid: its mark tells, and the replacement's trash is put back.
+                val supersededBy = restored?.appProperties?.get(DriveRequests.SUPERSEDED_BY)
+                if (supersededBy != null && supersededBy != before?.appProperties?.get(DriveRequests.SUPERSEDED_BY)) {
+                    requests.update(id = id, trashed = true)
+                }
             } else {
                 view.trashed(role, id)
             }
