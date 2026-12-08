@@ -47,7 +47,10 @@ internal fun BackingGroovePart(
     }
 }
 
-/** The groove's step grid, every edit of a cell, a track, or the pattern's length written into the style. */
+/**
+ * The groove's step grid, every edit of a cell, a track, the steps per beat, or the pattern's length written into the
+ * style.
+ */
 @Composable
 private fun BackingGrooveGrid(
     grid: StepGrid,
@@ -71,6 +74,10 @@ private fun BackingGrooveGrid(
         onTrackAdded = { instrument ->
             println("Backing track added: ${instrument.id}")
             edits.changeStyle { current, currentGrid -> current.withTrackAdded(currentGrid, instrument) }
+        },
+        onStepsPerBeatPicked = { steps ->
+            println("Backing steps per beat picked: $steps steps a bar")
+            edits.changeStyle { current, _ -> current.atResolution(steps) }
         },
         onPatternBarsPicked = { bars ->
             println("Backing pattern made $bars bars long")

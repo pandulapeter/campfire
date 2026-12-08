@@ -817,6 +817,12 @@
         <item quantity="one">%1$s mesure</item>
         <item quantity="other">%1$s mesures</item>
     </plurals>
+    <string name="backing_steps_per_beat">Pas par temps</string>
+    <string name="backing_steps_quarters">Noires</string>
+    <string name="backing_steps_eighths">Croches</string>
+    <string name="backing_steps_triplets">Triolets</string>
+    <string name="backing_steps_sixteenths">Doubles croches</string>
+    <string name="backing_steps_drops">Certains pas sont perdus</string>
     <string name="backing_bar">Mesure %1$d</string>
     <string name="backing_add_bar">Ajouter une mesure</string>
     <string name="backing_section_untitled">Section %1$d</string>

@@ -858,6 +858,12 @@
         <item quantity="two">שתי תיבות</item>
         <item quantity="other">%1$s תיבות</item>
     </plurals>
+    <string name="backing_steps_per_beat">צעדים לפעמה</string>
+    <string name="backing_steps_quarters">רבעים</string>
+    <string name="backing_steps_eighths">שמיניות</string>
+    <string name="backing_steps_triplets">טריולות</string>
+    <string name="backing_steps_sixteenths">שש־עשריות</string>
+    <string name="backing_steps_drops">חלק מהצעדים יאבדו</string>
     <string name="backing_bar">תיבה %1$d</string>
     <string name="backing_add_bar">הוספת תיבה</string>
     <string name="backing_section_untitled">קטע %1$d</string>

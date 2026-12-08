@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,26 +43,28 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * Under the step grid's rows, scrolling with them: Add track, a dropdown of the instruments Campfire plays (disabled
- * once the style holds [MAX_ADDED_TRACKS]), and the pattern's length, a pill whose dropdown offers [PATTERN_BAR_COUNTS]:
- * the pill names the longest pattern's length whatever it is (three bars written by hand), and a pick, undoable, cuts a
- * longer pattern or repeats a shorter one ([withPatternBars]).
+ * once the style holds [MAX_ADDED_TRACKS]), the steps per beat ([StepsPerBeatPicker], where the meter offers a choice),
+ * and the pattern's length, a pill whose dropdown offers [PATTERN_BAR_COUNTS]: the pill names the longest pattern's
+ * length whatever it is (three bars written by hand), and a pick, undoable, cuts a longer pattern or repeats a shorter
+ * one ([withPatternBars]). The pills keep to the end, the steps per beat's cut short first where the row is narrow.
  */
 @Composable
 internal fun StepGridFooter(
     modifier: Modifier = Modifier,
-    bars: Int,
-    isAddTrackEnabled: Boolean,
+    grid: StepGrid,
     onTrackAdded: (BackingInstrument) -> Unit,
+    onStepsPerBeatPicked: (Int) -> Unit,
     onPatternBarsPicked: (Int) -> Unit,
 ) = Row(
     modifier = modifier.fillMaxWidth().padding(top = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     OverflowMenu(
         button = { open ->
             FilledTonalButton(
                 onClick = open,
-                enabled = isAddTrackEnabled,
+                enabled = canAddTrack(grid),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             ) {
                 Icon(
@@ -81,8 +84,21 @@ internal fun StepGridFooter(
             )
         }
     }
-    Spacer(modifier = Modifier.weight(1f))
-    PatternLengthPicker(bars = bars, onPatternBarsPicked = onPatternBarsPicked)
+    Row(
+        modifier = Modifier.weight(1f),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (grid.resolutions.isNotEmpty()) {
+            StepsPerBeatPicker(
+                modifier = Modifier.weight(1f, fill = false),
+                steps = grid.steps,
+                resolutions = grid.resolutions,
+                onStepsPerBeatPicked = onStepsPerBeatPicked,
+            )
+        }
+        PatternLengthPicker(bars = grid.bars, onPatternBarsPicked = onPatternBarsPicked)
+    }
 }
 
 @Composable
@@ -101,13 +117,13 @@ private fun PatternLengthPicker(
         },
     ) { select ->
         SettingsSectionTitle(
-            modifier = Modifier.width(PATTERN_MENU_WIDTH),
+            modifier = Modifier.width(STEP_GRID_MENU_WIDTH),
             text = title,
-            contentPadding = PaddingValues(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp, bottom = 4.dp),
+            contentPadding = STEP_GRID_MENU_TITLE_PADDING,
         )
         PATTERN_BAR_COUNTS.forEach { count ->
             RadioListItem(
-                modifier = Modifier.width(PATTERN_MENU_WIDTH),
+                modifier = Modifier.width(STEP_GRID_MENU_WIDTH),
                 title = pluralTextResource(Res.plurals.backing_pattern_bars, count, count.toString()),
                 isSelected = count == bars,
                 onSelected = { select { if (count != bars) onPatternBarsPicked(count) } },
@@ -116,4 +132,8 @@ private fun PatternLengthPicker(
     }
 }
 
-private val PATTERN_MENU_WIDTH = 200.dp
+/** How wide the footer's dropdowns are, each headed by what it sets. */
+internal val STEP_GRID_MENU_WIDTH = 200.dp
+
+/** The padding of a footer dropdown's title, at the list items' keyline. */
+internal val STEP_GRID_MENU_TITLE_PADDING = PaddingValues(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp, bottom = 4.dp)

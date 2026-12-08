@@ -814,6 +814,14 @@
         <item quantity="one">%1$s bar</item>
         <item quantity="other">%1$s bars</item>
     </plurals>
+    <!-- The step grid's steps per beat: how finely a quarter note is cut, named by the note each step is; a choice
+         that would drop a step heard says so under its name. -->
+    <string name="backing_steps_per_beat">Steps per beat</string>
+    <string name="backing_steps_quarters">Quarters</string>
+    <string name="backing_steps_eighths">Eighths</string>
+    <string name="backing_steps_triplets">Triplets</string>
+    <string name="backing_steps_sixteenths">Sixteenths</string>
+    <string name="backing_steps_drops">Drops some steps</string>
     <!-- The chord lane under the step grid: a bar per cell, and the sheet a bar opens. "Previous chord" is a part of the
          bar holding the chord before it. -->
     <string name="backing_bar">Bar %1$d</string>

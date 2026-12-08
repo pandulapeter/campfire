@@ -814,6 +814,12 @@
         <item quantity="one">%1$s ütem</item>
         <item quantity="other">%1$s ütem</item>
     </plurals>
+    <string name="backing_steps_per_beat">Lépések ütésenként</string>
+    <string name="backing_steps_quarters">Negyedek</string>
+    <string name="backing_steps_eighths">Nyolcadok</string>
+    <string name="backing_steps_triplets">Triolák</string>
+    <string name="backing_steps_sixteenths">Tizenhatodok</string>
+    <string name="backing_steps_drops">Néhány lépés elvész</string>
     <string name="backing_bar">%1$d. ütem</string>
     <string name="backing_add_bar">Ütem hozzáadása</string>
     <string name="backing_section_untitled">%1$d. rész</string>

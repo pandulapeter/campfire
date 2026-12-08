@@ -814,6 +814,12 @@
         <item quantity="one">%1$s battuta</item>
         <item quantity="other">%1$s battute</item>
     </plurals>
+    <string name="backing_steps_per_beat">Passi per battito</string>
+    <string name="backing_steps_quarters">Semiminime</string>
+    <string name="backing_steps_eighths">Crome</string>
+    <string name="backing_steps_triplets">Terzine</string>
+    <string name="backing_steps_sixteenths">Semicrome</string>
+    <string name="backing_steps_drops">Alcuni passi vanno persi</string>
     <string name="backing_bar">Battuta %1$d</string>
     <string name="backing_add_bar">Aggiungi battuta</string>
     <string name="backing_section_untitled">Sezione %1$d</string>

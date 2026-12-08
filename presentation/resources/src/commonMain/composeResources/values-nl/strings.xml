@@ -814,6 +814,12 @@
         <item quantity="one">%1$s maat</item>
         <item quantity="other">%1$s maten</item>
     </plurals>
+    <string name="backing_steps_per_beat">Stappen per tel</string>
+    <string name="backing_steps_quarters">Kwartnoten</string>
+    <string name="backing_steps_eighths">Achtsten</string>
+    <string name="backing_steps_triplets">Triolen</string>
+    <string name="backing_steps_sixteenths">Zestienden</string>
+    <string name="backing_steps_drops">Sommige stappen vallen weg</string>
     <string name="backing_bar">Maat %1$d</string>
     <string name="backing_add_bar">Maat toevoegen</string>
     <string name="backing_section_untitled">Sectie %1$d</string>

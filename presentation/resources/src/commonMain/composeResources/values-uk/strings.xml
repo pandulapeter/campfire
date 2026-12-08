@@ -859,6 +859,12 @@
         <item quantity="few">%1$s такти</item>
         <item quantity="other">%1$s тактів</item>
     </plurals>
+    <string name="backing_steps_per_beat">Кроків на долю</string>
+    <string name="backing_steps_quarters">Чверті</string>
+    <string name="backing_steps_eighths">Восьмі</string>
+    <string name="backing_steps_triplets">Тріолі</string>
+    <string name="backing_steps_sixteenths">Шістнадцяті</string>
+    <string name="backing_steps_drops">Деякі кроки зникнуть</string>
     <string name="backing_bar">Такт %1$d</string>
     <string name="backing_add_bar">Додати такт</string>
     <string name="backing_section_untitled">Частина %1$d</string>

@@ -815,6 +815,12 @@
         <item quantity="one">%1$s compasso</item>
         <item quantity="other">%1$s compassos</item>
     </plurals>
+    <string name="backing_steps_per_beat">Passos por tempo</string>
+    <string name="backing_steps_quarters">Semínimas</string>
+    <string name="backing_steps_eighths">Colcheias</string>
+    <string name="backing_steps_triplets">Tercinas</string>
+    <string name="backing_steps_sixteenths">Semicolcheias</string>
+    <string name="backing_steps_drops">Alguns passos se perdem</string>
     <string name="backing_bar">Compasso %1$d</string>
     <string name="backing_add_bar">Adicionar compasso</string>
     <string name="backing_section_untitled">Parte %1$d</string>

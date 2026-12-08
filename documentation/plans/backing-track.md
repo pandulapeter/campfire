@@ -25,7 +25,7 @@ ask: named sections with repeat marks instead of one endless row of bars, and th
 on the groovebox and to work on the groove of a song that has its chords already). Built: sections, section kinds
 shared with the editor, Groove over Chart on one page, Undo and Redo, patterns of 1, 2, 4, or 8 bars, grooves in
 the library's data layer (storage, sync, export, import, backup, and Delete library), and the Visual / Text toggle
-with its problems drawn. Next: steps per beat on the step grid, then saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
+with its problems drawn, and steps per beat on the step grid. Next: saving grooves, Save as song, Edit backing, and Chart from chords, before the backing in a song (step 9), then
 fills and feel (step 10). No release ships until the feature is whole. Asked for in
 [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
@@ -572,15 +572,15 @@ player taking every grid, the click toggle chosen before Play too), sections dra
 chart (read as every song's key is), Undo and Redo (the pill's buttons and Ctrl/Cmd+Z, Shift+Z or Y, over 50 in-memory
 texts), Groove over Chart on one page, the Visual / Text toggle (the draft in a file of its own, typing one undo step
 per run and heard once it rests; its problems drawn, their reasons on hover), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, section kinds picked in
-`SectionPickerSheet`, and the first hand check's fixes. **Next:** steps per beat (the second hand check's, below),
-then saving.
+`SectionPickerSheet`, the first hand check's fixes, and steps per beat (the second hand check's, below). **Next:**
+saving.
 
 **The owner's rulings after the second hand check (2026-12-08):**
 
 - **The toggle heads the screen.** Visual / Text sits at the start of the top row, beside the pill and play (where a
   list screen has its search and New), and the style and time signature pills get a row of their own under it, the
   whole width theirs.
-- **Steps per beat, chosen** (planned): the grid's resolution is worked out today (the coarsest of eighths, triplets,
+- **Steps per beat, chosen** (built: `StepsPerBeatPicker`, named by the note a step is, quarters to sixteenths): the grid's resolution is worked out today (the coarsest of eighths, triplets,
   and sixteenths the most tracks divide into), so a style written in quarters (Boom-chuck, Waltz) shows spread over
   eighths, and nothing turns a straight groove into a sixteenth or a triplet one. A pill beside Pattern bars, under
   the rows, names the grid's steps per beat and offers what the meter allows (`BackingStyle.resolutionsOf`, gaining

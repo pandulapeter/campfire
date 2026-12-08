@@ -855,6 +855,12 @@
         <item quantity="few">%1$s takty</item>
         <item quantity="other">%1$s taktů</item>
     </plurals>
+    <string name="backing_steps_per_beat">Kroky na dobu</string>
+    <string name="backing_steps_quarters">Čtvrťové noty</string>
+    <string name="backing_steps_eighths">Osminy</string>
+    <string name="backing_steps_triplets">Trioly</string>
+    <string name="backing_steps_sixteenths">Šestnáctiny</string>
+    <string name="backing_steps_drops">Některé kroky se ztratí</string>
     <string name="backing_bar">Takt %1$d</string>
     <string name="backing_add_bar">Přidat takt</string>
     <string name="backing_section_untitled">Část %1$d</string>

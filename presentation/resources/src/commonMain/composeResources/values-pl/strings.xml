@@ -850,6 +850,12 @@
         <item quantity="few">%1$s takty</item>
         <item quantity="other">%1$s taktów</item>
     </plurals>
+    <string name="backing_steps_per_beat">Kroki na uderzenie</string>
+    <string name="backing_steps_quarters">Ćwierćnuty</string>
+    <string name="backing_steps_eighths">Ósemki</string>
+    <string name="backing_steps_triplets">Triole</string>
+    <string name="backing_steps_sixteenths">Szesnastki</string>
+    <string name="backing_steps_drops">Niektóre kroki przepadną</string>
     <string name="backing_bar">Takt %1$d</string>
     <string name="backing_add_bar">Dodaj takt</string>
     <string name="backing_section_untitled">Sekcja %1$d</string>

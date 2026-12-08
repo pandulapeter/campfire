@@ -814,6 +814,12 @@
         <item quantity="one">%1$s μέτρο</item>
         <item quantity="other">%1$s μέτρα</item>
     </plurals>
+    <string name="backing_steps_per_beat">Βήματα ανά χρόνο</string>
+    <string name="backing_steps_quarters">Τέταρτα</string>
+    <string name="backing_steps_eighths">Όγδοα</string>
+    <string name="backing_steps_triplets">Τρίηχα</string>
+    <string name="backing_steps_sixteenths">Δέκατα έκτα</string>
+    <string name="backing_steps_drops">Χάνονται κάποια βήματα</string>
     <string name="backing_bar">Μέτρο %1$d</string>
     <string name="backing_add_bar">Προσθήκη μέτρου</string>
     <string name="backing_section_untitled">Ενότητα %1$d</string>

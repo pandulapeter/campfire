@@ -21,12 +21,14 @@ import com.pandulapeter.campfire.chordpro.backing.BackingTrack
  * one row.
  *
  * @param beats The beats of a bar, which the cells are grouped by.
+ * @param resolutions What the steps per beat offers ([stepResolutionsOf]), empty where the meter allows one only.
  */
 internal data class StepGrid(
     val steps: Int,
     val bars: Int,
     val beats: Int,
     val tracks: List<StepGridTrack>,
+    val resolutions: List<StepResolution>,
 )
 
 /**
@@ -80,6 +82,7 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
         bars = tracks.maxOfOrNull { it.bars?.size ?: 1 } ?: 1,
         beats = style.beats,
         tracks = tracks,
+        resolutions = stepResolutionsOf(style),
     )
 }
 

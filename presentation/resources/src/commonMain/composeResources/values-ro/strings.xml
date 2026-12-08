@@ -859,6 +859,12 @@
         <item quantity="few">%1$s măsuri</item>
         <item quantity="other">%1$s de măsuri</item>
     </plurals>
+    <string name="backing_steps_per_beat">Pași pe timp</string>
+    <string name="backing_steps_quarters">Pătrimi</string>
+    <string name="backing_steps_eighths">Optimi</string>
+    <string name="backing_steps_triplets">Triolete</string>
+    <string name="backing_steps_sixteenths">Șaisprezecimi</string>
+    <string name="backing_steps_drops">Unii pași se pierd</string>
     <string name="backing_bar">Măsura %1$d</string>
     <string name="backing_add_bar">Adaugă o măsură</string>
     <string name="backing_section_untitled">Secțiunea %1$d</string>

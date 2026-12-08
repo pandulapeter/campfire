@@ -135,7 +135,8 @@ internal class BackingFlowTest {
     @Test
     fun `the Backing screen plays its draft and an edit in the chord lane reaches it from the next beat`() = runAppTest {
         openBacking()
-        val firstStep = step(string(Res.string.instrument_bass), 2)
+        // Boom-chuck is written in quarters, so the first beat is the grid's first step.
+        val firstStep = step(string(Res.string.instrument_bass), 1)
         val thirdBar = laneBar(3)
         val unlitStep = colorOf(firstStep)
         scrollToPart(Res.string.backing_chart)

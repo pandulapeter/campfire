@@ -86,7 +86,9 @@ and it splits no section or paragraph wherever it stands. There is no environmen
   style's changes nothing, so a rename never hides one style behind another.
 - `withoutStyle` takes out every style of the name (style and track lines), so a shadowed one never takes its place,
   and the `{x_campfire_backing}` line naming it, so the song never falls to a built-in of that id by surprise.
-- `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`).
+- `refitted` moves a style into another meter by beats, its steps a beat kept (`BackingRefitTest`); `atResolution`
+  writes the tracks the groovebox edits at another number of steps a bar, each step kept at its time where the new bar
+  has one (`BackingRegridTest`), so the grid's steps per beat is written as steps and needs no attribute.
 - A new style is one block (`linesOf`: the style line, then its tracks, steps in one column), directly after the
   `{x_campfire_backing}` line, else at the end of the directives the song opens with
   (`ChordProHeaderLayout.headerEndIndex`), never appended after the lyrics, unless that place would take another
