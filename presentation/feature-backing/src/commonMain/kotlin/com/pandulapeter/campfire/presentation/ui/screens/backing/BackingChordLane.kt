@@ -421,7 +421,7 @@ private val LANE_BAR_SHAPE = RoundedCornerShape(8.dp)
 
 /** The room either end of a bar keeps for a repeat sign, so that every bar is laid out alike whether it has one or not. */
 private val REPEAT_SIGN_ROOM = 6.dp
-private val SECTION_HEAD_HEIGHT = 40.dp
+private val SECTION_HEAD_HEIGHT = 48.dp
 
 /**
  * A repeat's start (a thick bar line, then two dots) drawn inside the bar's start where [opens], and its end, mirrored,
