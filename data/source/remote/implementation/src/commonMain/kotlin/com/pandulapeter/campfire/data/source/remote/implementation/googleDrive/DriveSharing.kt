@@ -65,10 +65,14 @@ internal class DriveSharing(
         return SharedLinkResult.Refused
     }
 
-    /** Deleted for good, which ends the link at once (S4); already gone is deleted. */
+    /**
+     * Deleted for good, which ends the link at once (S4); already gone is deleted. Looked for in every shared folder Drive
+     * finds by its mark too: while there are two library folders, the list of shares is the two lists merged, so a share
+     * stopped here may have its copy in the other library, which this process may not have found yet.
+     */
     suspend fun delete(shareId: String) {
         nameOf(shareId)
-        liveCopies(shareId).forEach { copy ->
+        (liveCopies(shareId) + copiesElsewhere(shareId)).distinctBy { it.id }.forEach { copy ->
             requests.delete(copy.id)
             view.trashed(DriveRole.Shared, copy.id)
         }
@@ -93,9 +97,24 @@ internal class DriveSharing(
         val seen = view.idsSeen(DriveRole.Shared, nameOf(shareId))
         val folders = view.library().folderIds(DriveRole.Shared)
         return (listOfNotNull(listed, known, linkedId) + seen).distinct().mapNotNull { id ->
-            requests.get(id)?.takeIf { !it.trashed && it.parents.any { parent -> parent in folders } && LibraryFiles.isSameLibraryName(it.name, nameOf(shareId)) }
+            requests.get(id)?.takeIf { copy ->
+                !copy.trashed && LibraryFiles.isSameLibraryName(copy.name, nameOf(shareId)) && copy.parents.any { it in folders || isSharedFolder(it) }
+            }
         }
     }
+
+    private suspend fun copiesElsewhere(shareId: String): List<DriveFileResource> {
+        val known = view.library().folderIds(DriveRole.Shared)
+        return requests.foldersMarked(DriveFolders.SHARED_MARK).filter { it.id !in known }.flatMap { folder ->
+            requests.children(folder.id, trashed = false).filter { LibraryFiles.isSameLibraryName(it.name, nameOf(shareId)) }
+        }
+    }
+
+    /**
+     * Whether [id] is a live shared folder this process has not found: another library folder's, which a search may miss
+     * for a while, and whose list of shares the provider merges with this one's, so its copies are this list's too.
+     */
+    private suspend fun isSharedFolder(id: String) = requests.get(id)?.let { it.isFolder && !it.trashed && it.appProperties[DriveRequests.CAMPFIRE_MARK] == DriveFolders.SHARED_MARK } == true
 
     /** Checked before any request, by every call. */
     private fun nameOf(shareId: String): String {

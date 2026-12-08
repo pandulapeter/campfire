@@ -402,6 +402,27 @@ class GoogleDriveCallsTest {
     }
 
     @Test
+    fun `a copy in another library folder this device has not found is still there when asked by the id its link serves`() = runTest {
+        val device = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        assertTrue(device.hasSharedFile("share1", linkParts = listOf(DriveRevision.idOf(revision))))
+        drive.update(drive.file(DriveRevision.idOf(revision))!!.parents.single(), trashed = true)
+        assertFalse(device.hasSharedFile("share1", linkParts = listOf(DriveRevision.idOf(revision))))
+    }
+
+    @Test
+    fun `stopping a share deletes its copy in another library folder this device has not found`() = runTest {
+        val device = drive.provider().also { it.list() }
+        drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
+        val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        drive.missedBySearch.clear()
+        device.deleteSharedFile("share1")
+        assertEquals(expected = null, actual = drive.file(DriveRevision.idOf(revision)))
+    }
+
+    @Test
     fun `a copy a fresh process’s listing leaves out is still there when asked by the id its link serves`() = runTest {
         val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
         val song = written(drive.provider().also { it.list() }.upload(SONGS, "song.cho", "song".encodeToByteArray(), expectedRevision = null))
