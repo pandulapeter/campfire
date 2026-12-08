@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncDocumentTooLargeException
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.SharedLinkResult
@@ -394,6 +395,14 @@ class GoogleDriveCallsTest {
         assertTrue(drive.file(DriveRevision.idOf(revision))!!.isPublic)
         drive.answerInstead = { request -> FakeDriveError(400, "invalidSharingRequest").takeIf { request.path.endsWith("/permissions") } }
         assertEquals(expected = SharedLinkResult.NotPublic, actual = device.createSharedLink("share1"))
+    }
+
+    @Test
+    fun `a share refused for sharing too often is the network’s to try again`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        drive.answerInstead = { request -> FakeDriveError(403, "sharingRateLimitExceeded").takeIf { request.path.endsWith("/permissions") } }
+        assertFailsWith<SyncNetworkException> { device.createSharedLink("share1") }
     }
 
     @Test

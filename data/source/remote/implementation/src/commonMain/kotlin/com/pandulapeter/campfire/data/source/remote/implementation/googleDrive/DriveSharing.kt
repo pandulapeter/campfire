@@ -61,6 +61,10 @@ internal class DriveSharing(
         val response = requests.createPublicPermission(copy.id)
         if (response.status.isSuccess()) return SharedLinkResult.Created(provider = SyncProviderId.GOOGLE_DRIVE, parts = listOf(copy.id))
         if (response.status == HttpStatusCode.BadRequest && response.driveErrorReason() == "invalidSharingRequest") return SharedLinkResult.NotPublic
+        // Drive limits how often an account may share, with a 403 of its own: a moment later the same share goes through.
+        if (response.status == HttpStatusCode.Forbidden && response.driveErrorReason() == "sharingRateLimitExceeded") {
+            throw SyncNetworkException("Google Drive is sharing too often right now.")
+        }
         response.ensureDriveSuccess()
         return SharedLinkResult.Refused
     }
