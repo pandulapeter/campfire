@@ -69,8 +69,9 @@
   deletion guard counts, every deletion here is asked of the folder by the revision the index knows
   (`SyncFolder.stillHolds`, `AbsenceCheck.kt`), and what it still holds leaves the plan, its index entry kept, so a
   wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. Dropbox answers none without a
-  request, so there a file it leaves out is deleted here, within the guard, and the next run brings it back from the
-  folder. **Known limit, for a provider whose listings are whole**: where the app is killed in that run and the index
+  request, so there a file a listing left out would be deleted here, within the guard: a song comes back from the folder
+  at the next run, but a picture only this device held is lost. So a provider whose listings may leave files out must
+  confirm absences, and `SyncSimulation` leaves files out only of such a provider's listings. **Known limit, for a provider whose listings are whole**: where the app is killed in that run and the index
   the throttled writer last saved predates the deletion, the next run reads it as this device's own and deletes the
   folder's copy, the version with it. `SyncSimulation` kills a run whose listing it falsified only with a provider
   that confirms absences.

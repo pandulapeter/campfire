@@ -881,8 +881,9 @@ Found by the simulation by hand; each needs an engine or registry rule, so nothi
      were whole when measured. Drive asks every absence by id (`DriveDeletions.stillHolds`), independent of listings,
      and keeps everything on a refusal. So no real service is exposed. **Change (simulation only):** draw
      `ListingFault.Partial` only for a provider that confirms absences, as `FakeSyncProvider` already says a provider
-     whose listings may be wrong must do. Keep stale listings, which never reach behind the device's last run. Tried in a
-     scratch worktree: 31953 passes, and seeds 1 to 50,000 fail none. No check was changed and no seed was excluded.
+     whose listings may be wrong must do. Keep stale listings, which never reach behind the device's last run. Built
+     (2026-12-08): the Dropbox-like simulation over seeds 1 to 100,000 fails none, 31953 included. No check was changed
+     and no seed was excluded.
 
 ## Order and working rules
 

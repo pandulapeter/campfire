@@ -411,7 +411,10 @@ internal class SyncSimulation(
         // writer's) makes the next run delete it from the folder as this device's own deletion, the version with it. The
         // known limit of a provider whose listings are whole, `run/CLAUDE.md`.
         val listingFault = if (fault == Fault.KILLED && !confirmsAbsences) null else when (random.nextInt(LISTING_FAULT_ODDS)) {
-            0 -> FakeSyncProvider.ListingFault.Partial { random.nextInt(3) == 0 } to ", the first listing partial"
+            // Only where the provider confirms absences, as one whose listings may leave files out must: Dropbox pages its
+            // listing to the end and was never measured leaving a file out, and without the check a file left out is
+            // deleted here, which loses a picture only this device held.
+            0 -> if (!confirmsAbsences) null else FakeSyncProvider.ListingFault.Partial { random.nextInt(3) == 0 } to ", the first listing partial"
             // Counted in edits: one is two writes where versions are files, which a cloud that repeats names keeps.
             1 -> ((1 + random.nextInt(4)) * if (cloud.repeatsNames) 2 else 1).let {
                 val notBefore = if (device in restarted) 0 else seenWrites[device] ?: 0
