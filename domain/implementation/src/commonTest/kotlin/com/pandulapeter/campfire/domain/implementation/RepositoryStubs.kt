@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.data.model.groove.Groove
 import com.pandulapeter.campfire.data.model.hashing.Sha256
 import com.pandulapeter.campfire.data.model.song.EditedSongs
 import com.pandulapeter.campfire.data.model.DataState
@@ -44,6 +45,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.ExportFileRepository
+import com.pandulapeter.campfire.data.repository.api.GrooveRepository
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.LibraryImageWriter
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
@@ -115,6 +117,24 @@ internal open class SetlistRepositoryStub : SetlistRepository {
     override suspend fun loadSetlistDocument(fileName: String): String? = unexpected()
     override suspend fun deleteSetlist(fileName: String): Unit = unexpected()
     override suspend fun deleteAllSetlists(): Unit = unexpected()
+}
+
+/** A [GrooveRepository] whose every member fails the same way, see [SongRepositoryStub]. */
+internal open class GrooveRepositoryStub : GrooveRepository {
+    override val grooves: Flow<DataState<List<Groove>>> get() = unexpected()
+    override suspend fun loadGroovesIfNeeded(): List<Groove>? = unexpected()
+    override suspend fun rescan(): Unit = unexpected()
+    override suspend fun refresh(fileNames: Set<String>): Unit = unexpected()
+    override suspend fun loadGroove(fileName: String): Groove? = unexpected()
+    override suspend fun createGroove(text: String): Groove = unexpected()
+    override suspend fun saveGroove(fileName: String, text: String): Groove = unexpected()
+    override suspend fun renameGroove(fileName: String, text: String): Groove? = unexpected()
+    override suspend fun parseGroove(text: String): Groove? = unexpected()
+    override suspend fun importGroove(groove: Groove, shouldReplace: Boolean): Groove = unexpected()
+    override suspend fun adoptImported(grooves: Collection<Groove>): Unit = unexpected()
+    override suspend fun loadGrooveFileSizes(): Map<String, Long> = unexpected()
+    override suspend fun deleteGroove(fileName: String): Unit = unexpected()
+    override suspend fun deleteAllGrooves(): Unit = unexpected()
 }
 
 /** A [SongContentRepository] whose every member fails the same way, see [SongRepositoryStub]. */

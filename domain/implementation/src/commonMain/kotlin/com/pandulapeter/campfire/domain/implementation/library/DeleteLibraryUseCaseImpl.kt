@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.library
 import com.pandulapeter.campfire.data.model.preferences.withoutSongOverrides
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.repository.api.GrooveRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -27,6 +28,7 @@ import org.koin.core.annotation.Factory
 internal class DeleteLibraryUseCaseImpl(
     private val songRepository: SongRepository,
     private val setlistRepository: SetlistRepository,
+    private val grooveRepository: GrooveRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val syncRepository: SyncRepository,
     private val sharedLinksRepository: SharedLinksRepository,
@@ -34,8 +36,8 @@ internal class DeleteLibraryUseCaseImpl(
 ) : DeleteLibraryUseCase {
 
     /**
-     * The setlists go whether or not every song could, and the preferences are cleaned up whether or not every setlist
-     * could, so that a failure part of the way leaves as little behind as it can. Not cancellable once it has started,
+     * The setlists and the grooves go whether or not every song could, and the preferences are cleaned up whether or not
+     * every setlist and groove could, so that a failure part of the way leaves as little behind as it can. Not cancellable once it has started,
      * for the same reason: a library half deleted by a screen going away would be the worst of both.
      *
      * The sync run starts whatever could be deleted, since what is gone from here is gone either way and the folder
@@ -47,13 +49,14 @@ internal class DeleteLibraryUseCaseImpl(
         syncRepository.cancelSynchronization()
         val songsFailure = runCatchingFailure { songRepository.deleteAllSongs() }
         val setlistsFailure = runCatchingFailure { setlistRepository.deleteAllSetlists() }
+        val groovesFailure = runCatchingFailure { grooveRepository.deleteAllGrooves() }
         userPreferencesRepository.updateUserPreferences { it.withoutSongOverrides() }
         // Noted before the run starts, so that the run stops every share even when the list could not be told at once.
         sharedLinksRepository.stopSharingEverything()
         if (!syncRepository.synchronize(SyncDeletionPolicy.DELETE_REMOTELY)) {
             logger.log("The deletion's sync run could not be started, a run was already going.")
         }
-        (songsFailure ?: setlistsFailure)?.let { throw it } ?: Unit
+        (songsFailure ?: setlistsFailure ?: groovesFailure)?.let { throw it } ?: Unit
     }
 
     private suspend fun runCatchingFailure(block: suspend () -> Unit): Exception? = try {
