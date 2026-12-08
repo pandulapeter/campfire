@@ -55,6 +55,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **An edit is a function of the current text** (`BackingDraft.update`), read from the waiting value, never from what a
   screen last drew: two edits handled in one frame (two cells, Add bar twice) would otherwise both start from one text,
   and the second would drop the first. An edit that changes nothing writes nothing.
+- **One reading per text** (`BackingDraftReading`: one parse, the style, tempo, meter, and key worked out from it as
+  first asked): `BackingDraft.readingOf` keeps the last text's, which every write leaves, so the screen drawing a text
+  and the next edit's reading of it parse nothing. Only the last text's is kept, and composition may call it.
 - **Undo and redo** (`BackingDraft.undo` / `redo`): the last 50 texts before an edit, in memory only (they survive the
   tabs, not a restart, after which the stored draft starts an empty history). An edit naming the previous one's `merge`
   is one step with it: the tempo's steps, taps, and typed values, the key's steps, and the picks of one opening of the

@@ -21,12 +21,13 @@ import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.chords.libraryKeys
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The chord lane of [draft], a chart of its sections, and the sheet of the bar or the section opened in it. Every edit
+ * The chord lane of the draft [reading] has read, a chart of its sections, and the sheet of the bar or the section opened in it. Every edit
  * goes through `ChordProGridWriter` or `ChordProGridSections` into the
  * draft's text as it is when the edit runs ([onDraftChanged]), its lane read again from it, which the player takes from the next beat, the loop keeping its place. The bar lit
  * is the one the last beat heard was in, so it moves a beat at a time, never per frame. Chords are drawn in the reader's
@@ -35,17 +36,18 @@ import kotlinx.coroutines.flow.StateFlow
 @Composable
 internal fun BackingChordLaneHost(
     modifier: Modifier = Modifier,
-    draft: String,
+    reading: BackingDraftReading,
     heardBeat: StateFlow<MetronomeBeat?>,
     loop: BackingLoop?,
     userPreferences: StateFlow<UserPreferences?>,
+    readingOf: (text: String) -> BackingDraftReading,
     onDraftChanged: (change: (String) -> String) -> Unit,
 ) {
     val preferences by userPreferences.collectAsStateWithLifecycle()
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
-    val lane = remember(draft) { chordLaneOf(draft) } ?: return
+    val lane = remember(reading) { chordLaneOf(reading) } ?: return
     val beat = heardBeat.collectAsStateWithLifecycle()
     // Derived, and read only by the lane, so a beat recomposes nothing here (nor an open sheet) and the lane only when the
     // lit bar or pass changes. The lane and the loop are keys rather than updated states, so a new draft's lit bar is
@@ -58,7 +60,7 @@ internal fun BackingChordLaneHost(
     // next bar, or none, which would take the sheet away at once. Its controls are inert meanwhile.
     var removedFrom by remember { mutableStateOf<ChordLane?>(null) }
     val change = { edit: ChordLane.(String) -> String ->
-        if (removedFrom == null) onDraftChanged { current -> chordLaneOf(current)?.edit(current) ?: current }
+        if (removedFrom == null) onDraftChanged { current -> chordLaneOf(readingOf(current))?.edit(current) ?: current }
     }
     val opened = openedBar
     val shown = removedFrom ?: lane

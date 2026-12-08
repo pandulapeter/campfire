@@ -587,7 +587,10 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
   the groove's step grid over the chart; **Text** the whole draft in the song editor's field, everything the editor's
   text pane has that fits (its highlighting, its search, its formatting keys), every edit through the draft's history
   and heard from the next beat, as a visual edit is. A text the readers cannot make sense of plays what they can read
-  and the visual side shows what it understands; nothing is lost, since the text is the truth.
+  and the visual side shows what it understands; nothing is lost, since the text is the truth. Typing never waits on a
+  reading of the draft (`BackingDraftReading`, one parse per text): the screen and the player read the text the field
+  last held still on, and the reading moves off the main thread only if one parse of a long draft is measured to drop
+  frames.
   - **Syntax highlighting, errors above all, shared with the editor** (the owner's): the field, its
     `ChordProOutputTransformation`, and the token cache move from `:presentation:feature-editor` into
     `:presentation:song-view` (moved verbatim first, into packages of their own), so the editor and the Backing screen

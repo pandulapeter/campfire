@@ -29,9 +29,12 @@ internal class BackingEdits(
         draft.update(merge = merge, change = change)?.let(player::update)
     }
 
+    /** The reading of [text], the draft's own where [text] is the last text it wrote ([BackingDraft.readingOf]). */
+    fun readingOf(text: String) = draft.readingOf(text)
+
     /** Writes what [edit] makes of the draft's style and its grid; nothing where the draft has no style. */
     fun changeStyle(edit: (BackingStyle, StepGrid) -> BackingStyle) = change { current ->
-        val style = BackingDraftText.styleOf(current)
+        val style = draft.readingOf(current).style
         if (style == null) current else BackingDraftText.withEditedStyle(current, edit(style, stepGridOf(style)))
     }
 }

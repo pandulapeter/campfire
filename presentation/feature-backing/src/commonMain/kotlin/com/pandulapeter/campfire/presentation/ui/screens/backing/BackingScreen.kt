@@ -78,10 +78,9 @@ fun BackingScreen(
     val edits = remember(controller) { BackingEdits(draft = controller.backingDraft, player = player) }
     val canUndo by controller.backingDraft.canUndo.collectAsStateWithLifecycle()
     val canRedo by controller.backingDraft.canRedo.collectAsStateWithLifecycle()
-    val style = remember(draft) { BackingDraftText.styleOf(draft) }
-    val bpm = remember(draft) { BackingDraftText.tempoOf(draft) }
-    val timeSignature = remember(draft) { BackingDraftText.timeSignatureOf(draft) }
-    val key = remember(draft) { BackingDraftText.keyOf(draft) }
+    // After any edit the draft already holds this text's reading, so drawing it parses nothing.
+    val reading = remember(draft) { controller.backingDraft.readingOf(draft) }
+    val style = reading.style
     val grid = remember(style) { style?.let(::stepGridOf) }
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val opened = openedTrack
@@ -113,7 +112,7 @@ fun BackingScreen(
             onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
         ) {
-            StyleControls(style = style, timeSignature = timeSignature, player = player, edits = edits)
+            StyleControls(style = style, timeSignature = reading.timeSignature, player = player, edits = edits)
         }
         // One page, the groove over the chart, both in sight while the loop plays: two outputs of one draft, each headed by
         // its name and its own choice of Edit or Preview, scrolling under the pinned controls together.
@@ -135,9 +134,7 @@ fun BackingScreen(
                 contentPadding = contentPadding.only(start = true, end = true),
             )
             BackingChartPart(
-                draft = draft,
-                bpm = bpm,
-                key = key,
+                reading = reading,
                 player = player,
                 edits = edits,
                 userPreferences = holders.userPreferences,

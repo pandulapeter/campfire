@@ -10,12 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.runtime.Immutable
-import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridWriter
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.GridLaneBar
 import com.pandulapeter.campfire.chordpro.grid.GridSection
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 
 /**
  * The draft's chord lane, a chart of its sections (its grids, as `ChordProGridSections` reads and edits them), and the
@@ -148,8 +148,11 @@ private const val NEW_SECTION_BARS = ChordProGridSections.ROW_BARS
  * The chord lane of [text]'s grids, or null where it has none. A grid where no chord sounds is a section of the lane like
  * any other, played with its drums and lit as it plays.
  */
-internal fun chordLaneOf(text: String): ChordLane? {
-    val sections = ChordProGridSections.sectionsOf(text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
-    val heard = ChordProGrids.gridsOf(ChordProParser.parse(text)).flatMap { grid -> grid.bars.map { HeardBar(grid.environment, it.line, it.bar) } }
+internal fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text))
+
+/** [chordLaneOf] the text [reading] has read, its grids taken from the reading's one parse. */
+internal fun chordLaneOf(reading: BackingDraftReading): ChordLane? {
+    val sections = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
+    val heard = ChordProGrids.gridsOf(reading.song).flatMap { grid -> grid.bars.map { HeardBar(grid.environment, it.line, it.bar) } }
     return ChordLane(sections = sections, heard = heard)
 }

@@ -75,7 +75,7 @@ class BackingDraft(
      */
     fun update(merge: Any? = null, change: (String) -> String): String? {
         val current = current ?: return null
-        val changed = BackingDraftText.withKeyNamed(change(current))
+        val changed = BackingDraftText.withKeyNamed(readingOf(change(current)))
         if (changed == current) return null
         if (merge == null || merge != lastMerge) undoTexts.push(current)
         lastMerge = merge
@@ -107,8 +107,21 @@ class BackingDraft(
         preference.set(text)
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
+        readingOf(text)
         return text
     }
+
+    private var lastReading: BackingDraftReading? = null
+
+    /**
+     * The reading of [text]: the one kept where [text] is the last text read, which every text the draft writes is
+     * ([write]), so that the screen drawing it and the next edit's own reading of it parse nothing; a new one, kept,
+     * otherwise. Only the last text's is kept: an undo writing an older text again costs one parse, never a growing
+     * cache. A memo of a pure function, so composition may call it: calling it twice, or from a composition thrown away,
+     * changes no answer. Called on the main thread only, as [update] is.
+     */
+    fun readingOf(text: String): BackingDraftReading =
+        lastReading?.takeIf { it.text == text } ?: BackingDraftReading(text).also { lastReading = it }
 
     init {
         scope.launch {

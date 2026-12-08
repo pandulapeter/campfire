@@ -24,7 +24,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class BackingDraftTest {
 
@@ -133,6 +135,31 @@ class BackingDraftTest {
         while (draft.undo() != null) undone++
         assertEquals(BackingDraft.MAX_UNDO_STEPS, undone)
         assertEquals("edit 4", draft.text.value)
+    }
+
+    @Test
+    fun `the reading of every text the draft writes is kept for the screen and a new one is read for another text`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        val edited = draft.update { it + "a" }!!
+        val read = draft.readingOf(edited)
+        assertSame(read, draft.readingOf(edited))
+        val undone = draft.undo()!!
+        assertSame(draft.readingOf(undone), draft.readingOf("stored"))
+        val redone = draft.redo()!!
+        val redoneReading = draft.readingOf(redone)
+        assertSame(redoneReading, draft.readingOf("storeda"))
+        assertNotSame(redoneReading, draft.readingOf("other"))
+    }
+
+    @Test
+    fun `a draft naming no key keeps the reading of the text its first edit wrote with the key named`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = BackingDraft(backgroundScope, preferences, preference, ::read)
+        val unnamed = BackingDraftText.of(bpm = 120, style = strum).replace("{key: G}\n", "")
+        preferences.value = testPreferences().copy(backingDraft = unnamed)
+        val written = draft.update { BackingDraftText.withTempo(it, 130) }!!
+        val reading = draft.readingOf(written)
+        assertEquals("G", reading.namedKey)
+        assertSame(reading, draft.readingOf(written))
     }
 
     private fun TestScope.storedDraft() = BackingDraft(backgroundScope, preferences, preference, ::read).also {

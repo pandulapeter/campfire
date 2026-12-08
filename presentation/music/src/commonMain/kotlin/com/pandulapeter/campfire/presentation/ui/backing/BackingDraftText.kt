@@ -9,16 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
-import com.pandulapeter.campfire.chordpro.ChordProParser
-import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
-import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
-import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
-import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOf
 
 /**
  * The Backing screen's draft, a ChordPro text of a header (`{tempo}`, `{time}`), its sections (labelled grids), and the
@@ -86,32 +81,28 @@ object BackingDraftText {
      * everywhere ([withKeyNamed]); null only where it names none and no key can be told, which the screen then shows as
      * the editor's stepper does.
      */
-    fun keyOf(text: String): String? = namedKeyOf(text) ?: keyOfGrid(text)
+    fun keyOf(text: String): String? = BackingDraftReading(text).key
 
     /**
      * [text] naming its key in its header, where it names none and its chords tell one ([keyOf]). A draft kept from
      * before the draft had a key, or one whose key was cleared, would otherwise be
      * moved from a key nobody can see; unchanged where it names one already, so writing it again changes nothing.
      */
-    fun withKeyNamed(text: String): String {
-        if (namedKeyOf(text) != null) return text
-        val key = keyOfGrid(text) ?: return text
-        return ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.KEY to key))
+    fun withKeyNamed(text: String): String = withKeyNamed(BackingDraftReading(text))
+
+    /** [withKeyNamed] of the text [reading] has read, asking it rather than parsing the text again. */
+    fun withKeyNamed(reading: BackingDraftReading): String {
+        if (reading.namedKey != null) return reading.text
+        val key = reading.key ?: return reading.text
+        return ChordProMetadataFields.set(reading.text, mapOf(ChordProMetadataFields.Field.KEY to key))
     }
 
-    private fun namedKeyOf(text: String) = ChordProParser.parse(text).metadata.key?.trim()?.takeIf { it.isNotEmpty() }
-
-    /** The key a song naming none is read in everywhere else (song details, the editor, the Scales section): its home. */
-    private fun keyOfGrid(text: String): String? = inferredKeyOf(ChordProParser.parse(text))
-
     /** The tempo [text]'s grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
-    fun tempoOf(text: String) = MetronomePattern.coerceBpm(gridOf(text)?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM)
+    fun tempoOf(text: String) = BackingDraftReading(text).tempo
 
     /** The time signature [text]'s grid plays in, as `backingLoopOf` reads it: 4/4 where it names none. */
-    fun timeSignatureOf(text: String) = gridOf(text)?.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
+    fun timeSignatureOf(text: String) = BackingDraftReading(text).timeSignature
 
     /** The style [text] defines and names, normalized as it is read; null where it plays a built-in by id or none. */
-    fun styleOf(text: String): BackingStyle? = ChordProBacking.styleNameOf(ChordProParser.parse(text).metadata)?.let { ChordProBacking.styleIn(text, it) }
-
-    private fun gridOf(text: String) = ChordProGrids.gridsOf(ChordProParser.parse(text)).firstOrNull()
+    fun styleOf(text: String): BackingStyle? = BackingDraftReading(text).style
 }

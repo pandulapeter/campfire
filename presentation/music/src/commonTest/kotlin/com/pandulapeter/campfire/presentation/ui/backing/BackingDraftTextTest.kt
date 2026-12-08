@@ -122,6 +122,30 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `one reading of a draft answers what each reader of it says`() {
+        val starting = BackingDraftReading(BackingDraftText.of(bpm = 96, style = folk))
+        assertEquals(folk.normalized(), starting.style)
+        assertEquals(96, starting.tempo)
+        assertEquals(TimeSignature.COMMON_TIME, starting.timeSignature)
+        assertEquals("G", starting.namedKey)
+        assertEquals("G", starting.key)
+        val unnamed = BackingDraftReading(starting.text.replace("{key: G}\n", ""))
+        assertNull(unnamed.namedKey)
+        assertEquals("G", unnamed.key)
+        val gridless = BackingDraftReading("{title: Nothing}\n")
+        assertEquals(120, gridless.tempo)
+        assertEquals(TimeSignature.COMMON_TIME, gridless.timeSignature)
+        assertNull(gridless.style)
+        assertNull(gridless.key)
+        val builtIn = BackingDraftReading("{x_campfire_backing: rock}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n")
+        assertNull(builtIn.style)
+        assertEquals("G", builtIn.key)
+        listOf(starting, unnamed, gridless, builtIn).forEach { reading ->
+            assertEquals(BackingDraftText.withKeyNamed(reading.text), BackingDraftText.withKeyNamed(reading))
+        }
+    }
+
+    @Test
     fun `a draft whose grid plays no chord has no key`() {
         val silent = BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "").replace(Regex("[GCD] \\."), ". .")
         assertNull(BackingDraftText.keyOf(silent))

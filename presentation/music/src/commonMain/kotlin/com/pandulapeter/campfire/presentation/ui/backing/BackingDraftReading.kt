@@ -1,0 +1,50 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOf
+
+/**
+ * One draft [text] read once ([song]), what [BackingDraftText]'s readers say of it worked out from that one parse, each
+ * the first time it is asked, so that the Backing screen and its edits share one reading of a text instead of parsing it
+ * for every reader ([BackingDraft.readingOf]).
+ */
+class BackingDraftReading(val text: String) {
+
+    val song: ChordProSong = ChordProParser.parse(text)
+
+    private val firstGrid by lazy { ChordProGrids.gridsOf(song).firstOrNull() }
+
+    /** The style [text] defines and names, normalized as it is read; null where it plays a built-in by id or none. */
+    val style: BackingStyle? by lazy { ChordProBacking.styleNameOf(song.metadata)?.let { ChordProBacking.styleIn(text, it) } }
+
+    /** The tempo the grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
+    val tempo: Int by lazy { MetronomePattern.coerceBpm(firstGrid?.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM) }
+
+    /** The time signature the grid plays in, as `backingLoopOf` reads it: 4/4 where it names none. */
+    val timeSignature: TimeSignature by lazy { firstGrid?.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME }
+
+    /** The `{key}` [text] names, or null where it names none. */
+    val namedKey: String? by lazy { song.metadata.key?.trim()?.takeIf { it.isNotEmpty() } }
+
+    /**
+     * The key [text] is in: [namedKey], else the one its chords are heard in, as a song naming none is read everywhere
+     * else (song details, the editor, the Scales section): its home. Null only where neither tells one.
+     */
+    val key: String? by lazy { namedKey ?: inferredKeyOf(song) }
+}

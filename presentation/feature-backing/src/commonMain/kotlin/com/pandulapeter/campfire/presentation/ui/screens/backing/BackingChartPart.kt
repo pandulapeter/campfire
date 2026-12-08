@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import kotlinx.coroutines.flow.StateFlow
@@ -37,9 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 @Composable
 internal fun BackingChartPart(
     modifier: Modifier = Modifier,
-    draft: String,
-    bpm: Int,
-    key: String?,
+    reading: BackingDraftReading,
     player: BackingPlayer,
     edits: BackingEdits,
     userPreferences: StateFlow<UserPreferences?>,
@@ -59,8 +58,8 @@ internal fun BackingChartPart(
             ),
         ) {
             BackingSongControls(
-                bpm = bpm,
-                key = key,
+                bpm = reading.tempo,
+                key = reading.key,
                 onBpmChanged = { value -> edits.change(merge = TEMPO_EDIT) { BackingDraftText.withTempo(it, MetronomePattern.coerceBpm(value)) } },
                 onKeyMoved = { semitones ->
                     println("Backing key moved")
@@ -68,16 +67,17 @@ internal fun BackingChartPart(
                 },
             )
             BackingChordLaneHost(
-                draft = draft,
+                reading = reading,
                 heardBeat = player.heardBeat,
                 loop = loop,
                 userPreferences = userPreferences,
+                readingOf = edits::readingOf,
                 onDraftChanged = { change -> edits.change(change = change) },
             )
         }
     },
     preview = { paneModifier ->
-        val text = remember(draft) { chartPreviewOf(draft) }
+        val text = remember(reading) { chartPreviewOf(reading.text) }
         BackingTextPreview(modifier = paneModifier, text = text, contentPadding = contentPadding)
     },
 )
