@@ -37,6 +37,16 @@ class AccompanimentMixTest {
     }
 
     @Test
+    fun `a drum rings its whole length with its room however short the step it is struck on`() = listOf(36, 38, 46).forEach { key ->
+        val whole = Reverb.withTail(DrumSynthesizer.render(listOf(key), SAMPLE_RATE), InstrumentSynthesizer.reverbSendOf(InstrumentVoice.DRUMS), SAMPLE_RATE)
+        // A sixteenth and a triplet eighth at 120 bpm, both far shorter than the kick's ring and every drum's room.
+        listOf(125, 167).forEach { millis ->
+            val played = mix(AccompanimentHit(0, drums(key, millis = millis)), seconds = 2, bpm = 60)
+            assertTrue(played.indices.all { abs(played[it] - (SoftClip.of(whole.getOrElse(it) { 0f }) * Short.MAX_VALUE).toInt()) <= 1 }, "$key over $millis ms")
+        }
+    }
+
+    @Test
     fun `a damped hit falls silent after its release and its room after the room’s tail`() {
         val hit = InstrumentHit(listOf(52, 59, 64), durationMillis = 200, voice = InstrumentVoice.GUITAR)
         val dry = RenderedSound(id = 0, samples = InstrumentSynthesizer.render(hit.copy(durationMillis = 1_000), 440, SAMPLE_RATE), holdFrames = SAMPLE_RATE, releaseFrames = 3_840)
@@ -74,7 +84,7 @@ class AccompanimentMixTest {
     private fun rmsOf(samples: FloatArray, from: Int, frames: Int) =
         sqrt((from until minOf(from + frames, samples.size)).sumOf { samples[it].toDouble() * samples[it] } / frames)
 
-    private fun drums(vararg keys: Int, level: Float = 1f) = InstrumentHit(keys.toList(), 100, level, InstrumentVoice.DRUMS)
+    private fun drums(vararg keys: Int, level: Float = 1f, millis: Int = 100) = InstrumentHit(keys.toList(), millis, level, InstrumentVoice.DRUMS)
 
     /** The first [seconds] of a one-bar loop of [hits] at [bpm], its clicks off. */
     private fun mix(vararg hits: AccompanimentHit, seconds: Int = 1, bpm: Int = 120): ShortArray {

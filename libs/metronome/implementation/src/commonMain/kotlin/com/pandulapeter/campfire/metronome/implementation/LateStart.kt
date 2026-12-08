@@ -34,8 +34,7 @@ internal data class LateStart(
          */
         fun of(time: Double, now: Double, sound: RenderedSound, dampFrames: Int?, sampleRate: Int): LateStart? {
             if (time >= now - LATE_SECONDS) return LateStart(time = maxOf(time, now), offset = 0.0)
-            val isDamped = sound.reverb != null || sound.holdFrames != Int.MAX_VALUE
-            if (!isDamped) return null
+            if (!sound.isDamped) return null
             val soundEnd = time + sound.samples.size.toDouble() / sampleRate
             val dampingEnd = dampFrames?.let { time + (it + sound.releaseFrames).toDouble() / sampleRate }
             val end = if (dampingEnd != null && dampingEnd < soundEnd) dampingEnd else soundEnd

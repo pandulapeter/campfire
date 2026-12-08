@@ -23,6 +23,7 @@ package com.pandulapeter.campfire.metronome.implementation
  *   reverb included, which no hit's duration touches.
  * @param reverb The reverb of [samples] alone, through its tail; null for a drum and for a voice with no send.
  * @param holdFrames How long [samples] sound before their own release; a hit played for as long or longer is not damped.
+ *   [Int.MAX_VALUE] for a drum, which is never damped ([isDamped]).
  * @param cutsOpenHat Whether it strikes the closed hi-hat, which cuts short every [isOpenHat] sound struck before it.
  */
 internal class RenderedSound(
@@ -43,6 +44,14 @@ internal class RenderedSound(
     val reverbDampDelayFrames
         get() = releaseFrames / 2
 
+    /**
+     * Whether a hit's duration damps it at all: a drum sounds its whole length, its room included, however short the step it
+     * is struck on. It has no release to be damped over, so its duration would cut it, a step from a ringing sample to
+     * silence heard as a pop on every hit.
+     */
+    val isDamped
+        get() = holdFrames != Int.MAX_VALUE
+
     /** Where a hit played for [durationFrames] is damped, in frames after its start; null where it plays as rendered. */
-    fun dampFrameOf(durationFrames: Int) = durationFrames.takeIf { it < holdFrames }
+    fun dampFrameOf(durationFrames: Int) = durationFrames.takeIf { isDamped && it < holdFrames }
 }

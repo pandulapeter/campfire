@@ -68,7 +68,8 @@ virtual time.
   reference pitch only; a hit's level is a gain and its duration a damping applied as it is mixed (from `frame +
   duration` over the voice's release, the synthesizers' own values; on the web a gain ramp). A damped voice is rendered
   for the longest duration the loop asks of its key, rounded up to a whole second and capped at the voice's ring (16 s
-  held), so a tempo step rarely renders; drums ignore durations. A sound stays cached while its key is in the current
+  held), so a tempo step rarely renders; drums ignore durations, never damped (a drum has no release, so its step's end
+  would cut it and its room mid-waveform, a pop on every hit; tested). A sound stays cached while its key is in the current
   loop, a muted track's too, and for a minute after the output closes (a backing played again renders nothing); phrases still render whole, durations included. The sequencer hands a
   beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never disagree; a loop comes and
   goes with the timing (next beat, or the bar line), except that one taken away from the next beat fades at once (unless
