@@ -12,8 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.material3.Surface
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -206,6 +208,15 @@ private fun SectionHead(
     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    // The handle leads the head, as a setlist row's does at its edge, and its width comes and goes with it so the name
+    // slides over rather than jumping when the last but one section is removed.
+    AnimatedVisibility(
+        visible = isReorderable,
+        enter = fadeIn() + expandHorizontally(),
+        exit = fadeOut() + shrinkHorizontally(),
+    ) {
+        DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.backing_reorder_sections))
+    }
     SectionName(
         modifier = modifier.weight(1f, fill = false),
         title = title,
@@ -214,10 +225,6 @@ private fun SectionHead(
         isLit = isLit,
         onClick = onClick,
     )
-    Spacer(modifier = Modifier.weight(1f))
-    AnimatedVisibility(visible = isReorderable, enter = fadeIn(), exit = fadeOut()) {
-        DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.backing_reorder_sections))
-    }
 }
 
 @Composable
