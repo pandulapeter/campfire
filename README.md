@@ -22,7 +22,7 @@ A built-in metronome, a tuner, and a library of scales and modes drawn on your i
 
 <img src="documentation/screenshots/04.webp" width="32%" /> <img src="documentation/screenshots/05.webp" width="32%" /> <img src="documentation/screenshots/06.webp" width="32%" />
 
-The app works offline (the web app after its first visit), requires no account, and doesn't rely on a central server. Syncing the library across devices is handled directly through your own Dropbox storage, which can also share a song or setlist as a link and a QR code that anyone opens in Campfire, with no account needed.
+The app works offline (the web app after its first visit), requires no account, and doesn't rely on a central server. Syncing the library across devices is handled directly through your own Dropbox or Google Drive storage, which can also share a song or setlist as a link and a QR code that anyone opens in Campfire, with no account needed.
 Campfire is free, open-source, and has no ads or tracking. The only thing it lets the author count is an anonymous [update check](https://campfire-songbook.com/privacy/#update-check), at most once a day, seen only as daily totals by country, platform, and version, which Settings → Features turns off. Check out the [Privacy Policy](https://campfire-songbook.com/privacy/) for more information.
 
 ## Get Campfire
@@ -47,8 +47,8 @@ The ChordPro parser, transposer, and serializer live in a dependency-free `chord
 The metronome is a self-contained `metronome` module of its own: every click is placed by sample count rather than by a timer, so it never drifts, and its sounds are synthesized in Kotlin behind one audio output per platform. The `tuner` module beside it reads the microphone with the McLeod pitch method and plays its reference tones the same way.
 
 Everything the app owns is a plain file: songs are `.cho` files and setlists are small JSON documents, so nothing is locked inside a database.
-Syncing is a pure planning step over file hashes and a remote listing, run against a provider interface that Dropbox implements through OAuth with PKCE, which is why no backend of Campfire's own is needed.
-Real-time sync between devices is achieved by lifecycle-aware HTTP long polling.
+Syncing is a pure planning step over file hashes and a remote listing, run against a provider interface that Dropbox and Google Drive implement through OAuth with PKCE, which is why no backend of Campfire's own is needed.
+Real-time sync between devices is achieved by lifecycle-aware HTTP long polling on Dropbox and by polling Google Drive's change feed.
 
 ## Roadmap
 
