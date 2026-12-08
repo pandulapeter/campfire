@@ -32,6 +32,10 @@ internal class SyncIndexLocalSourceImpl(
 
     override suspend fun setForgettingCredentialsOwed(isOwed: Boolean) = write(FORGETTING_OWED_FILE_NAME, if (isOwed) "" else null)
 
+    override suspend fun isArrivingFromMove() = fileStorage.exists(StorageDirectory.PREFERENCES, ARRIVING_FROM_MOVE_FILE_NAME)
+
+    override suspend fun setArrivingFromMove(isArriving: Boolean) = write(ARRIVING_FROM_MOVE_FILE_NAME, if (isArriving) "" else null)
+
     private suspend fun write(name: String, document: String?) = if (document == null) {
         fileStorage.delete(StorageDirectory.PREFERENCES, name)
     } else {
@@ -41,5 +45,6 @@ internal class SyncIndexLocalSourceImpl(
     private companion object {
         const val INDEX_FILE_NAME = "sync-index.json"
         const val FORGETTING_OWED_FILE_NAME = "sync-credentials-forget-pending"
+        const val ARRIVING_FROM_MOVE_FILE_NAME = "sync-arriving-from-move"
     }
 }

@@ -326,6 +326,8 @@ internal class SyncConnectionManager(
      * first leaves its note with the credentials still there ([LibraryMove.leaveNote]), and answers whether it could.
      */
     suspend fun disconnect(isMoving: Boolean): Boolean {
+        // Read before anything changes the state: a note on screen now is one the next connection need not show again.
+        val wasMoveNoticeShown = (stateHolder.value as? SyncState.Connected)?.libraryMovedNotice != null
         // An answer still on its way belongs to the account that is about to go, and loadAccount writes the name it
         // reads into whatever credentials are stored by then - which could be the next account's.
         accountRefresh.cancel()
@@ -352,6 +354,7 @@ internal class SyncConnectionManager(
             runner.withRunLock {
                 indexStore.clear()
                 forgetSteps()
+                quietly("note how the sync connection ended") { syncIndexLocalSource.setArrivingFromMove(isMoving || wasMoveNoticeShown) }
                 connectionBefore.forget()
                 stateHolder.update { SyncState.Disconnected }
             }

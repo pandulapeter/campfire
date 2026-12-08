@@ -113,6 +113,14 @@ internal class FakeSyncIndexLocalSource(
         onSetForgettingOwed(isOwed)
         isForgettingOwed = isOwed
     }
+
+    var isArrivingFromMove = false
+
+    override suspend fun isArrivingFromMove() = isArrivingFromMove
+
+    override suspend fun setArrivingFromMove(isArriving: Boolean) {
+        isArrivingFromMove = isArriving
+    }
 }
 
 /**

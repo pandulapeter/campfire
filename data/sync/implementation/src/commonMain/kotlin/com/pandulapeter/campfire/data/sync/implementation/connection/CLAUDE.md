@@ -59,3 +59,7 @@
 - Dismissing ("Keep syncing here") is per connection: the note's id in the index (`dismissedLibraryMovedNote`), so it
   goes with a disconnect or another account, and a later move's new id shows again. Written under the run lock, the
   notice hidden at once.
+- **Arriving from a move** (O6 of the Google Drive plan): every disconnect writes whether the connection ended in a move
+  or with the notice on screen (`sync-arriving-from-move`, under the run lock); the next connection's first completed run
+  takes the note it finds as dismissed (saved into the index through `SyncRunStep.addTo`, since the run's own save comes
+  after the step) and crosses the mark off, note or none. No remote write and no clock: a note written later shows.

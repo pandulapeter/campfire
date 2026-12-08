@@ -53,6 +53,21 @@ class SyncIndexLocalSourceTest {
     }
 
     @Test
+    fun `the note of a connection ended by a move is written and crossed off`() = runBlocking {
+        val fileStorage = JvmFileStorage(root)
+        val localSource = SyncIndexLocalSourceImpl(fileStorage)
+        assertFalse(localSource.isArrivingFromMove())
+
+        localSource.setArrivingFromMove(true)
+        assertTrue(localSource.isArrivingFromMove())
+        assertTrue(fileStorage.exists(StorageDirectory.PREFERENCES, ARRIVING_FROM_MOVE_FILE_NAME))
+
+        localSource.setArrivingFromMove(false)
+        assertFalse(localSource.isArrivingFromMove())
+        assertFalse(fileStorage.exists(StorageDirectory.PREFERENCES, ARRIVING_FROM_MOVE_FILE_NAME))
+    }
+
+    @Test
     fun `the index is read back as it was saved, and saving none removes it`() = runBlocking {
         val localSource = SyncIndexLocalSourceImpl(JvmFileStorage(root))
         assertNull(localSource.loadSyncIndex())
@@ -67,5 +82,6 @@ class SyncIndexLocalSourceTest {
     private companion object {
         const val INDEX = """{"files":[]}"""
         const val FORGETTING_OWED_FILE_NAME = "sync-credentials-forget-pending"
+        const val ARRIVING_FROM_MOVE_FILE_NAME = "sync-arriving-from-move"
     }
 }

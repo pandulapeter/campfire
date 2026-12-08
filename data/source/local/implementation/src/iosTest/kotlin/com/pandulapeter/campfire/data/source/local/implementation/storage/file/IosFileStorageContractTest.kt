@@ -100,7 +100,7 @@ class IosFileStorageContractTest : FileStorageContractTest() {
     @Test
     fun `of the preferences only the preferences document is in the device backup`() = runTest {
         val storage = newStorage()
-        val others = listOf("preferences.json.bad", "sync-index.json", "sync-credentials-forget-pending", "shared-links.json", "shared-links-journal.json", "editor-draft.json")
+        val others = listOf("preferences.json.bad", "sync-index.json", "sync-credentials-forget-pending", "sync-arriving-from-move", "shared-links.json", "shared-links-journal.json", "editor-draft.json")
         (others + PREFERENCES_DOCUMENT_NAME).forEach { storage.writeText(StorageDirectory.PREFERENCES, it, "{}") }
 
         assertFalse(isExcludedFromBackup(StorageDirectory.PREFERENCES, PREFERENCES_DOCUMENT_NAME))

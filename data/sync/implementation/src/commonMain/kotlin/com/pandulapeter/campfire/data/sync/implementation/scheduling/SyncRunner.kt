@@ -192,11 +192,13 @@ internal class SyncRunner(
                         // Any run that got to the end, whatever files it could not move: those are listed beside the time,
                         // and one damaged file in the folder would otherwise leave a device with no time to show, ever.
                         val syncedAt = environment.clock.now().toEpochMilliseconds()
-                        val completed = engineIndex.copy(
-                            lastSyncedAt = syncedAt,
-                            syncedPreferences = settled?.document ?: storedBase,
-                            syncedPreferencesRevision = settled?.revision,
-                        )
+                        val completed = steps.all.fold(
+                            engineIndex.copy(
+                                lastSyncedAt = syncedAt,
+                                syncedPreferences = settled?.document ?: storedBase,
+                                syncedPreferencesRevision = settled?.revision,
+                            ),
+                        ) { document, step -> step.addTo(document) }
                         latestIndex = { completed }
                         indexStore.save(completed)
                         _watchPoint.value = result.cursor?.let { cursor ->

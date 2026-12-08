@@ -25,6 +25,7 @@ preferences/preferences.json           UserPreferences; never exported (.bad kee
 preferences/sync-credentials.json      desktop and web; Keystore (sync-credentials.bin) / Keychain on Android / iOS
 preferences/sync-index.json            what sync last saw of both sides, file by file
 preferences/sync-credentials-forget-pending
+preferences/sync-arriving-from-move    the last connection ended in a move: the next one takes its folder's note as read
 preferences/shared-links.json          the account's shared links as last read (the mirror)
 preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
 preferences/editor-draft.json          the editor's unsaved text, survives process death

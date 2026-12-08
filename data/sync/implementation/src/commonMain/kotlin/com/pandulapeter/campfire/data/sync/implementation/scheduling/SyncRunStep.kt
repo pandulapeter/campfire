@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
+import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocument
 
 /**
  * Something an app keeps in the cloud folder beside its library files, brought up to date by every run that completed,
@@ -45,6 +46,12 @@ internal interface SyncRunStep {
         documentRevisions: Map<String, String>,
         sharedFiles: List<RemoteSharedFile>,
     ): Boolean
+
+    /**
+     * What the step adds to the index a completed run saves, asked after [run]: a step cannot write the index itself, since
+     * the run's own save comes after it and would replace what it wrote. Most add nothing.
+     */
+    fun addTo(document: SyncIndexDocument): SyncIndexDocument = document
 
     /** Reads one of [documentNames] that another device changed while the app is in front, outside any run. */
     suspend fun onDocumentChanged(folder: SyncFolder)

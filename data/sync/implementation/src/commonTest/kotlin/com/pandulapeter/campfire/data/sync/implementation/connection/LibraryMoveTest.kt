@@ -69,13 +69,15 @@ class LibraryMoveTest {
     @Test
     fun `a plain disconnect leaves nothing in the folder`() = runTest {
         val provider = FakeSyncProvider(account = TEST_ACCOUNT)
-        val repository = syncRepository(provider = provider)
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
         repository.restore {}
 
         assertTrue(repository.disconnect())
 
         assertTrue(provider.documents.isEmpty())
         assertEquals(SyncState.Disconnected, repository.syncState.value)
+        assertFalse(stateLocalSource.isArrivingFromMove)
     }
 
     @Test
@@ -206,6 +208,58 @@ class LibraryMoveTest {
         restarted.restore {}
 
         assertEquals("moved", restarted.run().libraryMovedNotice?.id)
+    }
+
+    @Test
+    fun `a device arriving from a move takes the note it finds as read across starts while a later move shows`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+        assertTrue(repository.disconnect(isMoving = true))
+        // The folder connected next holds the note of a move away from it long ago, by this device or another.
+        provider.documents[LibraryMovedNote.FILE_NAME] = note("long ago") to "r9"
+        provider.connected = true
+
+        val arrived = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        arrived.restore {}
+        assertNull(arrived.run().libraryMovedNotice)
+        assertFalse(stateLocalSource.isArrivingFromMove)
+        val restarted = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        restarted.restore {}
+        assertNull(restarted.run().libraryMovedNotice)
+        provider.documents[LibraryMovedNote.FILE_NAME] = note("later") to "r10"
+        assertEquals("later", restarted.run().libraryMovedNotice?.id)
+    }
+
+    @Test
+    fun `a device disconnected while showing the notice takes that note as read where it connects next`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT).apply { documents[LibraryMovedNote.FILE_NAME] = note("moved") to "r9" }
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+        assertNotNull(repository.run().libraryMovedNotice)
+
+        repository.disconnect()
+        assertTrue(stateLocalSource.isArrivingFromMove)
+        provider.connected = true
+        val restarted = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        restarted.restore {}
+
+        assertNull(restarted.run().libraryMovedNotice)
+    }
+
+    @Test
+    fun `the mark of a move is crossed off by the first completed run so a note written after it shows`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val stateLocalSource = FakeSyncIndexLocalSource().apply { isArrivingFromMove = true }
+        val repository = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        repository.restore {}
+
+        assertNull(repository.run().libraryMovedNotice)
+        assertFalse(stateLocalSource.isArrivingFromMove)
+        provider.documents[LibraryMovedNote.FILE_NAME] = note("moved") to "r9"
+        assertEquals("moved", repository.run().libraryMovedNotice?.id)
     }
 
     private suspend fun SyncRepositoryImpl.run(): SyncState.Connected {

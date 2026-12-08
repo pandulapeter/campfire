@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.api
 
 /**
- * What sync remembers between runs on this device besides the tokens - the index, and one note about the credentials -
- * next to the preferences and so outside `library/`: neither is the user's data, and an export must not carry them.
+ * What sync remembers between runs on this device besides the tokens - the index, one note about the credentials, and one
+ * about how the last connection ended - next to the preferences and so outside `library/`: neither is the user's data, and an export must not carry them.
  *
  * The index is an opaque string here. What is in it belongs to the repository that writes it, and the storage layer
  * has no business knowing its shape. The note is about credentials but goes with the index: its only client is the
@@ -38,4 +38,14 @@ interface SyncIndexLocalSource {
     suspend fun isForgettingCredentialsOwed(): Boolean
 
     suspend fun setForgettingCredentialsOwed(isOwed: Boolean)
+
+    /**
+     * Whether the last connection ended in a move to another service, or with another device's note about one on screen:
+     * the next connection then takes the note it finds in its folder as dismissed (`LibraryMovedNotes`), since that note
+     * tells this device of a move it has made itself. Written by every disconnect and crossed off by the next connection's
+     * first completed run. Kept out of the device backup with the index it goes with.
+     */
+    suspend fun isArrivingFromMove(): Boolean
+
+    suspend fun setArrivingFromMove(isArriving: Boolean)
 }

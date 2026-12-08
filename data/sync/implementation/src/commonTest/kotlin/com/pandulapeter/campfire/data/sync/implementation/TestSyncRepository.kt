@@ -99,7 +99,7 @@ internal fun TestScope.syncRepository(
     // before its assignment, which the compiler's suggestion would need.
     @Suppress("CAN_BE_VAL_LATEINIT")
     lateinit var runner: SyncRunner
-    val libraryMovedNotes = LibraryMovedNotes(stateHolder, indexStore, environment)
+    val libraryMovedNotes = LibraryMovedNotes(stateHolder, indexStore, stateLocalSource, environment)
     val steps = SyncRunSteps(
         all = listOf(libraryMovedNotes, SharedCopyStep(sharedCopySync, sharedLinksRegistry, sharedLinksMirror, sharedLinksJournal, logger)) +
             extraSteps { block -> runner.withRunLock { block() } },
