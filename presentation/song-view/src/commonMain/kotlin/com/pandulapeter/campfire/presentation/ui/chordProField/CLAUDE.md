@@ -1,0 +1,41 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+
+# :presentation — ui/chordProField
+
+The ChordPro text field (`ChordProTextField`) with its highlighting, the song editor's (`ui/screens/songEditor`), kept
+here so that every screen typing ChordPro shares it.
+
+## Layout
+
+- A `BasicTextField` scrolled by a surrounding `verticalScroll` and `horizontalScroll`, not its own `scrollState` (which
+  cannot hold room after the last line). **It never wraps**: tab staff lines must stay one screen line each. Margins and
+  the bottom room are the field's decorator, so presses there place the caret.
+- **One `textDirection` for the whole field**, the song's: Skia resolves one for the whole text, and inserted marks
+  would shift every offset the layout reports. Left and Right follow each line's own direction (a directive, `#`, tab,
+  grid, or delegated line is left to right, a lyric or comment by its letters); only character steps are answered,
+  word and line steps stay the platform's. A letterless row of a right-to-left song shows reversed in the field only.
+- It runs under the navigation bar and fades out over it (`fadingOverNavigationBar`), but not while the keyboard is
+  past the bar, where it ends at the keyboard. Only the keyboard is excluded outside the scroll, read during layout.
+
+## Highlighting
+
+- Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the ranges of the
+  `AbcProblems` handed in.
+
+## Pasting a chord sheet
+
+- An edit bringing two non-blank lines or more (a one-line paste looks like a keyboard's committed word) has its chords
+  over lyrics converted (headings as sections, no title guessed) unless it lands in a tab, a grid, or delegated
+  notation; then the whole song is prettified, caret kept (tested). One undo step with the paste; never the editor's
+  own edits; nothing past 50,000 characters.
+- A change of the whole text into the whole text is first narrowed to what differs: the web reports a typed character
+  that way, which would otherwise read as a paste of the song. A paste over the whole text (Select all) cannot be told
+  from a keystroke, so it loses the lines it shares with the old text at either end.

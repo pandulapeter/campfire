@@ -19,13 +19,16 @@ kotlin {
             implementation(project(":data:formats"))
             // ABC tunes are engraved as staff notation by abc2svg, behind its own module like the click.
             implementation(project(":libs:abc:api"))
+            // A paste into the ChordPro field is read as a chord sheet where it is one.
+            implementation(project(":libs:chord-sheet"))
             implementation(project(":libs:metronome:api"))
             implementation(project(":libs:tuner:api"))
             // A song's pictures, drawn from the memory cache the covers share.
             implementation(libs.coil.compose)
         }
         desktopTest {
-            // The round-trip tests read the song corpus :libs:chordpro's own round trips run over.
+            // The round-trip tests and the field's arrow keys' properties read the song corpus :libs:chordpro's own round
+            // trips run over.
             resources.srcDir(rootProject.file("libs/chordpro/src/desktopTest/resources"))
         }
         desktopTest.dependencies {

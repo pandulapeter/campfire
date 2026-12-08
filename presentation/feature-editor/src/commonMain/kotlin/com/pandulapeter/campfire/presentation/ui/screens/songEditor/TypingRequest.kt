@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProTextField
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController

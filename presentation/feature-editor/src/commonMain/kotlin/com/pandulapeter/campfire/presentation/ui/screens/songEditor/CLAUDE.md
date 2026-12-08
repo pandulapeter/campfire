@@ -56,32 +56,19 @@ key leaves numbers nothing to count from.
 
 ## Pasting a chord sheet
 
-- An edit bringing two non-blank lines or more (a one-line paste looks like a keyboard's committed word) has its chords
-  over lyrics converted (headings as sections, no title guessed) unless it lands in a tab, a grid, or delegated
-  notation; then the whole song is prettified, caret kept (tested). One undo step with the paste; never the editor's
-  own edits; nothing past 50,000 characters.
+- A pasted chord sheet is converted by the field itself (`ui/chordProField`).
 - **Chords above the lyrics** (`ChordLinesAboveBanner`): bracketed chords typed on a line of their own, spaced out over
   a lyric (`:libs:chordpro`'s `ChordProChordLinesAbove`), bring a card under the bar, laid out as Use the whole page's,
   whose action sets them into the lyric lines (one undo step) and whose close button keeps them for this editor; the
   menu's Prettify moves them too, so a closed card is never the only way. Asked, never done (not after a paste either):
   an indented row of chords may be an instrumental bar. The card does not look past 50,000 characters.
-- A change of the whole text into the whole text is first narrowed to what differs: the web reports a typed character
-  that way, which would otherwise read as a paste of the song. A paste over the whole text (Select all) cannot be told
-  from a keystroke, so it loses the lines it shares with the old text at either end.
 
 ## The field and panes
 
-- A `BasicTextField` scrolled by a surrounding `verticalScroll` and `horizontalScroll`, not its own `scrollState` (which
-  cannot hold room after the last line). **It never wraps**: tab staff lines must stay one screen line each. Margins and
-  the bottom room are the field's decorator, so presses there place the caret.
-- **One `textDirection` for the whole field**, the song's: Skia resolves one for the whole text, and inserted marks
-  would shift every offset the layout reports. Left and Right follow each line's own direction (a directive, `#`, tab,
-  grid, or delegated line is left to right, a lyric or comment by its letters); only character steps are answered,
-  word and line steps stay the platform's. A letterless row of a right-to-left song shows reversed in the editor only.
-- Both panes run under the navigation bar and fade out over it (`fadingOverNavigationBar`); the field not while the
-  keyboard is past the bar, where it ends at the keyboard.
-- Only the keyboard is excluded outside the scroll, read during layout. The preview lays out against a height ignoring
-  the keyboard, so sliding it moves neither pane's composition nor the columns.
+- The field is `:presentation:song-view`'s `ChordProTextField` (`ui/chordProField`, whose `CLAUDE.md` holds its rules).
+- Both panes run under the navigation bar and fade out over it (`fadingOverNavigationBar`).
+- The preview lays out against a height ignoring the keyboard, so sliding it moves neither pane's composition nor the
+  columns.
 - Scroll states live next to the `TextFieldState`, not in the panes, which are recomposed from scratch when Edit,
   Preview, and Split change places. The panes are `weight(1f)`, not `fillMaxSize()`, or a long song overflows instead
   of scrolling.
@@ -94,11 +81,10 @@ key leaves numbers nothing to count from.
   spelling are taken off (a span only loses what sets it), else `<b>`, `<i>`, or `<u>` wraps it, line by line, since
   markup is read within one. Only where the parser reads markup (a lyric line, a comment's value); a tab, grid,
   delegated, other directive, Campfire 3 heading (`{c: Verse 1}` with no environment open), or `#` line is left alone.
-- Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour.
-- **What abc2svg complains about in a tune is too** (`rememberAbcProblems`): each tune is engraved for its messages
-  half a second after typing stops, apart from the preview (whose tune is the reader's, a part or no title), so the
-  positions are the text's; the marks follow edits made since, those inside one dropped until the next check. The page is
-  `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
+- **What abc2svg complains about in a tune is drawn in the error colour** (`rememberAbcProblems`): each tune is
+  engraved for its messages half a second after typing stops, apart from the preview (whose tune is the reader's, a
+  part or no title), so the positions are the text's; the marks follow edits made since, those inside one dropped until
+  the next check. The page is `AbcRenderer.TEXT_LINE_WIDTH` wide, so only the text breaks lines.
 
 ## Preview
 

@@ -9,11 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.search
 
+import com.pandulapeter.campfire.presentation.ui.chordProField.SearchHighlights
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.replaceMatches
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -36,17 +36,6 @@ internal enum class EditorSearchMode {
 
 /** The sheet mode saved by [EditorSearch.saver], or no sheet where a previous version named one no longer known. */
 internal fun editorSearchModeNamed(name: String) = EditorSearchMode.entries.firstOrNull { it.name == name }
-
-/**
- * Every occurrence of what is searched for, for the field to draw behind the text, and the one the search is at, for it
- * to draw differently and scroll into view.
- */
-@Immutable
-internal class SearchHighlights(
-    val matchStarts: List<Int>,
-    val length: Int,
-    val currentIndex: Int,
-)
 
 /**
  * The editor's Find and Find and replace: what is searched for and what it is replaced with, kept from one opening to

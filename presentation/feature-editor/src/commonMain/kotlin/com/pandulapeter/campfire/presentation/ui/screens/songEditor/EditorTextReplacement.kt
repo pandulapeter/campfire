@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.chordProField.LONG_DOCUMENT_LENGTH
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.toolbar.insert
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.TextFieldState
@@ -90,9 +91,3 @@ internal fun TextFieldState.replaceMatches(starts: List<Int>, length: Int, repla
         selection = TextRange(starts.first())
     }
 }
-
-/**
- * What the editor takes for a long document: 100 KB as a saved state writes it, several times the longest song
- * and a tenth of what the transaction has room for.
- */
-internal const val LONG_DOCUMENT_LENGTH = 50_000

@@ -16,12 +16,6 @@ kotlin {
         commonMain.dependencies {
             // The preview engraves ABC tunes as song details does.
             implementation(project(":libs:abc:api"))
-            // A paste into the editor is read as a chord sheet where it is one.
-            implementation(project(":libs:chord-sheet"))
-        }
-        desktopTest {
-            // The arrow keys' properties are checked over the song corpus :libs:chordpro's own round trips run over.
-            resources.srcDir(rootProject.file("libs/chordpro/src/desktopTest/resources"))
         }
     }
 }

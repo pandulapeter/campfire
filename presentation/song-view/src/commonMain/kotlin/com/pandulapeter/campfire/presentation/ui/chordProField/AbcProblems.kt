@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+package com.pandulapeter.campfire.presentation.ui.chordProField
 
 import com.pandulapeter.campfire.abc.api.AbcMessage
 import com.pandulapeter.campfire.chordpro.edit.ChordProAbcTunes
@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProAbcTunes
  * A check runs a while after typing stops, so the field shows a newer text most of the time: [rangesIn] carries the
  * ranges over to it, those of the stretch that changed dropped until the next check.
  */
-internal class AbcProblems(
+class AbcProblems(
     val text: String,
     val ranges: List<IntRange>,
 ) {

@@ -67,7 +67,8 @@ browser as well (step 7).
 
 ## Where it hooks in today
 
-- `editor/ChordProTextField.kt`: the `BasicTextField(state = textFieldState, …)`, its scroll containers
+- `ChordProTextField.kt` (now `:presentation:song-view`'s `ui/chordProField`, as are `PastedTextFormatting`, the arrow
+  keys, and `ChordProOutputTransformation`): the `BasicTextField(state = textFieldState, …)`, its scroll containers
   (`bounceVerticalScroll`, `bounceHorizontalScroll`), `fieldModifier` (the content layout inside both scrolls),
   `inputTransformation = PastedTextFormatting`, `onTextLayout` into `TextLayoutHolder`, `cursorBrush`, the
   decorator's start padding (`contentPadding` start + 16dp), and `revealOffset` for scrolling to an offset.

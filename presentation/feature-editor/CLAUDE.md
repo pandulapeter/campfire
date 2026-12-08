@@ -9,7 +9,7 @@
 -->
 # :presentation:feature-editor
 
-The song editor (`ui/screens/songEditor`): the text field and its toolbar, its search, the preview, and the pictures
-and attachments it adds. The editor's session (its draft, kept against process death, and Save) is
-`:presentation:state`'s `ui/state/editor`; the screen's rules are in `ui/screens/songEditor/CLAUDE.md` and the
-packages under it.
+The song editor (`ui/screens/songEditor`): the toolbar over its text field (`:presentation:song-view`'s
+`ui/chordProField`), its search, the preview, and the pictures and attachments it adds. The editor's session (its draft,
+kept against process death, and Save) is `:presentation:state`'s `ui/state/editor`; the screen's rules are in
+`ui/screens/songEditor/CLAUDE.md` and the packages under it.

@@ -7,10 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songEditor
+package com.pandulapeter.campfire.presentation.ui.chordProField
 
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.EditorSearch
-import com.pandulapeter.campfire.presentation.ui.screens.songEditor.search.SearchHighlights
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -81,23 +79,23 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
  * around it is a focus group, so a focus callback or requester outside it would see that group rather than the field.
  * @param text The text of [textFieldState] as one string, the editor's copy of it, which the highlighting reads rather
  *   than copying the text again.
- * @param textDirection The direction the song in [text] is read in ([rememberEditorTextDirection]), kept beside [text]
- *   by the editor, so that a pane switch composing the field afresh never parses the song again.
+ * @param textDirection The direction the song in [text] is read in (the editor's `rememberEditorTextDirection`), kept
+ *   beside [text] by the editor, so that a pane switch composing the field afresh never parses the song again.
  * @param scrollState How far the field is scrolled down, hoisted so that it survives the pane being composed again.
  * @param horizontalScrollState How far the field is scrolled sideways, hoisted for the same reason.
  * @param searchHighlights The matches of the editor's search while its sheet is open, drawn behind the text; the current
  *   one is scrolled into view whenever it changes, since the field has no focus under the sheet to follow it with.
- * @param abcProblems What the notation engine reported about the tunes in [text] ([rememberAbcProblems]), drawn in the
- *   error colour.
- * @param searchSheetTop Where the search sheet's top edge is on the screen ([EditorSearch.sheetTop]), above which the
- *   current match is revealed, or null while there is no sheet laid out.
- * @param selectionReveals Asks for the selection to be scrolled into view ([TypingRequest.reveals]), once the field has
- *   stopped changing its height: the keyboard asked for with it slides in over several frames, and the line has to end
- *   up above where it stops.
+ * @param abcProblems What the notation engine reported about the tunes in [text] (the editor's `rememberAbcProblems`),
+ *   drawn in the error colour.
+ * @param searchSheetTop Where the search sheet's top edge is on the screen (the editor's `EditorSearch.sheetTop`), above
+ *   which the current match is revealed, or null while there is no sheet laid out.
+ * @param selectionReveals Asks for the selection to be scrolled into view (the editor's `TypingRequest.reveals`), once
+ *   the field has stopped changing its height: the keyboard asked for with it slides in over several frames, and the
+ *   line has to end up above where it stops.
  */
 @OptIn(FlowPreview::class)
 @Composable
-internal fun ChordProTextField(
+fun ChordProTextField(
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
     textFieldState: TextFieldState,

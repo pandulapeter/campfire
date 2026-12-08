@@ -10,6 +10,7 @@
 # :presentation:song-view
 
 A song drawn, on screen and on paper: the song view and its grid, pages, and strip (`ui/songView`), its layout
-(`ui/songLayout`), staff notation (`ui/notation`), the PDF (`ui/print`), and what every screen shares (the `ui/screens`
-package itself, which draws the Preferences pill). The highest shared module: every feature depends on it, and through
-it on the rest. Each package's rules are in its own `CLAUDE.md`.
+(`ui/songLayout`), staff notation (`ui/notation`), the PDF (`ui/print`), the ChordPro text field and its highlighting
+(`ui/chordProField`), and what every screen shares (the `ui/screens` package itself, which draws the Preferences pill).
+The highest shared module: every feature depends on it, and through it on the rest. Each package's rules are in its own
+`CLAUDE.md`.
