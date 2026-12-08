@@ -17,7 +17,7 @@
   Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard, `toggleMetronomeByKey`).
   Under it the page, within the 360 × 640 dp budget (the pill is no taller than the play button).
 - **Visual or Text**, one choice for the page (`BackingViewToggle`, a `SegmentedChoice` in a row of its own under the
-  controls, which have no width left at 360 dp; the device's, `UserPreferences.isBackingTextShown`), fading through.
+  controls, which have no width left at 360 dp; the device's, `UserPreferences.isBackingTextShown`), switched unfaded.
   Breadcrumbs: the view picked.
 - **Visual: two things, one page, both in sight** (the owner's, over tabs): **Groove** (the step grid) over **Chart**
   (the tempo, the key, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under

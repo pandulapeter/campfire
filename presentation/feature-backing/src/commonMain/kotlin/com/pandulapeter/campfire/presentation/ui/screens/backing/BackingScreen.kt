@@ -11,12 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -146,13 +142,10 @@ fun BackingScreen(
             },
             contentPadding = contentPadding,
         )
-        // Fades through rather than crossfading: the field and the page hold nothing in common to carry over.
-        AnimatedContent(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            targetState = isTextShown,
-            transitionSpec = { fadeIn(tween(delayMillis = VIEW_FADE_MILLIS)) togetherWith fadeOut(tween(VIEW_FADE_MILLIS)) },
-        ) { isText ->
-            if (isText) {
+        // Switched at once: the field and the page hold nothing in common to carry over, and fading through both only
+        // delays the side asked for.
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            if (isTextShown) {
                 BackingTextPane(
                     draft = draft,
                     onTyped = edits::type,
@@ -217,9 +210,6 @@ private fun BackingVisualPage(
         contentPadding = contentPadding.only(start = true, end = true),
     )
 }
-
-/** How long each half of the fade between Visual and Text takes. */
-private const val VIEW_FADE_MILLIS = 150
 
 /** The style and time signature pills, each pick written into the draft; a style picked clears the session's mix. */
 @Composable
