@@ -44,9 +44,6 @@ What's planned for Campfire, grouped by area.
   added; every change written into the ChordPro text the other tab shows, with Undo and Redo shared between the two.
   The chart's controls and the text field it reuses live in `:presentation:song-view` once step 8 of the backing plan
   moves them there.
-- **Strum patterns in the Backing screen's grid**: step tokens for an upstroke and a muted chuck, so a guitar (or any
-  strummed track) can be given a pattern like D-DU-UDU by hand, heard as the song's own strum row (`|S`) is today; and
-  perhaps the chord lane editing a grid's strum row, so a track following it (`strum`) can be added and shaped there.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 

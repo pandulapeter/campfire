@@ -795,6 +795,14 @@ section while practicing it.
     takes a new directive name (`backing/CLAUDE.md`, "Later versions").
   - **The track sheet keeps its instrument row** for a track of an unknown instrument, so a typed `kik:` stays fixable;
     a fill's header (`kick fill:`) shows the name the user would be overwriting.
+- **Strum patterns on the step grid** (the owner's, 2026-12-08): a step track cannot say a stroke's direction, so
+  a guitar's D-DU-UDU is only downstrokes today, while a song's strum row (`|S`, a track on `strum`) plays its
+  upstrokes softer and its muted strokes as a chuck. Two step tokens join the format, an upstroke and a muted stroke
+  (stored values, picked in this step and tested as step 2's), struck as `strumSoundsOf` strikes the strum row's, and
+  offered in a strummed track's cell dropdown. An older reader takes them as steps it cannot read (rests, the track not
+  editable there): it plays less and loses nothing. Then whether the chord lane shows and edits a grid's strum row,
+  which would give a `strum` track a use on the groovebox (today the lane leaves the row out, so one plays plain
+  downstrokes, and the built-in Strum style is written in steps instead); a track on `strum` stays addable only if it does.
 - **Swing**: a style's `swing` (a share of the off-beat's delay, eighths or sixteenths, as the style's resolution
   says), written in the file since it is the music's; the arranger moves the off-beat steps, humanizing still only
   later. A control on the groovebox beside the time signature.
