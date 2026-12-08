@@ -304,7 +304,7 @@ internal class DropboxSyncProvider(
 
     override suspend fun createSharedLink(shareId: String) = sharing.createLink(sharedFilePath(shareId))
 
-    override suspend fun deleteSharedFile(shareId: String) = sharing.delete(sharedFilePath(shareId))
+    override suspend fun deleteSharedFile(shareId: String, linkParts: List<String>) = sharing.delete(sharedFilePath(shareId))
 
     override suspend fun hasSharedFile(shareId: String, linkParts: List<String>) = sharing.exists(sharedFilePath(shareId))
 

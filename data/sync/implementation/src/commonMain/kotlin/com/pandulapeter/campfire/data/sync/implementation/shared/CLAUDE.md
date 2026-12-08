@@ -35,8 +35,8 @@
     (connected, or `ConnectionFailed` with credentials; a failed first connection stores none, and nothing would forget
     what it noted), since another device may have shared the item since the mirror was read. A deletion the mirror (as
     the journal would leave it) does not name is a `StopItem` by name, a deleted library adds a `StopAll`; both are
-    resolved against the list when applied, which the applier then reads first. Without credentials, only what the
-    mirror names is noted.
+    resolved against the list when applied, which the applier then reads first (for any stop). Without credentials,
+    only what the mirror names is noted.
   - A `Rename` names its share (`shareId`) where the mirror knew it, and moves only that one. Accepted edges: a
     `StopAll` applied late also stops a share another device made after the deletion; a `Rename` without a `shareId`
     matches by name, so one applied late also moves another device's new share of a new item under the old name. This
@@ -59,7 +59,9 @@
 - Whatever fails after the upload deletes the copy again, best effort, only where the list surely does not name it: the
   edit, its re-read where it threw or was contended, and that decision run as one `NonCancellable` block; a copy nothing
   could tell about is kept (a leftover at worst).
-- **Stop sharing** deletes the copy before the entry, so no entry goes while its link works. **Stop sharing everything**
+- **Stop sharing** deletes the copy before the entry, so no entry goes while its link works. Every deletion of a copy
+  passes the link parts its entry names (`SyncFolder.deleteSharedFile`), by which Google Drive finds a copy no listing
+  or folder search shows yet; only a leftover no entry names is asked without. **Stop sharing everything**
   (`stopSharingEverythingNow`) deletes every copy the listing or the list names (failed shares' leftovers included),
   then removes the entries of those it deleted, after a failure too. Where that edit fails once the copies are gone,
   both note a `Stop` per share in the journal instead of failing, so the dead links show as stopped and the next run (or

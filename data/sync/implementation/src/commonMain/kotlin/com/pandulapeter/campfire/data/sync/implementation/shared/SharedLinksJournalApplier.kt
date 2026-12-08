@@ -47,9 +47,10 @@ internal class SharedLinksJournalApplier(
         val applied = mutableListOf<SharedLinksJournal.Entry>()
         val failure = failureOf("apply the shared links journal") {
             val pending = journal.load()
-            // Only a stop by name or of everything needs the list to say which shares it stops; the final edit reads it
-            // again, and removes by id, so a list that changes in between is still edited right.
-            val document = if (pending.any { it is SharedLinksJournal.Entry.StopItem || it == SharedLinksJournal.Entry.StopAll }) {
+            // Only a stop needs the list: to say which shares a stop by name or of everything stops, and the link of each,
+            // by which a service may find a copy no listing shows yet. The final edit reads it again, and removes by id, so
+            // a list that changes in between is still edited right.
+            val document = if (pending.any { it !is SharedLinksJournal.Entry.Rename }) {
                 when (val read = registry.read(folder)) {
                     is SharedLinksRegistry.Read.Readable -> read.document
                     is SharedLinksRegistry.Read.FromNewerVersion -> return@whileApplying null
@@ -94,6 +95,6 @@ internal class SharedLinksJournalApplier(
  * leave a working link that no screen shows any more. A stop that finds nothing to stop has nothing to do.
  */
 internal suspend fun SharedCopyChanges.takeFromJournal(entry: SharedLinksJournal.Entry, folder: SyncFolder, document: SharedLinksDocument) {
-    stoppedBy(entry, document).forEach { shareId -> folder.deleteSharedCopy(shareId) }
+    stoppedBy(entry, document).forEach { shareId -> folder.deleteSharedCopy(shareId, document.linkPartsOf(shareId)) }
     take(entry, document)
 }

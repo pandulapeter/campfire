@@ -140,9 +140,10 @@ internal class SharedCopySync(
         if (changes.applyTo(document) != document || uploaded.isNotEmpty()) {
             // Any read naming a share no more, or naming its copy gone, is final, whatever the edit then answers: an entry
             // once gone never comes back, and a link whose copy was deleted never serves one uploaded again (measured).
-            val stoppedElsewhere = mutableSetOf<String>()
+            val stoppedElsewhere = mutableMapOf<String, List<String>>()
             val edit = registry.edit(folder) { current ->
-                stoppedElsewhere += uploaded.filter { shareId -> current.links.none { it.shareId == shareId && !it.copyMissing } }
+                uploaded.filter { shareId -> current.links.none { it.shareId == shareId && !it.copyMissing } }
+                    .forEach { shareId -> stoppedElsewhere[shareId] = document.linkPartsOf(shareId) }
                 SharedLinksRegistry.Change(document = changes.applyTo(current).takeIf { it != current }, result = Unit)
             }
             folder.deleteStoppedCopies(stoppedElsewhere, logger)

@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.data.model.share.SharedLinkKind
 internal class SharedCopyChanges {
 
     private val renames = mutableListOf<SharedLinksJournal.Entry.Rename>()
-    private val removals = mutableSetOf<String>()
+    private val removals = mutableMapOf<String, List<String>>()
     private val updates = mutableMapOf<String, (SharedLinksEntry) -> SharedLinksEntry>()
 
     /**
@@ -31,12 +31,16 @@ internal class SharedCopyChanges {
         renames += SharedLinksJournal.Entry.Rename(from = from, to = to, shareId = shareId)
     }
 
-    fun remove(shareId: String) {
-        removals += shareId
+    /** Takes the share [shareId] out, [linkParts] being those its entry names, for deleting its copy again. */
+    fun remove(shareId: String, linkParts: List<String>) {
+        removals[shareId] = linkParts
     }
 
-    /** The shares these changes stop, whose copies are deleted again once the list is written without them. */
-    val removed: Set<String> get() = removals
+    /**
+     * The shares these changes stop, with their link parts, whose copies are deleted again once the list is written
+     * without them.
+     */
+    val removed: Map<String, List<String>> get() = removals
 
     /**
      * What [entry] of this device's journal changes in the registry, resolved against [document] as the entries taken
@@ -44,7 +48,7 @@ internal class SharedCopyChanges {
      */
     fun take(entry: SharedLinksJournal.Entry, document: SharedLinksDocument) = when (entry) {
         is SharedLinksJournal.Entry.Rename -> rename(from = entry.from, to = entry.to, shareId = entry.shareId)
-        else -> stoppedBy(entry, document).forEach(::remove)
+        else -> stoppedBy(entry, document).forEach { shareId -> remove(shareId, document.linkPartsOf(shareId)) }
     }
 
     /**
@@ -76,7 +80,7 @@ internal class SharedCopyChanges {
                     if (isRenamed) renamed.copy(fileName = rename.to) else renamed
                 }
             }
-            .filterNot { it.shareId in removals }
+            .filterNot { it.shareId in removals.keys }
             .map { entry -> updates[entry.shareId]?.invoke(entry) ?: entry },
     )
 }

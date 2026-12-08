@@ -72,11 +72,13 @@ internal class DriveSharing(
     /**
      * Deleted for good, which ends the link at once (S4); already gone is deleted. Looked for in every shared folder Drive
      * finds by its mark too: while there are two library folders, the list of shares is the two lists merged, so a share
-     * stopped here may have its copy in the other library, which this process may not have found yet.
+     * stopped here may have its copy in the other library, which this process may not have found yet. [linkParts], where
+     * the caller knows them, hold the id the link serves, which is asked by too: a listing lags a move, and the search
+     * for marked folders may miss one for a while, so a fresh process may find the copy by nothing else.
      */
-    suspend fun delete(shareId: String) {
+    suspend fun delete(shareId: String, linkParts: List<String>) {
         nameOf(shareId)
-        (liveCopies(shareId) + copiesElsewhere(shareId)).distinctBy { it.id }.forEach { copy ->
+        (liveCopies(shareId, linkedIdOf(linkParts)) + copiesElsewhere(shareId)).distinctBy { it.id }.forEach { copy ->
             requests.delete(copy.id)
             view.trashed(DriveRole.Shared, copy.id)
         }
@@ -85,8 +87,10 @@ internal class DriveSharing(
     /** [linkParts], where the caller knows them, hold the id the link serves, which is asked by too. */
     suspend fun exists(shareId: String, linkParts: List<String>): Boolean {
         nameOf(shareId)
-        return liveCopies(shareId, linkedId = linkParts.singleOrNull()?.takeIf(FILE_ID::matches)).isNotEmpty()
+        return liveCopies(shareId, linkedId = linkedIdOf(linkParts)).isNotEmpty()
     }
+
+    private fun linkedIdOf(linkParts: List<String>) = linkParts.singleOrNull()?.takeIf(FILE_ID::matches)
 
     /**
      * Asked of the copies alone, never answered from a listing that may leave one out (a copy missing once marks its

@@ -220,9 +220,12 @@ interface SyncFolder {
 
     /**
      * Deletes the shared copy [shareId], which ends its link for good: a copy uploaded again under the same id is not
-     * served by the old link. A copy that is already gone counts as deleted.
+     * served by the old link. A copy that is already gone counts as deleted. [linkParts] are those [createSharedLink]
+     * answered for it, as the caller stored them (empty where it knows none): a service that addresses a copy by an id
+     * deletes by it too, as [hasSharedFile] asks by it, since a copy no listing shows yet must not keep serving its link
+     * once its share is stopped.
      */
-    suspend fun deleteSharedFile(shareId: String)
+    suspend fun deleteSharedFile(shareId: String, linkParts: List<String>)
 
     /**
      * Whether the shared copy [shareId] is in the folder now, asked of the copy alone rather than read from a listing:

@@ -89,6 +89,7 @@ internal class SharedLinksRepositoryImpl(
         val shareId = ShareIds.generate()
         var isUploaded = false
         var isKept = false
+        var linkParts = emptyList<String>()
         return try {
             val built = firstCopyOf(kind, fileName) ?: return CreateShareResult.Missing
             // Anyone opening the link takes the copy in as an import, which an older version refuses past the limit.
@@ -99,7 +100,7 @@ internal class SharedLinksRepositoryImpl(
                 RemoteWriteResult.Conflict -> return CreateShareResult.Failed(SharingFailure.UNKNOWN)
             }
             val link = when (val result = folder.createSharedLink(shareId)) {
-                is SharedLinkResult.Created -> result
+                is SharedLinkResult.Created -> result.also { linkParts = it.parts }
                 SharedLinkResult.NotPublic -> return CreateShareResult.Failed(SharingFailure.NOT_PUBLIC)
                 SharedLinkResult.Refused -> return CreateShareResult.Failed(SharingFailure.REFUSED)
             }
@@ -171,7 +172,7 @@ internal class SharedLinksRepositoryImpl(
             if (isUploaded && !isKept) {
                 withContext(NonCancellable) {
                     failureOf("delete the unused shared copy $shareId") {
-                        folder.deleteSharedFile(shareId)
+                        folder.deleteSharedFile(shareId, linkParts)
                         null
                     }
                 }
@@ -230,12 +231,14 @@ internal class SharedLinksRepositoryImpl(
         val folder = connectedFolder() ?: return@whileApplying SharingFailure.NOT_CONNECTED
         // The copy goes first: an entry removed with its copy left behind would leave a working link that no screen shows
         // any more.
+        // By the link the screen showed too, which a service may find the copy by where no listing shows it yet.
+        val linkParts = mirror.load().document.linkPartsOf(shareId)
         failureOf("stop sharing $shareId") {
-            folder.deleteSharedCopy(shareId)
+            folder.deleteSharedCopy(shareId, linkParts)
             null
         }?.let { return@whileApplying it }
         environment.logger.log("Sharing: the stopped link's copy is deleted, removing it from the list")
-        removeStopped(folder, setOf(shareId)).also { failure -> if (failure == null) environment.logger.log("Sharing: the stopped link is off the list") }
+        removeStopped(folder, mapOf(shareId to linkParts)).also { failure -> if (failure == null) environment.logger.log("Sharing: the stopped link is off the list") }
     }
 
     override suspend fun followRename(kind: SharedLinkKind, fileName: String, newFileName: String) = note("note the rename of $fileName") {
@@ -323,17 +326,18 @@ internal class SharedLinksRepositoryImpl(
     override suspend fun stopSharingEverythingNow(): SharingFailure? = journal.whileApplying {
         // Under the step's lock, as in stopSharing: no step that read the list before the stop uploads a copy afterwards.
         val folder = connectedFolder() ?: return@whileApplying SharingFailure.NOT_CONNECTED
-        val stopped = mutableSetOf<String>()
+        val stopped = mutableMapOf<String, List<String>>()
         val failure = failureOf("stop sharing everything") {
-            // The listing finds the copies no list names; the list finds those a listing taken a moment earlier missed.
-            val listed = folder.list().sharedFiles.map { it.shareId }
+            // The listing finds the copies no list names; the list finds those a listing taken a moment earlier missed,
+            // each by its link too. A copy only the listing shows has no link to ask by.
+            val listed = folder.list().sharedFiles.associate { it.shareId to emptyList<String>() }
             val registered = when (val read = registry.read(folder)) {
-                is SharedLinksRegistry.Read.Readable -> read.document.links.map { it.shareId }
+                is SharedLinksRegistry.Read.Readable -> read.document.links.associate { it.shareId to it.linkParts }
                 is SharedLinksRegistry.Read.FromNewerVersion -> return@failureOf SharingFailure.NEWER_VERSION
             }
-            (listed + registered).distinct().forEach { shareId ->
-                folder.deleteSharedCopy(shareId)
-                stopped += shareId
+            (listed + registered).forEach { (shareId, linkParts) ->
+                folder.deleteSharedCopy(shareId, linkParts)
+                stopped[shareId] = linkParts
             }
             null
         }
@@ -345,17 +349,18 @@ internal class SharedLinksRepositoryImpl(
     }
 
     /**
-     * Removes the entries of [stopped], shares whose copies are already deleted, from the list. Their links work no
+     * Removes the entries of [stopped], shares whose copies are already deleted (by id, with their link parts), from the
+     * list. Their links work no
      * more whatever happens here, so a list that cannot be edited leaves their stops to the journal, which the next run
      * (or the next share, first) finishes, and they show as stopped meanwhile: only where even the journal cannot be
      * written is the list's failure answered, and stopping again finds the copies gone and edits the list.
      */
-    private suspend fun removeStopped(folder: SyncFolder, stopped: Set<String>): SharingFailure? {
+    private suspend fun removeStopped(folder: SyncFolder, stopped: Map<String, List<String>>): SharingFailure? {
         val failure = failureOf("remove the stopped shares from the list") {
             val edit = registry.edit(folder) { document ->
                 SharedLinksRegistry.Change(
-                    document = document.takeIf { it.links.any { entry -> entry.shareId in stopped } }
-                        ?.let { it.copy(links = it.links.filterNot { entry -> entry.shareId in stopped }) },
+                    document = document.takeIf { it.links.any { entry -> entry.shareId in stopped.keys } }
+                        ?.let { it.copy(links = it.links.filterNot { entry -> entry.shareId in stopped.keys }) },
                     result = Unit,
                 )
             }
@@ -370,7 +375,7 @@ internal class SharedLinksRepositoryImpl(
                 describe = { "Could not note the stopped shares for the next run: ${it::class.simpleName}" },
                 fallback = { false },
             ) {
-                journal.append(stopped.map(SharedLinksJournal.Entry::Stop))
+                journal.append(stopped.keys.map(SharedLinksJournal.Entry::Stop))
                 true
             }
         }

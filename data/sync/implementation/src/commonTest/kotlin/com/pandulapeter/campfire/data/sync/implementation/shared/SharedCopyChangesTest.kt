@@ -45,7 +45,7 @@ class SharedCopyChangesTest {
         changes.take(SharedLinksJournal.Entry.Rename(from = "a.cho", to = "c.cho"), document)
         assertEquals(listOf(), changes.stoppedBy(SharedLinksJournal.Entry.StopItem(kind = SONG, fileName = "a.cho"), document))
         changes.take(SharedLinksJournal.Entry.StopItem(kind = SONG, fileName = "C.cho"), document)
-        assertEquals(setOf("s1"), changes.removed)
+        assertEquals(setOf("s1"), changes.removed.keys)
         assertEquals(listOf("s2"), changes.applyTo(document).links.map { it.shareId })
     }
 
@@ -59,7 +59,7 @@ class SharedCopyChangesTest {
 
     @Test
     fun `a stop names its share and a stop of everything every share the renamed list holds`() {
-        val changes = SharedCopyChanges().apply { remove("s1") }
+        val changes = SharedCopyChanges().apply { remove("s1", emptyList()) }
         val document = document(entry("s1", "a.cho"), entry("s2", "b.cho"), entry("s3", "c.cho"))
         assertEquals(listOf("s9"), changes.stoppedBy(SharedLinksJournal.Entry.Stop(shareId = "s9"), document))
         assertEquals(listOf("s2", "s3"), changes.stoppedBy(SharedLinksJournal.Entry.StopAll, document))
@@ -71,7 +71,7 @@ class SharedCopyChangesTest {
         val changes = SharedCopyChanges().apply {
             update("s1") { it.copy(title = "Gone") }
             update("s2") { it.copy(title = it.fileName) }
-            remove("s1")
+            remove("s1", emptyList())
             rename(from = "b.cho", to = "d.cho", shareId = "s2")
         }
         val written = changes.applyTo(document(entry("s1", "a.cho"), entry("s2", "b.cho")))
@@ -91,7 +91,7 @@ class SharedCopyChangesTest {
     fun `changes naming a share that is gone leave the list as it is and apply twice the same`() {
         val changes = SharedCopyChanges().apply {
             rename(from = "x.cho", to = "y.cho", shareId = "s9")
-            remove("s8")
+            remove("s8", emptyList())
             update("s7") { it.copy(title = "Changed") }
         }
         val document = document(entry("s1", "a.cho", title = "T"))

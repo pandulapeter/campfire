@@ -360,6 +360,24 @@ class SharedLinksRepositoryImplTest {
     }
 
     @Test
+    fun `a stop deletes the copy by the link its entry names - from Stop sharing and from a deleted item alike`() = runTest {
+        val provider = FakeSyncProvider()
+        val repository = repository(provider)
+        val stopped = assertIs<CreateShareResult.Shared>(repository.share(SharedLinkKind.SONG, "stopped.cho", "Stopped")).share
+        val deleted = assertIs<CreateShareResult.Shared>(repository.share(SharedLinkKind.SONG, "deleted.cho", "Deleted")).share
+        val linkParts = registry(provider).links.associate { it.shareId to it.linkParts }
+
+        assertNull(repository.stopSharing(stopped.shareId))
+        repository.stopSharingDeleted(SharedLinkKind.SONG, "deleted.cho")
+        runCurrent()
+
+        assertEquals(listOf("id-${stopped.shareId}", "key"), provider.sharedDeletionLinkParts[stopped.shareId])
+        assertEquals(linkParts[deleted.shareId], provider.sharedDeletionLinkParts[deleted.shareId])
+        assertEquals(listOf("id-${deleted.shareId}", "key"), linkParts[deleted.shareId])
+        assertTrue(provider.sharedFiles.isEmpty())
+    }
+
+    @Test
     fun `a share whose copy cannot be deleted says why and stays listed and working`() = runTest {
         val failures = listOf(
             SyncNetworkException("offline") to SharingFailure.NETWORK,

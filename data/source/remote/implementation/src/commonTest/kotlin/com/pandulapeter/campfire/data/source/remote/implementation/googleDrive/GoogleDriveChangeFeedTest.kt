@@ -77,7 +77,7 @@ class GoogleDriveChangeFeedTest {
         val cursor = device.list().cursor!!
         device.delete(listOf(RemoteDeletion(SONGS, "song.cho", song)))
         device.uploadSharedFile("share1", "zip2".encodeToByteArray(), expectedRevision = copy)
-        device.deleteSharedFile("share1")
+        device.deleteSharedFile("share1", linkParts = emptyList())
         val changes = device.changesSince(cursor)
         assertEquals(expected = listOf(RemoteChanges.DeletedFile(SONGS, "song.cho")), actual = changes.deletedFiles)
         assertTrue(changes.files.isEmpty())
@@ -117,7 +117,7 @@ class GoogleDriveChangeFeedTest {
         val cursor = device.list().cursor!!
         val other = drive.provider().also { it.list() }
         written(other.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
-        other.deleteSharedFile("share1")
+        other.deleteSharedFile("share1", linkParts = emptyList())
         assertTrue(device.changesSince(cursor).isEmpty())
     }
 

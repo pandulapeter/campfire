@@ -382,7 +382,7 @@ class GoogleDriveCallsTest {
     fun `a shared copy that is gone answers a conflict rather than a new file with a dead link`() = runTest {
         val device = drive.provider().also { it.list() }
         val first = written(device.uploadSharedFile("share1", "zip1".encodeToByteArray(), expectedRevision = null))
-        device.deleteSharedFile("share1")
+        device.deleteSharedFile("share1", linkParts = emptyList())
         assertEquals(expected = RemoteWriteResult.Conflict, actual = device.uploadSharedFile("share1", "zip2".encodeToByteArray(), expectedRevision = first))
         assertTrue(drive.allFiles().none { it.name == "share1.zip" })
     }
@@ -411,7 +411,7 @@ class GoogleDriveCallsTest {
         val revision = written(device.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
         drive.hiddenFromListings += DriveRevision.idOf(revision)
         assertTrue(device.hasSharedFile("share1", linkParts = emptyList()))
-        device.deleteSharedFile("share1")
+        device.deleteSharedFile("share1", linkParts = emptyList())
         assertFalse(device.hasSharedFile("share1", linkParts = emptyList()))
     }
 
@@ -442,7 +442,7 @@ class GoogleDriveCallsTest {
         drive.missedBySearch += drive.allFiles().filter { it.isFolder }.map { it.id }
         val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
         drive.missedBySearch.clear()
-        device.deleteSharedFile("share1")
+        device.deleteSharedFile("share1", linkParts = emptyList())
         assertEquals(expected = null, actual = drive.file(DriveRevision.idOf(revision)))
     }
 
@@ -456,6 +456,21 @@ class GoogleDriveCallsTest {
         assertTrue(fresh.hasSharedFile("share1", linkParts = listOf(DriveRevision.idOf(revision))))
         assertFalse(fresh.hasSharedFile("share1", linkParts = listOf(DriveRevision.idOf(song))))
         assertFalse(fresh.hasSharedFile("share1", linkParts = listOf("../x")))
+    }
+
+    @Test
+    fun `a fresh process whose listing leaves out a copy deletes it by the id its link serves and nothing another id names`() = runTest {
+        val revision = written(drive.provider().also { it.list() }.uploadSharedFile("share1", "zip".encodeToByteArray(), expectedRevision = null))
+        val song = written(drive.provider().also { it.list() }.upload(SONGS, "song.cho", "song".encodeToByteArray(), expectedRevision = null))
+        drive.hiddenFromListings += DriveRevision.idOf(revision)
+        val fresh = drive.provider().also { it.list() }
+        fresh.deleteSharedFile("share1", linkParts = listOf(DriveRevision.idOf(song)))
+        fresh.deleteSharedFile("share1", linkParts = listOf("../x"))
+        assertFalse(drive.file(DriveRevision.idOf(song))!!.trashed)
+        assertFalse(drive.file(DriveRevision.idOf(revision))!!.trashed)
+        fresh.deleteSharedFile("share1", linkParts = listOf(DriveRevision.idOf(revision)))
+        assertEquals(expected = null, actual = drive.file(DriveRevision.idOf(revision)))
+        assertFalse(drive.file(DriveRevision.idOf(song))!!.trashed)
     }
 
     @Test
@@ -473,6 +488,7 @@ class GoogleDriveCallsTest {
         assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = null) }
         assertFailsWith<IllegalArgumentException> { device.uploadSharedFile("../x", "zip".encodeToByteArray(), expectedRevision = "id:head") }
         assertFailsWith<IllegalArgumentException> { device.hasSharedFile("../x", linkParts = emptyList()) }
+        assertFailsWith<IllegalArgumentException> { device.deleteSharedFile("../x", linkParts = emptyList()) }
         assertEquals(expected = before, actual = drive.requests.size)
     }
 

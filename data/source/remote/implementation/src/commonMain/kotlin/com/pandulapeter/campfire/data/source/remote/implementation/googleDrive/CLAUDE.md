@@ -38,7 +38,7 @@ platform's keys are complete
   writer's look again (`DriveUploads.uploadDocument`) trashes its own and answers a conflict, and a listing trashes a
   loser replacing the kept one's base; a look meeting a version of another lineage answers written.
   The merged list names copies in either library's `shared/`, so `hasSharedFile` takes a copy by its link's id in any
-  live folder marked `shared`, and a stop deletes the copy in any such folder a mark search finds, besides its own.
+  live folder marked `shared`, and a stop deletes the copy by that id too, and in any such folder a mark search finds.
 - **Versions are files**: Drive has no conditional write. An edit creates a new file (`replaces=<old id>`), then trashes
   the old one marked `supersededBy=<new id>`; a revision is `<fileId>:<headRevisionId>`. A head that moved in between
   (a writer outside Campfire) untrashes the old one, marked `keptBeside=<new id>` in the same call (a merge's

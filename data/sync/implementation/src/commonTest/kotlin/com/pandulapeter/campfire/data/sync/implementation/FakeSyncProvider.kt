@@ -424,9 +424,13 @@ internal class FakeSyncProvider(
     /** Runs before a shared copy is deleted, which is where a test makes the service refuse it. */
     var onDeleteSharedFile: suspend (String) -> Unit = {}
 
-    override suspend fun deleteSharedFile(shareId: String) {
+    /** The link parts each deletion of a shared copy was asked with, by share id, the last one standing. */
+    val sharedDeletionLinkParts = mutableMapOf<String, List<String>>()
+
+    override suspend fun deleteSharedFile(shareId: String, linkParts: List<String>) {
         requireShareId(shareId)
         onDeleteSharedFile(shareId)
+        sharedDeletionLinkParts[shareId] = linkParts
         if (shareId in sharedFiles) recordHistory()
         sharedFiles -= shareId
     }

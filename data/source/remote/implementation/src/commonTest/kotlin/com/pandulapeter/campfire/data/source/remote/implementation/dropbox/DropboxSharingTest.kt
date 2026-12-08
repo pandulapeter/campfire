@@ -63,7 +63,7 @@ class DropboxSharingTest {
         val provider = dropboxProvider { error("No request was expected.") }
         assertFailsWith<IllegalArgumentException> { provider.uploadSharedFile("../songs/song", byteArrayOf(1), expectedRevision = null) }
         assertFailsWith<IllegalArgumentException> { provider.createSharedLink("") }
-        assertFailsWith<IllegalArgumentException> { provider.deleteSharedFile("a/b") }
+        assertFailsWith<IllegalArgumentException> { provider.deleteSharedFile("a/b", linkParts = emptyList()) }
     }
 
     @Test
@@ -139,7 +139,7 @@ class DropboxSharingTest {
             path = Json.parseToJsonElement((request.body as TextContent).text).field("path")
             respondJson("""{"error_summary":"path_lookup/not_found/..","error":{}}""", HttpStatusCode.Conflict)
         }
-        provider.deleteSharedFile(SHARE_ID)
+        provider.deleteSharedFile(SHARE_ID, linkParts = emptyList())
         assertEquals(JsonPrimitive("/shared/$SHARE_ID.zip"), path)
     }
 
@@ -148,7 +148,7 @@ class DropboxSharingTest {
         val provider = dropboxProvider {
             respondJson("""{"error_summary":"path_write/disallowed_name/..","error":{}}""", HttpStatusCode.Conflict)
         }
-        assertFailsWith<DropboxApiException> { provider.deleteSharedFile(SHARE_ID) }
+        assertFailsWith<DropboxApiException> { provider.deleteSharedFile(SHARE_ID, linkParts = emptyList()) }
     }
 
     @Test

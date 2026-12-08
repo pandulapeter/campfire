@@ -124,7 +124,7 @@ internal class InMemorySyncProvider : SyncProvider {
 
     override suspend fun createSharedLink(shareId: String) = SharedLinkResult.Created(provider = id, parts = listOf("id-$shareId", "key"))
 
-    override suspend fun deleteSharedFile(shareId: String) {
+    override suspend fun deleteSharedFile(shareId: String, linkParts: List<String>) {
         synchronized(this) { sharedFiles -= shareId }
     }
 

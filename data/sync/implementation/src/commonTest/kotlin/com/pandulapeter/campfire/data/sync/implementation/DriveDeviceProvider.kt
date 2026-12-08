@@ -52,8 +52,8 @@ internal class DriveDeviceProvider(
         return delegate.uploadSharedFile(shareId, bytes, expectedRevision).also { if (it is RemoteWriteResult.Written) cloud.onSharedFileWritten(shareId) }
     }
 
-    override suspend fun deleteSharedFile(shareId: String) {
+    override suspend fun deleteSharedFile(shareId: String, linkParts: List<String>) {
         cloud.onDeleteSharedFile(shareId)
-        delegate.deleteSharedFile(shareId)
+        delegate.deleteSharedFile(shareId, linkParts)
     }
 }

@@ -305,7 +305,7 @@ internal class GoogleDriveSyncProvider(
 
     override suspend fun createSharedLink(shareId: String) = sharing.createLink(shareId)
 
-    override suspend fun deleteSharedFile(shareId: String) = sharing.delete(shareId)
+    override suspend fun deleteSharedFile(shareId: String, linkParts: List<String>) = sharing.delete(shareId, linkParts)
 
     override suspend fun hasSharedFile(shareId: String, linkParts: List<String>) = sharing.exists(shareId, linkParts)
 
