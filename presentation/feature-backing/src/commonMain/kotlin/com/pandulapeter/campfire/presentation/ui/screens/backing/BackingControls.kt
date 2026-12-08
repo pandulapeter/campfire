@@ -71,11 +71,11 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The Backing screen's pinned row: what the draft is played as, the style and the time signature ([styleControls], which
- * give up their width first), then at the window's end what the list screens have there: a floating pill of Undo, Redo,
- * the click under the backing, and the Preferences (with the icon and the name of song details' menu entry, as the Chords
- * and Scales tabs' pill has) on the search pill's spot, and play and stop on the New button's, as the Metronome tab's. A
- * tab swap carries both over. The tempo is the song's, so it sits with the key over the chords ([BackingSongControls]).
+ * The Backing screen's top pinned row: the Visual / Text choice ([viewToggle]) at its start, then at the window's end
+ * what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and the Preferences (with
+ * the icon and the name of song details' menu entry, as the Chords and Scales tabs' pill has) on the search pill's spot,
+ * and play and stop on the New button's, as the Metronome tab's. A tab swap carries both over, so neither moves for what
+ * stands before them. The style and the time signature are a row of their own under it ([BackingSettingsRow]).
  *
  * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
@@ -96,7 +96,7 @@ internal fun BackingControls(
     onPlayStop: () -> Unit,
     onPreferencesClicked: () -> Unit,
     contentPadding: PaddingValues,
-    styleControls: @Composable () -> Unit,
+    viewToggle: @Composable () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     Row(
@@ -109,9 +109,9 @@ internal fun BackingControls(
             .height(NEW_ITEM_BUTTON_SIZE),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Measured after the pill and play, which are laid out first, so the style gives up its width before they do.
+        // Measured after the pill and play, which are laid out first, so that they keep their spots at any width.
         Box(modifier = Modifier.weight(1f).padding(end = 8.dp), contentAlignment = Alignment.CenterStart) {
-            styleControls()
+            viewToggle()
         }
         BackingPill(
             canUndo = canUndo,

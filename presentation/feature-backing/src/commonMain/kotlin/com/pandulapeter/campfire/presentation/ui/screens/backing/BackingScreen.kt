@@ -15,6 +15,8 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +32,7 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -57,12 +60,13 @@ import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The groovebox: the draft's backing played while it is edited. Pinned at the top, the style and the time signature, a
- * floating pill of Undo, Redo, the click, and the Preferences (opened on the page of the backing's count-in and mix) on
- * the search pill's spot, and play and stop (on the New button's spot, as the Metronome's); under them the choice of
- * Visual, one page of two parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), or
- * Text, the whole draft typed into ([BackingViewToggle]). Every edit is written into the draft's ChordPro text (`BackingDraftText`) and, while it plays,
- * reaches the engine from the next beat, the loop keeping its place. Nothing here writes into the library.
+ * The groovebox: the draft's backing played while it is edited. Pinned at the top, the choice of Visual, one page of two
+ * parts, the groove (its step grid) over the chart (the tempo, the key, and the sections), or Text, the whole draft typed
+ * into ([BackingViewToggle]), then a floating pill of Undo, Redo, the click, and the Preferences (opened on the page of
+ * the backing's count-in and mix) on the search pill's spot, and play and stop (on the New button's spot, as the
+ * Metronome's); under them the style and the time signature, given the whole width. Every edit is written into the
+ * draft's ChordPro text (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping
+ * its place. Nothing here writes into the library.
  */
 @Composable
 fun BackingScreen(
@@ -81,6 +85,7 @@ fun BackingScreen(
     val scrollState = rememberRetainedScrollState(scrollPosition)
     val sectionDragScroll = remember(scrollState) { SectionDragScroll(scrollState) }
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     SideEffect { sectionDragScroll.bottomInset = with(density) { contentPadding.calculateBottomPadding().toPx() } }
     ScrollToTopOnRequest(
         requests = holders.navigator.scrollToTopRequests,
@@ -132,15 +137,25 @@ fun BackingScreen(
             onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             contentPadding = contentPadding.only(start = true, end = true),
         ) {
-            StyleControls(style = style, timeSignature = reading.timeSignature, player = player, edits = edits)
+            BackingViewToggle(
+                isTextShown = isTextShown,
+                onTextShownChanged = { isShown ->
+                    isTextShown = isShown
+                    controller.setBackingTextShown(isShown)
+                },
+            )
         }
-        BackingViewToggle(
-            isTextShown = isTextShown,
-            onTextShownChanged = { isShown ->
-                isTextShown = isShown
-                controller.setBackingTextShown(isShown)
-            },
-            contentPadding = contentPadding,
+        StyleControls(
+            modifier = Modifier.padding(
+                start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                top = 8.dp,
+                bottom = 4.dp,
+            ),
+            style = style,
+            timeSignature = reading.timeSignature,
+            player = player,
+            edits = edits,
         )
         // Switched at once: the field and the page hold nothing in common to carry over, and fading through both only
         // delays the side asked for.
@@ -211,14 +226,19 @@ private fun BackingVisualPage(
     )
 }
 
-/** The style and time signature pills, each pick written into the draft; a style picked clears the session's mix. */
+/**
+ * The style and time signature pills, the pinned row under the transport, each pick written into the draft; a style
+ * picked clears the session's mix.
+ */
 @Composable
 private fun StyleControls(
+    modifier: Modifier,
     style: BackingStyle?,
     timeSignature: TimeSignature,
     player: BackingPlayer,
     edits: BackingEdits,
 ) = BackingSettingsRow(
+    modifier = modifier,
     style = style,
     timeSignature = timeSignature,
     onStylePicked = { picked: BackingStyle ->

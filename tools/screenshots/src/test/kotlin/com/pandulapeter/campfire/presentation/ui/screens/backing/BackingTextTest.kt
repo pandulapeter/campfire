@@ -44,7 +44,7 @@ internal class BackingTextTest {
     @Test
     fun `Text shows the whole draft in a field and the choice is kept through a second start`() = runAppTest {
         openBacking()
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         onNode(draftField() and hasText("{x_campfire_style:", substring = true) and hasText(BackingDraftText.STARTING_GRID, substring = true))
             .assertExists()
@@ -54,14 +54,14 @@ internal class BackingTextTest {
         restart()
         openBacking()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { !isGone(Res.string.backing_groove) && onAllNodes(draftField()).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
     fun `a chord typed into a grid is read back in Visual and its run of typing is one undo step`() = runAppTest {
         openBacking()
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
         val field = onNode(draftField())
         val typed = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
@@ -75,7 +75,7 @@ internal class BackingTextTest {
         waitForLibrary { storedBackingDraft()?.contains("| G . . . | Am . . . |") == true }
         draft.isTypingRestAllowed.value = true
 
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.backing_view_visual)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(laneBar(2)).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { barChord(2) == "Am" }
 

@@ -12,13 +12,13 @@
 - **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
   Settings → Features. Nothing on it writes into the library: its
   state is the draft (`ui/backing`'s "The draft"), kept on the device.
-- **Pinned**: what the draft is played as, the style and time signature pills (`BackingSettingsRow`), the style's giving
-  up its width first, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the click, and
-  Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard, `toggleMetronomeByKey`).
-  Under it the page, within the 360 × 640 dp budget (the pill is no taller than the play button).
-- **Visual or Text**, one choice for the page (`BackingViewToggle`, a `SegmentedChoice` in a row of its own under the
-  controls, which have no width left at 360 dp; the device's, `UserPreferences.isBackingTextShown`), switched unfaded.
-  Breadcrumbs: the view picked.
+- **Pinned**: the Visual / Text choice, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the
+  click, and Preferences on the search pill's spot, play and stop on the New button's (M on a keyboard,
+  `toggleMetronomeByKey`); neither moves for the choice. Under them, full width, the style and time signature pills
+  (`BackingSettingsRow`), the style's giving up its width first. All within the 360 × 640 dp budget.
+- **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
+  switched unfaded: two 56 dp icon segments named by tooltips, all the pill and play leave at 360 dp, where "Visual"
+  fits few languages. Breadcrumbs: the view picked.
 - **Visual: two things, one page, both in sight** (the owner's, over tabs): **Groove** (the step grid) over **Chart**
   (the tempo, the key, and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
   the pinned controls; neither scrolls by itself. A tap on the bar scrolls the page to the top.
