@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -18,18 +19,27 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
+import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_groove_another_name
 import com.pandulapeter.campfire.presentation.resources.backing_groove_edited
 import com.pandulapeter.campfire.presentation.resources.backing_groove_name_taken_title
 import com.pandulapeter.campfire.presentation.resources.backing_groove_titled
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
+import com.pandulapeter.campfire.presentation.resources.backing_style_from_songs
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.create
@@ -37,9 +47,11 @@ import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songPieces
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songViewport
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -51,7 +63,8 @@ import kotlin.test.assertTrue
 /**
  * The Backing screen's grooves in the library: the groove named over the step grid, `*` while it differs from what was
  * picked or saved, kept with the draft through a second start; namesakes in the picker's Yours told apart by their files;
- * Save as new on a name a groove has asking first; and Save as song writing a song drawn with the draft's sections.
+ * Save as new on a name a groove has asking first, and its Ctrl / Cmd + Shift + S; Save as song writing a song drawn
+ * with the draft's sections; and New groove, from the menu and the picker's header, undone in one step.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class BackingGroovesTest {
@@ -136,6 +149,69 @@ internal class BackingGroovesTest {
         val pieces = songPieces(songViewport()!!, 0f).map { it.text }
         assertTrue(VERSE in pieces && CHORUS in pieces, "The song does not show the draft's sections: $pieces")
         assertEquals(draft, storedBackingDraft(), "Saving as a song changed the draft.")
+    }
+
+    @Test
+    fun `New groove from the menu blanks the groove and keeps the chart and Undo brings the old groove back`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openBackingOnDesktop()
+        assertTitled(BOOM_CHUCK, isEdited = false)
+        val bassStep = step(string(Res.string.instrument_bass), 1)
+        onNode(bassStep).assertExists("The built-in has no bass row.")
+        openMenuEntry(string(Res.string.backing_new_groove))
+        assertTitled(string(Res.string.backing_new_groove), isEdited = false)
+        onNode(bassStep).assertDoesNotExist()
+        onNode(hasText(string(Res.string.backing_add_track)) and hasClickAction()).assertExists("A blank groove offers no Add track.")
+        waitForLibrary { storedBackingDraft()?.contains("name=\"${string(Res.string.backing_new_groove)}\"") == true }
+        assertTrue(storedBackingDraft()!!.contains(BackingDraftText.STARTING_GRID), "A new groove changed the chart.")
+        assertTrue(storedBackingDraft()!!.contains("{tempo: 120}"), "A new groove changed the tempo.")
+
+        // Never confirmed: one undo step brings the groove back, as picked.
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        assertTitled(BOOM_CHUCK, isEdited = false)
+        onNode(bassStep).assertExists("Undo did not bring the groove back.")
+
+        // With no origin, Save asks the new groove a name, its own offered.
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
+        assertTitled(string(Res.string.backing_new_groove), isEdited = false)
+        openMenuEntry(string(Res.string.save))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasSetTextAction() and inSheet and hasText(string(Res.string.backing_new_groove))).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun `New groove in the groove picker’s header is there on every tab and closes the sheet`() = runAppTest {
+        openBacking()
+        tap(hasText(BOOM_CHUCK) and hasClickAction() and !inSheet)
+        val newGroove = hasContentDescription(string(Res.string.backing_new_groove)) and hasClickAction() and inSheet
+        listOf(Res.string.backing_style_yours, Res.string.backing_style_from_songs, Res.string.backing_style_built_in).forEach { tab ->
+            tap(hasText(string(tab)) and hasClickAction() and inSheet)
+            onNode(newGroove).assertExists("New groove is missing from a tab of the picker.")
+        }
+        tap(newGroove)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertTitled(string(Res.string.backing_new_groove), isEdited = false)
+    }
+
+    @Test
+    fun `Ctrl or Cmd with Shift and S saves the groove as new`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openBackingOnDesktop()
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.S) } } }
+        name(MY_GROOVE, confirm = string(Res.string.save))
+        waitForLibrary { grooveFiles().any { it.readText().contains("name=\"$MY_GROOVE\"") } }
+        assertTitled(MY_GROOVE, isEdited = false)
+    }
+
+    /** The Backing screen from the desktop's navigation rail, where the tools are buttons of their own. */
+    private fun AppTestScope.openBackingOnDesktop() {
+        val backing = string(Res.string.backing)
+        tap((hasText(backing) or hasContentDescription(backing)) and hasClickAction())
     }
 
     private fun AppTestScope.assertTitled(name: String, isEdited: Boolean) {

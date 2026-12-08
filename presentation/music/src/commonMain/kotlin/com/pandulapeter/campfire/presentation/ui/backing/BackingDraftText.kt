@@ -45,6 +45,16 @@ object BackingDraftText {
     }
 
     /**
+     * [text] playing a new, blank groove named [name]: a style of no track in the meter its grid is in, which plays
+     * silence (the step grid offers Add track) rather than the automatic style, as a style of the meter is played as
+     * written. The chart, the tempo, the key, and the time signature are kept.
+     */
+    fun withNewGroove(text: String, name: String): String {
+        val timeSignature = timeSignatureOf(text)
+        return withStyle(text, BackingStyle(name = name, tracks = emptyList(), beats = timeSignature.beats, unit = timeSignature.unit))
+    }
+
+    /**
      * [text] as a song titled [title], every line of the draft kept, but a style equal to the built-in [builtInId]
      * names, which the song names alone (`{x_campfire_backing: <id>}`), as a built-in picked in a song is named.
      */

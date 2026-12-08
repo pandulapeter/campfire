@@ -14,9 +14,11 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_actions
+import com.pandulapeter.campfire.presentation.resources.backing_new_groove
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
 import com.pandulapeter.campfire.presentation.resources.backing_start_over
+import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_duplicate
 import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.resources.ic_save
@@ -32,8 +34,9 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The transport pill's last button, a three-dot menu now that it holds more than the Preferences: Save (Ctrl / Cmd + S,
  * Save as new… where the groove has no library file to write over), Save as new… (Ctrl / Cmd + Shift + S), Save as
- * song…, Start over (the starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry
- * stays in the menu: the pill has no room for more buttons.
+ * song…, New groove (a blank groove in place of the draft's, the rest of the draft kept, one undo step), Start over (the
+ * whole starting draft, one undo step), and the Preferences, opened on the Backing page. Every entry stays in the menu:
+ * the pill has no room for more buttons.
  */
 @Composable
 internal fun BackingMenu(
@@ -41,6 +44,7 @@ internal fun BackingMenu(
     onSave: () -> Unit,
     onSaveAsNew: () -> Unit,
     onSaveAsSong: () -> Unit,
+    onNewGroove: () -> Unit,
     onStartOver: () -> Unit,
     onPreferencesClicked: () -> Unit,
 ) = ActionsMenu(
@@ -69,6 +73,12 @@ internal fun BackingMenu(
             icon = painterResource(Res.drawable.ic_songs),
             isAlwaysInMenu = true,
             onClick = onSaveAsSong,
+        ),
+        ActionsMenuItem(
+            title = stringResource(Res.string.backing_new_groove),
+            icon = painterResource(Res.drawable.ic_add),
+            isAlwaysInMenu = true,
+            onClick = onNewGroove,
         ),
         ActionsMenuItem(
             title = stringResource(Res.string.backing_start_over),

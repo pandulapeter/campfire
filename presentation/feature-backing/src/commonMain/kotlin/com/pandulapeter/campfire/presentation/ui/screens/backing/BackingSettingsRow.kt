@@ -48,6 +48,7 @@ internal fun BackingSettingsRow(
     choices: GrooveChoices?,
     timeSignature: TimeSignature,
     onGroovePicked: (GrooveChoice, GroovePickerTab) -> Unit,
+    onNewGroove: () -> Unit,
     onTimeSignatureChanged: (picked: TimeSignature, opening: TimeSignatureSheetOpening) -> Unit,
 ) {
     var sheetOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
@@ -59,6 +60,7 @@ internal fun BackingSettingsRow(
             origin = origin,
             timeSignature = timeSignature,
             onPicked = onGroovePicked,
+            onNewGroove = onNewGroove,
             onDismiss = { isPickerOpen = false },
         )
     }

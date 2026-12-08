@@ -219,6 +219,18 @@ class BackingDraftTest {
         assertEquals("stored", draft.undo())
     }
 
+    @Test
+    fun `a new groove is one undo step with no origin and an undo brings the old groove and its origin back`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = storedDraft()
+        val folk = GrooveOrigin.Library(fileName = "folk.groove", text = "folk")
+        val picked = draft.pick(folk) { BackingDraftText.of(bpm = 120, style = strum) }
+        draft.pick(origin = null) { BackingDraftText.withNewGroove(it, "New groove") }
+        assertNull(draft.origin.value)
+        assertEquals(emptyList(), draft.text.value?.let { BackingDraftText.styleOf(it) }?.tracks)
+        assertEquals(picked, draft.undo())
+        assertEquals(folk, draft.origin.value)
+    }
+
     private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { stored.await()?.let { StoredBackingDraft(text = it, origin = null) } }, storedWrite, ::read).also {
         stored.complete("stored")
     }

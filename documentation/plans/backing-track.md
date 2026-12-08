@@ -578,8 +578,10 @@ per run and heard once it rests; its problems drawn, their reasons on hover), th
 groove picker a sheet of three tabs (the built-ins, the library's grooves, their namesakes told apart by file name, and
 the styles songs define, read at scan time into `Song.backingStyles`), the groove's origin beside the draft
 (`preferences/backing-draft-origin.json`) named over the step grid with its `*`, Save (Ctrl/Cmd+S; over a changed file
-it asks first, checked under the write lock), Save as new… (Replace or another name on a name taken), Save as song…,
-and Start over in the pill's three-dot menu. **Next:** Edit backing and Chart from chords.
+it asks first, checked under the write lock), Save as new… (Ctrl/Cmd+Shift+S, not on the web; Replace or another name
+on a name taken), Save as song…, New groove (a blank style of the grid's meter, the chart kept, one undo step; also in
+the picker's header), and Start over in the pill's three-dot menu, the picker's tabs pinned at its bottom as the
+Preferences' page buttons are. **Next:** Edit backing and Chart from chords.
 
 **The owner's rulings after the third hand check (2026-12-08):**
 

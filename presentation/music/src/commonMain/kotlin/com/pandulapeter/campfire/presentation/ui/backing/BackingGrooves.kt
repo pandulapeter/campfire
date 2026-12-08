@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The Backing screen's groove and the library: what the groove picker offers ([choices]), and Save, Save as new…, Save
- * as song…, and Start over, each written through the [draft] and heard through the [player]. A question a save asks (a
+ * as song…, New groove, and Start over, each written through the [draft] and heard through the [player]. A question a save asks (a
  * name, a name taken, a file changed meanwhile) is [saving], which the screen draws and answers here.
  *
  * @param openSong Opens a song Save as song wrote in song details.
@@ -155,6 +155,19 @@ class BackingGrooves(
                 player.updateTrackMix { BackingTrackMix() }
                 player.update(text)
             }
+        }
+    }
+
+    /**
+     * New groove: a blank groove named [name] in place of the draft's ([BackingDraftText.withNewGroove]), everything else
+     * of the draft kept, with no origin, so that Save asks a name; one undo step, never confirmed, the session's mix
+     * cleared with the style it was set for. Unlike Start over, which puts back the whole starting draft.
+     */
+    fun newGroove(name: String) {
+        println("Backing new groove")
+        draft.pick(origin = null) { BackingDraftText.withNewGroove(it, name) }?.let { text ->
+            player.updateTrackMix { BackingTrackMix() }
+            player.update(text)
         }
     }
 

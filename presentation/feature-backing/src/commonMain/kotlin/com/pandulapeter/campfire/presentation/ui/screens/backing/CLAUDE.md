@@ -34,8 +34,8 @@
   Scales); play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): Save (Ctrl / Cmd + S,
   `saveBackingByKey`, under Undo's rules), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the
-  web, whose browsers take the keys; Save refuses Shift), Save as song…, Start over (the starting draft, one undo step,
-  the mix cleared), and Preferences (`ic_tune`, song details' entry's icon and name), whose sheet
+  web, whose browsers take the keys; Save refuses Shift), Save as song…, New groove, Start over (the whole starting
+  draft, one undo step, the mix cleared), and Preferences (`ic_tune`, song details' entry's icon and name), whose sheet
   (`PreferencesContext.BACKING`: General, Metronome, and Backing) opens on the Backing page, where the count-in and mix
   are.
 - **Saving** (`BackingGrooves`, `GrooveSavingHost`): Save writes over the library groove the draft came from, only where
@@ -44,7 +44,13 @@
   (`GrooveNameSheet`), and on a name a groove has (`LibraryFiles.isSameLibraryName`) Replace, Another name, or Cancel;
   the draft's style takes the name, one undo step. Save as song… asks a title and opens the song written
   (`BackingDraftText.asSong`); the draft stays. A snackbar says a groove was saved. Breadcrumbs: each save by its kind,
-  each question asked, and Start over.
+  each question asked, New groove, and Start over.
+- **New groove** (`rememberNewGroove`, `BackingGrooves.newGroove`), in the menu and in the groove picker's header (an
+  icon across from its close button, there on every tab and taking no pinned height): a style of no track in the grid's
+  meter, named "New groove" in the app's language, in place of the draft's; the chart, the tempo, the key, and the time
+  signature kept. No origin, so Save asks a name (a built-in's or a library groove's name is fine, asked about as any).
+  One undo step, never confirmed, the mix cleared. It plays silence (a style of the meter is never the automatic one),
+  and the step grid shows only its footer, Add track first. Start over, unlike it, puts back the whole starting draft.
 - **The groove's name** heads the Groove part ("Groove · Folk"), `*` beside it while the style differs from the version
   picked or saved (`isGrooveEdited`, normalized), none for a song's style, which has no saved version.
 - **The time signature** pill opens the shared `TimeSignaturePicker` in a sheet; a pick rewrites `{time}` and refits the

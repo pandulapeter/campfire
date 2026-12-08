@@ -74,6 +74,36 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `a new groove is a style of no track in the grid’s meter and keeps the chart the tempo and the key`() = runTest {
+        val grid = "| Am . . . | F . . . |"
+        val waltz = BackingDraftText.withTimeSignature(BackingDraftText.of(bpm = 88, style = folk), TimeSignature(3, 4))
+            .replace(BackingDraftText.STARTING_GRID, grid)
+        val text = BackingDraftText.withNewGroove(waltz, "New groove")
+        val style = BackingDraftText.styleOf(text)
+        assertEquals(BackingStyle(name = "New groove", tracks = emptyList(), beats = 3, unit = 4), style)
+        assertEquals(listOf(style), ChordProBacking.stylesIn(text))
+        assertEquals(88, BackingDraftText.tempoOf(text))
+        assertEquals(TimeSignature(3, 4), BackingDraftText.timeSignatureOf(text))
+        assertEquals(BackingDraftText.keyOf(waltz), BackingDraftText.keyOf(text))
+        assertTrue(text.contains(grid))
+        assertEquals(text, BackingDraftText.withNewGroove(text, "New groove"))
+        // Silence, as written: a style of the grid's meter is never swapped for the automatic one, tracks or none.
+        val loop = backingLoopOf(BackingSource(text), storedShapes = emptyMap(), referencePitch = 440)
+        assertEquals(BackingStyleKind.CUSTOM, loop?.styleKind)
+        assertEquals(emptyList(), loop?.instruments)
+        assertEquals(emptyList(), loop?.accompaniment?.tracks)
+    }
+
+    @Test
+    fun `a track added to a new groove is the groove’s only track`() {
+        val text = BackingDraftText.withNewGroove(BackingDraftText.of(bpm = 120, style = folk), "New groove")
+        val kick = folk.tracks.first()
+        val added = BackingDraftText.withEditedStyle(text, BackingDraftText.styleOf(text)!!.copy(tracks = listOf(kick)))
+        assertEquals(listOf("kick"), BackingDraftText.styleOf(added)?.tracks?.map { it.instrument })
+        assertEquals(listOf("New groove"), ChordProBacking.stylesIn(added).map { it.name })
+    }
+
+    @Test
     fun `an edited style is written over the draft’s copy and writing it again changes nothing`() {
         val text = BackingDraftText.of(bpm = 120, style = folk)
         val edited = folk.copy(tracks = folk.tracks.take(1))

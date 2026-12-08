@@ -54,7 +54,8 @@ rules are `ui/metronome/CLAUDE.md`'s).
   first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.
 - **The groove's origin** (`BackingDraft.origin`, a `GrooveOrigin`: a built-in's id, or a library groove's file name
   and the text its file held) is kept beside the text, written with it: set by a groove picked (`pick`) or started over
-  (`starting`), and by a save (`saved`, no undo step); an undo or a redo puts back the origin its text had.
+  (`starting`), cleared by a new groove (`BackingDraftText.withNewGroove`, a style of no track in the grid's meter,
+  which plays silence), and set by a save (`saved`, no undo step); an undo or a redo puts back the origin its text had.
 - **The grooves** (`BackingGrooves`, the view model's): the picker's choices (`grooveChoicesOf`, pure and tested), the
   `*` (`isGrooveEdited`), where Save writes (`saveTargetOf`), and every save, each a library write through
   `launchLibraryChange` whose question waits in `saving` (`GrooveSaving`) for the screen to answer.

@@ -255,6 +255,7 @@ private fun StyleControls(
         player.updateTrackMix { BackingTrackMix() }
         edits.pick(picked)
     },
+    onNewGroove = rememberNewGroove(grooves),
     onTimeSignatureChanged = { picked, opening ->
         if (picked != timeSignature) {
             println("Backing time signature changed: $picked")
@@ -363,6 +364,7 @@ private fun BackingTopControls(
                 onSave = grooves::save,
                 onSaveAsNew = grooves::saveAsNew,
                 onSaveAsSong = grooves::saveAsSong,
+                onNewGroove = rememberNewGroove(grooves),
                 onStartOver = grooves::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
             )
