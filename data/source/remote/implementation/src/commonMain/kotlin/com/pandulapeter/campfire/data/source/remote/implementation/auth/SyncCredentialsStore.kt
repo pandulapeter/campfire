@@ -56,7 +56,8 @@ internal class SyncCredentialsStore(
         val ownsTokens = current?.providerId == providerId.id
         val pending = current?.pending?.takeIf { it.providerId != providerId.id }
         val remaining = when {
-            !ownsTokens -> current?.copy(pending = pending)?.takeIf { it.refreshToken.isNotEmpty() || it.pending != null }
+            // An account without a token of its own is a connection the platform's accounts hold, and stays too.
+            !ownsTokens -> current?.copy(pending = pending)?.takeIf { it.refreshToken.isNotEmpty() || it.accountId.isNotEmpty() || it.pending != null }
             pending != null -> SyncCredentialsDocument(pending = pending)
             else -> null
         }

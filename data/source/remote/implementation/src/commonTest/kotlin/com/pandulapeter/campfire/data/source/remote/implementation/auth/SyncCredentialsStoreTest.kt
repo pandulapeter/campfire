@@ -170,6 +170,17 @@ class SyncCredentialsStoreTest {
     }
 
     @Test
+    fun `forgetting another provider’s credentials keeps a connection the platform holds`() = runTest {
+        val native = """{"providerId":"googleDrive","accountId":"account","displayName":"Name","email":"name@example.com"}"""
+        val storage = StoredSyncCredentials(native)
+        val store = SyncCredentialsStore(storage, Logger.Standard)
+
+        assertNull(store.forget(SyncProviderId.DROPBOX))
+
+        assertEquals(native, storage.credentials)
+    }
+
+    @Test
     fun `backing out of another provider’s authorization keeps the stored tokens`() = runTest {
         val storage = StoredSyncCredentials(CONNECTED)
         val store = SyncCredentialsStore(storage, Logger.Standard)
