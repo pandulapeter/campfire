@@ -9,35 +9,52 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_count_in
 import com.pandulapeter.campfire.presentation.resources.backing_count_in_description
 import com.pandulapeter.campfire.presentation.resources.backing_drums
 import com.pandulapeter.campfire.presentation.resources.backing_keys
 import com.pandulapeter.campfire.presentation.resources.backing_pad
+import com.pandulapeter.campfire.presentation.resources.backing_reference_pitch
+import com.pandulapeter.campfire.presentation.resources.backing_reference_pitch_description
 import com.pandulapeter.campfire.presentation.resources.backing_plucked_strings
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.VolumeSlider
+import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
+import com.pandulapeter.campfire.presentation.ui.tuner.REFERENCE_NOTE
+import com.pandulapeter.campfire.presentation.ui.tuner.ReferencePitchStepper
+import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
+import com.pandulapeter.campfire.presentation.ui.tuner.model.noteNameWithOctave
 
 /**
- * How a backing is played on this device: its count-in from silence (`UserPreferences.backingCountInBars`), and its mix
- * (`UserPreferences.backingMixer`), each kind of instrument switched on or off and its volume under it, so that a player
- * who plays the bass part themselves takes the bass out. It is the Backing page of the Settings and of the Preferences
- * sheet, the one the Backing screen's sheet opens on, never on the Metronome tab, which plays no backing, and it is gone
- * with the Backing tracks feature off. A mute keeps the volume for when it is switched on again, where the click's volume at zero is its only mute.
+ * How a backing is played on this device: its count-in from silence (`UserPreferences.backingCountInBars`), the
+ * reference pitch it is tuned to (the tuner's own, `TunerSettings.referencePitch`, never a copy of it), and its mix
+ * (`UserPreferences.backingMixer`), each kind of instrument switched on or off and its volume under it while it is on,
+ * so that a player who plays the bass part themselves takes the bass out. It is the Backing page of the Settings and of
+ * the Preferences sheet, the one the Backing screen's sheet opens on, never on the Metronome tab, which plays no
+ * backing, and it is gone with the Backing tracks feature off. A mute folds the volume away and keeps it for when the
+ * kind is switched on again, where the click's volume at zero is its only mute.
  */
 @Composable
 fun BackingSection(
     metronomeController: MetronomeController,
+    tunerController: TunerController,
+    userPreferences: UserPreferences?,
 ) {
     val isShown by metronomeController.areBackingTracksEnabled.collectAsStateWithLifecycle()
     if (!isShown) return
@@ -49,6 +66,7 @@ fun BackingSection(
         ) {
             CountInChoice(selected = countInBars, onSelected = metronomeController::setBackingCountInBars)
         }
+        BackingReferencePitch(tunerController = tunerController, userPreferences = userPreferences)
         val mixer by metronomeController.backingMixer.collectAsStateWithLifecycle()
         BackingMixKind.entries.forEach { kind ->
             val channel = mixer.channelOf(kind)
@@ -57,11 +75,44 @@ fun BackingSection(
                 isChecked = !channel.isMuted,
                 onCheckedChange = { isOn -> metronomeController.updateBackingMixer { withChannel(kind) { copy(isMuted = !isOn) } } },
             )
-            VolumeSlider(
-                volume = channel.volume,
-                onVolumeChanged = { value -> metronomeController.updateBackingMixer { withChannel(kind) { copy(volume = value) } } },
-            )
+            // A switched-off kind's volume is not heard, so its slider folds away; the volume is kept in the mixer for
+            // when the kind is switched on again.
+            AnimatedSettingsRow(isVisible = !channel.isMuted) {
+                VolumeSlider(
+                    volume = channel.volume,
+                    onVolumeChanged = { value -> metronomeController.updateBackingMixer { withChannel(kind) { copy(volume = value) } } },
+                )
+            }
         }
+    }
+}
+
+/**
+ * The tuner's own reference pitch, written through [TunerController] as the tuners write it, so that a held stepper here
+ * and a tuner's pending write are one value and never race. It stays with the Tuner feature off, since the backing is
+ * played at it either way.
+ *
+ * The stepper comes without the tuners' play-A toggle: a tuner's tone is let start only on the Tuner tab or under the
+ * tuner sheet (the web's audio waits for that rule) and is stopped as they go (`SoundLifetime`), neither of which
+ * follows a Settings tab or a page of this sheet, and over the Backing screen it would sound beside a playing backing.
+ */
+@Composable
+private fun BackingReferencePitch(
+    tunerController: TunerController,
+    userPreferences: UserPreferences?,
+) {
+    val tunerSettings by tunerController.tunerSettings.collectAsStateWithLifecycle()
+    val notation = (userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation()
+    SettingsSubsection(
+        title = stringResource(Res.string.backing_reference_pitch),
+        description = textResource(Res.string.backing_reference_pitch_description, noteNameWithOctave(REFERENCE_NOTE, notation)),
+    ) {
+        ReferencePitchStepper(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            referencePitch = tunerSettings.referencePitch,
+            notation = notation,
+            onReferencePitchChanged = { value -> tunerController.updateTunerSettings { copy(referencePitch = value) } },
+        )
     }
 }
 

@@ -798,6 +798,8 @@
         <item quantity="one">%1$d compás</item>
         <item quantity="other">%1$d compases</item>
     </plurals>
+    <string name="backing_reference_pitch">Tono de referencia</string>
+    <string name="backing_reference_pitch_description">La altura de %1$s a la que se afina una base, la misma que la del afinador</string>
     <string name="backing_add_track">Añadir pista</string>
     <string name="backing_track_mute">Silenciar</string>
     <string name="backing_track_solo">Solo</string>

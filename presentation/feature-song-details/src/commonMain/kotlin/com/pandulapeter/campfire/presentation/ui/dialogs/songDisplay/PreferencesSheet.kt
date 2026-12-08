@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.preferencesPages
 import com.pandulapeter.campfire.presentation.ui.preferences.shownPreferencesPage
 import kotlinx.coroutines.launch
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 
 /**
  * Settings' General, Song, Chords, Metronome, and Backing tabs as one sheet over the screen it was opened from
@@ -46,6 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 fun PreferencesSheet(
     preferencesController: PreferencesController,
     metronomeController: MetronomeController,
+    tunerController: TunerController,
     dialogHost: DialogHost,
     dialog: DialogType.Preferences,
 ) {
@@ -80,6 +82,7 @@ fun PreferencesSheet(
                 fadeColor = sheetContainerColor(),
                 preferencesController = preferencesController,
                 metronomeController = metronomeController,
+                tunerController = tunerController,
                 userPreferences = userPreferences,
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 pages = pages,

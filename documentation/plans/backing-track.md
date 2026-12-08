@@ -470,9 +470,10 @@ are as "One clock with the metronome" says, the engine stopping once both layers
 backing. `CampfireDestination.Backing` is the third screen allowed to play. Stored:
 `UserPreferences.areBackingTracksEnabled` (on; `FeatureSwitches`, `isEnabled`) and `backingMixer` (a volume and mute per
 `BackingMixKind`, `MetronomeController.updateBackingMixer`, debounced), drawn as the Backing tracks row of Settings →
-Features and `BackingSection` (the count-in, then a switch and a volume per kind) as the Preferences' Backing page
-(which the Backing screen's top row opens the sheet on). Breadcrumbs: start (style kind, signature, bars,
-the bars counted in or joining), stop, why the engine ended it, and the count-in picked.
+Features and `BackingSection` (the count-in, the reference pitch the tuner shares, then a switch per kind and its volume,
+folded away while it is off) as the Preferences' Backing page (which the Backing screen's top row opens the sheet on).
+Breadcrumbs: start (style kind, signature, bars, the bars counted in or joining), stop, why the engine ended it, and the
+count-in picked.
 
 - Backing state beside the click's in `MetronomeContext`: which grid or which screen, whether the clicks sound, the four
   stop rules, following the grid's stretch while it plays. Built with the Backing screen as the first place that plays,

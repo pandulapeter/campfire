@@ -798,6 +798,8 @@
         <item quantity="one">%1$d ütem</item>
         <item quantity="other">%1$d ütem</item>
     </plurals>
+    <string name="backing_reference_pitch">Alaphang</string>
+    <string name="backing_reference_pitch_description">%1$s hangmagassága a kíséretben, a hangolóval közös</string>
     <string name="backing_add_track">Sáv hozzáadása</string>
     <string name="backing_track_mute">Némítás</string>
     <string name="backing_track_solo">Szóló</string>

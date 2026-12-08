@@ -839,6 +839,8 @@
         <item quantity="few">%1$d takty</item>
         <item quantity="other">%1$d taktov</item>
     </plurals>
+    <string name="backing_reference_pitch">Referenčná výška</string>
+    <string name="backing_reference_pitch_description">Výška tónu %1$s, na ktorú je sprievod naladený, spoločná s ladičkou</string>
     <string name="backing_add_track">Pridať stopu</string>
     <string name="backing_track_mute">Stlmiť</string>
     <string name="backing_track_solo">Sólo</string>

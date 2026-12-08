@@ -842,6 +842,8 @@
         <item quantity="few">%1$d такти</item>
         <item quantity="other">%1$d тактів</item>
     </plurals>
+    <string name="backing_reference_pitch">Еталонна висота</string>
+    <string name="backing_reference_pitch_description">Висота %1$s, за якою налаштовано акомпанемент, спільна з тюнером</string>
     <string name="backing_add_track">Додати доріжку</string>
     <string name="backing_track_mute">Вимкнути звук</string>
     <string name="backing_track_solo">Соло</string>

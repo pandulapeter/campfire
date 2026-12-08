@@ -454,6 +454,7 @@ private fun PreferenceDialog(
         is DialogType.Preferences -> PreferencesSheet(
             preferencesController = preferencesController,
             metronomeController = viewModel.metronomeController,
+            tunerController = viewModel.tunerController,
             dialogHost = viewModel.dialogHost,
             dialog = dialog,
         )

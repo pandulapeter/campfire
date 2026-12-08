@@ -29,8 +29,10 @@ rules are `ui/metronome/CLAUDE.md`'s).
   mandolin, and the banjo, on the row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing
   again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
   screen opens on, never on the Metronome tab, which plays no backing: the count-in
-  (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar, or 2 bars), then a switch per kind over
-  its volume, kept through a mute. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
+  (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar, or 2 bars), the reference pitch (the
+  tuner's own, written through `TunerController` so it never races a tuner's pending write, shown with the Tuner off
+  too; no play-A toggle, as a tuner's tone starts and stops only with a tuner), then a switch per kind over its volume,
+  which folds away while the kind is off and is kept for its return. The breadcrumbs name the style's kind (built-in, custom, automatic), never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMix`, in `BackingPlayer`), never written: the format
   has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMix.alignedTo`, through

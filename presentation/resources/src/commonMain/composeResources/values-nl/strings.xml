@@ -798,6 +798,8 @@
         <item quantity="one">%1$d maat</item>
         <item quantity="other">%1$d maten</item>
     </plurals>
+    <string name="backing_reference_pitch">Referentietoonhoogte</string>
+    <string name="backing_reference_pitch_description">De toonhoogte van %1$s waarop een begeleiding gestemd is, dezelfde als die van de tuner</string>
     <string name="backing_add_track">Spoor toevoegen</string>
     <string name="backing_track_mute">Dempen</string>
     <string name="backing_track_solo">Solo</string>

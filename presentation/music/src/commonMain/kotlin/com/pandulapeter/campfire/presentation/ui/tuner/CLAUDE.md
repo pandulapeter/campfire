@@ -59,7 +59,8 @@ What the Tuner tab and song details' tuner sheet share.
   Paired-string instruments get a second row of partners; a unison pair is one note, so its segments act together. None
   for the keyboard and Other. Another instrument's strings crossfade in while their room resizes unclipped; a row
   leaving is drawn as it was but plays nothing.
-- Both offer the reference pitch (`ReferencePitchControls`) and the Strings / Chromatic toggle, stored as `mode` (an
+- Both offer the reference pitch (`ReferencePitchControls`; its stepper alone, `ReferencePitchStepper`, is also the
+  Preferences' Backing page's, the backing being played at it) and the Strings / Chromatic toggle, stored as `mode` (an
   older document's `isChromatic` is a dropped switch's, ignored). Only the tab has the instrument pill: the sheet over a
   song tunes the instrument the song's dock card names, where it is changed. Chromatic dims the tab's pill without
   changing the instrument, which the diagrams and scales share. The toggle is hidden for the keyboard and Other (pill

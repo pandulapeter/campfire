@@ -838,6 +838,8 @@
         <item quantity="few">%1$d takty</item>
         <item quantity="other">%1$d taktů</item>
     </plurals>
+    <string name="backing_reference_pitch">Referenční ladění</string>
+    <string name="backing_reference_pitch_description">Výška tónu %1$s, na kterou je doprovod naladěn, sdílená s ladičkou</string>
     <string name="backing_add_track">Přidat stopu</string>
     <string name="backing_track_mute">Ztlumit</string>
     <string name="backing_track_solo">Sólo</string>

@@ -799,6 +799,8 @@
         <item quantity="one">%1$d compasso</item>
         <item quantity="other">%1$d compassos</item>
     </plurals>
+    <string name="backing_reference_pitch">Frequência de referência</string>
+    <string name="backing_reference_pitch_description">A altura de %1$s em que uma base é afinada, a mesma do afinador</string>
     <string name="backing_add_track">Adicionar faixa</string>
     <string name="backing_track_mute">Silenciar</string>
     <string name="backing_track_solo">Solo</string>

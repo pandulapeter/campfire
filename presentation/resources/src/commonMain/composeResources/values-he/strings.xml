@@ -841,6 +841,8 @@
         <item quantity="two">שתי תיבות</item>
         <item quantity="other">%1$d תיבות</item>
     </plurals>
+    <string name="backing_reference_pitch">גובה ייחוס</string>
+    <string name="backing_reference_pitch_description">גובה הצליל %1$s שאליו הליווי מכוון, משותף עם הטיונר</string>
     <string name="backing_add_track">הוספת ערוץ</string>
     <string name="backing_track_mute">השתקה</string>
     <string name="backing_track_solo">סולו</string>

@@ -798,6 +798,8 @@
         <item quantity="one">%1$d Takt</item>
         <item quantity="other">%1$d Takte</item>
     </plurals>
+    <string name="backing_reference_pitch">Kammerton</string>
+    <string name="backing_reference_pitch_description">Die Tonhöhe von %1$s, auf die eine Begleitung gestimmt ist, dieselbe wie im Stimmgerät</string>
     <string name="backing_add_track">Spur hinzufügen</string>
     <string name="backing_track_mute">Stumm</string>
     <string name="backing_track_solo">Solo</string>

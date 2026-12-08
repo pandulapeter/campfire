@@ -801,6 +801,8 @@
         <item quantity="one">%1$d mesure</item>
         <item quantity="other">%1$d mesures</item>
     </plurals>
+    <string name="backing_reference_pitch">Diapason</string>
+    <string name="backing_reference_pitch_description">La hauteur du %1$s sur laquelle un accompagnement est accordé, la même que celle de l’accordeur</string>
     <string name="backing_add_track">Ajouter une piste</string>
     <string name="backing_track_mute">Muet</string>
     <string name="backing_track_solo">Solo</string>

@@ -33,8 +33,8 @@ same setting**: a page is one component wherever it appears (the Metronome page 
   song details' dock in one section), **Chords** (Diagrams: the instrument and tuning, degrees; Names: notation,
   accidentals, chord names with a capo, capo keeps the key), **Metronome** (Click: sound, volume, subdivision, tempo
   change, visual beat, vibrate; it stays with the metronome off while the backing tracks are on, since a backing's click
-  and count-in play in it), **Backing** (Backing tracks: the count-in and mixer, `BackingSection`, with that feature
-  on; the Backing screen's name and icon). Same order everywhere.
+  and count-in play in it), **Backing** (Backing tracks: the count-in, the reference pitch, and the mixer, `BackingSection`,
+  with that feature on; the Backing screen's name and icon). Same order everywhere.
 - Pages crossfade; each keeps its own scroll position, as Settings' tabs do, and the open page's button pressed again
   scrolls it to the top.
 - Nothing is typed into the Preferences, so the pinned buttons never meet the keyboard.

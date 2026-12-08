@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSect
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSection
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 
 /**
@@ -52,6 +53,7 @@ fun PreferencesContent(
     fadeColor: Color,
     preferencesController: PreferencesController,
     metronomeController: MetronomeController,
+    tunerController: TunerController,
     userPreferences: UserPreferences?,
     isPerformanceModeEnabled: Boolean,
     pages: List<PreferencesPage>,
@@ -90,7 +92,11 @@ fun PreferencesContent(
                     showDialog = showDialog,
                 )
                 PreferencesPage.METRONOME -> MetronomePlaybackSection(metronomeController = metronomeController)
-                PreferencesPage.BACKING -> BackingSection(metronomeController = metronomeController)
+                PreferencesPage.BACKING -> BackingSection(
+                    metronomeController = metronomeController,
+                    tunerController = tunerController,
+                    userPreferences = userPreferences,
+                )
             }
         }
     }

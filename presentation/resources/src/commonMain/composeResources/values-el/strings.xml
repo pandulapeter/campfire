@@ -798,6 +798,8 @@
         <item quantity="one">%1$d μέτρο</item>
         <item quantity="other">%1$d μέτρα</item>
     </plurals>
+    <string name="backing_reference_pitch">Συχνότητα αναφοράς</string>
+    <string name="backing_reference_pitch_description">Το ύψος του %1$s στο οποίο κουρδίζεται η συνοδεία, κοινό με το κουρδιστήρι</string>
     <string name="backing_add_track">Προσθήκη καναλιού</string>
     <string name="backing_track_mute">Σίγαση</string>
     <string name="backing_track_solo">Σόλο</string>

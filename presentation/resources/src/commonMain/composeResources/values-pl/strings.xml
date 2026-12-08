@@ -833,6 +833,8 @@
         <item quantity="few">%1$d takty</item>
         <item quantity="other">%1$d taktów</item>
     </plurals>
+    <string name="backing_reference_pitch">Strój wzorcowy</string>
+    <string name="backing_reference_pitch_description">Wysokość %1$s, do której strojony jest podkład, wspólna z tunerem</string>
     <string name="backing_add_track">Dodaj ścieżkę</string>
     <string name="backing_track_mute">Wycisz</string>
     <string name="backing_track_solo">Solo</string>

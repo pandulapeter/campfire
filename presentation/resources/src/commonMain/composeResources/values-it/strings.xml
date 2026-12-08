@@ -798,6 +798,8 @@
         <item quantity="one">%1$d battuta</item>
         <item quantity="other">%1$d battute</item>
     </plurals>
+    <string name="backing_reference_pitch">Frequenza di riferimento</string>
+    <string name="backing_reference_pitch_description">L’altezza del %1$s su cui è accordata una base, la stessa dell’accordatore</string>
     <string name="backing_add_track">Aggiungi traccia</string>
     <string name="backing_track_mute">Muto</string>
     <string name="backing_track_solo">Solo</string>

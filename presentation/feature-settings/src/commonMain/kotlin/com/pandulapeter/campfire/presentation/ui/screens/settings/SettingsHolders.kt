@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportControlle
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
+import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -46,6 +47,7 @@ data class SettingsHolders(
     val preferencesController: PreferencesController,
     val shareLinkController: ShareLinkController,
     val syncController: SyncController,
+    val tunerController: TunerController,
     val userPreferences: StateFlow<UserPreferences?>,
     val connectSyncProvider: (SyncProviderId, AuthorizationCompletionPage) -> Unit,
     val exportLibrary: (FilePicker) -> Unit,

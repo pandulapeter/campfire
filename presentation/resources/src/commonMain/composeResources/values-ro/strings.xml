@@ -842,6 +842,8 @@
         <item quantity="few">%1$d măsuri</item>
         <item quantity="other">%1$d de măsuri</item>
     </plurals>
+    <string name="backing_reference_pitch">Diapazon</string>
+    <string name="backing_reference_pitch_description">Înălțimea lui %1$s după care se acordează acompaniamentul, aceeași ca la acordor</string>
     <string name="backing_add_track">Adaugă o pistă</string>
     <string name="backing_track_mute">Fără sunet</string>
     <string name="backing_track_solo">Solo</string>

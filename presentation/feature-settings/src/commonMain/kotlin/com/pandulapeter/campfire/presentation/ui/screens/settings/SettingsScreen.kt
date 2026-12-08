@@ -241,7 +241,11 @@ private fun SettingsTabContent(
                 showDialog = holders.dialogHost::showDialog,
             )
             SettingsTab.METRONOME -> MetronomePlaybackSection(metronomeController = holders.metronomeController)
-            SettingsTab.BACKING -> BackingSection(metronomeController = holders.metronomeController)
+            SettingsTab.BACKING -> BackingSection(
+                metronomeController = holders.metronomeController,
+                tunerController = holders.tunerController,
+                userPreferences = userPreferences,
+            )
             SettingsTab.LIBRARY -> {
                 SyncSection(
                     syncController = holders.syncController,

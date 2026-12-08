@@ -124,6 +124,7 @@ internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
     preferencesController = preferencesController,
     shareLinkController = shareLinkController,
     syncController = syncController,
+    tunerController = tunerController,
     userPreferences = userPreferences,
     connectSyncProvider = ::connectSyncProvider,
     exportLibrary = exportController::exportLibrary,
