@@ -1423,8 +1423,6 @@
     <string name="settings_sync_description">Houd de bibliotheek op elk apparaat gelijk via een cloudmap van jezelf, samen met de transpositie, capo en speelwijze van elk nummer. Campfire heeft geen server: de bestanden gaan rechtstreeks tussen je apparaten en je eigen opslag. Met een verbonden map kun je ook nummers en setlists delen als links die iedereen kan openen.</string>
     <string name="settings_sync_connect_dropbox">Dropbox verbinden</string>
     <string name="settings_sync_connect_google_drive">Google Drive verbinden</string>
-    <string name="settings_sync_folder">Gebruikt de app-map Campfire Sync</string>
-    <string name="settings_sync_folder_google_drive">Gebruikt een Campfire-map waar alleen de app iets aan toevoegt</string>
     <string name="settings_sync_connecting">Verbinden…</string>
     <string name="settings_sync_connection_failed_network">De dienst is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox heeft de verbinding geweigerd.</string>

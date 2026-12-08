@@ -1474,8 +1474,6 @@
     <string name="settings_sync_description">Păstrează aceeași bibliotecă pe toate dispozitivele printr-un dosar în cloud care îți aparține, împreună cu felul în care transpui fiecare cântec, unde pui capodastrul și în ce tempo îl cânți. Campfire nu are server: fișierele circulă direct între dispozitivele tale și spațiul tău de stocare. Un dosar conectat îți permite și să partajezi cântece și liste ca linkuri pe care le poate deschide oricine.</string>
     <string name="settings_sync_connect_dropbox">Conectează Dropbox</string>
     <string name="settings_sync_connect_google_drive">Conectează Google Drive</string>
-    <string name="settings_sync_folder">Folosește dosarul de aplicație Campfire Sync</string>
-    <string name="settings_sync_folder_google_drive">Folosește un dosar Campfire în care doar aplicația adaugă fișiere</string>
     <string name="settings_sync_connecting">Se conectează…</string>
     <string name="settings_sync_connection_failed_network">Serviciul nu poate fi accesat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox a refuzat conexiunea.</string>

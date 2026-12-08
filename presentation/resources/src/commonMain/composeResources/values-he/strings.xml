@@ -1471,8 +1471,6 @@
     <string name="settings_sync_description">הספרייה נשארת זהה בכל מכשיר דרך תיקיית ענן בבעלותכם, יחד עם הטרנספוזיציה, הקאפו והטמפו של כל שיר. ל-Campfire אין שרת: הקבצים עוברים ישירות בין המכשירים שלכם לאחסון שלכם. תיקייה מחוברת מאפשרת גם לשתף שירים וסט־ליסטים כקישורים שכל אחד יכול לפתוח.</string>
     <string name="settings_sync_connect_dropbox">חיבור Dropbox</string>
     <string name="settings_sync_connect_google_drive">חיבור Google Drive</string>
-    <string name="settings_sync_folder">משתמש בתיקיית האפליקציה Campfire Sync</string>
-    <string name="settings_sync_folder_google_drive">משתמש בתיקיית Campfire שרק האפליקציה מוסיפה אליה קבצים</string>
     <string name="settings_sync_connecting">מתחבר…</string>
     <string name="settings_sync_connection_failed_network">אין גישה לשירות. בדקו את החיבור לאינטרנט ונסו שוב.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox דחה את החיבור.</string>

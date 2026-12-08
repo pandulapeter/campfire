@@ -24,8 +24,6 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRo
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.sync.connectLabel
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
-import com.pandulapeter.campfire.presentation.ui.sync.folderDescription
-import com.pandulapeter.campfire.presentation.ui.sync.isFolderDescribed
 import com.pandulapeter.campfire.presentation.ui.sync.providersToConnect
 import com.pandulapeter.campfire.presentation.ui.sync.rememberAuthorizationCompletionPage
 import org.jetbrains.compose.resources.painterResource
@@ -50,7 +48,6 @@ internal fun ColumnScope.DisconnectedSyncSettings(
         AnimatedSettingsRow(value = provider.takeIf { it in providersToConnect }) { shown ->
             ActionListItem(
                 title = stringResource(shown.connectLabel),
-                description = if (shown.isFolderDescribed(syncProviders)) stringResource(shown.folderDescription) else null,
                 icon = painterResource(Res.drawable.ic_cloud),
                 onClick = { onConnectSyncProvider(shown, completionPage) },
             )

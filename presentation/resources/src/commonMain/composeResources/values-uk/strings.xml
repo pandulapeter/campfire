@@ -1474,8 +1474,6 @@
     <string name="settings_sync_description">Бібліотека однакова на всіх пристроях завдяки хмарній папці, яка належить тобі, разом із тим, як кожну пісню транспоновано, з яким каподастром і як її граєш. У Campfire немає сервера: файли йдуть просто між твоїми пристроями і твоїм сховищем. Підключена папка також дає змогу ділитися піснями та сетлистами за посиланнями, які може відкрити будь-хто.</string>
     <string name="settings_sync_connect_dropbox">Підключити Dropbox</string>
     <string name="settings_sync_connect_google_drive">Підключити Google Диск</string>
-    <string name="settings_sync_folder">Використовує папку застосунку Campfire Sync</string>
-    <string name="settings_sync_folder_google_drive">Використовує папку Campfire, до якої файли додає лише застосунок</string>
     <string name="settings_sync_connecting">Підключення…</string>
     <string name="settings_sync_connection_failed_network">Не вдалося зв’язатися зі службою. Перевір підключення до інтернету і спробуй ще раз.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox відхилив підключення.</string>

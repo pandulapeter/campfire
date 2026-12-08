@@ -1465,8 +1465,6 @@
     <string name="settings_sync_description">Utrzymuj tę samą bibliotekę na każdym urządzeniu dzięki własnemu folderowi w chmurze, razem z transpozycją, kapodastrem i tempem każdej piosenki. Campfire nie ma serwera: pliki trafiają prosto między twoimi urządzeniami a twoim własnym magazynem. Połączony folder pozwala też udostępniać piosenki i setlisty jako linki, które każdy może otworzyć.</string>
     <string name="settings_sync_connect_dropbox">Połącz z Dropbox</string>
     <string name="settings_sync_connect_google_drive">Połącz z Dyskiem Google</string>
-    <string name="settings_sync_folder">Używa folderu aplikacji Campfire Sync</string>
-    <string name="settings_sync_folder_google_drive">Używa folderu Campfire, do którego pliki dodaje tylko aplikacja</string>
     <string name="settings_sync_connecting">Łączenie…</string>
     <string name="settings_sync_connection_failed_network">Nie można połączyć się z usługą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox odrzucił połączenie.</string>

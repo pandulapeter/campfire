@@ -75,11 +75,10 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
 - **No action takes another's place as its state changes** (a double tap's second half would hit the opposite action):
   "Sync now" stays, disabled during a run, "Stop syncing" appears under it, a connection failure's reason sits under
   Connect. A run's progress takes the status line under the account, not a row of its own.
-- **One Connect row per service the build offers** (Dropbox, then Google Drive), each with a one-line description of
-  where its folder is (Drive's that only Campfire adds to it, O2), shown for both where the build offers two and for
-  Drive always (`isFolderDescribed`, `ui/sync`), so a Dropbox-only build looks as it always did. Connected, the row
-  names the service with the account ("Connected to Dropbox as …"), in every build, as the Disconnect confirmation does. A failed connection is drawn as the invitation with the reason,
-  offering only the failed service (`providersToConnect`, `ui/sync`) and, with two services, Disconnect, which forgets
+- **One Connect row per service the build offers** (Dropbox, then Google Drive), with no description (Drive's O2 caveat
+  is the support page's), so a build with one looks as it always did. Connected, the row names the service with the
+  account ("Connected to Dropbox as …"), in every build, as the Disconnect confirmation does. A failed connection is
+  drawn as the invitation with the reason, offering only the failed service (`providersToConnect`, `ui/sync`) and, with two services, Disconnect, which forgets
   its credentials and brings the other row back: switching is Disconnect, then Connect. Connecting is left through
   Cancel whether or not the attempt still runs (on the web it never does).
 - A build with no key says so instead of offering a button that can't work.

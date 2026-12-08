@@ -18,8 +18,6 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connected_as_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_google_drive
-import com.pandulapeter.campfire.presentation.resources.settings_sync_folder
-import com.pandulapeter.campfire.presentation.resources.settings_sync_folder_google_drive
 import org.jetbrains.compose.resources.StringResource
 
 /**
@@ -54,16 +52,6 @@ val SyncProviderId.connectedAsLabel
 /** The Disconnect confirmation's text, naming the account's service as the connected row does. */
 val SyncProviderId.disconnectConfirmation
     get() = providerString(this, Res.string.settings_sync_disconnect_confirmation, Res.string.settings_sync_disconnect_confirmation_google_drive)
-
-/** The short line under a service's Connect saying where its folder is, Drive's adding that Campfire sees only its own files. */
-val SyncProviderId.folderDescription get() = providerString(this, Res.string.settings_sync_folder, Res.string.settings_sync_folder_google_drive)
-
-/**
- * Whether [folderDescription] is shown under this service's Connect: where the build offers two, so that the two read
- * alike, and for Drive always, whose own scope sees only what Campfire made, so a song dropped into the folder from
- * elsewhere is not synced: said before connecting rather than found out. A build offering Dropbox alone looks as it did.
- */
-fun SyncProviderId.isFolderDescribed(offered: List<SyncProviderId>) = offered.size > 1 || this == SyncProviderId.GOOGLE_DRIVE
 
 /**
  * The services a Connect button is offered for in this state, in the build's order (Dropbox, then Google Drive): every

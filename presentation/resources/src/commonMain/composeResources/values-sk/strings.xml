@@ -1471,8 +1471,6 @@
     <string name="settings_sync_description">Udržuj knižnicu rovnakú na každom zariadení cez priečinok v cloude, ktorý patrí tebe, spolu s tým, ako je každá pieseň transponovaná, s akým kapodastrom a ako sa hrá. Campfire nemá žiadny server: súbory idú priamo medzi tvojimi zariadeniami a tvojím vlastným úložiskom. Pripojený priečinok ti tiež umožní zdieľať piesne a setlisty ako odkazy, ktoré môže otvoriť ktokoľvek.</string>
     <string name="settings_sync_connect_dropbox">Pripojiť Dropbox</string>
     <string name="settings_sync_connect_google_drive">Pripojiť Disk Google</string>
-    <string name="settings_sync_folder">Používa priečinok aplikácie Campfire Sync</string>
-    <string name="settings_sync_folder_google_drive">Používa priečinok Campfire, do ktorého súbory pridáva iba aplikácia</string>
     <string name="settings_sync_connecting">Pripája sa…</string>
     <string name="settings_sync_connection_failed_network">Služba je nedostupná. Skontroluj pripojenie k internetu a skús to znova.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox pripojenie odmietol.</string>

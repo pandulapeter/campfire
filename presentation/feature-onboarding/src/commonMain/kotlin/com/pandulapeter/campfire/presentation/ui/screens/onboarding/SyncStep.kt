@@ -46,7 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_title
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
 import com.pandulapeter.campfire.presentation.localization.textResource
-import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderOption
+import com.pandulapeter.campfire.presentation.ui.sync.ConnectSyncProviderButton
 import com.pandulapeter.campfire.presentation.ui.sync.connectedAsLabel
 import com.pandulapeter.campfire.presentation.ui.sync.connectionFailedMessage
 import com.pandulapeter.campfire.presentation.ui.sync.offeredProvidersString
@@ -103,7 +103,6 @@ internal fun SyncStep(
             when (state) {
                 SyncState.Disconnected, is SyncState.ConnectionFailed -> DisconnectedContent(
                     providers = state.providersToConnect(syncProviders),
-                    offered = syncProviders,
                     failure = state as? SyncState.ConnectionFailed,
                     onConnect = { provider -> onConnect(provider, completionPage) },
                 )
@@ -117,23 +116,15 @@ internal fun SyncStep(
 
 /**
  * A failed connection offers only its own service, whose credentials are still stored; Settings is where they are
- * forgotten to pick the other one. Each button has its folder's line under it as Settings' row does ([offered] decides).
+ * forgotten to pick the other one.
  */
 @Composable
 private fun DisconnectedContent(
     providers: List<SyncProviderId>,
-    offered: List<SyncProviderId>,
     failure: SyncState.ConnectionFailed?,
     onConnect: (SyncProviderId) -> Unit,
 ) {
-    providers.forEach { provider ->
-        ConnectSyncProviderOption(
-            provider = provider,
-            offered = offered,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            onClick = { onConnect(provider) },
-        )
-    }
+    providers.forEach { provider -> ConnectSyncProviderButton(provider = provider, onClick = { onConnect(provider) }) }
     failure?.let {
         Text(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

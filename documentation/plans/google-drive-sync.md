@@ -58,7 +58,7 @@ Google refusing the embedded secret.
 | # | Decision | Recommendation | Needed by |
 |---|---|---|---|
 | O1 | **The web build needs the Web client's secret in its bundle** (S3). Google's token endpoint refuses a code exchange without one for Web clients, PKCE or not, and its own guidance wants a backend. The only sanctioned backend-less model gives one-hour tokens renewed through a popup on a tap, which is not sync. | Embed it, as the desktop's is embedded. A stolen secret completes exchanges only for codes sent to the registered redirects, and PKCE still binds the code to the tab that asked. If S3 shows Google refusing even that, Drive has no web build, which the bar forbids: stop and decide. | Phase 2 |
-| O2 | **`drive.file` sees only what Campfire made.** A file the user drops into the Campfire folder through Drive's website or Drive for desktop is invisible to the app, and a song edited there by an editor that saves through a rename (a new file, the old one trashed) disappears from Campfire on every device (it stays in Drive). Dropbox's app folder takes outside files and edits. The alternative is the full `drive` scope, a restricted scope with a yearly paid security assessment. | Accept, and say it in the support page and beside the Connect button's description: the folder in Drive is Campfire's own, a backup to look at, not a place to add or edit songs. | Phase 3 |
+| O2 | **`drive.file` sees only what Campfire made.** A file the user drops into the Campfire folder through Drive's website or Drive for desktop is invisible to the app, and a song edited there by an editor that saves through a rename (a new file, the old one trashed) disappears from Campfire on every device (it stays in Drive). Dropbox's app folder takes outside files and edits. The alternative is the full `drive` scope, a restricted scope with a yearly paid security assessment. | Accept, and say it in the support page (only there, the owner's call 2026-12-08: no line in the app): the folder in Drive is Campfire's own, a backup to look at, not a place to add or edit songs. | Phase 3 |
 | O3 | **Android without Google Play services has no Drive** (Google ended custom-scheme redirects for Android clients; Identity Services is the only path). The provider is not offered there. | Accept: the same devices have no Play Store either. | Phase 2 |
 | O4 | **Every edit leaves the replaced version in Drive's trash** for 30 days (Google empties it), since a version is a file. The trash of a busy user shows many `artist-title.cho` entries. | Accept: it is the safety net Dropbox's history is, and songs are a few kilobytes. Deleting for good instead would save the clutter and lose the net. | Phase 2 |
 | O5 | **Change latency**: Drive has no long poll without a server, so another device's change arrives within 30 s in front, not at once. | Accept. | Phase 2 |
@@ -634,10 +634,10 @@ Nothing to add if every gate passes: both providers do everything, and the UI ne
   the next connection's first completed run takes the note it finds as dismissed and crosses the mark off.
 - **Strings**: each of the 16 keys naming Dropbox has a `_google_drive` twin, chosen by `providerString`; the two
   sentences shown before a choice (`onboarding_sync_message`, `share_not_connected`) also have an `_any` form naming
-  both, used only where the build offers both. New: `settings_sync_folder` and its twin (a line under each Connect where
-  the build offers two, Drive's always, O2), the connected row's and the Disconnect confirmation's twins (the service
-  named in every build), and `settings_sync_disconnect_stop_sharing`. Polish, Czech, Slovak, and Ukrainian name the service as Google's own UI
-  does (Dysk Google, Disk Google, Google Диск), inflected. A share's messages name the provider of its link (P3's
+  both, used only where the build offers both. New: the connected row's and the Disconnect confirmation's twins (the
+  service named in every build) and `settings_sync_disconnect_stop_sharing`. No Connect has a description: O2's caveat
+  lives only on the support page (the owner's call, 2026-12-08). Polish, Czech, Slovak, and Ukrainian name the service
+  as Google's own UI does (Dysk Google, Disk Google, Google Диск), inflected. A share's messages name the provider of its link (P3's
   `SharedLink.Readable.provider`).
 - **UI tests**: `SyncProviderPickerTest` (two services, one, a failed connection, a connected Drive account), the onboarding's and the Link tab's
   two-service tests, and `SharedLinksTest` (both Connect rows; the confirmation's choice and Move).
