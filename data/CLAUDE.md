@@ -35,6 +35,7 @@ preferences/editor-draft.json          the editor's unsaved text, survives proce
 preferences/backing-draft.cho          the Backing screen's draft, plain ChordPro, written once an edit holds still
 preferences/backing-draft-origin.json  where that draft's groove came from (a built-in's id, or a library groove's file
                                        name and the text it held), written with the draft
+preferences/song-backing.json          Edit backing's working text, the song it edits, and the texts it opened from
 editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
 covers/<sha256 of the address>         cover copies; never exported or synced, deleted once unreferenced
 exports/<name>                         an archive or PDF written before it is saved or shared, emptied on launch (iOS: Caches)
@@ -50,7 +51,7 @@ campfire.log / campfire.log.1          desktop only, here (the other platforms k
 
 The Android/iOS system backup copies `library/` (its songs, setlists, and grooves; Android without `library/files/`,
 whose photos would pass its 25 MB cap; iOS without the attachments there) and `preferences.json` — never the sync
-credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing screen's draft, the microphone
+credentials, the sync index, the shared links mirror and journal, the editor draft and its pictures, the Backing screen's draft, Edit backing's, the microphone
 answer (Android), the iOS share inbox, the widgets' snapshot and covers, `covers/`, `exports/`, or `imports/`
 (`app/android/src/main/res/xml`; on iOS a device-bound Keychain item, the iOS storage's allow-list (`DeviceBackup.kt`),
 and the share inbox's own exclusion). A first run forgets any credentials it finds, since the iOS Keychain outlives an
