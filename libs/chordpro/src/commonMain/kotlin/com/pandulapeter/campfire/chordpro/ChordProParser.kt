@@ -149,11 +149,11 @@ public object ChordProParser {
             // Read as generously as ChordProImages.referencedSources reads them, which a directive line that is not an
             // image cannot be outside an environment handed to another program, so only those and `#` lines are read again.
             if (line.isSourceComment || line.isDelegated || line.directive?.name?.let(ChordProImageDirectives::isImageName) == true) {
-                ChordProImageDirectives.sourcesOn(line.raw).forEach { imageSources += it.value }
+                imageSources += ChordProImageDirectives.keptSourcesOn(line.raw)
             }
             if (line.writtenLines.size > 1) line.writtenLines.forEach { written ->
                 // A directive a stray backslash above it made a part of another line still names its file.
-                ChordProImageDirectives.sourcesOn(written).forEach { imageSources += it.value }
+                imageSources += ChordProImageDirectives.keptSourcesOn(written)
                 ChordProAttachmentDirectives.sourceOn(written)?.let { attachmentSources += it }
             }
             // The same for attachments, whose directive the scanner has already matched on every other line.

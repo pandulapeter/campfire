@@ -61,7 +61,7 @@ internal object ArchiveSongImages {
         val texts = entries.map { (name, bytes) ->
             if (isHidden(name) || LibraryFiles.SONG_EXTENSIONS.none { name.endsWith(it, ignoreCase = true) }) null else bytes?.decodeLibraryText()
         }
-        val pictureSources = texts.map { text -> text?.let(ChordProImages::referencedSources).orEmpty().toList() }
+        val pictureSources = texts.map { text -> text?.let(ChordProImages::writtenSources).orEmpty().toList() }
         val attachmentSources = texts.map { text -> text?.let(ChordProAttachments::referencedSources).orEmpty().toList() }
         if (pictureSources.all { it.isEmpty() } && attachmentSources.all { it.isEmpty() }) return null
         val paths = ArchiveImagePaths((entries.map { it.first } + unreadNames).filterNot(isHidden))

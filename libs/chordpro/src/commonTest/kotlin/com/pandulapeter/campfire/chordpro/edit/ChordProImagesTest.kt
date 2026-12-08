@@ -50,6 +50,17 @@ class ChordProImagesTest {
     }
 
     @Test
+    fun `a file name with an escaped quote is referenced as drawn and as written up to the quote`() {
+        val text = "{image: src=\"a\\\"b.png\"}\n{image: src='c.png'}\n{image: src=\"d\\\\e.png\"}"
+
+        assertEquals(setOf("a\"b.png", "a\\", "c.png", "d\\e.png", "d\\\\e.png"), ChordProImages.referencedSources(text))
+        assertEquals("{image: src='c.png'}\n{image: src=\"d\\\\e.png\"}", ChordProImages.withoutImage(text, "a\"b.png"))
+        assertEquals("{image: src='c.png'}\n{image: src=\"d\\\\e.png\"}", ChordProImages.withoutImage(text, "a\\"))
+        assertEquals(setOf("a\\", "c.png", "d\\\\e.png"), ChordProImages.writtenSources(text))
+        assertEquals(setOf("art\\chart.png"), ChordProImages.writtenSources("{image: src=\"art\\chart.png\"}"))
+    }
+
+    @Test
     fun `an empty file name and lines that are no image directive are not referenced`() {
         val text = "{image: src=}\n{image: src=\"\"}\n{image}\n{comment: {image: src=a.png}}\n[C]{image: src=b.png}\n{title: src=c.png}\n# src=d.png"
 
@@ -139,6 +150,7 @@ class ChordProImagesTest {
             "{image: id=a src=def.png}\n{image: id=a}\n{image: id=b}\n{image: src=}\n{image}",
             "[C]Chords first\n[G]then\n{image: src=late.png}\n\t#\t{image:src='late comment.png'}",
             "{start_of_ly}\n{image: src=ly.png}\n{end_of_ly}\n{start_of_verse}\n{image: src=\"unterminated.png\n{end_of_verse}",
+            "{image: src=\"a\\\"b.png\"}\n# {image: 'c\\'d.png'}\n{image: src=\"e\\\\f.png\"}",
         )
         corpus.forEach { text ->
             val expected = ChordProImages.referencedSources(text)

@@ -105,12 +105,13 @@ reads.
 - **A star after a chord name over a tab marks a second shape** (`G/B*`, `ChordProChordNames.withoutShapeMark`): the row
   reads, transposes, renames, and lists the name before it; `isChordName` stays false for it, and a leading star is an
   annotation (`[*text]`).
-- **`{image}`** is a block where it stands, cutting a section as a break does; a song may be a header and a picture
-  alone. Every attribute is kept in `Image.attributes`, only size, scale, alignment, and title are read; any anchor is
-  read as `float`. An `id` with a `src` and nothing else only defines an asset, as ChordPro says; one with more also
-  draws. **The files a song names are read generously** (`ChordProImages.referencedSources`, and the same set in
-  `ChordProSummary.imageSources`, read in the summary's one walk): definitions, selectors, delegated environments, and
-  `#` lines count, since the set decides which library pictures are kept, exported, and guarded from a sync deletion.
+- **`{image}`** is a block where it stands, cutting a section as a break does. Every attribute is kept in
+  `Image.attributes`, only size, scale, alignment, and title are read; any anchor is read as `float`; a backslash in
+  quotes escapes as in ChordPro. An `id` with a `src` and nothing else only defines an asset; one with more also draws.
+  **The files a song names are read generously** (`ChordProImages.referencedSources`, and the same set in
+  `ChordProSummary.imageSources`): definitions, selectors, delegated environments, `#` lines, and a quoted name read
+  without escapes too count, since the set decides which library pictures are kept, exported, and guarded from a sync
+  deletion.
 - **Attachments** (`{meta: attachment <library file> <name>}`) are read the same generous way
   (`ChordProAttachments.referencedSources`, `ChordProSummary.attachmentSources`); a source is a bare file name, never an
   address or a path. **`libraryFilesNamedBy`** (and `ChordProSummary.librarySources`) is the one set of files a song

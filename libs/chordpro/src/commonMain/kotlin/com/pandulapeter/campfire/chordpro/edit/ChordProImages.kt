@@ -26,8 +26,20 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
  */
 public object ChordProImages {
 
-    /** Every file an image directive in [text] names, never an empty one. */
+    /**
+     * Every file an image directive in [text] names, never an empty one: a quoted name both as drawn, a backslash
+     * escaping the character after it, and as written up to its first closing quote, so that a picture is kept whichever
+     * of the two it was saved under.
+     */
     public fun referencedSources(text: String): Set<String> = linesOf(text)
+        .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.keptSourcesOn(line) }
+
+    /**
+     * Every file an image directive in [text] names as written, a backslash being text like any other: the ones
+     * [withSourcesRewritten] rewrites, and so the ones an import looks for (a Windows path in quotes, `"art\chart.png"`,
+     * is a path to it, never the `artchart.png` its escapes would make). A part of [referencedSources].
+     */
+    public fun writtenSources(text: String): Set<String> = linesOf(text)
         .flatMapTo(mutableSetOf()) { line -> ChordProImageDirectives.sourcesOn(line).map { it.value } }
 
     /**
@@ -61,7 +73,7 @@ public object ChordProImages {
      */
     public fun withoutImage(text: String, source: String): String {
         val lines = linesOf(text)
-        val kept = lines.filterNot { line -> ChordProImageDirectives.sourcesOn(line).any { it.value == source } }
+        val kept = lines.filterNot { line -> source in ChordProImageDirectives.keptSourcesOn(line) }
         return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
     }
 

@@ -16,8 +16,11 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.SOURCE_COMME
  *
  * ChordPro writes `key=value` pairs separated by whitespace, a value holding whitespace quoted with `"` or `'`, and
  * still reads its older short form, whose first bare word is the file (`{image: score.png width=200}`). A bare word
- * that is a flag (`center`, `border`) is that flag; any other bare word after the file is no attribute at all. A quote
- * nothing closes runs to the end of the value, so a half-typed line is read rather than refused.
+ * that is a flag (`center`, `border`) is that flag; any other bare word after the file is no attribute at all. Inside
+ * quotes a backslash escapes the character after it, as ChordPro reads it: `\n` is a line break, any other character
+ * itself (`src="a\"b.png"`). Where ChordPro rejects or passes over a line, it is read generously instead: a quote nothing
+ * closes runs to the end of the value, so a half-typed line is read rather than refused, and keys are read in any case
+ * (`SRC=`).
  */
 internal object ChordProImageDirectives {
 
@@ -29,7 +32,8 @@ internal object ChordProImageDirectives {
 
     /**
      * One attribute as written. [key] is lowercase, or null for a bare word. [value] is the text between the quotes,
-     * which [valueRange] spans in the value it was read from, and [writtenRange] spans the value with its quotes.
+     * escapes read where [attributes] reads them, which [valueRange] spans in the value it was read from, and
+     * [writtenRange] spans the value with its quotes.
      */
     class Attribute(
         val key: String?,
@@ -42,16 +46,20 @@ internal object ChordProImageDirectives {
     fun isImageName(name: String) = name == IMAGE ||
         (ChordProDirectives.hasSelectorSuffix(name) && name.substringBeforeLast('-') == IMAGE)
 
-    /** Every attribute [value] writes, in order. Never throws, whatever it holds. */
-    fun attributes(value: String): List<Attribute> {
+    /**
+     * Every attribute [value] writes, in order. Never throws, whatever it holds. Without [readsEscapes] a backslash is
+     * text like any other and the first quote of a value's kind closes it, which is how the set of pictures a song keeps
+     * reads it besides ([keptSourcesOn]).
+     */
+    fun attributes(value: String, readsEscapes: Boolean = true): List<Attribute> {
         val attributes = mutableListOf<Attribute>()
         var index = 0
         while (index < value.length) {
             while (index < value.length && value[index].isWhitespace()) index++
             if (index >= value.length) break
             if (value[index].isQuote) {
-                val (range, written) = quoted(value, index)
-                attributes += Attribute(null, value.substring(range), range, written)
+                val (range, written) = quoted(value, index, readsEscapes)
+                attributes += Attribute(null, value.substring(range).unescaped(readsEscapes), range, written)
                 index = written.last + 1
                 continue
             }
@@ -64,8 +72,8 @@ internal object ChordProImageDirectives {
             }
             index++
             if (index < value.length && value[index].isQuote) {
-                val (range, written) = quoted(value, index)
-                attributes += Attribute(word.lowercase(), value.substring(range), range, written)
+                val (range, written) = quoted(value, index, readsEscapes)
+                attributes += Attribute(word.lowercase(), value.substring(range).unescaped(readsEscapes), range, written)
                 index = written.last + 1
             } else {
                 val valueStart = index
@@ -102,12 +110,20 @@ internal object ChordProImageDirectives {
     }
 
     /**
+     * The files the image directive on [rawLine] names, read as generously as a line can be: as [sourcesOn] reads them,
+     * and with escapes read as the song view draws them besides, so that a picture is kept whichever of the two its file
+     * name was written for. This decides which pictures a song keeps.
+     */
+    fun keptSourcesOn(rawLine: String): Set<String> =
+        sourcesOn(rawLine).mapTo(mutableSetOf()) { it.value } + sourcesOn(rawLine, readsEscapes = true).map { it.value }
+
+    /**
      * The file attributes of the image directive on [rawLine], their ranges moved onto [rawLine], read as generously as
      * a line can be: in any environment, with a selector suffix, and behind the `#` of a source comment. Empty for any
-     * other line. This decides which pictures a song keeps, so a line the parser does not draw still counts: a picture
-     * must not be deleted because its line was commented out for a moment, or sits where another program reads it.
+     * other line. A line the parser does not draw still counts: a picture must not be deleted because its line was
+     * commented out for a moment, or sits where another program reads it. Escapes are read only with [readsEscapes].
      */
-    fun sourcesOn(rawLine: String): List<Attribute> {
+    fun sourcesOn(rawLine: String, readsEscapes: Boolean = false): List<Attribute> {
         var start = 0
         while (start < rawLine.length && (rawLine[start].isWhitespace() || rawLine.startsWith(SOURCE_COMMENT, start))) start++
         if (start >= rawLine.length || rawLine[start] != '{') return emptyList()
@@ -116,7 +132,7 @@ internal object ChordProImageDirectives {
         if (!isImageName(directive.name)) return emptyList()
         val valueStart = ChordProDirectives.directiveValueStart(directiveLine) ?: return emptyList()
         val offset = start + valueStart
-        return sources(attributes(directiveLine.substring(valueStart, directiveLine.length - 1)))
+        return sources(attributes(directiveLine.substring(valueStart, directiveLine.length - 1), readsEscapes))
             .filter { it.value.isNotEmpty() }
             .map { Attribute(it.key, it.value, it.valueRange.shift(offset), it.writtenRange.shift(offset)) }
     }
@@ -129,10 +145,30 @@ internal object ChordProImageDirectives {
         return "$quote$value$quote"
     }
 
-    /** The content of the quote opening at [start] and the quote with its quotes; one nothing closes runs to the end. */
-    private fun quoted(value: String, start: Int): Pair<IntRange, IntRange> {
-        val close = value.indexOf(value[start], start + 1)
-        return if (close < 0) (start + 1 until value.length) to (start until value.length) else (start + 1 until close) to (start..close)
+    /**
+     * The content of the quote opening at [start] and the quote with its quotes, a backslash escaping the character after
+     * it where [readsEscapes]; one nothing closes runs to the end.
+     */
+    private fun quoted(value: String, start: Int, readsEscapes: Boolean): Pair<IntRange, IntRange> {
+        var close = start + 1
+        while (close < value.length && value[close] != value[start]) close += if (readsEscapes && value[close] == '\\') 2 else 1
+        return if (close >= value.length) (start + 1 until value.length) to (start until value.length) else (start + 1 until close) to (start..close)
+    }
+
+    /** This quoted text with ChordPro's escapes read where [readsEscapes]: `\n` a line break, any other character itself. */
+    private fun String.unescaped(readsEscapes: Boolean): String {
+        if (!readsEscapes || '\\' !in this) return this
+        val result = StringBuilder(length)
+        var index = 0
+        while (index < length) {
+            if (this[index] == '\\' && index + 1 < length) {
+                result.append(if (this[index + 1] == 'n') '\n' else this[index + 1])
+                index += 2
+            } else {
+                result.append(this[index++])
+            }
+        }
+        return result.toString()
     }
 
     private val Attribute.isFlag get() = key == null && value.lowercase() in flags

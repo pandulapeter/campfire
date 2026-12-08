@@ -57,6 +57,18 @@ class ChordProParserImageTest {
     }
 
     @Test
+    fun `a backslash in quotes escapes the character after it as ChordPro reads it`() {
+        assertEquals("a\"b.png", image("src=\"a\\\"b.png\" width=20").src)
+        assertEquals("it's.png", image("src='it\\'s.png'").src)
+        assertEquals("aqb.png", image("src=\"a\\qb.png\"").src)
+        assertEquals("a\\b.png", image("src=\"a\\\\b.png\"").src)
+        assertEquals("One\nTwo", image("src=a.png title=\"One\\nTwo\"").title)
+        assertEquals("my \"score\".png", image("\"my \\\"score\\\".png\" center").src)
+        assertEquals("a\\b.png", image("src=a\\b.png").src)
+        assertEquals("a.png\\", image("src=\"a.png\\").src)
+    }
+
+    @Test
     fun `width and height are points or a percent`() {
         val image = image("src=a.png width=50% height=120")
 
