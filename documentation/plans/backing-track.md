@@ -626,7 +626,7 @@ replaces), the tempo in the Chart part, pattern lengths of 1, 2, 4, and 8 bars, 
 - **Edit backing** on a song (its menu until step 9 gives it a place in the dock) opens the groovebox on the song: its
   title over it, a back arrow, and Save. The working text is the song's whole file, every writer keeping every line it
   does not edit, so the groovebox changes only the grids, the style, and `{time}`; it is kept in one slot of its
-  own, like the editor's draft (surviving a restart), never in the groovebox's own. Save writes the file and asks first where the file
+  own, like the editor's draft (surviving a restart), never in the groovebox's slot. Save writes the file and asks first where the file
   changed on disk meanwhile; leaving with changes asks save, discard, or cancel, as the editor does. On a song, the
   sections keep the song's order (no Move), a section added goes after the last grid, the key is shown and not edited,
   and the tempo is the song's per-device override, writing nothing (`ui/playing`).
@@ -690,7 +690,8 @@ section while practicing it.
   - **Membership is closed**: a style is its style lines and track lines, nothing else. Parts are style lines of one
     name with a `part` attribute; swing and the chain are attributes of the first part's line (`swing="0.6"`,
     `chain="verse verse chorus"`); a fill is a track header word (`kick fill:`, which a reader that does not know it takes
-    for a muted track of an unknown instrument; no release ships before step 10, and 5.8.x ignores every `x_` directive). No new `x_campfire_*` directive joins a style, so nothing joins
+    for a muted track of an unknown instrument; no release ships before step 10, and 5.8.x ignores every `x_` directive).
+    No new `x_campfire_*` directive joins a style, so nothing joins
     `ChordProMetadata.custom` and no writer can orphan a line.
   - **A part's meter is the first part's**, written on the first line alone (`time` on a later part's line ignored),
     so `BackingDraftText.withTimeSignature` refits every part together.
