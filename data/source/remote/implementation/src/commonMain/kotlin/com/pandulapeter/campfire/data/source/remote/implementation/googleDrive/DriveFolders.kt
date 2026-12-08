@@ -30,12 +30,12 @@ import kotlin.time.Instant
 /**
  * Finds the library's folders at the start of every listing, makes those that are missing, and merges duplicates.
  *
- * Layout: a visible `Campfire` folder in My Drive, marked `appProperties.campfire = library`, holding one folder per
- * collection (named and marked by its id), `shared` for the shared copies, and the folder documents. Folders are
- * found by their mark, so one the user renamed or moved is still found; two ways, since neither is promised to be
- * current: the ids stored with the credentials, each confirmed by id, and a search by the mark followed by a listing of
- * each library found. A trashed library is no library: a new one is made, its empty listing makes the engine ask before
- * following, and the old one, restored, is a duplicate.
+ * Layout: a visible `Campfire Sync` folder in My Drive (the name of Dropbox's app folder too), marked
+ * `appProperties.campfire = library`, holding one folder per collection (named and marked by its id), `shared` for the
+ * shared copies, and the folder documents. Folders are found by their mark, so one the user renamed or moved is still
+ * found; two ways, since neither is promised to be current: the ids stored with the credentials, each confirmed by id,
+ * and a search by the mark followed by a listing of each library found. A trashed library is no library: a new one is
+ * made, its empty listing makes the engine ask before following, and the old one, restored, is a duplicate.
  *
  * Duplicates (two devices connecting to an empty Drive at once, a search that missed a new folder) are one folder: all
  * are read, the oldest is written into, and [tidy] moves the others' children into it and trashes one only once it is
@@ -183,7 +183,7 @@ internal class DriveFolders(
     }
 
     companion object {
-        const val LIBRARY_NAME = "Campfire"
+        const val LIBRARY_NAME = "Campfire Sync"
         const val LIBRARY_MARK = "library"
         const val SHARED_MARK = "shared"
         const val EXTRAS_PREFIX = "googleDrive.folder."

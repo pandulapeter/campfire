@@ -38,7 +38,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.time.TimeSource
 
 /**
- * Google Drive, seen through [SyncProvider]: a visible `Campfire` folder in the user's My Drive, under the `drive.file`
+ * Google Drive, seen through [SyncProvider]: a visible `Campfire Sync` folder in the user's My Drive, under the `drive.file`
  * scope alone, so the app sees nothing of Drive but what it made (and a file put into the folder by hand is invisible to
  * it). Drive differs from Dropbox in four ways, all absorbed here so that the engine's rules hold unchanged: names
  * repeat ([DriveListing]), nothing can be written on a condition (versions are files, [DriveUploads]), listings make no

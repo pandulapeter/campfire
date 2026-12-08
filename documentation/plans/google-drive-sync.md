@@ -373,7 +373,7 @@ this step's tests. The redirects per platform:
 
 **Done** (2026-12-07): `DriveFolders`, tested in `GoogleDriveFoldersTest`.
 
-- **Layout**: a visible `Campfire` folder in My Drive holding `songs/`, `setlists/`, `files/` (one per
+- **Layout**: a visible `Campfire Sync` folder in My Drive (Dropbox's app folder's name, the owner's call 2026-12-08) holding `songs/`, `setlists/`, `files/` (one per
   `SyncCollection`, named by its `id`), `shared/`, and the documents `preferences.json`, `shared-links.json`, and
   `library-moved.json` (any other a later version writes: documents are read by name, only when listed). Every
   folder carries `appProperties.campfire = library | <collection id> | shared`, so it is found by that, renamed or
