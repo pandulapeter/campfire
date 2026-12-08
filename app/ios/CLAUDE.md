@@ -171,7 +171,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - `CFBundleURLTypes` declares `$(CAMPFIRE_URL_SCHEME)`: `campfire` (Release), Dropbox's registered redirect URI and the
   landing page's shared links (`ASWebAuthenticationSession` doesn't need it), and `campfire-debug` in Debug, so a
   `campfire://` link always opens the store app; the debug app still signs in on `campfire://oauth`, which the session
-  hands back to it whatever claims the scheme.
+  hands back to it whatever claims the scheme. Google Drive's redirect (the reversed client id) needs no entry either:
+  the session is called back on it directly.
 - `ITSAppUsesNonExemptEncryption` `false` (system HTTPS, SHA-256, and Keychain are exempt); adding encryption changes
   it, and the Mac `macos/export-compliance.plist` too.
 - `UIFileSharingEnabled` + `LSSupportsOpeningDocumentsInPlace` put the library (in Documents; the preferences are not)

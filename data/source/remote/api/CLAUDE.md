@@ -50,8 +50,8 @@ keys when it is built (`:data:source:remote:implementation`), and knows nothing 
 - Shared copies appear only in `RemoteListing.sharedFiles`, never in `files` or `changesSince`, so the planner, the
   deletion guard, and the change feed never see them.
 - `createSharedLink` answers the link a copy already has, so a copy keeps one link. `SharedLinkResult.Created` carries
-  the link parts (Dropbox's `fileId` and `rlkey`), from which the app builds every download address itself; in memory
-  only, the stored list keeps its own format.
+  the link parts (Dropbox's `fileId` and `rlkey`, Google Drive's file id), from which the app builds every download
+  address itself; in memory only, the stored list keeps its own format.
 - Deleting a copy ends its link for good; "already gone" is success.
 
 ## Authorization

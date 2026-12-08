@@ -51,8 +51,8 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
   Replace for all sits under it. Both act on the rows shown and appear only while two or more are. **Import N files**
   is inert at zero, absent where nothing can be ticked; a Replace is confirmed first, and a batch arriving meanwhile
   joins only once it is answered (imported after the review if Replace wrote it).
-- A shared link's review starts on **Replace** only the taken names an earlier import of the same link (by its Dropbox
-  file id, which another link cannot borrow) wrote under its own names on this device, with a line saying so; every
+- A shared link's review starts on **Replace** only the taken names an earlier import of the same link (by its service's
+  file id, `SharedLink.importKey`, which another link cannot borrow) wrote under its own names on this device, with a line saying so; every
   other taken name starts on Keep both, since it may be the recipient's own song. The record is never synced or
   exported, and bounded (100 links, 1,000 names each).
 - The review is subtitled by the setlist or the one song the zip holds, never the download's random name; several
