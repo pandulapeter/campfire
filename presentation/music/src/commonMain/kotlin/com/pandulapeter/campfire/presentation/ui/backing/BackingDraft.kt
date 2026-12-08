@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
@@ -27,21 +29,21 @@ import kotlin.coroutines.cancellation.CancellationException
  * The Backing screen's draft ([BackingDraftText]), kept on the device in a file of its own (`SaveBackingDraftUseCase`)
  * so that it survives a restart, written once it holds still ([storedWrite]), and never synced or written into the
  * library. Before anything is changed on the screen it is the first built-in style of 4/4 over the starting grid,
- * written nowhere.
+ * written nowhere. Where its groove came from ([origin]) is kept with it, since the text cannot say.
  *
  * Its edits can be undone and redone ([undo], [redo]): the last [MAX_UNDO_STEPS] texts before them are kept in memory
  * only, so that they survive switching tabs and leaving the screen, not a restart, after which the stored draft is the
  * start of an empty history.
  *
- * @param loadStored Reads the draft a previous run left, null where there is none (`GetBackingDraftUseCase`).
- * @param storedWrite What writes the draft once it holds still, and on the way out (`PendingWrites.write`).
+ * @param loadStored Reads the draft and its origin a previous run left, null where there is none (`GetBackingDraftUseCase`).
+ * @param storedWrite What writes the draft and its origin once they hold still, and on the way out (`PendingWrites.write`).
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
  */
 class BackingDraft(
     private val scope: CoroutineScope,
-    loadStored: suspend () -> String?,
-    private val storedWrite: DebouncedWrite<String>,
-    readBuiltInStyle: suspend (String) -> BackingStyle?,
+    loadStored: suspend () -> StoredBackingDraft?,
+    private val storedWrite: DebouncedWrite<StoredBackingDraft>,
+    private val readBuiltInStyle: suspend (String) -> BackingStyle?,
 ) {
     private val _text = MutableStateFlow<String?>(null)
 
@@ -58,6 +60,15 @@ class BackingDraft(
 
     private var settling: Job? = null
 
+    private val _origin = MutableStateFlow<GrooveOrigin?>(null)
+
+    /**
+     * Where the draft's groove came from: a built-in's id or a library groove's file name, which the screen names it by
+     * and compares it with, and which Save writes over. Set by a groove picked ([pick]) and by a save ([saved]); an undo
+     * or a redo puts back the one its text had, so that undoing a pick names the groove before it again.
+     */
+    val origin: StateFlow<GrooveOrigin?> = _origin.asStateFlow()
+
     /**
      * Whether a run of typing may end by resting: always, but in a UI test, which holds it back around two edits meant
      * as one run, since a slow machine can take longer than [TYPING_REST_MILLIS] between them. A rest held back ends as
@@ -65,8 +76,8 @@ class BackingDraft(
      */
     internal val isTypingRestAllowed = MutableStateFlow(true)
 
-    private val undoTexts = ArrayDeque<String>()
-    private val redoTexts = ArrayDeque<String>()
+    private val undoTexts = ArrayDeque<Entry>()
+    private val redoTexts = ArrayDeque<Entry>()
     private var lastMerge: Any? = null
     private val _canUndo = MutableStateFlow(false)
     private val _canRedo = MutableStateFlow(false)
@@ -90,14 +101,49 @@ class BackingDraft(
      * @param merge What makes this edit one with the edit before it for [undo], where both name it: the steps of a
      *   tempo or a key, the picks of one opening of the time signature sheet. Null for an edit of its own.
      */
-    fun update(merge: Any? = null, change: (String) -> String): String? {
+    fun update(merge: Any? = null, change: (String) -> String): String? = update(merge = merge, origin = _origin.value, change = change)
+
+    /**
+     * Writes what [change] makes of the draft as a groove picked from [origin] (or one started over), an edit of its
+     * own, the origin undone with it. A pick that leaves the text as it was (the groove the draft holds unchanged) still
+     * takes its origin, which no undo step is needed for.
+     */
+    fun pick(origin: GrooveOrigin?, change: (String) -> String): String? {
+        val written = update(merge = null, origin = origin, change = change)
+        if (written == null && _origin.value != origin) saved(origin)
+        return written
+    }
+
+    private fun update(merge: Any?, origin: GrooveOrigin?, change: (String) -> String): String? {
         val current = current ?: return null
         val changed = BackingDraftText.withKeyNamed(readingOf(change(current)))
         if (changed == current) return null
-        if (merge == null || merge != lastMerge) undoTexts.push(current)
+        if (merge == null || merge != lastMerge) undoTexts.push(Entry(current, _origin.value))
         lastMerge = merge
         redoTexts.clear()
-        return write(changed)
+        return write(changed, origin)
+    }
+
+    /** Makes [origin] the draft's, the text untouched and no undo step taken: what a save of the groove wrote it as. */
+    fun saved(origin: GrooveOrigin?) {
+        val current = current ?: return
+        _origin.value = origin
+        storedWrite.set(StoredBackingDraft(current, origin))
+    }
+
+    /** What the draft starts as with none stored, which Start over goes back to, and where its groove came from. */
+    suspend fun starting(): StoredBackingDraft {
+        // A missing or unreadable file only costs the starting style: the draft then plays the automatic one.
+        val (id, style) = BuiltInBackingStyles.ids.firstNotNullOfOrNull { id ->
+            try {
+                readBuiltInStyle(id)?.takeIf { it.fits(TimeSignature.COMMON_TIME) }?.let { id to it }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                null
+            }
+        } ?: (null to null)
+        return StoredBackingDraft(text = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style), origin = id?.let(GrooveOrigin::BuiltIn))
     }
 
     /**
@@ -110,10 +156,10 @@ class BackingDraft(
     fun type(text: String, onSettled: (String) -> Unit) {
         val current = current ?: return
         if (text == current) return
-        if (lastMerge != Typing) undoTexts.push(current)
+        if (lastMerge != Typing) undoTexts.push(Entry(current, _origin.value))
         lastMerge = Typing
         redoTexts.clear()
-        write(text, isTyped = true)
+        write(text, _origin.value, isTyped = true)
         settling = scope.launch {
             delay(TYPING_REST_MILLIS)
             isTypingRestAllowed.first { it }
@@ -127,31 +173,35 @@ class BackingDraft(
     /** What a run of typing merges by. */
     private data object Typing
 
+    /** A step of the history: a text, and the origin it had. */
+    private data class Entry(val text: String, val origin: GrooveOrigin?)
+
     /** Puts the draft back as it was before the last edit; returns the text, or null where there is nothing to undo. */
     fun undo() = move(from = undoTexts, to = redoTexts)
 
     /** Makes the last edit undone again; returns the text, or null where there is nothing to redo. */
     fun redo() = move(from = redoTexts, to = undoTexts)
 
-    private fun move(from: ArrayDeque<String>, to: ArrayDeque<String>): String? {
+    private fun move(from: ArrayDeque<Entry>, to: ArrayDeque<Entry>): String? {
         val current = current ?: return null
-        val text = from.removeLastOrNull() ?: return null
-        to.push(current)
+        val entry = from.removeLastOrNull() ?: return null
+        to.push(Entry(current, _origin.value))
         // An undo ends a merge, so that a tempo step after one is an edit of its own.
         lastMerge = null
-        return write(text)
+        return write(entry.text, entry.origin)
     }
 
-    private fun ArrayDeque<String>.push(text: String) {
-        addLast(text)
+    private fun ArrayDeque<Entry>.push(entry: Entry) {
+        addLast(entry)
         if (size > MAX_UNDO_STEPS) removeFirstOrNull()
     }
 
-    private fun write(text: String, isTyped: Boolean = false): String {
+    private fun write(text: String, origin: GrooveOrigin?, isTyped: Boolean = false): String {
         settling?.cancel()
         settling = null
         _text.value = text
-        storedWrite.set(text)
+        _origin.value = origin
+        storedWrite.set(StoredBackingDraft(text, origin))
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
         if (!isTyped) settle(text)
@@ -177,25 +227,11 @@ class BackingDraft(
 
     init {
         scope.launch {
-            val stored = loadStored()
-            if (stored != null) {
-                _text.value = stored
-                _settled.value = stored
-                return@launch
-            }
-            // A missing or unreadable file only costs the starting style: the draft then plays the automatic one.
-            val style = BuiltInBackingStyles.ids.firstNotNullOfOrNull { id ->
-                try {
-                    readBuiltInStyle(id)?.takeIf { it.fits(TimeSignature.COMMON_TIME) }
-                } catch (exception: CancellationException) {
-                    throw exception
-                } catch (_: Exception) {
-                    null
-                }
-            }
-            val start = BackingDraftText.of(bpm = MetronomePattern.DEFAULT_BPM, style = style)
-            _text.value = start
-            _settled.value = start
+            val start = loadStored() ?: starting()
+            // The origin first, so that the text's first reader already knows where its groove came from.
+            _origin.value = start.origin
+            _text.value = start.text
+            _settled.value = start.text
         }
     }
 

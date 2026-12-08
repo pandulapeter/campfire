@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.backing
 
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.data.repository.api.BackingDraftRepository
 import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
 import org.koin.core.annotation.Factory
@@ -18,5 +19,5 @@ internal class SaveBackingDraftUseCaseImpl(
     private val backingDraftRepository: BackingDraftRepository,
 ) : SaveBackingDraftUseCase {
 
-    override suspend operator fun invoke(text: String?) = backingDraftRepository.saveBackingDraft(text)
+    override suspend operator fun invoke(draft: StoredBackingDraft?) = backingDraftRepository.saveBackingDraft(draft)
 }

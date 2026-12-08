@@ -10,15 +10,22 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.data.source.local.api.BackingDraftLocalSource
+import com.pandulapeter.campfire.data.source.local.implementation.mapper.toDocument
+import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
+import com.pandulapeter.campfire.data.source.local.implementation.model.BackingDraftOriginDocument
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Single
 
 /**
- * The draft as the plain ChordPro text it is, so that the file reads as a song does. It stays out of the device backup,
- * as the editor's draft does (`isInDeviceBackup`): it is one device's work in progress, not the library.
+ * The draft as the plain ChordPro text it is, so that the file reads as a song does, and its origin as a small document
+ * beside it. Both stay out of the device backup, as the editor's draft does (`isInDeviceBackup`): they are one device's
+ * work in progress, not the library.
  */
 @Single
 internal class BackingDraftLocalSourceImpl(
@@ -26,8 +33,12 @@ internal class BackingDraftLocalSourceImpl(
     private val logger: Logger,
 ) : BackingDraftLocalSource {
 
+    private val json = Json { ignoreUnknownKeys = true }
+
     override suspend fun loadBackingDraft() = try {
-        fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.takeIf { it.isNotBlank() }
+        fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.takeIf { it.isNotBlank() }?.let { text ->
+            StoredBackingDraft(text = text, origin = loadOrigin())
+        }
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
@@ -36,15 +47,32 @@ internal class BackingDraftLocalSourceImpl(
         null
     }
 
-    override suspend fun saveBackingDraft(text: String?) {
-        if (text == null) {
+    private suspend fun loadOrigin(): GrooveOrigin? = try {
+        fileStorage.readText(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME)?.let { json.decodeFromString<BackingDraftOriginDocument>(it).toModel() }
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        // The draft is worth more than knowing where its groove came from: without it the groove is named as an unsaved one.
+        logger.log("Could not read the backing draft's origin: ${exception::class.simpleName}")
+        null
+    }
+
+    override suspend fun saveBackingDraft(draft: StoredBackingDraft?) {
+        if (draft == null) {
             fileStorage.delete(StorageDirectory.PREFERENCES, FILE_NAME)
         } else {
-            fileStorage.writeText(StorageDirectory.PREFERENCES, FILE_NAME, text)
+            fileStorage.writeText(StorageDirectory.PREFERENCES, FILE_NAME, draft.text)
+        }
+        val origin = draft?.origin
+        if (origin == null) {
+            fileStorage.delete(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME)
+        } else {
+            fileStorage.writeText(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME, json.encodeToString(origin.toDocument()))
         }
     }
 
     private companion object {
         const val FILE_NAME = "backing-draft.cho"
+        const val ORIGIN_FILE_NAME = "backing-draft-origin.json"
     }
 }

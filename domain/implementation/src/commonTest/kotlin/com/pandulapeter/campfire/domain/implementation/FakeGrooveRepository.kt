@@ -34,9 +34,14 @@ internal class FakeGrooveRepository(
 
     override suspend fun loadGroove(fileName: String) = files[fileName]?.let { grooveOf(fileName, it) }
 
-    override suspend fun createGroove(text: String) = saveGroove(freeName(desiredName(text)), text)
+    override suspend fun createGroove(text: String) = write(freeName(desiredName(text)), text)
 
-    override suspend fun saveGroove(fileName: String, text: String): Groove {
+    override suspend fun saveGroove(fileName: String, text: String, expectedText: String?): Groove? {
+        if (expectedText != null && files[fileName] != expectedText) return null
+        return write(fileName, text)
+    }
+
+    private fun write(fileName: String, text: String): Groove {
         files[fileName] = text
         publish()
         return grooveOf(fileName, text)
@@ -45,7 +50,7 @@ internal class FakeGrooveRepository(
     override suspend fun renameGroove(fileName: String, rename: (text: String) -> String?): Groove? {
         val text = rename(files[fileName] ?: return null) ?: return null
         files.remove(fileName)
-        return saveGroove(freeName(desiredName(text)), text)
+        return write(freeName(desiredName(text)), text)
     }
 
     override suspend fun parseGroove(fileName: String, text: String) = grooveOf(
@@ -54,7 +59,7 @@ internal class FakeGrooveRepository(
     )
 
     override suspend fun importGroove(groove: Groove, shouldReplace: Boolean) =
-        saveGroove(if (shouldReplace) groove.fileName else freeName(groove.fileName), groove.text)
+        write(if (shouldReplace) groove.fileName else freeName(groove.fileName), groove.text)
 
     override suspend fun adoptImported(grooves: Collection<Groove>) = publish()
 

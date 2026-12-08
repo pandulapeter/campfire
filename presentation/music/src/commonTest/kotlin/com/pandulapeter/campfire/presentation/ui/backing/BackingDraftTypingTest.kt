@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.presentation.ui.state.DebouncedWrite
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -22,7 +23,7 @@ import kotlin.test.assertNull
 class BackingDraftTypingTest {
 
     private val written = mutableListOf<String>()
-    private val storedWrite = DebouncedWrite<String> { written += it }
+    private val storedWrite = DebouncedWrite<StoredBackingDraft> { written += it.text }
     private val heard = mutableListOf<String>()
 
     @Test
@@ -100,5 +101,5 @@ class BackingDraftTypingTest {
         assertEquals(emptyList(), heard)
     }
 
-    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { "stored" }, storedWrite, { null }).also { runCurrent() }
+    private fun TestScope.storedDraft() = BackingDraft(backgroundScope, { StoredBackingDraft(text = "stored", origin = null) }, storedWrite, { null }).also { runCurrent() }
 }

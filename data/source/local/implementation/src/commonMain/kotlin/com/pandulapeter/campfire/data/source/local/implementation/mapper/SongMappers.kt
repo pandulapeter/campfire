@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
@@ -62,5 +63,22 @@ internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song
         filedArtist = filedArtist,
         sortTitle = summary.metadata.sortTitle?.takeIf { it.isNotBlank() },
         sortArtist = summary.metadata.sortArtist?.takeIf { it.isNotBlank() },
+        backingStyles = backingStylesOf(text),
     )
 }
+
+/**
+ * The styles [text] defines that a picker could offer (a name and a track each), as a groove file holds them, or null.
+ * The summary keeps the style lines out (`:libs:chordpro`'s `backing/CLAUDE.md`), so a file holding one is walked again,
+ * and only such a file: a case-blind search for the directive's name is all the rest cost.
+ */
+private fun backingStylesOf(text: String) = if (!text.contains(BACKING_STYLE_DIRECTIVE, ignoreCase = true)) {
+    null
+} else {
+    ChordProBacking.stylesIn(text)
+        .filter { it.name.isNotBlank() && it.tracks.isNotEmpty() }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(separator = "\n", postfix = "\n") { style -> ChordProBacking.linesOf(style).joinToString("\n") }
+}
+
+private const val BACKING_STYLE_DIRECTIVE = "x_campfire_style"

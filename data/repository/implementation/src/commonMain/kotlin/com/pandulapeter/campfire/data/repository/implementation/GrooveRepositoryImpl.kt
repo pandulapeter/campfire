@@ -71,8 +71,12 @@ internal class GrooveRepositoryImpl(
         grooveLocalSource.createGroove(text).also(::written)
     }
 
-    override suspend fun saveGroove(fileName: String, text: String) = writing {
-        grooveLocalSource.saveGroove(fileName, text).also(::written)
+    override suspend fun saveGroove(fileName: String, text: String, expectedText: String?) = writing {
+        if (expectedText != null && grooveLocalSource.loadGroove(fileName)?.text != expectedText) {
+            null
+        } else {
+            grooveLocalSource.saveGroove(fileName, text).also(::written)
+        }
     }
 
     override suspend fun renameGroove(fileName: String, rename: (text: String) -> String?) = writing {

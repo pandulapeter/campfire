@@ -9,15 +9,17 @@
  */
 package com.pandulapeter.campfire.data.repository.api
 
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+
 /**
  * The Backing screen's draft, a ChordPro text kept on the device outside the library and the preferences: never
  * exported, synced, or backed up.
  */
 interface BackingDraftRepository {
 
-    /** Null when there is none, and when the one there cannot be read. */
-    suspend fun loadBackingDraft(): String?
+    /** Null when there is none, and when the one there cannot be read; an origin that cannot be read is none. */
+    suspend fun loadBackingDraft(): StoredBackingDraft?
 
-    /** Replaces the stored draft, null deleting it. Writes land in the order they were asked for. */
-    suspend fun saveBackingDraft(text: String?)
+    /** Replaces the stored draft and its origin, null deleting both. Writes land in the order they were asked for. */
+    suspend fun saveBackingDraft(draft: StoredBackingDraft?)
 }

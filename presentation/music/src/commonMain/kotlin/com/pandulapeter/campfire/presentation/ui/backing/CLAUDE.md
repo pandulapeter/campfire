@@ -50,6 +50,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
 - **The key moves the progression**: a new `{key}` transposes the text as the editor's stepper does, grid and key
   together, the style untouched. A draft naming none (one kept from before drafts had a key) is in the key of its grid's
   first chord, written as `{key}` on its next edit (`withKeyNamed`); `?` only where the grid plays no chord.
+- **The groove's origin** (`BackingDraft.origin`, a `GrooveOrigin`: a built-in's id, or a library groove's file name
+  and the text its file held) is kept beside the text, written with it: set by a groove picked (`pick`) or started over
+  (`starting`), and by a save (`saved`, no undo step); an undo or a redo puts back the origin its text had.
 - `BackingDraft` keeps it in a file of its own (`preferences/backing-draft.cho`, `SaveBackingDraftUseCase`), not in the
   preferences document, which every write would rewrite and publish whole: written once it holds still and on the way
   out (`PendingWrites.write`), never synced, backed up, or in the library; with none stored it is the first readable

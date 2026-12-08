@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.data.repository.api.BackingDraftRepository
 import com.pandulapeter.campfire.data.source.local.api.BackingDraftLocalSource
 import kotlinx.coroutines.sync.Mutex
@@ -28,5 +29,5 @@ internal class BackingDraftRepositoryImpl(
 
     override suspend fun loadBackingDraft() = mutex.withLock { backingDraftLocalSource.loadBackingDraft() }
 
-    override suspend fun saveBackingDraft(text: String?) = mutex.withLock { backingDraftLocalSource.saveBackingDraft(text) }
+    override suspend fun saveBackingDraft(draft: StoredBackingDraft?) = mutex.withLock { backingDraftLocalSource.saveBackingDraft(draft) }
 }

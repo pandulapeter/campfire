@@ -10,10 +10,13 @@
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StoredFileInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal class SongMappersTest {
@@ -74,6 +77,18 @@ internal class SongMappersTest {
     fun `a song with an abc block carries that it holds sheet music`() {
         assertTrue(song(fileName = "a.cho", text = "{title: A}\n{start_of_abc}\nX:1\nK:C\nCDEF|\n{end_of_abc}").hasSheetMusic)
         assertFalse(song(fileName = "a.cho", text = "{title: A}\n[C]La").hasSheetMusic)
+    }
+
+    @Test
+    fun `a song’s own styles are carried as a groove file holds them and only those a picker could offer`() {
+        val text = "{title: A}\n{x_campfire_backing: Folk}\n{X_Campfire_Style: name=\"Folk\" time=\"3/4\"}\n" +
+            "{x_campfire_track: bass: R . 5}\n{x_campfire_style: name=\"Empty\"}\n[G]La"
+
+        val styles = assertNotNull(song(fileName = "a.cho", text = text).backingStyles)
+
+        assertEquals(listOf("Folk"), ChordProBacking.stylesIn(styles).map { it.name })
+        assertEquals(ChordProBacking.stylesIn(text).first(), ChordProBacking.stylesIn(styles).single())
+        assertNull(song(fileName = "a.cho", text = "{title: A}\n{x_campfire_backing: rock}\n[G]La").backingStyles)
     }
 
     private fun song(fileName: String, text: String) = StoredFileInfo(name = fileName, size = 0, lastModified = 0)

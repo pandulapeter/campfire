@@ -127,7 +127,7 @@ internal open class GrooveRepositoryStub : GrooveRepository {
     override suspend fun refresh(fileNames: Set<String>): Unit = unexpected()
     override suspend fun loadGroove(fileName: String): Groove? = unexpected()
     override suspend fun createGroove(text: String): Groove = unexpected()
-    override suspend fun saveGroove(fileName: String, text: String): Groove = unexpected()
+    override suspend fun saveGroove(fileName: String, text: String, expectedText: String?): Groove? = unexpected()
     override suspend fun renameGroove(fileName: String, rename: (text: String) -> String?): Groove? = unexpected()
     override suspend fun parseGroove(fileName: String, text: String): Groove = unexpected()
     override suspend fun importGroove(groove: Groove, shouldReplace: Boolean): Groove = unexpected()

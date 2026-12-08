@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /** A groove saved, listed, renamed, and deleted through the use cases the Backing screen calls. */
@@ -28,7 +29,7 @@ class GrooveUseCasesTest {
 
     @Test
     fun `a style saved as new is the style block alone and reads back as the style it was`() = runTest {
-        val groove = SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null)
+        val groove = assertNotNull(SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null, expectedText = null))
 
         assertEquals("folk_strum.groove", groove.fileName)
         assertEquals(ChordProBacking.linesOf(FOLK).joinToString("\n", postfix = "\n"), repository.files["folk_strum.groove"])
@@ -36,11 +37,24 @@ class GrooveUseCasesTest {
     }
 
     @Test
+    fun `a save over a groove its file no longer holds as opened writes nothing`() = runTest {
+        val save = SaveGrooveUseCaseImpl(repository)
+        val opened = assertNotNull(save(FOLK, fileName = null, expectedText = null))
+        repository.files[opened.fileName] = "{x_campfire_style: name=\"Folk strum\" time=\"3/4\"}\n"
+
+        assertNull(save(FOLK.copy(beats = 6), fileName = opened.fileName, expectedText = opened.text))
+        assertNull(save(FOLK.copy(beats = 6), fileName = "gone.groove", expectedText = opened.text))
+
+        assertEquals(setOf(opened.fileName), repository.files.keys)
+        assertEquals(3, ChordProBacking.stylesIn(repository.files.getValue(opened.fileName)).single().beats)
+    }
+
+    @Test
     fun `saving as new twice numbers the second and saving over one keeps its name`() = runTest {
         val save = SaveGrooveUseCaseImpl(repository)
-        val first = save(FOLK, fileName = null)
-        save(FOLK, fileName = null)
-        save(FOLK.copy(beats = 3), fileName = first.fileName)
+        val first = assertNotNull(save(FOLK, fileName = null, expectedText = null))
+        save(FOLK, fileName = null, expectedText = null)
+        save(FOLK.copy(beats = 3), fileName = first.fileName, expectedText = null)
 
         assertEquals(setOf("folk_strum.groove", "folk_strum_2.groove"), repository.files.keys)
         assertEquals(3, ChordProBacking.stylesIn(repository.files.getValue("folk_strum.groove")).single().beats)
@@ -50,7 +64,7 @@ class GrooveUseCasesTest {
 
     @Test
     fun `a new groove whose style has no name is refused and nothing is written`() = runTest {
-        assertFailsWith<IllegalArgumentException> { SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = " "), fileName = null) }
+        assertFailsWith<IllegalArgumentException> { SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = " "), fileName = null, expectedText = null) }
         assertEquals(emptyMap(), repository.files)
     }
 
@@ -58,14 +72,14 @@ class GrooveUseCasesTest {
     fun `a style with no name saved over a library groove is written`() = runTest {
         repository.files["notes.groove"] = "Not a style"
 
-        SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = ""), fileName = "notes.groove")
+        SaveGrooveUseCaseImpl(repository)(FOLK.copy(name = ""), fileName = "notes.groove", expectedText = null)
 
         assertEquals(listOf(""), ChordProBacking.stylesIn(repository.files.getValue("notes.groove")).map { it.name })
     }
 
     @Test
     fun `a rename gives the style its new name and moves the file`() = runTest {
-        val saved = SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null)
+        val saved = assertNotNull(SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null, expectedText = null))
 
         val renamed = RenameGrooveUseCaseImpl(repository)(saved.fileName, "Waltz")
 
@@ -85,7 +99,7 @@ class GrooveUseCasesTest {
 
     @Test
     fun `a rename to a blank name answers the groove unchanged and writes nothing`() = runTest {
-        val saved = SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null)
+        val saved = assertNotNull(SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null, expectedText = null))
         val before = repository.files.toMap()
 
         assertEquals(saved, RenameGrooveUseCaseImpl(repository)(saved.fileName, " "))
@@ -94,7 +108,7 @@ class GrooveUseCasesTest {
 
     @Test
     fun `a deleted groove is gone and a read of it finds nothing`() = runTest {
-        val saved = SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null)
+        val saved = assertNotNull(SaveGrooveUseCaseImpl(repository)(FOLK, fileName = null, expectedText = null))
 
         DeleteGrooveUseCaseImpl(repository)(saved.fileName)
 

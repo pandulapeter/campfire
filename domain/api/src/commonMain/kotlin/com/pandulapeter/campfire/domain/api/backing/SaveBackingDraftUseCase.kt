@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.domain.api.backing
 
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+
 interface SaveBackingDraftUseCase {
 
     /**
-     * Keeps the Backing screen's draft, a ChordPro text, on the device, outside the library and the preferences, or
-     * removes it when [text] is null. It is never exported, synced, or backed up.
+     * Keeps the Backing screen's draft, a ChordPro text, and where its groove came from on the device, outside the
+     * library and the preferences, or removes both when [draft] is null. They are never exported, synced, or backed up.
      */
-    suspend operator fun invoke(text: String?)
+    suspend operator fun invoke(draft: StoredBackingDraft?)
 }

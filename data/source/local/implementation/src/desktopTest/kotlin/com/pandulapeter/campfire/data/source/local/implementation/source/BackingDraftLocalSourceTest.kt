@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.groove.GrooveOrigin
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.runBlocking
@@ -39,7 +41,7 @@ class BackingDraftLocalSourceTest {
 
     @Test
     fun `a saved draft is read back as it was written`() = runBlocking {
-        val draft = "{key: G}\n{tempo: 96}\n{start_of_grid: label=\"Verse\"}\n| G . . . |\n{end_of_grid}\n"
+        val draft = StoredBackingDraft(text = "{key: G}\n{tempo: 96}\n{start_of_grid: label=\"Verse\"}\n| G . . . |\n{end_of_grid}\n", origin = null)
 
         localSource.saveBackingDraft(draft)
 
@@ -47,8 +49,36 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
+    fun `a library groove’s origin is read back with the text its file held`() = runBlocking {
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.Library(fileName = "folk (2).groove", text = "{x_campfire_style: name=\"Folk\"}\n"))
+
+        localSource.saveBackingDraft(draft)
+
+        assertEquals(draft, localSource.loadBackingDraft())
+    }
+
+    @Test
+    fun `a built-in’s origin is replaced by none when the draft is saved without one`() = runBlocking {
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock")))
+        assertEquals(GrooveOrigin.BuiltIn("rock"), localSource.loadBackingDraft()?.origin)
+
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = null))
+
+        assertEquals(StoredBackingDraft(text = "{tempo: 96}\n", origin = null), localSource.loadBackingDraft())
+    }
+
+    @Test
+    fun `an unreadable origin costs only the origin`() = runBlocking {
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = GrooveOrigin.BuiltIn("rock")))
+        val originName = fileStorage.listNames(StorageDirectory.PREFERENCES).single { it.endsWith(".json") }
+        fileStorage.writeText(StorageDirectory.PREFERENCES, originName, "{not json")
+
+        assertEquals(StoredBackingDraft(text = "{tempo: 96}\n", origin = null), localSource.loadBackingDraft())
+    }
+
+    @Test
     fun `a blank file is no draft and saving none removes it`() = runBlocking {
-        localSource.saveBackingDraft(" \n")
+        localSource.saveBackingDraft(StoredBackingDraft(text = " \n", origin = null))
         assertNull(localSource.loadBackingDraft())
 
         localSource.saveBackingDraft(null)
@@ -57,10 +87,10 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
-    fun `the draft is kept next to the preferences and never in the library`() = runBlocking {
-        localSource.saveBackingDraft("{tempo: 120}\n")
+    fun `the draft and its origin are kept next to the preferences and never in the library`() = runBlocking {
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 120}\n", origin = GrooveOrigin.BuiltIn("rock")))
 
-        assertEquals(1, fileStorage.listNames(StorageDirectory.PREFERENCES).size)
+        assertEquals(2, fileStorage.listNames(StorageDirectory.PREFERENCES).size)
         StorageDirectory.entries.filter { it != StorageDirectory.PREFERENCES }.forEach { directory ->
             assertTrue(fileStorage.listNames(directory).isEmpty(), "$directory")
         }

@@ -107,6 +107,13 @@ data class Song(
     val sortTitle: String? = null,
     /** What the lists sort [filedArtist] by in place of its own name, from `{sortartist}`, or null. */
     val sortArtist: String? = null,
+    /**
+     * The backing styles the file defines in blocks of its own, as a groove file would hold them (each style's lines as
+     * `:libs:chordpro`'s `ChordProBacking.linesOf` writes them, normalized), or null where it defines none: what the
+     * Backing screen's picker offers from the library's songs without reading every file again. Read in the scan only
+     * from a file that holds a style line, so that the scan of every other file stays one walk.
+     */
+    val backingStyles: String? = null,
 ) {
 
     /** Every library file the song keeps, its pictures and its attachments: what the pruning and sync keep for it. */

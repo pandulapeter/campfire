@@ -33,6 +33,8 @@ preferences/shared-links.json          the account's shared links as last read (
 preferences/shared-links-journal.json  renames and deletions of shared items not yet applied to that list
 preferences/editor-draft.json          the editor's unsaved text, survives process death
 preferences/backing-draft.cho          the Backing screen's draft, plain ChordPro, written once an edit holds still
+preferences/backing-draft-origin.json  where that draft's groove came from (a built-in's id, or a library groove's file
+                                       name and the text it held), written with the draft
 editor-draft-images/<sha256 hex>.<ext> pictures the draft names that no saved song holds yet; moved in by Save
 covers/<sha256 of the address>         cover copies; never exported or synced, deleted once unreferenced
 exports/<name>                         an archive or PDF written before it is saved or shared, emptied on launch (iOS: Caches)

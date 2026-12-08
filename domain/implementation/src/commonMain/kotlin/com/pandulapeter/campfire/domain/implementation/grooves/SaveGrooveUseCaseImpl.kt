@@ -20,12 +20,12 @@ internal class SaveGrooveUseCaseImpl(
     private val grooveRepository: GrooveRepository,
 ) : SaveGrooveUseCase {
 
-    override suspend operator fun invoke(style: BackingStyle, fileName: String?) = grooveTextOf(style).let { text ->
+    override suspend operator fun invoke(style: BackingStyle, fileName: String?, expectedText: String?) = grooveTextOf(style).let { text ->
         if (fileName == null) {
             require(style.name.isNotBlank()) { "A new groove needs a name." }
             grooveRepository.createGroove(text)
         } else {
-            grooveRepository.saveGroove(fileName, text)
+            grooveRepository.saveGroove(fileName, text, expectedText)
         }
     }
 

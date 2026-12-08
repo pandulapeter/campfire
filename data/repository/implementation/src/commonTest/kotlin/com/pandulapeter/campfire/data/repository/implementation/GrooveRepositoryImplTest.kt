@@ -32,7 +32,7 @@ class GrooveRepositoryImplTest {
 
         val created = repository.createGroove("Folk")
         assertEquals(listOf("Folk"), names())
-        repository.saveGroove(created.fileName, "Folk")
+        repository.saveGroove(created.fileName, "Folk", expectedText = null)
         assertEquals(listOf("Folk"), names())
 
         val renamed = repository.renameGroove(created.fileName) { "Waltz" }
@@ -41,6 +41,24 @@ class GrooveRepositoryImplTest {
 
         repository.deleteGroove("waltz.groove")
         assertEquals(emptyList(), names())
+        assertEquals(emptyMap(), localSource.files)
+    }
+
+    @Test
+    fun `a save expecting the text its file no longer holds writes nothing`() = runTest {
+        val created = repository.createGroove("Folk kick")
+        localSource.files[created.fileName] = "Folk kick bass"
+
+        assertNull(repository.saveGroove(created.fileName, "Folk snare", expectedText = "Folk kick"))
+        assertEquals("Folk kick bass", localSource.files[created.fileName])
+
+        assertEquals("Folk snare", repository.saveGroove(created.fileName, "Folk snare", expectedText = "Folk kick bass")?.text)
+        assertEquals("Folk snare", localSource.files[created.fileName])
+    }
+
+    @Test
+    fun `a save expecting a text of a groove that is gone writes nothing`() = runTest {
+        assertNull(repository.saveGroove("folk.groove", "Folk", expectedText = "Folk kick"))
         assertEquals(emptyMap(), localSource.files)
     }
 

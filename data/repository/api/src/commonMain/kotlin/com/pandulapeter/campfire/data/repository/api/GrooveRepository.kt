@@ -43,9 +43,14 @@ interface GrooveRepository {
 
     /**
      * Writes [text] over the groove stored under [fileName] (the groove being edited saved over the library's), and
-     * returns it; a file deleted meanwhile is written again.
+     * returns it.
+     *
+     * @param expectedText The text the caller opened the groove with. The file is only written while it still holds
+     *   exactly that, checked and written under the write lock, so that a sync download in between is never overwritten
+     *   silently; otherwise, a file gone included, nothing is written and null is returned. Null writes whatever the
+     *   file holds, a file deleted meanwhile written again: what Replace, asked first, means.
      */
-    suspend fun saveGroove(fileName: String, text: String): Groove
+    suspend fun saveGroove(fileName: String, text: String, expectedText: String?): Groove?
 
     /**
      * Reads the groove stored under [fileName] under the write lock, writes what [rename] makes of its text, and moves

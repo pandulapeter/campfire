@@ -9,16 +9,22 @@
  */
 package com.pandulapeter.campfire.data.source.local.api
 
+import com.pandulapeter.campfire.data.model.groove.StoredBackingDraft
+
 /**
  * The Backing screen's draft, one ChordPro text kept in a file of its own outside the library and the preferences
  * document: it is rewritten whole every time an edit holds still, and the preferences document, which every screen
- * reads, would be rewritten and published with it. Never exported, synced, or backed up.
+ * reads, would be rewritten and published with it. Where its groove came from is kept in a second file beside it, so
+ * that the draft's stays plain ChordPro. Never exported, synced, or backed up.
  */
 interface BackingDraftLocalSource {
 
-    /** Null when there is none, and when the one there cannot be read: a draft is worth keeping, not failing over. */
-    suspend fun loadBackingDraft(): String?
+    /**
+     * Null when there is none, and when the one there cannot be read: a draft is worth keeping, not failing over. An
+     * origin that cannot be read is none, the text kept.
+     */
+    suspend fun loadBackingDraft(): StoredBackingDraft?
 
-    /** Replaces the stored draft; null deletes it. */
-    suspend fun saveBackingDraft(text: String?)
+    /** Replaces the stored draft and its origin; null deletes both. */
+    suspend fun saveBackingDraft(draft: StoredBackingDraft?)
 }

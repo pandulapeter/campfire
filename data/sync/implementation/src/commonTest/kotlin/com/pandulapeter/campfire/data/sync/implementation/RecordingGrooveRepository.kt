@@ -37,7 +37,7 @@ internal class RecordingGrooveRepository : GrooveRepository {
 
     override suspend fun createGroove(text: String): Groove = throw UnsupportedOperationException()
 
-    override suspend fun saveGroove(fileName: String, text: String): Groove = throw UnsupportedOperationException()
+    override suspend fun saveGroove(fileName: String, text: String, expectedText: String?): Groove? = throw UnsupportedOperationException()
 
     override suspend fun renameGroove(fileName: String, rename: (text: String) -> String?): Groove? = throw UnsupportedOperationException()
 
