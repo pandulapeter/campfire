@@ -170,6 +170,23 @@ class BackingLoopTest {
     }
 
     @Test
+    fun `sections and their passes play in the order the text writes them`() = runTest {
+        val loop = loopOf(
+            "{x_campfire_backing: Roots}",
+            "{x_campfire_style: name=\"Roots\"}",
+            "{x_campfire_track: bass: R . . .}",
+            "{start_of_grid: label=\"Verse\"}",
+            "|: C . . . | G . . . :|",
+            "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "| F . . . |",
+            "{end_of_grid}",
+        )!!
+        val firstOfEachBar = loop.accompaniment.tracks.single().hits.sortedBy { it.tick }.distinctBy { it.tick / 1920 }
+        assertEquals(listOf(36, 31, 36, 31, 29), firstOfEachBar.map { it.hit.notes.single() })
+    }
+
+    @Test
     fun `a text with no grid plays nothing`() = runTest {
         assertNull(loopOf("{title: Nothing}", "[C]Words"))
     }
