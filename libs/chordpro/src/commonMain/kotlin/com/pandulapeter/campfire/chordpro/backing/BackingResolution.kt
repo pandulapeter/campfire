@@ -23,8 +23,17 @@ internal object BackingResolution {
         (beats * perQuarter * 4).takeIf { unit > 0 && it % unit == 0 }?.div(unit)
     }.ifEmpty { listOf(beats) }
 
+    /**
+     * The resolution of [style], decided by the tracks the step grid can edit: one of an instrument Campfire does not play,
+     * or with a step it cannot read, is left as written by every change of the steps per beat, so counting it would open
+     * the grid on its resolution again after another was picked.
+     */
     fun of(style: BackingStyle): Int = of(
-        stepCounts = style.tracks.mapNotNull { (it.pattern as? BackingPattern.Steps)?.bars?.map { bar -> bar.size } },
+        stepCounts = style.tracks
+            .filter { track -> track.kind != null }
+            .mapNotNull { (it.pattern as? BackingPattern.Steps)?.bars }
+            .filter { bars -> bars.none { bar -> bar.any { it is BackingStep.Unknown } } }
+            .map { bars -> bars.map { it.size } },
         beats = style.beats,
         unit = style.unit,
     )

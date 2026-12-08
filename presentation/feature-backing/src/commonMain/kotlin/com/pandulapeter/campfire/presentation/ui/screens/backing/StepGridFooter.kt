@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,6 +27,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -89,11 +95,18 @@ internal fun StepGridFooter(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (grid.resolutions.isNotEmpty()) {
+        // The choices last offered stay drawn while the pill leaves, a meter of one resolution offering none.
+        val shown = remember { ShownResolutions(grid.resolutions) }
+        if (grid.resolutions.isNotEmpty()) shown.resolutions = grid.resolutions
+        AnimatedVisibility(
+            modifier = Modifier.weight(1f, fill = false),
+            visible = grid.resolutions.isNotEmpty(),
+            enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
+            exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
+        ) {
             StepsPerBeatPicker(
-                modifier = Modifier.weight(1f, fill = false),
                 steps = grid.steps,
-                resolutions = grid.resolutions,
+                resolutions = shown.resolutions,
                 onStepsPerBeatPicked = onStepsPerBeatPicked,
             )
         }
@@ -137,3 +150,6 @@ internal val STEP_GRID_MENU_WIDTH = 200.dp
 
 /** The padding of a footer dropdown's title, at the list items' keyline. */
 internal val STEP_GRID_MENU_TITLE_PADDING = PaddingValues(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp, bottom = 4.dp)
+
+/** Not state: written while composing, and read by the same composition. */
+private class ShownResolutions(var resolutions: List<StepResolution>)

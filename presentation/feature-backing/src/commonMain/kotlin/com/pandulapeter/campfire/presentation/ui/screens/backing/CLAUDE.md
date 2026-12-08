@@ -70,12 +70,12 @@
   360 dp), the rows scrolling sideways together, never paged. Cells show the style's tokens, an accent `X`, a rest `·`;
   a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
 - **One resolution for the whole style** (`BackingStyle.resolution`): quarters, eighths, triplets, or sixteenths of a
-  quarter note, the coarsest the most tracks divide into (quarters only where a bar is written in them, so Boom-chuck
+  quarter note, the coarsest the most tracks it can edit divide into, so a pick sticks (quarters only where a bar is written in them, so Boom-chuck
   shows as written). A coarser track is spread over it (`spreadBars`: holds after a melodic step, rests after a hit)
   and written back as it was until it is edited; an edit writes that track at the grid's resolution, every other line
   as it was.
 - **Steps per beat** (a pill beside the pattern's length, `StepsPerBeatPicker`, named by the note a step is) offers
-  what the meter allows (`stepResolutionsOf`; no pill where it allows one). A pick writes every track the grid edits at
+  what the meter allows (`stepResolutionsOf`; the pill fades and folds away where it allows one). A pick writes every track the grid edits at
   that resolution (`BackingStyle.atResolution`), so the choice is the style's: a step keeps its time where the new grid
   has one, the steps between are filled as a coarser track is spread, and one whose time the new grid lacks is
   dropped. One undo step, never confirmed; the dropdown says under a choice that it would drop a sounding step.

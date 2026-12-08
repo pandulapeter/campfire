@@ -45,4 +45,12 @@ class BackingResolutionTest {
         assertEquals(8, BackingStyle("A", listOf(track(2), track(1))).resolution())
         assertEquals(8, BackingStyle("A", emptyList()).resolution())
     }
+
+    @Test
+    fun `a track the grid cannot edit does not decide the resolution so a picked one stays`() {
+        val unknown = BackingTrack(null, "theremin", BackingPattern.Steps(listOf(List(16) { BackingStep.Rest })))
+        val unreadable = BackingTrack(null, "kick", BackingPattern.Steps(listOf(List(16) { BackingStep.Unknown("?") })))
+        assertEquals(8, BackingStyle("A", listOf(track(8), unknown, unreadable)).resolution())
+        assertEquals(8, BackingStyle("A", listOf(track(16), unknown)).atResolution(8).resolution())
+    }
 }
