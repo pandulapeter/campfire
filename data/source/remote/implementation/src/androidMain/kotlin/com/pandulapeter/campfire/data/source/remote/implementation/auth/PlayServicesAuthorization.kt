@@ -1,0 +1,98 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.data.source.remote.implementation.auth
+
+import android.accounts.Account
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.ClearTokenRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.common.api.Scope
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.tasks.await
+import org.koin.core.annotation.Provided
+import org.koin.core.annotation.Single
+
+/**
+ * Google's Identity Services (`AuthorizationClient`), the only way an Android app reaches a Google Drive token: Google
+ * ended custom-scheme redirects for Android clients, and matches the app by its package and signing certificate, so no
+ * client id is in the build. Asked from the application `Context`, which answers a token silently once the grant stands,
+ * with no activity in front (measured, S5).
+ */
+@Single
+internal class PlayServicesAuthorization(
+    // Provided rather than declared: the context is what the Android app shell hands to Koin as it starts.
+    @Provided private val context: Context,
+    private val logger: Logger,
+) : PlatformAuthorization {
+
+    private val client by lazy { Identity.getAuthorizationClient(context) }
+
+    /** Without Play services (a device without Google's apps) there is no Google Drive at all; checked once. */
+    override val isAvailable by lazy { GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS }
+
+    override suspend fun token(scopes: List<String>, account: String): String? = when (val answer = authorize(scopes, account)) {
+        is Answer.Granted -> answer.result.accessToken
+        is Answer.NeedsConsent -> null
+    }
+
+    override suspend fun clearToken(token: String) {
+        try {
+            client.clearToken(ClearTokenRequest.builder().setToken(token).build()).await()
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            logger.log("Could not clear a Google token: ${exception::class.simpleName}")
+        }
+    }
+
+    /**
+     * Asks for [scopes], for [account] where one is named (an email address, pinned so another account signed in on the
+     * device is never used), else for whichever the user picks in the consent. Any failure of Play services itself (busy,
+     * updating, offline) is [SyncNetworkException]: only an answer asking for the user's consent says the grant is gone.
+     */
+    suspend fun authorize(scopes: List<String>, account: String?): Answer {
+        val request = AuthorizationRequest.Builder()
+            .setRequestedScopes(scopes.map(::Scope))
+            .apply { if (account != null) setAccount(Account(account, GOOGLE_ACCOUNT_TYPE)) }
+            .build()
+        val result = try {
+            client.authorize(request).await()
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            throw SyncNetworkException("Google Play services could not be asked for a token: ${exception.message}", exception)
+        }
+        val pendingIntent = result.pendingIntent
+        return if (result.hasResolution() && pendingIntent != null) Answer.NeedsConsent(pendingIntent) else Answer.Granted(result)
+    }
+
+    /** The answer the consent screen sent back to the activity; throws `ApiException` where Play services report a failure. */
+    fun resultOf(data: Intent?): AuthorizationResult = client.getAuthorizationResultFromIntent(data)
+
+    sealed interface Answer {
+
+        class Granted(val result: AuthorizationResult) : Answer
+
+        /** The consent the user has to see, which only an activity can show. */
+        class NeedsConsent(val pendingIntent: PendingIntent) : Answer
+    }
+
+    private companion object {
+        const val GOOGLE_ACCOUNT_TYPE = "com.google"
+    }
+}

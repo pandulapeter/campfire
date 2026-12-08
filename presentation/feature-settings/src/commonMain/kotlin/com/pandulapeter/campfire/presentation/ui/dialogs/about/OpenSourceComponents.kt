@@ -203,6 +203,15 @@ val openSourceComponents = listOf(
         licenseUrl = "https://developer.android.com/studio/terms",
         builds = ANDROID,
     ),
+    OpenSourceComponent(
+        name = "Google Play services Auth (Identity Services), with Play services Base, Auth Base, Auth API Phone, and FIDO",
+        holder = "Google LLC",
+        url = "https://developers.google.com/identity/authorization/android",
+        licenseName = "Android Software Development Kit License, and the licenses of what it bundles",
+        licenseFile = "$LICENSES/google_play_third_party_licenses.txt",
+        licenseUrl = "https://developer.android.com/studio/terms",
+        builds = ANDROID,
+    ),
     apache("Guava ListenableFuture", "The Guava Authors", "https://github.com/google/guava", ANDROID),
     OpenSourceComponent(
         name = "HarfBuzz",

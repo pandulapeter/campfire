@@ -13,8 +13,10 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Bundle
+import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncAuthenticator
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.OAuthRedirectConfiguration
@@ -26,6 +28,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.selects.select
 import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Single
@@ -40,12 +43,17 @@ import org.koin.core.annotation.Single
  * Nothing tells an app that the user backed out of a browser it launched, so waiting for the redirect alone would
  * leave a cancelled authorization waiting forever with no way back. What is observable is the app itself coming
  * forward again, which is what [awaitAbandoned] watches for.
+ *
+ * A provider without a redirect (Google Drive) signs in through [playServices] instead ([authorizeNatively]): its consent
+ * is a screen of Play services' own, which only an activity can show, so it is handed to the shell's activity
+ * ([consentRequests]) and its answer handed back as an activity result ([onConsentResult]).
  */
 @Single
 internal class AndroidSyncAuthenticator(
     // Provided rather than declared: the context is what the Android app shell hands to Koin as it starts, which no
     // shared module can see.
     @Provided private val context: Context,
+    private val playServices: PlayServicesAuthorization,
     private val logger: Logger,
 ) : SyncAuthenticator {
 
@@ -91,6 +99,44 @@ internal class AndroidSyncAuthenticator(
         } finally {
             callbacks?.let { application.unregisterActivityLifecycleCallbacks(it) }
         }
+    }
+
+    /**
+     * Silent where the grant stands (connecting again, or after the process died during the consent); otherwise the
+     * consent goes to the activity and its answer comes back through [onConsentResult]. The user backing out of it is a
+     * cancelled result; a failure Play services report says why.
+     */
+    override suspend fun authorizeNatively(scopes: List<String>): SyncAuthenticator.AuthorizationOutcome = try {
+        when (val answer = playServices.authorize(scopes, account = null)) {
+            is PlayServicesAuthorization.Answer.Granted -> answer.result.toOutcome()
+            is PlayServicesAuthorization.Answer.NeedsConsent -> {
+                discardStaleConsentResults()
+                consentRequests.send(answer.pendingIntent.intentSender)
+                val (resultCode, data) = consentResults.receive()
+                if (resultCode == Activity.RESULT_OK) {
+                    playServices.resultOf(data).toOutcome()
+                } else {
+                    logger.log("The Google consent was closed before it answered.")
+                    SyncAuthenticator.AuthorizationOutcome.Cancelled()
+                }
+            }
+        }
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        SyncAuthenticator.AuthorizationOutcome.Cancelled(exception.toString())
+    }
+
+    private fun AuthorizationResult.toOutcome(): SyncAuthenticator.AuthorizationOutcome {
+        val token = accessToken ?: return SyncAuthenticator.AuthorizationOutcome.Cancelled("Google Play services granted no token.")
+        return SyncAuthenticator.AuthorizationOutcome.Granted(accessToken = token, grantedScopes = grantedScopes)
+    }
+
+    /** An answer left from an attempt the process gave up on, which must not answer this one. */
+    private fun discardStaleConsentResults() {
+        do {
+            val isStale = consentResults.tryReceive().isSuccess || consentRequests.tryReceive().isSuccess
+        } while (isStale)
     }
 
     /**
@@ -148,6 +194,19 @@ internal class AndroidSyncAuthenticator(
     companion object {
 
         private val redirects = Channel<String>(Channel.CONFLATED)
+
+        /** The consent screens Play services asks to show, for the activity to launch for a result. */
+        private val consentRequests = Channel<IntentSender>(Channel.CONFLATED)
+
+        /** The activity results of those screens: the result code and the data. */
+        private val consentResults = Channel<Pair<Int, Intent?>>(Channel.CONFLATED)
+
+        val pendingConsents = consentRequests.receiveAsFlow()
+
+        /** Called by the activity with the result of a consent screen it launched from [pendingConsents]. */
+        fun onConsentResult(resultCode: Int, data: Intent?) {
+            consentResults.trySend(resultCode to data)
+        }
 
         /**
          * Called by the activity that receives the redirect intent. Conflated rather than buffered: only the most

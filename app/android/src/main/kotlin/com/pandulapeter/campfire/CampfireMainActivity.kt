@@ -22,10 +22,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.onSyncConsentResult
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.onSyncRedirectReceived
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.syncConsentRequests
 import com.pandulapeter.campfire.data.source.remote.implementation.SyncRedirectScheme
 import com.pandulapeter.campfire.data.source.remote.implementation.isSyncRedirect
 import com.pandulapeter.campfire.importing.ImportServiceStarter
@@ -64,6 +68,14 @@ class CampfireMainActivity : ComponentActivity() {
     private val widgetFiles by lazy { WidgetFilesImpl(context = applicationContext) }
     private val widgetPlacement by lazy { WidgetPlacementImpl(context = applicationContext) }
 
+    /**
+     * Google Drive's sign-in consent, a screen of Play services' own: registered with the activity, so a result that
+     * arrives after a rotation still reaches the sign-in waiting for it.
+     */
+    private val syncConsent = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        onSyncConsentResult(result.resultCode, result.data)
+    }
+
     /** The app's shortcuts as the composition last wrote them, in its language, for the system's list. */
     private var keyboardShortcuts = emptyList<KeyboardShortcutGroup>()
 
@@ -95,6 +107,7 @@ class CampfireMainActivity : ComponentActivity() {
         // The import's work belongs to the process, and is watched for as long as this activity exists, so that work
         // starting after the app was left still gets its service (see ImportServiceStarter.onImportWorkChanged).
         lifecycleScope.launch { importWork.state.collect { importServiceStarter.onImportWorkChanged() } }
+        lifecycleScope.launch { syncConsentRequests.collect { syncConsent.launch(IntentSenderRequest.Builder(it).build()) } }
         setContent {
             CampfireAndroidApp(
                 urlOpener = this::openUrl,

@@ -145,6 +145,9 @@ kotlin {
             kotlin.srcDir(generateGoogleDriveKeysAndroid)
             dependencies {
                 implementation(libs.ktor.client.okhttp)
+                // Google Drive's sign-in: Google ended custom-scheme redirects for Android clients, so Identity Services'
+                // AuthorizationClient is the only way to a Drive token on Android.
+                implementation(libs.google.playServicesAuth)
             }
         }
         desktopMain {
