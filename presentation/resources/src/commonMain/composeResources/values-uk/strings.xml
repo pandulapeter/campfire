@@ -839,6 +839,7 @@
     <string name="backing_add_bar">Додати такт</string>
     <string name="backing_section_untitled">Частина %1$d</string>
     <string name="backing_add_section">Додати частину</string>
+    <string name="backing_reorder_sections">Змінити порядок частин</string>
     <string name="backing_section_name">Назва</string>
     <string name="backing_section_name_title">Назва частини</string>
     <string name="backing_section_other_name">Інша…</string>

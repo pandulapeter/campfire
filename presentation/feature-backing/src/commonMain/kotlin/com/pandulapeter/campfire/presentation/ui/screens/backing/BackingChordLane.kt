@@ -10,6 +10,16 @@
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.material3.Surface
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
+import com.pandulapeter.campfire.presentation.ui.components.DragHandle
+import sh.calvin.reorderable.ReorderableColumn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalButton
@@ -99,6 +109,7 @@ internal fun BackingChordLane(
     onBarAdded: (section: Int) -> Unit,
     onSectionClicked: (Int) -> Unit,
     onSectionAdded: (label: String?) -> Unit,
+    onSectionMoved: (section: Int, offset: Int) -> Unit,
     onKeyMoved: (semitones: Int) -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     Row(
@@ -119,33 +130,99 @@ internal fun BackingChordLane(
         )
     }
     val litSection = litBar?.let(lane::sectionOf)
-    lane.sections.forEachIndexed { index, section ->
-        val first = lane.firstBarOf(index)
-        SectionHead(
-            title = sectionTitleOf(section, index),
-            passes = section.passes,
-            litPass = litPass.takeIf { litSection == index },
-            isLit = litSection == index,
-            onClick = { onSectionClicked(index) },
-        )
-        SectionBars(
-            section = section,
-            firstBar = first,
-            litBar = litBar,
-            notation = notation,
-            onBarClicked = onBarClicked,
-            onBarAdded = { onBarAdded(index) },
-        )
+    val hapticFeedback = LocalHapticFeedback.current
+    val isReorderable = lane.sections.size > 1
+    // A section is dragged by its handle or by a long press on its head; the move is written once it is dropped, so one
+    // drag is one edit (and one step of Undo), the sections it passed each moving one place back.
+    ReorderableColumn(
+        list = lane.sections,
+        onSettle = { from, to -> if (from != to) onSectionMoved(from, to - from) },
+        onMove = { hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) },
+    ) { index, section, isDragging ->
+        ReorderableItem {
+            DraggedSection(isDragging = isDragging) {
+                val onDragStarted: (Offset) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) }
+                val onDragStopped: (Float) -> Unit = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd) }
+                SectionHead(
+                    modifier = Modifier.longPressDraggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = onDragStopped),
+                    handleModifier = Modifier.draggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = onDragStopped),
+                    title = sectionTitleOf(section, index),
+                    passes = section.passes,
+                    litPass = litPass.takeIf { litSection == index },
+                    isLit = litSection == index,
+                    isReorderable = isReorderable,
+                    onClick = { onSectionClicked(index) },
+                )
+                SectionBars(
+                    section = section,
+                    firstBar = lane.firstBarOf(index),
+                    litBar = litBar,
+                    notation = notation,
+                    onBarClicked = onBarClicked,
+                    onBarAdded = { onBarAdded(index) },
+                )
+            }
+        }
     }
     AddSectionButton(onSectionAdded = onSectionAdded)
 }
 
+/** A section, head and bars, lifted off the lane while it is dragged, as a setlist's row is. */
+@Composable
+private fun DraggedSection(
+    isDragging: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp)
+    val color by animateColorAsState(
+        if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0f),
+        MaterialTheme.motionScheme.defaultEffectsSpec(),
+    )
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = color,
+        shadowElevation = elevation,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) { content() }
+    }
+}
+
 /**
- * A section's name over its bars, the whole row opening its sheet: the times it plays beside it where it plays more than
- * once (the pass heard, while it plays), and a pencil saying it can be changed. Lit while one of its bars is heard.
+ * A section's name over its bars, the name opening its sheet: the times it plays beside it where it plays more than
+ * once (the pass heard, while it plays), and a pencil saying it can be changed; at the row's end the handle it is dragged
+ * by while there is another section. Lit while one of its bars is heard.
  */
 @Composable
 private fun SectionHead(
+    modifier: Modifier,
+    handleModifier: Modifier,
+    title: String,
+    passes: Int?,
+    litPass: Int?,
+    isLit: Boolean,
+    isReorderable: Boolean,
+    onClick: () -> Unit,
+) = Row(
+    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    SectionName(
+        modifier = modifier.weight(1f, fill = false),
+        title = title,
+        passes = passes,
+        litPass = litPass,
+        isLit = isLit,
+        onClick = onClick,
+    )
+    Spacer(modifier = Modifier.weight(1f))
+    AnimatedVisibility(visible = isReorderable, enter = fadeIn(), exit = fadeOut()) {
+        DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.backing_reorder_sections))
+    }
+}
+
+@Composable
+private fun SectionName(
+    modifier: Modifier,
     title: String,
     passes: Int?,
     litPass: Int?,
@@ -156,8 +233,7 @@ private fun SectionHead(
     val color by animateColorAsState(if (isLit) colors.primary else colors.onSurface, MaterialTheme.motionScheme.defaultEffectsSpec())
     val timesPlayed = stringResource(Res.string.backing_section_times)
     Row(
-        modifier = Modifier
-            .padding(top = 12.dp, bottom = 4.dp)
+        modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = SECTION_HEAD_HEIGHT)

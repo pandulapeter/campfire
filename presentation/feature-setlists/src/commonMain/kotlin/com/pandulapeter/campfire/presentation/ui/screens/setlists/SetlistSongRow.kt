@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.setlists_reorder
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedVisibilityOnChange
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
@@ -314,7 +315,7 @@ private fun SetlistRowActions(
                 enter = fadeIn() + expandHorizontally(),
                 exit = fadeOut() + shrinkHorizontally(),
             ) {
-                DragHandle(modifier = handleModifier)
+                DragHandle(modifier = handleModifier, contentDescription = stringResource(Res.string.setlists_reorder))
             }
         }
         SetlistEntryActions(

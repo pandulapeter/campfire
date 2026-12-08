@@ -796,6 +796,7 @@
     <string name="backing_add_bar">Aggiungi battuta</string>
     <string name="backing_section_untitled">Sezione %1$d</string>
     <string name="backing_add_section">Aggiungi sezione</string>
+    <string name="backing_reorder_sections">Riordina sezioni</string>
     <string name="backing_section_name">Nome</string>
     <string name="backing_section_name_title">Nome della sezione</string>
     <string name="backing_section_other_name">Altro…</string>

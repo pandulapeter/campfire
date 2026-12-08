@@ -836,6 +836,7 @@
     <string name="backing_add_bar">Pridať takt</string>
     <string name="backing_section_untitled">Časť %1$d</string>
     <string name="backing_add_section">Pridať časť</string>
+    <string name="backing_reorder_sections">Zmeniť poradie častí</string>
     <string name="backing_section_name">Názov</string>
     <string name="backing_section_name_title">Názov časti</string>
     <string name="backing_section_other_name">Iný…</string>

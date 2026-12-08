@@ -796,6 +796,7 @@
     <string name="backing_add_bar">Maat toevoegen</string>
     <string name="backing_section_untitled">Sectie %1$d</string>
     <string name="backing_add_section">Sectie toevoegen</string>
+    <string name="backing_reorder_sections">Secties herschikken</string>
     <string name="backing_section_name">Naam</string>
     <string name="backing_section_name_title">Naam van de sectie</string>
     <string name="backing_section_other_name">Andere…</string>

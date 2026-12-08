@@ -838,6 +838,7 @@
     <string name="backing_add_bar">הוספת תיבה</string>
     <string name="backing_section_untitled">קטע %1$d</string>
     <string name="backing_add_section">הוספת קטע</string>
+    <string name="backing_reorder_sections">סידור הקטעים</string>
     <string name="backing_section_name">שם</string>
     <string name="backing_section_name_title">שם הקטע</string>
     <string name="backing_section_other_name">אחר…</string>

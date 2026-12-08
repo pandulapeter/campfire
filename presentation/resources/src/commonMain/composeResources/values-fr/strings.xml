@@ -799,6 +799,7 @@
     <string name="backing_add_bar">Ajouter une mesure</string>
     <string name="backing_section_untitled">Section %1$d</string>
     <string name="backing_add_section">Ajouter une section</string>
+    <string name="backing_reorder_sections">Réordonner les sections</string>
     <string name="backing_section_name">Nom</string>
     <string name="backing_section_name_title">Nom de la section</string>
     <string name="backing_section_other_name">Autre…</string>

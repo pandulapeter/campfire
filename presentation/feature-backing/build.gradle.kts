@@ -15,6 +15,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":libs:metronome:api"))
+            implementation(libs.compose.reorderable)
         }
     }
 }

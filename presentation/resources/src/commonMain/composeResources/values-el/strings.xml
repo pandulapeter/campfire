@@ -796,6 +796,7 @@
     <string name="backing_add_bar">Προσθήκη μέτρου</string>
     <string name="backing_section_untitled">Ενότητα %1$d</string>
     <string name="backing_add_section">Προσθήκη ενότητας</string>
+    <string name="backing_reorder_sections">Αλλαγή σειράς ενοτήτων</string>
     <string name="backing_section_name">Όνομα</string>
     <string name="backing_section_name_title">Όνομα ενότητας</string>
     <string name="backing_section_other_name">Άλλο…</string>

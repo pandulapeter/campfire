@@ -839,6 +839,7 @@
     <string name="backing_add_bar">Adaugă o măsură</string>
     <string name="backing_section_untitled">Secțiunea %1$d</string>
     <string name="backing_add_section">Adaugă o secțiune</string>
+    <string name="backing_reorder_sections">Reordonează secțiunile</string>
     <string name="backing_section_name">Nume</string>
     <string name="backing_section_name_title">Numele secțiunii</string>
     <string name="backing_section_other_name">Altul…</string>

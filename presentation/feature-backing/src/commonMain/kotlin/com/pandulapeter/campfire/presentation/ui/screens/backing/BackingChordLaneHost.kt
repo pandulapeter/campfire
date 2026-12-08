@@ -112,6 +112,10 @@ internal fun BackingChordLaneHost(
             println("Backing section added")
             change { current -> withSectionAdded(current, label) }
         },
+        onSectionMoved = { section, offset ->
+            println("Backing section dragged")
+            change { current -> withSectionMoved(current, section, offset) }
+        },
         onKeyMoved = onKeyMoved,
     )
 }

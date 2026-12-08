@@ -104,7 +104,10 @@
   its sheet (`BackingSectionSheet`, nothing to save): the editor's section names as chips in the reader's language,
   since a label is the player's words, and Other (`SectionNameSheet`); the times it plays, 1 to 4 (its own where more),
   written as repeat signs, or a line where its repeats are written in its bars; Duplicate, Move up, Move down, and
-  Remove while another section is left. The sheet follows a moved section. **Add section** (under the last) is a
+  Remove while another section is left. The sheet follows a moved section. **A section is dragged** by the handle at
+  its head's end or a long press on its name, while another is left, lifted as a setlist's row is, felt as it lifts,
+  passes a section, and drops; the move is written on the drop, one edit, the sections passed each one place back.
+  **Add section** (under the last) is a
   dropdown of the same names and Other; a new section is four bars of the chord the lane ends on.
 - Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
@@ -117,4 +120,4 @@
   bar, and Remove while another bar is left. Only what a grid can say: a half never holds; slash chords are kept, not
   offered. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
 - Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held; a section
-  added, renamed, duplicated, moved, or removed, and the times it plays, never its name.
+  added, renamed, duplicated, moved, dragged, or removed, and the times it plays, never its name.

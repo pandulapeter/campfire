@@ -18,15 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_drag_handle
-import com.pandulapeter.campfire.presentation.resources.setlists_reorder
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The grip that says a row can be dragged somewhere else, placed in front of the row's overflow button so that the
- * button stays on the keyline every other song row keeps it on. It is an icon inside a plain box rather than an
+ * The grip that says a row can be dragged somewhere else (a setlist's song, a Backing chart's section), named by
+ * [contentDescription]; on a setlist's row it is placed in front of the overflow button so that the button stays on the
+ * keyline every other song row keeps it on. It is an icon inside a plain box rather than an
  * [IconButton], because it is never pressed on its own: the caller is the one that puts the reorderable drag
  * modifier on it, and a button's ripple would promise a tap that does nothing. The box is what makes it big enough to
  * catch a finger, so the drag modifier has to go on [modifier] rather than on the icon. The icon sits at the end of
@@ -35,13 +34,14 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun DragHandle(
     modifier: Modifier = Modifier,
+    contentDescription: String,
 ) = Box(
     modifier = modifier.size(width = DRAG_HANDLE_WIDTH, height = DRAG_HANDLE_HEIGHT),
     contentAlignment = Alignment.CenterEnd,
 ) {
     Icon(
         painter = painterResource(Res.drawable.ic_drag_handle),
-        contentDescription = stringResource(Res.string.setlists_reorder),
+        contentDescription = contentDescription,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
