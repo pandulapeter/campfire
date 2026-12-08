@@ -104,10 +104,16 @@ internal data class SharedLinksEntry(
  * What a shared copy was built from, so that every device can tell without reading anything whether its own copy could
  * differ: the fingerprint of its [inputs], the [build] number of the Campfire that built it, and the copy's content
  * [hash], which is missing where the inputs made a copy too large to share.
+ *
+ * @param revision The folder's revision of the copy holding [hash], as the build uploaded it or found it: a copy the
+ *   service lists without a hash (Google Drive may, and a copy updated in place keeps its id) is current while it is
+ *   still at that revision. Absent where the build wrote none, and dropped by a version that knows no such member, whose
+ *   edit only costs one more build.
  */
 @Serializable
 internal data class SharedCopyBuild(
     val inputs: String,
     val build: Int,
     val hash: String? = null,
+    val revision: String? = null,
 )

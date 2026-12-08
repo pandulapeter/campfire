@@ -185,7 +185,12 @@ internal class FakeSyncProvider(
         cursor = folder.feedSize.toString(),
         documentRevisions = folder.documentRevisions,
         sharedFiles = folder.sharedFiles.map { (shareId, file) ->
-            RemoteSharedFile(shareId = shareId, revision = file.second, contentHash = contentHashOf(file.first), size = file.first.size.toLong())
+            RemoteSharedFile(
+                shareId = shareId,
+                revision = file.second,
+                contentHash = contentHashOf(file.first).takeIf { listsSharedFileHashes },
+                size = file.first.size.toLong(),
+            )
         },
         // The provider's own map of names comes from the folder as it is even where the listing does not: a fault here is
         // what the engine is told, while resolving a name is the provider's business, which a provider must get right.
@@ -384,6 +389,9 @@ internal class FakeSyncProvider(
 
     /** The shared copies by share id, with their revisions. Never in the feed of changes, as the contract says. */
     val sharedFiles = mutableMapOf<String, Pair<ByteArray, String>>()
+
+    /** Whether listings name a shared copy's hash, which Google Drive may leave out. */
+    var listsSharedFileHashes = true
 
     /** What [createSharedLink] answers for a share id. */
     var onCreateSharedLink: suspend (String) -> SharedLinkResult = { shareId -> SharedLinkResult.Created(provider = id, parts = listOf("id-$shareId", "key")) }

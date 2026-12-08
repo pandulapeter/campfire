@@ -90,6 +90,35 @@ class SharedCopySyncTest {
     }
 
     @Test
+    fun `a copy listed without a hash is current while it is at the revision last written`() = runTest {
+        cloud.listsSharedFileHashes = false
+        val device = sharedDevice()
+        device.sync(cloud)
+        val revision = cloud.sharedFiles.getValue(SETLIST.shareId).second
+        val packs = device.sharedContents.packCount
+
+        repeat(2) { device.sync(cloud) }
+
+        assertEquals(packs, device.sharedContents.packCount)
+        assertEquals(revision, cloud.sharedFiles.getValue(SETLIST.shareId).second)
+    }
+
+    @Test
+    fun `a copy listed without a hash at another revision is built and uploaded once`() = runTest {
+        val device = sharedDevice()
+        val copy = cloud.copyOf(SETLIST.shareId)
+        cloud.listsSharedFileHashes = false
+        cloud.sharedFiles[SETLIST.shareId] = "By hand".encodeToByteArray() to "s-hand"
+
+        device.sync(cloud)
+        val revision = cloud.sharedFiles.getValue(SETLIST.shareId).second
+        device.sync(cloud)
+
+        assertEquals(copy, cloud.copyOf(SETLIST.shareId))
+        assertEquals(revision, cloud.sharedFiles.getValue(SETLIST.shareId).second)
+    }
+
+    @Test
     fun `a newer build rebuilds once and uploads nothing for the same bytes`() = runTest {
         val device = sharedDevice()
         val revision = cloud.sharedFiles.getValue(SETLIST.shareId).second

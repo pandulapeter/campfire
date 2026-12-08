@@ -258,10 +258,12 @@ internal class SharedCopySync(
             }
             val hash = folder.contentHashOf(copy)
             val title = contents.titleOf(kind, localName, itemBytes)
-            val isCurrent = hash != null && hash == remote.contentHash
-            if (!isCurrent) {
-                when (folder.uploadSharedFile(shareId = entry.shareId, bytes = copy, expectedRevision = remote.revision)) {
-                    is RemoteWriteResult.Written -> uploaded += entry.shareId
+            val isCurrent = hash != null && remote.holds(hash, entry.built)
+            val revision = if (isCurrent) {
+                remote.revision
+            } else {
+                when (val written = folder.uploadSharedFile(shareId = entry.shareId, bytes = copy, expectedRevision = remote.revision)) {
+                    is RemoteWriteResult.Written -> written.revision.also { uploaded += entry.shareId }
                     // Another device uploaded in between, most likely the same bytes; whichever is newer, the next run
                     // compares against it.
                     RemoteWriteResult.Conflict -> return
@@ -270,7 +272,7 @@ internal class SharedCopySync(
             changes.update(entry.shareId) { current ->
                 current.copy(
                     state = SharedLinksEntry.STATE_OK,
-                    built = SharedCopyBuild(inputs = inputs, build = buildNumber, hash = hash),
+                    built = SharedCopyBuild(inputs = inputs, build = buildNumber, hash = hash, revision = revision),
                     title = title?.takeIf { it.isNotBlank() } ?: current.title,
                     leftOutAttachments = built.leftOut.size,
                 )
@@ -284,7 +286,18 @@ internal class SharedCopySync(
         private fun SharedLinksEntry.isBuiltFrom(expected: String, remote: RemoteSharedFile): Boolean {
             val built = built ?: return false
             if (built.inputs != expected || built.build < buildNumber) return false
-            return built.hash?.let { it == remote.contentHash } ?: (state == SharedLinksEntry.STATE_TOO_LARGE)
+            return built.hash?.let { remote.holds(it, built) } ?: (state == SharedLinksEntry.STATE_TOO_LARGE)
+        }
+
+        /**
+         * Whether the copy listed holds the bytes hashed [hash]: by the hash listed, or, where the service lists none, by
+         * being still at the revision [built] wrote with those bytes, since a copy written in place keeps its id and with
+         * it the missing hash, and would otherwise be built and uploaded again by every run. A revision that moved (a
+         * writer outside Campfire, or a run's upload its registry edit did not record) is built once more.
+         */
+        private fun RemoteSharedFile.holds(hash: String, built: SharedCopyBuild?) = when (val listed = contentHash) {
+            null -> built?.hash == hash && built.revision == revision
+            else -> listed == hash
         }
 
         private fun orphan(entry: SharedLinksEntry) {

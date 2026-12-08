@@ -87,6 +87,9 @@
   `localHash`es; a setlist is the one file read), a build no older than `CAMPFIRE_BUILD_NUMBER`, and the listed hash (or
   none while `tooLarge`). Otherwise `SharedCopyBuilder` packs it from the library's files (undated, the item and its
   songs as UTF-8 text without a byte order mark), uploaded only when its hash differs; a `Conflict` is dropped.
+  A copy listed without a hash (Google Drive may list one so, and a copy updated in place keeps it) counts as holding
+  `built.hash` while it is at `built.revision`, the revision the build uploaded or found (the owner's ruling,
+  2026-12-08); at another revision it is built, and uploaded, once.
 - **Pictures**: a copy carries the library's pictures its songs name under `images/`, sorted. The fingerprint ends in
   their names (none for a copy showing none, so older fingerprints stand), since a picture arriving under a name a song
   already gives changes no hash. So the step reads the shared songs (a setlist's too) for the names, but only while the
