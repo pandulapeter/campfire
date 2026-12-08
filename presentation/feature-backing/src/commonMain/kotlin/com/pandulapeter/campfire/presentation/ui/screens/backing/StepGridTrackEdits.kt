@@ -15,8 +15,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 
-/** The pattern lengths the step grid offers, in bars: a groovebox's pattern is one or two. */
-internal val PATTERN_BAR_COUNTS = listOf(1, 2)
+/** The pattern lengths the step grid offers, in bars: one or two for a groove, four or eight for a phrase that varies. */
+internal val PATTERN_BAR_COUNTS = listOf(1, 2, 4, 8)
 
 /** The most tracks Add track makes a style hold, all of them still on screen as rows; the format itself has no limit. */
 internal const val MAX_ADDED_TRACKS = 8

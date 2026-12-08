@@ -843,6 +843,7 @@
     <string name="backing_track_not_heard">Nu se aude cât timp altă pistă este solo</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
+    <string name="backing_pattern_length">Lungimea modelului</string>
     <plurals name="backing_pattern_bars">
         <item quantity="one">%1$s măsură</item>
         <item quantity="few">%1$s măsuri</item>

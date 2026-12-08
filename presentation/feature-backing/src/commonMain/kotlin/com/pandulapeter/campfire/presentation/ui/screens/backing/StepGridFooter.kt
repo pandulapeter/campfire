@@ -9,13 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -30,17 +30,21 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
+import com.pandulapeter.campfire.presentation.resources.backing_pattern_length
 import com.pandulapeter.campfire.presentation.resources.ic_add
-import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
+import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
+import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
 
 /**
  * Under the step grid's rows, scrolling with them: Add track, a dropdown of the instruments Campfire plays (disabled
- * once the style holds [MAX_ADDED_TRACKS]), and the pattern's length, one bar or two, offered only while the style's
- * longest pattern is one of those, since cutting a longer one written by hand down to two would lose bars nobody asked
- * to lose.
+ * once the style holds [MAX_ADDED_TRACKS]), and the pattern's length, a pill whose dropdown offers [PATTERN_BAR_COUNTS]:
+ * the pill names the longest pattern's length whatever it is (three bars written by hand), and a pick, undoable, cuts a
+ * longer pattern or repeats a shorter one ([withPatternBars]).
  */
 @Composable
 internal fun StepGridFooter(
@@ -77,17 +81,39 @@ internal fun StepGridFooter(
             )
         }
     }
-    if (bars in PATTERN_BAR_COUNTS) {
-        Spacer(modifier = Modifier.weight(1f))
-        SegmentedChoice(
-            modifier = Modifier.weight(1f, fill = false).widthIn(max = PATTERN_LENGTH_MAX_WIDTH),
-            options = PATTERN_BAR_COUNTS.map { count -> count to pluralTextResource(Res.plurals.backing_pattern_bars, count, count.toString()) },
-            selected = bars,
-            shouldApplyPadding = false,
-            onSelected = onPatternBarsPicked,
+    Spacer(modifier = Modifier.weight(1f))
+    PatternLengthPicker(bars = bars, onPatternBarsPicked = onPatternBarsPicked)
+}
+
+@Composable
+private fun PatternLengthPicker(
+    bars: Int,
+    onPatternBarsPicked: (Int) -> Unit,
+) {
+    val title = stringResource(Res.string.backing_pattern_length)
+    OverflowMenu(
+        button = { open ->
+            PickerChip(
+                text = pluralTextResource(Res.plurals.backing_pattern_bars, bars, bars.toString()),
+                onClickLabel = title,
+                onClick = open,
+            )
+        },
+    ) { select ->
+        SettingsSectionTitle(
+            modifier = Modifier.width(PATTERN_MENU_WIDTH),
+            text = title,
+            contentPadding = PaddingValues(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp, bottom = 4.dp),
         )
+        PATTERN_BAR_COUNTS.forEach { count ->
+            RadioListItem(
+                modifier = Modifier.width(PATTERN_MENU_WIDTH),
+                title = pluralTextResource(Res.plurals.backing_pattern_bars, count, count.toString()),
+                isSelected = count == bars,
+                onSelected = { select { if (count != bars) onPatternBarsPicked(count) } },
+            )
+        }
     }
 }
 
-/** As wide as "2 bars" needs beside its check mark in any language, so the choice reads as one control, not a tab bar. */
-private val PATTERN_LENGTH_MAX_WIDTH = 240.dp
+private val PATTERN_MENU_WIDTH = 200.dp

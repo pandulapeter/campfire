@@ -79,6 +79,17 @@ class StepGridTrackEditsTest {
     }
 
     @Test
+    fun `a pattern made a phrase of four or eight bars repeats what it has and keeps its first bars when cut`() {
+        val twoBars = style.withPatternBars(stepGridOf(style), 2)
+        val varied = (twoBars.tracks[0].pattern as BackingPattern.Steps).bars.let { bars -> listOf(bars[0], bars[0].map { BackingStep.Rest }) }
+        val edited = twoBars.copy(tracks = twoBars.tracks.mapIndexed { index, track -> if (index == 0) track.copy(pattern = BackingPattern.Steps(varied)) else track })
+        val eight = edited.withPatternBars(stepGridOf(edited), 8)
+        assertEquals(List(4) { varied }.flatten(), (eight.tracks[0].pattern as BackingPattern.Steps).bars)
+        assertEquals(8, stepGridOf(eight).bars)
+        assertEquals(edited, eight.withPatternBars(stepGridOf(eight), 2))
+    }
+
+    @Test
     fun `a track the grid cannot edit keeps its bars when the pattern length is picked`() {
         val fourBars = listOf(listOf(hit, BackingStep.Rest), listOf(hit, hit), listOf(BackingStep.Rest, hit), listOf(hit, hit))
         val unknownToken = fourBars.mapIndexed { index, bar -> if (index == 3) listOf(hit, BackingStep.Unknown("f")) else bar }

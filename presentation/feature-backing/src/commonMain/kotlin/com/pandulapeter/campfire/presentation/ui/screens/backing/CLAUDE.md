@@ -95,8 +95,9 @@
   is a silent row at the grid's resolution, disabled at eight tracks (`canAddTrack`; the screen's limit, not the
   format's: a style with more plays as written); a melodic track moved onto a drum strikes where it struck and rests where
   it held, a drum moved onto a melodic instrument keeps its hits as chords struck.
-- **A pattern is one bar or two** (the choice beside Add track, under the rows, only while the longest pattern is one of
-  those): two plays the first bar twice until the second is edited; one keeps the first.
+- **A pattern is 1, 2, 4, or 8 bars** (a pill beside Add track, under the rows, its dropdown offering those; the pill
+  names any length a style holds): a longer pattern plays the bars it has again until the new ones are edited, a shorter
+  one keeps its first bars. Undoable, as every edit.
 - Breadcrumbs: a style picked (by its kind), a cell edited, the time signature, a key move, a track added (its
   instrument), removed, re-instrumented, muted, or soloed, and the pattern's length, never what a cell holds; no volume.
 

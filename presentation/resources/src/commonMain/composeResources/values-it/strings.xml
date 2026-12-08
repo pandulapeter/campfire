@@ -799,6 +799,7 @@
     <string name="backing_track_not_heard">Non si sente mentre un\'altra traccia è in solo</string>
     <string name="backing_track_named">%1$s · %2$s</string>
     <string name="backing_track_numbered">%1$s %2$d</string>
+    <string name="backing_pattern_length">Lunghezza del pattern</string>
     <plurals name="backing_pattern_bars">
         <item quantity="one">%1$s battuta</item>
         <item quantity="other">%1$s battute</item>
