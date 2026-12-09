@@ -303,7 +303,9 @@ private fun SectionSheetHost(
         },
         onTimeSignatureChanged = { timeSignature ->
             println("Backing section time signature set: $timeSignature")
-            edit { current -> withTimeSignature(current, index, timeSignature) }
+            edit { current ->
+                withTimeSignature(current, index, timeSignature) { id -> grooves.builtIns.value?.firstOrNull { it.first == id }?.second }
+            }
         },
         onDuplicate = {
             println("Backing section duplicated")

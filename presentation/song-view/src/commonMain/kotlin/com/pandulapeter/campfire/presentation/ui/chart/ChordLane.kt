@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridWriter
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
@@ -21,6 +23,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 
 /**
  * The draft's chord lane, a chart of its sections (its grids, as `ChordProGridSections` reads and edits them), and the
@@ -160,10 +163,18 @@ data class ChordLane(
         ChordProSectionTimings.withTempo(text, it.environment, bpm?.toString(), songTempo = MetronomePattern.DEFAULT_BPM.toString())
     } ?: text
 
-    /** The text with the section at [section] played in [timeSignature], every other section as it was. */
-    fun withTimeSignature(text: String, section: Int, timeSignature: TimeSignature) = sections.getOrNull(section)?.let {
-        ChordProSectionTimings.withTime(text, it.environment, timeSignature.toString(), songTime = TimeSignature.COMMON_TIME.toString())
-    } ?: text
+    /**
+     * The text with the section at [section] played in [timeSignature], every other section as it was. A groove the
+     * section names that is not of the new meter (the text's own style of that name, else the built-in [builtInOf] reads
+     * by that id) is taken away with it, so the section plays the song's groove or the automatic one, as its head then
+     * says, rather than a groove its head names but the loop cannot play. A name that resolves to nothing is kept.
+     */
+    fun withTimeSignature(text: String, section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?) =
+        sections.getOrNull(section)?.let {
+            val timed = ChordProSectionTimings.withTime(text, it.environment, timeSignature.toString(), songTime = TimeSignature.COMMON_TIME.toString())
+            val groove = it.groove?.let { name -> ChordProBacking.styleIn(text, name) ?: builtInOf(name) }
+            if (groove == null || groove.fits(timeSignature)) timed else ChordProGridSections.withGroove(timed, it.environment, null)
+        } ?: text
 
     /** The text without the section at [section]; the writer keeps the last one. */
     fun withSectionRemoved(text: String, section: Int) =

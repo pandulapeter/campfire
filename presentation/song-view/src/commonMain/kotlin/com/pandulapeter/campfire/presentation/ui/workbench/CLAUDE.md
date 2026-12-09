@@ -76,6 +76,7 @@ editor's being the text's); the screens' own rules are in `ui/screens/backing/CL
   of its own moves the open sheet one section on, past the grid it wrote.
 - **A section's meter is its own** (`BackingDraftReading.timeSignatureOf`): its groove picker and a sung section's (its
   grid's meter) offer that meter's grooves; the style pill's picker and New groove take the edited groove's meter; the
-  meter pill is the song's, refitting only the grooves of the song's meter. A run of one section's tempo steps is one
+  meter pill is the song's, refitting only the grooves of the song's meter. A section's new meter takes away a groove
+  it names that is not of it (`ChordLane.withTimeSignature`), so its head names what plays. A run of one section's tempo steps is one
   undo step (`SectionTempoEdit`). The lit step counts the bar heard by the beat's own meter (`rememberHeardStep`).
   Breadcrumbs: `Backing section tempo set` / `reset`, `Backing section time signature set: <meter>`.
