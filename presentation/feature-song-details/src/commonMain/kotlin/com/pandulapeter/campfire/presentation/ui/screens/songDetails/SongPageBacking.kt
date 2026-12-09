@@ -33,6 +33,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
+import com.pandulapeter.campfire.presentation.ui.backing.SongSpaceBackings
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
@@ -92,11 +94,21 @@ internal data class SongPageBacking(
     val playback: SongPlayback,
 )
 
-/** The screen's [SongBackingControls], or null where it plays no backing ([isEnabled]). */
+/**
+ * The screen's [SongBackingControls], or null where it plays no backing ([isEnabled]). Whether the page the screen
+ * [destination] reads ([readFileName]) has a backing Space would play ([SongBackingControls.starts]) is told to the
+ * shortcuts lists ([SongSpaceBackings]), so that they name Space by the song rather than by the feature alone.
+ */
 @Composable
-internal fun rememberSongBackingControls(holders: SongDetailsHolders, isEnabled: Boolean, isReadOnly: Boolean): SongBackingControls? {
+internal fun rememberSongBackingControls(
+    holders: SongDetailsHolders,
+    isEnabled: Boolean,
+    isReadOnly: Boolean,
+    destination: CampfireDestination.SongDetails,
+    readFileName: String?,
+): SongBackingControls? {
     val metronome = holders.metronomeController
-    return remember(metronome, holders.backingGrooves, isEnabled, isReadOnly) {
+    val controls = remember(metronome, holders.backingGrooves, isEnabled, isReadOnly) {
         if (isEnabled) {
             SongBackingControls(
                 playback = metronome.songBackingPlayback,
@@ -108,6 +120,9 @@ internal fun rememberSongBackingControls(holders: SongDetailsHolders, isEnabled:
             null
         }
     }
+    val hasBacking = readFileName != null && controls?.starts?.containsKey(readFileName) == true
+    LaunchedEffect(metronome.songSpaceBackings, destination, hasBacking) { metronome.songSpaceBackings.report(destination, hasBacking) }
+    return controls
 }
 
 /**

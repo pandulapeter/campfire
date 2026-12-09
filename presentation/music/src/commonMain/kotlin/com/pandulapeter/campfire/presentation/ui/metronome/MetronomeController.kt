@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
+import com.pandulapeter.campfire.presentation.ui.backing.SongSpaceBackings
 import com.pandulapeter.campfire.presentation.ui.backing.backingLoopOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.phrase.PhrasePlayer
@@ -146,6 +147,9 @@ class MetronomeController(
 
     /** A song's backing on song details, see `ui/backing`. */
     val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer)
+
+    /** Whether the song read has a backing, which the shortcuts lists name Space by. */
+    val songSpaceBackings = SongSpaceBackings(backStack)
 
     /** Edit backing's session while one is open (`SongBacking`), which its keys reach as the Backing screen's reach [backingSession]. */
     var songBackingSession: BackingSession? = null

@@ -1020,7 +1020,9 @@ changes the stored format; each is a change of its own, in any order, before the
 - **Built: a song edited while it plays so that it becomes shorter than the bar heard ends there**, from the next beat
   as a stop then would, never wrapping round once first (`MetronomeSequencer`).
 - **The keyboard shortcuts sheet names Space by the reading setting, not by the song**: a song with no grid still
-  reads "play the backing".
+  reads "play the backing". Built: song details says whether the page it reads has a backing (`SongSpaceBackings`, by
+  the screen's id), and the sheet and the system lists name Space by the song on top (`ShortcutFeatures.hasSongBacking`),
+  by the Backing tracks switch alone where no song is on top.
 - **Undo after Bars of its own, with the section's sheet still open**, may leave the sheet showing the grid that Undo
   removed; not reproduced. A UI test of that order settles it either way.
 - **The chips' backdrop on a chorus card** is the card's, so the chips match the other sections' in shape and size but

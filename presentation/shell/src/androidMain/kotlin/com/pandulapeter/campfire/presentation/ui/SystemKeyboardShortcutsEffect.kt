@@ -31,7 +31,7 @@ internal fun SystemKeyboardShortcutsEffect(
     viewModel: CampfireViewModel,
     onChanged: (List<KeyboardShortcutGroup>) -> Unit,
 ) {
-    val groups = systemShortcutTexts(shortcutFeatures(viewModel.preferencesController))
+    val groups = systemShortcutTexts(shortcutFeatures(viewModel.preferencesController, viewModel.metronomeController.songSpaceBackings))
     val latestOnChanged by rememberUpdatedState(onChanged)
     LaunchedEffect(groups) {
         latestOnChanged(

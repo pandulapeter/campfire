@@ -38,9 +38,11 @@ data class ShortcutRow(val shortcuts: List<KeyShortcut>) {
  * shows a way to it otherwise, in the dock, the app bar, or the menu), no Backing screen's with the Backing tracks off
  * ([areBackingTracksEnabled]), nothing that changes the library, a song's transposition, or
  * the selection in read only mode, which hides their controls, and no Space unless a song is read in one scrolling
- * column ([SongStep.NUDGE]), the only layout auto-scroll plays in, or the Backing tracks are on, whose backing it plays.
+ * column ([SongStep.NUDGE]), the only layout auto-scroll plays in, or the song has a backing it plays ([hasSongBacking]).
  *
  * @param songStep What the song's step keys move it by, which their row of the table says.
+ * @param hasSongBacking Whether Space has a backing to play on a song: the Backing tracks on and the song read having a
+ *   grid that plays (any song's, where none is read), so a song with none is not said to play one.
  */
 @Immutable
 data class ShortcutFeatures(
@@ -50,6 +52,7 @@ data class ShortcutFeatures(
     val areBackingTracksEnabled: Boolean,
     val isReadOnly: Boolean,
     val songStep: SongStep,
+    val hasSongBacking: Boolean,
 )
 
 /**
@@ -64,7 +67,7 @@ fun shortcutGroups(
 ): List<ShortcutGroup> {
     val listed = KeyShortcut.entries.filter { shortcut ->
         shortcut.platforms.includes(build) &&
-            !(shortcut == KeyShortcut.PLAY && features.songStep != SongStep.NUDGE && !features.areBackingTracksEnabled) &&
+            !(shortcut == KeyShortcut.PLAY && features.songStep != SongStep.NUDGE && !features.hasSongBacking) &&
             !(!features.isTunerEnabled && shortcut == KeyShortcut.TUNER) &&
             !(isApple && shortcut == KeyShortcut.REDO_ALTERNATE)
     }

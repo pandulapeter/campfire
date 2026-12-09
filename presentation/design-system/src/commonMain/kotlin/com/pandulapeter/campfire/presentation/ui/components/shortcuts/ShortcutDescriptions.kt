@@ -68,7 +68,7 @@ import org.jetbrains.compose.resources.StringResource
  * new one has to be described, and one listed in several groups says what it does in each. A number takes the name of
  * the screen it opens (`%1$s`), which only the sheet knows. A song's step keys say what they move it by in the setup
  * [features] describe ([ShortcutFeatures.songStep]), and Space what it plays there: the song scrolling by itself, its
- * backing, or either.
+ * backing, or either, a backing only where the song has one ([ShortcutFeatures.hasSongBacking]).
  */
 fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures): StringResource? = when (this) {
     KeyShortcut.SHORTCUTS -> Res.string.shortcut_shortcuts
@@ -100,7 +100,7 @@ fun KeyShortcut.descriptionIn(scope: ShortcutScope, features: ShortcutFeatures):
     KeyShortcut.FIND_NEXT_FROM_QUERY -> Res.string.shortcut_find_step_from_query
     KeyShortcut.TRANSPOSE_UP -> Res.string.shortcut_transpose
     KeyShortcut.PLAY -> when {
-        !features.areBackingTracksEnabled -> Res.string.shortcut_play
+        !features.hasSongBacking -> Res.string.shortcut_play
         features.songStep == SongStep.NUDGE -> Res.string.shortcut_play_or_backing
         else -> Res.string.shortcut_backing_play
     }

@@ -31,6 +31,7 @@ class ShortcutListingTest {
         areBackingTracksEnabled = true,
         isReadOnly = false,
         songStep = SongStep.NUDGE,
+        hasSongBacking = true,
     )
 
     private fun listed(build: AppBuild, features: ShortcutFeatures = everything, isApple: Boolean = false) =
@@ -125,7 +126,7 @@ class ShortcutListingTest {
     fun `Space is listed in one scrolling column or with the backing tracks on - saying what it plays there`() {
         fun songShortcuts(features: ShortcutFeatures) = listed(AppBuild.WINDOWS, features).single { it.scope == ShortcutScope.SONG }.rows.flatMap { it.shortcuts }
         fun description(features: ShortcutFeatures) = KeyShortcut.PLAY.descriptionIn(ShortcutScope.SONG, features)
-        val withoutBacking = everything.copy(areBackingTracksEnabled = false)
+        val withoutBacking = everything.copy(areBackingTracksEnabled = false, hasSongBacking = false)
         assertTrue(KeyShortcut.PLAY in songShortcuts(withoutBacking))
         assertEquals(Res.string.shortcut_play, description(withoutBacking))
         val paged = withoutBacking.copy(songStep = SongStep.PAGE)
@@ -138,6 +139,15 @@ class ShortcutListingTest {
             assertTrue(KeyShortcut.PLAY in songShortcuts(pagedWithBacking), step.name)
             assertEquals(Res.string.shortcut_backing_play, description(pagedWithBacking), step.name)
         }
+    }
+
+    @Test
+    fun `a song with no backing is not said to play one - with the Backing tracks on`() {
+        fun songShortcuts(features: ShortcutFeatures) = listed(AppBuild.WINDOWS, features).single { it.scope == ShortcutScope.SONG }.rows.flatMap { it.shortcuts }
+        val noGrid = everything.copy(hasSongBacking = false)
+        assertEquals(Res.string.shortcut_play, KeyShortcut.PLAY.descriptionIn(ShortcutScope.SONG, noGrid))
+        assertFalse(KeyShortcut.PLAY in songShortcuts(noGrid.copy(songStep = SongStep.PAGE)))
+        assertTrue(ShortcutScope.BACKING in listed(AppBuild.WINDOWS, noGrid).map { it.scope }, "The Backing screen's keys went with the song's backing.")
     }
 
     @Test
