@@ -80,6 +80,21 @@ class SyncEngineConflictTest {
     }
 
     @Test
+    fun `a conflict copy never takes the name of a file both sides deleted in the same pass`() = runTest {
+        val forgotten = SyncKey(kind = LibraryCollections.SONGS, name = "song_1 (2).cho")
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to "A's edit".encodeToByteArray()))
+        val provider = FakeSyncProvider(files = mapOf(song(1) to "B's edit".encodeToByteArray()))
+        val original = "Original".encodeToByteArray()
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, indexOf(song(1) to original, forgotten to original)))
+
+        val copy = SyncKey(kind = LibraryCollections.SONGS, name = result.summary.conflicts.single())
+        assertContentEquals("B's edit".encodeToByteArray(), local.files[copy])
+        assertContentEquals("B's edit".encodeToByteArray(), provider.files.getValue(copy).first)
+        assertTrue(copy.path in result.index.entries)
+    }
+
+    @Test
     fun `a conflict copy is not written over by a download waiting under its name`() = runTest {
         val copy = SyncKey(kind = LibraryCollections.SONGS, name = "song_1 (2).cho")
         val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to "A's second edit".encodeToByteArray()))

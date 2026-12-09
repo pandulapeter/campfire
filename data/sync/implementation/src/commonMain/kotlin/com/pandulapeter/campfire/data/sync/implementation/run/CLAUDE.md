@@ -19,7 +19,7 @@
   hold (split off before name folding, named once), and a local file whose read fails (its index entry kept). If no file
   at all can be read, the run ends as a storage failure.
 - **Conflicts**: the incoming version is written next to the local one *before* the local one is uploaded, as ` (2)` or
-  the first number free on both sides, and taken back if the service then says the remote file is still there, so the
+  the first number free on both sides and unknown to the index, and taken back if the service then says the remote file is still there, so the
   losing version is never held only in memory. A numbered copy an earlier attempt left here (unlisted, unindexed) already
   holding the incoming bytes is reused, never taken back, so retries after network failures leave one copy; a numbered
   file another device knows is never the copy, since that device may change or delete it. A new revision holding the

@@ -99,7 +99,8 @@ internal class ConflictResolver(
         // yet - another device's copy, or a document that simply has that name - and is planned as a download later in
         // this pass. A copy written under it here would be taken for that file changed on this device, go up over it,
         // and push the file itself on to the next number. Folded, as the service may take two spellings for one name.
-        val remoteNames = pass.remoteFiles.keys.filter { it.kind == key.kind }.mapTo(hashSetOf()) { it.folded().name }
+        // Nor a name the index knows: one gone from both sides is forgotten later in this pass, its entry with the copy's.
+        val takenNames = pass.takenNamesOf(key.kind)
         // Under the lock like every other write: the repositories pick a free name and write under it in two steps too,
         // and would otherwise be given the one this is. The write and its notice finish together once started, so a Stop
         // never leaves a copy on disk that the library does not list.
@@ -114,7 +115,7 @@ internal class ConflictResolver(
                     reusable to true
                 } else {
                     val written = libraryFileLocalSource.writeLibraryFileToFreeName(key.kind, key.name, remote) { name ->
-                        SyncKey(kind = key.kind, name = name).folded().name in remoteNames
+                        SyncKey(kind = key.kind, name = name).folded().name in takenNames
                     }
                     onLocalFileChanged(SyncKey(kind = key.kind, name = written))
                     written to false
@@ -180,7 +181,7 @@ internal class ConflictResolver(
         remote: ByteArray,
     ): SyncEngine.OperationOutcome {
         val onLocalFileChanged = pass.run.onLocalFileChanged
-        val remoteNames = pass.remoteFiles.keys.filter { it.kind == key.kind }.mapTo(hashSetOf()) { it.folded().name }
+        val takenNames = pass.takenNamesOf(key.kind)
         val (copyName, isReused) = libraryFileLock.withLock {
             withContext(NonCancellable) {
                 val reusable = libraryFileLocalSource.numberedVariantHolding(key.kind, key.name, localBytes)
@@ -189,7 +190,7 @@ internal class ConflictResolver(
                     reusable to true
                 } else {
                     val written = libraryFileLocalSource.writeLibraryFileToFreeName(key.kind, key.name, localBytes) { name ->
-                        SyncKey(kind = key.kind, name = name).folded().name in remoteNames
+                        SyncKey(kind = key.kind, name = name).folded().name in takenNames
                     }
                     onLocalFileChanged(SyncKey(kind = key.kind, name = written))
                     written to false
@@ -218,6 +219,11 @@ internal class ConflictResolver(
             RemoteWriteResult.Conflict -> taken.copy(summary = taken.summary.copy(conflicts = listOf(copyName)), isUnresolved = true)
         }
     }
+
+    /** The folded names of [kind] a copy may not take: the folder's, and the index's, see [resolveWith]. */
+    private fun SyncPass.takenNamesOf(kind: SyncCollection) = (remoteFiles.keys + index.keys)
+        .filter { it.kind == kind }
+        .mapTo(hashSetOf()) { it.folded().name }
 
     /**
      * Whether this numbered file is a copy an earlier attempt left on this device only: the folder does not list it and
