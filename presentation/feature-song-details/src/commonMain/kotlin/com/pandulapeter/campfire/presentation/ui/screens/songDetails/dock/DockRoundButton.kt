@@ -9,11 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,27 +28,41 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 /**
  * A round filled button [size] wide at the end of one of the dock's tall controls beside the diagrams (play and stop on
  * the tempo chip, the tuner on the instrument card), [label] as what it says and [shortcut] as its key: the two cards
- * are built alike, so that the row reads tune, the diagrams, play. [colors] are the click's to change, whose fill says
- * whether it sounds.
+ * are built alike, so that the row reads tune, the diagrams, play. Its fill says whether what it starts is going
+ * ([isActive]: the click sounding, the tuner's sheet open), tonal while not and primary while it is, since neither mark
+ * says it by itself (the click's swings only where the visual beat is on).
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun DockRoundButton(
     modifier: Modifier = Modifier,
     label: String,
     shortcut: KeyShortcut,
     size: Dp,
-    colors: IconButtonColors = IconButtonDefaults.filledIconButtonColors(),
+    isActive: Boolean,
     onClick: () -> Unit,
     mark: @Composable () -> Unit,
-) = CampfireTooltip(modifier = modifier, label = label, shortcut = shortcut) {
-    FilledIconButton(
-        modifier = Modifier
-            .size(size)
-            .semantics { contentDescription = label },
-        onClick = onClick,
-        colors = colors,
-    ) {
-        mark()
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val colorSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val containerColor by animateColorAsState(
+        targetValue = if (isActive) colorScheme.primary else colorScheme.secondaryContainer,
+        animationSpec = colorSpec,
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isActive) colorScheme.onPrimary else colorScheme.onSecondaryContainer,
+        animationSpec = colorSpec,
+    )
+    CampfireTooltip(modifier = modifier, label = label, shortcut = shortcut) {
+        FilledIconButton(
+            modifier = Modifier
+                .size(size)
+                .semantics { contentDescription = label },
+            onClick = onClick,
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = containerColor, contentColor = contentColor),
+        ) {
+            mark()
+        }
     }
 }
 

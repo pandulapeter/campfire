@@ -136,7 +136,8 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   the tuner starts the card, at the row's edge, mirroring play and stop at the tempo chip's (`isTunerAtStart`); in the
   side panel's column it ends the card, as play and stop end the chip under it. A round button (`DockTunerButton` over
   `DockRoundButton`, the click's too) beside the stacked names, the tuner's mark parted by a divider on one line
-  (`DockEndButton`, the chip-high click's too). Only with the Dock's Tuner switch
+  (`DockEndButton`, the chip-high click's too), active while its sheet is open (`DockTuner.isOpen`) as the click's are
+  while it sounds: the round one primary, else tonal, the chip-high mark primary. Only with the Dock's Tuner switch
   on (`SongDetailsTools.isTunerInCard`, the Tuner feature on, never an import preview); it fades and grows in and out
   with the switch. The song's menu holds the tuner wherever the card does not (`isTunerInMenu`). `Dock: tuner`.
 - **On a narrow window** (under 600 dp, `DockLayout.areControlsCompact`) the tall instrument card and tempo chip are
@@ -151,9 +152,11 @@ with the tuner, and the click. The first section's key and capo are the app bar'
   full-size ones), the tempo with its unit ("120 BPM") over the beats and a round play / stop
   (`DockRoundMetronomeButton`), smaller and the number alone on a narrow window; elsewhere chip-high, the number alone, play / stop after a
   divider (`DockMetronomeButton`). **Play / stop is the metronome mark**, never a play mark, which a section's backing
-  and auto scroll already draw on the screen (the owner's): it swings with the click where the visual beat is on, and
+  and auto scroll already draw on the screen (the owner's): it swings with the click where the visual beat is on, only while the click itself ticks (not under a backing
+  whose clicks are silenced, whose beats still light the beat row), and
   says it sounds without it too, the chip-high one turning primary as the Backing screen's click does, the round one's
-  fill tonal while silent and primary while sounding; the metronome panel's is the chip-high one. The mark is drawn
+  fill tonal while silent and primary while sounding (`DockRoundButton`'s and `DockEndButton`'s `isActive`, the
+  tuner's too); the metronome panel's is the chip-high one. The mark is drawn
   only there, never again before the number. The click is the screen's (`DockMetronome`), not a page's. It opens the
   Tempo sheet (`DialogType.Tempo`): stepper with Tap, and the song's accents with a round play / stop; not the time
   signature, which is the file's (Song defaults). Read only mode's opens nothing; the click still plays.

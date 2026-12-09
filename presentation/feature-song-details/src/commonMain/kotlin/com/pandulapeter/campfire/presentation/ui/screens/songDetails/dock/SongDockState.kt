@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
  * [visibleParts] of them faded in, [rememberDockStage]: [staged]), the [height] the rows take from the bottom of the screen (the bottom
  * inset included where they cover it) and the [panelWidth] the panel takes from its end (the end inset included), each
  * followed as it animates to a new one, which the pages' grid waits for ([isSettled]). Each
- * page composed puts what the dock draws for it in [pages]. The instrument card ends in the tuner where [onTunerClicked] is given (the Dock's Tuner switch and the Tuner feature on).
+ * page composed puts what the dock draws for it in [pages]. The instrument card ends in the tuner where [tuner] is given (the Dock's Tuner switch and the Tuner feature on).
  */
 internal class SongDockState(
     val rows: DockRows,
@@ -55,7 +55,7 @@ internal class SongDockState(
     val panelTarget: Dp,
     animatedPanelWidth: State<Dp>,
     val pages: DockPages,
-    val onTunerClicked: (() -> Unit)?,
+    val tuner: DockTuner?,
 ) {
     val contents get() = pages.contents
     val steppers get() = pages.steppers
@@ -103,7 +103,7 @@ internal fun rememberSongDock(
     songKeyOf: (Int) -> String?,
     songText: String?,
     dockFacts: MutableMap<String, SongDockFacts>,
-    onTunerClicked: (() -> Unit)?,
+    tuner: DockTuner?,
 ): SongDockState {
     // An import preview has no metronome.
     val isMetronomeShown = userPreferences?.isMetronomeEnabled != false && userPreferences?.isDockMetronomeEnabled != false && !isImportPreview
@@ -138,7 +138,7 @@ internal fun rememberSongDock(
     val rowsUnder = if (isSidePanel) DockRows(hasChordRow = false, hasScaleRow = rows.hasScaleRow, hasTempo = false) else rows
     val areControlsCompact = windowSize.width < DOCK_COMPACT_WINDOW_WIDTH
     val controlWidths = DockControlWidths(
-        card = chordDiagrams?.takeIf { rows.hasInstrumentCard }?.let { dockLineCardWidth(it, hasTuner = onTunerClicked != null) } ?: 0.dp,
+        card = chordDiagrams?.takeIf { rows.hasInstrumentCard }?.let { dockLineCardWidth(it, hasTuner = tuner != null) } ?: 0.dp,
         tempoChip = if (rows.hasTempo) dockTempoChipWidth() else 0.dp,
     )
     // The rows' width inside their padding, and the pager bar's, which is as wide.
@@ -183,7 +183,7 @@ internal fun rememberSongDock(
         panelTarget = panelTarget,
         animatedPanelWidth = animateDockDp(panelTarget, snaps = songRows.isDataArriving),
         pages = pages,
-        onTunerClicked = onTunerClicked,
+        tuner = tuner,
     )
 }
 

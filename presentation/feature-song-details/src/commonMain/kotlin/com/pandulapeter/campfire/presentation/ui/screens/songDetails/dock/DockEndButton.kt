@@ -9,11 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -26,12 +32,16 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 /**
  * A mark at the end of one of the dock's chip-high controls (play and stop after the tempo chip's divider, the tuner after
  * the instrument pill's), taking the press over the row's whole height, [label] as what it says and [shortcut] as its key.
+ * Its mark is in the primary color while what it starts is going ([isActive]: the click sounding, the tuner's sheet
+ * open), as the round [DockRoundButton]'s fill is, else in the control's own.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun DockEndButton(
     modifier: Modifier = Modifier,
     label: String,
     shortcut: KeyShortcut,
+    isActive: Boolean,
     onClick: () -> Unit,
     mark: @Composable () -> Unit,
 ) = CampfireTooltip(modifier = modifier, label = label, shortcut = shortcut) {
@@ -43,7 +53,11 @@ internal fun DockEndButton(
             .padding(horizontal = END_BUTTON_PADDING),
         contentAlignment = Alignment.Center,
     ) {
-        mark()
+        val color by animateColorAsState(
+            targetValue = if (isActive) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        )
+        CompositionLocalProvider(LocalContentColor provides color, content = mark)
     }
 }
 

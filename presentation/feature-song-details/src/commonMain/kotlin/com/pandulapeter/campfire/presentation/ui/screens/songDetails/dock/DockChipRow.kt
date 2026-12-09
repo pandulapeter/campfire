@@ -36,7 +36,7 @@ internal fun DockChipRow(
     tempo: DockTempo?,
     chordDiagrams: ChordDiagrams?,
     metronome: DockMetronome,
-    onTunerClicked: (() -> Unit)?,
+    tuner: DockTuner?,
     parts: Set<DockPart>,
     visible: Set<DockPart>,
     layout: DockLayout,
@@ -65,7 +65,7 @@ internal fun DockChipRow(
         horizontalPadding = horizontalPadding,
         scrollState = scrollState,
         start = chordDiagrams?.takeIf { DockPart.CHIP_ROW_CARD in parts }?.let {
-            @Composable { DockLineCard(chordDiagrams = it, height = layout.rowHeight, onTunerClicked = onTunerClicked) }
+            @Composable { DockLineCard(chordDiagrams = it, height = layout.rowHeight, tuner = tuner) }
         },
         end = tempo?.takeIf { DockPart.CHIP_ROW_TEMPO in parts }?.let {
             @Composable { DockTempoChip(tempo = it, metronome = metronome, height = layout.rowHeight) }

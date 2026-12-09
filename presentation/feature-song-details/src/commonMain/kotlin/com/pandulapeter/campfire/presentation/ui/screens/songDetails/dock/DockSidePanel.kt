@@ -103,7 +103,7 @@ internal fun DockSidePanel(
                     .padding(top = DOCK_VERTICAL_PADDING),
                 content = dock.contents[targetPage],
                 height = layout.tallTempoChipHeight,
-                onTunerClicked = dock.onTunerClicked,
+                tuner = dock.tuner,
             )
             val scrollState = rememberScrollState()
             val background = MaterialTheme.colorScheme.surfaceContainer
@@ -174,7 +174,7 @@ private fun PanelInstrumentPill(
     modifier: Modifier,
     content: DockContent?,
     height: Dp,
-    onTunerClicked: (() -> Unit)?,
+    tuner: DockTuner?,
 ) {
     val last = remember { LastChordDiagrams() }
     content?.chordDiagrams?.let { last.value = it }
@@ -186,7 +186,7 @@ private fun PanelInstrumentPill(
             isTall = true,
             isCompact = false,
             isTunerAtStart = false,
-            onTunerClicked = onTunerClicked,
+            tuner = tuner,
         )
     }
 }

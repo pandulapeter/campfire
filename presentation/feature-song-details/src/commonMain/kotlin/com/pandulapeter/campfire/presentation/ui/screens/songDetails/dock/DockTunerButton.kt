@@ -24,12 +24,14 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The way to the tuner sheet at the end of the dock's instrument card, which tunes the strings the card names: a round
  * button [roundSize] wide on the tall card beside the diagrams, as the tempo chip's play and stop is, else (null) the
- * tuner's mark after the chip-high card's divider. U is its key. `Dock: tuner` breadcrumb.
+ * tuner's mark after the chip-high card's divider, both active while its sheet is open ([isOpen]), as the click's are
+ * while it sounds. U is its key. `Dock: tuner` breadcrumb.
  */
 @Composable
 internal fun DockTunerButton(
     modifier: Modifier = Modifier,
     roundSize: Dp?,
+    isOpen: Boolean,
     onClick: () -> Unit,
 ) {
     val label = stringResource(Res.string.tuner)
@@ -41,11 +43,11 @@ internal fun DockTunerButton(
         Icon(modifier = Modifier.size(size), painter = painterResource(Res.drawable.ic_tuner), contentDescription = null)
     }
     if (roundSize != null) {
-        DockRoundButton(modifier = modifier, label = label, shortcut = KeyShortcut.TUNER, size = roundSize, onClick = onTunerClicked) {
+        DockRoundButton(modifier = modifier, label = label, shortcut = KeyShortcut.TUNER, size = roundSize, isActive = isOpen, onClick = onTunerClicked) {
             mark(dockRoundMarkSize(roundSize))
         }
     } else {
-        DockEndButton(modifier = modifier, label = label, shortcut = KeyShortcut.TUNER, onClick = onTunerClicked) {
+        DockEndButton(modifier = modifier, label = label, shortcut = KeyShortcut.TUNER, isActive = isOpen, onClick = onTunerClicked) {
             mark(DOCK_END_MARK_SIZE)
         }
     }

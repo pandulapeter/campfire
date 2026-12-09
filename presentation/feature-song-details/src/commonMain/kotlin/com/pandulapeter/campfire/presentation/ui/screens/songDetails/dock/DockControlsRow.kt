@@ -31,7 +31,7 @@ internal fun DockControlsRow(
     tempo: DockTempo?,
     chordDiagrams: ChordDiagrams?,
     metronome: DockMetronome,
-    onTunerClicked: (() -> Unit)?,
+    tuner: DockTuner?,
     parts: Set<DockPart>,
     visible: Set<DockPart>,
     layout: DockLayout,
@@ -46,7 +46,7 @@ internal fun DockControlsRow(
     start = {
         if (chordDiagrams != null && DockPart.CONTROLS_ROW_CARD in parts) {
             DockRowEnd(isShown = DockPart.CONTROLS_ROW_CARD in visible, expandFrom = Alignment.Start) {
-                DockLineCard(chordDiagrams = chordDiagrams, height = layout.rowHeight, onTunerClicked = onTunerClicked)
+                DockLineCard(chordDiagrams = chordDiagrams, height = layout.rowHeight, tuner = tuner)
             }
         }
     },

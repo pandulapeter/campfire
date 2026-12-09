@@ -32,7 +32,7 @@ internal fun DockDiagramRow(
     tempo: DockTempo?,
     chordDiagrams: ChordDiagrams?,
     metronome: DockMetronome,
-    onTunerClicked: (() -> Unit)?,
+    tuner: DockTuner?,
     parts: Set<DockPart>,
     visible: Set<DockPart>,
     layout: DockLayout,
@@ -57,7 +57,7 @@ internal fun DockDiagramRow(
                     isTall = true,
                     isCompact = layout.areControlsCompact,
                     isTunerAtStart = true,
-                    onTunerClicked = onTunerClicked,
+                    tuner = tuner,
                 )
             }
         },

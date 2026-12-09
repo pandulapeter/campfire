@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 /**
  * The instrument card at the start of the dock's chords: the app's [InstrumentPill], naming the instrument and tuning the
  * diagrams are drawn for, framed as the dock's other controls are (the tempo chip's fill, outline, and [height]), with
- * the tuner ([onTunerClicked], null where the Dock's Tuner switch or the Tuner feature leaves it to the song's menu),
+ * the tuner ([tuner], null where the Dock's Tuner switch or the Tuner feature leaves it to the song's menu),
  * built as the tempo chip is so that the row reads tune, the diagrams, play. In a row ([isTunerAtStart]) the tuner starts
  * the card, at the row's edge as play and stop end the tempo chip at the other, the two mirroring each other; in the
  * side panel's column, where the two stand over each other, it ends the card as play and stop end the chip. Stacked, the tuning under the
@@ -50,13 +50,13 @@ internal fun DockInstrumentPill(
     isTall: Boolean,
     isCompact: Boolean,
     isTunerAtStart: Boolean,
-    onTunerClicked: (() -> Unit)?,
+    tuner: DockTuner?,
 ) {
     val onInstrumentClicked = chordDiagrams.onInstrumentClicked ?: return
     val compactness = if (isTall) dockCompactness(isCompact) else 0f
     // Kept while the tuner leaves (the Dock's Tuner switch turned off with the song behind the Preferences), so that it
     // shrinks away as it was.
-    val lastTunerClick = rememberLastOf(onTunerClicked)
+    val lastTuner = rememberLastOf(tuner)
     val typography = MaterialTheme.typography
     InstrumentPill(
         modifier = if (isTall) modifier.widthIn(max = dockTallCardMaxWidth(compactness)) else modifier,
@@ -76,20 +76,22 @@ internal fun DockInstrumentPill(
         minFontSize = DOCK_CARD_MIN_FONT_SIZE,
         isControlAtStart = isTunerAtStart,
         control = {
-            DockRowEnd(isShown = onTunerClicked != null, expandFrom = if (isTunerAtStart) Alignment.Start else Alignment.End) {
-                val onClick = { lastTunerClick?.invoke() ?: Unit }
+            DockRowEnd(isShown = tuner != null, expandFrom = if (isTunerAtStart) Alignment.Start else Alignment.End) {
+                val onClick = { lastTuner?.onClick?.invoke() ?: Unit }
+                val isOpen = lastTuner?.isOpen?.invoke() == true
                 if (isTall) {
                     // As far from the card's edge as the tempo chip's play and stop is from its own.
                     val buttonPadding = dockTallButtonPadding(compactness)
                     DockTunerButton(
                         modifier = if (isTunerAtStart) Modifier.padding(start = buttonPadding) else Modifier.padding(end = buttonPadding),
                         roundSize = dockRoundButtonSize(compactness),
+                        isOpen = isOpen,
                         onClick = onClick,
                     )
                 } else {
                     Row(modifier = Modifier.height(height), verticalAlignment = Alignment.CenterVertically) {
                         if (!isTunerAtStart) StepperDivider()
-                        DockTunerButton(roundSize = null, onClick = onClick)
+                        DockTunerButton(roundSize = null, isOpen = isOpen, onClick = onClick)
                         if (isTunerAtStart) StepperDivider()
                     }
                 }
@@ -111,8 +113,8 @@ internal fun DockInstrumentPill(
  * panel, the setlist's pager bar), its tuner at its start.
  */
 @Composable
-internal fun DockLineCard(chordDiagrams: ChordDiagrams, height: Dp, onTunerClicked: (() -> Unit)?) =
-    DockInstrumentPill(chordDiagrams = chordDiagrams, height = height, isTall = false, isCompact = false, isTunerAtStart = true, onTunerClicked = onTunerClicked)
+internal fun DockLineCard(chordDiagrams: ChordDiagrams, height: Dp, tuner: DockTuner?) =
+    DockInstrumentPill(chordDiagrams = chordDiagrams, height = height, isTall = false, isCompact = false, isTunerAtStart = true, tuner = tuner)
 
 /**
  * How wide the one-line [DockInstrumentPill] for [chordDiagrams] is with its names uncut, ending in the tuner where

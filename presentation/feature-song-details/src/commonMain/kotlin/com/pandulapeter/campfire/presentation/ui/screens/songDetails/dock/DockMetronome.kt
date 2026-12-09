@@ -14,6 +14,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePanelState
@@ -27,7 +28,8 @@ import kotlinx.coroutines.flow.Flow
  * The click as the dock draws it, the screen's rather than a page's: there is one click, and it plays for the page the
  * pager is on or heading for ([MetronomePanelState]: the bar it counts, its accents, and whether it plays, the bar being
  * heard while a page turn waits for its end). [beats] light the beat rows, [iconBeat] swings the metronome mark of its
- * play and stop ([DockMetronomeButton]) as the navigation's does (where the visual beat is on), [onPlayStop] starts and
+ * play and stop ([DockMetronomeButton]) as the navigation's does (where the visual beat is on, and only while the click
+ * itself ticks), [onPlayStop] starts and
  * stops it, and [onBeatLevelsChanged] writes the accents tapped on a full beat row (the metronome-only dock's).
  */
 @Immutable
@@ -51,6 +53,9 @@ internal fun rememberDockMetronome(
         playback = metronomeController.metronomePlayback,
         beats = metronomeController.metronomeBeats,
         isEnabled = panel.isFlashEnabled,
+        // Under a backing whose clicks are silenced the beats still light the beat rows, but a metronome swinging while
+        // nothing ticks would say the click is heard.
+        isFollowed = { (it as? MetronomePlayback.Playing)?.pattern?.isClickSounding == true },
     )
     return remember(metronomeController, panel, iconBeat) {
         DockMetronome(
