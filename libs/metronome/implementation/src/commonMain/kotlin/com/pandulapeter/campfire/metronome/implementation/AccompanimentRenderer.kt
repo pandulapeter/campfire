@@ -84,6 +84,7 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
             sounds = used.values.filter { it.samples.isNotEmpty() },
             shortBars = accompaniment.shortBars,
             startBar = accompaniment.startBar.mod(bars),
+            isPlayedOnce = accompaniment.isPlayedOnce,
         )
     }
 

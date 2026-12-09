@@ -851,7 +851,9 @@ section while practicing it.
 - **Built: play from a section, and follow the line played** (the owner's, 2026-12-09). Each play chip plays the song
   from its section's first bar after the count-in, the whole song still the loop (the engine's `Accompaniment.startBar`,
   read only where a loop starts); another section's chip pressed while it plays moves it there at the next bar line, an
-  update from the next bar with no count-in (a press during the count-in ends it at that bar line). Only the section
+  update from the next bar with no count-in (a press during the count-in ends it at that bar line). A song plays once
+  (the owner's, 2026-12-09): at the end of its last bar its backing stops by itself as a stop made on that bar line
+  would (`Accompaniment.isPlayedOnce`), never round to its start; the groovebox's draft and Edit backing loop. Only the section
   heard shows stop; the one pressed shows the wait until its first bar is heard. While it plays, song details keeps the
   grid line heard in view: the page turned to it as it leaves the page, in one column a calm move bringing it a third of
   the way down once it leaves the band from the top fade to three quarters down; the column's scrolling by itself is
@@ -980,7 +982,7 @@ its drop.
   the loop indexes beats by it; the sequencer switches its timing at a span's first bar (the beats, their accents, and
   the frames of their ticks, as a change from the next bar does today); `MetronomeBeat` carries the bar's signature and
   tempo, so the playhead, the lit step, and the click follow it; the count-in counts in the first span's; an update from
-  the next beat keeps its place across the map; and `BackingPlayer.loop` gives the map instead of one tempo and
+  the next beat keeps its place across the map; a loop played once still ends at the last span's end; and `BackingPlayer.loop` gives the map instead of one tempo and
   signature. Tested on virtual time as step 3's: a change of meter and tempo at a span's bar line, the wrap from the last
   span to the first, and the count-in in the first span's meter and tempo.
 - **Tempo and meter per section: the arranger** (the owner's, 2026-12-08: "a mini DAW without recording"). The groove

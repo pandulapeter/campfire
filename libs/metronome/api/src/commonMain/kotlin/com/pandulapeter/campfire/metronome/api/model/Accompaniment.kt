@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.metronome.api.model
 /**
  * Hits looped on the click's clock, beside the clicks and placed by them: a backing track as the engine knows it, with no
  * notion of a chord, a grid, or a style. Whoever builds it decides every note; the engine only repeats [bars] bars of
- * [tracks] for as long as the pattern carrying it plays.
+ * [tracks] for as long as the pattern carrying it plays, or plays them once where it [isPlayedOnce].
  *
  * The loop starts at [startBar] (its bar zero unless it names another) with a start or an update from the next bar, so an accompaniment added to a playing
  * click comes in with `Metronome.update(pattern, fromNextBar = true)`, on beat one of the next bar, and moves on a bar at
@@ -32,6 +32,12 @@ package com.pandulapeter.campfire.metronome.api.model
  *   its beats (at least one): a chart's two-beat bar in 4/4. Such a bar ends after its beats, the click's next bar line
  *   coming with it, its hits placed from its start as in any bar; one not named, and any of the count-in, lasts a
  *   whole bar. A value outside 1 until the signature's beats is a whole bar too.
+ * @param isPlayedOnce Whether the loop ends at the end of its last bar rather than going round to bar zero (a song played
+ *   to its end, not a groove repeated): no hit of a bar after it is placed, its last hits ring on as under a stop made as
+ *   that bar line is heard, and the click with it is stopped as `Metronome.stop` stops it, unless its clicks sound
+ *   ([MetronomePattern.isClickSounding]), which then play on without the loop, as after an update leaving it out.
+ *   `Metronome.accompanimentEnds` counts the end once it is heard. An update from the next beat keeps it (a loop that has
+ *   ended stays ended); a start or an update from the next bar plays it again from [startBar].
  */
 public data class Accompaniment(
     val tracks: List<AccompanimentTrack>,
@@ -40,6 +46,7 @@ public data class Accompaniment(
     val countInBars: Int = 0,
     val shortBars: Map<Int, Int> = emptyMap(),
     val startBar: Int = 0,
+    val isPlayedOnce: Boolean = false,
 ) {
 
     /**

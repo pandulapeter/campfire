@@ -146,6 +146,8 @@ internal class BackingFlowTest {
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        // The groovebox's draft goes round for as long as it plays; only a song's backing ends after its last bar.
+        assertFalse((metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.isPlayedOnce, "The draft was not looped.")
         metronome.beat(beatIndex = 0, accompanimentBar = 2)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(thirdBar) != unlitBar }
         // The groove and the chart are one page: scrolling between them neither stops nor restarts the loop.

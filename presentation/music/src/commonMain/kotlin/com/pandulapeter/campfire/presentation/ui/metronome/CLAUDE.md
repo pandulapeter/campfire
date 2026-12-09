@@ -56,6 +56,9 @@ clock with the metronome" rules:
   click of their own (one it joined, or any on a song, whichever came first: `isClickOfItsOwn`) takes the loop away and
   leaves them playing; any other stop of the backing stops the engine. The
   engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
+- A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
+  that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
+  `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.
 - While a backing plays the click counts the grid's tempo and time signature, and the click's own changes reach it from
   the next beat, never the next bar (which would start the loop over).
 

@@ -39,7 +39,10 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
 
 - **A song's backing on its screen** (`SongBackingPlayback`, the controller's): one song at a time by file name, its
   text at the song's pitch and per-device tempo (`sourceOf`), updated from the next beat, let go of however the player
-  stops. A section plays it from its first bar (`BackingPlayer.start`'s `startBar`, the engine's `Accompaniment.startBar`),
+  stops. **A song is played once** (`BackingPlayer.start`'s `isPlayedOnce`, kept on every pattern as `startBar` is):
+  the engine ends it after its last bar and the player ends with it (`Backing ended by itself`), as a stop on that bar
+  line; the groovebox's draft and Edit backing loop. A section plays it from its first bar (`BackingPlayer.start`'s
+  `startBar`, the engine's `Accompaniment.startBar`),
   or moves a playing one there at the next bar line (`moveTo`, an update from the next bar with no count-in); the player
   keeps that bar on every pattern it hands the engine, since an update from the next beat made while a move waits for
   its bar line replaces it. The section pressed is `pending` until its first bar is heard. `songGridBackingOf` names
@@ -150,7 +153,7 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   struck every bar.
 - **The loop** is the chart's heard bars, every play's `SongPlay.bars` in order (its first 4,096 at most, as
   `songGridBackingOf`'s `heard`). A pattern restarts where each play starts and runs on through its passes; a section of
-  fewer heard bars than the pattern plays its first bars, the loop's wrap being a section's start like any other. So the
+  fewer heard bars than the pattern plays its first bars, the loop's wrap (the groovebox's) being a section's start like any other. So the
   loop's bar is the chart's, which an edit from the next beat keeps (an edit before the bar heard moves it by as many
   bars). Each style track is one engine track in its order; an unknown instrument is an empty one at level 0.
 - **Humanizing** is seeded by track and tick, so the same input gives the same hits and an edit leaves the other hits

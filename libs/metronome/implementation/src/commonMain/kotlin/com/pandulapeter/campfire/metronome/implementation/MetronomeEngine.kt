@@ -72,6 +72,8 @@ internal class MetronomeEngine(
     override val playback = _playback.asStateFlow()
     private val _beats = MutableSharedFlow<MetronomeBeat>(extraBufferCapacity = BEAT_BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     override val beats = _beats.asSharedFlow()
+    private val _accompanimentEnds = MutableStateFlow(0)
+    override val accompanimentEnds = _accompanimentEnds.asStateFlow()
     private var activeOutput: AudioOutput? = null
     private var stream: ClickStream? = null
     private var session = 0
@@ -204,17 +206,34 @@ internal class MetronomeEngine(
         if (!isPhraseSounding) holdOutput()
     }
 
-    override fun stop() = onEngine {
+    override fun stop() = onEngine { stopPlaying() }
+
+    private fun stopPlaying() {
         if (_playback.value is MetronomePlayback.Playing && isPhraseSounding) {
             // The phrase is the sheet's, not the click's: it plays on to its end on the output it shares with the
             // clicks, and the session is left to it, closed as a preview's is once it has rung out.
             stream?.stopClicks()
             pendingBarChanges.clear()
             _playback.value = MetronomePlayback.Stopped()
-            return@onEngine
+            return
         }
         closeOutput()
         _playback.value = MetronomePlayback.Stopped()
+    }
+
+    /**
+     * An accompaniment played once heard reaching its end, at the bar line after its last bar ([isClickSounding] being
+     * whether the clicks sound on it): what a stop made then would do, so the last hits ring on for exactly as long. Clicks
+     * that sound play on without the loop, which an update from the next beat takes away; otherwise the click stops.
+     */
+    private fun endPlayedOnce(isClickSounding: Boolean) {
+        val playing = _playback.value as? MetronomePlayback.Playing ?: return
+        _accompanimentEnds.value++
+        if (isClickSounding) {
+            updatePlaying((playing.pendingPattern ?: playing.pattern).copy(accompaniment = null), fromNextBar = false)
+        } else {
+            stopPlaying()
+        }
     }
 
     override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = onEngine { playPhrase(hits, referencePitch, cueLeadMillis) }
@@ -359,7 +378,9 @@ internal class MetronomeEngine(
                         _playback.value = playing.copy(pattern = heard, pendingPattern = pendingBarChanges.lastOrNull()?.second)
                     }
                 }
-                // A click stopped under a phrase leaves its last rendered ticks behind it, which nobody is to see.
+                if (tick.endsPlayedOnce) endPlayedOnce(tick.isSounding)
+                // A click stopped under a phrase, or by the end of a loop played once, leaves its last rendered ticks
+                // behind it, which nobody is to see.
                 if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision, tick.accompanimentBar, tick.isSounding))
                 hasReleased = true
             }

@@ -30,7 +30,9 @@ no settings of its own.
   engine's, since only the running clock can sound the clicks for exactly one bar (the signature's default accents, beats
   only, full volume where the click's is zero); the caller asks for one where nothing
   counted the player in. `beats` carry the loop's bar. No chord, grid, or style reaches it, and a hit's duration is in
-  milliseconds, set by the caller for the tempo.
+  milliseconds, set by the caller for the tempo. One `isPlayedOnce` (a song) ends at the bar line after its last bar
+  instead, as a stop then would: clicks that sound play on without it, else the click stops; `accompanimentEnds` counts
+  the end before `playback` or `beats` show it, so a caller tells it from a stop.
 - **A phrase** (`play`) is hits played once beside the click: an `InstrumentHit` (MIDI notes struck together, how long
   they ring, a level, a voice) says nothing of when, so the one-shot `PhraseHit` places it in milliseconds and a looped
   accompaniment places the same type by tick. No chord, scale, or style reaches the engine. `phrase` reports a hit

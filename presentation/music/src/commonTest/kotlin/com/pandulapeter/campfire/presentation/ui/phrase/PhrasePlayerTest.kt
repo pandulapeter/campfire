@@ -176,6 +176,7 @@ class PhrasePlayerTest {
         override val phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
         override val playback = MutableStateFlow<MetronomePlayback>(MetronomePlayback.Stopped())
         override val beats = MutableSharedFlow<MetronomeBeat>()
+        override val accompanimentEnds = MutableStateFlow(0)
         override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) {
             played += hits
             cueLeads += cueLeadMillis

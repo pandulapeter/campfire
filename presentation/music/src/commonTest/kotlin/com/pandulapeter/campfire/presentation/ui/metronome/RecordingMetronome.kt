@@ -31,6 +31,7 @@ internal class RecordingMetronome : Metronome {
     override val playback = MutableStateFlow<MetronomePlayback>(MetronomePlayback.Stopped(reason = null))
     override val beats = MutableSharedFlow<MetronomeBeat>(extraBufferCapacity = 16)
     override val phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
+    override val accompanimentEnds = MutableStateFlow(0)
 
     /** The pattern heard last, whatever handed it over. */
     val pattern get() = (playback.value as? MetronomePlayback.Playing)?.pattern
@@ -48,6 +49,21 @@ internal class RecordingMetronome : Metronome {
     override fun stop() {
         stops++
         playback.value = MetronomePlayback.Stopped(reason = null)
+    }
+
+    /**
+     * A loop played once heard reaching its end, as the engine reports it: counted first, then the click stopped, or, where
+     * [isClickSounding], played on without the loop; an update a reader of the count makes meanwhile
+     * being the engine's next, which a stop overtakes.
+     */
+    fun endAccompaniment(isClickSounding: Boolean) {
+        val playing = playback.value as? MetronomePlayback.Playing ?: return
+        val pattern = playing.pattern
+        accompanimentEnds.value++
+        when {
+            !isClickSounding -> playback.value = MetronomePlayback.Stopped(reason = null)
+            playback.value === playing -> playback.value = MetronomePlayback.Playing(pattern.copy(accompaniment = null))
+        }
     }
 
     override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit

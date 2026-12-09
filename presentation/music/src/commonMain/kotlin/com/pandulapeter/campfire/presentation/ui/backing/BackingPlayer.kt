@@ -125,6 +125,15 @@ class BackingPlayer(
      */
     private var startBar = 0
 
+    /**
+     * Whether the backing that plays ends after the loop's last bar rather than going round ([start]'s `isPlayedOnce`),
+     * handed with every pattern as [startBar] is, so that no update makes a song's backing a loop again.
+     */
+    private var isPlayedOnce = false
+
+    /** The engine's count of loops played once that reached their end, as far as this player has dealt with them. */
+    private var accompanimentEndsSeen = metronome.accompanimentEnds.value
+
     /** Whether the engine carries a loop of this player's, which is when the click's layer is the backing's to toggle. */
     val isOnEngine get() = _loop.value != null
 
@@ -135,11 +144,16 @@ class BackingPlayer(
      */
     fun start(text: String) = start(BackingSource(text = text))
 
-    /** Plays [source] as [start] does, from the loop's bar [startBar] (a song's later section), the whole loop played on from there. */
-    fun start(source: BackingSource, startBar: Int = 0) {
+    /**
+     * Plays [source] as [start] does, from the loop's bar [startBar] (a song's later section), the whole loop played on from
+     * there, and, where [isPlayedOnce] (a song, not the groovebox), only to the end of its last bar, where the backing
+     * ends by itself as a stop made on that bar line would end it.
+     */
+    fun start(source: BackingSource, startBar: Int = 0, isPlayedOnce: Boolean = false) {
         if (_isPlaying.value) return update(source)
         _isPlaying.value = true
         this.startBar = startBar
+        this.isPlayedOnce = isPlayedOnce
         request(source)
     }
 
@@ -221,6 +235,7 @@ class BackingPlayer(
         _isClickSounding.value = isClickChosen
         hasJoinedClick = false
         startBar = 0
+        isPlayedOnce = false
         _heardBeat.value = null
         requests.value = null
     }
@@ -229,7 +244,7 @@ class BackingPlayer(
         bpm = loop.bpm,
         timeSignature = loop.timeSignature,
         beatLevels = if (timeSignature == loop.timeSignature) beatLevels else beatLevelsOf(loop.timeSignature),
-        accompaniment = loop.accompaniment.copy(countInBars = countInBars, startBar = startBar),
+        accompaniment = loop.accompaniment.copy(countInBars = countInBars, startBar = startBar, isPlayedOnce = isPlayedOnce),
         isClickSounding = isClickSounding,
     )
 
@@ -304,6 +319,7 @@ class BackingPlayer(
      */
     private fun startFollowingEngine() = scope.launch {
         metronome.playback.collect { playback ->
+            if (endIfPlayedOut()) return@collect
             if (playback is MetronomePlayback.Stopped && isOnEngine) {
                 println("Backing stopped with the engine${playback.reason?.let { " ($it)" }.orEmpty()}")
                 end()
@@ -313,8 +329,29 @@ class BackingPlayer(
 
     private fun startFollowingBeats() = scope.launch {
         metronome.beats.collect { beat ->
+            if (endIfPlayedOut()) return@collect
             if (isOnEngine && !beat.isSubdivision) _heardBeat.value = beat
         }
+    }
+
+    private fun startFollowingEnds() = scope.launch { metronome.accompanimentEnds.collect { endIfPlayedOut() } }
+
+    /**
+     * Ends the backing once the engine has heard its loop played once reach its end, as [stop] would on that bar line:
+     * the engine has already stopped, or played on with the clicks of their own that sound, which then go back to the
+     * click's own pattern. Read first by whichever of the engine's flows wakes this player, since the engine counts the end
+     * before it shows anything of it, so the end is never taken for a stop nor the bar line after it for a beat of the
+     * backing. Answers whether there was an end to deal with.
+     */
+    private fun endIfPlayedOut(): Boolean {
+        val ends = metronome.accompanimentEnds.value
+        if (ends == accompanimentEndsSeen) return false
+        accompanimentEndsSeen = ends
+        if (!isOnEngine) return false
+        end()
+        println("Backing ended by itself")
+        if (metronome.playback.value is MetronomePlayback.Playing) metronome.update(clickPattern(), fromNextBar = false)
+        return true
     }
 
     /**
@@ -337,5 +374,6 @@ class BackingPlayer(
         startFollowingMixer()
         startFollowingEngine()
         startFollowingBeats()
+        startFollowingEnds()
     }
 }

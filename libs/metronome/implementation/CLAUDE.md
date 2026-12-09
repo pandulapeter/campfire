@@ -81,6 +81,12 @@ virtual time.
   the new `bars`) and ignores the new `countInBars` and `startBar`; only a start, a loop arriving where none played, and
   a change from the next bar start it at its `startBar` (bar zero unless named) after the count-in: a song played from
   a later section starts there, or jumps there at the next bar line.
+- **A loop played once** (`Accompaniment.isPlayedOnce`) ends in the sequencer at the bar line after its last bar (no
+  hit or loop bar after it, whole bars on, the clicks going on; an update from the next beat keeps it ended, one from the
+  next bar plays it again), its tick marked (`endsPlayedOnce`). The engine acts when that tick is heard, as a stop made
+  then: clicks that sound play on and the loop goes from the next beat (faded as a backing taken away), else `stop`'s
+  path (a fade of everything from the next frame rendered, a queue's depth after the bar line, so the last hits ring
+  as long as under a press); no beat is released after it. Platform outputs have no part in it.
 - **A short bar** (`Accompaniment.shortBars`, a chart's two-beat bar in 4/4) ends after its beats, and the click's bar
   line with it (beat one accented again), so clicks and loop never part; a count-in's bars are whole. Its hits are
   placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard.

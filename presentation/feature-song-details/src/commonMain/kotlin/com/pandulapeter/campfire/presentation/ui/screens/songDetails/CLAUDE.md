@@ -149,7 +149,9 @@ sung over one, play the song's backing and pick their sections' grooves (`ui/son
 picker (`SongGroovePickerHost`) offers Edit backing; read only mode only plays.
 
 - **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `firstBarOf`/`firstBarOfSung`):
-  the count-in, then that section, the whole song still the loop, round to its start after its last bar. Pressed while
+  the count-in, then that section and the rest of the song, played once: after its last bar the backing stops by itself,
+  as a stop on that bar line would (chips back to play, the page left where it was, scrolling by itself given back),
+  never round to its start. Pressed while
   the song plays, another section's chip moves it there at the next bar line, with no count-in (the player is in time);
   only the chip of the section heard shows stop, the one pressed the wait until its first bar is heard
   (`songSectionPlayStateOf`, tested).

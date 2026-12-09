@@ -22,8 +22,9 @@ import kotlinx.coroutines.launch
  * player stopping any other way (its screen left, the engine stopped) lets go of it, so a song is never shown playing
  * once nothing does.
  *
- * Each section's play chip plays the whole song from the section's first bar ([play]), round to the song's start after
- * its last; pressed while the song plays, it moves the playing loop there at the next bar line, the player being in time
+ * Each section's play chip plays the song from the section's first bar ([play]) to the end of its last bar, where it
+ * ends by itself as a stop made on that bar line would (never round to the song's start, which only the groovebox's loop
+ * does); pressed while the song plays, it moves the playing loop there at the next bar line, the player being in time
  * already. Until the loop is heard there, the section pressed is [pending], whose chip shows the wait.
  */
 class SongBackingPlayback(
@@ -57,7 +58,7 @@ class SongBackingPlayback(
         println("Song backing played from ${section.named()}, bar ${section.firstBar}")
         _song.value = fileName
         _pending.value = section
-        player.start(sourceOf(text, playback), startBar = section.firstBar)
+        player.start(sourceOf(text, playback), startBar = section.firstBar, isPlayedOnce = true)
     }
 
     /** Stops the backing of the song [fileName]; nothing where another plays. */

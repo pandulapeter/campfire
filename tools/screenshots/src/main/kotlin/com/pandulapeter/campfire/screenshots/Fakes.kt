@@ -129,6 +129,10 @@ internal class SilentMetronome : Metronome {
 
     override val beats: SharedFlow<MetronomeBeat> = _beats.asSharedFlow()
 
+    private val _accompanimentEnds = MutableStateFlow(0)
+
+    override val accompanimentEnds: StateFlow<Int> = _accompanimentEnds.asStateFlow()
+
     /** How many times the engine was started from silence. */
     @Volatile
     var starts = 0
@@ -179,6 +183,22 @@ internal class SilentMetronome : Metronome {
                 accompanimentBar = accompanimentBar,
             ),
         )
+    }
+
+    /**
+     * Reports a loop played once as heard reaching its end, as the engine does: counted first, then the click stopped, or
+     * played on without the loop where its clicks sound (an update a reader of the count makes meanwhile being the
+     * engine's next, which a stop overtakes). Nothing where the pattern plays no accompaniment.
+     */
+    fun endAccompaniment() {
+        val playing = _playback.value as? MetronomePlayback.Playing ?: return
+        val pattern = playing.pattern
+        if (pattern.accompaniment == null) return
+        _accompanimentEnds.value++
+        when {
+            !pattern.isClickSounding -> _playback.value = MetronomePlayback.Stopped()
+            _playback.value === playing -> _playback.value = MetronomePlayback.Playing(pattern.copy(accompaniment = null))
+        }
     }
 }
 

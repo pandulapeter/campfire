@@ -35,11 +35,13 @@ import org.jetbrains.compose.resources.StringResource
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * A song's backing played from a later section, and the page following it: the section's play chip starts the engine at
  * that section's first bar, the page goes to the grid line heard when it is out of view (the pages turned, the column
- * scrolled), and the column's scrolling by itself is taken away while the backing plays and given back once it stops.
+ * scrolled), and the column's scrolling by itself is taken away while the backing plays and given back once it ends. The
+ * song plays once: at the end of its last bar the backing stops by itself, the page left where it was.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingFollowTest {
@@ -52,10 +54,27 @@ internal class SongBackingFollowTest {
         val metronome = playOutro()
         metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
         waitForIdle()
+        playIntro()
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) && !isShown(OUTRO) }
         metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) && !isShown(INTRO) }
+    }
+
+    @Test
+    fun `a song’s backing reaching its end stops by itself and the page stays where it was`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        val metronome = playOutro()
+        assertTrue((metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.isPlayedOnce, "The song was looped.")
+        metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopButton()).fetchSemanticsNodes().isNotEmpty() }
+        metronome.endAccompaniment()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopButton()).fetchSemanticsNodes().isEmpty() }
+        assertTrue(metronome.playback.value !is MetronomePlayback.Playing, "The click outlived the song's backing.")
+        assertTrue(isShown(OUTRO) && !isShown(INTRO), "The page went back to the song's start.")
+        assertEquals(2, onAllNodes(playButton()).fetchSemanticsNodes().size, "A section's chip did not show play again.")
     }
 
     @Test
@@ -73,10 +92,11 @@ internal class SongBackingFollowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) && !isShown(OUTRO) }
         metronome.beat(beatIndex = 0, accompanimentBar = OUTRO_FIRST_BAR)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(OUTRO) && !isShown(INTRO) }
-        // Round to the song's start, so that the column has something left to scroll once the backing stops.
+        // Moved back to the song's start, so that the column has something left to scroll once the backing has ended.
+        playIntro()
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(INTRO) && !isShown(OUTRO) }
-        tap(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction())
+        metronome.endAccompaniment()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             onAllNodes(autoScrollButton(Res.string.song_details_auto_scroll_play) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
@@ -102,6 +122,15 @@ internal class SongBackingFollowTest {
         return metronome
     }
 
+    /** Scrolls to the intro's play chip, the only one left once the outro's plays, and presses it. */
+    private fun AppTestScope.playIntro() {
+        val intro = onAllNodes(playButton())[0]
+        intro.performScrollTo()
+        waitForIdle()
+        intro.performClick()
+        waitForIdle()
+    }
+
     /** Whether the heading [label] is within the window, where the reader sees it. */
     private fun AppTestScope.isShown(label: String): Boolean {
         val window = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
@@ -109,6 +138,8 @@ internal class SongBackingFollowTest {
         // A node scrolled out of the window is clipped to nothing.
         return !bounds.isEmpty && bounds.top >= window.top && bounds.bottom <= window.bottom
     }
+
+    private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
 

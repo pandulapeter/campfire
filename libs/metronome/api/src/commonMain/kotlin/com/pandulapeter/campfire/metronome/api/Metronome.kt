@@ -48,6 +48,14 @@ public interface Metronome {
      */
     public val beats: SharedFlow<MetronomeBeat>
 
+    /**
+     * How many accompaniments played once (`Accompaniment.isPlayedOnce`) have been heard reaching their end since the
+     * engine was made. It is counted on as the end is heard, before [playback] and [beats] show anything of it (the click
+     * stopped, or its pattern without the accompaniment and the click of the bar line after it), so that a reader woken
+     * by either sees it already and can tell an end of the song from a stop.
+     */
+    public val accompanimentEnds: StateFlow<Int>
+
     /** Starts the click with [pattern] on its first beat. Starting while it already plays is [update] from the next bar. */
     public fun start(pattern: MetronomePattern)
 

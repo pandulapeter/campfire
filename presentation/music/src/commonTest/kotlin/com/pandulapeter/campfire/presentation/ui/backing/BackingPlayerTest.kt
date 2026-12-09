@@ -425,6 +425,33 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `a backing played once stays played once through updates and moves and the next one started loops`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(BackingSource(text = draft("C . . .", "G . . .")), isPlayedOnce = true)
+        player.update(draft("C . . .", "D . . ."))
+        player.moveTo(1)
+        assertTrue((metronome.starts + metronome.updates.map { it.first }).all { it.accompaniment?.isPlayedOnce == true })
+        metronome.endAccompaniment(isClickSounding = false)
+        assertFalse(player.isPlaying.value)
+        assertNull(player.heardBeat.value)
+        player.start(draft("C . . ."))
+        assertEquals(false, metronome.starts.last().accompaniment?.isPlayedOnce)
+    }
+
+    @Test
+    fun `the bar line a backing played once ends at is never the playhead’s`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        metronome.start(click)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true)
+        metronome.beats.emit(MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = 0))
+        metronome.endAccompaniment(isClickSounding = true)
+        metronome.beats.emit(MetronomeBeat(beatIndex = 0, barIndex = 1, level = BeatLevel.ACCENT, isSubdivision = false))
+        assertNull(player.heardBeat.value)
+        assertFalse(player.isPlaying.value)
+        assertEquals(click, metronome.pattern)
+    }
+
+    @Test
     fun `moving a backing that does not play does nothing`() = runTest(UnconfinedTestDispatcher()) {
         player().moveTo(3)
         assertTrue(metronome.updates.isEmpty() && metronome.starts.isEmpty())
