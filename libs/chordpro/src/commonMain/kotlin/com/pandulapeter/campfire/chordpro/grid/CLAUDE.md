@@ -132,3 +132,10 @@ where it has one; the rest of a section a comment cut in two part of it; one wit
 each lyric line, annotations and a chord row's marks dropped, and makes a section of a chart of each: a row per line
 (`NewGridSection.rows`), each chord its bars, written in every one. A chord written again on the next line stays a bar of
 its own. `sectionAt` finds the section at a caret (its environment, else its paragraph) for the editor.
+
+## Suggesting chords
+
+`ChordSuggestions` lists the chords a sheet of the Visual pane or the chord lane offers first, from the blocks and grids
+the caller has read already (no parse of its own): the same place in the nearest other section of the kind (same lyric
+line, same chord ordinal), the followers of the chord before, the section's then the song's chords by count, the key's
+own chords. The key is the caller's (`{key}`, else the one inferred), since inferring it is the presentation's.
