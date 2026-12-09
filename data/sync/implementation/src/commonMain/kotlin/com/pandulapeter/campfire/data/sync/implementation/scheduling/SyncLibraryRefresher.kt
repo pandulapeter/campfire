@@ -89,6 +89,9 @@ internal class SyncLibraryRefresher(
 
     suspend fun rescanLibrary() = observer.rescan()
 
+    /** See [SyncLibraryObserver.duringRun]. */
+    suspend fun <T> duringRun(block: suspend () -> T): T = observer.duringRun(block)
+
     /**
      * Hands the files changed since the last refresh to the [observer]. They are taken out of [changedFiles]
      * before they are read, so a file the run changes again meanwhile waits for the next refresh, and put back when

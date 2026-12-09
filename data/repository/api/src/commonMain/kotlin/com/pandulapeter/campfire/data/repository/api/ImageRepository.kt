@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
  * the shorter name) and its format's extension, so a picture is never edited, only added or deleted, and the same
  * picture in two songs or on two devices is one file. **The library holds only what a saved song names**: a picture no
  * song names is deleted once the library has been read whole, as long as nothing holds it (the editor's text,
- * [withImagesKept]) and every song file of the folder was read, since a song that could not be read may name it.
+ * [withImagesKept], [withPruningHeld]) and every song file of the folder was read, since a song that could not be read may name it.
  */
 interface ImageRepository {
 
@@ -142,6 +142,14 @@ interface ImageRepository {
      * written: what an import, a Save, and the missing-picture placeholder's Add do.
      */
     suspend fun <T> withImagesKept(block: suspend (LibraryImageWriter) -> T): T
+
+    /**
+     * Runs [block] with the pruning held off without taking [withImagesKept]'s lock, and prunes once after it where a
+     * prune was asked for meanwhile: what a sync run does, whose downloads write pictures before the songs naming them (in
+     * parallel, in any order, the songs read only by refreshes that lag the files), which no lock around one write can
+     * pair. The block must end with the songs it wrote read, so that the prune after it sees them.
+     */
+    suspend fun <T> withPruningHeld(block: suspend () -> T): T
 
     /** Told about library pictures sync wrote or deleted, which changes nothing but what is shown. */
     fun onLibraryImagesChanged()

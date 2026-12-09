@@ -52,5 +52,7 @@ internal class LibrarySyncObserver(
         imageRepository.onLibraryImagesChanged()
     }
 
+    override suspend fun <T> duringRun(block: suspend () -> T): T = imageRepository.withPruningHeld(block)
+
     private fun Set<SyncKey>.namesOf(kind: SyncCollection) = filter { it.kind == kind }.mapTo(mutableSetOf()) { it.name }
 }

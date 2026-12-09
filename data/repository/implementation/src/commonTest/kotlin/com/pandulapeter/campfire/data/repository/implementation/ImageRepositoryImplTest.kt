@@ -352,6 +352,30 @@ class ImageRepositoryImplTest {
         assertEquals(1, local.shelves.getValue(ImageShelf.LIBRARY).size)
     }
 
+    @Test
+    fun `pictures a sync run writes before the songs naming them are not pruned until it ends and a stray one is then`() = runTest {
+        val repository = repository()
+        publish(song("a.cho"))
+        runCurrent()
+        val third = png(width = 20, height = 20)
+        val other = Sha256.hashToHex(third).take(16) + ".png"
+        val stray = Sha256.hashToHex(OTHER).take(16) + ".png"
+        repository.withPruningHeld {
+            // As a run's downloads land: the pictures first, and a refresh of the songs read so far, one naming another
+            // picture, asks for a prune.
+            local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+            local.shelves.getValue(ImageShelf.LIBRARY)[other] = third
+            local.shelves.getValue(ImageShelf.LIBRARY)[stray] = OTHER
+            publish(song("a.cho"), song("b.cho", other))
+            runCurrent()
+            assertEquals(setOf(NAME, other, stray), local.shelves.getValue(ImageShelf.LIBRARY).keys)
+            publish(song("a.cho"), song("b.cho", other), song("c.cho", NAME))
+        }
+        runCurrent()
+
+        assertEquals(setOf(NAME, other), local.shelves.getValue(ImageShelf.LIBRARY).keys)
+    }
+
     private fun publish(vararg list: Song) {
         songFiles = list.mapTo(mutableSetOf()) { it.fileName }
         songs.value = DataState.Idle(list.toList())

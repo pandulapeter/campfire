@@ -69,6 +69,7 @@ internal fun TestScope.syncRepository(
     libraryFileLocalSource: FakeLibraryFileLocalSource = FakeLibraryFileLocalSource(),
     songRepository: RecordingSongRepository = RecordingSongRepository(),
     setlistRepository: RecordingSetlistRepository = RecordingSetlistRepository(),
+    imageRepository: RecordingImageRepository = RecordingImageRepository(),
     userPreferencesRepository: FakeUserPreferencesRepository = FakeUserPreferencesRepository(),
     logger: Logger = Logger.Standard,
     connectivityMonitor: FakeConnectivityMonitor = FakeConnectivityMonitor(),
@@ -118,7 +119,7 @@ internal fun TestScope.syncRepository(
         folderDocument = folderDocument,
         steps = steps,
         indexStore = indexStore,
-        libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(songRepository, setlistRepository, RecordingGrooveRepository(), RecordingImageRepository()), environment),
+        libraryRefresher = SyncLibraryRefresher(LibrarySyncObserver(songRepository, setlistRepository, RecordingGrooveRepository(), imageRepository), environment),
         stateHolder = stateHolder,
         environment = environment,
     )

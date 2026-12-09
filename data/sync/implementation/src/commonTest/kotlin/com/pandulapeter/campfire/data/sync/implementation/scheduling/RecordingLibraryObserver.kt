@@ -36,4 +36,6 @@ internal class RecordingLibraryObserver(
     override suspend fun rescan() {
         rescanCount++
     }
+
+    override suspend fun <T> duringRun(block: suspend () -> T): T = block()
 }

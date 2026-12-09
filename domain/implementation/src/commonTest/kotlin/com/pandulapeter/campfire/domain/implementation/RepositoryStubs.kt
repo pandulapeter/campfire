@@ -311,6 +311,7 @@ internal open class ImageRepositoryStub : ImageRepository {
     override suspend fun holdPickedAttachments(names: Set<String>): Unit = unexpected()
     override suspend fun clearDraftImages(): Unit = unexpected()
     override suspend fun <T> withImagesKept(block: suspend (LibraryImageWriter) -> T): T = unexpected()
+    override suspend fun <T> withPruningHeld(block: suspend () -> T): T = unexpected()
     override fun onLibraryImagesChanged(): Unit = unexpected()
 }
 
@@ -418,6 +419,8 @@ internal class FakeImageRepository(
             isKeeping = false
         }
     }
+
+    override suspend fun <T> withPruningHeld(block: suspend () -> T): T = unexpected()
 
     override fun onLibraryImagesChanged(): Unit = unexpected()
 

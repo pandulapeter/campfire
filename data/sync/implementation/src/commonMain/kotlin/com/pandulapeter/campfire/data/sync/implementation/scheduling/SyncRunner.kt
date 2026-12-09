@@ -126,147 +126,150 @@ internal class SyncRunner(
             // it did transfer stay known, and only the rest look unsynced next time.
             var latestIndex: (() -> SyncIndexDocument)? = null
             var hasFinishedOperations = false
-            try {
-                libraryRefresher.awaitFirstRead()
-                // Taken over before the marker is written, so that an index filed under the key an earlier version used
-                // is under the current one from the first write of this run, however the run ends.
-                val document = indexStore.load().adoptedBy(connected.account)
-                latestIndex = { document.markedAsRunning(isAutomatic) }
-                // Written before anything moves, so that a run the app never comes back from is still recognisable
-                // as interrupted next time - iOS suspending the app mid sync looks exactly like being killed.
-                indexStore.save(document.markedAsRunning(isAutomatic))
-                val result = engine.synchronize(
-                    provider = provider,
-                    document = document,
-                    accountId = connected.account.indexKey(),
-                    onProgress = { progress ->
-                        stateHolder.updateConnected { it.copy(progress = progress) }
-                        libraryRefresher.scheduleLiveRefresh()
-                    },
-                    onIndexChanged = { snapshot ->
-                        val marked = { document.keptIn(snapshot()).markedAsRunning(isAutomatic) }
-                        latestIndex = marked
-                        hasFinishedOperations = true
-                        scheduleIndexWrite(marked)
-                    },
-                    onLocalFileChanged = libraryRefresher::onFileChanged,
-                    deletionPolicy = deletionPolicy,
-                )
-                indexWriteJob?.join()
-                when (result) {
-                    is SyncEngine.Result.DeletionsNeedConfirmation -> {
-                        // Asked before the deletions moved, but not necessarily before anything did: a second pass
-                        // can find the folder emptied after the first one had already brought files in, and those
-                        // are on disk whether the question is answered.
-                        indexStore.saveQuietly(latestIndex().markedAsFinished().copy(missingFolders = result.missingFolders.mapTo(mutableSetOf()) { it.id }))
-                        libraryRefresher.refreshAfterRun()
-                        stateHolder.updateConnected {
-                            it.copy(
-                                progress = null,
-                                lastOutcome = SyncOutcome.DeletionsNeedConfirmation(
-                                    count = result.count,
-                                    total = result.total,
-                                    direction = result.direction,
-                                ),
-                            )
+            // Held up to the last refresh, which reads the songs naming the pictures the run brought in before them.
+            libraryRefresher.duringRun {
+                try {
+                    libraryRefresher.awaitFirstRead()
+                    // Taken over before the marker is written, so that an index filed under the key an earlier version used
+                    // is under the current one from the first write of this run, however the run ends.
+                    val document = indexStore.load().adoptedBy(connected.account)
+                    latestIndex = { document.markedAsRunning(isAutomatic) }
+                    // Written before anything moves, so that a run the app never comes back from is still recognisable
+                    // as interrupted next time - iOS suspending the app mid sync looks exactly like being killed.
+                    indexStore.save(document.markedAsRunning(isAutomatic))
+                    val result = engine.synchronize(
+                        provider = provider,
+                        document = document,
+                        accountId = connected.account.indexKey(),
+                        onProgress = { progress ->
+                            stateHolder.updateConnected { it.copy(progress = progress) }
+                            libraryRefresher.scheduleLiveRefresh()
+                        },
+                        onIndexChanged = { snapshot ->
+                            val marked = { document.keptIn(snapshot()).markedAsRunning(isAutomatic) }
+                            latestIndex = marked
+                            hasFinishedOperations = true
+                            scheduleIndexWrite(marked)
+                        },
+                        onLocalFileChanged = libraryRefresher::onFileChanged,
+                        deletionPolicy = deletionPolicy,
+                    )
+                    indexWriteJob?.join()
+                    when (result) {
+                        is SyncEngine.Result.DeletionsNeedConfirmation -> {
+                            // Asked before the deletions moved, but not necessarily before anything did: a second pass
+                            // can find the folder emptied after the first one had already brought files in, and those
+                            // are on disk whether the question is answered.
+                            indexStore.saveQuietly(checkNotNull(latestIndex)().markedAsFinished().copy(missingFolders = result.missingFolders.mapTo(mutableSetOf()) { it.id }))
+                            libraryRefresher.refreshAfterRun()
+                            stateHolder.updateConnected {
+                                it.copy(
+                                    progress = null,
+                                    lastOutcome = SyncOutcome.DeletionsNeedConfirmation(
+                                        count = result.count,
+                                        total = result.total,
+                                        direction = result.direction,
+                                    ),
+                                )
+                            }
                         }
-                    }
 
-                    is SyncEngine.Result.Completed -> {
-                        // The engine's index knows the files only; a dismissal made since waits for the run lock.
-                        val engineIndex = document.keptIn(result.index)
-                        // From here on a Stop must never write an index older than the one the engine returned, nor,
-                        // once the folder document's values are written here, one whose base predates them.
-                        latestIndex = { engineIndex }
-                        // The index loaded at the start, not the engine's: only it pairs the base with the revision
-                        // the folder had for it, which the engine's rebuilt index leaves null.
-                        val unchanged = folderDocument.unchangedIn(document, connected.account.indexKey(), result.documentRevisions)
-                        // Kept for a document that could not be settled after all: the values stored here hold it already.
-                        var storedBase = result.index.syncedPreferences
-                        // The engine's own reading of the index it started from: one of another account's knows no file.
-                        val heldFiles = document.takeIf { it.accountId == connected.account.indexKey() }
-                            ?.toIndex(engine.collections)
-                            .orEmpty()
-                            .keys
-                        val settled = synchronizeFolderDocument(provider, result, unchanged, heldFiles) { base ->
-                            storedBase = base
-                            latestIndex = { engineIndex.copy(syncedPreferences = base) }
-                        }
-                        // Before the index is saved and the watch point set, so that a run a step ends hands the feed no point.
-                        val failedSteps = runSteps(provider, result)
-                        val summary = result.summary.copy(
-                            failedSteps = setOfNotNull(folderDocument.id.takeIf { settled == null }) + failedSteps,
-                        )
-                        // Any run that got to the end, whatever files it could not move: those are listed beside the time,
-                        // and one damaged file in the folder would otherwise leave a device with no time to show, ever.
-                        val syncedAt = environment.clock.now().toEpochMilliseconds()
-                        val completed = steps.all.fold(
-                            engineIndex.copy(
-                                lastSyncedAt = syncedAt,
-                                syncedPreferences = settled?.document ?: storedBase,
-                                syncedPreferencesRevision = settled?.revision,
-                            ),
-                        ) { document, step -> step.addTo(document) }
-                        latestIndex = { completed }
-                        indexStore.save(completed)
-                        _watchPoint.value = result.cursor?.let { cursor ->
-                            SyncWatchPoint(
-                                folder = provider,
-                                cursor = cursor,
-                                index = completed.toIndex(engine.collections),
-                                syncedPreferences = completed.syncedPreferences,
+                        is SyncEngine.Result.Completed -> {
+                            // The engine's index knows the files only; a dismissal made since waits for the run lock.
+                            val engineIndex = document.keptIn(result.index)
+                            // From here on a Stop must never write an index older than the one the engine returned, nor,
+                            // once the folder document's values are written here, one whose base predates them.
+                            latestIndex = { engineIndex }
+                            // The index loaded at the start, not the engine's: only it pairs the base with the revision
+                            // the folder had for it, which the engine's rebuilt index leaves null.
+                            val unchanged = folderDocument.unchangedIn(document, connected.account.indexKey(), result.documentRevisions)
+                            // Kept for a document that could not be settled after all: the values stored here hold it already.
+                            var storedBase = result.index.syncedPreferences
+                            // The engine's own reading of the index it started from: one of another account's knows no file.
+                            val heldFiles = document.takeIf { it.accountId == connected.account.indexKey() }
+                                ?.toIndex(engine.collections)
+                                .orEmpty()
+                                .keys
+                            val settled = synchronizeFolderDocument(provider, result, unchanged, heldFiles) { base ->
+                                storedBase = base
+                                latestIndex = { engineIndex.copy(syncedPreferences = base) }
+                            }
+                            // Before the index is saved and the watch point set, so that a run a step ends hands the feed no point.
+                            val failedSteps = runSteps(provider, result)
+                            val summary = result.summary.copy(
+                                failedSteps = setOfNotNull(folderDocument.id.takeIf { settled == null }) + failedSteps,
                             )
+                            // Any run that got to the end, whatever files it could not move: those are listed beside the time,
+                            // and one damaged file in the folder would otherwise leave a device with no time to show, ever.
+                            val syncedAt = environment.clock.now().toEpochMilliseconds()
+                            val completed = steps.all.fold(
+                                engineIndex.copy(
+                                    lastSyncedAt = syncedAt,
+                                    syncedPreferences = settled?.document ?: storedBase,
+                                    syncedPreferencesRevision = settled?.revision,
+                                ),
+                            ) { document, step -> step.addTo(document) }
+                            latestIndex = { completed }
+                            indexStore.save(completed)
+                            _watchPoint.value = result.cursor?.let { cursor ->
+                                SyncWatchPoint(
+                                    folder = provider,
+                                    cursor = cursor,
+                                    index = completed.toIndex(engine.collections),
+                                    syncedPreferences = completed.syncedPreferences,
+                                )
+                            }
+                            // Reads only what the run changed, which for most runs is nothing.
+                            libraryRefresher.refreshAfterRun()
+                            stateHolder.updateConnected {
+                                it.copy(
+                                    progress = null,
+                                    lastSyncedAt = syncedAt.takeIf { at -> at > 0 },
+                                    lastOutcome = SyncOutcome.Success(summary),
+                                )
+                            }
+                            asksForFollowUp = result.asksForFollowUp
                         }
-                        // Reads only what the run changed, which for most runs is nothing.
-                        libraryRefresher.refreshAfterRun()
-                        stateHolder.updateConnected {
-                            it.copy(
-                                progress = null,
-                                lastSyncedAt = syncedAt.takeIf { at -> at > 0 },
-                                lastOutcome = SyncOutcome.Success(summary),
-                            )
+                    }
+                } catch (exception: CancellationException) {
+                    // Stopped rather than broken: nothing is wrong and nothing needs fixing, so this is its own outcome -
+                    // unless the system stopped it, which leaves the run to be taken up again on the app's return.
+                    withContext(NonCancellable) { finishRunCutShort(latestIndex) }
+                    val outcome = SyncOutcome.Interrupted.takeUnless { exception is StoppedBySystemException }
+                    stateHolder.updateConnected { it.copy(progress = null, lastOutcome = outcome) }
+                    throw exception
+                } catch (exception: Exception) {
+                    environment.logger.log("The sync run failed: ${exception.message}")
+                    withContext(NonCancellable) { finishRunCutShort(latestIndex) }
+                    stateHolder.updateConnected {
+                        if (exception is SyncAuthorizationException) {
+                            // Refused after a renewal was tried, so only a new authorization can answer it, and that
+                            // is what ConnectionFailed offers. Kept Connected, the one way on would be Disconnect, which
+                            // deletes the index and brings back everything deleted since the last run once the same
+                            // account is connected again. Connecting keeps it (completePendingAuthorization).
+                            SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION, isStored = true)
+                        } else {
+                            it.copy(progress = null, lastOutcome = SyncOutcome.Failure(exception.toFailureReason()))
                         }
-                        asksForFollowUp = result.asksForFollowUp
                     }
-                }
-            } catch (exception: CancellationException) {
-                // Stopped rather than broken: nothing is wrong and nothing needs fixing, so this is its own outcome -
-                // unless the system stopped it, which leaves the run to be taken up again on the app's return.
-                withContext(NonCancellable) { finishRunCutShort(latestIndex) }
-                val outcome = SyncOutcome.Interrupted.takeUnless { exception is StoppedBySystemException }
-                stateHolder.updateConnected { it.copy(progress = null, lastOutcome = outcome) }
-                throw exception
-            } catch (exception: Exception) {
-                environment.logger.log("The sync run failed: ${exception.message}")
-                withContext(NonCancellable) { finishRunCutShort(latestIndex) }
-                stateHolder.updateConnected {
-                    if (exception is SyncAuthorizationException) {
-                        // Refused after a renewal was tried, so only a new authorization can answer it, and that
-                        // is what ConnectionFailed offers. Kept Connected, the one way on would be Disconnect, which
-                        // deletes the index and brings back everything deleted since the last run once the same
-                        // account is connected again. Connecting keeps it (completePendingAuthorization).
-                        SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION, isStored = true)
-                    } else {
-                        it.copy(progress = null, lastOutcome = SyncOutcome.Failure(exception.toFailureReason()))
+                } catch (throwable: Throwable) {
+                    // Not an Exception: what a synchronous js(...) call throws on the web (a JsException), or a real Error.
+                    // The run still owes everything a failed one owes, or the marker stays on disk and the lists keep the
+                    // old library. Not thrown on, since the scope's handler would only log it again.
+                    environment.logger.log("The sync run failed: $throwable")
+                    withContext(NonCancellable) {
+                        finishRunCutShort(latestIndex)
+                        // Thrown from anywhere, a write included, so what the engine reported is not necessarily all it
+                        // changed: the whole library is read again.
+                        if (hasFinishedOperations) libraryRefresher.rescanLibrary()
                     }
+                    stateHolder.updateConnected { it.copy(progress = null, lastOutcome = SyncOutcome.Failure(SyncFailureReason.UNKNOWN)) }
+                } finally {
+                    // The one thing that has to be true on every way out, including any added later: no progress means
+                    // the settings screen offers to start a run again instead of offering to stop one that is over.
+                    stateHolder.updateConnected { if (it.progress == null) it else it.copy(progress = null) }
+                    environment.logger.log("Sync: run ended (${describe((stateHolder.value as? SyncState.Connected)?.lastOutcome)})")
                 }
-            } catch (throwable: Throwable) {
-                // Not an Exception: what a synchronous js(...) call throws on the web (a JsException), or a real Error.
-                // The run still owes everything a failed one owes, or the marker stays on disk and the lists keep the
-                // old library. Not thrown on, since the scope's handler would only log it again.
-                environment.logger.log("The sync run failed: $throwable")
-                withContext(NonCancellable) {
-                    finishRunCutShort(latestIndex)
-                    // Thrown from anywhere, a write included, so what the engine reported is not necessarily all it
-                    // changed: the whole library is read again.
-                    if (hasFinishedOperations) libraryRefresher.rescanLibrary()
-                }
-                stateHolder.updateConnected { it.copy(progress = null, lastOutcome = SyncOutcome.Failure(SyncFailureReason.UNKNOWN)) }
-            } finally {
-                // The one thing that has to be true on every way out, including any added later: no progress means
-                // the settings screen offers to start a run again instead of offering to stop one that is over.
-                stateHolder.updateConnected { if (it.progress == null) it else it.copy(progress = null) }
-                environment.logger.log("Sync: run ended (${describe((stateHolder.value as? SyncState.Connected)?.lastOutcome)})")
             }
         }
         return asksForFollowUp

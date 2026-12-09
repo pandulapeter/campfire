@@ -71,6 +71,18 @@ internal class RecordingImageRepository : ImageRepository {
         },
     )
 
+    /** How many [withPruningHeld] blocks are running now. */
+    var pruningHolds = 0
+
+    override suspend fun <T> withPruningHeld(block: suspend () -> T): T {
+        pruningHolds++
+        try {
+            return block()
+        } finally {
+            pruningHolds--
+        }
+    }
+
     override fun onLibraryImagesChanged() {
         changeCount++
     }

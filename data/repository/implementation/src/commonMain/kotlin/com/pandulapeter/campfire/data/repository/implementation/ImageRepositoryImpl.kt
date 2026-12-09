@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,8 +49,8 @@ import org.koin.core.annotation.Single
  * would prune the pictures of songs not read yet). Unlike a cover, a picture exists nowhere else once deleted here and
  * synced, so a prune deletes only where it is sure: under [keeping], which every write of a picture and the songs naming
  * it holds, from the songs as the repository holds them at that moment, and only once every song file of the folder is
- * among them (one that could not be read may name the picture). A picture sync writes before the song naming it may still
- * be pruned in between; sync's own rules bring it back (`SyncPlanner`), so that costs a download, never the picture.
+ * among them (one that could not be read may name the picture). A sync run writes pictures before the songs naming them,
+ * read only as its refreshes catch up, so it holds the pruning for its whole length ([withPruningHeld]).
  */
 @Single
 internal class ImageRepositoryImpl(
@@ -104,6 +105,14 @@ internal class ImageRepositoryImpl(
      */
     private var prunedFor: Set<String>? = null
     private var mayHaveStrays = false
+
+    /**
+     * How many [withPruningHeld] blocks are running (counted outside [keeping], read by a prune under it), and whether a
+     * prune was asked for while any was, which the last to end then makes, judging every picture again. The flag is
+     * guarded by [keeping].
+     */
+    private val pruningHolds = MutableStateFlow(0)
+    private var isPruneOwed = false
     private val pruneRequests = Channel<Unit>(Channel.CONFLATED)
 
     init {
@@ -253,6 +262,22 @@ internal class ImageRepositoryImpl(
             // The songs the block wrote are in the repository by now, so a prune that finds a picture of it unnamed is
             // looking at a song that was not saved after all.
             if (mayHaveStrays) pruneRequests.trySend(Unit)
+        }
+    }
+
+    override suspend fun <T> withPruningHeld(block: suspend () -> T): T {
+        pruningHolds.update { it + 1 }
+        try {
+            return block()
+        } finally {
+            // Let go of without waiting for [keeping], which an import may hold for minutes: the prune owed runs on this
+            // repository's scope, and finds whatever the import wrote by then.
+            if (pruningHolds.updateAndGet { it - 1 } == 0) {
+                scope.launch {
+                    val isOwed = keeping.withLock { isPruneOwed.also { if (it) mayHaveStrays = true } }
+                    if (isOwed) pruneRequests.send(Unit)
+                }
+            }
         }
     }
 
@@ -410,6 +435,11 @@ internal class ImageRepositoryImpl(
         fallback = {},
     ) {
         keeping.withLock {
+            if (pruningHolds.value > 0) {
+                isPruneOwed = true
+                return@withLock
+            }
+            isPruneOwed = false
             // The repository's list as it is now, rather than the state that asked for the prune, which may be from before
             // the songs a kept block just wrote.
             val songs = songRepository.loadSongsIfNeeded() ?: return@withLock

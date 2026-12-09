@@ -32,4 +32,12 @@ internal interface SyncLibraryObserver {
 
     /** Reads the whole library again, for a run cut off where what it changed is not known for certain. */
     suspend fun rescan()
+
+    /**
+     * Runs [block], a whole run up to its last refresh, with nothing judged by the documents the app has read: a run
+     * writes content files before the documents naming them, in any order, and the app reads those documents only as the
+     * refreshes catch up, so whatever the app deletes for being named by no document (Campfire's pruning of pictures)
+     * waits for the end.
+     */
+    suspend fun <T> duringRun(block: suspend () -> T): T
 }

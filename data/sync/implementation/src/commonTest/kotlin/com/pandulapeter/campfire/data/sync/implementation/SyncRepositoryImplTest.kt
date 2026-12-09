@@ -233,6 +233,25 @@ class SyncRepositoryImplTest {
     }
 
     @Test
+    fun `a run holds the pictures’ pruning until its last refresh has read the songs it brought in`() = runTest {
+        val imageRepository = RecordingImageRepository()
+        val heldAtRefresh = mutableListOf<Boolean>()
+        val repository = syncRepository(
+            provider = FakeSyncProvider(files = mapOf(song(1) to "One".encodeToByteArray()), account = TEST_ACCOUNT),
+            songRepository = RecordingSongRepository(onRefresh = { heldAtRefresh += imageRepository.pruningHolds > 0 }),
+            imageRepository = imageRepository,
+        )
+
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        val state = repository.awaitOutcome()
+
+        assertIs<SyncOutcome.Success>(state.lastOutcome)
+        assertEquals(listOf(true), heldAtRefresh)
+        assertEquals(0, imageRepository.pruningHolds)
+    }
+
+    @Test
     fun `a run that fails after moving files reads them again`() = runTest {
         val local = FakeLibraryFileLocalSource(files = mapOf(song(2) to "Two".encodeToByteArray()))
         val songRepository = RecordingSongRepository()
