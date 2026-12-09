@@ -9,7 +9,7 @@
 -->
 # backing
 
-The backing style format (`documentation/plans/backing-track.md`), read and written by `ChordProBacking`. The directive
+The backing style format, read and written by `ChordProBacking`. The directive
 names, attributes, tokens, and instrument ids are stored values, written into the user's files: never renamed or reused
 for something else.
 

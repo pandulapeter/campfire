@@ -21,7 +21,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The format of step 10's fills, strum strokes, and swing (`documentation/plans/backing-track.md`). */
+/** The format of fills, strum strokes, and swing. */
 class ChordProBackingFeelTest {
 
     private fun steps(vararg bars: List<BackingStep>) = BackingPattern.Steps(bars.toList())

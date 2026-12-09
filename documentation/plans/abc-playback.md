@@ -9,11 +9,14 @@
 -->
 # Plan: ABC tunes in the backing
 
-**Status:** not started. Written against the code on 2026-12-09 (66f589c9c), after step 9b of
-[backing-track.md](backing-track.md) part 2 and its `times`. A song's `{start_of_abc}` tune plays at its place in the
+**Status:** not started. Written against the code on 2026-12-09 (66f589c9c), after the backing's
+lyric sections sung over a grid and their `times`. A song's `{start_of_abc}` tune plays at its place in the
 backing, as a grid does: the band on its chord symbols, and its notes on a melody voice of their own. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
 `CLAUDE.md`.
+
+**Since written:** the backing's tempo and meter per section (its meter map), fills, and swing are built, so what this
+plan says waits for them applies from the start; Edit backing is now the song editor's Visual pane.
 
 ## Feasibility: feasible, no blocker
 
@@ -72,7 +75,7 @@ backing, as a grid does: the band on its chord symbols, and its notes on a melod
   last short bar and its next pass's pickup read as one bar, and a count-in before a loop starting on a pickup is that
   many beats shorter, the pickup landing on the count's last beat ("1, 2, A-maz-ing"). This is the one engine change
   (step 2), and charts get it too.
-- **Tempo and meter stay the song's** until step 10: the tune plays at the loop's one tempo (the song's `{tempo}` and
+- **Tempo and meter stay the song's** in the first version: the tune plays at the loop's one tempo (the song's `{tempo}` and
   its per-device override; the tune's first `Q:` only where the song names no tempo, converted to the click's beat), and
   only in the loop's meter: a tune whose `M:` is another, `M:none`, or one that changes `M:` inside is no play yet (no
   chip, nothing heard), as a groove of another meter is not offered. A `Q:` inside the tune changes nothing heard; the
@@ -123,7 +126,7 @@ backing, as a grid does: the band on its chord symbols, and its notes on a melod
 ### Left out
 
 - Editing a tune's notes on the groovebox; a hidden tune (a hidden grid is the way to a progression nobody sees);
-  naming a slice of a tune; looping one tune while practicing it (step 10's section loop covers it); MIDI or SoundFont
+  naming a slice of a tune; looping one tune while practicing it (a section loop would cover it); MIDI or SoundFont
   output; percussion voices; lyrics lit syllable by syllable in the staff (the note is lit, and its syllable is under it).
 
 ## Ruled by the owner (2026-12-09)
@@ -134,7 +137,7 @@ Each as recommended:
    while its notes are lit only in the tune drawn above.
 2. **The melody voice is a new `LEAD`**; a tune's `%%MIDI program` picks nothing in the first version.
 3. **The melody is on by default**, at a level under the band's (0.7), its row shown always while Backing tracks is on.
-4. **A tune of another meter than the song's is silent** until step 10's meter map.
+4. **A tune of another meter than the song's is silent** until the meter map serves it (below).
 5. **The pickup falls on the count-in's last beats** (the engine change of step 2).
 
 ## Where it hooks in today
@@ -240,7 +243,7 @@ Each as recommended:
   Edit backing's lyric row offers tunes among the grids to sing over. Tests: a verse sung over Amazing Grace's tune
   plays it, its chords lit over the syllables as today; a grid and a tune of one name play the grid.
 
-## Effect on step 10 of the backing plan
+## Effect of the backing's meter map
 
 - **The tempo and meter map serves tunes for free**: a tune's `M:` and `Q:` (and their changes inside it, which the
   performance already reports) become the map's spans at the tune's place, lifting decision "tempo and meter stay the

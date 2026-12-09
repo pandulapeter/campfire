@@ -11,9 +11,12 @@
 
 **Status:** planned, nothing built. A `{start_of_tab}` block heard as part of a song's backing: its notes on a plucked
 voice at their place in the song, the band under the chords named over its staff, lit and followed as a grid is.
-Builds on the backing (`backing-track.md`), whose steps 9 and 9b it extends; `ui/` is the
+Builds on the backing (`ui/backing`), whose song playback and sung sections it extends; `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
 `CLAUDE.md`.
+
+**Since written:** the backing's tempo and meter per section (its meter map), fills, and swing are built, so what this
+plan says waits for them applies from the start; Edit backing is now the song editor's Visual pane.
 
 ## Feasibility
 
@@ -125,7 +128,7 @@ Builds on the backing (`backing-track.md`), whose steps 9 and 9b it extends; `ui
 - Bends, slides, and vibrato as glides; harmonics; palm-muting and let-ring lines; rhythm written under the staff
   (stems, `q e s` letters, counts) and tabs whose spacing is not even: all silent where they decide timing, played
   plain where they only colour a note.
-- A tab's own tempo or meter: the meter map is step 10's (below).
+- A tab's own tempo or meter: through the backing's meter map (below).
 - Editing a tab's notes on the Backing screen: the editor's text and Tab button stay its way in.
 
 ## Where it hooks in today
@@ -217,13 +220,13 @@ Builds on the backing (`backing-track.md`), whose steps 9 and 9b it extends; `ui
 - The root `CLAUDE.md`'s product rules (a tab plays where its file asks, as written, silent where its columns do not
   say when), `chordpro/tabs`, `grid/`, `ui/backing`, `ui/tabs`, and `songView` `CLAUDE.md`s.
 
-## Reaches step 10
+## With the backing's meter map
 
 - **The meter map** makes a tab a span like any play: read in the meter and tempo in force at its own first line, which
   is already the reader's rule, so a tab in 6/8 inside a 4/4 song plays once the engine switches meter at a span's bar.
   Until then a tab whose meter differs from the first play's plays nothing, as a groove of another meter does not.
 - **Swing**: a tab's off-beat moments swing with the groove under it (one feel for the band and the riff); a tab with
-  no groove plays straight. The rule is step 10's to write, with the tab in its tests.
+  no groove plays straight. The rule is written here, with the tab in its tests.
 - **Strum tokens**: none needed by a tab; the muted stroke's 40 ms chuck is the sound a muted `x` would take if it is
   ever played.
 - Fills: a section's last bar before a tab may fill as before any other span; nothing more.
@@ -244,7 +247,7 @@ Each as recommended:
 
 ## Estimate
 
-In agent time, calibrated as `backing-track.md`'s (its steps 2 and 3, pure library code with tests, took about 26 and
+In agent time, calibrated on the backing's build (its format and engine, pure library code with tests, took about 26 and
 19 minutes; UI steps cost more: strings in every language, UI tests); step 9b, of a similar shape, was planned at 2.5 to
 4 hours.
 

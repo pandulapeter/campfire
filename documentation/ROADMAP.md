@@ -16,13 +16,8 @@ What's planned for Campfire, grouped by area.
   Hungarian 150): both models gated over two seeds each (about 3 days on the GPU), shipped only if Ultimate Guitar and
   every language hold up and the Indian pages crop well.
   Plan: [page-model-indian-retrain.md](plans/page-model-indian-retrain.md)
-- **Backing tracks**: a synthesized band (drums, bass, plucked strings, keys, mallets, and a pad) playing a grid's
-  chords in any style, on the metronome's
-  clock; built-in styles and custom ones, stored as standard ChordPro (a grid) with the style in Campfire's own
-  directives; played first on a Backing screen of its own, a groovebox where a style is built step by step while it
-  loops, then inside a song. Custom grooves are saved in the library and synced, a song holding a copy of the one it
-  plays. Left before the release (the plan's step 9c): the rest of the loose ends in a song. Plan:
-  [backing-track.md](plans/backing-track.md)
+- **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
+  words typed in place among them (today words are typed on Text only); a chord dragged leaves its place as it moves.
 - **ABC tunes played**: a song's `abc` block heard at its place in the backing, its notes on a melody voice and the
   band on its chord symbols, timed by the bundled abc2svg; played from its heading, the note heard lit, and a lyric
   section sung over it with its guide melody. Plan: [abc-playback.md](plans/abc-playback.md)

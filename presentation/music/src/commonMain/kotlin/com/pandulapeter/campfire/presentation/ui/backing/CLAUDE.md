@@ -10,9 +10,14 @@
 
 # :presentation — ui/backing
 
-The backing track's arranger (`documentation/plans/backing-track.md`, "What plays"): a grid's heard bars played in a
-style, as the engine's `Accompaniment`, and the styles Campfire ships. The arranger is pure: the caller hands it all.
-`BackingPlayer` plays it as a layer of the click's engine (its rules are `ui/metronome/CLAUDE.md`'s).
+The backing track's arranger: a grid's heard bars played in a style, as the engine's `Accompaniment`, and the styles
+Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` plays it as a layer of the click's
+engine (its rules are `ui/metronome/CLAUDE.md`'s).
+
+- **Synthesized, never MIDI or samples**: no platform-neutral MIDI synthesizer exists (the web has none; iOS would need a
+  SoundFont), and samples bring a download, a license, and a size. Every voice is pure Kotlin, seeded and deterministic,
+  and what synthesis does badly (acoustic piano, bowed strings, brass, distorted guitar, a played drum kit) is never
+  offered.
 
 ## The source and the mix
 
