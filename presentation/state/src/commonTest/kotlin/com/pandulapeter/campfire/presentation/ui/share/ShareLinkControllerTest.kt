@@ -199,6 +199,41 @@ class ShareLinkControllerTest {
         assertEquals(1, followed)
     }
 
+    @Test
+    fun `what follows a stop of everything asked for while one runs happens once the running one succeeds`() = runTest {
+        val answer = CompletableDeferred<SharingFailure?>()
+        var calls = 0
+        val (controller, _) = controller(Stops(stopEverything = { calls++; answer.await() }))
+        val followed = mutableListOf<String>()
+
+        controller.stopEverything { followed += "first" }
+        runCurrent()
+        controller.stopEverything { followed += "second" }
+        runCurrent()
+        assertEquals(emptyList(), followed)
+
+        answer.complete(null)
+        runCurrent()
+        assertEquals(listOf("first", "second"), followed)
+        assertEquals(1, calls)
+        assertFalse(controller.isStoppingEverything.value)
+    }
+
+    @Test
+    fun `what follows a stop of everything asked for while one runs is dropped where the running one fails`() = runTest {
+        val answer = CompletableDeferred<SharingFailure?>()
+        val (controller, _) = controller(Stops(stopEverything = { answer.await() }))
+        var followed = 0
+
+        controller.stopEverything { followed++ }
+        runCurrent()
+        controller.stopEverything { followed++ }
+        answer.complete(SharingFailure.NETWORK)
+        runCurrent()
+
+        assertEquals(0, followed)
+    }
+
     private fun TestScope.controller(
         stops: Stops = Stops(),
         creations: CreateShareLinkUseCase = Unused,

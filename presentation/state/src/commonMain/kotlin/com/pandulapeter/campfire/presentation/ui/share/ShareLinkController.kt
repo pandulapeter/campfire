@@ -122,30 +122,48 @@ class ShareLinkController(
     /** Whether every share is being stopped, see [stopEverything]. */
     val isStoppingEverything = _isStoppingEverything.asStateFlow()
 
+    /** What follows the running stop of everything, each caller's [stopEverything] `onStopped` in the order asked. */
+    private val onEverythingStopped = mutableListOf<() -> Unit>()
+
     /**
-     * Stops every share of the account, saying so where some could not be stopped; one request at a time.
+     * Stops every share of the account, saying so where some could not be stopped; one request at a time, a request
+     * arriving while one runs joining it rather than starting another.
      *
      * @param onStopped Called once every share is stopped, and only then: what the caller does next (a disconnect) is
-     *   one the user asked for with no link left working.
+     *   one the user asked for with no link left working. A request that joins a running one has its own called when that
+     *   one succeeds, so a Disconnect confirmed meanwhile is not lost, and dropped where it fails, as its own would be.
      */
     fun stopEverything(onStopped: () -> Unit = {}) {
-        if (_isStoppingEverything.value) return
+        onEverythingStopped += onStopped
+        if (_isStoppingEverything.value) {
+            println("Sharing: stop everything joins the one running")
+            return
+        }
         _isStoppingEverything.value = true
         _creations.update { map -> map.filterValues { it.result !is CreateShareResult.Shared } }
         // An account's list lives in its own service's folder, so every share in it names the same service.
         val provider = shares.value.firstOrNull()?.link?.provider
         scope.launch {
             println("Sharing: stop everything")
+            var isSettled = false
             try {
-                when (val failure = stopSharingEverything()) {
-                    null -> onStopped()
+                val failure = stopSharingEverything()
+                // Taken in the same step as the stop ends, so that a request arriving after it starts one of its own.
+                val followers = onEverythingStopped.toList().also { onEverythingStopped.clear() }
+                _isStoppingEverything.value = false
+                isSettled = true
+                when (failure) {
+                    null -> followers.forEach { it() }
                     else -> {
                         println("Sharing: stop everything failed ($failure)")
                         messageSink.sendMessage(Message.StopSharingEverythingFailed(failure, provider))
                     }
                 }
             } finally {
-                _isStoppingEverything.value = false
+                if (!isSettled) {
+                    onEverythingStopped.clear()
+                    _isStoppingEverything.value = false
+                }
             }
         }
     }
