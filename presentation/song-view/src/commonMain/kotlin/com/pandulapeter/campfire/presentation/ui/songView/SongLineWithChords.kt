@@ -249,7 +249,7 @@ private fun chordedLyricsStyleOf(
  * character's starting edge. Where it reads the other way, the caret at a run boundary stands with the run before, so the
  * character's own box says where it starts.
  */
-private fun TextLayoutResult.chordAnchorOf(offset: Int, isRunRightToLeft: Boolean, isLineRightToLeft: Boolean) = if (isRunRightToLeft == isLineRightToLeft) {
+internal fun TextLayoutResult.chordAnchorOf(offset: Int, isRunRightToLeft: Boolean, isLineRightToLeft: Boolean) = if (isRunRightToLeft == isLineRightToLeft) {
     getHorizontalPosition(offset, usePrimaryDirection = true)
 } else {
     getBoundingBox(offset).let { if (isRunRightToLeft) it.right else it.left }

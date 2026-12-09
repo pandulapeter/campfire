@@ -41,7 +41,10 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   `LyricLinePlacement`, never in composition), a place in the padded words mapped back to the written ones by the
   chords' places (`writtenPositionOf`).
   - **A chord selected** opens its sheet (`LyricChordSheet`: `ui/chart`'s `ChordPicker`, with no Previous chord, the
-    chord before being a suggestion like any other, and Remove). A pick is written at once.
+    chord before being a suggestion like any other, and Remove). A pick is written at once. While a chord's sheet is
+    open its line is kept above the sheet where the pane can scroll that far (`PickedChordPlace`, from the sheet's
+    `onTopMoved`; the pane gains no padding, so a line at the song's very end may stay under it), and a place a chord
+    is being added at is marked with a "+" where the chord will hang.
   - **A place on the chord row selected** opens Add chord over the character under it; the first pick writes the chord, the sheet then picking
     for it. A chord is set before the character there, after any chord already standing at it (`ChordProLyricChords`).
   - **A chord dragged sideways** leaves its place (`liftedChord`, its room kept) and follows the finger on a chip,
@@ -61,5 +64,5 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
   (`shownSectionsOf`, `shownBlocksOf`): a part dragged or moved over one passes it, its place counted by block
   (`blockOffsetOf`), so the text keeps the order the pane shows.
 - Breadcrumbs, never words or chord names: `Visual section renamed` / `duplicated` / `repeated` / `moved` / `dragged` /
-  `removed`, `Visual chord picked` / `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line added`, `Visual line
-  edited` (once per line typed into) / `split`, `Visual lines joined`.
+  `removed`, `Visual chord picked` / `added` (each `: suggested`, `: typed`) / `moved` / `removed`, `Visual line
+  added`, `Visual line edited` (once per line typed into) / `split`, `Visual lines joined`.

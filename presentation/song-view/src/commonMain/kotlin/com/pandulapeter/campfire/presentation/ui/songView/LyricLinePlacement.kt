@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
@@ -53,6 +54,27 @@ internal class LyricLinePlacement {
         return point.y >= layout.getLineTop(layout.getLineForVerticalPosition(point.y)) + chordRowHeight
     }
 
+    /**
+     * Where a chord set at [position] of the line's own text would be drawn: hanging from the character there as the
+     * drawn chords do, over the chord row of the row of words holding it; null before the line is laid out.
+     */
+    fun anchorOf(position: Int): ChordAnchor? {
+        val layout = layout ?: return null
+        val piece = positions.indexOfLast { it <= position }
+        val padded = if (piece < 0) position else paddedPositions[piece] + position - positions[piece]
+        val textLength = layout.layoutInput.text.length
+        val offset = padded.coerceIn(0, textLength)
+        val isLineRightToLeft = layout.getParagraphDirection(offset) == ResolvedTextDirection.Rtl
+        val isRunRightToLeft = if (offset < textLength) layout.getBidiRunDirection(offset) == ResolvedTextDirection.Rtl else isLineRightToLeft
+        val row = layout.getLineForOffset(offset)
+        return ChordAnchor(
+            x = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isLineRightToLeft),
+            top = layout.getLineTop(row),
+            height = chordRowHeight,
+            isRightToLeft = isRunRightToLeft,
+        )
+    }
+
     /** Records the layout of [line], drawn as [paddedLine] ([line] itself where nothing pads it) under chord rows [chordRowHeight] tall. */
     fun placed(layout: TextLayoutResult, line: ChordProLine.Lyrics, paddedLine: ChordProLine.Lyrics, chordRowHeight: Float) {
         this.layout = layout
@@ -61,6 +83,9 @@ internal class LyricLinePlacement {
         paddedPositions = paddedLine.chords.map { it.position }
     }
 }
+
+/** Where a chord hangs from ([x]), the chord row's [top] and [height], and whether its name reads leftwards from [x]. */
+internal data class ChordAnchor(val x: Float, val top: Float, val height: Float, val isRightToLeft: Boolean)
 
 /**
  * The place in a line's written text of [padded], a place in the text as drawn, whose chords stand at [paddedPositions]

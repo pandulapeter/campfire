@@ -36,7 +36,9 @@ import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.visual.AddLineSheet
+import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
+import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
@@ -84,6 +86,7 @@ internal fun VisualSongHost(
     var openedPart by remember { mutableStateOf<Int?>(null) }
     var openedChord by remember { mutableStateOf<LyricChordPlace?>(null) }
     var addingLineTo by remember { mutableStateOf<Int?>(null) }
+    var chordSheetTop by remember { mutableStateOf<Float?>(null) }
     if (lane != null) {
         GridSheetHosts(
             lane = lane,
@@ -124,14 +127,15 @@ internal fun VisualSongHost(
         keys = keys,
         notation = notation,
         changeText = edits::changeText,
-        onOpened = { openedChord = it },
-        onTopMoved = {},
+        onOpened = { place -> openedChord = place.also { if (it == null) chordSheetTop = null } },
+        onTopMoved = { chordSheetTop = it },
     )
     addingLineTo?.let { block ->
         AddLineSheetHost(parts = parts.parts, block = block, edits = edits, onDismiss = { addingLineTo = null })
     }
     val gridBacking = remember(reading) { visualGridBackingOf(reading, beat) }
-    CompositionLocalProvider(LocalGridBacking provides gridBacking) {
+    val pickedPlace = remember(openedChord) { pickedPlaceOf(openedChord) { chordSheetTop } }
+    CompositionLocalProvider(LocalGridBacking provides gridBacking, LocalPickedChordPlace provides pickedPlace) {
         VisualSong(
             modifier = modifier,
             song = reading.song,
@@ -231,6 +235,10 @@ private fun GridSheetHosts(
         onDismiss = { onSectionOpened(null) },
     )
 }
+
+/** The chord sheet's place for the line drawing it, the place marked only for a chord being added. */
+private fun pickedPlaceOf(place: LyricChordPlace?, readSheetTop: () -> Float?) =
+    place?.let { PickedChordPlace(line = it.line, position = it.position.takeIf { _ -> it.bracket == null }, readSheetTop = readSheetTop) }
 
 /** Add line under the part at [block], its words written as a line after its last ([lineAddedAfter]). */
 @Composable

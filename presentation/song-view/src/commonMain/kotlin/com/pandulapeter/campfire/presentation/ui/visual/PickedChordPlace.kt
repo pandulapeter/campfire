@@ -1,0 +1,109 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.visual
+
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.songView.ChordAnchor
+import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
+import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+
+/**
+ * The place of a lyric line whose chord sheet is open on the Visual pane: its [line] (its index in the text) and the
+ * [position] in its words a chord is being added at, null for a chord written, and where the sheet's top stands on the
+ * screen ([readSheetTop], null before it is laid out), read only by the effect keeping the line above it.
+ */
+internal class PickedChordPlace(val line: Int, val position: Int?, val readSheetTop: () -> Float?)
+
+/** The place picked for, provided by the workbench while a lyric chord sheet is open, else null. */
+internal val LocalPickedChordPlace = compositionLocalOf<PickedChordPlace?> { null }
+
+/**
+ * Keeps the lyric line [line] above the chord sheet open on it ([LocalPickedChordPlace]) where the pane can scroll that
+ * far, and marks the place a chord is being added at with a small "+" on its chord row, drawn where the chord will hang
+ * ([LyricLinePlacement.anchorOf]), so the player sees where a pick lands. The pane is scrolled as the sheet's top moves
+ * (its slide in, More or Bass unfolding), only where the line would be under it: a request to bring the line into view
+ * with the sheet's height added below it, which the pane, ending at the window's bottom edge, answers by scrolling just
+ * far enough.
+ */
+@Composable
+internal fun Modifier.pickedChordPlace(line: Int, placement: LyricLinePlacement): Modifier {
+    val picked = LocalPickedChordPlace.current?.takeIf { it.line == line } ?: return this
+    val requester = remember { BringIntoViewRequester() }
+    val coordinates = remember { LineCoordinates() }
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val margin = with(LocalDensity.current) { PLACE_MARGIN.toPx() }
+    val markColor = LocalSecondAccentColor.current
+    val markBackground = MaterialTheme.colorScheme.secondaryContainer
+    LaunchedEffect(picked.line) {
+        snapshotFlow { picked.readSheetTop() }.filterNotNull().collectLatest { sheetTop ->
+            val placed = coordinates.value?.takeIf { it.isAttached } ?: return@collectLatest
+            val top = placed.positionOnScreen().y
+            if (top + placed.size.height + margin <= sheetTop) return@collectLatest
+            val windowBottom = top - placed.positionInWindow().y + windowHeight
+            requester.bringIntoView(Rect(0f, 0f, placed.size.width.toFloat(), placed.size.height + windowBottom - sheetTop + margin))
+        }
+    }
+    return bringIntoViewRequester(requester)
+        .onGloballyPositioned { coordinates.value = it }
+        .drawWithContent {
+            drawContent()
+            val position = picked.position ?: return@drawWithContent
+            placement.anchorOf(position)?.let { drawPlaceMark(it, markColor, markBackground) }
+        }
+}
+
+/** A "+" in the chord colour on a small rounded square hanging from [anchor] as the chord added will. */
+private fun DrawScope.drawPlaceMark(anchor: ChordAnchor, color: Color, background: Color) {
+    val side = anchor.height * MARK_SIZE
+    val left = if (anchor.isRightToLeft) anchor.x - side else anchor.x
+    val top = anchor.top + (anchor.height - side) / 2
+    drawRoundRect(color = background, topLeft = Offset(left, top), size = Size(side, side), cornerRadius = CornerRadius(side / 4))
+    val center = Offset(left + side / 2, top + side / 2)
+    val arm = side * PLUS_ARM
+    val stroke = 2.dp.toPx()
+    drawLine(color, center - Offset(arm, 0f), center + Offset(arm, 0f), stroke)
+    drawLine(color, center - Offset(0f, arm), center + Offset(0f, arm), stroke)
+}
+
+/** Where the line was last placed, read only by the effect, so a move recomposes nothing. */
+private class LineCoordinates {
+    var value: LayoutCoordinates? = null
+}
+
+/** The room kept between the line and the sheet's top. */
+private val PLACE_MARGIN = 16.dp
+
+/** The mark's side as a share of the chord row's height, and its plus sign's arm as a share of the side. */
+private const val MARK_SIZE = 0.8f
+private const val PLUS_ARM = 0.28f

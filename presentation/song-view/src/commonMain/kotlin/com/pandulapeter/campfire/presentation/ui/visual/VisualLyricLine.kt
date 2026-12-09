@@ -100,6 +100,7 @@ internal fun VisualLyricLine(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .pickedChordPlace(line.line, placement)
             .then(
                 if (isEditable) {
                     Modifier.lyricLineGestures(
