@@ -28,6 +28,10 @@ import com.pandulapeter.campfire.data.model.library.conflictCopyName
  *   (the owner's ruling, 2026-12-08): a restored folder lists its current versions under their names. Where it leads
  *   to nothing live, the user brought back a version nothing replaces now, and it is an ordinary file. Unless it is
  *   [DriveFile.isKeptBeside]: a writer outside Campfire changed it during an edit, and it stands beside the edit.
+ * - A live file marked [DriveFile.isDeleted] was trashed by a deletion and came back with its folder (or by hand): it
+ *   goes back to the trash, and so does a version whose `supersededBy` leads to it, since the name was deleted after
+ *   them. Unmarked, a deleted song would come back, and one deleted while another device edited it (whose edit is a new
+ *   file replacing nothing, `DriveUploads`) would take the name from the edit, being older.
  * - Of the rest, **the oldest keeps the name** (Drive's creation time, then the id). One with the same bytes as an older
  *   one (checksum and size) is a resent create or two devices writing the same thing: trashed.
  * - Different bytes in a **document collection** are both versions of a conflict reached without a lock: each newer
@@ -82,15 +86,21 @@ internal object DriveListing {
         return Resolution(listed = listed, repairs = repairs)
     }
 
-    /** The files of a role that are not superseded, in their order; a superseded one gets its trash as a repair. */
+    /**
+     * The files of a role that are neither superseded nor deleted, in their order; the others get their trash as a repair.
+     * A deleted one stays among the live ones the chains follow, so that a version it superseded leads to its deletion.
+     */
     private fun current(ordered: List<DriveFile>, supersededTrashed: Map<String, String>, repairs: MutableList<DriveRepair>): List<DriveFile> {
         val replacedBy = HashMap<String, DriveFile>()
         ordered.forEach { file -> file.replaces?.let { replaced -> replacedBy.getOrPut(replaced) { file } } }
         val chains = SupersededChains(live = ordered.associateBy { it.id }, supersededTrashed = supersededTrashed)
         return ordered.filter { file ->
             val replacement = if (file.supersededBy == null) replacedBy[file.id] else chains.nextLive(file)
-            val standing = replacement?.let(chains::standing)?.takeIf { it.id != file.id }
-            if (standing != null) repairs += DriveRepair.Trash(id = file.id, supersededBy = standing.id)
+            val standing = if (file.isDeleted) file else replacement?.let(chains::standing)?.takeIf { it.id != file.id }
+            when {
+                standing?.isDeleted == true -> repairs += DriveRepair.TrashDeleted(id = file.id)
+                standing != null -> repairs += DriveRepair.Trash(id = file.id, supersededBy = standing.id)
+            }
             standing == null
         }
     }
@@ -171,6 +181,9 @@ internal sealed interface DriveRepair {
 
     /** Trashes a file, marking it as replaced by [supersededBy], whose version stands for it. */
     data class Trash(override val id: String, val supersededBy: String) : DriveRepair
+
+    /** Trashes again a file a deletion trashed, or a version superseded by one, taken back out of the trash since. */
+    data class TrashDeleted(override val id: String) : DriveRepair
 
     /** Gives a newer version of a name the conflict copy's name it is listed under. */
     data class Rename(override val id: String, val name: String) : DriveRepair

@@ -292,6 +292,10 @@ internal class DriveFolderView(
                     requests.update(id = repair.id, trashed = true, appProperties = mapOf(DriveRequests.SUPERSEDED_BY to repair.supersededBy))
                     if (role != null) trashed(role, repair.id)
                 }
+                is DriveRepair.TrashDeleted -> {
+                    requests.update(id = repair.id, trashed = true)
+                    if (role != null) trashed(role, repair.id)
+                }
                 is DriveRepair.Rename -> {
                     val renamed = requests.update(id = repair.id, name = repair.name)?.toDriveFile()
                     if (role != null && renamed != null) written(role, renamed)

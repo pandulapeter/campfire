@@ -24,6 +24,8 @@ import com.pandulapeter.campfire.data.model.library.SyncCollection
  * @param createdTime Drive's RFC 3339 time, always in UTC with milliseconds, so that its text sorts as the time does.
  * @param merged The other versions of a folder document this one was written to hold all of (`appProperties.merged`),
  *   which [DriveListing] orders after it.
+ * @param isDeleted Whether a deletion trashed it (`appProperties.deleted`): live, it came back out of the trash with its
+ *   folder, or by hand.
  */
 internal data class DriveFile(
     val id: String,
@@ -36,6 +38,7 @@ internal data class DriveFile(
     val supersededBy: String? = null,
     val keptBeside: String? = null,
     val merged: List<String> = emptyList(),
+    val isDeleted: Boolean = false,
 ) {
 
     /** What the engine stores for this version: opaque to it, and naming the file itself, see [DriveRevision]. */

@@ -37,8 +37,10 @@ internal class DriveDeletions(
      * Six files at once (Drive trashed about eight a second so, refusing none). A deletion knowing a revision asks the file
      * by id first: gone, or trashed already (deleted by another device, or replaced by its edit), is deleted, and is left
      * as it is; a head that moved means the file changed since, and is left too, counted as deleted, as the contract says,
-     * for the next run to see as changed. Else it is trashed, asking for the head in the answer, and a head that moved in
-     * between is taken out of the trash again. The trash must never be undone for a file that was in it before: one another
+     * for the next run to see as changed. Else it is trashed and marked deleted in one call, asking for the head in the
+     * answer, and a head that moved in between is taken out of the trash again, its mark removed in the same call. The mark
+     * is what keeps it deleted once its folder is taken back out of the trash, which brings back every file in it
+     * ([DriveListing]). The trash must never be undone for a file that was in it before: one another
      * device deleted would come back for good, and one it replaced until a listing trashes it again ([DriveListing]). The
      * trash's own answer cannot tell that file apart, since a version a writer outside Campfire changed during an edit
      * stands live with the same mark (`DriveUploads`), so only the look first can. A deletion can never destroy an edit
@@ -57,9 +59,9 @@ internal class DriveDeletions(
         return try {
             val before = if (expectedHead == null) null else requests.get(id) ?: return null
             if (before != null && (before.trashed || before.headRevisionId != expectedHead)) return null
-            val trashed = requests.update(id = id, trashed = true) ?: return null
+            val trashed = requests.update(id = id, trashed = true, appProperties = mapOf(DriveRequests.DELETED to true.toString())) ?: return null
             if (expectedHead != null && trashed.headRevisionId != expectedHead) {
-                val restored = requests.update(id = id, trashed = false)
+                val restored = requests.update(id = id, trashed = false, appProperties = mapOf(DriveRequests.DELETED to null))
                 // Another device's edit may have trashed it as replaced between the two requests, which the second one
                 // undid: its mark tells, and the replacement's trash is put back.
                 val supersededBy = restored?.appProperties?.get(DriveRequests.SUPERSEDED_BY)

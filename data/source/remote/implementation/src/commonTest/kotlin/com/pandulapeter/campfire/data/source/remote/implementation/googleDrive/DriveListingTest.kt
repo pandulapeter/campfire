@@ -107,6 +107,31 @@ class DriveListingTest {
     }
 
     @Test
+    fun `a deleted file back with its folder goes back to the trash and leaves the name to the edit made beside it`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("deleted", "song.cho", time = 1, bytes = "old", isDeleted = true),
+                file("edit", "song.cho", time = 2, bytes = "current"),
+                file("gone", "gone.cho", time = 1, isDeleted = true),
+            ),
+        )
+        assertEquals(expected = listOf("song.cho" to "edit"), actual = resolution.songs())
+        assertEquals(expected = setOf<DriveRepair>(DriveRepair.TrashDeleted(id = "deleted"), DriveRepair.TrashDeleted(id = "gone")), actual = resolution.repairs.toSet())
+    }
+
+    @Test
+    fun `a version superseded by a deleted one back with their folder goes back to the trash with it`() {
+        val resolution = resolve(
+            songs = listOf(
+                file("v1", "song.cho", time = 1, bytes = "1", supersededBy = "v2"),
+                file("v2", "song.cho", time = 2, bytes = "2", replaces = "v1", isDeleted = true),
+            ),
+        )
+        assertEquals(expected = emptyList(), actual = resolution.songs())
+        assertEquals(expected = setOf<DriveRepair>(DriveRepair.TrashDeleted(id = "v1"), DriveRepair.TrashDeleted(id = "v2")), actual = resolution.repairs.toSet())
+    }
+
+    @Test
     fun `a version a writer outside Campfire changed during an edit stands beside the edit`() {
         val resolution = resolve(
             songs = listOf(
@@ -366,6 +391,7 @@ class DriveListingTest {
         replaces: String? = null,
         supersededBy: String? = null,
         keptBeside: String? = null,
+        isDeleted: Boolean = false,
     ) = DriveFile(
         id = id,
         name = name,
@@ -376,6 +402,7 @@ class DriveListingTest {
         replaces = replaces,
         supersededBy = supersededBy,
         keptBeside = keptBeside,
+        isDeleted = isDeleted,
     )
 
     private fun timeOf(time: Long) = "2026-12-07T10:00:${time.toString().padStart(6, '0')}Z"

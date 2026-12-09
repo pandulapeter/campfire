@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDrive
 import com.pandulapeter.campfire.data.source.remote.testing.googleDrive.FakeDriveCredentials
 import kotlin.test.Test
@@ -197,6 +198,36 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a restored library keeps what was deleted from it deleted and its current versions under their names`() = runTest {
+        val device = drive.provider().also { it.list() }
+        val other = drive.provider().also { it.list() }
+        val deleted = written(device.upload(SONGS, "deleted.cho", "deleted".encodeToByteArray(), expectedRevision = null))
+        val picture = written(device.upload(FILES, "picture.png", "picture".encodeToByteArray(), expectedRevision = null))
+        val base = written(device.upload(SONGS, "song.cho", "base".encodeToByteArray(), expectedRevision = null))
+        written(device.upload(SONGS, "edited.cho", "first".encodeToByteArray(), expectedRevision = null)).let { first ->
+            written(device.upload(SONGS, "edited.cho", "second".encodeToByteArray(), expectedRevision = first))
+        }
+        device.delete(listOf(RemoteDeletion(SONGS, "deleted.cho", deleted), RemoteDeletion(FILES, "picture.png", picture)))
+        // One device deletes the song while another edits it: the edit wins, a new file beside the deleted one.
+        other.delete(listOf(RemoteDeletion(SONGS, "song.cho", base)))
+        written(device.upload(SONGS, "song.cho", "current".encodeToByteArray(), expectedRevision = base))
+        val current = mapOf("song.cho" to "current", "edited.cho" to "second")
+        assertEquals(expected = current.keys, actual = device.list().files.map { it.name }.toSet())
+        val restored = drive.allFiles().single { it.appProperties["campfire"] == "library" }
+        drive.update(restored.id, trashed = true)
+        assertTrue(device.list().files.isEmpty())
+        current.forEach { (name, bytes) -> written(device.upload(SONGS, name, bytes.encodeToByteArray(), expectedRevision = null)) }
+        drive.update(restored.id, trashed = false)
+        // A device that wrote none of it, whose overlay cannot hide what Drive brought back.
+        val reader = drive.provider()
+        repeat(2) {
+            assertEquals(expected = current.keys, actual = reader.list().files.map { it.name }.toSet())
+            current.forEach { (name, bytes) -> assertEquals(expected = bytes, actual = reader.download(SONGS, name, maxSize = 100).bytes.decodeToString()) }
+        }
+        assertEquals(expected = current.keys, actual = drive.provider().list().files.map { it.name }.toSet())
+    }
+
+    @Test
     fun `a library deleted for good while the device that made it is running is made again under a new id`() = runTest {
         val device = drive.provider().also { it.list() }
         written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
@@ -357,5 +388,6 @@ class GoogleDriveFoldersTest {
 
     private companion object {
         val SONGS = LibraryCollections.SONGS
+        val FILES = LibraryCollections.FILES
     }
 }

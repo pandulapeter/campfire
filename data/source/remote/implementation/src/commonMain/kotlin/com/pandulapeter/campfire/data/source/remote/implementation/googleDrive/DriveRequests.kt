@@ -134,14 +134,14 @@ internal class DriveRequests(
     private suspend fun DriveFileResource.completed() = if (headRevisionId == null || sha256Checksum == null) get(id) ?: this else this
 
     /**
-     * Changes a file's metadata: its name, its trash flag, and its `appProperties` (merged into the ones it has), and moves
-     * it between folders. Null where the file is gone.
+     * Changes a file's metadata: its name, its trash flag, and its `appProperties` (merged into the ones it has, a null value
+     * removing the key), and moves it between folders. Null where the file is gone.
      */
     suspend fun update(
         id: String,
         name: String? = null,
         trashed: Boolean? = null,
-        appProperties: Map<String, String> = emptyMap(),
+        appProperties: Map<String, String?> = emptyMap(),
         addParent: String? = null,
         removeParent: String? = null,
     ): DriveFileResource? {
@@ -365,6 +365,12 @@ internal class DriveRequests(
          * replacement, where a writer outside Campfire changed it between the edit's check and its trash: both stand.
          */
         const val KEPT_BESIDE = "keptBeside"
+
+        /**
+         * The `appProperties` key a deletion marks the file it trashes with (`true`), in the same call: a folder taken back
+         * out of the trash brings back every file in it, and only this mark tells a deleted one from a live one then.
+         */
+        const val DELETED = "deleted"
 
         /**
          * The `appProperties` key a merged folder document's version names the versions it holds all of with
