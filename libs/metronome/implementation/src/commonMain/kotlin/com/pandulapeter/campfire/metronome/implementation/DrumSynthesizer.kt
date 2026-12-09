@@ -277,7 +277,11 @@ internal object DrumSynthesizer {
         return sum
     }
 
-    /** The cookbook's band-pass of a constant 0 dB peak gain, one sample at a time. */
+    /**
+     * The cookbook's band-pass of a constant 0 dB peak gain, one sample at a time. Its centre is kept below the Nyquist
+     * frequency of a low output rate, above which its poles leave the unit circle and the noise it filters grows without
+     * bound.
+     */
     private class BandPass(frequency: Double, q: Double, sampleRate: Int) {
         private val b0: Double
         private val a1: Double
@@ -288,7 +292,7 @@ internal object DrumSynthesizer {
         private var y2 = 0.0
 
         init {
-            val w0 = 2 * PI * frequency / sampleRate
+            val w0 = 2 * PI * min(frequency, 0.45 * sampleRate) / sampleRate
             val alpha = sin(w0) / (2 * q)
             val a0 = 1 + alpha
             b0 = alpha / a0

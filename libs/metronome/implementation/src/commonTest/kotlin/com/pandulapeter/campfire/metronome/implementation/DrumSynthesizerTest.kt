@@ -44,6 +44,12 @@ class DrumSynthesizerTest {
         assertTrue(level(CRASH, from = SAMPLE_RATE / 2) > level(RIDE, from = SAMPLE_RATE / 2))
     }
 
+    @Test
+    fun `every drum stays finite and within full scale at a low output rate`() = GOLDEN_CHECKSUMS.keys.forEach { key ->
+        val samples = DrumSynthesizer.render(listOf(key), 8_000)
+        assertTrue(samples.all { it.isFinite() && abs(it) <= 1f }, "$key at 8 kHz")
+    }
+
     /**
      * The drums are deterministic, so their 16-bit samples are compared with what they were when they were last listened
      * to, as the voices' are (`InstrumentSynthesizerTest`, whose drum hit strikes the first six together).
