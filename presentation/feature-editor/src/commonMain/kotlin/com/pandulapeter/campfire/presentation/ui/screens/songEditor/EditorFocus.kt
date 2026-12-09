@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 
@@ -67,6 +68,12 @@ internal fun rememberEditorFocus(panes: EditorPanes, textFieldState: TextFieldSt
             else -> focus.editor.requestFocus()
         }
         hasOpened = true
+    }
+    // A sheet or a menu over the Backing pane takes the focus as it opens and gives it to nothing as it closes, which
+    // would leave the editor's keys (its undo above all) unheard until something in it is clicked.
+    val isCovered = LocalOverlayState.current.isAnyMenuOpen
+    LaunchedEffect(panes.isFieldShown, isCovered) {
+        if (!panes.isFieldShown && !isCovered) focus.editor.requestFocus()
     }
     return focus
 }
