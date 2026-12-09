@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.metronome.implementation
 
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
 import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -34,9 +35,10 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
     /** The loop of [pattern]'s accompaniment, null without one. Open for a test's renderer that fails. */
     open fun loopOf(pattern: MetronomePattern): AccompanimentLoop? {
         val accompaniment = pattern.accompaniment ?: return null
-        val beatsPerBar = pattern.timeSignature.beats
         val bars = accompaniment.bars.coerceAtLeast(1)
-        val loopTicks = bars.toLong() * beatsPerBar * Accompaniment.TICKS_PER_BEAT
+        val spans = spansOf(pattern, bars)
+        val loopBeats = AccompanimentLoop.barStartsOf(spans, bars).last()
+        val loopTicks = loopBeats.toLong() * Accompaniment.TICKS_PER_BEAT
         val placements = mutableListOf<Placement>()
         val longestMillis = HashMap<SoundKey, Int>()
         val muted = HashSet<SoundKey>()
@@ -62,7 +64,7 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
             used[key] = if (cached != null && cached.holdFrames >= framesOf(holdMillis)) cached else render(key, holdMillis)
         }
         muted.forEach { key -> if (key !in used) sounds[key]?.let { used[key] = it } }
-        val beats = List(bars * beatsPerBar) { mutableListOf<AccompanimentLoop.Hit>() }
+        val beats = List(loopBeats) { mutableListOf<AccompanimentLoop.Hit>() }
         placements.forEach { placement ->
             val sound = used.getValue(placement.key)
             // A drum hit of keys the machine does not have renders nothing: kept, so it is not rendered again, but no hit
@@ -79,13 +81,27 @@ internal open class AccompanimentRenderer(val sampleRate: Int) {
         return AccompanimentLoop(
             bars = bars,
             countInBars = accompaniment.countInBars.coerceAtLeast(0),
-            beatsPerBar = beatsPerBar,
+            spans = spans,
             beats = beats.map { hits -> hits.sortedBy { it.offsetTicks } },
             sounds = used.values.filter { it.samples.isNotEmpty() },
             shortBars = accompaniment.shortBars,
             startBar = accompaniment.startBar.mod(bars),
             isPlayedOnce = accompaniment.isPlayedOnce,
         )
+    }
+
+    /**
+     * The tempo and meter map of [pattern]'s loop of [bars]: its accompaniment's spans within the loop, one per bar (the
+     * last named wins), their tempos coerced, after the pattern's own timing at bar zero where no span starts there.
+     */
+    private fun spansOf(pattern: MetronomePattern, bars: Int): List<AccompanimentSpan> {
+        val named = pattern.accompaniment?.spans.orEmpty()
+            .filter { it.firstBar in 0 until bars }
+            .associateBy { it.firstBar }
+            .values
+            .map { it.copy(bpm = MetronomePattern.coerceBpm(it.bpm)) }
+        val first = AccompanimentSpan(firstBar = 0, timeSignature = pattern.timeSignature, bpm = pattern.bpm)
+        return (if (named.any { it.firstBar == 0 }) named else named + first).sortedBy { it.firstBar }
     }
 
     private fun holdMillisOf(voice: InstrumentVoice, longestMillis: Int) =

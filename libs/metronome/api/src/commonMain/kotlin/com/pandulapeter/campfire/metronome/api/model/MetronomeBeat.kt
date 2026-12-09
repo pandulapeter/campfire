@@ -22,6 +22,9 @@ package com.pandulapeter.campfire.metronome.api.model
  * @param isClickSounding Whether the click itself sounds on it (at whatever volume): false for the clicks switched off
  *   under an accompaniment ([MetronomePattern.isClickSounding]) and for the subdivisions of its count-in, whose beats
  *   sound even then. Only a click that sounds is felt, so a backing played without its clicks never vibrates.
+ * @param timeSignature The signature of the bar it is in: the pattern's, or its accompaniment's span's
+ *   ([Accompaniment.spans]), which is how a playhead counts a bar of another meter.
+ * @param bpm The tempo of its beat, likewise, which is how a playhead moves between beats.
  */
 public data class MetronomeBeat(
     val beatIndex: Int,
@@ -30,4 +33,6 @@ public data class MetronomeBeat(
     val isSubdivision: Boolean,
     val accompanimentBar: Int? = null,
     val isClickSounding: Boolean = true,
+    val timeSignature: TimeSignature = TimeSignature.COMMON_TIME,
+    val bpm: Int = MetronomePattern.DEFAULT_BPM,
 )

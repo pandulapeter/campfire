@@ -33,6 +33,10 @@ no settings of its own.
   milliseconds, set by the caller for the tempo. One `isPlayedOnce` (a song) ends at the bar line after its last bar
   instead, as a stop then would: clicks that sound play on without it, else the click stops; `accompanimentEnds` counts
   the end before `playback` or `beats` show it, so a caller tells it from a stop.
+- **Its tempo and meter map** (`spans`: each `AccompanimentSpan`'s first bar, signature, and bpm) times the clicks while
+  it plays, switched at a span's bar line; a bar no span covers plays the pattern's own, so a loop of one tempo is a
+  map of one span or none. Ticks count each bar's own beats. The count-in counts in the span of the bar it leads to,
+  and each `MetronomeBeat` carries its bar's `timeSignature` and `bpm`, which a playhead follows.
 - **A phrase** (`play`) is hits played once beside the click: an `InstrumentHit` (MIDI notes struck together, how long
   they ring, a level, a voice) says nothing of when, so the one-shot `PhraseHit` places it in milliseconds and a looped
   accompaniment places the same type by tick. No chord, scale, or style reaches the engine. `phrase` reports a hit

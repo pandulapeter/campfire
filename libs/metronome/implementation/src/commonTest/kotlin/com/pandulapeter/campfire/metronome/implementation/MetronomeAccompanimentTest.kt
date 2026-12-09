@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -107,6 +109,24 @@ class MetronomeAccompanimentTest {
         assertEquals(List(4) { true } + List(12) { false }, beats.map { it.isClickSounding })
         assertEquals((0 until 4).map { it * BEAT_FRAMES }, pulled.clicks)
         assertEquals(listOf(4 * BEAT_FRAMES, 12 * BEAT_FRAMES), pulled.hits)
+    }
+
+    @Test
+    fun `the beats carry the signature and the tempo of their bar’s span`() = runTest {
+        val engine = engine()
+        val beats = mutableListOf<MetronomeBeat>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { engine.beats.toList(beats) }
+        val waltz = TimeSignature(3, 4)
+        val spans = listOf(AccompanimentSpan(firstBar = 0, timeSignature = TimeSignature.COMMON_TIME, bpm = 120), AccompanimentSpan(firstBar = 1, timeSignature = waltz, bpm = 90))
+        engine.start(click.copy(accompaniment = hiHats(0, bars = 2).copy(spans = spans)))
+        runCurrent()
+        output.pull(fromBeat = 0, toBeat = 12)
+        output.heardFrame = Long.MAX_VALUE
+        advanceTimeBy(RELEASE_STEP_MILLIS)
+        runCurrent()
+        assertEquals(listOf(0, 1, 2, 3, 0, 1, 2, 0), beats.take(8).map { it.beatIndex })
+        assertEquals(List(4) { TimeSignature.COMMON_TIME } + List(3) { waltz } + TimeSignature.COMMON_TIME, beats.take(8).map { it.timeSignature })
+        assertEquals(List(4) { 120 } + List(3) { 90 } + 120, beats.take(8).map { it.bpm })
     }
 
     @Test

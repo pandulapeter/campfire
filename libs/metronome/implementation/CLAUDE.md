@@ -90,6 +90,13 @@ virtual time.
   as long as under a press); no beat is released after it. Platform outputs have no part in it. A change from the next
   bar wins over the end: one applied at that bar line unmarks it, and one made after it was rendered (a press a queue's
   depth before the end) leaves the engine playing on, the loop coming in again at the bar line after.
+- **The tempo and meter map** (`Accompaniment.spans`, normalized by the renderer: within the loop, the pattern's timing
+  at bar zero where no span starts there) is the loop's (`AccompanimentLoop.spanAt`, its beats indexed by each bar's
+  start, `barStartsOf`). While a loop plays the sequencer times the bar by its span (beats, tempo, accents: the
+  pattern's where the signature is the pattern's, else the signature's defaults), the count-in by the start bar's,
+  the bars after a loop played once by its last; each switch restarts the timing from the frame the old one gave the
+  bar line, as a change from the next beat does. An update from the next beat that keeps the place re-reads the span
+  there, passing a bar line where the new meter is shorter than the beat reached.
 - **A short bar** (`Accompaniment.shortBars`, a chart's two-beat bar in 4/4) ends after its beats, and the click's bar
   line with it (beat one accented again), so clicks and loop never part; a count-in's bars are whole. Its hits are
   placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard.

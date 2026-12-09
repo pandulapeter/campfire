@@ -383,7 +383,7 @@ internal class MetronomeEngine(
                 if (tick.endsPlayedOnce) endPlayedOnce(tick.isSounding)
                 // A click stopped under a phrase, or by the end of a loop played once, leaves its last rendered ticks
                 // behind it, which nobody is to see.
-                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(MetronomeBeat(tick.beatIndex, tick.barIndex, tick.level, tick.isSubdivision, tick.accompanimentBar, tick.isSounding))
+                if (_playback.value is MetronomePlayback.Playing) _beats.tryEmit(tick.toBeat())
                 hasReleased = true
             }
             val nextFrame = listOfNotNull(pending.firstOrNull()?.frame, pendingHits.firstOrNull()?.let(::releaseFrameOf)).minOrNull()

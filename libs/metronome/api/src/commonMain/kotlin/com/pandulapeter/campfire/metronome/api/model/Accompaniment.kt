@@ -21,7 +21,7 @@ package com.pandulapeter.campfire.metronome.api.model
  * where it was; one bringing a loop where none played starts it at [startBar] from the next beat.
  *
  * @param tracks The parts, each one instrument's hits; they all loop together.
- * @param bars How many bars the loop is long, at least one, in the time signature of the pattern carrying it.
+ * @param bars How many bars the loop is long, at least one, each in its span's time signature ([spans]).
  * @param referencePitch A4 in Hz, which every hit's notes sound at.
  * @param countInBars Bars of clicks before the loop starts, sounding whether or not [MetronomePattern.isClickSounding]
  *   is, in the signature's default accents on the beats alone (no subdivision, no muted beat), at the pattern's volume or
@@ -38,7 +38,13 @@ package com.pandulapeter.campfire.metronome.api.model
  *   ([MetronomePattern.isClickSounding]), which then play on without the loop, as after an update leaving it out.
  *   `Metronome.accompanimentEnds` counts the end once it is heard. An update from the next beat keeps it (a loop that has
  *   ended stays ended, and one left with fewer bars than the bar heard ends at that beat); a start or an update from the next bar plays it again from [startBar], an update from the next bar
- *   made once the bar line it ends at is rendered doing so at the bar line after, uncounted as an end.
+ *   made once the bar line it ends at is rendered doing so at the bar line after, uncounted as an end. It ends at the
+ *   end of its last bar in that bar's span's tempo, and the bars after it keep that span's meter and tempo.
+ * @param spans The loop's tempo and meter map: each span's first bar, signature, and bpm, the clicks switching to them
+ *   at that bar line ([AccompanimentSpan]). Bars before the first span, and every bar where there is none, play in the
+ *   pattern's own tempo and time signature, as a loop of one tempo and meter does. A count-in counts in the span of the
+ *   bar the loop starts at; a span whose signature is the pattern's clicks its accents, any other its signature's own. A
+ *   tick ([AccompanimentHit.tick]) counts every bar's own beats, so a 3/4 bar after a 4/4 one starts at four beats.
  */
 public data class Accompaniment(
     val tracks: List<AccompanimentTrack>,
@@ -48,7 +54,14 @@ public data class Accompaniment(
     val shortBars: Map<Int, Int> = emptyMap(),
     val startBar: Int = 0,
     val isPlayedOnce: Boolean = false,
+    val spans: List<AccompanimentSpan> = emptyList(),
 ) {
+
+    /**
+     * The span the loop's [bar] plays in: the last of [spans] starting at or before it, or null where none does, the bar
+     * then played in the tempo and time signature of the pattern carrying the loop.
+     */
+    public fun spanAt(bar: Int): AccompanimentSpan? = spans.filter { it.firstBar <= bar }.maxByOrNull { it.firstBar }
 
     /**
      * Whether any hit of the loop is ever heard: one with notes, at a level above zero, on a track above zero, and on the

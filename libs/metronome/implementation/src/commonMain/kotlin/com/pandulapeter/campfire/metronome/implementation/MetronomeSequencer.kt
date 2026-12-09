@@ -10,9 +10,12 @@
 package com.pandulapeter.campfire.metronome.implementation
 
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
  * Where in the output's sample stream every click falls, from frame 0 on.
@@ -47,6 +50,12 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
  * there it places no hit and names no bar of the loop, its bars last the signature's beats, and the clicks go on as they
  * were until the engine, hearing the tick of that bar line ([Tick.endsPlayedOnce]), stops them or takes the loop away.
  * Having ended is part of the loop's place, which an update from the next beat keeps.
+ *
+ * While a loop plays, its tempo and meter map (`Accompaniment.spans`) times the clicks instead of the pattern: the bar's
+ * span gives its beats, its tempo, and its accents (the pattern's where the signature is the pattern's), switched at
+ * the bar line a span starts at, its count-in counted in the span of the bar it leads to, and the bars after a loop
+ * played once in its last span's. The timing restarts at every such switch, from the frame the old one placed the bar
+ * line at, as it does for a change from the next beat.
  */
 internal class MetronomeSequencer(
     private val sampleRate: Int,
@@ -63,6 +72,7 @@ internal class MetronomeSequencer(
     private var hasLoopJustEnded = false
     private var loopBar = loop?.startBar ?: 0
     private var countInBarsLeft = loop?.countInBars ?: 0
+    private var span: AccompanimentSpan? = loop?.spanAt(loopBar)
     private var isClickSounding = pattern.isClickSounding
     private var pendingBarChangeId: Int? = null
     private var appliedBarChangeId: Int? = null
@@ -111,9 +121,10 @@ internal class MetronomeSequencer(
                 beatIndex = beatIndex,
                 barIndex = barIndex,
                 level = when {
-                    isCountIn -> timing.timeSignature.defaultBeatLevels()[beatIndex]
-                    pattern.timeSignature == timing.timeSignature -> pattern.beatLevel(beatIndex)
-                    else -> timing.beatLevel(beatIndex)
+                    isCountIn -> timeSignature().defaultBeatLevels()[beatIndex]
+                    pattern.timeSignature == timeSignature() -> pattern.beatLevel(beatIndex)
+                    timing.timeSignature == timeSignature() -> timing.beatLevel(beatIndex)
+                    else -> timeSignature().defaultBeatLevels()[beatIndex]
                 },
                 isSubdivision = subdivisionIndex != 0,
                 sound = pattern.sound,
@@ -126,6 +137,8 @@ internal class MetronomeSequencer(
                 hits = if (loop == null || loopBar == null || subdivisionIndex != 0) emptyList() else placeHits(loop, loopBar, tickFrame),
                 endsAccompaniment = hasLoopEnded,
                 endsPlayedOnce = hasLoopJustEnded,
+                timeSignature = timeSignature(),
+                bpm = bpm(),
             )
             hasLoopEnded = false
             hasLoopJustEnded = false
@@ -149,7 +162,7 @@ internal class MetronomeSequencer(
      * the signature's.
      */
     private fun beatsOfBar(): Int {
-        val beats = timing.timeSignature.beats
+        val beats = timeSignature().beats
         val loop = loop?.takeIf { countInBarsLeft == 0 && !isLoopOver } ?: return beats
         return minOf(beats, loop.beatsOfBar(loopBar))
     }
@@ -166,19 +179,43 @@ internal class MetronomeSequencer(
             }
             else -> loopBar = (loopBar + 1) % loop.bars
         }
+        followSpan()
+    }
+
+    /** The tempo the ticks are placed in: the bar's span's while a loop plays, else the pattern's. */
+    private fun bpm() = span?.bpm ?: timing.bpm
+
+    /** The signature of the bar being played, likewise. */
+    private fun timeSignature(): TimeSignature = span?.timeSignature ?: timing.timeSignature
+
+    /**
+     * Takes the span of the bar being played (the loop's last once a loop played once is over), at a tick's boundary:
+     * the timing restarts from the frame the old one places the next tick at, so the new tempo counts from there.
+     */
+    private fun followSpan() {
+        val loop = loop
+        val next = when {
+            loop == null -> null
+            isLoopOver -> loop.spanAt(loop.bars - 1)
+            else -> loop.spanAt(loopBar)
+        }
+        if (next == span) return
+        anchorFrame = nextTickFrame()
+        ticksSinceAnchor = 0
+        span = next
     }
 
     /** The hits of the beat starting at [beatFrame], each placed in this beat's tempo, which the timing keeps for it. */
     private fun placeHits(loop: AccompanimentLoop, loopBar: Int, beatFrame: Long) = loop.hitsOfBeat(loopBar, beatIndex).map { hit ->
         PlacedHit(
-            frame = beatFrame + hit.offsetTicks * sampleRate * SECONDS_PER_MINUTE / (timing.bpm.toLong() * Accompaniment.TICKS_PER_BEAT),
+            frame = beatFrame + hit.offsetTicks * sampleRate * SECONDS_PER_MINUTE / (bpm().toLong() * Accompaniment.TICKS_PER_BEAT),
             sound = hit.sound,
             gain = hit.gain,
             dampFrames = hit.dampFrames,
         )
     }
 
-    private fun nextTickFrame() = anchorFrame + ticksSinceAnchor * sampleRate * SECONDS_PER_MINUTE / (timing.bpm * timing.subdivision.clicksPerBeat)
+    private fun nextTickFrame() = anchorFrame + ticksSinceAnchor * sampleRate * SECONDS_PER_MINUTE / (bpm() * timing.subdivision.clicksPerBeat)
 
     private fun applyPendingTiming() {
         val pending = pendingTiming ?: return
@@ -228,6 +265,13 @@ internal class MetronomeSequencer(
             pendingBarChangeId = null
             isClickSounding = pending.isClickSounding
         }
+        followSpan()
+        // The loop keeping its place may play the bar in a shorter meter than the one it took over from: that is a bar
+        // line too, passed in the loop coming in.
+        if (barChangeId == null && beatIndex >= beatsOfBar()) {
+            beatIndex = 0
+            nextBar()
+        }
     }
 
     /**
@@ -241,6 +285,8 @@ internal class MetronomeSequencer(
      * @param hits The accompaniment's hits within its beat, handed out with the beat's own click.
      * @param endsAccompaniment Whether a loop ended as its beat began, by a change that brought none.
      * @param endsPlayedOnce Whether it is the bar line a loop played once ends at, the first tick after its last bar.
+     * @param timeSignature The signature of its bar: the loop's span's, or the pattern's.
+     * @param bpm The tempo it is placed in, likewise.
      */
     data class Tick(
         val frame: Long,
@@ -256,7 +302,21 @@ internal class MetronomeSequencer(
         val hits: List<PlacedHit> = emptyList(),
         val endsAccompaniment: Boolean = false,
         val endsPlayedOnce: Boolean = false,
+        val timeSignature: TimeSignature,
+        val bpm: Int,
     ) {
+        /** The beat it is heard as. */
+        fun toBeat() = MetronomeBeat(
+            beatIndex = beatIndex,
+            barIndex = barIndex,
+            level = level,
+            isSubdivision = isSubdivision,
+            accompanimentBar = accompanimentBar,
+            isClickSounding = isSounding,
+            timeSignature = timeSignature,
+            bpm = bpm,
+        )
+
         /** The voice that sounds, or null for a click that only counts. */
         val voice
             get() = when {
