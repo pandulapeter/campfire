@@ -171,6 +171,12 @@ internal class DocumentTransfers(
         if (isSameContent(pass, local, pass.remoteFiles[key]?.contentHash)) return inStep(pass, operation, local, operation.revision)
         val remote = pass.downloadWithinLimit(key)
         if (operation.isTwinOfDeletion && remote.bytes.contentEquals(local)) return inStep(pass, operation, local, remote.revision)
+        // A new revision of the bytes the last run saw (a service rewriting a file, another device saving it unchanged)
+        // changed nothing there, so this device's edit is the only change and goes up over that revision, never as a copy.
+        val indexEntry = pass.index[key]
+        if (indexEntry != null && localHashOf(key, remote.bytes) == indexEntry.localHash) {
+            return upload(pass, SyncOperation.Upload(key, expectedRevision = remote.revision))
+        }
         // Uploaded over the revision it was compared with, so that a version that moved on again since is a conflict.
         return conflictResolver.resolveWith(
             pass = pass,
@@ -178,7 +184,7 @@ internal class DocumentTransfers(
             revision = remote.revision,
             localBytes = local,
             remote = remote.bytes,
-            indexEntry = pass.index[key],
+            indexEntry = indexEntry,
             isFirstMeeting = isFirstMeeting,
         )
     }

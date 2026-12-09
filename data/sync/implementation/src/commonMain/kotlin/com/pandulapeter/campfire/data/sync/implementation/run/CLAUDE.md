@@ -22,7 +22,8 @@
   the first number free on both sides, and taken back if the service then says the remote file is still there, so the
   losing version is never held only in memory. A numbered copy an earlier attempt left here (unlisted, unindexed) already
   holding the incoming bytes is reused, never taken back, so retries after network failures leave one copy; a numbered
-  file another device knows is never the copy, since that device may change or delete it. Two exceptions take the folder's version with no copy, written
+  file another device knows is never the copy, since that device may change or delete it. A new revision holding the
+  bytes the index knows is no conflict: the local edit goes up over it. Two exceptions take the folder's version with no copy, written
   only over the bytes compared:
   - a document of a collection with a `ConflictPolicy` whose versions differ only in its volatile parts, or whose only
     local change is those parts filled in: Campfire's setlists, whose day a read gives an undated file

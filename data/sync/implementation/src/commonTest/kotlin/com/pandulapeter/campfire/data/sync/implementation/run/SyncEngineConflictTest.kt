@@ -61,6 +61,25 @@ class SyncEngineConflictTest {
     }
 
     @Test
+    fun `a song rewritten elsewhere with the same bytes and edited here goes up without a conflict copy`() = runTest {
+        val original = "Original".encodeToByteArray()
+        val edited = "Edited here".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to edited))
+        // The folder's revision moved on since the index's, holding the very bytes the last run saw.
+        val provider = FakeSyncProvider(files = mapOf(song(1) to original))
+        var uploads = 0
+        provider.onUpload = { uploads++ }
+
+        val result = assertIs<SyncEngine.Result.Completed>(synchronize(local, provider, indexOf(song(1) to original)))
+
+        assertEquals(1, uploads)
+        assertEquals(setOf(song(1)), local.files.keys)
+        assertEquals(setOf(song(1)), provider.files.keys)
+        assertContentEquals(edited, provider.files.getValue(song(1)).first)
+        assertTrue(result.summary.conflicts.isEmpty())
+    }
+
+    @Test
     fun `a conflict copy is not written over by a download waiting under its name`() = runTest {
         val copy = SyncKey(kind = LibraryCollections.SONGS, name = "song_1 (2).cho")
         val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to "A's second edit".encodeToByteArray()))
