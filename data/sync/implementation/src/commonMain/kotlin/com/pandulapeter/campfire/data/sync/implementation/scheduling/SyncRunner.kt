@@ -115,10 +115,12 @@ internal class SyncRunner(
                 stateHolder.updateConnected { SyncState.ConnectionFailed(it.account.providerId, SyncFailureReason.AUTHORIZATION, isStored = false) }
                 return@withLock
             }
+            // Changed in place rather than rebuilt from a copy read before, which would write over what the account refresh
+            // or the moved library note put there meanwhile, and read again after: a state no longer connected runs nothing.
+            stateHolder.updateConnected { it.copy(progress = SyncProgress(), lastOutcome = null) }
             val connected = stateHolder.value as? SyncState.Connected ?: return@withLock
             environment.logger.log("Sync: run started (${if (isAutomatic) "automatic" else "asked for"}, $deletionPolicy)")
             _watchPoint.value = null
-            stateHolder.update { connected.copy(progress = SyncProgress(), lastOutcome = null) }
             // What the engine has reported so far, which is what an interrupted run writes on its way out: the files
             // it did transfer stay known, and only the rest look unsynced next time.
             var latestIndex: (() -> SyncIndexDocument)? = null

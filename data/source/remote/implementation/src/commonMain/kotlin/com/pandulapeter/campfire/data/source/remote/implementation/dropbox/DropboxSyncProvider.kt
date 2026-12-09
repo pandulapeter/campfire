@@ -190,12 +190,14 @@ internal class DropboxSyncProvider(
         val credentials = credentialsStore.load()?.takeIf { it.providerId == id.id } ?: return null
         return try {
             val account = requests.rpc(ACCOUNT_URL, body = null, deserializer = DropboxAccountResponse.serializer())
+            // Credentials that are no longer this provider's by now are another connection's, and stay as they are.
             credentialsStore.update { current ->
-                current?.copy(
+                val named = current?.takeIf { it.providerId == id.id }?.copy(
                     accountId = account.accountId,
                     displayName = account.name.displayName,
                     email = account.email,
-                ) to Unit
+                )
+                (named ?: current) to Unit
             }
             SyncAccount(
                 providerId = id,

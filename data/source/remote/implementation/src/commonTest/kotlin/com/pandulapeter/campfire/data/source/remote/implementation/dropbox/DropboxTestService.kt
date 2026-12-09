@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 internal fun dropboxProvider(
     configure: HttpClientConfig<*>.() -> Unit = {},
     storage: SyncCredentialsLocalSource = StoredSyncCredentials(connectedCredentials()),
+    credentialsStore: SyncCredentialsStore = SyncCredentialsStore(storage, Logger.Standard),
     engineDispatcher: CoroutineDispatcher? = null,
     handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ) = DropboxSyncProvider(
@@ -50,7 +51,7 @@ internal fun dropboxProvider(
         }
         HttpClient(MockEngine(engine), configure)
     },
-    credentialsStore = SyncCredentialsStore(storage, Logger.Standard),
+    credentialsStore = credentialsStore,
     configuration = DropboxConfiguration(
         appKey = "test-app-key",
         redirect = CAMPFIRE_OAUTH_REDIRECT,

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 
+import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.sync.SyncAccount
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
@@ -18,6 +19,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFu
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.StoredSyncCredentials
+import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.connectedCredentials
 import com.pandulapeter.campfire.data.source.remote.implementation.network.configureClient
 import io.ktor.client.engine.mock.MockEngine
@@ -280,6 +282,22 @@ class DropboxRequestTest {
         val account = SyncAccount(SyncProviderId.DROPBOX, id = "dbid:2", displayName = "Joe", email = "joe@example.com")
         assertEquals(expected = account, actual = provider.loadAccount())
         assertEquals(expected = account, actual = provider.storedAccount())
+    }
+
+    @Test
+    fun `an account read answered after another service was connected leaves that service’s credentials alone`() = runTest {
+        val storage = StoredSyncCredentials(connectedCredentials())
+        // One store for every provider, as the app has.
+        val credentialsStore = SyncCredentialsStore(storage, Logger.Standard)
+        val otherService = """{"providerId":"googleDrive","accessToken":"other","refreshToken":"other","expiresAt":${Long.MAX_VALUE}}"""
+        val provider = dropboxProvider(storage = storage, credentialsStore = credentialsStore) {
+            credentialsStore.save(StoredSyncCredentials(otherService).document)
+            respondJson("""{"account_id":"dbid:2","name":{"display_name":"Joe"},"email":"joe@example.com"}""")
+        }
+
+        provider.loadAccount()
+
+        assertEquals(StoredSyncCredentials(otherService).document, storage.document)
     }
 
     /** Without a refresh token the connection would end in four hours with no way to renew it. */
