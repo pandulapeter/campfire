@@ -12,10 +12,15 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- Long tap / right click to collapse sections is hard to find. Maybe long tap on the section itself should be handled and
-  tapping / clicking on the field should bring up a confirmation step.
+- Section expand / collapse: bring back single-click folding. Folding should be disabled in Performance mode
+- Chords bottom sheet - FAB side padding should be improved
+- Backing Play button next to a Section - spacing issue
 - Drive sync test: Remove the Google account from an Android device while connected; it may retry as "network" forever instead of
   showing a failed connection.
+- Check debug build Dropbox redirect on Android from the Onboarding screen (with process death too)
+- Inactive Tuner / Metronome FABs on the Song detail screen don't have enough contrast with some light themes
+- Edit backing screen should only be about the groove (no tempo for example)
+- Backing playback could also highlight the active lyrics, not just the chord
 - Drive sync test: Permanently delete the Campfire folder in Drive while the desktop app is open; sync may fail until restart.
 - **Google Drive sync**, as a second provider beside Dropbox. Built and on `main`, offered by every build with its keys
   (the next release ships it, with the website's `drive-links` branch); every live check done.
