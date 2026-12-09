@@ -108,8 +108,8 @@ class BackingPlayer(
 
     /**
      * The groovebox's mute, solo, and volume per track of each groove, the session's (never written): applied to every
-     * loop of a style of its own or a built-in, from the next beat, nothing arranged again. The Backing screen is the
-     * one place that sets it; a song's play button is to start from an empty one rather than inherit the screen's.
+     * loop of a style of its own or a built-in, from the next beat, nothing arranged again, except a song's
+     * ([start]'s `isTrackMixed`): a song naming a built-in plays it whole, whatever the Backing screen muted in it.
      */
     val trackMix = _trackMix.asStateFlow()
 
@@ -131,6 +131,9 @@ class BackingPlayer(
      */
     private var isPlayedOnce = false
 
+    /** Whether [trackMix] reaches the backing that plays ([start]'s `isTrackMixed`), kept as [isPlayedOnce] is. */
+    private var isTrackMixed = true
+
     /** The engine's count of loops played once that reached their end, as far as this player has dealt with them. */
     private var accompanimentEndsSeen = metronome.accompanimentEnds.value
 
@@ -147,13 +150,15 @@ class BackingPlayer(
     /**
      * Plays [source] as [start] does, from the loop's bar [startBar] (a song's later section), the whole loop played on from
      * there, and, where [isPlayedOnce] (a song, not the groovebox), only to the end of its last bar, where the backing
-     * ends by itself as a stop made on that bar line would end it.
+     * ends by itself as a stop made on that bar line would end it. Where not [isTrackMixed] (a song on its screen), the
+     * groovebox's [trackMix] is not heard in it, every track at the device's mixer's level alone.
      */
-    fun start(source: BackingSource, startBar: Int = 0, isPlayedOnce: Boolean = false) {
+    fun start(source: BackingSource, startBar: Int = 0, isPlayedOnce: Boolean = false, isTrackMixed: Boolean = true) {
         if (_isPlaying.value) return update(source)
         _isPlaying.value = true
         this.startBar = startBar
         this.isPlayedOnce = isPlayedOnce
+        this.isTrackMixed = isTrackMixed
         request(source)
     }
 
@@ -236,6 +241,7 @@ class BackingPlayer(
         hasJoinedClick = false
         startBar = 0
         isPlayedOnce = false
+        isTrackMixed = true
         _heardBeat.value = null
         requests.value = null
     }
@@ -265,7 +271,7 @@ class BackingPlayer(
             if (wasOnEngine) stop() else end()
             return
         }
-        val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value, _trackMix.value))
+        val loop = arranged.copy(accompaniment = arranged.mixedBy(mixer.value, heardTrackMix(_trackMix.value)))
         if (isOnEngine) {
             _loop.value = loop
             metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = false)
@@ -288,6 +294,8 @@ class BackingPlayer(
         val pattern = clickPattern().withBacking(loop, isClickSounding, countInBars = countInBars)
         if (isJoiningClick) metronome.update(pattern, fromNextBar = true) else metronome.start(pattern)
     }
+
+    private fun heardTrackMix(trackMix: BackingTrackMixes) = if (isTrackMixed) trackMix else BackingTrackMixes()
 
     private fun countInBars() = (userPreferences.value?.backingCountInBars ?: BackingCountIn.DEFAULT_BARS).coerceIn(BackingCountIn.BARS)
 
@@ -316,7 +324,7 @@ class BackingPlayer(
     private fun startFollowingMixer() = scope.launch {
         combine(mixer, _trackMix, ::Pair).drop(1).collect { (mixer, trackMix) ->
             val loop = _loop.value ?: return@collect
-            val mixed = loop.copy(accompaniment = loop.mixedBy(mixer, trackMix))
+            val mixed = loop.copy(accompaniment = loop.mixedBy(mixer, heardTrackMix(trackMix)))
             _loop.value = mixed
             metronome.update(clickPattern().withBacking(mixed, _isClickSounding.value), fromNextBar = false)
         }

@@ -58,7 +58,7 @@ class SongBackingPlayback(
         println("Song backing played from ${section.named()}, bar ${section.firstBar}")
         _song.value = fileName
         _pending.value = section
-        player.start(sourceOf(text, playback), startBar = section.firstBar, isPlayedOnce = true)
+        player.start(sourceOf(text, playback), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
     }
 
     /** Stops the backing of the song [fileName]; nothing where another plays. */

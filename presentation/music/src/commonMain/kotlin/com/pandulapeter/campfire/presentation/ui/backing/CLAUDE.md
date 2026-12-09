@@ -40,7 +40,7 @@ engine (its rules are `ui/metronome/CLAUDE.md`'s).
   only with a tuner), then a switch per kind over its volume, folding away while the kind is off. The breadcrumbs name the style's kind, never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per groove name, in
   `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic
-  style; a song starts from none.
+  style; a song on its screen is heard without it (`BackingPlayer.start`'s `isTrackMixed`), whatever the screen muted.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
   `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
 

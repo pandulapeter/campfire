@@ -127,20 +127,27 @@ class SongBackingPlaybackTest {
         assertEquals(0, metronome.stops)
     }
 
+    @Test
+    fun `a song’s backing plays every track whatever the groovebox muted in its groove`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.updateTrackMix { with("Test") { withTrack(0) { copy(isMuted = true) } } }
+        songBacking(player).play("song.cho", text, playback, chorus)
+        assertTrue(metronome.starts.single().accompaniment!!.tracks.all { it.level > 0f })
+    }
+
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
-    private fun TestScope.songBacking() = SongBackingPlayback(
+    private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player)
+
+    private fun TestScope.player() = BackingPlayer(
         scope = backgroundScope,
-        player = BackingPlayer(
-            scope = backgroundScope,
-            metronome = metronome,
-            userPreferences = MutableStateFlow(testPreferences()),
-            mixer = MutableStateFlow(BackingMixer()),
-            clickPattern = { MetronomePattern(bpm = 100) },
-            isClickOfItsOwn = { true },
-            beatLevelsOf = { it.defaultBeatLevels() },
-            arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
-            arrange = ::backingLoopOf,
-        ),
+        metronome = metronome,
+        userPreferences = MutableStateFlow(testPreferences()),
+        mixer = MutableStateFlow(BackingMixer()),
+        clickPattern = { MetronomePattern(bpm = 100) },
+        isClickOfItsOwn = { true },
+        beatLevelsOf = { it.defaultBeatLevels() },
+        arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
+        arrange = ::backingLoopOf,
     )
 }
