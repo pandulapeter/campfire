@@ -39,7 +39,6 @@ fun BackingChordLane(
     onSectionAdded: (label: String?) -> Unit,
     onSectionMoved: ((section: Int, offset: Int) -> Unit)?,
 ) = Column(modifier = modifier.fillMaxWidth()) {
-    val lit = LitPlace(lane = lane, bar = readLitBar(), pass = readLitPass())
     val section = @Composable { index: Int, head: Modifier, handle: Modifier, isReorderable: Boolean ->
         LaneSection(
             lane = lane,
@@ -47,7 +46,8 @@ fun BackingChordLane(
             songParts = null,
             songGroove = songGroove,
             isBackingShown = true,
-            lit = lit,
+            readLitBar = readLitBar,
+            readLitPass = readLitPass,
             headModifier = head,
             handleModifier = handle,
             isReorderable = isReorderable,

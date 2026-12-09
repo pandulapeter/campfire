@@ -46,8 +46,10 @@ data class ChordLane(
     /** The index among [sections] of the section the bar at [index] is in. */
     fun sectionOf(index: Int): Int? = sectionOfBar.getOrNull(index)
 
+    private val firstBars: List<Int> = sections.runningFold(0) { first, section -> first + section.bars.size }
+
     /** The index among [bars] of the first bar of the section at [section]. */
-    fun firstBarOf(section: Int): Int = sections.take(section).sumOf { it.bars.size }
+    fun firstBarOf(section: Int): Int = firstBars[section.coerceIn(0, sections.size)]
 
     /**
      * The index among [bars] of the bar heard at the loop's bar [loopBar]: the arranger plays the heard bars round from

@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-/** The bar heard, its section, and the pass of it heard, read once per beat for every section. */
+/**
+ * The bar heard, its section, and the pass of it heard, read once per beat for every section: the Visual pane's, whose
+ * every section then recomposes on each bar heard; the chord lane's sections each read the beat for themselves.
+ */
 internal class LitPlace(lane: ChordLane, val bar: Int?, val pass: Int?) {
     val section = bar?.let(lane::sectionOf)
 }
