@@ -114,4 +114,5 @@ clock with the metronome" rules:
   its signature differs, and ignores taps, since the accents would be written for the wrong song.
 - Stepper, setlist entry, and library override still hold one number, the opening tempo; a later tempo keeps its ratio
   to the file's opening one (120 → 60 played at 110 is 55), so nothing new is stored.
-- **With the Metronome feature off none of it exists**: no line, no forced page. A later `{key}` is only read past.
+- **With the Metronome feature off none of it is on the page**: no line, no forced page; only auto scroll's pace still
+  follows the changes (`autoScroll/CLAUDE.md`). A later `{key}` is only read past.

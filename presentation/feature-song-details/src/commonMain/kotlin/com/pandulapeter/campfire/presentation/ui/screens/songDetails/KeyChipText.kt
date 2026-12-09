@@ -74,11 +74,11 @@ internal fun keyChipTextOf(controls: SongPlayingControls?, model: SongLyricsMode
             isSemitones = keyControl != null && keyControl.key.isNullOrBlank(),
         )
     }
-    val key = (model.shapesKey ?: model.song.metadata.key)?.takeIf { it.isNotBlank() }
-    val capo = model.song.metadata.capo?.takeIf { it != 0 && model.isCapoShown }
+    val key = (model.capoNaming.shapesKey ?: model.song.metadata.key)?.takeIf { it.isNotBlank() }
+    val capo = model.song.metadata.capo?.takeIf { it != 0 && model.capoNaming.isCapoShown }
     return if (key == null && capo == null) {
         null
     } else {
-        KeyChipText(key = key, capo = capo, opensPlaying = false, namesShapes = key != null && model.shapesKey != null)
+        KeyChipText(key = key, capo = capo, opensPlaying = false, namesShapes = key != null && model.capoNaming.shapesKey != null)
     }
 }

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongCapoControl
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongKeyControl
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
+import com.pandulapeter.campfire.presentation.ui.songView.model.CapoNaming
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -104,7 +105,7 @@ internal class KeyChipTextTest {
         sections = emptyList(),
         isCut = false,
         shouldShowChords = shouldShowChords,
-        shapesKey = shapesKey,
+        capoNaming = CapoNaming(shapesKey = shapesKey),
     )
 
     private fun controls(key: String?, capo: Int, transposition: Int = 0, namesShapes: Boolean = false) = SongPlayingControls(

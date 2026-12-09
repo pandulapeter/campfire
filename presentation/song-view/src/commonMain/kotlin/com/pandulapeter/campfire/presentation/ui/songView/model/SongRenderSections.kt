@@ -267,7 +267,7 @@ private fun ChordProBlock.Transpose.toRenderSection(shouldShowChords: Boolean) =
     key?.takeIf { shouldShowChords && it.isNotBlank() }?.let(RenderSection::KeyChange)
 
 /** The line naming how the song is played from a change on, read the way the click reads it. */
-private fun ChordProBlock.Timing.toRenderSection() = RenderSection.Timing(
+internal fun ChordProBlock.Timing.toRenderSection() = RenderSection.Timing(
     tempo = ChordProTempo.parse(tempo)?.let(MetronomePattern::coerceBpm)?.toString(),
     time = (timeSignatureOf(time) ?: TimeSignature.COMMON_TIME).toString(),
 )

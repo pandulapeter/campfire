@@ -68,9 +68,10 @@ internal class AutoScrollTrack private constructor(
         /**
          * The track of [rows], null where they describe no line of a single column that takes a moment to play.
          * [stretchWeights] are how much longer than the opening's a line takes after each of the song's changes of tempo
-         * or time signature ([SongRows.timingSections], one each), none where the song is played at one pace throughout.
+         * or time signature, by the section the change is in force from, ascending; none where the song is played at one
+         * pace throughout.
          */
-        fun of(rows: SongRows, stretchWeights: List<Double> = emptyList()): AutoScrollTrack? {
+        fun of(rows: SongRows, stretchWeights: List<Pair<Int, Double>> = emptyList()): AutoScrollTrack? {
             if (!rows.hasLines || rows.playedLines.size != rows.lineTops.size) return null
             val tops = rows.lineTops
             val spans = IntArray(tops.size) { index -> ((tops.getOrNull(index + 1) ?: rows.lineBottoms[index]) - tops[index]).coerceAtLeast(0) }
@@ -78,7 +79,7 @@ internal class AutoScrollTrack private constructor(
             val playedLineCount = playedLines.sum()
             if (playedLineCount == 0) return null
             val weights = DoubleArray(tops.size) { index ->
-                stretchWeights.getOrNull(rows.timingSections.indexOfLast { it <= rows.lineSections[index] })?.takeIf { it > 0.0 } ?: 1.0
+                stretchWeights.lastOrNull { it.first <= rows.lineSections[index] }?.second?.takeIf { it > 0.0 } ?: 1.0
             }
             val playedSpan = tops.indices.filter { playedLines[it] > 0 }.sumOf { spans[it].toLong() }
             return AutoScrollTrack(

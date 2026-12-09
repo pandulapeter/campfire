@@ -81,11 +81,10 @@ internal class AutoScrollTrackTest {
             lineBottoms = listOf(100, 200, 300, 400),
             lineSections = listOf(0, 1, 3, 4),
             playedLines = listOf(1, 1, 1, 1),
-            timingSections = listOf(2),
         )
         val pace = SongAutoScroller.OwnPace(bpm = 120, beatsPerBar = 4)
         val slower = SongTiming(index = 0, bpm = 60, timeSignature = TimeSignature.COMMON_TIME)
-        val track = AutoScrollTrack.of(rows, stretchWeights = listOf(pace.weightOf(slower)))!!
+        val track = AutoScrollTrack.of(rows, stretchWeights = listOf(2 to pace.weightOf(slower)))!!
         assertEquals(25f, track.speedAt(position = 150f, secondsPerLine = 4.0))
         assertEquals(12.5f, track.speedAt(position = 250f, secondsPerLine = 4.0))
         assertEquals(4.0 + 4.0 + 8.0 + 8.0, track.secondsBetween(from = 0f, to = 400f, secondsPerLine = 4.0))

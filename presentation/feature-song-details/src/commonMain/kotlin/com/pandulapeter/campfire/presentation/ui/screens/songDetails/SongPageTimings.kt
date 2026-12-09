@@ -36,13 +36,13 @@ import kotlinx.coroutines.flow.filterNotNull
  * How a page follows its song's changes of tempo and time signature: [headedOffset] is where the reader is headed in the
  * song ([SongStepper.headedOffset]), [onStretchChanged] is told the stretch of the song that is in whenever it changes,
  * null for its opening (the page being headed for, rather than the one a finger is still dragging past, is what the
- * click follows), and [onStretchesChanged] every stretch the song laid out has, in order, which a song scrolling by
- * itself is paced by.
+ * click follows), and [onStretchesChanged] every stretch the song has with the section it starts at, in order, which a
+ * song scrolling by itself is paced by, whether its changes are lines of the page or not.
  */
 internal class SongPageTimings(
     val headedOffset: () -> Int?,
     val onStretchChanged: (SongTiming?) -> Unit,
-    val onStretchesChanged: (List<SongTiming>) -> Unit,
+    val onStretchesChanged: (List<Pair<Int, SongTiming>>) -> Unit,
 )
 
 /**
@@ -76,7 +76,7 @@ internal fun rememberSongPageTimings(
 }
 
 /**
- * Hands [timings] the stretches of [model] and, each time it is another one, the stretch the page is headed for: in
+ * Hands [timings] the stretches of [model], the ones it is laid out without included, and, each time it is another one, the stretch the page is headed for: in
  * pages the one its stop is in ([timingIndexAt]), in one column ([isContinuous]) the one the line being played is in
  * ([timingIndexAtReadingLine]), a song scrolling by itself included, whose scroll is where the song is at every frame.
  */
@@ -91,8 +91,14 @@ internal fun SongTimingEffect(
     val stretches = remember(model.sections) {
         model.sections.filterIsInstance<RenderSection.Timing>().mapIndexed { index, timing -> timing.toSongTiming(index) }
     }
+    // With the metronome off the changes are no lines of the page, and no click follows them, but the song still plays
+    // by them, so a song scrolling by itself is paced by those instead.
+    val paced = remember(model.sections, model.joinedTimings) {
+        val shown = model.sections.mapIndexedNotNull { section, timing -> (timing as? RenderSection.Timing)?.let { section to it } }
+        (shown + model.joinedTimings.map { it.section to it.timing }).mapIndexed { index, (section, timing) -> section to timing.toSongTiming(index) }
+    }
     val latestTimings by rememberUpdatedState(timings)
-    LaunchedEffect(stretches) { latestTimings.onStretchesChanged(stretches) }
+    LaunchedEffect(paced) { latestTimings.onStretchesChanged(paced) }
     LaunchedEffect(stretches, flingBehavior, scrollState, isContinuous) {
         snapshotFlow {
             latestTimings.headedOffset()?.let { offset ->

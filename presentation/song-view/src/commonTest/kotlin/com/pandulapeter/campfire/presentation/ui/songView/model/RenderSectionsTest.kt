@@ -384,6 +384,17 @@ class RenderSectionsTest {
     }
 
     /** The ABC runs of the song [text], each as the tune its key change makes it. */
+    @Test
+    fun `a change of tempo laid out without its line is still in force from the section after it`() {
+        val text = "{tempo: 120}\n{time: 4/4}\n{start_of_verse}\nOne\n{tempo: 60}\nTwo\n{end_of_verse}\n\n{time: 3/4}\n{start_of_chorus}\nThree\n{end_of_chorus}\n\n{tempo: 90}\n"
+        val hidden = prepareSongLyrics(ChordProParser.parse(text), shouldShowChords = true, labels = labels, showsTiming = false)
+        val chorus = hidden.sections.indexOfLast { it is RenderSection.Lines }
+        // The change inside the verse cuts no line of it, so it waits for the chorus, where the later one replaces it; the
+        // last has no section to change.
+        assertEquals(listOf(chorus to "60 4/4", chorus to "60 3/4"), hidden.joinedTimings.map { it.section to "${it.timing.tempo} ${it.timing.time}" })
+        assertEquals(emptyList(), prepareSongLyrics(ChordProParser.parse(text), shouldShowChords = true, labels = labels, showsTiming = true).joinedTimings)
+    }
+
     private fun abcRunsOf(text: String) = prepareSongLyrics(song = ChordProParser.parse(text), shouldShowChords = true, labels = labels, showsTiming = true)
         .sections
         .filterIsInstance<RenderSection.Lines>()

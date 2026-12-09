@@ -31,16 +31,17 @@ internal class SongAutoScroller(
     private val scrollState: ScrollState,
     private val flingBehavior: RowSnapFlingBehavior,
 ) {
-    private val track by derivedStateOf { AutoScrollTrack.of(flingBehavior.rows, stretchWeights = timings.map(pace::weightOf)) }
+    private val track by derivedStateOf { AutoScrollTrack.of(flingBehavior.rows, stretchWeights = timings.map { (section, timing) -> section to pace.weightOf(timing) }) }
 
     /** What the song's own pace is worked out from, which its page writes whenever any of it changes. */
     var pace by mutableStateOf(OwnPace())
 
     /**
-     * The stretches the song's changes of tempo and time signature start, in order, which its page writes once it is
-     * laid out: a line under one takes two of its bars rather than two of the opening's.
+     * The stretches the song's changes of tempo and time signature start, each with the section it is in force from, in
+     * order, which its page writes once it is laid out: a line under one takes two of its bars rather than two of the
+     * opening's. The changes a song laid out with the metronome off draws no line for are among them.
      */
-    var timings by mutableStateOf(emptyList<SongTiming>())
+    var timings by mutableStateOf(emptyList<Pair<Int, SongTiming>>())
 
     /**
      * How long playing at [speedPercent] of the song's own pace takes from where the song is to where it can scroll no

@@ -34,7 +34,8 @@
 - **A later `{tempo}` / `{time}` starts a page of its own**, never joined into its section, even in a song that fits one
   screen, since the page is the signal; a read-only timing line stands in its place; the rest of the section is headed
   by its fold toggle alone, folded under the section's key plus `~n`, so switching the Metronome feature does not
-  renumber later folds. With the feature off it is joined over like a `{transpose}`.
+  renumber later folds. With the feature off it is joined over like a `{transpose}`, and only remembered beside the
+  sections (`SongLyricsModel.joinedTimings`, the section each is in force from), for a song scrolling by itself.
 - A timing line with no song line after it is dropped; a change before the first line starts no page.
 
 ### Fold keys

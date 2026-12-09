@@ -47,11 +47,10 @@ import com.pandulapeter.campfire.presentation.ui.rendering.MAX_CUT_SECTION_COUNT
  * heads the song's first section then ([RenderSection.Metadata.instrumentPill]), since it is what brings the diagrams
  * back.
  * @param notationChords How the chords over the lyrics are named, which an engraved ABC tune's chord symbols follow.
- * @param shapesKey The key of the shapes the page names its chords by under a capo, which the dock's key chip names
- * ("Em", "Capo 2"); null where the chords are named as they sound (see `ShapeNames`).
- * @param isCapoShown False where the key chip leaves the capo out, see `SongPlayback.isCapoShownFor`.
+ * @param capoNaming How the dock's key chip names the song under a capo, see [CapoNaming].
  * @param textDirection The one direction the song's body is laid out in, whatever the interface's (see
  * `ChordProSong.textDirection`): a walk over its lyrics, so made with the model, off the main thread, rather than per frame.
+ * @param joinedTimings The changes of tempo and time signature [sections] were laid out without, see [JoinedTiming].
  */
 class SongLyricsModel(
     val song: ChordProSong,
@@ -65,8 +64,8 @@ class SongLyricsModel(
     val scaleGroups: List<SongScaleGroup> = emptyList(),
     val notationChords: NotationChordSpelling = NotationChordSpelling.AS_WRITTEN,
     val textDirection: WritingDirection = song.textDirection,
-    val shapesKey: String? = null,
-    val isCapoShown: Boolean = true,
+    val capoNaming: CapoNaming = CapoNaming(),
+    val joinedTimings: List<JoinedTiming> = emptyList(),
 ) {
 
     /** Whether some chord's shape is still to be looked for, see [withSearchedShapes]. */
@@ -88,8 +87,8 @@ class SongLyricsModel(
         scaleGroups = scaleGroups,
         notationChords = notationChords,
         textDirection = textDirection,
-        shapesKey = shapesKey,
-        isCapoShown = isCapoShown,
+        capoNaming = capoNaming,
+        joinedTimings = joinedTimings,
     )
 }
 
@@ -117,8 +116,8 @@ class SongLyricsModel(
  * its degree, and the scales themselves stay the sounding song's.
  * @param namedInferredKey [inferredKey] in the frame of [namedSong].
  * @param shapesKey The key of the shapes the page names, which the dock's key chip names, see
- * [SongLyricsModel.shapesKey].
- * @param isCapoShown See [SongLyricsModel.isCapoShown].
+ * [CapoNaming.shapesKey].
+ * @param isCapoShown See [CapoNaming.isCapoShown].
  * @param searchesShapes False to leave the shapes only the search finds for [SongLyricsModel.withSearchedShapes], for a
  * model built on the main thread.
  * @param suggestsScales Whether the scales the song is played over are worked out ([songScaleGroupsOf]), for its Scales
@@ -191,8 +190,9 @@ fun prepareSongLyrics(
             sectionBlocks = if (song.blocks.size == standardSong.blocks.size) shownSectionBlocks(fitted, sections, sectionBlocks) else emptyList(),
         ) else emptyList(),
         notationChords = notationChords,
-        shapesKey = shapesKey,
-        isCapoShown = isCapoShown,
+        capoNaming = CapoNaming(shapesKey = shapesKey, isCapoShown = isCapoShown),
+        // The budget only ever cuts the song's end off, so the sections left are still counted as the ranges are.
+        joinedTimings = if (showsTiming) emptyList() else joinedTimingsOf(song.blocks, sectionBlocks).filter { it.section < sections.size },
     )
 }
 

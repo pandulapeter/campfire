@@ -47,7 +47,7 @@ internal fun rememberShownSections(
         songSections,
         model.song.metadata,
         model.shouldShowChords,
-        model.isCapoShown,
+        model.capoNaming.isCapoShown,
         shouldShowTempo,
         isSongInfoEditable,
     ) {
@@ -55,7 +55,7 @@ internal fun rememberShownSections(
             sections = songSections,
             metadata = model.song.metadata,
             shouldShowChords = model.shouldShowChords,
-            isCapoShown = model.isCapoShown,
+            isCapoShown = model.capoNaming.isCapoShown,
             shouldShowTempo = shouldShowTempo,
             isSongInfoEditable = isSongInfoEditable,
         )
