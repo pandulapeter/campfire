@@ -923,6 +923,18 @@ unlabelled grid is named by its section's label before its kind, and a recall of
 A section is addressed for writing by its index among the sections the file writes once (`LyricSection.section`, the
 parser's own `SectionGroup`s), so the writer never re-derives where a section begins.
 
+**Built (part 2 of 3: the song's screen, the preview, and the PDF):** a sung section's heading has the play and groove
+chips (`BackingPlace.Sung` through `GridBacking`, `headedBackingPlace`; the groove picker writes through `pickSung`);
+the chord heard is lit behind its name (`SongSungLines.heardAt`, by the bar and the beat over the meter's beats, matched
+once per song; `SungChordLight`); the page follows the lyric line (`SungLine`, `SongRows.sungLines`, `pieceOf`), a
+section whose chords do not match from its first line, a silence by the chord before it; hidden grids are left out of
+the render sections and the print rows, a section of nothing else with its heading. Decided in building: a line is
+named by its index among its section's lines as written, through every piece and afresh in a recall, so lyrics-only
+mode and trimmed blanks move nothing (a line the page leaves out is followed by the one before it); a recalled chorus
+is followed to its own place (`SongHeardBar.occurrence`) but lit in both, sharing the ordinal; the chips go on a
+section's first piece only; a comment inside a hidden grid goes with it, others of an emptied section stay. Tests:
+`SongSungLinesTest`, `SungLinePlacesTest`, `RenderSectionsTest`, `PrintLayoutTest`, and `SongSungOverGridTest` (UI).
+
 **Reaches step 10:** a span is a play, so a sung section's tempo is the one in force at its own place and its meter its
 grid's; the directive stands inside its section, so the section edits that must learn to carry `{tempo}` and `{time}`
 lines have nothing to carry for it. A song's `chain` has no use left (the lyric sections are the chain), which settles

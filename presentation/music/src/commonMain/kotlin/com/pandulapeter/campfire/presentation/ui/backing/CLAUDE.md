@@ -47,7 +47,9 @@ rules are `ui/metronome/CLAUDE.md`'s).
   each grid's and sung section's groove (`grooveOfSung`) and finds the loop's bar among the drawn ones (`SongHeardBar.sung`:
   a grid lights only where `sung` is null; `firstBarOf` counts a grid's own place, `firstBarOfSung` a sung section's);
   a section's groove picked there is written at once (`SongSectionGrooves`, `withSectionGroove`, `withSungGroove`). A
-  chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`). The play mark
+  chip names a grid's `environments` or a sung section (`SongBackingSection.sung`, `songSectionPlayStateOf`). What is heard
+  in a sung section (`SongSungLines.heardAt`: its line, its chord by the beat, which play of it) is matched once per song
+  (`SongGridBacking.sungLines`, `ChordProSungBars`). The play mark
   (`BackingPlayMark`, `backingPlayStateOf`) shows the wait for the first beat and the count-in, on both screens.
 
 ## The draft

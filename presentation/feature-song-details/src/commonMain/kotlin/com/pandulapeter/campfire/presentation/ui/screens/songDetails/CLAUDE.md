@@ -144,16 +144,17 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 
 ## A song's backing
 
-With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids play the song's backing
-and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
+With Backing tracks on, never in an import preview (`SongPageBacking.kt`): each page's grids, and its lyric sections
+sung over one, play the song's backing and pick their sections' grooves (`ui/songView`, `ui/backing`); the pager resting on another song stops it. The groove
 picker (`SongGroovePickerHost`) offers Edit backing; read only mode only plays.
 
-- **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `SongGridBacking.firstBarOf`):
+- **A section's play chip plays the song from there** (`SongBackingSection`, its first bar `firstBarOf`/`firstBarOfSung`):
   the count-in, then that section, the whole song still the loop, round to its start after its last bar. Pressed while
   the song plays, another section's chip moves it there at the next bar line, with no count-in (the player is in time);
   only the chip of the section heard shows stop, the one pressed the wait until its first bar is heard
   (`songSectionPlayStateOf`, tested).
-- **The page follows the line heard** (`BackingFollowEffect`; the line found by `SongRows.pieceOfGridLine`): only once
+- **The page follows the line heard** (`BackingFollowEffect`; a grid line or a sung one, found by `SongRows.pieceOf`;
+  a sung section whose chords do not match its grid's is followed from its first line): only once
   it is out of view, as `backingFollowTargetOf` decides (tested): in pages the page turns to the stop holding it (or, in
   a stop taller than the screen, to the line under the top fade), in one column the line is kept between the top fade and
   three quarters down, brought a third of the way down when it leaves; each move animated as a pedal's step is.

@@ -23,6 +23,10 @@
   capo, tempo, and time line (the section where nothing else is). **A section left with no line keeps its heading**, the
   singer's cue for an instrumental part; only one that is nothing but notation (ABC, LilyPond, SVG) goes whole.
 - A comment's bracketed chords are transposed and colored, as in the editor.
+- **A hidden grid's lines are left out here** (`prepareForDisplay`), never from the song; a section of nothing else goes
+  whole, its notes about the grid with it. A section sung over a grid carries its ordinal (`RenderSection.Lines.sung`,
+  its first piece only) and each drawn line its `SungLine`: its index among the section's lines as written, counted on
+  through its pieces and afresh in a recall, whatever lyrics-only mode or trimmed blanks leave out.
 - **A picture is a unit of its own** (`RenderSection.Image`), never joined, cut, or folded, kept in lyrics-only mode; one
   written inside a section cuts it, the rest headed by its fold toggle alone. Its size is part of it (null while read),
   so a picture added measures it again and keys it afresh (it fades in).

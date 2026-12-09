@@ -64,11 +64,17 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   a groove chip after it, as tall as the heading (`GridBackingControls`; read only mode keeps play alone, naming an
   unlabelled grid chevron-less to hold it), and the bar heard is lit, read only by the line's drawing (`GridBarLight`).
   A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
-  heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section
-  (`headedGridEnvironments`), so a verse charted a row over each line grooves as one verse. A card's title keeps the
-  chips to its line (`isTight`), so no heading grows. A play chip plays the song from its section; only the section
-  heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`). The rows say where each grid line is drawn
-  (`SongRows.gridLines`, the first place of a recalled chorus's), so the page can follow the line heard.
+  heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section,
+  so a verse charted a row over each line grooves as one verse; a lyric section sung over a grid is headed so too
+  (`headedBackingPlace`, a `BackingPlace`). A card's title keeps the chips to its line (`isTight`). Only the section
+  heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`).
+- **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
+  `GridBarLight`; `GridBacking.heardSung`), none where the section's chords do not match its grid's. A line is named
+  as the backing names it (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled
+  chorus's first place) and each sung line is drawn (`sungLines`, every play's place), so the page follows the line
+  heard (`BackingHeardLine`, `SongRows.pieceOf`).
+- **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the preview, the PDF), and a section of
+  nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is placed
   right before it is decoded; it is fitted to `LocalSongImageRoom`, the page's room less a row gap (a rest shows that
   much of a row), which joins the measurements' keys only in a song holding a picture. Selecting it opens the viewer;
