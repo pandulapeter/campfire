@@ -26,11 +26,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
-import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlayback
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingSection
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
-import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
+import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
@@ -113,15 +113,30 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
     val playingSong = controls.playback.song.collectAsStateWithLifecycle()
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
+    val pending = controls.playback.pending.collectAsStateWithLifecycle()
     return remember(controls, grids, page.fileName) {
         fun heardBeatOfThisSong(): MetronomeBeat? = heardBeat.value.takeIf { playingSong.value == page.fileName }
+        fun litBar() = heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt)
+        fun playStateOf(environments: List<Int>) = songSectionPlayStateOf(
+            environments = environments,
+            isThisSong = playingSong.value == page.fileName,
+            isPlaying = isPlaying.value,
+            heardBeat = heardBeat.value,
+            heardEnvironment = litBar()?.environment,
+            pending = pending.value,
+        )
         GridBacking(
-            playState = {
-                if (playingSong.value == page.fileName) backingPlayStateOf(isPlaying.value, heardBeat.value) else BackingPlayState.Stopped
-            },
-            litBar = { heardBeatOfThisSong()?.accompanimentBar?.let(grids::heardAt) },
+            playStateOf = ::playStateOf,
+            litBar = ::litBar,
             grooveOf = { environment -> grids.grooves[environment] },
-            onPlayStop = { currentPage.let { controls.playback.toggle(it.fileName, it.text, it.playback) } },
+            onPlayStop = { environments ->
+                val current = currentPage
+                val firstBar = grids.firstBarOf(environments)
+                when {
+                    playStateOf(environments).isStoppable -> controls.playback.stop(current.fileName)
+                    firstBar != null -> controls.playback.play(current.fileName, current.text, current.playback, SongBackingSection(environments, firstBar))
+                }
+            },
             onGrooveSelected = if (controls.canPickGrooves) {
                 { environments ->
                     environments.firstOrNull()?.let(grids.grooves::get)?.let { groove ->

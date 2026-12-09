@@ -1,0 +1,110 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
+import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
+import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
+import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
+import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class SongBackingPlaybackTest {
+
+    private val metronome = RecordingMetronome()
+    private val playback = SongPlayback(
+        transposition = 0,
+        capo = EffectiveCapo(fret = 0, songFret = 0),
+        tempo = EffectiveTempo(bpm = 90, source = EffectiveTempo.Source.DEFAULT, songBpm = 90),
+    )
+    private val text = listOf(
+        "{title: Invented}",
+        "{x_campfire_backing: Test}",
+        "{x_campfire_style: name=\"Test\" time=\"4/4\"}",
+        "{x_campfire_track: bass: R . 5 .}",
+        "{start_of_grid: Verse}",
+        "| C . . . | G . . . |",
+        "{end_of_grid}",
+        "{start_of_grid: Chorus}",
+        "| F . . . | C . . . |",
+        "{end_of_grid}",
+    ).joinToString("\n")
+    private val chorus = SongBackingSection(environments = listOf(1), firstBar = 2)
+
+    @Test
+    fun `a section played from silence starts the song’s backing at its first bar`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, chorus)
+        assertEquals("song.cho", songBacking.song.value)
+        assertEquals(2, metronome.starts.single().accompaniment?.startBar)
+        assertEquals(chorus, songBacking.pending.value)
+    }
+
+    @Test
+    fun `a section played while the song plays moves it there at the next bar line`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, SongBackingSection(environments = listOf(0), firstBar = 0))
+        songBacking.play("song.cho", text, playback, chorus)
+        val (moved, fromNextBar) = metronome.updates.last()
+        assertTrue(fromNextBar)
+        assertEquals(2, moved.accompaniment?.startBar)
+        assertEquals(1, metronome.starts.size)
+    }
+
+    @Test
+    fun `the section pressed is pending until its first bar is heard`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, chorus)
+        metronome.beats.emit(beat(bar = null))
+        assertEquals(chorus, songBacking.pending.value)
+        metronome.beats.emit(beat(bar = 2))
+        assertNull(songBacking.pending.value)
+    }
+
+    @Test
+    fun `stopping lets go of the song and the section pressed`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, chorus)
+        songBacking.stop("other.cho")
+        assertEquals("song.cho", songBacking.song.value)
+        songBacking.stop("song.cho")
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.pending.value)
+        assertEquals(1, metronome.stops)
+    }
+
+    private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
+
+    private fun TestScope.songBacking() = SongBackingPlayback(
+        scope = backgroundScope,
+        player = BackingPlayer(
+            scope = backgroundScope,
+            metronome = metronome,
+            userPreferences = MutableStateFlow(testPreferences()),
+            mixer = MutableStateFlow(BackingMixer()),
+            clickPattern = { MetronomePattern(bpm = 100) },
+            isClickOfItsOwn = { true },
+            beatLevelsOf = { it.defaultBeatLevels() },
+            arrangingDispatcher = UnconfinedTestDispatcher(testScheduler),
+            arrange = ::backingLoopOf,
+        ),
+    )
+}

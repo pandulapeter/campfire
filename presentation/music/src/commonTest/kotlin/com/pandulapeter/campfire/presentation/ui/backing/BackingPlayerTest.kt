@@ -389,6 +389,47 @@ class BackingPlayerTest {
         assertTrue(metronome.playback.value is MetronomePlayback.Playing)
     }
 
+    @Test
+    fun `a backing started from a later bar starts the engine there after its count-in`() = runTest(UnconfinedTestDispatcher()) {
+        player().start(BackingSource(text = draft("C . . .", "G . . .", "D . . .")), startBar = 2)
+        val accompaniment = metronome.starts.single().accompaniment!!
+        assertEquals(2, accompaniment.startBar)
+        assertEquals(1, accompaniment.countInBars)
+    }
+
+    @Test
+    fun `a playing backing moved to another bar goes there at the next bar line with no count-in and keeps it through later updates`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val player = player()
+            player.start(draft("C . . .", "G . . .", "D . . ."))
+            player.moveTo(2)
+            val (moved, fromNextBar) = metronome.updates.single()
+            assertTrue(fromNextBar)
+            assertEquals(2, moved.accompaniment?.startBar)
+            assertEquals(0, moved.accompaniment?.countInBars)
+            player.update(draft("C . . .", "G . . .", "E . . ."))
+            assertEquals(2, metronome.updates.last().first.accompaniment?.startBar)
+            player.stop()
+            player.start(draft("C . . ."))
+            assertEquals(0, metronome.starts.last().accompaniment?.startBar)
+        }
+
+    @Test
+    fun `a backing moved while it is still being arranged starts at the bar moved to`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler))
+        player.start(draft("C . . .", "G . . ."))
+        player.moveTo(1)
+        assertTrue(metronome.updates.isEmpty())
+        runCurrent()
+        assertEquals(1, metronome.starts.single().accompaniment?.startBar)
+    }
+
+    @Test
+    fun `moving a backing that does not play does nothing`() = runTest(UnconfinedTestDispatcher()) {
+        player().moveTo(3)
+        assertTrue(metronome.updates.isEmpty() && metronome.starts.isEmpty())
+    }
+
     private fun TestScope.player(
         preferences: UserPreferences = testPreferences(),
         arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),

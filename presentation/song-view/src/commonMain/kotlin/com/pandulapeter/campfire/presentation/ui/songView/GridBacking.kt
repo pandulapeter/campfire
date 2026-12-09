@@ -22,24 +22,26 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 
 /**
- * A song's backing as its grids show it on song details: each grid's head plays and stops the song's backing and names
- * the groove it plays, and the bar heard is lit. Song details provides one ([LocalGridBacking]) for a song with a grid
+ * A song's backing as its grids show it on song details: each grid's head plays the song's backing from there (or stops
+ * it where that section is the one heard) and names the groove it plays, and the bar heard is lit. Song details provides one ([LocalGridBacking]) for a song with a grid
  * that has a chord; the editor's preview and the PDF have none.
  *
- * [playState] and [litBar] read state, and are read only where they are drawn (the play mark, a grid line's drawing),
+ * [playStateOf] and [litBar] read state, and are read only where they are drawn (the play mark, a grid line's drawing),
  * so a beat or a bar heard recomposes nothing else.
  *
+ * @param playStateOf What the play chip of a heading standing for the grids it is handed shows (`songSectionPlayStateOf`).
  * @param grooveOf The groove the grid of an environment plays, or null for a grid that has no bar.
+ * @param onPlayStop Plays the song from the first bar of the grids it is handed, or stops it where their chip shows stop.
  * @param onGrooveSelected Opens the groove picker of the grids a heading stands for (one grid, or every lone row of a
  *   section, [headedGridEnvironments]), the pick written to each; null where the file is not to be written (read only
  *   mode), which takes the groove chips away.
  */
 @Stable
 class GridBacking(
-    val playState: () -> BackingPlayState,
+    val playStateOf: (environments: List<Int>) -> BackingPlayState,
     val litBar: () -> SongHeardBar?,
     val grooveOf: (environment: Int) -> SongGridGroove?,
-    val onPlayStop: () -> Unit,
+    val onPlayStop: (environments: List<Int>) -> Unit,
     val onGrooveSelected: ((environments: List<Int>) -> Unit)?,
 )
 

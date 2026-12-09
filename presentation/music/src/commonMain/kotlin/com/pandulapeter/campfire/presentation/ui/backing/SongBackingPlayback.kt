@@ -21,6 +21,10 @@ import kotlinx.coroutines.launch
  * played at on this device ([sourceOf]), which the file never holds. One song at a time, by its file name ([song]); the
  * player stopping any other way (its screen left, the engine stopped) lets go of it, so a song is never shown playing
  * once nothing does.
+ *
+ * Each section's play chip plays the whole song from the section's first bar ([play]), round to the song's start after
+ * its last; pressed while the song plays, it moves the playing loop there at the next bar line, the player being in time
+ * already. Until the loop is heard there, the section pressed is [pending], whose chip shows the wait.
  */
 class SongBackingPlayback(
     scope: CoroutineScope,
@@ -32,18 +36,35 @@ class SongBackingPlayback(
     /** The file name of the song whose backing plays (or is starting), null while none does. */
     val song: StateFlow<String?> = _song.asStateFlow()
 
-    /** Starts the backing of the song [fileName], or stops it where it plays; the song's text and playback are [text] and [playback]. */
-    fun toggle(fileName: String, text: String, playback: SongPlayback) {
+    private val _pending = MutableStateFlow<SongBackingSection?>(null)
+
+    /** The section a press started the backing from or moved it to, until its first bar is heard; null otherwise. */
+    val pending: StateFlow<SongBackingSection?> = _pending.asStateFlow()
+
+    /**
+     * Plays the backing of the song [fileName] from [section]'s first bar, the song's text and playback being [text] and
+     * [playback]: from silence where it does not play (another song's stopped first), else by moving the playing loop.
+     */
+    fun play(fileName: String, text: String, playback: SongPlayback, section: SongBackingSection) {
         if (_song.value == fileName && player.isPlaying.value) {
-            println("Song backing stopped")
-            stop()
+            println("Song backing moved to grid ${section.environments.firstOrNull()}, bar ${section.firstBar}")
+            _pending.value = section
+            player.moveTo(section.firstBar)
             return
         }
         // Another song's would otherwise be updated to this one's text rather than started over.
         if (player.isPlaying.value) player.stop()
-        println("Song backing played")
+        println("Song backing played from grid ${section.environments.firstOrNull()}, bar ${section.firstBar}")
         _song.value = fileName
-        player.start(sourceOf(text, playback))
+        _pending.value = section
+        player.start(sourceOf(text, playback), startBar = section.firstBar)
+    }
+
+    /** Stops the backing of the song [fileName]; nothing where another plays. */
+    fun stop(fileName: String) {
+        if (_song.value != fileName) return
+        println("Song backing stopped")
+        stop()
     }
 
     /** Hands the playing backing of [fileName] its new [text] or [playback], heard from the next beat; nothing where another plays. */
@@ -62,11 +83,32 @@ class SongBackingPlayback(
 
     private fun stop() {
         _song.value = null
+        _pending.value = null
         player.stop()
     }
 
+    /** Lets go of the song and the section pressed however the player stops. */
+    private fun startFollowingPlayer(scope: CoroutineScope) = scope.launch {
+        player.isPlaying.collect { isPlaying ->
+            if (!isPlaying) {
+                _song.value = null
+                _pending.value = null
+            }
+        }
+    }
+
+    /** Lets go of the section pressed once its first bar is heard, so its chip shows the loop playing there. */
+    private fun startFollowingBars(scope: CoroutineScope) = scope.launch {
+        player.heardBeat.collect { beat ->
+            val bar = beat?.accompanimentBar ?: return@collect
+            val bars = player.loop.value?.accompaniment?.bars ?: return@collect
+            if (_pending.value?.firstBar?.mod(bars) == bar) _pending.value = null
+        }
+    }
+
     init {
-        scope.launch { player.isPlaying.collect { isPlaying -> if (!isPlaying) _song.value = null } }
+        startFollowingPlayer(scope)
+        startFollowingBars(scope)
     }
 
     companion object {

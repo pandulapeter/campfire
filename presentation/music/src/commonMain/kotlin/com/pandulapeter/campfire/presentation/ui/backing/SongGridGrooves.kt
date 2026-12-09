@@ -32,6 +32,9 @@ data class SongGridBacking(
 
     /** The bar heard at the loop's bar [loopBar], or null where the loop holds none. */
     fun heardAt(loopBar: Int): SongHeardBar? = heard.takeIf { it.isNotEmpty() }?.let { it[loopBar.mod(it.size)] }
+
+    /** The loop's bar the first of the grids [environments] starts at, or null where none of them has a bar heard. */
+    fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.environment in environments }.takeIf { it >= 0 }
 }
 
 /** A bar as it is heard, named by its grid, its written line, and its index there, as the drawn ones are. */

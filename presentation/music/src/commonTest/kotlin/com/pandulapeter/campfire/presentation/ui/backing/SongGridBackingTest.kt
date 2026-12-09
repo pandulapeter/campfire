@@ -72,6 +72,10 @@ class SongGridBackingTest {
         assertEquals(SongHeardBar(environment = 0, line = 1, bar = 0), backing.heardAt(2))
         assertEquals(SongHeardBar(environment = 1, line = 0, bar = 0), backing.heardAt(3))
         assertEquals(SongHeardBar(environment = 0, line = 0, bar = 0), backing.heardAt(4))
+        assertEquals(0, backing.firstBarOf(listOf(0)))
+        assertEquals(3, backing.firstBarOf(listOf(1)))
+        assertEquals(3, backing.firstBarOf(listOf(2, 1)))
+        assertEquals(null, backing.firstBarOf(listOf(5)))
     }
 
     @Test

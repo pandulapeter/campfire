@@ -118,6 +118,13 @@ class BackingPlayer(
         _trackMix.value = _trackMix.value.change()
     }
 
+    /**
+     * The loop's bar the backing started at or was last moved to ([start], [moveTo]), handed with every pattern the engine
+     * is given while it plays: an update from the next beat made while a move waits for its bar line replaces that move's
+     * pattern, and would otherwise take it back. The engine reads it only where the loop starts (`Accompaniment.startBar`).
+     */
+    private var startBar = 0
+
     /** Whether the engine carries a loop of this player's, which is when the click's layer is the backing's to toggle. */
     val isOnEngine get() = _loop.value != null
 
@@ -128,10 +135,24 @@ class BackingPlayer(
      */
     fun start(text: String) = start(BackingSource(text = text))
 
-    fun start(source: BackingSource) {
+    /** Plays [source] as [start] does, from the loop's bar [startBar] (a song's later section), the whole loop played on from there. */
+    fun start(source: BackingSource, startBar: Int = 0) {
         if (_isPlaying.value) return update(source)
         _isPlaying.value = true
+        this.startBar = startBar
         request(source)
+    }
+
+    /**
+     * Moves the backing that plays to the loop's bar [startBar] at the next bar line, with no count-in, the player being
+     * in time already; one still being arranged starts there instead. Nothing while none plays.
+     */
+    fun moveTo(startBar: Int) {
+        if (!_isPlaying.value) return
+        this.startBar = startBar
+        val loop = _loop.value ?: return
+        println("Backing moved to another bar")
+        metronome.update(clickPattern().withBacking(loop, _isClickSounding.value), fromNextBar = true)
     }
 
     /** Plays [text] instead of what plays, from the next beat, the loop keeping its place; ignored while nothing plays. */
@@ -199,6 +220,7 @@ class BackingPlayer(
         _loop.value = null
         _isClickSounding.value = isClickChosen
         hasJoinedClick = false
+        startBar = 0
         _heardBeat.value = null
         requests.value = null
     }
@@ -207,7 +229,7 @@ class BackingPlayer(
         bpm = loop.bpm,
         timeSignature = loop.timeSignature,
         beatLevels = if (timeSignature == loop.timeSignature) beatLevels else beatLevelsOf(loop.timeSignature),
-        accompaniment = loop.accompaniment.copy(countInBars = countInBars),
+        accompaniment = loop.accompaniment.copy(countInBars = countInBars, startBar = startBar),
         isClickSounding = isClickSounding,
     )
 
@@ -236,7 +258,8 @@ class BackingPlayer(
         _loop.value = loop
         println(
             "Backing started: ${loop.styleKind.name.lowercase()} style, ${loop.timeSignature}, ${loop.accompaniment.bars} bars, " +
-                if (isJoiningClick) "joining the click" else "$countInBars bars counted in",
+                (if (isJoiningClick) "joining the click" else "$countInBars bars counted in") +
+                if (startBar != 0) ", from bar $startBar" else "",
         )
         val pattern = clickPattern().withBacking(loop, isClickSounding, countInBars = countInBars)
         if (isJoiningClick) metronome.update(pattern, fromNextBar = true) else metronome.start(pattern)

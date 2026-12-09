@@ -55,8 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 
 /**
- * What stands after a grid's heading on song details ([LocalGridBacking]): play and stop of the song's backing, its mark
- * also the wait for the first beat and the count-in, and the groove the grid's section plays, which opens its picker
+ * What stands after a grid's heading on song details ([LocalGridBacking]): play of the song's backing from the heading's
+ * section, or stop where that section is the one heard, its mark also the wait for the first bar (the count-in's beat), and the groove the grid's section plays, which opens its picker
  * (not in read only mode). Both are chips no taller than the heading they stand beside, so the section is as tall with
  * them as without them and the song takes no page more; they come and go travelling sideways.
  *
@@ -87,7 +87,7 @@ internal fun GridBackingControls(
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayChip(backing = shownBacking, style = style, verticalPadding = verticalPadding)
+            PlayChip(backing = shownBacking, environments = environments, style = style, verticalPadding = verticalPadding)
             val onGrooveSelected = shownBacking.onGrooveSelected
             AnimatedVisibility(
                 visible = onGrooveSelected != null && environments.isNotEmpty(),
@@ -105,14 +105,18 @@ internal fun GridBackingControls(
     }
 }
 
-/** Play and stop of the song's backing, its mark read from the player only here, so a beat recomposes nothing else. */
+/**
+ * Play of the song's backing from the grids [environments], or stop, its mark read from the player only here, so a beat
+ * recomposes nothing else.
+ */
 @Composable
 private fun PlayChip(
     backing: GridBacking,
+    environments: List<Int>,
     style: TextStyle,
     verticalPadding: Dp,
 ) {
-    val playState by remember(backing) { derivedStateOf(backing.playState) }
+    val playState by remember(backing, environments) { derivedStateOf { backing.playStateOf(environments) } }
     val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
     CampfireTooltip(label = label) {
         // Pressed through its content rather than the surface's own click, which would grow it to the 48 dp touch target
@@ -125,7 +129,7 @@ private fun PlayChip(
             BackingPlayMark(
                 modifier = Modifier
                     .semantics { contentDescription = label }
-                    .clickable(role = Role.Button, onClick = backing.onPlayStop)
+                    .clickable(role = Role.Button, onClick = { backing.onPlayStop(environments) })
                     .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = verticalPadding),
                 state = playState,
                 size = lineHeightOf(style),
