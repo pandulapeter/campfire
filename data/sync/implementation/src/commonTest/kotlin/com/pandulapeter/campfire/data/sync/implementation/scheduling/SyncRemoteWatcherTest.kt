@@ -303,6 +303,23 @@ class SyncRemoteWatcherTest {
         assertContentEquals(TWO, world.local.files[song(2)])
     }
 
+    /** Safari drops a silent request at about a minute: such a poll was held, and the link carried it. */
+    @Test
+    fun `a poll lost after most of a minute is asked again at once`() = runTest {
+        val world = world(localFiles = mapOf(song(1) to ONE))
+        world.provider.awaitAnswers.add {
+            delay(50.seconds)
+            throw SyncNetworkException("The browser gave up on the request.")
+        }
+        world.synchronizeAndWatch()
+        advanceTimeBy(30.seconds)
+
+        world.provider.writeElsewhere(song(2), TWO)
+        advanceTimeBy(20.seconds + AUTOMATIC_RUN_DELAY + MARGIN)
+
+        assertEquals(2, world.runs.count)
+    }
+
     @Test
     fun `a poll lost soon after it was sent is asked again after a moment and less often while it keeps failing`() = runTest {
         val world = world(localFiles = mapOf(song(1) to ONE))

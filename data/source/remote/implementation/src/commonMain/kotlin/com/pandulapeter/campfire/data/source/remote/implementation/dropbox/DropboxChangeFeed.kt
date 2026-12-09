@@ -101,12 +101,13 @@ internal class DropboxChangeFeed(
         const val LONGPOLL_URL = "https://notify.dropboxapi.com/2/files/list_folder/longpoll"
 
         /**
-         * How long Dropbox is asked to hold a `longpoll` open when nothing changes: about fifteen small requests an hour
-         * while the app is in front. Not Dropbox's maximum of eight minutes, since a connection that sits silent for
-         * longer than about five is dropped by many mobile carriers' address translation without either side hearing
-         * of it, and a change would then wait for the call's own bound below to be noticed.
+         * How long Dropbox is asked to hold a `longpoll` open when nothing changes: about fifteen to twenty small requests
+         * an hour while the app is in front. Not Dropbox's maximum of eight minutes, since a connection that sits silent
+         * for longer than about five is dropped by many mobile carriers' address translation without either side hearing
+         * of it, and a change would then wait for the call's own bound below to be noticed. Dropbox adds up to a minute
+         * and a half of its own (104 s measured), so a quiet poll lasts up to about 284 s, still under those five.
          */
-        const val LONGPOLL_TIMEOUT_SECONDS = 240
+        const val LONGPOLL_TIMEOUT_SECONDS = 180
 
         /**
          * The wait Dropbox was asked for, the minute and a half it documents adding, with half a minute for the network,

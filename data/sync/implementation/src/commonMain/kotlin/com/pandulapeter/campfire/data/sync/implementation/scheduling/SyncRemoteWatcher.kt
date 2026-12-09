@@ -53,10 +53,10 @@ internal class SyncRemoteWatcher(
                 val hasChanges = try {
                     point.folder.awaitChanges(cursor)
                 } catch (exception: SyncNetworkException) {
-                    // Held for a minute and then lost - the far end closing a quiet poll, the call's own bound, a
+                    // Held for a while and then lost - the far end closing a quiet poll, the call's own bound, a
                     // connection that went silent, a middlebox at its idle limit - so the link carried it, and the next
                     // poll, asked at once with the same cursor, reports whatever came meanwhile. A poll can be held this
-                    // long at most once a minute.
+                    // long at most once every HELD_POLL.
                     if (askedAt.elapsedNow() < HELD_POLL) throw exception
                     environment.logger.log("Sync feed: a poll held for ${askedAt.elapsedNow().inWholeSeconds}s was lost, asking again")
                     failures = 0
@@ -121,8 +121,10 @@ internal class SyncRemoteWatcher(
         /**
          * How long a poll has to have been open for its failure to count as the service holding it and then losing it
          * rather than as the link failing: past the 20 s connect timeout of the engines that have one, well short of the
-         * minutes a quiet folder's poll is held. Such a poll is asked again at once, which can repeat at most this often.
+         * minutes a quiet folder's poll is held, and short of the minute after which Safari (WebKit) drops a silent
+         * request, so that a poll it drops so is held too. Such a poll is asked again at once, which can repeat at most
+         * this often.
          */
-        val HELD_POLL: Duration = 1.minutes
+        val HELD_POLL: Duration = 45.seconds
     }
 }
