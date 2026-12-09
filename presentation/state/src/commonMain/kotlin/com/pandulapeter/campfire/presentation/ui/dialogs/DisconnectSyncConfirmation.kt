@@ -40,8 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.sync.failedDisconnectConfirmati
  * the devices still syncing with this one; elsewhere it is the dialog it always was. While anything is shared it offers to
  * stop sharing everything first, since the account's links otherwise work on, frozen, until it is connected again: the
  * disconnect then waits for every share to stop, and does not happen where one could not be (the snackbar says why). A
- * failed connection ([DialogType.DisconnectSync.accountName] null) cannot reach its shares to stop them, so it says what
- * becomes of them without that offer.
+ * failed connection ([DialogType.DisconnectSync.accountName] null) cannot reach its shares to stop them, nor leave the note a
+ * move leaves, so it says what becomes of them without either offer.
  */
 @Composable
 fun DisconnectSyncConfirmation(
@@ -52,6 +52,8 @@ fun DisconnectSyncConfirmation(
 ) {
     val hasShares = shareLinkController.shares.collectAsStateWithLifecycle().value.isNotEmpty()
     val isStopSharingOffered = hasShares && dialog.accountName != null
+    // A failed connection's note would go up with the refused credentials, so a move could only ever fail.
+    val isMoveOffered = syncController.isMoveOffered && dialog.accountName != null
     var isStopSharingChosen by rememberSaveable { mutableStateOf(false) }
     val disconnect = { isMoving: Boolean ->
         if (isStopSharingOffered && isStopSharingChosen) {
@@ -76,12 +78,12 @@ fun DisconnectSyncConfirmation(
             } else {
                 ""
             } +
-            if (syncController.isMoveOffered) " " + stringResource(Res.string.settings_sync_disconnect_move_hint) else "",
+            if (isMoveOffered) " " + stringResource(Res.string.settings_sync_disconnect_move_hint) else "",
         confirmLabel = stringResource(Res.string.settings_sync_disconnect),
         onDismiss = onDismiss,
         onConfirm = { disconnect(false) },
         // A disconnect as much as the confirm button is, so it looks like one.
-        extraButton = if (syncController.isMoveOffered) {
+        extraButton = if (isMoveOffered) {
             {
                 TextButton(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),

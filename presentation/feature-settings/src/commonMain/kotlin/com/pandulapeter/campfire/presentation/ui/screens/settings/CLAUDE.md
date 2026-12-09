@@ -84,11 +84,13 @@ layouts crossfade across the breakpoint, as do the wide layout's pages.
   drawn as the invitation with the reason. While its credentials are stored (`ConnectionFailed.isStored`) it offers
   only the failed service (`providersToConnect`, `ui/sync`) and, with two services, Disconnect, which forgets them and
   brings the other row back: switching is Disconnect, then Connect. It asks the connected Disconnect's confirmation,
-  naming only the service and offering no stop of the shares it cannot reach. A first connection that failed stored
+  naming only the service and offering neither a stop of the shares it cannot reach nor a move, whose note would go
+  up with the refused credentials. A first connection that failed stored
   nothing, so every service is offered and there is no Disconnect. Connecting is left through Cancel whether or not the
   attempt still runs (on the web it never does).
 - A disconnect still going after its confirmation closed (a move's note waits on the network) says "Disconnecting…" on
-  the status line, and the rows acting on the account are disabled until it ends (`SyncController.isDisconnecting`).
+  the status line, and the rows acting on the account, and a failed connection's Connect rows, are disabled until it
+  ends (`SyncController.isDisconnecting`): a connection started meanwhile would be forgotten by it.
 - A build with no key says so instead of offering a button that can't work.
 - A finished run shows how long ago (recomputed when the words would change), never a count of what moved.
 - Another device's move shows under the account with its day and "Keep syncing here" (`LibraryMovedSettings`). The

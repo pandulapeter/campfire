@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.painterResource
  * service, since another's would replace them, and, where the build has a second service to switch to
  * ([isSwitchOffered]), Disconnect, which forgets them once the Disconnect confirmation is answered. The other service's
  * row comes back once they are forgotten. A first connection that failed stored nothing, so it offers every service and
- * nothing to disconnect. Disconnect takes no clicks while one is going ([isDisconnecting]).
+ * nothing to disconnect. Neither Disconnect nor Connect takes clicks while a disconnect is going ([isDisconnecting]).
  */
 @Composable
 internal fun ColumnScope.DisconnectedSyncSettings(
@@ -52,6 +52,8 @@ internal fun ColumnScope.DisconnectedSyncSettings(
             ActionListItem(
                 title = stringResource(shown.connectLabel),
                 icon = painterResource(Res.drawable.ic_cloud),
+                // A connection started under a running disconnect would be forgotten by it, its consent page still open.
+                isEnabled = !isDisconnecting,
                 onClick = { onConnectSyncProvider(shown, completionPage) },
             )
         }

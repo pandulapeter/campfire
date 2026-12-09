@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_connection
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_failed_google_drive
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect_confirmation_google_drive
+import com.pandulapeter.campfire.presentation.resources.settings_sync_move
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
@@ -117,6 +118,8 @@ internal class SyncProviderPickerTest {
             // Asked first, as the connected Disconnect is: forgetting the credentials also forgets the shares' mirror.
             waitUntilShown(hasText(string(Res.string.settings_sync_disconnect_confirmation_failed_google_drive), substring = true))
             assertEquals(null, repository.disconnectedAsMove)
+            // A move's note would go up with the refused credentials, so it is not offered.
+            onNode(hasText(string(Res.string.settings_sync_move)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
             onNode(hasText(string(Res.string.settings_sync_connect_dropbox))).assertDoesNotExist()
             tap(disconnect and hasAnyAncestor(isDialog()))
 
