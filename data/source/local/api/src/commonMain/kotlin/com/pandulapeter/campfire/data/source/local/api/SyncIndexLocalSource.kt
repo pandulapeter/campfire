@@ -48,4 +48,14 @@ interface SyncIndexLocalSource {
     suspend fun isArrivingFromMove(): Boolean
 
     suspend fun setArrivingFromMove(isArriving: Boolean)
+
+    /**
+     * The ids of the moved library notes this device left as it moved away from a folder, newest last, so that coming
+     * back to one it withdraws its own note there (`LibraryMovedNotes`): a device connecting to that folder later would
+     * otherwise be told the library moved away from the folder it lives in. Kept across connections, out of the device
+     * backup, since the notes are this device's own.
+     */
+    suspend fun leftMoveNotes(): List<String>
+
+    suspend fun setLeftMoveNotes(ids: List<String>)
 }

@@ -121,6 +121,14 @@ internal class FakeSyncIndexLocalSource(
     override suspend fun setArrivingFromMove(isArriving: Boolean) {
         isArrivingFromMove = isArriving
     }
+
+    var leftMoveNotes = emptyList<String>()
+
+    override suspend fun leftMoveNotes() = leftMoveNotes
+
+    override suspend fun setLeftMoveNotes(ids: List<String>) {
+        leftMoveNotes = ids
+    }
 }
 
 /**

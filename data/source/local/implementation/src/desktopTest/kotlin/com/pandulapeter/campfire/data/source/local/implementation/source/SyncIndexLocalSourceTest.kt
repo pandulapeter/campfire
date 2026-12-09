@@ -68,6 +68,20 @@ class SyncIndexLocalSourceTest {
     }
 
     @Test
+    fun `the moved library notes this device left are read back in order and an empty list removes the file`() = runBlocking {
+        val fileStorage = JvmFileStorage(root)
+        val localSource = SyncIndexLocalSourceImpl(fileStorage)
+        assertEquals(emptyList(), localSource.leftMoveNotes())
+
+        localSource.setLeftMoveNotes(listOf("first", "second"))
+        assertEquals(listOf("first", "second"), localSource.leftMoveNotes())
+
+        localSource.setLeftMoveNotes(emptyList())
+        assertEquals(emptyList(), localSource.leftMoveNotes())
+        assertFalse(fileStorage.exists(StorageDirectory.PREFERENCES, LEFT_MOVE_NOTES_FILE_NAME))
+    }
+
+    @Test
     fun `the index is read back as it was saved, and saving none removes it`() = runBlocking {
         val localSource = SyncIndexLocalSourceImpl(JvmFileStorage(root))
         assertNull(localSource.loadSyncIndex())
@@ -83,5 +97,6 @@ class SyncIndexLocalSourceTest {
         const val INDEX = """{"files":[]}"""
         const val FORGETTING_OWED_FILE_NAME = "sync-credentials-forget-pending"
         const val ARRIVING_FROM_MOVE_FILE_NAME = "sync-arriving-from-move"
+        const val LEFT_MOVE_NOTES_FILE_NAME = "sync-left-move-notes"
     }
 }

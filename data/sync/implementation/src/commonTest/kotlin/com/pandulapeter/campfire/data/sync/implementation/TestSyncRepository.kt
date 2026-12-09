@@ -130,7 +130,7 @@ internal fun TestScope.syncRepository(
         connectivityMonitor = connectivityMonitor,
         environment = environment,
     )
-    val libraryMove = LibraryMove(syncProviders, libraryMovedNotes, runner, indexStore, stateHolder, environment)
+    val libraryMove = LibraryMove(syncProviders, libraryMovedNotes, runner, indexStore, stateHolder, stateLocalSource, environment)
     return SyncRepositoryImpl(
         syncProviders = syncProviders,
         stateHolder = stateHolder,

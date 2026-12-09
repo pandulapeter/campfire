@@ -11,7 +11,9 @@
 
 package com.pandulapeter.campfire.data.sync.implementation.connection
 
+import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.source.local.api.SyncIndexLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProviders
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.sync.implementation.SyncEnvironment
@@ -38,6 +40,7 @@ internal class LibraryMove(
     private val runner: SyncRunner,
     private val indexStore: SyncIndexStore,
     private val stateHolder: SyncStateHolder,
+    private val syncIndexLocalSource: SyncIndexLocalSource,
     private val environment: SyncEnvironment,
 ) {
 
@@ -46,13 +49,14 @@ internal class LibraryMove(
      * Called before the credentials are forgotten, which it needs. Bounded in time, since a disconnect waits for it, and
      * never throws but cancellation: the disconnect goes ahead whatever this answers. A conflict is another device writing
      * a note at the same moment, and is tried once more over it. Called under the run lock, so it must never take it: the
-     * lock is not reentrant.
+     * lock is not reentrant. A note written is remembered as this device's own, which it withdraws if it comes back.
      */
     suspend fun leaveNote(): Boolean {
         environment.logger.log("Sync: disconnecting to move the library, leaving a note in the folder")
+        val id = Uuid.random().toString()
         val bytes = LibraryMovedNote(
             version = LibraryMovedNote.VERSION,
-            id = Uuid.random().toString(),
+            id = id,
             movedAt = environment.clock.now().toEpochMilliseconds(),
         ).encode()
         val isWritten = try {
@@ -71,7 +75,12 @@ internal class LibraryMove(
             environment.logger.log("Sync: could not write the moved library note: ${exception::class.simpleName}")
             false
         }
-        if (isWritten) environment.logger.log("Sync: the moved library note was written")
+        if (isWritten) {
+            environment.logger.log("Sync: the moved library note was written")
+            environment.logger.recovering(describe = { "Could not remember the moved library note: ${it::class.simpleName}" }, fallback = {}) {
+                syncIndexLocalSource.setLeftMoveNotes((syncIndexLocalSource.leftMoveNotes() + id).takeLast(LEFT_NOTES_KEPT))
+            }
+        }
         return isWritten
     }
 
@@ -94,5 +103,8 @@ internal class LibraryMove(
 
         /** How long a disconnect waits for the note: past a slow network's two requests, short of a user giving up on it. */
         val NOTE_WRITE_BOUND = 15.seconds
+
+        /** How many of its own notes a device remembers: one per folder it moved away from, a handful at most. */
+        const val LEFT_NOTES_KEPT = 8
     }
 }

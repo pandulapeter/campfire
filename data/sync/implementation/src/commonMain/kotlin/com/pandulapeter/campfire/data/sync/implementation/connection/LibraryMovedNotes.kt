@@ -9,9 +9,11 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.connection
 
+import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.source.local.api.SyncIndexLocalSource
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
+import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.sync.implementation.SyncEnvironment
 import com.pandulapeter.campfire.data.sync.implementation.SyncIndexEntry
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
@@ -29,7 +31,12 @@ import org.koin.core.annotation.Single
  *
  * A connection made after one that ended in a move ([SyncIndexLocalSource.isArrivingFromMove]) takes the note its first
  * completed run finds as dismissed: it tells of the move this device made, or of one it was already shown. Nothing is
- * written into the folder and no date is compared, so a note another device writes later still shows.
+ * written into the folder for that and no date is compared, so a note another device writes later still shows.
+ *
+ * A note this device left itself ([SyncIndexLocalSource.leftMoveNotes]) found in a folder means it came back to the folder
+ * it moved away from: the note is withdrawn there, overwritten by one with no id (which every version reads as no note) on
+ * the condition that the folder still holds the revision read, so another device's newer note stays. Tried again by
+ * every run until it is done or the folder holds another note, and never what fails the step.
  *
  * A run step for its timing and its forgetting: it writes nothing remote, and its failure is a network one at worst.
  */
@@ -72,6 +79,7 @@ internal class LibraryMovedNotes(
         } else if (revision != readRevision) {
             read(folder)
         }
+        withdrawOwnNote(folder)
         if (!isArrivalChecked) takeArrivalFromMove()
         // Published by every run, not only when the note changed: a connection made again in the meantime started a new
         // connected state without it.
@@ -119,6 +127,27 @@ internal class LibraryMovedNotes(
         isArrivalChecked = true
     }
 
+    private suspend fun withdrawOwnNote(folder: SyncFolder) {
+        val own = note?.id?.takeIf { it in syncIndexLocalSource.leftMoveNotes() } ?: return
+        val result = environment.logger.recovering(
+            describe = { "Sync: could not withdraw this device's moved library note: ${it::class.simpleName}" },
+            fallback = { null },
+        ) { folder.uploadDocument(LibraryMovedNote.FILE_NAME, WITHDRAWN, readRevision) }
+        when (result) {
+            null -> return
+            // Another device's newer note, which the next run reads.
+            RemoteWriteResult.Conflict -> environment.logger.log("Sync: this device's moved library note was replaced before it could be withdrawn")
+            is RemoteWriteResult.Written -> {
+                environment.logger.log("Sync: back in a folder this device moved away from, its moved library note was withdrawn")
+                note = null
+                readRevision = result.revision
+            }
+        }
+        environment.logger.recovering(describe = { "Could not forget the moved library note: ${it::class.simpleName}" }, fallback = {}) {
+            syncIndexLocalSource.setLeftMoveNotes(syncIndexLocalSource.leftMoveNotes() - own)
+        }
+    }
+
     private suspend fun read(folder: SyncFolder) {
         val document = folder.downloadFolderDocument(LibraryMovedNote.FILE_NAME)
         note = document?.bytes?.let(LibraryMovedNote::decode)
@@ -142,5 +171,9 @@ internal class LibraryMovedNotes(
             if (notice != null) environment.logger.log("Sync: the folder says another device moved this library")
             connected.copy(libraryMovedNotice = notice)
         }
+    }
+
+    private companion object {
+        val WITHDRAWN = LibraryMovedNote(version = LibraryMovedNote.VERSION, id = "", movedAt = 0).encode()
     }
 }

@@ -72,3 +72,7 @@
   first completed run takes the note it finds as dismissed (saved into the index through `SyncRunStep.addTo`, since the
   run's own save comes after the step) and crosses the mark off, note or none. No remote write and no clock: a note
   written later shows.
+- **Coming back**: a written note's id is kept (`sync-left-move-notes`, the last eight, across connections); a run that
+  finds one of them in its folder withdraws it, writing a note with no id (no note to any version) over the revision it
+  read, so a newer note another device wrote stays, and only then forgets the id. A failed write is logged and tried
+  again by the next run; the step never fails for it.

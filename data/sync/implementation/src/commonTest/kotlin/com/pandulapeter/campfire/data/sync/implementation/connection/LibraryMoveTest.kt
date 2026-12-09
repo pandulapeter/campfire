@@ -161,6 +161,52 @@ class LibraryMoveTest {
     }
 
     @Test
+    fun `a device back in a folder it moved away from withdraws its own note so a device connecting there sees none`() = runTest {
+        val left = FakeSyncProvider(account = TEST_ACCOUNT)
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val moving = syncRepository(provider = left, stateLocalSource = stateLocalSource)
+        moving.restore {}
+        assertTrue(moving.disconnect(isMoving = true))
+        val other = FakeSyncProvider(account = TEST_ACCOUNT)
+        val away = syncRepository(provider = other, stateLocalSource = stateLocalSource)
+        away.restore {}
+        away.run()
+        assertTrue(away.disconnect(isMoving = true))
+        left.connected = true
+
+        val back = syncRepository(provider = left, stateLocalSource = stateLocalSource)
+        back.restore {}
+        assertNull(back.run().libraryMovedNotice)
+        val connecting = syncRepository(provider = left)
+        connecting.restore {}
+
+        assertNull(connecting.run().libraryMovedNotice)
+        assertNotNull(LibraryMovedNote.decode(assertNotNull(other.documents[LibraryMovedNote.FILE_NAME]).first))
+    }
+
+    @Test
+    fun `a device withdrawing its own note leaves a newer one another device wrote meanwhile`() = runTest {
+        val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+        val stateLocalSource = FakeSyncIndexLocalSource()
+        val moving = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        moving.restore {}
+        assertTrue(moving.disconnect(isMoving = true))
+        provider.connected = true
+        provider.onUploadDocument = { name ->
+            if (name == LibraryMovedNote.FILE_NAME) provider.documents[LibraryMovedNote.FILE_NAME] = note("newer") to "r99"
+        }
+
+        val back = syncRepository(provider = provider, stateLocalSource = stateLocalSource)
+        back.restore {}
+        back.run()
+        provider.onUploadDocument = {}
+        val connecting = syncRepository(provider = provider)
+        connecting.restore {}
+
+        assertEquals("newer", connecting.run().libraryMovedNotice?.id)
+    }
+
+    @Test
     fun `a run shows the note another device left and none where there is none`() = runTest {
         val provider = FakeSyncProvider(account = TEST_ACCOUNT)
         val repository = syncRepository(provider = provider)

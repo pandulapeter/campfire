@@ -36,6 +36,14 @@ internal class SyncIndexLocalSourceImpl(
 
     override suspend fun setArrivingFromMove(isArriving: Boolean) = write(ARRIVING_FROM_MOVE_FILE_NAME, if (isArriving) "" else null)
 
+    override suspend fun leftMoveNotes() = fileStorage.readText(StorageDirectory.PREFERENCES, LEFT_MOVE_NOTES_FILE_NAME)
+        ?.lines()
+        ?.filter { it.isNotBlank() }
+        .orEmpty()
+
+    override suspend fun setLeftMoveNotes(ids: List<String>) =
+        write(LEFT_MOVE_NOTES_FILE_NAME, ids.takeIf { it.isNotEmpty() }?.joinToString(separator = "\n"))
+
     private suspend fun write(name: String, document: String?) = if (document == null) {
         fileStorage.delete(StorageDirectory.PREFERENCES, name)
     } else {
@@ -46,5 +54,6 @@ internal class SyncIndexLocalSourceImpl(
         const val INDEX_FILE_NAME = "sync-index.json"
         const val FORGETTING_OWED_FILE_NAME = "sync-credentials-forget-pending"
         const val ARRIVING_FROM_MOVE_FILE_NAME = "sync-arriving-from-move"
+        const val LEFT_MOVE_NOTES_FILE_NAME = "sync-left-move-notes"
     }
 }
