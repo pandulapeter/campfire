@@ -149,7 +149,7 @@ data class HeardBar(val environment: Int, val line: Int, val bar: Int, val sung:
 
 /** The bars of [song] in the order the loop plays them: every play's, as `backingLoopOf` reads them. */
 fun heardBarsOf(song: ChordProSong): List<HeardBar> = ChordProPlays.playsOf(song).flatMap { play ->
-    play.grid.bars.map { HeardBar(play.grid.environment, it.line, it.bar, play.sung) }
+    play.bars.map { HeardBar(play.grid.environment, it.line, it.bar, play.sung) }
 }
 
 /** How many bars a section added on the lane starts with: a row of a chart. */

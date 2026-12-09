@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProGridPlayback.MAX_BARS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -89,5 +90,20 @@ class ChordProPlaysTest {
     fun `a section holding a grid of its own ignores its directive`() {
         val plays = plays("{start_of_grid: Intro}", "| C |", "{end_of_grid}", "{start_of_verse}", "{x_campfire_bars: Intro}", "[C]Words", "{start_of_grid}", "| D |", "{end_of_grid}", "{end_of_verse}")
         assertEquals(listOf(0 to null, 1 to null), plays.named())
+    }
+
+    @Test
+    fun `a section sung over a grid some times holds its bars that many times and a hidden grid adds no play of its own`() {
+        val plays = ChordProPlays.playsOf(ChordProParser.parse(BadMoonSong.text))
+        assertEquals(listOf(0 to null, 0 to 0, 1 to 1), plays.named())
+        assertEquals(listOf(4, 16, 8), plays.map { it.bars.size })
+        assertEquals(List(4) { plays.first().bars }.flatten(), plays[1].bars)
+    }
+
+    @Test
+    fun `a play holds at most the bars a grid is heard for`() {
+        val bars = "| C ".repeat(1_000) + "|"
+        val plays = plays("{start_of_grid: A}", bars, "{end_of_grid}", "", "{x_campfire_bars: name=\"A\" times=\"16\"}", "[C]One")
+        assertEquals(MAX_BARS, plays.last().bars.size)
     }
 }

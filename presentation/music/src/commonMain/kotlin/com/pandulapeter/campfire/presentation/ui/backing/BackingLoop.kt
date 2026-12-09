@@ -101,7 +101,7 @@ data class BackingLoop(
 /**
  * The loop [source] plays, or null where no chord sounds in any of its plays. Every play of the text
  * ([ChordProPlays.playsOf]: each shown grid at its place, each lyric section sung over a grid that grid again at the
- * section's) is played, one where no chord sounds with its drums alone, one after another, then round from the first, at
+ * section's, as many times as its directive's `times` says) is played, one where no chord sounds with its drums alone, one after another, then round from the first, at
  * the `{tempo}` and `{time}` in force at the first one's first line (120 and 4/4 where it names none): a loop has one of
  * each. A sung section plays the groove its directive names, else its grid's; a grid plays the groove its start line names
  * ([com.pandulapeter.campfire.chordpro.grid.ChordProGridSections.withGroove]), else the song's, which
@@ -114,7 +114,7 @@ data class BackingLoop(
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text), source.pitch.shapeTransposition)
     val plays = ChordProPlays.playsOf(song)
-    if (plays.none { play -> play.grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
     val grid = plays.first().grid
     val timeSignature = grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
     val bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(grid.tempo) ?: MetronomePattern.DEFAULT_BPM)
@@ -129,7 +129,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val grooves = (listOfNotNull(songGroove?.takeIf { it in playedGrooves }) + playedGrooves).distinct()
     val styles = grooves.map { it?.style ?: automaticStyleOf(timeSignature) }
     val grooveOfSection = playedGrooves.map(grooves::indexOf)
-    val sections = plays.map { it.grid.bars }
+    val sections = plays.map { it.bars }
     val accompaniment = arrangeBacking(
         sections = sections,
         styles = styles,
@@ -158,7 +158,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
 private fun spansOf(plays: List<SongPlay>, grooveOfSection: List<Int>, loopBars: Int): List<BackingLoopSpan> {
     var firstBar = 0
     return plays.indices.mapNotNull { index ->
-        val bars = minOf(plays[index].grid.bars.size, loopBars - firstBar)
+        val bars = minOf(plays[index].bars.size, loopBars - firstBar)
         if (bars <= 0) return@mapNotNull null
         BackingLoopSpan(
             environment = plays[index].grid.environment,

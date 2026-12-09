@@ -54,4 +54,12 @@ class BackingLoopSungTest {
         assertEquals(listOf(0 to 0, 2 to 1), loop.spans.map { it.firstBar to it.sung })
         assertEquals(listOf(0, 1, 0, 1), loop.barsIntoSection)
     }
+
+    @Test
+    fun `a verse sung over its intro four times plays it four times at its place and a hidden grid adds no play of its own`() = runTest {
+        val loop = loopOf(*BadMoonSong.lines)
+        assertEquals(listOf(BackingLoopSpan(0, 0, 4, 0), BackingLoopSpan(0, 4, 16, 0, sung = 0), BackingLoopSpan(1, 20, 8, 0, sung = 1)), loop.spans)
+        assertEquals(28, loop.accompaniment.bars)
+        assertEquals(listOf(0, 1, 2, 3) + (0 until 16) + (0 until 8), loop.barsIntoSection)
+    }
 }

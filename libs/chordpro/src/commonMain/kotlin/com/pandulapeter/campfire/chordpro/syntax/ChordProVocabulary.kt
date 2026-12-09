@@ -55,12 +55,13 @@ public object ChordProVocabulary {
 
     /**
      * The directive naming the grid a lyric section is sung over (`{x_campfire_bars: Intro}`, or
-     * `{x_campfire_bars: name="Intro" backing="folk"}`), its attributes, and the attribute of a `{start_of_grid}` that hides
+     * `{x_campfire_bars: name="Intro" backing="folk" times="4"}`), its attributes, and the attribute of a `{start_of_grid}` that hides
      * it (`x_campfire_hidden="true"`): stored values, see `grid/`'s `ChordProPlays`.
      */
     internal const val BARS = "x_campfire_bars"
     internal const val BARS_NAME = "name"
     internal const val BARS_BACKING = "backing"
+    internal const val BARS_TIMES = "times"
     internal const val HIDDEN = "x_campfire_hidden"
 
     /** The signs that may follow a note letter: the ASCII ones a file is written with and the typographic ones it may hold. */

@@ -73,7 +73,7 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean) {
                 val directive = group.directive ?: return@forEach
                 val pieces = group.blocks.map { result[it] as ChordProBlock.Section }
                 if (pieces.any { piece -> piece.lines.any { it is ChordProLine.Grid } }) return@forEach
-                val sungOver = SungOver(name = directive.name, groove = directive.groove, ordinal = ordinal++)
+                val sungOver = SungOver(name = directive.name, groove = directive.groove, ordinal = ordinal++, times = directive.times)
                 group.sungOver = sungOver
                 group.blocks.forEach { index -> result[index] = (result[index] as ChordProBlock.Section).copy(sungOver = sungOver) }
             }

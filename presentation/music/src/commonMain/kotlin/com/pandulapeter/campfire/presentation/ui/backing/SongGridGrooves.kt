@@ -55,7 +55,8 @@ data class SongGridBacking(
  * heard under a lyric section sung over the grid, that section's directive's ordinal ([sung]), so that the grid lights
  * only where it is heard: where [sung] is null.
  *
- * @param index The bar's index among its play's heard bars (`PlayableGrid.bars`), which `SungBars` reads.
+ * @param index The bar's index among its play's heard bars (`SongPlay.bars`, every pass of a grid a section's `times`
+ *   repeats), which `SungBars` reads.
  * @param occurrence Which of the plays of [sung] it is in, from 0: a recalled chorus sung over a grid plays it again.
  */
 @Immutable
@@ -83,7 +84,7 @@ data class SongGridGroove(
  */
 fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking? {
     val plays = ChordProPlays.playsOf(song)
-    if (plays.none { play -> play.grid.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
+    if (plays.none { play -> play.bars.any { bar -> bar.chords.any { it.name != null } } }) return null
     val timeSignature = plays.first().grid.time?.let(TimeSignature::parse) ?: TimeSignature.COMMON_TIME
     fun resolved(name: String?): SongGridGroove? {
         val trimmed = name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -108,10 +109,10 @@ fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<Stri
         grooves = gridGrooves.mapValues { (_, groove) -> groove ?: songs },
         heard = plays.flatMapIndexed { playIndex, play ->
             val occurrence = plays.subList(0, playIndex).count { it.sung != null && it.sung == play.sung }
-            play.grid.bars.mapIndexed { index, bar ->
+            play.bars.mapIndexed { index, bar ->
                 SongHeardBar(play.grid.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence)
             }
-        },
+        }.take(MAX_LOOP_BARS),
         timeSignature = timeSignature,
         // A section sung over a grid plays its directive's groove as its own, else the grid's, else the song's.
         sungGrooves = plays.mapNotNull { play ->

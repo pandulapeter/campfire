@@ -21,8 +21,8 @@ public object ChordProGridPlayback {
      * Bounds the bars a grid plays, since a volta numbered in the thousands or a count of `x999` would otherwise
      * repeat a few bars that many times; no chart a person plays from comes near it.
      */
-    private const val MAX_BARS = 4096
-    private const val MAX_COUNT = 16
+    internal const val MAX_BARS = 4096
+    internal const val MAX_COUNT = 16
     private const val CHORD_SEPARATOR = "~"
     private val countRegex = Regex("\\(?(?:[xX×](\\d{1,3})|(\\d{1,3})[xX×])\\)?")
     private val noChordNames = setOf("N.C.", "N.C", "NC", "n.c.", "nc")

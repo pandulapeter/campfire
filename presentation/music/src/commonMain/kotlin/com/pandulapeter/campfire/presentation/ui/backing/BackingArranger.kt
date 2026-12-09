@@ -120,4 +120,4 @@ internal fun barsIntoSectionOf(sections: List<List<GridPlayedBar>>, loopBars: In
     sections.asSequence().flatMap { it.indices }.take(loopBars).toList()
 
 /** The most bars one loop holds: the first of a longer chart are heard. */
-private const val MAX_LOOP_BARS = 4_096
+internal const val MAX_LOOP_BARS = 4_096

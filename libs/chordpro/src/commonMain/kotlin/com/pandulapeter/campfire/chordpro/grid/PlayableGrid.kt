@@ -40,3 +40,7 @@ public data class PlayableGrid(
     /** Whether its start line hides it ([ChordProLine.Grid.isHidden]): it plays only where a lyric section is sung over it. */
     val isHidden: Boolean = false,
 )
+
+/** [PlayableGrid.bars] played [times] times in a row, cut at the most bars a grid is heard for. */
+internal fun PlayableGrid.barsPlayed(times: Int): List<GridPlayedBar> =
+    if (times <= 1) bars else List(times) { bars }.asSequence().flatten().take(ChordProGridPlayback.MAX_BARS).toList()

@@ -24,4 +24,9 @@ public data class SungOver(
      * chorus, carries the same one.
      */
     val ordinal: Int,
+    /**
+     * How many times the grid plays at the section's place, as the directive's `times` says: 1 where it says nothing, or
+     * nothing readable, or less than 1; at most 16, as a grid's own trailing count.
+     */
+    val times: Int = 1,
 )

@@ -22,12 +22,21 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   a grid played where it is written. With [PlayableGrid.environment] it names the play, so a grid played twice lights
  *   only where it is heard.
  * @param groove The groove the section's directive names (`backing`), or null where it names none or [sung] is null.
+ * @param times How many times [grid] plays here in a row: the section's directive's `times`, 1 for a grid at its place.
  */
 public data class SongPlay(
     val grid: PlayableGrid,
     val sung: Int?,
     val groove: String?,
-)
+    val times: Int = 1,
+) {
+
+    /**
+     * The bars the play holds, in the order they are heard: [grid]'s heard bars [times] times, at most a grid's most
+     * heard bars. What every consumer reads, so that a bar's index here is the one a section's chords are matched by.
+     */
+    public val bars: List<GridPlayedBar> = grid.barsPlayed(times)
+}
 
 /** The one order a song's grids are heard in, which the backing's loop, the song's screen, and the chord lane all read. */
 public object ChordProPlays {
@@ -47,7 +56,7 @@ public object ChordProPlays {
         val seen = mutableSetOf<Int>()
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
-            gridNamed(grids, names, sungOver.name)?.let { plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove) }
+            gridNamed(grids, names, sungOver.name)?.let { plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = sungOver.times) }
         }
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
         song.blocks.forEach { block ->

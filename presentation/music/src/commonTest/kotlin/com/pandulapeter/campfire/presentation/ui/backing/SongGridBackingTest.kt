@@ -108,4 +108,18 @@ class SongGridBackingTest {
         assertEquals(SongGridGroove(name = "Folk", isOwn = false, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), backing.grooveOfSung(0))
         assertEquals(SongGridGroove(name = "Folk", isOwn = true, style = folk.normalized(), origin = GrooveOrigin.BuiltIn("folk")), backing.grooveOfSung(1))
     }
+
+    @Test
+    fun `a section sung over a grid four times counts its bars across the passes and follows a line a pass`() {
+        val backing = backingOf(text(*BadMoonSong.lines))!!
+        fun heardAt(loopBar: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, fraction = 0.5)
+        assertEquals(4, backing.firstBarOfSung(0))
+        assertEquals(20, backing.firstBarOfSung(1))
+        assertEquals(SongHeardBar(environment = 0, line = 1, bar = 0, sung = 0, index = 14), backing.heardAt(18))
+        assertEquals((0 until 16).map { it / 4 }, (4 until 20).map { heardAt(it)?.line })
+        assertEquals(
+            listOf(0 to 0, 0 to 0, 1 to 0, 1 to 0, 2 to 0, 2 to 1, 2 to 2, 2 to 2),
+            (20 until 28).map { heardAt(it)?.let { heard -> heard.line to heard.chord } },
+        )
+    }
 }

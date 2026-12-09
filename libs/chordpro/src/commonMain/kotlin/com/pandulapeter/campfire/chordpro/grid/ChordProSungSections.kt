@@ -53,7 +53,9 @@ public object ChordProSungSections {
                 lines = ChordProChartFromChords.chordLinesOf(lines),
                 sungOver = sungOver,
                 grid = sungOver?.let { ChordProPlays.environmentNamed(song, it.name) },
-                matchingGrids = grids.filter { ChordProSungBars.matches(lines, it.bars) }.map { it.environment },
+                matchingGrids = grids.mapNotNull { grid ->
+                    (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.barsPlayed(it)) }?.let { MatchingGrid(grid.environment, it) }
+                },
                 gridsBefore = seenGrids.size,
             )
         }
@@ -79,10 +81,11 @@ public object ChordProSungSections {
 
     /**
      * [text] with the section [section] ([LyricSection.section]) sung over the grid named [name] in [groove] (none where
-     * null or blank): its directive rewritten where it stands, every other attribute kept, else written as its first line
-     * or heading its paragraph; or with no directive where [name] is null or blank. A second directive of the section goes.
+     * null or blank), played [times] times (1 to 16; `times` is written only past 1): its directive rewritten where it
+     * stands, every other attribute kept, else written as its first line or heading its paragraph; or with no directive
+     * where [name] is null or blank. A second directive of the section goes.
      */
-    public fun withSungOver(text: String, section: Int, name: String?, groove: String?): String {
+    public fun withSungOver(text: String, section: Int, name: String?, groove: String?, times: Int): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
         val wanted = ChordProDirectiveValues.name(name)
         val lines = ChordProLineScanner.read(text).associateBy { it.index }
@@ -92,9 +95,9 @@ public object ChordProSungSections {
         if (wanted != null) {
             val line = kept?.let(lines::get)
             if (line == null) {
-                edit.insert(group.insertAt, listOf(SungOverDirectives.lineOf(wanted, groove)))
+                edit.insert(group.insertAt, listOf(SungOverDirectives.lineOf(wanted, groove, times)))
             } else {
-                val written = SungOverDirectives.lineOf(wanted, groove, line.directive?.value)
+                val written = SungOverDirectives.lineOf(wanted, groove, times, line.directive?.value)
                 if (written != line.raw.trim()) edit.replace(line, written)
             }
         }
@@ -112,7 +115,19 @@ public object ChordProSungSections {
         val sungOver = reading.groups[index].sungOver ?: return text
         val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
         if (sungOver.groove == wanted) return text
-        return withSungOver(text, index, sungOver.name, wanted)
+        return withSungOver(text, index, sungOver.name, wanted, sungOver.times)
+    }
+
+    /**
+     * [text] with the grid of the section whose directive is [ordinal] played [times] times (1 to 16): its `times`
+     * written, or taken off at 1, the name and every other attribute kept. Unchanged where no directive has that ordinal.
+     */
+    public fun withSungTimes(text: String, ordinal: Int, times: Int): String {
+        val reading = Reading(text)
+        val index = reading.groups.indexOfFirst { it.sungOver?.ordinal == ordinal }.takeIf { it >= 0 } ?: return text
+        val sungOver = reading.groups[index].sungOver ?: return text
+        if (sungOver.times == SungOverDirectives.timesOf(times)) return text
+        return withSungOver(text, index, sungOver.name, sungOver.groove, times)
     }
 
     /**
@@ -130,7 +145,7 @@ public object ChordProSungSections {
         ChordProLineScanner.read(text).forEach { line ->
             val directive = line.barsDirective() ?: return@forEach
             val value = SungOverDirectives.read(directive.value) ?: return@forEach
-            if (value.groove == from) edit.replace(line, SungOverDirectives.lineOf(value.name, to, directive.value))
+            if (value.groove == from) edit.replace(line, SungOverDirectives.lineOf(value.name, to, value.times, directive.value))
         }
         return edit.applyTo(text)
     }
@@ -146,12 +161,12 @@ public object ChordProSungSections {
             before.groups[index].sungOver?.let { ChordProPlays.environmentNamed(before.song, it.name) } == environment
         }
         if (following.isEmpty()) return edited
-        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null) }
+        if (isRemoved) return following.sortedDescending().fold(edited) { written, index -> withSungOver(written, index, name = null, groove = null, times = 1) }
         val name = ChordProPlays.gridNamesOf(Reading(edited).song)[environment] ?: return edited
         val after = Reading(edited)
         return following.fold(edited) { written, index ->
             val sungOver = after.groups.getOrNull(index)?.sungOver ?: return@fold written
-            if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.groove)
+            if (SungOverDirectives.matches(sungOver.name, name)) written else withSungOver(written, index, name, sungOver.groove, sungOver.times)
         }
     }
 

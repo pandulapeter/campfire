@@ -55,7 +55,7 @@ class SongSungLines(private val bars: Map<Int, SungBars>) {
             val lines = song.blocks.filterIsInstance<ChordProBlock.Section>()
                 .mapNotNull { section -> section.sungOver?.let { it.ordinal to section.lines } }
                 .groupBy({ it.first }, { it.second })
-            val bars = plays.mapNotNull { play -> play.sung?.let { it to play.grid.bars } }.toMap()
+            val bars = plays.mapNotNull { play -> play.sung?.let { it to play.bars } }.toMap()
             return SongSungLines(
                 bars.mapNotNull { (sung, played) -> lines[sung]?.let { ChordProSungBars.of(it.flatten(), played) }?.let { sung to it } }.toMap(),
             )

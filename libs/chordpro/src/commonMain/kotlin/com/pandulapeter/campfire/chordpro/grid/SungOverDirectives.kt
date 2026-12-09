@@ -17,16 +17,20 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * The `{x_campfire_bars}` line, read and written. Its value is read as a style line's is ([BackingStyleLines]): quoted
- * attributes (`name="Intro" backing="folk"`), else the whole value is the name; any other attribute is kept as written
- * when the line is written again.
+ * attributes (`name="Intro" backing="folk" times="4"`), else the whole value is the name; any other attribute is kept as
+ * written when the line is written again.
  */
 internal object SungOverDirectives {
 
     private const val NAME = ChordProVocabulary.BARS_NAME
     private const val BACKING = ChordProVocabulary.BARS_BACKING
+    private const val TIMES = ChordProVocabulary.BARS_TIMES
 
-    /** What the directive says: the name, trimmed, and the groove as a writer writes a style's name, or null for none. */
-    class Value(val name: String, val groove: String?)
+    /**
+     * What the directive says: the name, trimmed, the groove as a writer writes a style's name, or null for none, and how
+     * many times the grid plays ([timesOf]).
+     */
+    class Value(val name: String, val groove: String?, val times: Int)
 
     /** What a directive's [value] says, or null where it names nothing. */
     fun read(value: String?): Value? {
@@ -35,26 +39,36 @@ internal object SungOverDirectives {
         val name = if (attributes == null) trimmed else attributes.firstOrNull { it.name == NAME }?.value?.trim().orEmpty()
         if (name.isEmpty()) return null
         val groove = attributes?.firstOrNull { it.name == BACKING }?.value?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        return Value(name = name, groove = groove)
+        val times = attributes?.firstOrNull { it.name == TIMES }?.value?.trim()?.toIntOrNull()
+        return Value(name = name, groove = groove, times = timesOf(times))
     }
 
+    /** [times] as a play counts it: 1 where null or below 1, at most a grid's own most passes ([ChordProGridPlayback]'s). */
+    fun timesOf(times: Int?) = times?.coerceIn(1, ChordProGridPlayback.MAX_COUNT) ?: 1
+
     /**
-     * The directive naming [name] with [groove] (none where null or blank), in place of one whose value was [value] (null
-     * for a new one): every other attribute it wrote kept, in order. A name alone that reads back as itself is the plain
-     * value (`{x_campfire_bars: Intro}`); anything more is quoted attributes.
+     * The directive naming [name] with [groove] (none where null or blank), played [times] times ([timesOf]; not written at
+     * 1), in place of one whose value was [value] (null for a new one): every other attribute it wrote kept, in order. A
+     * name alone that reads back as itself is the plain value (`{x_campfire_bars: Intro}`); anything more is quoted
+     * attributes.
      */
-    fun lineOf(name: String, groove: String?, value: String? = null): String {
+    fun lineOf(name: String, groove: String?, times: Int, value: String? = null): String {
         val cleanName = ChordProDirectiveValues.name(name).orEmpty()
         val cleanGroove = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
-        val others = value?.trim()?.let(BackingStyleLines::attributesOf).orEmpty().filter { it.name != NAME && it.name != BACKING }.map { it.written }
-        val isPlain = cleanGroove == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName) == null && '"' !in cleanName
+        val cleanTimes = timesOf(times).takeIf { it > 1 }
+        val others = value?.trim()?.let(BackingStyleLines::attributesOf).orEmpty().filter { it.name !in OWN }.map { it.written }
+        val isPlain = cleanGroove == null && cleanTimes == null && others.isEmpty() && BackingStyleLines.attributesOf(cleanName) == null && '"' !in cleanName
         val written = if (isPlain) {
             cleanName
         } else {
-            (listOf("$NAME=" + quoted(cleanName)) + listOfNotNull(cleanGroove?.let { "$BACKING=" + quoted(it) }) + others).joinToString(" ")
+            val own = listOf("$NAME=" + quoted(cleanName)) +
+                listOfNotNull(cleanGroove?.let { "$BACKING=" + quoted(it) }, cleanTimes?.let { "$TIMES=" + quoted(it.toString()) })
+            (own + others).joinToString(" ")
         }
         return "{${ChordProVocabulary.BARS}: $written}"
     }
+
+    private val OWN = setOf(NAME, BACKING, TIMES)
 
     /** Whether [name], a directive's, names [candidate], a grid's or a section's name: any case, trimmed. */
     fun matches(name: String, candidate: String?) = candidate != null && name.trim().equals(candidate.trim(), ignoreCase = true)

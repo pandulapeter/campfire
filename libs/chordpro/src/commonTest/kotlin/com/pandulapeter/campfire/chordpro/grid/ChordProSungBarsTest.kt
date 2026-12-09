@@ -76,4 +76,36 @@ class ChordProSungBarsTest {
         assertNotNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [N.C.]two [G]three"))
         assertNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]three"))
     }
+
+    /** Each sung section of [text] matched to the bars of its play. */
+    private fun sungBarsOfPlays(text: String): List<SungBars?> {
+        val song = ChordProParser.parse(text)
+        val sections = song.blocks.filterIsInstance<ChordProBlock.Section>().filter { it.sungOver != null }
+        return ChordProPlays.playsOf(song).filter { it.sung != null }.map { play ->
+            ChordProSungBars.of(sections.first { it.sungOver?.ordinal == play.sung }.lines, play.bars)
+        }
+    }
+
+    @Test
+    fun `the real song’s verse lines are each one pass of its intro - restated chords and all`() {
+        val (verse, chorus) = sungBarsOfPlays(BadMoonSong.text).map { assertNotNull(it) }
+        (0 until 16).forEach { bar -> assertEquals(bar / 4, verse.lineAt(bar), "bar $bar") }
+        (0 until 16).forEach { bar -> assertEquals(bar / 4, verse.lineAt(bar, fraction = 0.9), "end of bar $bar") }
+        assertEquals(1, verse.chordAt(bar = 5, fraction = 0.25)?.chord)
+        assertEquals(2, verse.chordAt(bar = 5, fraction = 0.75)?.chord)
+        assertEquals(listOf(0, 3, 2, 4), verse.chords.first { it.line == 0 && it.chord == 3 }.named())
+        assertEquals(
+            listOf(listOf(0, 0, 0, 2), listOf(1, 0, 2, 4), listOf(2, 0, 4, 5), listOf(2, 1, 5, 6), listOf(2, 2, 6, 8)),
+            chorus.chords.map { it.named() },
+        )
+    }
+
+    @Test
+    fun `a restated chord opening a line takes the last row start that leaves one for each chord after it`() {
+        val grid = "{start_of_grid: A}\n| C | C |\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n"
+        val bars = assertNotNull(sungBars(grid + "[C]One\n[C]Two [G]three"))
+        assertEquals(listOf(listOf(0, 0, 0, 2), listOf(1, 0, 2, 3), listOf(1, 1, 3, 4)), bars.chords.map { it.named() })
+        val unsplit = assertNotNull(sungBars(grid + "[C]One [C]two [G]three"))
+        assertEquals(listOf(listOf(0, 0, 0, 3), listOf(0, 1, 0, 3), listOf(0, 2, 3, 4)), unsplit.chords.map { it.named() })
+    }
 }

@@ -51,6 +51,10 @@ public data class SungBars(val chords: List<SungChord>) {
  * again on the next line, or a bar holding the chord before, changes nothing; they match only where they are then the
  * same names one to one. Silence inside the grid is a change of its own, which a lyric chord named N.C. matches; before
  * the first chord and after the last it is no change.
+ *
+ * A run the grid states more often than the lyrics write it is cut where a lyric line starts again on its chord: a verse
+ * line restarting on `[D]` while the bars before it are still on D takes the D that opens a pass or a grid row (the
+ * last such in the run that leaves a statement for each chord after it), and the chord before sounds up to there.
  */
 public object ChordProSungBars {
 
@@ -58,8 +62,9 @@ public object ChordProSungBars {
 
     /**
      * Each chord of [lines] (a section's lines, every piece of it in order; annotations and marks are no chords) with the
-     * part of [bars] (a grid's heard bars) it is heard over, or null where the two do not match one to one. A run of one
-     * chord written as often as the grid writes it pairs each with its own; otherwise each takes the whole run.
+     * part of [bars] (a play's heard bars, every pass of it) it is heard over, or null where the two do not match one to
+     * one. A run of one chord written as often as the grid writes it pairs each with its own; one the grid states more
+     * often is first cut where a lyric line starts again on it; otherwise each chord takes the whole run (or piece).
      */
     public fun of(lines: List<ChordProLine>, bars: List<GridPlayedBar>): SungBars? {
         val sung = mergedRuns(lyricChordsOf(lines)) { it.name }
@@ -68,9 +73,14 @@ public object ChordProSungBars {
         val chords = sung.indices.flatMap { index ->
             val written = sung[index]
             val changes = heard[index]
-            written.mapIndexed { position, chord ->
-                val pieces = if (written.size == changes.size) listOf(changes[position]) else changes
-                SungChord(line = chord.line, chord = chord.chord, from = pieces.first().from, until = pieces.last().until)
+            if (written.size == changes.size) {
+                written.zip(changes) { chord, change -> chord.heardOver(listOf(change)) }
+            } else {
+                piecesOf(written, changes).flatMap { (chords, pieceChanges) ->
+                    chords.mapIndexed { position, chord ->
+                        chord.heardOver(if (chords.size == pieceChanges.size) listOf(pieceChanges[position]) else pieceChanges)
+                    }
+                }
             }
         }
         return SungBars(chords)
@@ -79,23 +89,54 @@ public object ChordProSungBars {
     /** Whether the chords of [lines] are the chord changes of [bars] ([of]): a grid the section can be sung over. */
     public fun matches(lines: List<ChordProLine>, bars: List<GridPlayedBar>): Boolean = of(lines, bars) != null
 
-    private class WrittenChord(val name: String, val line: Int, val chord: Int)
+    /** A chord over the lyrics, [isLineStart] where it is the first of its line's. */
+    private class WrittenChord(val name: String, val line: Int, val chord: Int, val isLineStart: Boolean) {
 
-    private class Change(val name: String, val from: SungBarPosition, val until: SungBarPosition)
+        fun heardOver(changes: List<Change>) = SungChord(line = line, chord = chord, from = changes.first().from, until = changes.last().until)
+    }
+
+    /** A chord change of the grid, [isRowStart] where it opens a written row (a pass opens with one) on its bar's downbeat. */
+    private class Change(val name: String, val from: SungBarPosition, val until: SungBarPosition, val isRowStart: Boolean)
 
     private fun lyricChordsOf(lines: List<ChordProLine>) = lines.flatMapIndexed { lineIndex, line ->
+        var isFirst = true
         (line as? ChordProLine.Lyrics)?.chords.orEmpty().mapIndexedNotNull { chordIndex, chord ->
-            if (chord.isAnnotation) null else WrittenChord(name = chord.name.trim(), line = lineIndex, chord = chordIndex)
+            if (chord.isAnnotation) return@mapIndexedNotNull null
+            WrittenChord(name = chord.name.trim(), line = lineIndex, chord = chordIndex, isLineStart = isFirst).also { isFirst = false }
+        }
+    }
+
+    /**
+     * One run of a chord, [written] over the lyrics and stated as [changes] in the grid, more often in one than the other,
+     * cut into pieces where a chord of [written] that starts a lyric line, after the run's first, takes the last change
+     * opening a row that leaves a change for each chord after it. Uncut where none can.
+     */
+    private fun piecesOf(written: List<WrittenChord>, changes: List<Change>): List<Pair<List<WrittenChord>, List<Change>>> {
+        if (changes.size < written.size) return listOf(written to changes)
+        val cuts = mutableListOf(0 to 0)
+        written.forEachIndexed { position, chord ->
+            if (position == 0 || !chord.isLineStart) return@forEachIndexed
+            val earliest = maxOf(position, cuts.last().second + 1)
+            val latest = changes.size - (written.size - position)
+            (latest downTo earliest).firstOrNull { changes[it].isRowStart }?.let { cuts += position to it }
+        }
+        return cuts.mapIndexed { index, (chord, change) ->
+            val next = cuts.getOrNull(index + 1)
+            written.subList(chord, next?.first ?: written.size) to changes.subList(change, next?.second ?: changes.size)
         }
     }
 
     /** The chord changes of [bars], each until the next, silence before the first chord and after the last left out. */
     private fun changesOf(bars: List<GridPlayedBar>): List<Change> {
         val starts = bars.flatMapIndexed { barIndex, bar ->
-            bar.chords.zip(bar.chordSpans).map { (chord, span) -> (chord.name?.trim() ?: NO_CHORD) to SungBarPosition(barIndex, span.start) }
+            bar.chords.zip(bar.chordSpans).map { (chord, span) ->
+                Triple(chord.name?.trim() ?: NO_CHORD, SungBarPosition(barIndex, span.start), bar.bar == 0 && span.start == 0.0)
+            }
         }
         val end = SungBarPosition(bars.size, 0.0)
-        val changes = starts.mapIndexed { index, (name, from) -> Change(name, from, starts.getOrNull(index + 1)?.second ?: end) }
+        val changes = starts.mapIndexed { index, (name, from, isRowStart) ->
+            Change(name = name, from = from, until = starts.getOrNull(index + 1)?.second ?: end, isRowStart = isRowStart)
+        }
         return changes.dropWhile { it.name == NO_CHORD }.dropLastWhile { it.name == NO_CHORD }
     }
 

@@ -47,6 +47,16 @@ class ChordProParserSungOverTest {
     }
 
     @Test
+    fun `times says how often the grid plays - once where it says nothing readable - at most sixteen`() {
+        fun times(value: String) = sungOver("{x_campfire_bars: name=\"Intro\"$value}\n[D]Words").single()?.times
+        assertEquals(4, times(" times=\"4\""))
+        assertEquals(1, times(""))
+        assertEquals(1, times(" times=\"0\""))
+        assertEquals(1, times(" times=\"often\""))
+        assertEquals(16, times(" times=\"99\""))
+    }
+
+    @Test
     fun `the ordinal counts the directives that took effect in file order`() {
         val text = "{x_campfire_bars: A}\n[C]One\n\n{start_of_verse}\n{x_campfire_bars: B}\n{start_of_grid}\n| C |\n{end_of_grid}\n{end_of_verse}\n\n" +
             "{x_campfire_bars:}\n[D]Two\n\n{x_campfire_bars: C}\n[E]Three"
