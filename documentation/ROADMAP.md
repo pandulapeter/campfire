@@ -40,6 +40,12 @@ What's planned for Campfire, grouped by area.
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
+- **Batched Dropbox uploads**: a first upload sends one request per file and is slowed by Dropbox's rate limits
+  (measured 2026-12-09: about 1.9 files a second, a quarter of the uploads refused and retried, 1,050 files in 554 s
+  against 308 s on Google Drive). Upload sessions (`upload_session/start` per file, then `upload_session/finish_batch_v2`
+  per hundred or so, each entry keeping its own add-or-update revision, so conflicts stay per file) would remove most of
+  that. It adds a batch upload to the provider contract and records a file in the index only once its batch commits, so
+  it comes after 6.0.0, measured again first, since the back-off is now shared by all requests.
 
 ## Long-term
 
