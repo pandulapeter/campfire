@@ -1,0 +1,245 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_track_locked
+import com.pandulapeter.campfire.presentation.resources.backing_track_step
+import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
+import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
+
+/**
+ * A track's cells, every bar of the pattern one after another with a bar line between each two, and every beat's first
+ * a shade apart so the beats can be counted. A cell opens a dropdown of what it can hold ([stepChoicesOf]), but a drum's
+ * tap toggles a hit and a rest, the edit made most, its long press or right click opening the dropdown. A track the grid
+ * cannot edit ([bars] null) says so in place of its cells, and plays as written. Laid out left to right by its row, the
+ * cells' dropdowns and the locked line take [appDirection] back.
+ */
+@Composable
+internal fun StepTrackCells(
+    modifier: Modifier = Modifier,
+    track: StepGridTrack,
+    bars: List<List<BackingStep>>?,
+    beats: Int,
+    stepWidth: Dp,
+    litStep: State<LitStep?>,
+    appDirection: LayoutDirection,
+    onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
+    lockedColor: Color,
+) {
+    if (bars == null) {
+        CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+            Text(
+                modifier = modifier.height(CELL_HEIGHT).padding(top = 12.dp),
+                text = stringResource(Res.string.backing_track_locked),
+                style = MaterialTheme.typography.bodyMedium,
+                color = lockedColor,
+            )
+        }
+        return
+    }
+    val isDrum = track.instrument?.isDrum == true
+    val trackName = trackNameOf(track)
+    val drumChoices = rememberDrumChoices(isDrum)
+    Row(modifier = modifier) {
+        bars.forEachIndexed { bar, cells ->
+            if (bar > 0) BarLine()
+            val stepsPerBeat = maxOf(1, cells.size / maxOf(1, beats))
+            cells.forEachIndexed { index, step ->
+                CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+                    StepCell(
+                        step = step,
+                        name = textResource(Res.string.backing_track_step, trackName, (bar * cells.size + index + 1).toString()),
+                        width = stepWidth,
+                        isBeatStart = index % stepsPerBeat == 0,
+                        isLit = { litStep.value.let { it != null && it.bar == bar && it.step == index } },
+                        isDrum = isDrum,
+                        drumChoices = drumChoices,
+                        onChanged = { change -> onCellChanged(bar, index, change) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A drum's dropdown choices beside the words a screen reader hears for them, offered as its cells' actions: the long
+ * press that opens the dropdown is absent on the desktop and the web, and a gesture announces itself to nobody. Read
+ * once per row and remembered on the words, so that the cells keep skipping.
+ */
+@Composable
+private fun rememberDrumChoices(isDrum: Boolean): List<Pair<BackingStep, String>> {
+    val choices = if (isDrum) stepChoicesOf(isDrum = true) else emptyList()
+    val words = choices.map { stepDescriptionOf(it, isDrum = true) }
+    return remember(words) { choices.zip(words) }
+}
+
+@Composable
+private fun BarLine() = Box(
+    modifier = Modifier.size(width = BAR_LINE_WIDTH, height = CELL_HEIGHT).padding(vertical = 4.dp),
+    contentAlignment = Alignment.Center,
+) {
+    Box(modifier = Modifier.fillMaxHeight().width(2.dp).background(color = MaterialTheme.colorScheme.outlineVariant, shape = CELL_SHAPE))
+}
+
+@Composable
+private fun StepCell(
+    step: BackingStep,
+    name: String,
+    width: Dp,
+    isBeatStart: Boolean,
+    isLit: () -> Boolean,
+    isDrum: Boolean,
+    drumChoices: List<Pair<BackingStep, String>>,
+    onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
+) = OverflowMenu(
+    button = { open ->
+        CellMark(
+            modifier = Modifier
+                .size(width = width, height = CELL_HEIGHT)
+                .padding(2.dp)
+                .then(if (isDrum) Modifier.onContextClick(open) else Modifier)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClick = if (isDrum) ({ onChanged(::drumStepTapped) }) else open,
+                    onLongClick = open.takeIf { isDrum && !isDesktopPlatform },
+                )
+                .then(
+                    if (drumChoices.isEmpty()) {
+                        Modifier
+                    } else {
+                        Modifier.semantics {
+                            customActions = drumChoices.map { (choice, word) ->
+                                CustomAccessibilityAction(word) {
+                                    onChanged { choice }
+                                    true
+                                }
+                            }
+                        }
+                    },
+                ),
+            step = step,
+            name = name,
+            isDrum = isDrum,
+            isBeatStart = isBeatStart,
+            isLit = isLit,
+        )
+    },
+) { select ->
+    val current = stepChoiceOf(step, isDrum)
+    stepChoicesOf(isDrum).forEach { choice ->
+        RadioListItem(
+            modifier = Modifier.width(STEP_MENU_WIDTH),
+            title = stepChoiceNameOf(choice, isDrum),
+            isSelected = choice == current,
+            onSelected = { select { if (choice != current) onChanged { choice } } },
+        )
+    }
+}
+
+/**
+ * A cell's look: filled while it sounds, the beat's first a shade apart, and the step lit while the playhead is on it.
+ * [isLit] is read only while drawing (the fill and the mark's [ColorProducer]), so the playhead moving on redraws two
+ * cells and composes and measures none.
+ */
+@Composable
+private fun CellMark(
+    modifier: Modifier,
+    step: BackingStep,
+    name: String,
+    isDrum: Boolean,
+    isBeatStart: Boolean,
+    isLit: () -> Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val isSounding = step !is BackingStep.Rest && step !is BackingStep.Hold
+    val container = when {
+        isSounding -> colors.primaryContainer
+        isBeatStart -> colors.surfaceContainerHighest
+        else -> colors.surfaceContainerHigh
+    }
+    val content = when {
+        isSounding -> colors.onPrimaryContainer
+        else -> colors.onSurfaceVariant
+    }
+    val description = stepDescriptionOf(step, isDrum)
+    Box(
+        modifier = modifier
+            .drawBehind {
+                drawRoundRect(
+                    color = if (isLit()) colors.primary else container,
+                    cornerRadius = CornerRadius(CELL_CORNER_RADIUS.toPx()),
+                )
+            }
+            .semantics {
+                contentDescription = name
+                stateDescription = description
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        // The mark is the file's token; a screen reader hears the track, the step's number, and a word for what it holds instead.
+        BasicText(
+            modifier = Modifier.clearAndSetSemantics {},
+            text = stepMarkOf(step),
+            style = MaterialTheme.typography.titleSmall.copy(
+                fontWeight = if (step == BackingStep.Hit(isAccent = true)) FontWeight.Bold else FontWeight.Normal,
+            ),
+            color = ColorProducer { if (isLit()) colors.onPrimary else content },
+        )
+    }
+}
+
+private val CELL_CORNER_RADIUS = 8.dp
+
+private val CELL_SHAPE = RoundedCornerShape(CELL_CORNER_RADIUS)
+
+/** As wide as the longest choice needs in any language, as the app's other choice menus are. */
+private val STEP_MENU_WIDTH = 240.dp

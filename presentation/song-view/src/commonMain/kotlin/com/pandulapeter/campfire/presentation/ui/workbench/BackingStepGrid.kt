@@ -1,0 +1,145 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMix
+import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * The style's tracks as rows of cells, every bar of the pattern one after another, laid out from the left in every
+ * language ([StepGridRow]): each row's head stays put while a row too long for the width scrolls sideways beside it,
+ * every row together (a plain scroll, never paged by the bar), the rows scrolling down with the screen's page. The
+ * cell being heard is lit while the loop plays the grid's [groove], worked out per frame from the last beat heard and the tempo, so that nothing per step comes
+ * from the audio thread. The row is not scrolled after the playhead: that would pull it away from a bar being edited
+ * while another plays. A head opens its track's sheet, and Add track, the steps per beat, and the pattern's length
+ * follow the rows ([StepGridFooter]), scrolling with them.
+ */
+@Composable
+internal fun BackingStepGrid(
+    modifier: Modifier = Modifier,
+    grid: StepGrid,
+    heardBeat: StateFlow<MetronomeBeat?>,
+    loop: BackingLoop?,
+    groove: String?,
+    trackMix: BackingTrackMix,
+    onCellChanged: (track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
+    onTrackHeadClicked: (track: Int) -> Unit,
+    onTrackAdded: (BackingInstrument) -> Unit,
+    onStepsPerBeatPicked: (Int) -> Unit,
+    onPatternBarsPicked: (Int) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    val heardStep = rememberHeardStep(heardBeat = heardBeat, loop = loop, beats = grid.beats, steps = grid.steps)
+    // Only a bar playing this groove lights a cell: another groove's steps are not this grid's.
+    val litStep = remember(heardStep, grid.bars, loop, groove) {
+        derivedStateOf { heardStep.value?.takeIf { loop?.grooveAt(it.loopBar)?.name == groove }?.litIn(grid.bars) }
+    }
+    val horizontalScrollState = rememberScrollState()
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val horizontalPadding = contentPadding.calculateStartPadding(layoutDirection) + contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN * 2
+        val stepWidth = stepWidthOf(maxWidth - horizontalPadding - TRACK_HEAD_WIDTH, steps = grid.steps, bars = grid.bars)
+        Column(
+            modifier = Modifier.padding(
+                start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+                end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+                top = 8.dp,
+            ),
+        ) {
+            grid.tracks.forEach { track ->
+                StepGridRow(
+                    track = track,
+                    grid = grid,
+                    stepWidth = stepWidth,
+                    litStep = litStep,
+                    level = trackMix.of(track.index),
+                    isHeard = trackMix.isHeard(track.index),
+                    horizontalScrollState = horizontalScrollState,
+                    appDirection = layoutDirection,
+                    onHeadClicked = { onTrackHeadClicked(track.index) },
+                    onCellChanged = { bar, step, change -> onCellChanged(track.index, bar, step, change) },
+                )
+            }
+            StepGridFooter(
+                grid = grid,
+                onTrackAdded = onTrackAdded,
+                onStepsPerBeatPicked = onStepsPerBeatPicked,
+                onPatternBarsPicked = onPatternBarsPicked,
+            )
+        }
+    }
+}
+
+/**
+ * One track's row: its head on the left and its steps running rightwards in every language, as a sequencer's time does
+ * and as the playhead, the chord names, and the ChordPro steps read; the head's name, the cells' dropdowns, and a locked
+ * row's line are in the app's direction ([appDirection]).
+ */
+@Composable
+private fun StepGridRow(
+    track: StepGridTrack,
+    grid: StepGrid,
+    stepWidth: Dp,
+    litStep: State<LitStep?>,
+    level: BackingTrackLevel,
+    isHeard: Boolean,
+    horizontalScrollState: ScrollState,
+    appDirection: LayoutDirection,
+    onHeadClicked: () -> Unit,
+    onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
+) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+            StepTrackHead(track = track, level = level, isHeard = isHeard, onClick = onHeadClicked)
+        }
+        val bars = remember(track, grid.bars) { track.rowOf(grid.bars) }
+        StepTrackCells(
+            // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
+            // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction.
+            modifier = if (bars != null) Modifier.bounceHorizontalScroll(horizontalScrollState) else Modifier,
+            track = track,
+            bars = bars,
+            beats = grid.beats,
+            stepWidth = stepWidth,
+            litStep = litStep,
+            appDirection = appDirection,
+            onCellChanged = onCellChanged,
+            lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

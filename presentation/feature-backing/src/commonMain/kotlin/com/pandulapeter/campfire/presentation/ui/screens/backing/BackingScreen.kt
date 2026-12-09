@@ -22,6 +22,13 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingEdits
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
+import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
+import com.pandulapeter.campfire.presentation.ui.workbench.rememberGrooveSaveEnabled
+import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewGroove
 
 /**
  * The groovebox: the draft's backing played while it is edited ([BackingWorkbench]), its tempo written into the draft,

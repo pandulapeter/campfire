@@ -1,0 +1,144 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingPattern
+import com.pandulapeter.campfire.chordpro.backing.BackingRole
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+
+class StepGridTest {
+
+    /** A style read from its lines, as the draft holds one. */
+    private fun style(vararg tracks: String, time: String = "4/4") = ChordProBacking.stylesIn(
+        (listOf("{x_campfire_style: name=\"Test\" time=\"$time\"}") + tracks.map { "{x_campfire_track: $it}" }).joinToString("\n"),
+    ).single()
+
+    private val rest = BackingStep.Rest
+    private val hold = BackingStep.Hold
+    private val hit = BackingStep.Hit(isAccent = false)
+    private val root = BackingStep.Note(BackingRole.ROOT)
+
+    @Test
+    fun `the grid takes the coarsest resolution the most tracks divide into`() {
+        assertEquals(8, stepGridOf(style("bass: R . 5 .", "guitar: x x x x x x x x")).steps)
+        assertEquals(16, stepGridOf(style("hat: x x x x x x x x x x x x x x x x", "kick: x . . .")).steps)
+        assertEquals(12, stepGridOf(style("guitar: x x x x x x x x x x x x", "pad: ~")).steps)
+        assertEquals(8, stepGridOf(style("guitar: strum")).steps)
+    }
+
+    @Test
+    fun `a coarser melodic track is spread with holds and a drum with rests`() {
+        assertEquals(listOf(listOf(root, hold, rest, hold)), spreadBars(listOf(listOf(root, rest)), 4, isDrum = false))
+        assertEquals(listOf(listOf(hit, rest, rest, rest)), spreadBars(listOf(listOf(hit, rest)), 4, isDrum = true))
+        assertEquals(listOf(List(4) { rest }), spreadBars(emptyList(), 4, isDrum = true))
+    }
+
+    @Test
+    fun `a track that does not divide into the grid or follows the strum row or an unknown instrument is locked`() {
+        val grid = stepGridOf(style("hat: x x x x x x x x", "guitar: x x x x x x x x x x x x", "guitar: strum", "theremin: x x"))
+        assertEquals(8, grid.steps)
+        assertEquals(listOf(true, false, false, false), grid.tracks.map { it.bars != null })
+        assertNull(grid.tracks[3].instrument)
+        assertEquals(BackingInstrument.HAT, grid.tracks[0].instrument)
+    }
+
+    @Test
+    fun `a track holding a step this version cannot read is not editable`() {
+        val grid = stepGridOf(style("kick: x f . o", "snare: . x . x"))
+        assertEquals(listOf(false, true), grid.tracks.map { it.bars != null })
+        assertEquals(BackingInstrument.KICK, grid.tracks[0].instrument)
+        assertEquals("f", stepMarkOf(BackingStep.Unknown("f")))
+    }
+
+    @Test
+    fun `a two bar pattern makes a row of two bars and a one bar track comes round on both`() {
+        val grid = stepGridOf(style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .", "theremin: x x"))
+        assertEquals(2, grid.bars)
+        val kick = grid.tracks[0].rowOf(grid.bars)
+        val bass = grid.tracks[1].rowOf(grid.bars)
+        assertEquals(listOf(8, 8), kick?.map { it.size })
+        assertEquals(hit, kick?.get(1)?.get(2))
+        assertEquals(bass?.get(0), bass?.get(1))
+        assertNull(grid.tracks[2].rowOf(grid.bars))
+    }
+
+    @Test
+    fun `a drum’s tap toggles a hit and a rest and its dropdown adds the accent`() {
+        assertEquals(hit, drumStepTapped(rest))
+        assertEquals(rest, drumStepTapped(hit))
+        assertEquals(rest, drumStepTapped(BackingStep.Hit(isAccent = true)))
+        assertEquals(hit, drumStepTapped(hold))
+        assertEquals(listOf(rest, hit, BackingStep.Hit(isAccent = true)), stepChoicesOf(isDrum = true))
+        assertEquals(BackingStep.Hit(isAccent = true), stepChoiceOf(BackingStep.Hit(isAccent = true), isDrum = true))
+        assertNull(stepChoiceOf(hold, isDrum = true))
+    }
+
+    @Test
+    fun `a melodic dropdown offers the roles the whole chord the held chord and a hold after a rest`() {
+        assertEquals(
+            listOf(rest) + BackingRole.entries.map { BackingStep.Note(it) } + listOf(hit, BackingStep.Sustain, hold),
+            stepChoicesOf(isDrum = false),
+        )
+        assertEquals(hit, stepChoiceOf(BackingStep.Hit(isAccent = true), isDrum = false))
+        assertEquals(root, stepChoiceOf(root, isDrum = false))
+    }
+
+    @Test
+    fun `an edit writes the edited track at the grid resolution and leaves the others as they were`() {
+        val original = style("bass: R . 5 .", "hat: x x x x x x x x")
+        val grid = stepGridOf(original)
+        val edited = original.withCell(grid, track = 0, bar = 0, step = 2, change = { root })
+        assertEquals(BackingPattern.Steps(listOf(listOf(root, hold, root, hold, BackingStep.Note(BackingRole.FIFTH), hold, rest, hold))), edited.tracks[0].pattern)
+        assertSame(original.tracks[1], edited.tracks[1])
+    }
+
+    @Test
+    fun `an edit on the second page of a one bar track edits its one bar`() {
+        val original = style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .")
+        val edited = original.withCell(stepGridOf(original), track = 1, bar = 1, step = 2, change = { root })
+        assertEquals(1, (edited.tracks[1].pattern as BackingPattern.Steps).bars.size)
+        assertEquals(root, (edited.tracks[1].pattern as BackingPattern.Steps).bars[0][2])
+    }
+
+    @Test
+    fun `a locked track is never edited`() {
+        val original = BackingStyle(name = "Test", tracks = listOf(BackingTrack(name = null, instrument = "guitar", pattern = BackingPattern.Strum)))
+        assertEquals(original, original.withCell(stepGridOf(original), track = 0, bar = 0, step = 0, change = { root }))
+    }
+
+    @Test
+    fun `two taps on a drum cell each toggle the step the other left`() {
+        val original = style("kick: x . . .")
+        val once = original.withCell(stepGridOf(original), track = 0, bar = 0, step = 1, change = ::drumStepTapped)
+        val twice = once.withCell(stepGridOf(once), track = 0, bar = 0, step = 1, change = ::drumStepTapped)
+        assertEquals(hit, (once.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
+        assertEquals(rest, (twice.tracks[0].pattern as BackingPattern.Steps).bars[0][1])
+    }
+
+    @Test
+    fun `a written track name reaches the grid`() {
+        val grid = stepGridOf(style("rhythm guitar: x . x .", "lead guitar: R . . .", "bass: R . . ."))
+        assertEquals(listOf("rhythm", "lead", null), grid.tracks.map { it.name })
+    }
+
+    @Test
+    fun `a second track of an instrument is numbered and the first is not`() {
+        val tracks = style("guitar: x . x .", "bass: R . . .", "guitar: R . . .", "guitar: x x x x").tracks
+        assertEquals(listOf(0, 0, 1, 2), tracks.indices.map { sameInstrumentIndexOf(tracks, it) })
+    }
+}

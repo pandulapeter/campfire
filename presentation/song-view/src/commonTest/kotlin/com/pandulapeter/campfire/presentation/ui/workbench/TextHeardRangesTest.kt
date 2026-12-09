@@ -1,0 +1,64 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class TextHeardRangesTest {
+
+    private val text = listOf(
+        "{x_campfire_backing: Rock}",
+        "{x_campfire_style: name=\"Rock\" time=\"4/4\"}",
+        "{x_campfire_track: kick: x . x . x . x . | X . . . X . . .}",
+        "{x_campfire_track: bass: R 5 R 5}",
+        "{start_of_grid: label=\"Verse\"}",
+        "|: G | C :|",
+        "{end_of_grid}",
+        "{start_of_grid: label=\"Chorus\"}",
+        "| D | Em |",
+        "{end_of_grid}",
+    ).joinToString("\n")
+
+    private val ranges = TextHeardRanges.of(text, ChordProParser.parse(text), gridSteps = 8)
+
+    private fun lit(loopBar: Int, barIntoSection: Int, step: Int, lightsTracks: Boolean = true) =
+        heardHighlightsOf(ranges, HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step), lightsTracks).let { highlights ->
+            highlights.bar?.let(text::substring) to highlights.steps.map { text.substring(it) }
+        }
+
+    @Test
+    fun `the bar heard is lit where it is written on every pass of a repeat`() {
+        assertEquals(" G ", lit(loopBar = 0, barIntoSection = 0, step = 0).first)
+        assertEquals(" G ", lit(loopBar = 2, barIntoSection = 2, step = 0).first)
+        assertEquals(" Em ", lit(loopBar = 5, barIntoSection = 1, step = 0).first)
+        assertEquals(" G ", lit(loopBar = 6, barIntoSection = 0, step = 0).first)
+    }
+
+    @Test
+    fun `each track lights its own step of the pattern bar the loop plays`() {
+        // The kick's second bar has an accent at its first step; the bass, a bar of quarters, a step every two eighths.
+        assertEquals(listOf("X", "R"), lit(loopBar = 1, barIntoSection = 1, step = 0).second)
+        assertEquals(listOf("x", "5"), lit(loopBar = 2, barIntoSection = 2, step = 2).second)
+        assertEquals(listOf(".", "5"), lit(loopBar = 0, barIntoSection = 0, step = 7).second)
+    }
+
+    @Test
+    fun `no step is lit while the loop plays a style the text does not write`() =
+        assertEquals(emptyList(), lit(loopBar = 0, barIntoSection = 0, step = 0, lightsTracks = false).second)
+
+    @Test
+    fun `a text with no grid lights no bar`() {
+        val style = text.lines().take(4).joinToString("\n")
+        assertNull(heardHighlightsOf(TextHeardRanges.of(style, ChordProParser.parse(style), gridSteps = 8), HeardStep(0, 0, 0), lightsTracks = true).bar)
+    }
+}

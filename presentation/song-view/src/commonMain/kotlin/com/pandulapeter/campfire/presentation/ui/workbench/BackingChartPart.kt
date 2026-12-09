@@ -1,0 +1,95 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * The chart, the page's last part: the draft's key, the editor's text transposition stepper, which moves every section's
+ * chords as the editor moves a file, never the style, over the draft's sections ([BackingChordLaneHost]). On a song
+ * ([isSong]) the key is only shown, its text moved nowhere, and the sections keep their order.
+ */
+@Composable
+internal fun BackingChartPart(
+    modifier: Modifier = Modifier,
+    reading: BackingDraftReading,
+    sectionDragScroll: SectionDragScroll,
+    player: BackingPlayer,
+    edits: BackingEdits,
+    isSong: Boolean,
+    grooves: BackingGrooves,
+    session: BackingSession,
+    userPreferences: StateFlow<UserPreferences?>,
+    contentPadding: PaddingValues,
+) = BackingPart(
+    modifier = modifier,
+    title = stringResource(Res.string.backing_chart),
+    contentPadding = contentPadding,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    val loop by player.loop.collectAsStateWithLifecycle()
+    Column(
+        modifier = Modifier.padding(
+            start = contentPadding.calculateStartPadding(layoutDirection) + STEP_GRID_MARGIN,
+            end = contentPadding.calculateEndPadding(layoutDirection) + STEP_GRID_MARGIN,
+        ),
+    ) {
+        TextTranspositionControls(
+            modifier = Modifier.padding(top = 8.dp),
+            key = reading.key,
+            isEnabled = !isSong,
+            widestValues = WIDEST_KEYS,
+            onTransposed = { semitones ->
+                println("Backing key moved")
+                edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }
+            },
+        )
+        BackingChordLaneHost(
+            reading = reading,
+            sectionDragScroll = sectionDragScroll,
+            heardBeat = player.heardBeat,
+            loop = loop,
+            userPreferences = userPreferences,
+            readingOf = edits::readingOf,
+            grooves = grooves,
+            session = session,
+            onDraftChanged = { change -> edits.change(change = change) },
+            isSong = isSong,
+        )
+    }
+}
+
+/** What the key's steps merge by, so that a run of them is undone as one. */
+private const val KEY_EDIT = "key"
+
+/** The longest keys a step can reach, a minor with an accidental, so that the key pill keeps its width between keys. */
+private val WIDEST_KEYS = listOf("C#m", "D#m", "Ebm", "F#m", "G#m", "Abm", "A#m", "Bbm")

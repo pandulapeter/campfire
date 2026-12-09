@@ -1,0 +1,139 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import androidx.compose.runtime.Composable
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingRole
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_clap
+import com.pandulapeter.campfire.presentation.resources.backing_keys
+import com.pandulapeter.campfire.presentation.resources.backing_kick
+import com.pandulapeter.campfire.presentation.resources.backing_marimba
+import com.pandulapeter.campfire.presentation.resources.backing_open_hat
+import com.pandulapeter.campfire.presentation.resources.backing_organ
+import com.pandulapeter.campfire.presentation.resources.backing_pad
+import com.pandulapeter.campfire.presentation.resources.backing_rim
+import com.pandulapeter.campfire.presentation.resources.backing_snare
+import com.pandulapeter.campfire.presentation.resources.backing_step_accent
+import com.pandulapeter.campfire.presentation.resources.backing_step_choice
+import com.pandulapeter.campfire.presentation.resources.backing_step_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
+import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_hit
+import com.pandulapeter.campfire.presentation.resources.backing_step_hold
+import com.pandulapeter.campfire.presentation.resources.backing_step_octave
+import com.pandulapeter.campfire.presentation.resources.backing_step_rest
+import com.pandulapeter.campfire.presentation.resources.backing_step_root
+import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
+import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_track_named
+import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
+import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
+import com.pandulapeter.campfire.presentation.resources.instrument_banjo
+import com.pandulapeter.campfire.presentation.resources.instrument_bass
+import com.pandulapeter.campfire.presentation.resources.instrument_guitar
+import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
+import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
+import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
+import org.jetbrains.compose.resources.StringResource
+
+/**
+ * What a cell shows: the step's own token from the style line (`x`, `R`, `-`, `~`), since that is what a player who
+ * writes styles by hand reads, with a dot for a rest and an accent as a capital, so that the grid and the file agree.
+ */
+internal fun stepMarkOf(step: BackingStep): String = when (step) {
+    BackingStep.Rest -> "·"
+    is BackingStep.Hit -> if (step.isAccent) "X" else "x"
+    is BackingStep.Note -> when (step.role) {
+        BackingRole.ROOT -> "R"
+        BackingRole.THIRD -> "3"
+        BackingRole.FIFTH -> "5"
+        BackingRole.SEVENTH -> "7"
+        BackingRole.OCTAVE -> "8"
+    }
+    BackingStep.Hold -> "-"
+    BackingStep.Sustain -> "~"
+    is BackingStep.Unknown -> step.token
+}
+
+/** What a screen reader says a cell holds: the word its dropdown names its choice by ([stepWordOf]). */
+@Composable
+internal fun stepDescriptionOf(step: BackingStep, isDrum: Boolean): String = stringResource(stepWordOf(step, isDrum))
+
+/**
+ * How a cell's dropdown names a choice ([stepChoicesOf]): a word, then the token the cell shows for it, so that the grid
+ * reads once the words are learned.
+ */
+@Composable
+internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String =
+    stringResource(Res.string.backing_step_choice, stringResource(stepWordOf(step, isDrum)), stepMarkOf(step))
+
+/**
+ * The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track, and a
+ * step this version cannot read is the rest it is heard as (its track is locked, so no cell shows one).
+ */
+internal fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step) {
+    BackingStep.Rest -> Res.string.backing_step_rest
+    is BackingStep.Hit -> when {
+        step.isAccent -> Res.string.backing_step_accent
+        isDrum -> Res.string.backing_step_hit
+        else -> Res.string.backing_step_chord
+    }
+    is BackingStep.Note -> when (step.role) {
+        BackingRole.ROOT -> Res.string.backing_step_root
+        BackingRole.THIRD -> Res.string.backing_step_third
+        BackingRole.FIFTH -> Res.string.backing_step_fifth
+        BackingRole.SEVENTH -> Res.string.backing_step_seventh
+        BackingRole.OCTAVE -> Res.string.backing_step_octave
+    }
+    BackingStep.Sustain -> Res.string.backing_step_held_chord
+    BackingStep.Hold -> Res.string.backing_step_hold
+    is BackingStep.Unknown -> Res.string.backing_step_rest
+}
+
+/**
+ * The head of a track and its sheet's title: its instrument's name (or the instrument as written where Campfire does not
+ * play it), then the track's own name where the file gives one ("Guitar · rhythm"), else its number among the tracks of
+ * its instrument from the second on ("Guitar 2"), so that two tracks of one instrument read apart.
+ */
+@Composable
+internal fun trackNameOf(track: StepGridTrack): String {
+    val instrument = track.instrument?.let { instrumentNameOf(it) } ?: track.written
+    return when {
+        track.name != null -> textResource(Res.string.backing_track_named, instrument, track.name)
+        track.sameInstrumentBefore > 0 -> stringResource(Res.string.backing_track_numbered, instrument, track.sameInstrumentBefore + 1)
+        else -> instrument
+    }
+}
+
+/** An instrument's name, as a track's head and the instrument choices show it. */
+@Composable
+internal fun instrumentNameOf(instrument: BackingInstrument): String = when (instrument) {
+    BackingInstrument.KICK -> stringResource(Res.string.backing_kick)
+    BackingInstrument.SNARE -> stringResource(Res.string.backing_snare)
+    BackingInstrument.HAT -> stringResource(Res.string.metronome_sound_hi_hat)
+    BackingInstrument.OPEN_HAT -> stringResource(Res.string.backing_open_hat)
+    BackingInstrument.RIM -> stringResource(Res.string.backing_rim)
+    BackingInstrument.CLAP -> stringResource(Res.string.backing_clap)
+    BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
+    BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
+    BackingInstrument.UKULELE -> stringResource(Res.string.instrument_ukulele)
+    BackingInstrument.MANDOLIN -> stringResource(Res.string.instrument_mandolin)
+    BackingInstrument.BANJO -> stringResource(Res.string.instrument_banjo)
+    BackingInstrument.PAD -> stringResource(Res.string.backing_pad)
+    BackingInstrument.KEYS -> stringResource(Res.string.backing_keys)
+    BackingInstrument.ORGAN -> stringResource(Res.string.backing_organ)
+    BackingInstrument.VIBRAPHONE -> stringResource(Res.string.backing_vibraphone)
+    BackingInstrument.MARIMBA -> stringResource(Res.string.backing_marimba)
+}

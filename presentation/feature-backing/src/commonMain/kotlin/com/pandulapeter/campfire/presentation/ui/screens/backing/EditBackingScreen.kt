@@ -52,6 +52,12 @@ import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingMenu
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingTempoPart
+import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
+import com.pandulapeter.campfire.presentation.ui.workbench.ChartFromChordsSheet
+import com.pandulapeter.campfire.presentation.ui.workbench.GrooveSavingHost
+import com.pandulapeter.campfire.presentation.ui.workbench.rememberNewGroove
 
 /**
  * Edit backing: the Backing screen's workbench ([BackingWorkbench]) on a song's whole file, under a bar of the song's
