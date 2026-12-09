@@ -1,0 +1,108 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.SectionType
+
+/**
+ * One grid played at one place of a song ([ChordProPlays.playsOf]): a grid at its own place, or the grid a lyric section is
+ * sung over, at the section's.
+ *
+ * @param sung The [com.pandulapeter.campfire.chordpro.model.SungOver.ordinal] of the section sung over [grid], or null for
+ *   a grid played where it is written. With [PlayableGrid.environment] it names the play, so a grid played twice lights
+ *   only where it is heard.
+ * @param groove The groove the section's directive names (`backing`), or null where it names none or [sung] is null.
+ */
+public data class SongPlay(
+    val grid: PlayableGrid,
+    val sung: Int?,
+    val groove: String?,
+)
+
+/** The one order a song's grids are heard in, which the backing's loop, the song's screen, and the chord lane all read. */
+public object ChordProPlays {
+
+    /**
+     * Every play of [song] in the order of its blocks: each grid that is not hidden at the place of its first line (as
+     * [ChordProGrids.gridsOf] orders them), and each section sung over a grid ([ChordProBlock.Section.sungOver]) that grid
+     * again at the section's place, a recalled chorus sung over one playing it once more. A name no grid answers to
+     * ([gridNamed]) plays nothing. Each grid keeps the tempo and the time in force at its own first line.
+     */
+    public fun playsOf(song: ChordProSong): List<SongPlay> {
+        val grids = ChordProGrids.gridsOf(song)
+        if (grids.isEmpty()) return emptyList()
+        val byEnvironment = grids.associateBy { it.environment }
+        val names = sectionNamesOf(song)
+        val plays = mutableListOf<SongPlay>()
+        val seen = mutableSetOf<Int>()
+        fun sung(section: ChordProBlock.Section?) {
+            val sungOver = section?.sungOver ?: return
+            gridNamed(grids, names, sungOver.name)?.let { plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove) }
+        }
+        // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
+        song.blocks.forEach { block ->
+            when (block) {
+                is ChordProBlock.Section -> {
+                    if (!block.isContinuation) sung(block)
+                    block.lines.forEach { line ->
+                        if (line is ChordProLine.Grid && seen.add(line.environment)) {
+                            byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(grid = it, sung = null, groove = null) }
+                        }
+                    }
+                }
+                is ChordProBlock.ChorusRecall -> sung(block.blocks.firstOrNull { it is ChordProBlock.Section } as ChordProBlock.Section?)
+                else -> Unit
+            }
+        }
+        return plays
+    }
+
+    /**
+     * The environment of the grid of [song] the name [name] answers to ([gridNamed]), or null where none does: what the
+     * text edits of a section's directive follow a grid by.
+     */
+    internal fun environmentNamed(song: ChordProSong, name: String): Int? =
+        gridNamed(ChordProGrids.gridsOf(song), sectionNamesOf(song), name)?.environment
+
+    /**
+     * The name each grid of [song] is found by: its label, else, for an unlabelled one, the label of the section it stands
+     * in, else that section's kind (`{start_of_intro}` is `intro`); null for an unlabelled one in an unnamed paragraph.
+     */
+    internal fun gridNamesOf(song: ChordProSong): Map<Int, String?> {
+        val sectionNames = sectionNamesOf(song)
+        return ChordProGrids.gridsOf(song).associate { it.environment to (it.label ?: sectionNames[it.environment]) }
+    }
+
+    /** The first grid, in the order the file writes them, whose name ([gridNamesOf]) is [name], in any case, trimmed. */
+    private fun gridNamed(grids: List<PlayableGrid>, sectionNames: Map<Int, String?>, name: String) =
+        grids.firstOrNull { SungOverDirectives.matches(name, it.label ?: sectionNames[it.environment]) }
+
+    /** The name of the section each grid's first line stands in, by its environment. */
+    private fun sectionNamesOf(song: ChordProSong): Map<Int, String?> {
+        val names = mutableMapOf<Int, String?>()
+        song.blocks.filterIsInstance<ChordProBlock.Section>().forEach { section ->
+            section.lines.forEach { line ->
+                if (line is ChordProLine.Grid && line.environment !in names) names[line.environment] = section.label ?: kindNameOf(section.type)
+            }
+        }
+        return names
+    }
+
+    private fun kindNameOf(type: SectionType) = when (type) {
+        SectionType.Verse -> "verse"
+        SectionType.Chorus -> "chorus"
+        SectionType.Bridge -> "bridge"
+        is SectionType.Custom -> type.name
+        SectionType.Paragraph -> null
+    }
+}

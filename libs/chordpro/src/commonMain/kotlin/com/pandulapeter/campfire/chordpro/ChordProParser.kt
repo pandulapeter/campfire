@@ -38,12 +38,16 @@ import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.abc.AbcLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BARS
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEXT_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TRANSPOSE
 import com.pandulapeter.campfire.chordpro.syntax.LineMode
+import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
+import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
+import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ImageBlocks
 import com.pandulapeter.campfire.chordpro.syntax.MetadataBuilder
 import com.pandulapeter.campfire.chordpro.syntax.SectionBuilder
@@ -74,7 +78,13 @@ public object ChordProParser {
     public fun parse(text: String, notation: ChordNotation = ChordNotation.STANDARD): ChordProSong = ChordProNotation.normalized(parseAsWritten(text), notation)
 
     /** The song with every chord spelled the way its file spells it. */
-    internal fun parseAsWritten(text: String): ChordProSong {
+    internal fun parseAsWritten(text: String): ChordProSong = readAsWritten(text).first
+
+    /**
+     * [parseAsWritten]'s song and its sections as the file writes each once ([SectionGroup]), the pieces of one being its
+     * blocks in the song's top-level [ChordProSong.blocks]: what a text edit of a section's `{x_campfire_bars}` finds it by.
+     */
+    internal fun readAsWritten(text: String): Pair<ChordProSong, List<SectionGroup>> {
         val metadata = MetadataBuilder()
         val blocks = mutableListOf<ChordProBlock>()
         val section = SectionBuilder(blocks)
@@ -83,6 +93,8 @@ public object ChordProParser {
         val images = ImageBlocks()
         ChordProLineScanner.read(text).forEach { line ->
             if (line.isSourceComment) return@forEach
+            section.line = line.index
+            section.lineEnd = line.index + line.writtenLines.size
             val directive = line.directive
             if (directive == null) {
                 if (line.trimmed.isNotEmpty()) transposition.startBody()
@@ -107,7 +119,8 @@ public object ChordProParser {
                 else -> block
             }
         }
-        return ChordProSong(metadata = declared, blocks = ChordProChorusRecalls.withChorusesRecalled(keyedBlocks))
+        val sungBlocks = SectionGroup.applied(keyedBlocks, section.groups)
+        return ChordProSong(metadata = declared, blocks = ChordProChorusRecalls.withChorusesRecalled(sungBlocks)) to section.groups
     }
 
     /**
@@ -261,7 +274,12 @@ public object ChordProParser {
             // one section rather than three.
             lineMode(environment)?.let { mode ->
                 if (mode == LineMode.GRID) {
-                    section.openLineMode(mode, GridShapes.labelOf(directive.value), gridMargins = GridShapes.marginsOf(directive.value))
+                    section.openLineMode(
+                        mode = mode,
+                        label = GridShapes.labelOf(directive.value),
+                        gridMargins = GridShapes.marginsOf(directive.value),
+                        isHidden = GridSectionHiding.isHidden(directive.value),
+                    )
                 } else {
                     section.openLineMode(mode, ChordProEnvironments.label(directive.value), ChordProEnvironments.selectorOf(name))
                 }
@@ -299,6 +317,8 @@ public object ChordProParser {
             "new_page", "np", "new_physical_page", "npp", "column_break", "colb" -> section.addBlock(ChordProBlock.Break)
             ChordProImageDirectives.IMAGE -> images.read(directive.value)?.let(section::addBlock)
             "new_song", "ns" -> Unit // Splitting is ChordProSplitter's job.
+            // The section's, never metadata; one inside notation handed to another program is that program's text.
+            BARS -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
             // Not the section's: each colour holds from here on, across sections, until another one changes it.
             CHORD_COLOUR -> section.chordColor = ChordProColors.parse(directive.value)
             TEXT_COLOUR -> section.textColor = ChordProColors.parse(directive.value)

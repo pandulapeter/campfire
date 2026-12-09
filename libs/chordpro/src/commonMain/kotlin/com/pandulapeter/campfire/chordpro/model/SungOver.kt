@@ -1,0 +1,27 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.model
+
+/**
+ * The grid a lyric section is sung over, as its `{x_campfire_bars}` names it: the backing plays that grid's bars again at
+ * the section's place (`grid/`'s `ChordProPlays`). A section holding a grid line of its own has none.
+ */
+public data class SungOver(
+    /** The name the directive gives, trimmed: a grid's label, or the name of the section an unlabelled grid stands in. */
+    val name: String,
+    /** The groove the directive's `backing` names, as a writer writes a style's name, or null where it names none. */
+    val groove: String?,
+    /**
+     * Which of the song's directives that took effect this is, counted from 0 in the order the file writes them: what
+     * names the section's play, as a grid's environment names a grid's. Every piece of a section, and a recall of its
+     * chorus, carries the same one.
+     */
+    val ordinal: Int,
+)

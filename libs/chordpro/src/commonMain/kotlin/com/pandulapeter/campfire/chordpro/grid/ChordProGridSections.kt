@@ -42,6 +42,7 @@ public object ChordProGridSections {
             bars = ChordProGridWriter.barsOf(edit),
             passes = GridSectionPasses.passesOf(edit.written),
             groove = GridSectionGrooves.grooveOf(span.directiveValue),
+            isHidden = GridSectionHiding.isHidden(span.directiveValue),
         )
     }
 
@@ -51,13 +52,17 @@ public object ChordProGridSections {
      */
     public fun groovesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map { GridSectionGrooves.grooveOf(it.directiveValue) }
 
-    /** [text] with the grid [environment] named [label], or named nothing where that is null or blank. */
+    /**
+     * [text] with the grid [environment] named [label], or named nothing where that is null or blank. Every lyric section
+     * sung over it ([ChordProSungSections]) is sung over it under the name it is found by now, where it has one.
+     */
     public fun withLabel(text: String, environment: Int, label: String?): String {
         val span = spanOf(text, environment) ?: return text
         val lines = ChordProLines.splitLines(text).toMutableList()
         val directive = GridSectionLabels.directiveOf(span.directiveName, span.directiveValue, label)
         lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
-        return ChordProLines.joinLines(lines, text)
+        val labelled = ChordProLines.joinLines(lines, text)
+        return ChordProSungSections.withDirectivesFollowing(text, labelled, environment, isRemoved = false)
     }
 
     /**
@@ -72,6 +77,20 @@ public object ChordProGridSections {
         if (GridSectionGrooves.grooveOf(span.directiveValue) == wanted) return text
         val lines = ChordProLines.splitLines(text).toMutableList()
         val directive = GridSectionGrooves.directiveOf(span.directiveName, span.directiveValue, wanted)
+        lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /**
+     * [text] with the grid [environment] hidden (`x_campfire_hidden="true"` on its start line, [GridSection.isHidden]), or
+     * shown, the attribute taken out; every other thing the line says kept, and the attribute going wherever the
+     * section's lines go, as a groove does.
+     */
+    public fun withHidden(text: String, environment: Int, isHidden: Boolean): String {
+        val span = spanOf(text, environment) ?: return text
+        if (GridSectionHiding.isHidden(span.directiveValue) == isHidden) return text
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val directive = GridSectionHiding.directiveOf(span.directiveName, span.directiveValue, isHidden)
         lines.subList(span.start, span.start + span.startLineCount).apply { clear() }.add(directive)
         return ChordProLines.joinLines(lines, text)
     }
@@ -206,12 +225,17 @@ public object ChordProGridSections {
     /**
      * [text] without the grid [environment], and without the blank line before it where there is one (else the one after
      * it), so that no two blank lines are left nor one where the grid stood; never its last grid, since a
-     * chart with no section would be no chart.
+     * chart with no section would be no chart. A lyric section sung over it is no longer sung over anything.
      */
     public fun withSectionRemoved(text: String, environment: Int): String {
         val spans = GridEnvironmentSpan.spansOf(text)
-        if (spans.size <= 1) return text
-        val span = spans.getOrNull(environment) ?: return text
+        if (spans.size <= 1 || environment !in spans.indices) return text
+        val unsung = ChordProSungSections.withDirectivesFollowing(text, text, environment, isRemoved = true)
+        return withGridRemoved(unsung, if (unsung == text) spans else GridEnvironmentSpan.spansOf(unsung), environment)
+    }
+
+    private fun withGridRemoved(text: String, spans: List<GridEnvironmentSpan>, environment: Int): String {
+        val span = spans[environment]
         val lines = ChordProLines.splitLines(text)
         val blankBefore = span.start > 0 && lines[span.start - 1].isBlank()
         val blankAfter = !blankBefore && lines.getOrNull(span.end + 1)?.isBlank() == true

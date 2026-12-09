@@ -42,38 +42,46 @@ internal object GridSectionGrooves {
 
     /**
      * The start directive [name] (as written) with [value] (as written) naming [groove], or naming none where that is null
-     * or blank. An attribute value keeps every other attribute, the groove's replaced where it stands or added after them,
-     * or taken out with the spaces before it. A value that is not attributes (a plain label, a shape and a label) is
-     * written as `shape` and `label` attributes beside the groove's, which ChordPro reads back as the same shape and label;
-     * naming no groove leaves such a value as it is.
+     * or blank ([withAttribute]).
      */
-    fun directiveOf(name: String, value: String?, groove: String?): String {
-        val wanted = groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }?.let { "$ATTRIBUTE=" + quoted(it) }
+    fun directiveOf(name: String, value: String?, groove: String?): String =
+        withAttribute(name, value, ATTRIBUTE, groove?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }?.let(::quoted))
+
+    /**
+     * The start directive [name] (as written) with [value] (as written) giving [attribute] the [wanted] value (written as
+     * it goes into the line, quoted), or without it where that is null. An attribute value keeps every other attribute,
+     * this one replaced where it stands or added after them, or taken out with the spaces before it. A value that is not
+     * attributes (a plain label, a shape and a label) is written as `shape` and `label` attributes beside it, which
+     * ChordPro reads back as the same shape and label; taking the attribute out leaves such a value as it is.
+     */
+    fun withAttribute(name: String, value: String?, attribute: String, wanted: String?): String {
+        val written = wanted?.let { "$attribute=$it" }
         val trimmed = value?.trim().orEmpty()
-        val written = when {
-            trimmed.isEmpty() -> wanted.orEmpty()
+        val line = when {
+            trimmed.isEmpty() -> written.orEmpty()
             ChordProEnvironments.isAttributes(trimmed) -> {
-                val attribute = ChordProEnvironments.attributeOf(trimmed, ATTRIBUTE)
+                val found = ChordProEnvironments.attributeOf(trimmed, attribute)
                 when {
-                    attribute == null -> listOfNotNull(trimmed, wanted).joinToString(" ")
-                    wanted == null -> trimmed.removeRange(trimmed.spacesBefore(attribute.start), attribute.end).trim()
-                    else -> trimmed.replaceRange(attribute.start, attribute.end, wanted)
+                    found == null -> listOfNotNull(trimmed, written).joinToString(" ")
+                    written == null -> trimmed.removeRange(trimmed.spacesBefore(found.start), found.end).trim()
+                    else -> trimmed.replaceRange(found.start, found.end, written)
                 }
             }
-            wanted == null -> trimmed
+            written == null -> trimmed
             else -> listOfNotNull(
                 GridShapes.shapeOf(trimmed)?.let { "$SHAPE=" + quoted(it) },
                 GridShapes.labelOf(trimmed)?.let { "${ChordProEnvironments.LABEL}=" + quoted(it) },
-                wanted,
+                written,
             ).joinToString(" ")
         }
-        return if (written.isEmpty()) "{$name}" else "{$name: $written}"
+        return if (line.isEmpty()) "{$name}" else "{$name: $line}"
     }
 
     /**
      * [text] with every grid's start line naming the groove [from] (compared as a writer writes a name) naming [to]
      * instead, or naming none where that is null; every other line, and every other attribute, kept as written. Every
-     * `{start_of_grid}` is looked at, one holding no line included, so that no grid is left naming a groove that is gone.
+     * `{start_of_grid}` is looked at, one holding no line included, so that no grid is left naming a groove that is gone,
+     * and so is every `{x_campfire_bars}` (its `backing`).
      */
     fun withGroovesRenamed(text: String, from: String, to: String?): String {
         val normalized = BackingNormalization.name(from)
@@ -83,6 +91,6 @@ internal object GridSectionGrooves {
             if (ChordProEnvironments.startOfEnvironment(directive.name)?.lowercase() != ChordProVocabulary.GRID) return@forEach
             if (grooveOf(directive.value) == normalized) edit.replace(line, directiveOf(directive.name, directive.value, to))
         }
-        return edit.applyTo(text)
+        return ChordProSungSections.withGroovesRenamed(edit.applyTo(text), normalized, to?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() })
     }
 }

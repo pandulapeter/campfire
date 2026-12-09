@@ -61,7 +61,15 @@ public object ChordProGrids {
             // The playback numbers a bar's line by its place in the list it is handed, and the identity is the line's own.
             val bars = ChordProGridPlayback.barsOf(ordered.map { it.tokens }).map { it.copy(line = ordered[it.line].line) }
             if (bars.isEmpty()) return null
-            return PlayableGrid(environment = environment, label = label, lines = ordered, tempo = tempo, time = time, bars = bars)
+            return PlayableGrid(
+                environment = environment,
+                label = label,
+                lines = ordered,
+                tempo = tempo,
+                time = time,
+                bars = bars,
+                isHidden = ordered.first().isHidden,
+            )
         }
     }
 }

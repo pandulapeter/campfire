@@ -27,4 +27,6 @@ public data class GridSection(
      * id, or null where it names none and plays the song's.
      */
     val groove: String? = null,
+    /** Whether its start line hides it ([ChordProGridSections.withHidden]): lent to lyric sections, never drawn or played by itself. */
+    val isHidden: Boolean = false,
 )

@@ -92,7 +92,10 @@ public object ChordProChartFromChords {
         return SectionAt(section = first.copy(lines = sung.flatMap { it.lines }), line = span.last + 1)
     }
 
-    private fun chordLinesOf(section: ChordProBlock.Section) = section.lines.mapNotNull { line ->
+    private fun chordLinesOf(section: ChordProBlock.Section) = chordLinesOf(section.lines)
+
+    /** The chords of each of [lines] that has any, as written, annotations and a chord row's marks left out. */
+    internal fun chordLinesOf(lines: List<ChordProLine>) = lines.mapNotNull { line ->
         (line as? ChordProLine.Lyrics)?.chords?.filterNot { it.isAnnotation }?.map { it.name }?.takeIf { it.isNotEmpty() }
     }
 

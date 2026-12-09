@@ -1,0 +1,117 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.model.SungOver
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ChordProSungSectionsTest {
+
+    private val intro = "{start_of_grid: Intro}\n| C | G |\n{end_of_grid}"
+
+    @Test
+    fun `the lyric sections are listed in the order they are sung`() {
+        val text = "$intro\n\n[C]One [G]two\n\n{start_of_chorus: Refrain}\n{x_campfire_bars: Intro}\nNo chords\n{end_of_chorus}\n\n" +
+            "{start_of_grid: Outro}\n| F |\n{end_of_grid}\n\n{chorus}"
+        val sections = ChordProSungSections.sectionsOf(text)
+        assertEquals(listOf(1, 2, 2), sections.map { it.section })
+        assertEquals(listOf(false, false, true), sections.map { it.isRecall })
+        assertEquals(listOf(SectionType.Paragraph, SectionType.Chorus, SectionType.Chorus), sections.map { it.type })
+        assertEquals(listOf(null, "Refrain", "Refrain"), sections.map { it.label })
+        assertEquals(listOf(listOf(listOf("C", "G")), emptyList(), emptyList()), sections.map { it.lines })
+        assertEquals(listOf(null, SungOver("Intro", null, 0), SungOver("Intro", null, 0)), sections.map { it.sungOver })
+        assertEquals(listOf(null, 0, 0), sections.map { it.grid })
+        assertEquals(listOf(listOf(0), emptyList(), emptyList()), sections.map { it.matchingGrids })
+        assertEquals(listOf(1, 1, 2), sections.map { it.gridsBefore })
+    }
+
+    @Test
+    fun `the real song’s verses match its intro`() {
+        val sections = ChordProSungSections.sectionsOf(OhioSong.text)
+        assertEquals(listOf(listOf(0), listOf(0)), sections.map { it.matchingGrids })
+        assertEquals(listOf(0, 0), sections.map { it.grid })
+    }
+
+    @Test
+    fun `a directive is written as an environment’s first line or heading a paragraph`() {
+        val text = "$intro\n\n{start_of_verse}\n[C]One\n{end_of_verse}\n\n[C]Two"
+        val verse = ChordProSungSections.withSungOver(text, section = 1, name = "Intro", groove = null)
+        assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_bars: Intro}\n[C]One\n{end_of_verse}\n\n[C]Two", verse)
+        val paragraph = ChordProSungSections.withSungOver(verse, section = 2, name = "Intro", groove = "Folk")
+        assertEquals("$intro\n\n{start_of_verse}\n{x_campfire_bars: Intro}\n[C]One\n{end_of_verse}\n\n{x_campfire_bars: name=\"Intro\" backing=\"Folk\"}\n[C]Two", paragraph)
+        assertEquals(listOf(0, 1), ChordProSungSections.sectionsOf(paragraph).map { it.sungOver?.ordinal })
+    }
+
+    @Test
+    fun `a directive is replaced where it stands and taken out with any second one`() {
+        val text = "{start_of_verse}\n[C]One\n{x_campfire_bars: name=\"A\" part=\"x\"}\n{x_campfire_bars: B}\n{end_of_verse}"
+        assertEquals(
+            "{start_of_verse}\n[C]One\n{x_campfire_bars: name=\"C\" part=\"x\"}\n{end_of_verse}",
+            ChordProSungSections.withSungOver(text, section = 0, name = "C", groove = null),
+        )
+        assertEquals("{start_of_verse}\n[C]One\n{end_of_verse}", ChordProSungSections.withSungOver(text, section = 0, name = null, groove = null))
+        assertEquals("[C]One", ChordProSungSections.withSungOver("{x_campfire_bars: A}\n[C]One", section = 0, name = " ", groove = null))
+    }
+
+    @Test
+    fun `a sung section’s groove is written into its directive by its ordinal`() {
+        val text = "$intro\n\n{x_campfire_bars: Intro}\n[C]One\n\n{x_campfire_bars: Intro}\n[C]Two"
+        val grooved = ChordProSungSections.withSungGroove(text, ordinal = 1, groove = "folk")
+        assertEquals("$intro\n\n{x_campfire_bars: Intro}\n[C]One\n\n{x_campfire_bars: name=\"Intro\" backing=\"folk\"}\n[C]Two", grooved)
+        assertEquals(text, ChordProSungSections.withSungGroove(grooved, ordinal = 1, groove = null))
+        assertEquals(text, ChordProSungSections.withSungGroove(text, ordinal = 5, groove = "folk"))
+        assertEquals(listOf("folk"), ChordProSungSections.groovesOf(grooved))
+    }
+
+    @Test
+    fun `renaming a grid renames the directives that name it`() {
+        val text = "{start_of_intro}\n{start_of_grid}\n| C |\n{end_of_grid}\n{end_of_intro}\n\n{x_campfire_bars: intro}\n[C]One\n\n" +
+            "{x_campfire_bars: name=\"Intro\" backing=\"folk\"}\n[C]Two\n\n{x_campfire_bars: Other}\n[C]Three"
+        val renamed = ChordProGridSections.withLabel(text, environment = 0, label = "Opening")
+        assertEquals(
+            "{start_of_intro}\n{start_of_grid: Opening}\n| C |\n{end_of_grid}\n{end_of_intro}\n\n{x_campfire_bars: Opening}\n[C]One\n\n" +
+                "{x_campfire_bars: name=\"Opening\" backing=\"folk\"}\n[C]Two\n\n{x_campfire_bars: Other}\n[C]Three",
+            renamed,
+        )
+        assertEquals(renamed.replace("Opening", "intro").replace("{start_of_grid: intro}", "{start_of_grid}"), ChordProGridSections.withLabel(renamed, 0, null))
+    }
+
+    @Test
+    fun `removing a grid removes the directives that name it`() {
+        val text = "$intro\n\n{start_of_grid: Outro}\n| F |\n{end_of_grid}\n\n{x_campfire_bars: Intro}\n[C]One\n\n{x_campfire_bars: Outro}\n[C]Two"
+        assertEquals("{start_of_grid: Outro}\n| F |\n{end_of_grid}\n\n[C]One\n\n{x_campfire_bars: Outro}\n[C]Two", ChordProGridSections.withSectionRemoved(text, 0))
+    }
+
+    @Test
+    fun `a groove renamed or removed reaches the directives naming it`() {
+        val style = ChordProBacking.linesOf(BackingStyle(name = "Mine", tracks = emptyList())).joinToString("\n")
+        val text = "$style\n$intro\n\n{x_campfire_bars: name=\"Intro\" backing=\"Mine\"}\n[C]One"
+        val renamed = ChordProBacking.withStyleRenamed(text, "Mine", "Yours")
+        assertEquals(listOf("Yours"), ChordProSungSections.groovesOf(renamed))
+        assertEquals(emptyList(), ChordProSungSections.groovesOf(ChordProBacking.withoutStyle(text, "Mine")))
+        assertEquals("$intro\n\n{x_campfire_bars: Intro}\n[C]One", ChordProBacking.withoutStyle(text, "Mine"))
+    }
+
+    @Test
+    fun `a hidden grid is read and written as an attribute every edit keeps`() {
+        val hidden = ChordProGridSections.withHidden(intro, environment = 0, isHidden = true)
+        assertEquals("{start_of_grid: label=\"Intro\" x_campfire_hidden=\"true\"}\n| C | G |\n{end_of_grid}", hidden)
+        assertEquals(listOf(true), ChordProGridSections.sectionsOf(hidden).map { it.isHidden })
+        assertEquals(hidden, ChordProGridSections.withHidden(hidden, 0, isHidden = true))
+        val grooved = ChordProGridSections.withGroove(ChordProGridSections.withLabel(hidden, 0, "Verse"), 0, "folk")
+        assertEquals(listOf(true), ChordProGridSections.sectionsOf(grooved).map { it.isHidden })
+        assertEquals(listOf(true, true), ChordProGridSections.sectionsOf(ChordProGridSections.withSectionDuplicated(grooved, 0)).map { it.isHidden })
+        assertEquals("{start_of_grid: label=\"Intro\"}\n| C | G |\n{end_of_grid}", ChordProGridSections.withHidden(hidden, 0, isHidden = false))
+    }
+}

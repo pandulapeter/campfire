@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentPlacement
@@ -41,6 +42,23 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
      */
     private var isDelegatedInSection = false
     private val lines = mutableListOf<ChordProLine>()
+
+    /**
+     * The written line being read and the one after it (past its continued lines), which the parser sets before handing
+     * it over: where a [SectionGroup] opened.
+     */
+    var line = 0
+    var lineEnd = 0
+
+    /** Every section emitted so far, as the file writes it once, in order ([SectionGroup]). */
+    val groups = mutableListOf<SectionGroup>()
+
+    /** The section running, and the `{x_campfire_bars}` lines read while none runs, which head the next one opened. */
+    private var group: SectionGroup? = null
+    private var heading = SectionGroup(insertAt = 0, isParagraph = false)
+
+    /** Whether the open grid's start line hides it ([ChordProLine.Grid.isHidden]). */
+    private var isGridHidden = false
 
     /**
      * The colour the last `{chordcolour}` asked for (see [ChordProLine.Lyrics.Chord.color]), which every chord read after
@@ -131,6 +149,11 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         this.headingText = headingText
         this.isContinuation = isContinuation
         hasEmittedLines = isContinuation
+        if (!isContinuation) {
+            val isParagraph = type == SectionType.Paragraph && !isExplicit && headingText == null
+            group = SectionGroup(insertAt = if (isParagraph) line else lineEnd, isParagraph = isParagraph).apply { headedBy(heading) }
+            heading = SectionGroup(insertAt = 0, isParagraph = false)
+        }
         hasTabLine = false
         isOpenedByLineMode = false
         openingComments.clear()
@@ -146,9 +169,10 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
      * running the section's own heading wins, and the environment's label is carried by its lines instead
      * ([ChordProLine.Tab.label], [ChordProLine.Grid.label]), which is where a viewer finds "Riff" for the run.
      */
-    fun openLineMode(mode: LineMode, label: String?, selector: String? = null, gridMargins: GridShapes.Margins? = null) {
+    fun openLineMode(mode: LineMode, label: String?, selector: String? = null, gridMargins: GridShapes.Margins? = null, isHidden: Boolean = false) {
         startLineMode(mode, label, selector, delegatedEnvironment = null)
         this.gridMargins = gridMargins
+        isGridHidden = isHidden
         if (mode == LineMode.GRID) gridLines = 0
     }
 
@@ -200,6 +224,14 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         isOpenedByLineMode = false
     }
 
+    /**
+     * A `{x_campfire_bars}` saying [value] ([SungOverDirectives.read]) at the line being read: the running section's, else
+     * the next one's opened. It cuts nothing and opens nothing.
+     */
+    fun readSungOver(value: SungOverDirectives.Value?) {
+        (group?.takeIf { type != null } ?: heading).read(value, line)
+    }
+
     fun close() {
         finishLineMode()
         lineMode = null
@@ -215,6 +247,10 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         }
         if (lines.isNotEmpty()) {
             blocks += ChordProBlock.Section(type = type, label = label, lines = lines.toList(), isContinuation = isContinuation)
+            group?.let { emitted ->
+                if (emitted.blocks.isEmpty()) groups += emitted
+                emitted.blocks += blocks.lastIndex
+            }
         } else {
             if (!hasEmittedLines) openingComments.forEach { blocks.replaceComment(it) { copy(placement = CommentPlacement.BETWEEN_SECTIONS) } }
             headingText?.let { blocks += ChordProBlock.Comment(it, CommentStyle.PLAIN) }
@@ -230,6 +266,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         headingText = null
         lines.clear()
         hasContentLine = false
+        group = null
     }
 
     /**
@@ -272,11 +309,13 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
             val hasTabLine = this.hasTabLine
             val delegatedEnvironment = this.delegatedEnvironment
             val isDelegatedInSection = this.isDelegatedInSection
+            val group = this.group
             this.lineMode = null
             close()
             val trimmedBlankLineCount = this.trimmedBlankLineCount
             blocks += placedBlock
             open(type, label, isExplicit, isContinuation = true)
+            this.group = group
             this.trimmedBlankLineCount = trimmedBlankLineCount
             this.lineMode = lineMode
             this.lineModeLabel = lineModeLabel
@@ -303,6 +342,10 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
         val removed = blocks.lastOrNull() as? ChordProBlock.Section ?: return
         if (removed.type != type || removed.label != label) return
         blocks.removeAt(blocks.lastIndex)
+        group?.let { rejoined ->
+            rejoined.blocks.remove(blocks.size)
+            if (rejoined.blocks.isEmpty()) groups.remove(rejoined)
+        }
         val continued = lines.toList()
         lines.clear()
         lines += removed.lines
@@ -353,6 +396,7 @@ internal class SectionBuilder(private val blocks: MutableList<ChordProBlock>) {
                 label = lineModeLabel,
                 environment = if (gridLines == 0) gridEnvironments++ else gridEnvironments - 1,
                 line = gridLines++,
+                isHidden = isGridHidden,
             )
             LineMode.VERBATIM -> verbatimLine(rawLine)
             null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor)

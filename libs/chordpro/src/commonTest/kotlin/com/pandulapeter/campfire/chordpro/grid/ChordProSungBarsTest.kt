@@ -1,0 +1,79 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+class ChordProSungBarsTest {
+
+    /** The bars of the first grid of [text] matched to the lines of its first section sung over one. */
+    private fun sungBars(text: String): SungBars? {
+        val song = ChordProParser.parse(text)
+        val section = song.blocks.filterIsInstance<ChordProBlock.Section>().first { it.sungOver != null }
+        return ChordProSungBars.of(section.lines, ChordProGrids.gridsOf(song).first().bars)
+    }
+
+    private fun SungChord.named() = listOf(line, chord, from.bar, until.bar)
+
+    @Test
+    fun `the real song’s verse matches its intro chord by chord`() {
+        val bars = assertNotNull(sungBars(OhioSong.text))
+        assertEquals(
+            listOf(
+                listOf(0, 0, 0, 2), listOf(0, 1, 2, 4),
+                listOf(1, 0, 4, 6), listOf(1, 1, 6, 8),
+                listOf(2, 0, 8, 10), listOf(2, 1, 10, 11), listOf(2, 2, 11, 12),
+                listOf(3, 0, 12, 13), listOf(3, 1, 13, 14), listOf(3, 2, 14, 16),
+            ),
+            bars.chords.map { it.named() },
+        )
+        assertEquals(2, bars.lineAt(bar = 11))
+        assertEquals(1, bars.chordAt(bar = 13, fraction = 0.5)?.chord)
+        assertNull(bars.chordAt(bar = 16))
+    }
+
+    @Test
+    fun `a chord changing inside a bar is heard from its cell`() {
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C . G . |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]two"))
+        assertEquals(SungBarPosition(0, 0.5), bars.chords[1].from)
+        assertEquals(0, bars.chordAt(bar = 0, fraction = 0.25)?.chord)
+        assertEquals(1, bars.chordAt(bar = 0, fraction = 0.75)?.chord)
+    }
+
+    @Test
+    fun `a chord written as often as the grid writes it takes its own bars`() {
+        val bars = assertNotNull(sungBars("{start_of_grid: A}\n| C | C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One\n[C]Two [G]three"))
+        assertEquals(listOf(listOf(0, 0, 0, 1), listOf(1, 0, 1, 2), listOf(1, 1, 2, 3)), bars.chords.map { it.named() })
+    }
+
+    @Test
+    fun `annotations and marks are no chords`() {
+        assertNotNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[*softly][C]One [G]two x2"))
+    }
+
+    @Test
+    fun `chords that do not match one to one light nothing`() {
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [F]two"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]two [C]three"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\nNo chords"))
+    }
+
+    @Test
+    fun `silence inside a grid is a change and silence around it is none`() {
+        assertNotNull(sungBars("{start_of_grid: A}\n| N.C. | C | G | N.C. |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]two"))
+        assertNotNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [N.C.]two [G]three"))
+        assertNull(sungBars("{start_of_grid: A}\n| C | N.C. | G |\n{end_of_grid}\n\n{x_campfire_bars: A}\n[C]One [G]three"))
+    }
+}

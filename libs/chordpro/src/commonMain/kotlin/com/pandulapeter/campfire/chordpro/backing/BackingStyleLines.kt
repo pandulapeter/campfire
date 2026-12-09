@@ -27,7 +27,7 @@ internal object BackingStyleLines {
     class Header(val name: String, val beats: Int, val unit: Int, val otherAttributes: List<String>)
 
     /** An item of a style line's value: an attribute, or a bare word among them, whose [name] is null. */
-    private class Attribute(val name: String?, val value: String, val written: String, val start: Int)
+    class Attribute(val name: String?, val value: String, val written: String, val start: Int)
 
     fun read(value: String?): Header {
         val trimmed = value?.trim().orEmpty()
@@ -77,7 +77,7 @@ internal object BackingStyleLines {
      * there was before bare values) or one of them is a `name`: so a name such as `6=8 feel` or `Rock = Pop` stays a name.
      * Names are lowercased; walked by hand, since a regex of a repeated group is matched recursively by the JVM's engine.
      */
-    private fun attributesOf(value: String): List<Attribute>? {
+    fun attributesOf(value: String): List<Attribute>? {
         if (value.isEmpty()) return null
         val items = mutableListOf<Attribute>()
         var isStrict = true
