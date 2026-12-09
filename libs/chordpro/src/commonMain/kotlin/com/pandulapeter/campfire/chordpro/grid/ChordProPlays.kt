@@ -23,12 +23,16 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   only where it is heard.
  * @param groove The groove the section's directive names (`backing`), or null where it names none or [sung] is null.
  * @param times How many times [grid] plays here in a row: the section's directive's `times`, 1 for a grid at its place.
+ * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
+ *   grid's own ([PlayableGrid.tempo]) at its place, the one in force at a sung section's. Its time signature is always
+ *   its grid's ([PlayableGrid.time]), the bars being the grid's.
  */
 public data class SongPlay(
     val grid: PlayableGrid,
     val sung: Int?,
     val groove: String?,
     val times: Int = 1,
+    val tempo: String? = grid.tempo,
 ) {
 
     /**
@@ -45,7 +49,8 @@ public object ChordProPlays {
      * Every play of [song] in the order of its blocks: each grid that is not hidden at the place of its first line (as
      * [ChordProGrids.gridsOf] orders them), and each section sung over a grid ([ChordProBlock.Section.sungOver]) that grid
      * again at the section's place, a recalled chorus sung over one playing it once more. A name no grid answers to
-     * ([gridNamed]) plays nothing. Each grid keeps the tempo and the time in force at its own first line.
+     * ([gridNamed]) plays nothing. Each grid keeps the tempo and the time in force at its own first line; a sung section
+     * plays at the tempo in force at its own place ([SongPlay.tempo]).
      */
     public fun playsOf(song: ChordProSong): List<SongPlay> {
         val grids = ChordProGrids.gridsOf(song)
@@ -54,9 +59,12 @@ public object ChordProPlays {
         val names = sectionNamesOf(song)
         val plays = mutableListOf<SongPlay>()
         val seen = mutableSetOf<Int>()
+        var tempo = song.metadata.tempo
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
-            gridNamed(grids, names, sungOver.name)?.let { plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = sungOver.times) }
+            gridNamed(grids, names, sungOver.name)?.let {
+                plays += SongPlay(grid = it, sung = sungOver.ordinal, groove = sungOver.groove, times = sungOver.times, tempo = tempo)
+            }
         }
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
         song.blocks.forEach { block ->
@@ -70,6 +78,7 @@ public object ChordProPlays {
                     }
                 }
                 is ChordProBlock.ChorusRecall -> sung(block.blocks.firstOrNull { it is ChordProBlock.Section } as ChordProBlock.Section?)
+                is ChordProBlock.Timing -> tempo = block.tempo
                 else -> Unit
             }
         }

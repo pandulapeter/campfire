@@ -183,19 +183,25 @@ public object ChordProGridSections {
         return rows + bars.drop(start).chunked(ROW_BARS)
     }
 
-    /** [text] with a copy of the grid [environment] right after it, a blank line between them. */
+    /**
+     * [text] with a copy of the grid [environment] right after it, a blank line between them, the `{tempo}` and `{time}`
+     * standing directly before it copied with it ([ChordProSectionTimings]).
+     */
     public fun withSectionDuplicated(text: String, environment: Int): String {
-        val span = spanOf(text, environment) ?: return text
+        val spans = GridEnvironmentSpan.spansOf(text)
+        val span = spans.getOrNull(environment) ?: return text
         val lines = ChordProLines.splitLines(text).toMutableList()
-        lines.addAll(span.end + 1, listOf("") + lines.subList(span.start, span.end + 1).toList())
-        return ChordProLines.joinLines(lines, text)
+        lines.addAll(span.end + 1, listOf("") + lines.subList(ChordProSectionTimings.blockStartOf(lines, span), span.end + 1).toList())
+        val origins = spans.indices.flatMap { if (it == environment) listOf(it, it) else listOf(it) }
+        return ChordProSectionTimings.withTimingsKept(text, ChordProLines.joinLines(lines, text), origins)
     }
 
     /**
      * [text] with the grid [environment] moved [offset] places (-1 before the one before it, 2 after the two after it),
      * the grids it passes each moving one place back towards where it stood: a move is one swap with a neighbour at a
-     * time, so whatever stands between two grids (a blank line, a verse's lyrics) stays where it is. Unchanged where
-     * there is no grid that far.
+     * time, so whatever stands between two grids (a blank line, a verse's lyrics) stays where it is. Each takes the
+     * `{tempo}` and `{time}` standing directly before it along, every section playing in the tempo and time signature it
+     * did ([ChordProSectionTimings]). Unchanged where there is no grid that far.
      */
     public fun withSectionMoved(text: String, environment: Int, offset: Int): String {
         val count = GridEnvironmentSpan.spansOf(text).size
@@ -207,7 +213,8 @@ public object ChordProGridSections {
             moved = withNeighbourSwapped(moved, at, step)
             at += step
         }
-        return moved
+        val origins = (0 until count).toMutableList().apply { add(environment + offset, removeAt(environment)) }
+        return ChordProSectionTimings.withTimingsKept(text, moved, origins)
     }
 
     private fun withNeighbourSwapped(text: String, environment: Int, step: Int): String {
@@ -216,36 +223,42 @@ public object ChordProGridSections {
         val other = spans[environment + step]
         val (first, second) = if (moved.start < other.start) moved to other else other to moved
         val lines = ChordProLines.splitLines(text)
-        val swapped = lines.subList(0, first.start) + blockOf(lines, second) +
-            lines.subList(first.end + 1, second.start) + blockOf(lines, first) + lines.subList(second.end + 1, lines.size)
+        val firstStart = ChordProSectionTimings.blockStartOf(lines, first)
+        val secondStart = ChordProSectionTimings.blockStartOf(lines, second)
+        val swapped = lines.subList(0, firstStart) + blockOf(lines, second, secondStart) +
+            lines.subList(first.end + 1, secondStart) + blockOf(lines, first, firstStart) + lines.subList(second.end + 1, lines.size)
         return ChordProLines.joinLines(swapped, text)
     }
 
     /**
-     * The lines of [span], closed by an `{end_of_grid}` where it was left open: placed before other lines, an open grid
-     * would take them in as its own.
+     * The lines of [span] from [start] (its own `{tempo}` and `{time}` lines among them), closed by an `{end_of_grid}`
+     * where it was left open: placed before other lines, an open grid would take them in as its own.
      */
-    private fun blockOf(lines: List<String>, span: GridEnvironmentSpan) =
-        lines.subList(span.start, span.end + 1) + listOfNotNull(END_OF_GRID.takeUnless { span.isClosed })
+    private fun blockOf(lines: List<String>, span: GridEnvironmentSpan, start: Int) =
+        lines.subList(start, span.end + 1) + listOfNotNull(END_OF_GRID.takeUnless { span.isClosed })
 
     /**
      * [text] without the grid [environment], and without the blank line before it where there is one (else the one after
      * it), so that no two blank lines are left nor one where the grid stood; never its last grid, since a
-     * chart with no section would be no chart. A lyric section sung over it is no longer sung over anything.
+     * chart with no section would be no chart. A lyric section sung over it is no longer sung over anything. The
+     * `{tempo}` and `{time}` standing directly before it go with it, every other section playing in the tempo and time
+     * signature it did ([ChordProSectionTimings]).
      */
     public fun withSectionRemoved(text: String, environment: Int): String {
         val spans = GridEnvironmentSpan.spansOf(text)
         if (spans.size <= 1 || environment !in spans.indices) return text
         val unsung = ChordProSungSections.withDirectivesFollowing(text, text, environment, isRemoved = true)
-        return withGridRemoved(unsung, if (unsung == text) spans else GridEnvironmentSpan.spansOf(unsung), environment)
+        val removed = withGridRemoved(unsung, if (unsung == text) spans else GridEnvironmentSpan.spansOf(unsung), environment)
+        return ChordProSectionTimings.withTimingsKept(unsung, removed, spans.indices.filter { it != environment })
     }
 
     private fun withGridRemoved(text: String, spans: List<GridEnvironmentSpan>, environment: Int): String {
         val span = spans[environment]
         val lines = ChordProLines.splitLines(text)
-        val blankBefore = span.start > 0 && lines[span.start - 1].isBlank()
+        val start = ChordProSectionTimings.blockStartOf(lines, span)
+        val blankBefore = start > 0 && lines[start - 1].isBlank()
         val blankAfter = !blankBefore && lines.getOrNull(span.end + 1)?.isBlank() == true
-        val from = if (blankBefore) span.start - 1 else span.start
+        val from = if (blankBefore) start - 1 else start
         val to = if (blankAfter) span.end + 1 else span.end
         return ChordProLines.joinLines(lines.subList(0, from) + lines.subList(to + 1, lines.size), text)
     }

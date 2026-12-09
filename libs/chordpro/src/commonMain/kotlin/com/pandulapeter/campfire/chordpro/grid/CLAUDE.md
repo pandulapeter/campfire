@@ -44,7 +44,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   are gathered whatever stands among them (blank lines, comments, `{tempo}`, …), though the song view cuts it into runs
   there, so a repeat across any of them plays as one. Two environments are two grids,
   one with no bar (a strum row alone, an empty one) is not offered, and a recalled chorus adds none.
-- **One loop has one time signature and one tempo**: those in force at a grid's first line.
+- **A grid plays in the time signature and tempo in force at its first line**; a sung play (`SongPlay.tempo`) at the
+  tempo in force at its section, in its grid's time signature.
 - **A heard bar is matched to a drawn one** by `environment`, `line` (the parser's, over the environment, empty ones
   not counted), and `bar` (its index on the line); no cutting into runs changes them. A recalled chorus lights too.
 - **Chord names are the given song's**, never transposed here. The song view reads `%%` after a blank line, and an empty
@@ -103,6 +104,12 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   row's number, where more), then starts a row inside the section's repeat.
 - A section moves by swapping with its neighbour, what stands between them staying put, one left open getting its
   `{end_of_grid}`; a section removed takes one blank line with it; the last one is never removed.
+- **A section's tempo and meter are the standard `{tempo}` and `{time}` lines directly before its start line**
+  (`ChordProSectionTimings`), which Move, Duplicate, and Remove carry with it. A body line holds until the next, so every
+  edit there and `withTempo` / `withTime` keep each other section in the tempo and meter it played in, writing a line
+  before one that would change (`withTimingsKept`). The section opening the body has none of its own (a line there is
+  the header's): its tempo and meter are the song's, and a section moved there brings its lines into the header. A value
+  the section would play anyway takes its line away; a song naming none gets the caller's default in its header first.
 - **A new section never lands inside a song's section** (`GridSectionPlaces`): one added after a grid inside a
   `{start_of_chorus}` goes after the chorus's end, and a chart inserted at a line (`withChartInserted`, above
   `chartLineOf`, a song's first section) goes before the start of the section or grid that line stands in.

@@ -28,7 +28,7 @@ public data class PlayableGrid(
     val lines: List<ChordProLine.Grid>,
     /**
      * The `{tempo}` and `{time}` in force at the grid's first line, as the file writes them, null where the song names
-     * none: a loop plays at one of each, so one written among the grid's lines changes nothing heard.
+     * none: the grid plays in one of each, so one written among its lines changes nothing heard.
      */
     val tempo: String?,
     val time: String?,

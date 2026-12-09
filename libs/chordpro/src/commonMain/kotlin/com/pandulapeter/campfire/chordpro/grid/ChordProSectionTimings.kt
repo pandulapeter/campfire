@@ -1,0 +1,198 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+
+/**
+ * The tempo and the time signature of a chart's sections, read and set. A section's own are the standard `{tempo}` and
+ * `{time}` lines standing directly before its `{start_of_grid}`, so that every ChordPro program reads them as the change
+ * they are, and the section edits ([ChordProGridSections]) carry them with it. A line in the body holds from where it
+ * stands until the next one, so every edit here and there keeps every other section in the tempo and time signature it
+ * played in, writing a line before one that would otherwise change ([withTimingsKept]). The section opening the song's
+ * body has none of its own: a line before it would be the header's, so its tempo and time signature are the song's.
+ */
+public object ChordProSectionTimings {
+
+    /** The tempo and time signature of every grid of [text] holding a line, by its environment, as [GridSection]s are listed. */
+    public fun timingsOf(text: String): List<GridSectionTiming> {
+        val lines = ChordProLines.splitLines(text)
+        val inForce = inForceOf(text)
+        return GridEnvironmentSpan.spansOf(text).map { span ->
+            val isOpening = isOpening(lines, span)
+            val own = if (isOpening) emptyList() else ownLinesOf(lines, span).map { kindOf(lines[it]) }
+            GridSectionTiming(
+                tempo = inForce[span.environment]?.tempo,
+                time = inForce[span.environment]?.time,
+                hasOwnTempo = Field.TEMPO in own,
+                hasOwnTime = Field.TIME in own,
+                isOpening = isOpening,
+            )
+        }
+    }
+
+    /**
+     * [text] with the grid [environment] played at [tempo] (as `{tempo}` writes one), every other section as it was: a
+     * line of its own before it, or, where it opens the song, the song's own tempo. A tempo it would play without a line
+     * of its own, and a null one, take its line away. A song naming no tempo is given [songTempo] in its header first,
+     * since the body's first line would otherwise be read as the whole song's.
+     */
+    public fun withTempo(text: String, environment: Int, tempo: String?, songTempo: String): String =
+        withValue(text, environment, Field.TEMPO, tempo?.trim()?.takeIf { ChordProTempo.parse(it) != null }, songTempo)
+
+    /** [text] with the grid [environment] played in [time] (as `{time}` writes one), as [withTempo] sets a tempo. */
+    public fun withTime(text: String, environment: Int, time: String?, songTime: String): String =
+        withValue(text, environment, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
+
+    private fun withValue(text: String, environment: Int, field: Field, value: String?, songValue: String): String {
+        val span = GridEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        val others = List(GridEnvironmentSpan.spansOf(text).size) { it.takeUnless { it == environment } }
+        if (isOpening(lines, span)) {
+            if (value == null || field.isSame(inForceOf(text)[environment]?.of(field), value)) return text
+            return withTimingsKept(text, withHeaderValue(text, field, value), others)
+        }
+        val existing = ownLinesOf(lines, span).firstOrNull { kindOf(lines[it]) == field }
+        val without = if (existing == null) text else ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != existing }, text)
+        val edited = when {
+            value == null || field.isSame(inForceOf(without)[environment]?.of(field), value) -> without
+            else -> withOwnLine(withSongValue(without, field, songValue), environment, field, value)
+        }
+        return if (edited == text) text else withTimingsKept(text, edited, others)
+    }
+
+    /**
+     * [after], a section edit of [before], with every section of it that [origins] names (by its environment in [before],
+     * null for none to keep) in the tempo and time signature it played in there: a line of its own written before each
+     * that would play otherwise, in order, since a line changes the sections after it too. A section that comes to open
+     * the song brings its own lines into the header as the song's.
+     */
+    internal fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
+        val wanted = inForceOf(before)
+        var text = withOpeningLinesInHeader(after)
+        var inForce = inForceOf(text)
+        GridEnvironmentSpan.spansOf(text).indices.forEach { environment ->
+            val want = origins.getOrNull(environment)?.let(wanted::get) ?: return@forEach
+            Field.entries.forEach { field ->
+                val value = want.of(field) ?: return@forEach
+                val span = GridEnvironmentSpan.spansOf(text)[environment]
+                if (isOpening(ChordProLines.splitLines(text), span) || field.isSame(inForce[environment]?.of(field), value)) return@forEach
+                text = withOwnLine(text, environment, field, value)
+                inForce = inForceOf(text)
+            }
+        }
+        return text
+    }
+
+    /**
+     * Where the grid [span] stands with its own lines ([ownLinesOf]): the first of them, else its start line. What a section
+     * edit takes with it.
+     */
+    internal fun blockStartOf(lines: List<String>, span: GridEnvironmentSpan): Int =
+        if (isOpening(lines, span)) span.start else ownLinesOf(lines, span).firstOrNull() ?: span.start
+
+    /** The `{tempo}` and `{time}` lines standing directly before the grid [span]'s start line, top down. */
+    private fun ownLinesOf(lines: List<String>, span: GridEnvironmentSpan): List<Int> {
+        var first = span.start
+        while (first > 0 && kindOf(lines[first - 1]) != null) first--
+        return (first until span.start).toList()
+    }
+
+    private fun isOpening(lines: List<String>, span: GridEnvironmentSpan) = ChordProHeaderLayout.bodyStartIndex(lines) >= span.start
+
+    /** [text] with a `{tempo}` or `{time}` line of [value] directly before the grid [environment], replacing its own one. */
+    private fun withOwnLine(text: String, environment: Int, field: Field, value: String): String {
+        val span = GridEnvironmentSpan.spansOf(text)[environment]
+        val lines = ChordProLines.splitLines(text).toMutableList()
+        val line = "{${field.directiveName}: $value}"
+        val existing = ownLinesOf(lines, span).firstOrNull { kindOf(lines[it]) == field }
+        if (existing == null) lines.add(span.start, line) else lines[existing] = line
+        return ChordProLines.joinLines(lines, text)
+    }
+
+    /**
+     * [text] with a header line of [field] where the song names none of it anywhere, reading [songValue]: the first
+     * body line of a field the header lacks is read as the whole song's, not as a change.
+     */
+    private fun withSongValue(text: String, field: Field, songValue: String): String {
+        val metadata = ChordProParser.parse(text).metadata
+        val named = if (field == Field.TEMPO) metadata.tempo else metadata.time
+        return if (named == null) ChordProMetadataFields.declare(text, mapOf(field.metadataField to songValue)) else text
+    }
+
+    /** [text] with its header's [field] reading [value], a line added there where the header has none. */
+    private fun withHeaderValue(text: String, field: Field, value: String): String {
+        val lines = ChordProLines.splitLines(text)
+        val header = lines.subList(0, ChordProHeaderLayout.bodyStartIndex(lines))
+        if (header.any { kindOf(it) == field }) return ChordProMetadataFields.set(text, mapOf(field.metadataField to value))
+        val added = lines.toMutableList().apply { add(ChordProHeaderLayout.metadataInsertionIndex(lines, field.directiveName), "{${field.directiveName}: $value}") }
+        return ChordProLines.joinLines(added, text)
+    }
+
+    /**
+     * [text] with the lines a section moved to the song's opening brought with it (a header's second line of a field,
+     * standing directly before that section, which the parser would pass over) made the header's own value.
+     */
+    private fun withOpeningLinesInHeader(text: String): String {
+        var result = text
+        Field.entries.forEach { field ->
+            val lines = ChordProLines.splitLines(result)
+            val span = GridEnvironmentSpan.spansOf(result).firstOrNull()?.takeIf { isOpening(lines, it) } ?: return result
+            var first = span.start
+            while (first > 0 && kindOf(lines[first - 1]) != null) first--
+            val header = (0 until span.start).filter { kindOf(lines[it]) == field }
+            val brought = header.lastOrNull()?.takeIf { header.size > 1 && it >= first } ?: return@forEach
+            val value = valueOf(lines[brought]) ?: return@forEach
+            val without = ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != brought }, result)
+            result = ChordProMetadataFields.set(without, mapOf(field.metadataField to value))
+        }
+        return result
+    }
+
+    /** The tempo and time signature in force at the first line of each grid of [text] holding a bar, by its environment. */
+    private fun inForceOf(text: String): Map<Int, InForce> =
+        ChordProGrids.gridsOf(ChordProParser.parse(text)).associate { it.environment to InForce(it.tempo, it.time) }
+
+    private class InForce(val tempo: String?, val time: String?) {
+        fun of(field: Field) = if (field == Field.TEMPO) tempo else time
+    }
+
+    private fun kindOf(line: String): Field? {
+        val directive = ChordProDirectives.matchDirective(line.trim()) ?: return null
+        return when (ChordProHeaderLayout.metadataKind(directive)) {
+            ChordProVocabulary.TEMPO -> Field.TEMPO
+            ChordProVocabulary.TIME -> Field.TIME
+            else -> null
+        }
+    }
+
+    private fun valueOf(line: String) = ChordProDirectives.matchDirective(line.trim())
+        ?.let { ChordProMetaItems.standardMeta(it) ?: it }?.value?.trim()?.takeIf { it.isNotEmpty() }
+
+    private enum class Field(val directiveName: String, val metadataField: ChordProMetadataFields.Field) {
+        TEMPO(ChordProVocabulary.TEMPO, ChordProMetadataFields.Field.TEMPO),
+        TIME(ChordProVocabulary.TIME, ChordProMetadataFields.Field.TIME),
+        ;
+
+        /** Whether [written] plays as [value]: `{time: C}` is `4/4`, and a value missing plays as no other. */
+        fun isSame(written: String?, value: String) = when (this) {
+            TEMPO -> ChordProTempo.parse(written)?.let { it == ChordProTempo.parse(value) } == true
+            TIME -> ChordProTime.parse(written)?.let { it == ChordProTime.parse(value) } == true
+        }
+    }
+}
