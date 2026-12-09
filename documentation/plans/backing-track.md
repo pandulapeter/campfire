@@ -832,9 +832,19 @@ section while practicing it.
   Backing tracks is on. Grids are drawn as written; a chart from chords folds as any grid does, nothing folds by
   itself. Stop under sounding clicks: the clicks play on whichever came first (`stop()` keeps the engine where the clicks
   sound on a song, `isClickOfItsOwn`; `hasJoinedClick` decides on the Backing screen). The song-wide groove is changed by
-  Edit backing alone. Not reached: a lone unnamed grid row inside a lyrics section and a whole-grid section on a card
-  have no chips; a backing is stopped from another page only by paging back (no key); a library groove picked for a
-  section is not marked in the picker when it is reopened.
+  Edit backing alone. Not reached: a backing is stopped from another page only by paging back (no key); a library
+  groove picked for a section is not marked in the picker when it is reopened.
+- **Built: a song charted a grid row over each sung line** (the owner's, 2026-12-09: "they should be able to play the
+  entire song's backing"; the shape a PDF chart imports as, one `{start_of_grid}` per row among the lyrics). Every grid
+  already played in the song's order; now every one is reached. A lone unnamed row has no heading (one per sung line
+  would add pages), so the heading of its section plays it: the lyric paragraph's pill (unnamed, a chevron only) or a
+  card's title, which also heads a chorus that is a grid. The section's groove chip picks one groove for every lone row
+  in it (each row's start line gets the attribute), so a verse grooves as one; a row with a heading of its own keeps
+  its own chips. The lit bar follows into the rows. **Short bars**: in a chart counted a cell to the beat (most bars as
+  many cells as the meter's beats), a bar of fewer cells holding a beat on (`| G . |` in 4/4) plays that many beats, the
+  engine's bar line and the click's accent coming with it (`Accompaniment.shortBars`, the smallest part of step 10's
+  meter map); `| C G |` stays a whole bar. Not reached: the importer writes a named part (`Instrumental`) as a comment
+  over an unlabelled grid, and drops the source's tempo, key, and meter line.
 
 ### 10. Fills and feel
 
