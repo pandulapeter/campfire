@@ -1,0 +1,70 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.backing
+
+import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.grid.SungBars
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+
+/**
+ * A chord over a sung section's words: its [line] (its index among the section's lines as written), its [chord] (the
+ * index in that line's chords, annotations counted), and its [position] in the line's text as written.
+ */
+@Immutable
+data class SungWordPlace(val line: Int, val chord: Int, val position: Int)
+
+/**
+ * The words sung while a chord is heard: from that chord ([from]) up to the next chord heard ([until], not included), or
+ * to the section's end where none follows. The grid times nothing finer than a chord's statement, so this is the stretch
+ * that can be lit truthfully. A line's words before its first chord are the chord's before (they are sung while it still
+ * sounds), and so are a line's with no chord at all. [color] is the chord's own `{chordcolour}`, null for the reader's.
+ */
+@Immutable
+data class SungWords(val from: SungWordPlace, val until: SungWordPlace?, val color: Int?) {
+
+    /**
+     * The part of the section's line [line] (of [length] characters) these words take, as a range of its characters, or
+     * null where they take none of it. [positionOf] places a chord in the line's text as drawn, which a drawing that
+     * pads the words under wide chords moves.
+     */
+    fun rangeOn(line: Int, length: Int, positionOf: (SungWordPlace) -> Int = SungWordPlace::position): IntRange? {
+        val start = when {
+            from.line == line -> positionOf(from)
+            from.line < line -> 0
+            else -> return null
+        }
+        val end = when {
+            until == null || until.line > line -> length
+            until.line == line -> positionOf(until)
+            else -> return null
+        }
+        return (start.coerceIn(0, length) until end.coerceIn(0, length)).takeUnless { it.isEmpty() }
+    }
+}
+
+/**
+ * The words of each chord [bars] matched to the section's [lines] ([SungBars.chords], in order). A chord the grid sounds
+ * over the same stretch as the one before (a run the lyrics write more often than the grid states it) is never the one
+ * heard, so the words run on past it to the next chord that starts later.
+ */
+internal fun sungWordsOf(lines: List<ChordProLine>, bars: SungBars): List<SungWords> {
+    fun chordOf(line: Int, chord: Int) = (lines.getOrNull(line) as? ChordProLine.Lyrics)?.chords?.getOrNull(chord)
+    fun placeOf(line: Int, chord: Int) = SungWordPlace(line = line, chord = chord, position = chordOf(line, chord)?.position ?: 0)
+    val chords = bars.chords
+    val words = arrayOfNulls<SungWords>(chords.size)
+    var next: SungWordPlace? = null
+    for (index in chords.indices.reversed()) {
+        val chord = chords[index]
+        val place = placeOf(chord.line, chord.chord)
+        words[index] = SungWords(from = place, until = next, color = chordOf(chord.line, chord.chord)?.color)
+        if (chords.getOrNull(index - 1)?.from != chord.from) next = place
+    }
+    return words.map { it!! }
+}

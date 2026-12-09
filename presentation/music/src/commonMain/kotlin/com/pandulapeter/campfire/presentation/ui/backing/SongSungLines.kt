@@ -20,16 +20,19 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 /**
  * What is heard in a lyric section sung over a grid: the section's directive's ordinal [sung], which of its plays it is
  * ([occurrence], a recalled chorus being its second), the [line] (its index among the section's lines as written, every
- * piece in order) the page follows, and the [chord] of that line lit over its syllable (its index in the line's chords),
- * null where none is: in silence, or in a section whose chords do not match its grid's, which is followed from its
- * first line.
+ * piece in order) the page follows, the [chord] of that line lit over its syllable (its index in the line's chords),
+ * and the [words] sung to it, both null where none is: in silence, or in a section whose chords do not match its grid's,
+ * which is followed from its first line.
  */
 @Immutable
-data class SungHeard(val sung: Int, val occurrence: Int, val line: Int, val chord: Int?)
+data class SungHeard(val sung: Int, val occurrence: Int, val line: Int, val chord: Int?, val words: SungWords? = null)
 
-/** Each lyric section sung over a grid of a song matched to its grid's bars ([ChordProSungBars.of]), by its ordinal. */
+/**
+ * Each lyric section sung over a grid of a song matched to its grid's bars ([ChordProSungBars.of]), by its ordinal, with
+ * the words of each of its chords ([sungWordsOf]).
+ */
 @Immutable
-class SongSungLines(private val bars: Map<Int, SungBars>) {
+class SongSungLines(private val bars: Map<Int, SungBars>, private val words: Map<Int, List<SungWords>> = emptyMap()) {
 
     /**
      * What is heard at [fraction] of the bar [heard], or null where it is no section's sung over a grid. Between two
@@ -38,10 +41,11 @@ class SongSungLines(private val bars: Map<Int, SungBars>) {
     fun heardAt(heard: SongHeardBar, fraction: Double): SungHeard? {
         val sung = heard.sung ?: return null
         val matched = bars[sung] ?: return SungHeard(sung = sung, occurrence = heard.occurrence, line = 0, chord = null)
-        val chord = matched.chordAt(heard.index, fraction)
         val position = SungBarPosition(heard.index, fraction)
+        val index = matched.chords.indexOfFirst { position >= it.from && position < it.until }
+        val chord = matched.chords.getOrNull(index)
         val line = chord?.line ?: matched.chords.lastOrNull { it.from <= position }?.line ?: 0
-        return SungHeard(sung = sung, occurrence = heard.occurrence, line = line, chord = chord?.chord)
+        return SungHeard(sung = sung, occurrence = heard.occurrence, line = line, chord = chord?.chord, words = words[sung]?.getOrNull(index))
     }
 
     companion object {
@@ -56,8 +60,12 @@ class SongSungLines(private val bars: Map<Int, SungBars>) {
                 .mapNotNull { section -> section.sungOver?.let { it.ordinal to section.lines } }
                 .groupBy({ it.first }, { it.second })
             val bars = plays.mapNotNull { play -> play.sung?.let { it to play.bars } }.toMap()
+            val matched = bars.mapNotNull { (sung, played) ->
+                lines[sung]?.flatten()?.let { sectionLines -> ChordProSungBars.of(sectionLines, played)?.let { sung to (sectionLines to it) } }
+            }.toMap()
             return SongSungLines(
-                bars.mapNotNull { (sung, played) -> lines[sung]?.let { ChordProSungBars.of(it.flatten(), played) }?.let { sung to it } }.toMap(),
+                bars = matched.mapValues { it.value.second },
+                words = matched.mapValues { (_, match) -> sungWordsOf(match.first, match.second) },
             )
         }
     }

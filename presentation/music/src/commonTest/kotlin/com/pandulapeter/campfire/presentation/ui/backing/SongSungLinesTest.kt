@@ -26,8 +26,8 @@ class SongSungLinesTest {
 
     private val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList())!!
 
-    /** What is heard at [beat] of the loop's bar [loopBar], in 4/4. */
-    private fun heardAt(loopBar: Int, beat: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))
+    /** What is heard at [beat] of the loop's bar [loopBar], in 4/4, the words sung aside (`SungWordsTest`). */
+    private fun heardAt(loopBar: Int, beat: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, beatFractionOf(beat, beats = 4))?.copy(words = null)
 
     @Test
     fun `the chord heard is the one over its syllable - by the bar and the beat`() {
