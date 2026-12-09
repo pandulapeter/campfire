@@ -1011,8 +1011,9 @@ changes the stored format; each is a change of its own, in any order, before the
   sections do not.
 - **A song's ending is a Stop's**: the last chord rings for about 100 ms and fades over 20 ms. A longer ring-out at a
   song's own end, if the owner finds it abrupt by ear.
-- **A chip pressed within about 100 ms before the song's end loses to the end**, and the backing stops; the press
-  should win and play its section.
+- **Built: a chip pressed just before the song's end wins over the end** and plays its section: pressed in the last
+  bar it moves the backing there at that bar line; pressed once the end's bar line is rendered (about 100 ms before it
+  is heard), at the bar line after, a bar of nothing of the loop between (`MetronomeEngine.endPlayedOnce`).
 - **A song edited while it plays so that it becomes shorter than the bar heard wraps once** before it ends; it should
   end there.
 - **The keyboard shortcuts sheet names Space by the reading setting, not by the song**: a song with no grid still

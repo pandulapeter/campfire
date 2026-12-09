@@ -86,7 +86,9 @@ virtual time.
   next bar plays it again), its tick marked (`endsPlayedOnce`). The engine acts when that tick is heard, as a stop made
   then: clicks that sound play on and the loop goes from the next beat (faded as a backing taken away), else `stop`'s
   path (a fade of everything from the next frame rendered, a queue's depth after the bar line, so the last hits ring
-  as long as under a press); no beat is released after it. Platform outputs have no part in it.
+  as long as under a press); no beat is released after it. Platform outputs have no part in it. A change from the next
+  bar wins over the end: one applied at that bar line unmarks it, and one made after it was rendered (a press a queue's
+  depth before the end) leaves the engine playing on, the loop coming in again at the bar line after.
 - **A short bar** (`Accompaniment.shortBars`, a chart's two-beat bar in 4/4) ends after its beats, and the click's bar
   line with it (beat one accented again), so clicks and loop never part; a count-in's bars are whole. Its hits are
   placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard.

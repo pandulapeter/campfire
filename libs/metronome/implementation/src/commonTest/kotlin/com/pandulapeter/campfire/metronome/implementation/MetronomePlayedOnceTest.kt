@@ -108,6 +108,29 @@ class MetronomePlayedOnceTest {
     }
 
     @Test
+    fun `a section pressed once the end of a backing played once is rendered plays it from the bar line after`() = runTest {
+        val engine = engine()
+        engine.start(song.copy(isClickSounding = false))
+        runCurrent()
+        // The bar line the loop ends at is rendered, a queue's depth before it is heard, when the press arrives.
+        val played = output.pull(fromBeat = 0, toBeat = 9)
+        engine.update(song.copy(isClickSounding = false, accompaniment = song.accompaniment!!.copy(startBar = 1)), fromNextBar = true)
+        runCurrent()
+        hearAll()
+        val moved = output.pull(fromBeat = 9, toBeat = 17)
+        val stillPlaying = engine.playback.value
+        hearAll()
+        val after = output.pull(fromBeat = 17, toBeat = 20)
+        assertIs<MetronomePlayback.Playing>(stillPlaying)
+        assertEquals(listOf(0L, 4 * BEAT_FRAMES), played.hits)
+        // A bar with nothing of the loop, then its bar 1 from the bar line after the one rendered, to its own end.
+        assertEquals(listOf(12 * BEAT_FRAMES), moved.hits)
+        assertEquals(listOf(17 * BEAT_FRAMES), after.fadesOfAll)
+        assertEquals(1, engine.accompanimentEnds.value)
+        assertIs<MetronomePlayback.Stopped>(engine.playback.value)
+    }
+
+    @Test
     fun `a backing not played once goes round and is never counted as ended`() = runTest {
         val engine = engine()
         engine.start(song.copy(accompaniment = song.accompaniment!!.copy(isPlayedOnce = false), isClickSounding = false))

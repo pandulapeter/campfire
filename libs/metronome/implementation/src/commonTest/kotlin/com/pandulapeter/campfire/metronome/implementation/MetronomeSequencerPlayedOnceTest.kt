@@ -93,6 +93,18 @@ class MetronomeSequencerPlayedOnceTest {
     }
 
     @Test
+    fun `an update from the next bar made after the last beat of a loop played once plays it again from that bar line`() {
+        val pattern = once(hiHats(0, 4 * 480, bars = 2))
+        val sequencer = sequencer(pattern)
+        // The last beat of the last bar is handed out, and the bar line after it not yet: a section pressed then.
+        sequencer.ticksUntil(2 * barFrames - 1)
+        sequencer.change(pattern.copy(accompaniment = pattern.accompaniment!!.copy(startBar = 1)), barChangeId = 1)
+        val ticks = sequencer.ticksUntil(4 * barFrames)
+        assertEquals(listOf(2 * barFrames), ticks.hitFrames())
+        assertEquals(listOf(3 * barFrames), ticks.filter { it.endsPlayedOnce }.map { it.frame })
+    }
+
+    @Test
     fun `a loop not played once still goes round`() {
         val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 2))).ticksUntil(5 * barFrames)
         assertEquals(listOf(0L, 2 * barFrames, 4 * barFrames), ticks.hitFrames())

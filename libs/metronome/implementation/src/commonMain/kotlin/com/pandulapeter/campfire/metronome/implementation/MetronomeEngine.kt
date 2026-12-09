@@ -224,9 +224,11 @@ internal class MetronomeEngine(
     /**
      * An accompaniment played once heard reaching its end, at the bar line after its last bar ([isClickSounding] being
      * whether the clicks sound on it): what a stop made then would do, so the last hits ring on for exactly as long. Clicks
-     * that sound play on without the loop, which an update from the next beat takes away; otherwise the click stops.
+     * that sound play on without the loop, which an update from the next beat takes away; otherwise the click stops. None
+     * where a change from the next bar rendered after it (a late press) brings the loop again at the bar line after: it wins.
      */
     private fun endPlayedOnce(isClickSounding: Boolean) {
+        if (pendingBarChanges.lastOrNull()?.second?.accompaniment != null) return
         val playing = _playback.value as? MetronomePlayback.Playing ?: return
         _accompanimentEnds.value++
         if (isClickSounding) {

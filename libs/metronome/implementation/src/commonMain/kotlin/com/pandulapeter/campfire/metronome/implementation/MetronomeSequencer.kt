@@ -213,6 +213,9 @@ internal class MetronomeSequencer(
         } else {
             isLoopOver = false
         }
+        // The bar line a loop played once was to end at may be where a change from the next bar starts it again (a section
+        // pressed in its last bar), and is then no end.
+        if (!isLoopOver) hasLoopJustEnded = false
         if (barChangeId != null) {
             beatIndex = 0
             barIndex = 0
