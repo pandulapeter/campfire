@@ -822,6 +822,13 @@
     <string name="backing_open_hat">Otevřený hi-hat</string>
     <string name="backing_rim">Ráfek</string>
     <string name="backing_clap">Tlesknutí</string>
+    <string name="backing_low_tom">Nízký tom</string>
+    <string name="backing_mid_tom">Střední tom</string>
+    <string name="backing_high_tom">Vysoký tom</string>
+    <string name="backing_crash">Crash</string>
+    <string name="backing_ride">Ride</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Tamburína</string>
     <string name="backing_click_sound">Zapnout metronom</string>
     <string name="backing_click_silence">Ztlumit metronom</string>
     <string name="backing_hold">drženo</string>

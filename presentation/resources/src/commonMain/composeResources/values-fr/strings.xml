@@ -786,6 +786,13 @@
     <string name="backing_open_hat">Charleston ouvert</string>
     <string name="backing_rim">Cercle</string>
     <string name="backing_clap">Claquement</string>
+    <string name="backing_low_tom">Tom grave</string>
+    <string name="backing_mid_tom">Tom médium</string>
+    <string name="backing_high_tom">Tom aigu</string>
+    <string name="backing_crash">Crash</string>
+    <string name="backing_ride">Ride</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Tambourin</string>
     <string name="backing_click_sound">Activer le clic</string>
     <string name="backing_click_silence">Couper le clic</string>
     <string name="backing_hold">tenu</string>

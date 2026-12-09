@@ -17,13 +17,19 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_clap
+import com.pandulapeter.campfire.presentation.resources.backing_crash
+import com.pandulapeter.campfire.presentation.resources.backing_high_tom
 import com.pandulapeter.campfire.presentation.resources.backing_keys
 import com.pandulapeter.campfire.presentation.resources.backing_kick
+import com.pandulapeter.campfire.presentation.resources.backing_low_tom
 import com.pandulapeter.campfire.presentation.resources.backing_marimba
+import com.pandulapeter.campfire.presentation.resources.backing_mid_tom
 import com.pandulapeter.campfire.presentation.resources.backing_open_hat
 import com.pandulapeter.campfire.presentation.resources.backing_organ
 import com.pandulapeter.campfire.presentation.resources.backing_pad
+import com.pandulapeter.campfire.presentation.resources.backing_ride
 import com.pandulapeter.campfire.presentation.resources.backing_rim
+import com.pandulapeter.campfire.presentation.resources.backing_shaker
 import com.pandulapeter.campfire.presentation.resources.backing_snare
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
@@ -37,6 +43,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_step_rest
 import com.pandulapeter.campfire.presentation.resources.backing_step_root
 import com.pandulapeter.campfire.presentation.resources.backing_step_seventh
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
+import com.pandulapeter.campfire.presentation.resources.backing_tambourine
 import com.pandulapeter.campfire.presentation.resources.backing_track_named
 import com.pandulapeter.campfire.presentation.resources.backing_track_numbered
 import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
@@ -45,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
+import com.pandulapeter.campfire.presentation.resources.metronome_sound_cowbell
 import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
 import org.jetbrains.compose.resources.StringResource
 
@@ -126,6 +134,14 @@ internal fun instrumentNameOf(instrument: BackingInstrument): String = when (ins
     BackingInstrument.OPEN_HAT -> stringResource(Res.string.backing_open_hat)
     BackingInstrument.RIM -> stringResource(Res.string.backing_rim)
     BackingInstrument.CLAP -> stringResource(Res.string.backing_clap)
+    BackingInstrument.LOW_TOM -> stringResource(Res.string.backing_low_tom)
+    BackingInstrument.MID_TOM -> stringResource(Res.string.backing_mid_tom)
+    BackingInstrument.HIGH_TOM -> stringResource(Res.string.backing_high_tom)
+    BackingInstrument.CRASH -> stringResource(Res.string.backing_crash)
+    BackingInstrument.RIDE -> stringResource(Res.string.backing_ride)
+    BackingInstrument.SHAKER -> stringResource(Res.string.backing_shaker)
+    BackingInstrument.TAMBOURINE -> stringResource(Res.string.backing_tambourine)
+    BackingInstrument.COWBELL -> stringResource(Res.string.metronome_sound_cowbell)
     BackingInstrument.BASS -> stringResource(Res.string.instrument_bass)
     BackingInstrument.GUITAR -> stringResource(Res.string.instrument_guitar)
     BackingInstrument.UKULELE -> stringResource(Res.string.instrument_ukulele)

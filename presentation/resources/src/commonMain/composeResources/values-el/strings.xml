@@ -783,6 +783,13 @@
     <string name="backing_open_hat">Ανοιχτό hi-hat</string>
     <string name="backing_rim">Στεφάνι</string>
     <string name="backing_clap">Παλαμάκια</string>
+    <string name="backing_low_tom">Χαμηλό τομ</string>
+    <string name="backing_mid_tom">Μεσαίο τομ</string>
+    <string name="backing_high_tom">Ψηλό τομ</string>
+    <string name="backing_crash">Crash</string>
+    <string name="backing_ride">Ride</string>
+    <string name="backing_shaker">Σέικερ</string>
+    <string name="backing_tambourine">Ντέφι</string>
     <string name="backing_click_sound">Ενεργοποίηση κλικ</string>
     <string name="backing_click_silence">Σίγαση κλικ</string>
     <string name="backing_hold">κρατημένο</string>

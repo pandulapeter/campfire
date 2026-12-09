@@ -371,7 +371,7 @@ review: `.` rest, `x` / `X` hit / accent (a drum's hit, else the whole chord str
 `R 3 5 7 8` the chord's root, third, fifth, seventh, and octave, `-` the step before held through, `~` the whole chord
 held to the next sounding step or the bar's end, `|` between bars, `strum` the grid's strum row. Instruments: `kick`,
 `snare`, `hat`, `openhat`, `rim`, `clap`, `bass`, `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys`, `organ`,
-`vibraphone`, `marimba`. The directives are metadata nothing draws, kept out of `ChordProMetadata.custom` and the
+`vibraphone`, `marimba` (and step 10's drums). The directives are metadata nothing draws, kept out of `ChordProMetadata.custom` and the
 summaries. The writer edits the text (`withStyle`, `withStyleName`): a track line is matched to its track by its header,
 one still reading as its track is kept as written, and a style is normalized on its way in
 (`BackingStyle.normalized()`), so writing twice changes nothing. Step 7 added the writers it needed: a
@@ -1061,6 +1061,17 @@ When it is built, the roadmap's "interactive editor beside the text" entry is re
 
 - **More drum sounds**, synthesized like the rest: low, mid, and high toms, a crash, a ride, a shaker, a tambourine, and
   a cowbell, each a new instrument id (a stored value, never renamed) and golden-checksummed.
+
+  **Done, but the listening:** `lowtom`, `midtom`, `hightom`, `crash`, `ride`, `shaker`, `tambourine`, and `cowbell`
+  (`BackingInstrument`, after `clap`), on General MIDI keys 45, 47, 50, 49, 51, 82, 54, and 56 (`DrumSynthesizer` also
+  takes 41, 43, 48, 57, 59, and 70). Toms: a sine settling from a third above 95, 135, and 190 Hz within 25 ms, dying
+  over 0.25, 0.2, and 0.16 s, with a stick's click, 0.7. Crash: the hats' metal under more noise, through one
+  difference, over 0.55 s, 0.45. Ride: the metal twice differenced, a 40 ms ping onto a 0.6 s wash, with bell partials
+  at 2,960 and 4,370 Hz, 0.35. Shaker: noise band-passed at 5.5 kHz, swelling over 8 ms, gone over 30 ms, 0.3.
+  Tambourine: noise band-passed at 7.5 kHz, three rattles 20 ms apart, over 0.1 s, 0.4. Cowbell: the click's recipe at
+  the machines' 540 and 800 Hz, over 90 ms, 0.45. A golden checksum per drum (`DrumSynthesizerTest`); the groovebox
+  offers them in Add track and the track sheet. No built-in style plays them; **unjudged by ear**: heard by Add track
+  on the Backing screen. A version before them plays such a track muted and writes it back as it was.
 - **Built: tempo and meter per section, the engine** (the owner's, 2026-12-08: built before the release, with the grooves
   per section below). The `Accompaniment` names its tempo and meter map (`spans`: `AccompanimentSpan`s, each a first
   bar, a signature, and a bpm; a bar none covers plays the pattern's own); the loop indexes beats by each bar's own

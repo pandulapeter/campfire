@@ -817,6 +817,13 @@
     <string name="backing_open_hat">Otwarty hi-hat</string>
     <string name="backing_rim">Obręcz</string>
     <string name="backing_clap">Klaśnięcie</string>
+    <string name="backing_low_tom">Niski tom</string>
+    <string name="backing_mid_tom">Średni tom</string>
+    <string name="backing_high_tom">Wysoki tom</string>
+    <string name="backing_crash">Crash</string>
+    <string name="backing_ride">Ride</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Tamburyn</string>
     <string name="backing_click_sound">Włącz klik</string>
     <string name="backing_click_silence">Wycisz klik</string>
     <string name="backing_hold">trzymane</string>

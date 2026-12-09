@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
@@ -317,6 +318,17 @@ class BackingArrangerTest {
         }
         assertEquals(33, root(capoKeepsKey = false))
         assertEquals(31, root(capoKeepsKey = true))
+    }
+
+    @Test
+    fun `every drum strikes a key of its own on the drums whatever chord sounds`() {
+        val drums = BackingInstrument.entries.filter { it.isDrum }
+        val keys = drums.map { drum ->
+            val hits = arrange(bars("| C | Am |"), "${drum.id}: x").hits
+            assertTrue(hits.all { it.hit.voice == InstrumentVoice.DRUMS }, drum.id)
+            hits.map { it.hit.notes }.distinct().single().single()
+        }
+        assertEquals(drums.size, keys.distinct().size)
     }
 
     @Test

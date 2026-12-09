@@ -144,6 +144,20 @@ class ChordProBackingTest {
     }
 
     @Test
+    fun `the toms and cymbals and hand percussion are drums written and read back by their ids`() {
+        val ids = listOf("lowtom", "midtom", "hightom", "crash", "ride", "shaker", "tambourine", "cowbell")
+        val tracks = ids.map { BackingTrack(null, it, steps(listOf(Hit(false), Rest, Hit(true), Rest))) } +
+            BackingTrack("fill", "lowtom", steps(listOf(Rest, Hit(false))))
+        val text = ChordProBacking.withStyle("{title: A}", BackingStyle("A", tracks))
+        val read = ChordProBacking.styleIn(text, "A")!!
+        assertEquals(tracks, read.tracks)
+        assertEquals(ids, read.tracks.dropLast(1).map { it.kind!!.id })
+        assertTrue(read.tracks.all { it.kind!!.isDrum })
+        assertEquals(text, ChordProBacking.withStyle(text, read))
+        assertEquals(BackingInstrument.TAMBOURINE, track("Tambourine: x").kind)
+    }
+
+    @Test
     fun `keys and an organ are melodic instruments written and read back by their ids`() {
         val style = BackingStyle("A", listOf(BackingTrack(null, "keys", steps(listOf(Hit(false), Rest))), BackingTrack("swell", "organ", steps(listOf(Sustain)))))
         val read = ChordProBacking.styleIn(ChordProBacking.withStyle("{title: A}", style), "A")!!

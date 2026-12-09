@@ -825,6 +825,13 @@
     <string name="backing_open_hat">הייהט פתוח</string>
     <string name="backing_rim">חישוק</string>
     <string name="backing_clap">מחיאת כף</string>
+    <string name="backing_low_tom">טום נמוך</string>
+    <string name="backing_mid_tom">טום אמצעי</string>
+    <string name="backing_high_tom">טום גבוה</string>
+    <string name="backing_crash">מצילת קראש</string>
+    <string name="backing_ride">מצילת רייד</string>
+    <string name="backing_shaker">שייקר</string>
+    <string name="backing_tambourine">טמבורין</string>
     <string name="backing_click_sound">הפעלת המטרונום</string>
     <string name="backing_click_silence">השתקת המטרונום</string>
     <string name="backing_hold">מוחזק</string>

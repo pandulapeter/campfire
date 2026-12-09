@@ -784,6 +784,13 @@
     <string name="backing_open_hat">Chimbal aberto</string>
     <string name="backing_rim">Aro</string>
     <string name="backing_clap">Palmas</string>
+    <string name="backing_low_tom">Tom grave</string>
+    <string name="backing_mid_tom">Tom médio</string>
+    <string name="backing_high_tom">Tom agudo</string>
+    <string name="backing_crash">Prato de ataque</string>
+    <string name="backing_ride">Prato de condução</string>
+    <string name="backing_shaker">Ganzá</string>
+    <string name="backing_tambourine">Pandeiro</string>
     <string name="backing_click_sound">Ativar o clique</string>
     <string name="backing_click_silence">Silenciar o clique</string>
     <string name="backing_hold">sustentado</string>

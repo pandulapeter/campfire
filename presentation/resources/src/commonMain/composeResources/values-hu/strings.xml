@@ -783,6 +783,13 @@
     <string name="backing_open_hat">Nyitott lábcin</string>
     <string name="backing_rim">Peremütés</string>
     <string name="backing_clap">Taps</string>
+    <string name="backing_low_tom">Mély tam</string>
+    <string name="backing_mid_tom">Közép tam</string>
+    <string name="backing_high_tom">Magas tam</string>
+    <string name="backing_crash">Crash cintányér</string>
+    <string name="backing_ride">Ride cintányér</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Csörgődob</string>
     <string name="backing_click_sound">Kattogás bekapcsolása</string>
     <string name="backing_click_silence">Kattogás némítása</string>
     <string name="backing_hold">kitartva</string>

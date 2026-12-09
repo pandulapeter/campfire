@@ -783,6 +783,13 @@
     <string name="backing_open_hat">Offene Hi-Hat</string>
     <string name="backing_rim">Rimshot</string>
     <string name="backing_clap">Klatschen</string>
+    <string name="backing_low_tom">Tiefes Tom</string>
+    <string name="backing_mid_tom">Mittleres Tom</string>
+    <string name="backing_high_tom">Hohes Tom</string>
+    <string name="backing_crash">Crash-Becken</string>
+    <string name="backing_ride">Ride-Becken</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Tamburin</string>
     <string name="backing_click_sound">Klick einschalten</string>
     <string name="backing_click_silence">Klick stummschalten</string>
     <string name="backing_hold">gehalten</string>

@@ -78,6 +78,14 @@ private fun drumKeyOf(instrument: BackingInstrument) = when (instrument) {
     BackingInstrument.OPEN_HAT -> 46
     BackingInstrument.RIM -> 37
     BackingInstrument.CLAP -> 39
+    BackingInstrument.LOW_TOM -> 45
+    BackingInstrument.MID_TOM -> 47
+    BackingInstrument.HIGH_TOM -> 50
+    BackingInstrument.CRASH -> 49
+    BackingInstrument.RIDE -> 51
+    BackingInstrument.SHAKER -> 82
+    BackingInstrument.TAMBOURINE -> 54
+    BackingInstrument.COWBELL -> 56
     else -> null
 }
 

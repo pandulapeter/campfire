@@ -48,9 +48,11 @@ body's start, and it splits no section wherever it stands.
   line is rewritten, which happens only for a changed meter or a rename; every value the writer writes is quoted.
 - A track's value is `<instrument>: <steps>`, or `<name> <instrument>: <steps>` where two tracks share an instrument. A
   value opening with `#`, and one with no header before a colon, is no track.
-- Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap` (drums), `bass`,
-  `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys` (an electric piano), `organ`,
-  `vibraphone`, `marimba`. Any other is kept as written and muted.
+- Instruments (`BackingInstrument`, any case): `kick`, `snare`, `hat`, `openhat`, `rim`, `clap`, `lowtom`, `midtom`,
+  `hightom`, `crash`, `ride`, `shaker`, `tambourine`, `cowbell` (drums), `bass`, `guitar`, `ukulele`, `mandolin`,
+  `banjo`, `pad`, `keys` (an electric piano), `organ`, `vibraphone`, `marimba`. Any other is kept as written and muted,
+  as a version before the toms reads them. An id is one lowercase word, as `openhat`: a header's last word is its
+  instrument.
 
 | Token | Step |
 |---|---|

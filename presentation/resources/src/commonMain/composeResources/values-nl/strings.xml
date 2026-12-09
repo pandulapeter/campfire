@@ -783,6 +783,13 @@
     <string name="backing_open_hat">Open hihat</string>
     <string name="backing_rim">Rand</string>
     <string name="backing_clap">Handklap</string>
+    <string name="backing_low_tom">Lage tom</string>
+    <string name="backing_mid_tom">Middentom</string>
+    <string name="backing_high_tom">Hoge tom</string>
+    <string name="backing_crash">Crashbekken</string>
+    <string name="backing_ride">Ridebekken</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Tamboerijn</string>
     <string name="backing_click_sound">Klik aanzetten</string>
     <string name="backing_click_silence">Klik dempen</string>
     <string name="backing_hold">aangehouden</string>

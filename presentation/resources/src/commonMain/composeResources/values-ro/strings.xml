@@ -826,6 +826,13 @@
     <string name="backing_open_hat">Hi-hat deschis</string>
     <string name="backing_rim">Ramă</string>
     <string name="backing_clap">Bătaie din palme</string>
+    <string name="backing_low_tom">Tom grav</string>
+    <string name="backing_mid_tom">Tom mediu</string>
+    <string name="backing_high_tom">Tom acut</string>
+    <string name="backing_crash">Crash</string>
+    <string name="backing_ride">Ride</string>
+    <string name="backing_shaker">Shaker</string>
+    <string name="backing_tambourine">Tamburină</string>
     <string name="backing_click_sound">Pornește clicul</string>
     <string name="backing_click_silence">Oprește sunetul clicului</string>
     <string name="backing_hold">ținut</string>

@@ -826,6 +826,13 @@
     <string name="backing_open_hat">Відкритий хай-хет</string>
     <string name="backing_rim">Обід</string>
     <string name="backing_clap">Оплески</string>
+    <string name="backing_low_tom">Низький том</string>
+    <string name="backing_mid_tom">Середній том</string>
+    <string name="backing_high_tom">Високий том</string>
+    <string name="backing_crash">Креш</string>
+    <string name="backing_ride">Райд</string>
+    <string name="backing_shaker">Шейкер</string>
+    <string name="backing_tambourine">Бубон</string>
     <string name="backing_click_sound">Увімкнути клік</string>
     <string name="backing_click_silence">Вимкнути клік</string>
     <string name="backing_hold">утримано</string>
