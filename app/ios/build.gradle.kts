@@ -22,6 +22,12 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+            // A release link otherwise builds, to drop the file initializer checks a caller has already made, a call graph
+            // with one entry per possible callee of every virtual call. Each lambda the app gains adds a callee to every
+            // call of a function type, so the graph grows with the square of the code: 70 million entries and over 3 GB
+            // of the compiler's heap, more than everything else in the link together, which a 7 GB CI runner cannot
+            // hold. Without the phase those checks stay (a flag read each), and the code is 0.1% larger.
+            freeCompilerArgs += "-Xdisable-phases=RemoveRedundantCallsToStaticInitializersPhase"
         }
     }
     sourceSets {
