@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.data.sync.implementation.connection
 
 /**
- * What [SyncConnectionManager.restore] found: whether a connection is restored, and whether the run the last launch left
- * going was one the user should hear was interrupted. The repository answers it as its own `RestoreResult`.
+ * What [SyncConnectionManager.restore] found: whether a connection is restored, and whether the last run is one the user
+ * stopped in this process, which the caller leaves stopped. The repository answers it as its own `RestoreResult`.
  */
 internal data class RestoredConnection(
     val isConnected: Boolean,

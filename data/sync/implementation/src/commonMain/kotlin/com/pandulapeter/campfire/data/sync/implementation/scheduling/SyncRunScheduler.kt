@@ -135,9 +135,9 @@ internal class SyncRunScheduler(
     }
 
     /**
-     * Starts an automatic run for the app coming back to the front, unless the last run was stopped or cut short, which
-     * is reported rather than repeated, as at a launch, or is waiting for an answer about deletions, which Sync now and a
-     * change to the library still ask again. It carries whatever an automatic run was waiting to carry.
+     * Starts an automatic run for the app coming back to the front, unless the user stopped the last run, which is
+     * reported rather than repeated, or it is waiting for an answer about deletions, which Sync now and a change to the
+     * library still ask again. It carries whatever an automatic run was waiting to carry.
      */
     fun synchronizeOnReturn() {
         val state = stateHolder.value as? SyncState.Connected ?: return

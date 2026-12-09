@@ -55,11 +55,11 @@ interface SyncRepository {
      *
      * @param isConnected Whether the app ended up connected, which is what tells the caller a first run is worth
      *   starting.
-     * @param wasInterrupted Whether the last run never finished - the app was killed, swiped away or suspended while
-     *   it was going. The caller must not start a run on its own then: the run would replace the message saying so
-     *   before anyone could read it, and starting it again is one button away from that message. False for an
-     *   automatic run (see [scheduleSynchronization]) that was cut short: nobody asked for that one, and the launch run
-     *   is what carries the changes it was carrying.
+     * @param wasInterrupted Whether the last run is one the user stopped ([cancelSynchronization]) in this process, which
+     *   only a call answering from [syncState] can find. The caller must not start a run then: a run the user has just
+     *   stopped does not start again on its own. False for a run the process never came back from (killed, swiped
+     *   away, crashed), whoever asked for it: the run the caller starts takes it up again, asking before deletions as
+     *   any [synchronize] does, so a device is never left syncing nothing until someone presses Sync now.
      */
     data class RestoreResult(
         val isConnected: Boolean,

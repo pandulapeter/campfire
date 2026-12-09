@@ -13,12 +13,13 @@
   disconnecting alike, never the first that says it is connected; credentials naming a provider the build lacks restore
   nothing. Unreadable credentials are reported against the provider they name when readable, else the first. A consent
   page's answer for a missing provider is dropped with a log line, and the stored connection restored.
-- `restore` runs once per view model; finding `Connected` it reads nothing (a running run would look interrupted). It
-  shows the stored account before asking the service, so a slow network never shows disconnected. Refused credentials
-  are a `ConnectionFailed` (authorization), nothing deleted and no launch run; credentials unreadable right now are a
-  connection failure with the file left alone. A start carrying a consent page's answer shows `Connecting` (and tells
-  the UI, which returns the user to where they tapped Connect) before the token exchange; Cancel cancels that exchange
-  and forgets what it stored.
+- `restore` runs once per view model; finding `Connected` it reads nothing (a running run's marker would read as one to
+  take up). It shows the stored account before asking the service, so a slow network never shows disconnected. Refused
+  credentials are a `ConnectionFailed` (authorization), nothing deleted and no launch run; credentials unreadable right
+  now are a connection failure with the file left alone. A run marker left by a dead process is taken up by the launch
+  run, never reported; only the user's Stop in this process is (`wasInterrupted`), and starts nothing. A start carrying
+  a consent page's answer shows `Connecting` (and tells the UI, which returns the user to where they tapped Connect)
+  before the token exchange; Cancel cancels that exchange and forgets what it stored.
 - A previous installation's credentials that could not be forgotten are noted and retried by every `restore` first;
   until then it answers disconnected. A start carrying the answer to a waiting authorization forgets nothing, even if it
   looks like a first launch.

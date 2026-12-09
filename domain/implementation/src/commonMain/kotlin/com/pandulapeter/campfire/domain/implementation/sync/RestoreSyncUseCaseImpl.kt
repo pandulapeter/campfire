@@ -22,8 +22,8 @@ internal class RestoreSyncUseCaseImpl(
 
     override suspend operator fun invoke(onReturnedFromAuthorization: () -> Unit) {
         val result = syncRepository.restore(onReturnedFromAuthorization = onReturnedFromAuthorization)
-        // A run that was cut short is reported rather than repeated: an automatic run would overwrite the message
-        // before it could be read, and the button that starts one is right under it.
+        // A run the user stopped stays stopped, which only a start up later in the same process can find. One the
+        // process never came back from is taken up again by this run, which asks before deleting most of the library.
         if (result.isConnected && !result.wasInterrupted) {
             synchronizeLibrary()
         }

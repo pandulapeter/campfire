@@ -150,7 +150,8 @@ internal class SyncConnectionManager(
         }
         // Already answered in this process. The connection, a run that may be going and whatever the last one ended in
         // all live in the state, and reading them again from the disk would replace them with what the index said when
-        // that run started - "a run is going", which read at start up means "a run was interrupted".
+        // that run started - "a run is going", which read at start up means "take the run up again". A run the user
+        // stopped is the one interruption reported, and the only one that keeps this start up from starting a run.
         (stateHolder.value as? SyncState.Connected)?.let { connected ->
             return RestoredConnection(
                 isConnected = true,
@@ -192,21 +193,21 @@ internal class SyncConnectionManager(
             return disconnectedResult
         }
         val document = indexStore.loadOrNull() ?: SyncIndexDocument()
-        // An automatic run is the one leaving the app starts, and being swiped away right after an edit is how it
-        // routinely ends. Reported and left unrepeated, it would keep that very edit off the cloud folder until the
-        // user asked for a run - for the sake of a message about a run nobody asked for, which the launch run that
-        // carries the same changes makes pointless anyway.
-        val wasInterrupted = document.isRunInProgress && !document.isAutomaticRunInProgress
         stateHolder.update {
             SyncState.Connected(
                 account = account,
                 progress = null,
                 lastSyncedAt = document.lastSyncedAt.takeIf { at -> at > 0 },
-                // A run that was still marked as going when the app started is one the app never came back from.
-                lastOutcome = if (wasInterrupted) SyncOutcome.Interrupted else null,
+                lastOutcome = null,
             )
         }
+        // A run still marked as going is one the process never came back from (a crash, the system, a swipe away):
+        // the user's Stop ends a run in the process and clears the marker. Whoever asked for it, it is taken up again
+        // by the launch run rather than reported, since a message about it would leave the device syncing nothing until
+        // the user asked again - a first upload above all, cut short and then never finished. The launch run asks before
+        // deleting most of the library, so one that left the two sides far apart stops at that question.
         if (document.isRunInProgress) {
+            environment.logger.log("Sync: the last run never finished, taking it up again")
             indexStore.saveQuietly(document.markedAsFinished())
         }
         if (storedAccount != null) {
@@ -214,7 +215,7 @@ internal class SyncConnectionManager(
         }
         return RestoredConnection(
             isConnected = true,
-            wasInterrupted = wasInterrupted,
+            wasInterrupted = false,
         )
     }
 

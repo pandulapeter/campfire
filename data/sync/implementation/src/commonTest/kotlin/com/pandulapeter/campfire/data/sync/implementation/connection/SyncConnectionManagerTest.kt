@@ -94,15 +94,40 @@ class SyncConnectionManagerTest {
     }
 
     @Test
-    fun `restoring again after an interrupted run still reports it`() = runTest {
+    fun `a run the user asked for and the process never came back from is taken up again rather than reported`() = runTest {
+        val stateLocalSource = FakeSyncIndexLocalSource(index = """{"isRunInProgress":true}""")
+        val repository = syncRepository(provider = FakeSyncProvider(account = TEST_ACCOUNT), stateLocalSource = stateLocalSource)
+
+        assertFalse(repository.restore {}.wasInterrupted)
+        assertFalse(repository.restore {}.wasInterrupted)
+        assertNull((repository.syncState.value as SyncState.Connected).lastOutcome)
+        assertFalse(assertNotNull(stateLocalSource.document).isRunInProgress)
+    }
+
+    @Test
+    fun `restoring again after the user stopped a run still reports it and starts nothing on return`() = runTest {
+        val stateLocalSource = FakeSyncIndexLocalSource()
         val repository = syncRepository(
-            provider = FakeSyncProvider(account = TEST_ACCOUNT),
-            stateLocalSource = FakeSyncIndexLocalSource(index = """{"isRunInProgress":true}"""),
+            provider = FakeSyncProvider(
+                files = mapOf(song(1) to "One".encodeToByteArray()),
+                onDownload = { CompletableDeferred<Unit>().await() },
+                account = TEST_ACCOUNT,
+            ),
+            stateLocalSource = stateLocalSource,
         )
 
+        repository.restore {}
+        repository.synchronize(SyncDeletionPolicy.ASK)
+        repository.syncState.first { (it as? SyncState.Connected)?.progress?.total == 1 }
+        repository.cancelSynchronization()
+        repository.syncState.first { (it as? SyncState.Connected)?.lastOutcome == SyncOutcome.Interrupted }
+
         assertTrue(repository.restore {}.wasInterrupted)
-        assertTrue(repository.restore {}.wasInterrupted)
-        assertEquals(SyncOutcome.Interrupted, (repository.syncState.value as SyncState.Connected).lastOutcome)
+        repository.synchronizeOnReturn()
+        val state = assertIs<SyncState.Connected>(repository.syncState.value)
+        assertFalse(state.isSyncing)
+        assertEquals(SyncOutcome.Interrupted, state.lastOutcome)
+        assertFalse(assertNotNull(stateLocalSource.document).isRunInProgress)
     }
 
     @Test

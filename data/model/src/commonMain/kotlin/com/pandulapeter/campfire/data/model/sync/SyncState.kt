@@ -111,9 +111,9 @@ sealed interface SyncOutcome {
     data class Failure(val reason: SyncFailureReason) : SyncOutcome
 
     /**
-     * The run did not finish and did not fail either: the user stopped it, or the app was closed or suspended out
-     * from under it. Told apart from a failure because there is nothing wrong to report and nothing to fix - what
-     * was transferred stayed transferred, and the next run carries on from there.
+     * The run did not finish and did not fail either: the user stopped it. Told apart from a failure because there is
+     * nothing wrong to report and nothing to fix - what was transferred stayed transferred, and the next run carries on
+     * from there. A run the app was closed or suspended out from under leaves no outcome: it is taken up again.
      */
     data object Interrupted : SyncOutcome
 

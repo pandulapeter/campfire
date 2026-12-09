@@ -27,19 +27,19 @@ class SyncUseCaseImplsTest {
     private val synchronizeLibrary = SynchronizeLibraryUseCaseImpl(sync)
 
     @Test
-    fun `a start up that finds the account connected starts a run`() = runTest {
+    fun `a start up that finds the account connected starts a run that asks before deletions`() = runTest {
         sync.restored = SyncRepository.RestoreResult(isConnected = true, wasInterrupted = false)
 
         RestoreSyncUseCaseImpl(sync, synchronizeLibrary).invoke {}
-        assertEquals(1, sync.runs)
+        assertEquals(listOf(SyncDeletionPolicy.ASK), sync.policies)
     }
 
     @Test
-    fun `a start up after a run that was cut short leaves the message about it in place`() = runTest {
+    fun `a start up after the user stopped a run leaves it stopped`() = runTest {
         sync.restored = SyncRepository.RestoreResult(isConnected = true, wasInterrupted = true)
 
         RestoreSyncUseCaseImpl(sync, synchronizeLibrary).invoke {}
-        assertEquals(0, sync.runs)
+        assertEquals(0, sync.policies.size)
     }
 
     @Test
@@ -47,7 +47,7 @@ class SyncUseCaseImplsTest {
         sync.restored = SyncRepository.RestoreResult(isConnected = false, wasInterrupted = false)
 
         RestoreSyncUseCaseImpl(sync, synchronizeLibrary).invoke {}
-        assertEquals(0, sync.runs)
+        assertEquals(0, sync.policies.size)
     }
 
     @Test
@@ -66,18 +66,18 @@ class SyncUseCaseImplsTest {
 
         sync.isConnecting = false
         assertFalse(connect(SyncProviderId.DROPBOX, COMPLETION_PAGE))
-        assertEquals(0, sync.runs)
+        assertEquals(0, sync.policies.size)
 
         sync.isConnecting = true
         assertTrue(connect(SyncProviderId.DROPBOX, COMPLETION_PAGE))
-        assertEquals(1, sync.runs)
+        assertEquals(1, sync.policies.size)
     }
 
     private class FakeSyncRepository : SyncRepositoryStub() {
         var restored = SyncRepository.RestoreResult(isConnected = false, wasInterrupted = false)
         var isReturningFromAuthorization = false
         var isConnecting = true
-        var runs = 0
+        val policies = mutableListOf<SyncDeletionPolicy>()
 
         override suspend fun restore(onReturnedFromAuthorization: () -> Unit): SyncRepository.RestoreResult {
             if (isReturningFromAuthorization) onReturnedFromAuthorization()
@@ -87,7 +87,7 @@ class SyncUseCaseImplsTest {
         override suspend fun connect(providerId: SyncProviderId, completionPage: AuthorizationCompletionPage) = isConnecting
 
         override fun synchronize(deletionPolicy: SyncDeletionPolicy): Boolean {
-            runs++
+            policies += deletionPolicy
             return true
         }
     }

@@ -32,15 +32,16 @@ internal data class SyncIndexDocument(
     /** Milliseconds since the epoch, 0 when no run has finished yet. */
     val lastSyncedAt: Long = 0,
     /**
-     * Written true when a run starts and false when one finishes, so that a run the app never came back from -
-     * killed, swiped away, suspended by iOS - is still recognisable as interrupted the next time it starts.
+     * Written true when a run starts and false when one finishes or the user stops it, so that a run the app never came
+     * back from - killed, swiped away, suspended by iOS - is still recognisable the next time it starts, which takes it
+     * up again.
      */
     val isRunInProgress: Boolean = false,
     /**
      * Whether the run [isRunInProgress] marks is one nobody asked for - the one a change to the library schedules.
-     * Such a run is routinely cut off by the app being swiped away right after an edit, and one that was is neither
-     * reported as interrupted nor allowed to keep the next launch from starting its own run, which carries the same
-     * changes. Written and cleared together with [isRunInProgress].
+     * Written and cleared together with [isRunInProgress], and read only by earlier versions, which took up only such
+     * a run at launch and reported the others as interrupted: an index written now still tells them which it was after
+     * a downgrade (see `data/CLAUDE.md`'s Stored formats).
      */
     val isAutomaticRunInProgress: Boolean = false,
     /** Keyed by `<collection id>/<name>` (Campfire's `songs/Artist - Title.cho`), see [SyncKey.path]. */
