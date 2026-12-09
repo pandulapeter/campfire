@@ -28,9 +28,9 @@ the library's data layer (storage, sync, export, import, backup, and Delete libr
 with its problems drawn, steps per beat on the step grid, and saving grooves: the picker's Built-in, Yours, and From
 songs, the groove's origin and its `*`, Save, Save as new…, Save as song…, and Start over, Edit backing, and Chart
 from chords: step 8 is done. Step 9 is built and measured (a groove per section, in the song's one meter and
-tempo; a song's grids played, lit, and regrooved on its screen). Under way: lyric sections sung over a grid, and
-hidden grids (step 9b). Next: fills and feel (step 10). No release ships until the feature is whole. Asked for in
-[issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
+tempo; a song's grids played, lit, and regrooved on its screen). Step 9b is built: lyric sections sung over a grid,
+hidden grids, and Edit backing's chart of a song's parts. Next: fills and feel (step 10). No release ships until the
+feature is whole. Asked for in [issue #15](https://github.com/pandulapeter/campfire/issues/15) (a boom-chuck guitar to practice bluegrass leads over),
 planned wider: any style, from a strummed guitar to a worship pad over drums. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
 `CLAUDE.md`.
@@ -866,7 +866,7 @@ section while practicing it.
 
 The owner's (2026-12-09, on 100 Folk Celsius' Ohio, whose every verse and chorus repeats the intro's sixteen bars):
 play the whole song without a grid row over every sung line, the chords staying over their syllables; and a grid that
-is not shown, for a song with no intro to name. Under way; each part is marked **Built** as it lands.
+is not shown, for a song with no intro to name. Built.
 
 - **A lyric section names the grid it is sung over**: `{x_campfire_bars: Intro}`, or with a groove of its own
   `{x_campfire_bars: name="Intro" backing="folk"}` (read as a style line's value is: all quoted attributes, else the
@@ -919,41 +919,42 @@ is not shown, for a song with no intro to name. Under way; each part is marked *
   matching, and a UI test: a verse sung over the intro plays from its chip, its chord lit and its line followed, and a
   hidden grid is not drawn.
 
-**Built (part 1 of 3: the format, the plays, and the loop; no UI yet, so hidden grids are still drawn):** the
-directive (`ChordProBlock.Section.sungOver`, a `SungOver` of name, groove, and ordinal), the hidden attribute
-(`ChordProLine.Grid.isHidden`, `PlayableGrid.isHidden`, `GridSection.isHidden`, `ChordProGridSections.withHidden`), the
-one heard order (`ChordProPlays.playsOf`, read by `backingLoopOf`, `songGridBackingOf`, and the chord lane), the
-matching (`ChordProSungBars.of`, `SungBars.chordAt`/`lineAt`), and the text side (`ChordProSungSections`: `sectionsOf`,
-`withSungOver`, `withSungGroove`, `groovesOf`; grid relabels and removals carry the directives; groove renames and
-removals reach their `backing`). The song's screen plays a sung section through `SongBackingSection.sung`,
-`SongGridBacking.firstBarOfSung`/`grooveOfSung`, and `SongSectionGrooves.pickSung`. Decided in building: the ordinal
-counts only the directives that took effect (a section holding a grid line has no `sungOver` at all), the first
-readable directive of a section counts, a directive read between sections heads whichever section opens next, an
-unlabelled grid is named by its section's label before its kind, and a recall of a chorus holding a grid adds no play.
-A section is addressed for writing by its index among the sections the file writes once (`LyricSection.section`, the
-parser's own `SectionGroup`s), so the writer never re-derives where a section begins.
+**Built:** the directive (`ChordProBlock.Section.sungOver`, a `SungOver` of name, groove, ordinal, and `times`), the
+hidden attribute (`ChordProLine.Grid.isHidden`, `GridSection.isHidden`, `ChordProGridSections.withHidden`), the one
+heard order (`ChordProPlays.playsOf`, a `SongPlay`'s `bars` its grid's heard bars `times` over, read by `backingLoopOf`,
+`songGridBackingOf`, and the chord lane), the matching (`ChordProSungBars`), and the text side (`ChordProSungSections`:
+`sectionsOf` with each `LyricSection`'s `matchingGrids`, `withSungOver`, `withSungGroove`, `withSungTimes`,
+`gridNamesOf`; `ChordProOwnGrids.withOwnGrids` for hidden grids written before their sections;
+`ChordProSungSuggestions`). The song's screen plays a sung section from its heading's chips (`BackingPlace.Sung`,
+`SongSectionGrooves.pickSung`), lights the chord heard over its syllable (`SongSungLines.heardAt`, `SungChordLight`),
+and follows its line (`SungLine`); hidden grids are left out of the render sections and the print rows. Edit backing's
+chart (`SongChartParts`, `chartPartsOf`, `SungPartRow`, `SungSectionSheet` through `SungSectionSheetHost`, the hidden
+head and Show in the song in `BackingSectionSheet`, `SungSuggestionRow`) and Chart from chords' switch
+(`ChartFromChordsChoice.hiddenChartOf`, `SongBackingText.openedTextWithHiddenChart`) write through those. Decided in
+building:
 
-**Built (part 2 of 3: the song's screen, the preview, and the PDF):** a sung section's heading has the play and groove
-chips (`BackingPlace.Sung` through `GridBacking`, `headedBackingPlace`; the groove picker writes through `pickSung`);
-the chord heard is lit behind its name (`SongSungLines.heardAt`, by the bar and the beat over the meter's beats, matched
-once per song; `SungChordLight`); the page follows the lyric line (`SungLine`, `SongRows.sungLines`, `pieceOf`), a
-section whose chords do not match from its first line, a silence by the chord before it; hidden grids are left out of
-the render sections and the print rows, a section of nothing else with its heading. Decided in building: a line is
-named by its index among its section's lines as written, through every piece and afresh in a recall, so lyrics-only
-mode and trimmed blanks move nothing (a line the page leaves out is followed by the one before it); a recalled chorus
-is followed to its own place (`SongHeardBar.occurrence`) but lit in both, sharing the ordinal; the chips go on a
-section's first piece only; a comment inside a hidden grid goes with it, others of an emptied section stay. Tests:
-`SongSungLinesTest`, `SungLinePlacesTest`, `RenderSectionsTest`, `PrintLayoutTest`, and `SongSungOverGridTest` (UI).
+- The ordinal counts only the directives that took effect (a section holding a grid line has none), the first readable
+  directive of a section counts, one read between sections heads the next, an unlabelled grid is named by its
+  section's label before its kind, and a recall of a chorus holding a grid adds no play. A section is addressed for
+  writing by its index among the sections the file writes once (the parser's own `SectionGroup`s).
+- A line is named by its index among its section's lines as written; a recalled chorus is followed to its own place but
+  lit in both, sharing the ordinal; the chips go on a section's first piece only. A chord opens a lyric line when it is
+  the first chord of its line; a statement opens a row when it starts a written row's first bar on its downbeat; a run
+  the lyrics write more often than the grid is left as before.
+- The chart leaves recalls out: a recall plays its chorus's directive, which only the chorus's row can write, and the
+  chorus's row is lit while the recall is heard. Rows are named as the song view numbers its sections whatever the
+  reader's setting ("Verse 2"), an unnamed paragraph by its first words; Bars of its own names its grid that, else
+  "Section n", never by the words. "No backing" also covers a name no grid answers to. The sheet offers only grids a
+  name finds (an unnamed grid in an unnamed paragraph cannot be sung over); a grid not matching keeps the times set.
+- Bars of its own charts a bar per chord and sings over its grid every other part with no backing whose chords are the
+  same, line breaks aside; the suggestion offers each part with no backing its first matching grid. Chart from chords,
+  hidden, groups the kept parts by their chords (line breaks aside), charts each group from its first part's steppers
+  (a later part says whose bars it shares), and falls back to the shown chart where the sheet's sections and the
+  song's lyric sections do not line up.
 
-**Built (times and restated chords):** `SungOver.times` and `SongPlay.times`, `SongPlay.bars` (the grid's heard bars
-that many times, at most 4,096) read by the loop's spans, `songGridBackingOf`'s `heard` (cut at the loop's 4,096 bars;
-`SongHeardBar.index` runs across the passes), the chord lane, and `shortBarsOf`; `withSungOver` takes `times`,
-`withSungTimes` writes it alone by ordinal; `LyricSection.matchingGrids` is `MatchingGrid`s, each with the fewest times
-(1 to 8) its grid must play to match. Decided in building: a chord opens a lyric line when it is the first chord of
-its line, wherever it stands in the words; a statement opens a row when it starts a written row's first bar on its
-downbeat (a pass starts with one, so passes need no telling apart); a run the lyrics write more often than the grid is
-left as before. Tests on Bad Moon Rising (`BadMoonSong`): each verse line is one pass of the intro, the chorus's five
-chords over its hidden grid's eight bars.
+Tests: `ChordProSungSectionsTest`, `ChordProOwnGridsTest`, `ChordProSungSuggestionsTest`, `SongSungLinesTest`,
+`ChartPartTest`, `ChartFromChordsChoiceTest`, and the UI tests `SongSungOverGridTest`, `EditBackingSungTest`, and
+`EditBackingSavingTest`.
 
 **Considered and left out:** naming a slice of a grid (bars 9 to 16 of the solo), which breaks when the grid is
 edited; several grids chained in one section, which a hidden grid of its own says; and a shown instrumental section
@@ -1042,8 +1043,8 @@ and laptop speakers) comes on top, on the groovebox once step 7 lands.
   - The Visual / Text toggle: the shared field moved, the problem reader, and the typing history: 2 to 3 hours more.
 - **In a song** (step 9): 1 to 1.5 hours more, the controller and the arranger already serving it (the groove per
   section built).
-- **Sung over a grid, and hidden grids** (step 9b): 2.5 to 4 hours more, the format and the plays, the song's screen,
-  then Edit backing's chart.
+- **Sung over a grid, and hidden grids** (step 9b): built (estimated 2.5 to 4 hours: the format and the plays, the
+  song's screen, then Edit backing's chart).
 - **Fills and feel** (step 10): 3.5 to 5.5 hours more, the arranger (grooves, tempo, and meter per section) the most of
   it, then fills; the new drums need the owner's listening on top.
   - The engine's tempo and meter map (the loop, the sequencer, the beats, the playhead, the click, and the count-in over

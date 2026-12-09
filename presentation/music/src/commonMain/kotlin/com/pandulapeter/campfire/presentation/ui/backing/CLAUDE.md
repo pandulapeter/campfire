@@ -25,15 +25,15 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   song's, where it fits (`BackingLoop.grooves`, and per play `spans`, with `sung`). Guitar shapes as `selectShape` picks
   them for the standard guitar.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
-  `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets track levels only, so it arranges nothing
-  again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
+  `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`. A fader sets
+  track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing page, its own Settings tab and the sheet page the Backing
   screen opens on, never on the Metronome tab, which plays no backing: the count-in
-  (`UserPreferences.backingCountInBars`, per device like the mix: Off, 1 bar, or 2 bars), the reference pitch (the
-  tuner's own, written through `TunerController` so it never races a tuner's pending write, shown with the Tuner off
-  too; no play-A toggle, as a tuner's tone starts and stops only with a tuner), then a switch per kind over its volume,
-  which folds away while the kind is off. The breadcrumbs name the style's kind, never its name.
+  (`UserPreferences.backingCountInBars`, per device: Off, 1 bar, or 2 bars), the reference pitch (the tuner's own,
+  written through `TunerController` so it never races a tuner's pending write; no play-A toggle, a tuner's tone living
+  only with a tuner), then a switch per kind over its volume, folding away while the kind is off. The breadcrumbs name the style's kind, never its name.
 - **The groovebox's track mix is the session's** (`BackingTrackMixes`, a `BackingTrackMix` per groove name, in
-  `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic style; a song (step 9) starts from none.
+  `BackingPlayer`), never written: the format has no per-track level. It multiplies the mixer's, spares the automatic
+  style; a song starts from none.
   An undo or a redo keeps it in step with the tracks the draft then has (`BackingTrackMixes.alignedTo`, through
   `MetronomeController.undoBacking`): another style clears it, a track put back or taken out moves the places after it.
 
@@ -59,14 +59,16 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   (`withStyle`, `withStyleName`, `withoutStyle`, `ChordProMetadataFields`), so the style it holds is normalized as read
   back. Picking a style is a copy: the groove edited (the song's, or a section's, `BackingSession.editedGroove`) is
   replaced by the picked one wherever it plays (`withGrooveReplaced`; one name is one groove), every other line kept. A
-  section's groove is a copy written beside the song's (`withSectionGroove`); a block nothing plays any longer goes
+  section's groove is a copy written beside the song's (`withSectionGroove`, a sung one's `withSungSectionGroove`); a
+  block nothing plays any longer goes
   (`withoutUnusedGroove`, `withoutGroovesLeft` after a chart edit; a sung section's `backing` counts as played,
   `BackingDraftReading.playedSectionGrooves`).
 - **Edit backing edits a song's whole file the same way** (`SongBacking`, its own `BackingSession` and draft, no `{key}`
   written), kept in `preferences/song-backing.json` beside the file's text it opened on, never the groovebox's slot: it
-  opens a built-in the song or a section names alone as a copy and names it alone again while unchanged (`SongBackingText`), a song with no
-  grid on one empty Verse of four bars (or Chart from chords, offered where it has chords), and plays at the song's
-  tempo override, which the file never holds. A song deleted while it is open takes its working text with it.
+  opens a built-in a song or section names alone as a copy, named alone again while unchanged (`SongBackingText`), a song with no
+  grid on one empty Verse of four bars (or Chart from chords, offered where it has chords, its hidden chart written by
+  `openedTextWithHiddenChart`, which falls back to the shown one where the sheet's sections and the song's lyric
+  sections do not line up), and plays at the song's tempo override, which the file never holds. A song deleted while it is open takes its working text with it.
 - A time signature rewrites `{time}` and refits the draft's style to it (`BackingStyle.refitted`); the grid is kept. A
   refit cuts what a shorter bar has no room for, so `withTimeSignature` takes the styles to refit (`from`, every groove
   of the draft): the screen passes those its sheet opened on, and a style in its own meter is written as it is.
@@ -86,13 +88,13 @@ style, as the engine's `Accompaniment`, and the styles Campfire ships. The arran
   out (`PendingWrites.write`), never synced, backed up, or in the library; with none stored it is the first readable
   built-in of 4/4 over `STARTING_GRID` at 120, written nowhere.
 - **An edit is a function of the current text** (`BackingDraft.update`), read from the draft's latest, never from what a
-  screen last drew: two edits handled in one frame (two cells, Add bar twice) would otherwise both start from one text,
-  and the second would drop the first. An edit that changes nothing writes nothing.
+  screen last drew: two edits in one frame would otherwise both start from one text, the second dropping the first. An
+  edit that changes nothing writes nothing.
 - **One reading per text** (`BackingDraftReading`: one parse, the style, tempo, meter, and key worked out from it as
   first asked): `BackingDraft.readingOf` keeps the last text's, which every write leaves, so the screen drawing a text
   and the next edit's reading of it parse nothing. Only the last text's is kept, and composition may call it.
 - **Undo and redo** (`BackingDraft.undo` / `redo`): the last 50 texts before an edit, in memory only (they survive the
-  tabs, not a restart, after which the stored draft starts an empty history). An edit naming the previous one's `merge`
+  tabs, not a restart). An edit naming the previous one's `merge`
   is one step with it: the tempo's steps, taps, and typed values, the key's steps, and the picks of one opening of the
   time signature sheet. An undo or a redo ends a merge; a new edit clears what could be redone.
 - **Typing** (`BackingDraft.type`, the Text side): the draft and its file at once, but `settled`, the text the readers

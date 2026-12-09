@@ -9,9 +9,8 @@
 -->
 # :presentation — ui/screens/backing
 
-- **A main screen among the tools**, beside the Metronome (route `backing`), gone with the Backing tracks switch in
-  Settings → Features. Its state is the draft (`ui/backing`'s "The draft"), kept on the device; only the menu's saves
-  write into the library (`BackingGrooves`, below).
+- **A main screen among the tools** (route `backing`), gone with Settings → Features' Backing tracks. Its state is the
+  draft (`ui/backing`'s "The draft"), kept on the device; only the menu's saves write into the library.
 - **Pinned**: the Visual / Text choice, then at the end the list screens' layout: a `FloatingPill` of Undo, Redo, the
   click, and the menu on the search pill's spot, play and stop on the New button's (M on a keyboard,
   `toggleMetronomeByKey`); neither moves for the choice. Nothing else is pinned (the 360 × 640 dp budget).
@@ -19,9 +18,9 @@
   part, under its name and at the step grid's margins, scrolling with the page. Text has none: it is the whole draft,
   `{time}` and the style's lines included, and leaves with the Visual page, unfaded as the choice is.
 - **Visual or Text**, one choice for the page (`BackingViewToggle`; the device's, `UserPreferences.isBackingTextShown`),
-  switched unfaded: two segments of an icon and its name where the row's room holds both names whole (measured,
-  `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips, all the pill and play leave at
-  360 dp, where "Visual" fits few languages; the two forms grow into each other. Breadcrumbs: the view picked.
+  switched unfaded: an icon and its name per segment where the row holds both names whole (measured,
+  `viewToggleSegmentWidth`, never a breakpoint), else 56 dp icons named by tooltips; the two forms grow into each
+  other. Breadcrumbs: the view picked.
 - **Visual: one page, all in sight** (the owner's, over tabs): **Groove** (the step grid), **Tempo**, and **Chart**
   (the key and the chord lane), each a part headed by its name (`BackingPart`), scrolling together under
   the pinned controls; none scrolls by itself. A tap on the bar scrolls the page to the top.
@@ -29,16 +28,14 @@
   its chord sheet paste; no search; left to right in every language). The draft is the one history: the field's own is
   emptied after every change, and its Undo and Redo keys step the draft's. What is typed is read and heard once
   typing rests, the loop never stopping; a run of typing is one undo step (`BackingDraft.type`). Problems in the settled text are marked and named (`rememberChordProProblems`).
-- **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`): it morphs into a list
-  screen's search pill or the Tuner's reference pitch, and only fades beside a tab without one (the Metronome, Chords,
-  Scales); play and stop is the New button part, as the Metronome's.
+- **A tab swap carries the pill over** as the search pill part (`TabChromeContent.CLICK`), fading only beside a tab
+  without one; play and stop is the New button part, as the Metronome's.
 - **The menu** (`BackingMenu`, the pill's three-dot dropdown, every entry kept in it): Save (Ctrl / Cmd + S,
   `saveBackingByKey`, under Undo's rules; in the menu only for a library groove, pressable while its `*` shows,
   `grooveSaveEnabledOf`, the owner's: else it would only repeat Save as new…, which its key still opens), Save as new… (Ctrl / Cmd + Shift + S, `saveBackingAsNewByKey`, not on the
   web, whose browsers take the keys; Save refuses Shift), Save as song…, New groove, Start over (the whole starting
-  draft, one undo step, the mix cleared), and Preferences (`ic_tune`, song details' entry's icon and name), whose sheet
-  (`PreferencesContext.BACKING`: General, Metronome, and Backing) opens on the Backing page, where the count-in and mix
-  are.
+  draft, one undo step, the mix cleared), and Preferences (`ic_tune`), whose sheet (`PreferencesContext.BACKING`)
+  opens on the Backing page.
 - **Saving** (`BackingGrooves`, `GrooveSavingHost`): Save writes over the library groove the draft came from, only where
   its file still holds the text it was taken with (else it asks: Save over it, Save as new…, or Cancel); a built-in's,
   a song's style's, or one whose file sync deleted or renamed is Save as new… instead. Save as new… asks a name
@@ -72,8 +69,7 @@
   the key a song naming none is read in everywhere (`inferredKeyOf`); `?` only where none can be told.
 - **Every sheet the screen hosts counts itself in as an overlay** (`CountAsOverlay`), so Escape and the browser's back
   close the sheet, never the screen behind it. A sheet's Remove is a plain text button (`SheetRemoveButton`).
-- **Play shows the wait for the first beat** (a spinner while the loop is arranged and rendered, then the count-in's
-  beat number, then Stop; `BackingPlayMark`, shared with a song's grids).
+- **Play shows the wait for the first beat** (a spinner, the count-in's beat number, then Stop; `BackingPlayMark`).
 - **Every edit is written into the draft's text and handed to the player** (`BackingPlayer.update`), from the next beat,
   the loop keeping its place.
 - **The click** under a backing is the backing's own (`BackingPlayer.toggleClick`), always available: while the backing
@@ -89,18 +85,19 @@
   copy, never a link, and sets the draft's origin (none for a song's). A row is marked only while the draft plays it
   unchanged and from there: an edited or refitted copy marks none, and picking it again is the reset. A tab with none
   of the meter says so in a line, once the built-ins are read; none is refitted. Breadcrumb: the tab picked from.
-- **Undo and Redo** (the pill's buttons, the editor's icons and names, each disabled with nothing to do, and Ctrl / Cmd
+- **Undo and Redo** (the pill's buttons, each disabled with nothing to do, and Ctrl / Cmd
   + Z, Shift + Z, or Y, `undoBackingByKey`, never while a value is typed) step through the draft's history
-  (`ui/backing`'s "The draft"), heard from the next beat; no snackbar and no confirmation of a style pick.
+  (`ui/backing`'s "The draft"), heard from the next beat; no snackbar, no confirmation.
 - **Edit backing** (`EditBackingScreen`, route `song/…/backing`, from the song's menu) is the same workbench
   (`BackingWorkbench`) on a song: its title in a bar with back and Save, its menu Save as new… (the song's style as a
   groove, the song untouched), New groove, and Preferences, the key shown, the sections unmoved, the tempo the song's
   override (`ui/backing`, `SongBacking`). Save asks first where the file changed (Save over it, or Cancel); back with
   changes asks Save, Discard, or Cancel. A song with chords but no grid opens on **Chart from chords**
-  (`ChartFromChordsSheet`): its sung sections, recalls included, each a switch, each line's chords with a bars stepper
-  (1 to 8) from bars per chord (1, 2, or 4); Create writes a chart above the first section into the working text,
-  dismissing keeps the empty Verse. Breadcrumbs: opened, the sheet offered, created, or skipped, saved, discarded, and
-  each question's answer.
+  (`ChartFromChordsSheet`): Show the chart in the song (off), its sung sections, recalls included, each a switch, each
+  line's chords with a bars stepper (1 to 8) from bars per chord (1, 2, or 4). Create writes off a hidden grid per chord
+  sequence before its first section, every section of it sung over it (`hiddenChartOf`, `openedTextWithHiddenChart`; a
+  later one says whose bars it shares), on the chart above the first section; dismissing keeps the empty Verse.
+  Breadcrumbs: opened, the sheet offered, created (shown or hidden, with counts) or skipped, saved, discarded, answers.
 
 ## The step grid
 
@@ -158,6 +155,7 @@
 
 ## The chord lane
 
-- **The chart part** (`BackingChordLaneHost`) wires the chart's controls, `:presentation:song-view`'s `ui/chart` (the
-  lane, its section and bar sheets, and their rules), to the draft and the player: every edit is written into the
-  draft's text, and the bar lit is the beat's.
+- **The chart part** (`BackingChordLaneHost`) wires `ui/chart`'s controls (their rules there) to the draft and the
+  player: every edit is written into the draft's text, the bar lit is the beat's. On a song it adds the lyric sections'
+  rows and sheets (`SungSectionSheetHost`, `SungGroovePicker`, `BackingSession.pickForSung`) and Show in the song; Bars
+  of its own moves the open sheet one section on, past the grid it wrote.

@@ -36,6 +36,16 @@ them to its draft and player); they live here so that an interactive editor of a
   the section staying under the finger.
   **Add section** (under the last) is a
   dropdown of the kinds' names and Other (the same picker); a new section is four bars of the chord the lane ends on.
+- **A song's chart is its parts in order** (`SongChartParts`, Edit backing only): each lyric section (`chartPartsOf`, by
+  `gridsBefore`; a recall left out, as it plays and is edited as its chorus) is a row (`SungPartRow`) named as the song
+  view names it, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first words),
+  over "Sung over Intro" or "No backing" and its own groove, its times beside the name, lit with its pass while heard
+  (`litSungOf`). The whole row opens its sheet (`SungSectionSheet`): Sung over (No backing, then the grids a name finds,
+  matching ones first and marked, `sungChoicesOf`), Times and Groove while sung over one, Bars of its own where it has
+  chords (a hidden grid named for it, a bar per chord, sung by it and every part of its chords with no backing). Above
+  the parts, a line per grid some parts with no backing match first, one press singing them over it.
+- **A hidden grid's head** has an eye crossed out, "Not shown in the song", and "Nothing is sung over it" where nothing
+  is; its sheet's Show in the song (a song only, `isShown`) says when off that it plays only under the parts sung over it.
 - Removing a section's last bar removes the section (never the lane's last bar).
 - **A bar is as wide as its names** (`laneBarLayoutOf`): at least 72 dp, wider for parts, halves, and longer names;
   only one wider than a row shrinks its text (to ¾), then wraps it. A name is never ellipsized.
@@ -47,4 +57,6 @@ them to its draft and player); they live here so that an interactive editor of a
   bar, and Remove while another bar is left. Only what a grid can say: a half never holds; slash chords are kept, not
   offered. More parts hold the chords where they started, fewer keep those starting a part (`ChordLaneEdits.kt`).
 - Breadcrumbs: a bar added, repeated, removed, or divided, a part halved or joined, a chord picked or held; a section
-  added, renamed, duplicated, moved, dragged, or removed, and the times it plays, never its name.
+  added, renamed, duplicated, moved, dragged, removed, shown, or hidden, and the times it plays, never its name; a part
+  sung over a grid (none, matching, other), its times, its groove, its bars of its own (how many parts sung over them),
+  and a suggestion taken (how many parts).

@@ -14,8 +14,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 
 ## Playing order
 
-- **A played bar lasts one bar of the time signature, and its cells divide it evenly**: `| C G |` in 4/4 is two beats
-  of each, `| C . . G |` three and one, two cells in 6/8 two dotted quarters. The module stays meter-free: a bar counts
+- **A played bar lasts one bar of the time signature, and its cells divide it evenly** (`| C . . G |` in 4/4 is three
+  beats and one). The module stays meter-free: a bar counts
   `cells`, a consumer scales by its bar length over them, or takes `chordSpans` and `strokeSpans` (fractions of the bar).
   The backing alone shortens a bar counted a cell to the beat (`| G . |` in 4/4: `ui/backing`'s `shortBarsOf`).
 - A chord starts on its cell; `.`, `/`, and a `%` among other cells lengthen the chord before (`/` re-strikes nothing:
@@ -32,9 +32,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   last. A repeat followed by endings goes round until its highest one has played. `>` is layout only.
 - A trailing count (`x3`, `3x`, `(x3)`) repeats a line without repeat signs that many times, and sets the passes of a
   line's last `:|` otherwise; counts are capped at 16 and a grid at 4,096 heard bars.
-- A strum row (`|S`) gives its strokes to the bars of the chord line directly above it, bar by bar, cell for cell; a
-  strum bar holding more cells than the bar above runs on into the next bars of the line (so does a `|s` row, which has
-  no bar lines), the next strum bar starting where it stopped, and no stroke is past its bar or the line's last bar
+- A strum row (`|S`) gives its strokes to the bars of the chord line directly above it, cell for cell; a strum bar
+  longer than the bar above (and a `|s` row) runs on into the next bars of the line, never past its last
   (`GridStrumRows`). A stroke lasts its share of its cell. A bar a sign repeats keeps the strokes it was heard with
   unless its own row has some, laid over the bar it plays. A strum row with no chord line above plays nothing.
 - A volta is drawn as written (`|01` is `01.`); `|0` and a number past `Int` play as no volta.
@@ -42,8 +41,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 ## A song's grids
 
 - **A grid is one `{start_of_grid}` … `{end_of_grid}` environment** (`ChordProGrids.gridsOf`, `PlayableGrid`): its lines
-  are gathered whatever blank lines, comments, breaks, `{transpose}`, `{tempo}`, or `{time}` stand among them, though
-  the song view cuts it into runs there, so a repeat across any of them plays as one. Two environments are two grids,
+  are gathered whatever stands among them (blank lines, comments, `{tempo}`, …), though the song view cuts it into runs
+  there, so a repeat across any of them plays as one. Two environments are two grids,
   one with no bar (a strum row alone, an empty one) is not offered, and a recalled chorus adds none.
 - **One loop has one time signature and one tempo**: those in force at a grid's first line.
 - **A heard bar is matched to a drawn one** by `environment`, `line` (the parser's, over the environment, empty ones
@@ -70,7 +69,11 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 - `ChordProSungSections` lists the lyric sections (no grid line) and writes directives, finding a section by the
   parser's own `SectionGroup`s, never by a second walk: a new one goes after the section's start line, or before an
   unnamed paragraph's first line. Relabelling a grid renames the directives that found it; removing it removes them; a
-  groove renamed or removed reaches their `backing`, which counts as played.
+  groove renamed or removed reaches their `backing`, which counts as played. `gridNamesOf` names only a grid its name
+  finds, so a directive written for it plays it.
+- `ChordProOwnGrids` writes hidden grids, each uniquely named, before its first section's `SectionGroup.firstLine`:
+  directives first, then grids bottom up, as a grid inserted is a section and shifts the indices after it.
+  `ChordProSungSuggestions` offers each section with no backing (never a recall) the first grid it matches.
 
 ## Writing: the chord lane
 
@@ -87,16 +90,15 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
 
 `ChordProGridSections` reads a text's grids as the named sections of a chart and edits them.
 
-- **A section is a standard labelled grid** (`{start_of_grid: Chorus}`). A label is written as the plain argument where ChordPro's reader too reads it back
-  as the label alone (`GridShapes.isPlainLabel`: no `"` or `=`, no space around it, nothing it takes for a shape, such
-  as `4x2` or `2 Chorus`), else as `label="…"`. A start line holding attributes keeps them, the label among them, and
+- **A section is a standard labelled grid** (`{start_of_grid: Chorus}`). A label is written as the plain argument where
+  ChordPro reads it back as the label alone (`GridShapes.isPlainLabel`), else as `label="…"`. A start line holding attributes keeps them, the label among them, and
   a bare value's shape is made a `shape` attribute (`{start_of_grid: 2 Chorus}` relabelled `shape="2" label="Verse"`),
   so no relabelling or removed label drops a shape. A section's groove is an attribute of that line too (`backing/`).
 - **Passes are the grid's own signs**: `|:` on its first bar, `:|` on its last, `x3` after it past two (a one-line grid
   counted without signs reads the same). A grid writing a repeat inside it, a volta, a count on another line, or other
   text after its last bar keeps its repeats as written: no number of passes says them, and a count followed by text is
-  no count to the playback. Repeat signs replace the section's outer bar lines, so a final (`|.`) or double (`||`) one given a
-  repeat is a plain bar line once the repeat is taken off.
+  no count to the playback. Repeat signs replace the section's outer bar lines: a final or double one given a repeat is
+  a plain one once the repeat is taken off.
 - **A chart grows as a chart is written**: a bar appended ends the last row until it holds four bars (or the first
   row's number, where more), then starts a row inside the section's repeat.
 - A section moves by swapping with its neighbour, what stands between them staying put, one left open getting its
