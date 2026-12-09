@@ -53,7 +53,9 @@ The song of the song editor's Visual pane, drawn as it is sung and edited in pla
 - **Add line** under a section (never a recall) asks for the line's words (`AddLineSheet`) and writes them after its
   last lyric line.
 - **Every edit is one undo step of the editor's field** keeping the caret, written into the draft's text as it is when
-  it runs; a part is named by its place among the blocks, a chord by its line and bracket. A keystroke is written at
+  it runs; a part is named by its place among the blocks, a chord by its line and bracket. A draft changed from outside the
+  pane (a sync the editor follows, an undo of its field; told apart by `LaneEdits.isOwn`) closes the part's and the
+  chord's sheets (`OpenedLyricSheets`), since their block or line may now name another. A keystroke is written at
   once, a run of typing one step (`TypingRun`, grouped as the Text field groups its own).
 - **With the Backing tracks off** (`isBackingShown`, the editor's) the song's own editing stays: a part renamed,
   duplicated, repeated, moved, dragged, and removed; chords picked, added, dragged, and removed; Add line; a grid's

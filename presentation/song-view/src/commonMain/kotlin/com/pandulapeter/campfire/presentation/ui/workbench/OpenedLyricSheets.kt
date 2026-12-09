@@ -1,0 +1,61 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
+import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
+
+/**
+ * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block) and a
+ * lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
+ * open on to stay above it ([pickedPlace]).
+ */
+@Stable
+internal class OpenedLyricSheets {
+    var part by mutableStateOf<Int?>(null)
+    var chord by mutableStateOf<LyricChordPlace?>(null)
+        private set
+    var chordSheetTop by mutableStateOf<Float?>(null)
+
+    /** The chord sheet opened on [place], or closed where it is null. */
+    fun chordOpened(place: LyricChordPlace?) {
+        chord = place
+        if (place == null) chordSheetTop = null
+    }
+
+    /** The place the chord sheet is open on, for its line; the place marked only for a chord being added. */
+    fun pickedPlace() = chord?.let { place ->
+        PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null }, readSheetTop = { chordSheetTop })
+    }
+
+    fun close() {
+        part = null
+        chordOpened(null)
+    }
+}
+
+/**
+ * The [OpenedLyricSheets] of a draft whose text is now [text], closed whenever the text changes from outside the pane
+ * ([isOwn] false: a sync the editor followed, an undo of its field), which may have moved what they name by its line or
+ * block, so that a pick never lands on another chord or part.
+ */
+@Composable
+internal fun rememberOpenedLyricSheets(text: String, isOwn: (String) -> Boolean): OpenedLyricSheets {
+    val sheets = remember { OpenedLyricSheets() }
+    LaunchedEffect(text) { if (!isOwn(text)) sheets.close() }
+    return sheets
+}
