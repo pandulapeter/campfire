@@ -1,0 +1,48 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
+
+/** A grid line as the backing names it (`SongHeardBar`): its grid environment and its line there. */
+data class GridLineKey(val environment: Int, val line: Int)
+
+/** Where a grid line is drawn: the index of the section among those laid out, and its item there (a run's slot). */
+data class GridLinePlace(val section: Int, val item: Int)
+
+/**
+ * Where each grid line of [sections] is drawn, a grid run's slot being its line of that index. A line drawn twice (a
+ * chorus recalled) is named by its first place, the one the song's backing plays: a recall is not heard again.
+ */
+internal fun gridLinePlacesOf(sections: List<RenderSection>): Map<GridLineKey, GridLinePlace> {
+    val places = mutableMapOf<GridLineKey, GridLinePlace>()
+    sections.forEachIndexed { section, rendered ->
+        if (rendered !is RenderSection.Lines) return@forEachIndexed
+        rendered.sectionItems.forEachIndexed { item, sectionItem ->
+            val slot = sectionItem as? SectionItem.RunSlot
+            if (slot == null || slot.kind != FoldableKind.GRID) return@forEachIndexed
+            val line = slot.run.filterIsInstance<ChordProLine.Grid>().getOrNull(slot.slot) ?: return@forEachIndexed
+            places.getOrPut(GridLineKey(line.environment, line.line)) { GridLinePlace(section, item) }
+        }
+    }
+    return places
+}
+
+/** [onRowsPlaced] handed the rows with where [sections]' grid lines are drawn ([SongRows.gridLines]), worked out once per sections. */
+@Composable
+internal fun rememberRowsWithGridLines(sections: List<RenderSection>, onRowsPlaced: ((SongRows) -> Unit)?): (SongRows) -> Unit {
+    val gridLines = remember(sections) { gridLinePlacesOf(sections) }
+    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines)) }
+}

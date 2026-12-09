@@ -310,7 +310,7 @@ fun SongLyrics(
                     sectionMeasurements = sectionMeasurements,
                     lyricsLineHeight = textMeasurements.lyricsLineHeight,
                     centeringHold = centeringHold,
-                    onRowsPlaced = { rows -> onRowsPlaced?.invoke(rows) },
+                    onRowsPlaced = rememberRowsWithGridLines(sections, onRowsPlaced),
                 ) {
                     SongSectionChildren(
                         sections = sections,

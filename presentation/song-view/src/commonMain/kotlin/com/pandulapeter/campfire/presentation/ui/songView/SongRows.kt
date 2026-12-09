@@ -38,7 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * from the song's start edge, which is the right one where it [readsLeftwards], and it has no rows and no lines.
  *
  * [pieces] are every chunk of the song wherever it is placed, in every way it is read, which is what tells the lines on
- * the screen apart from the rest (see `stepping.piecesOnScreen`).
+ * the screen apart from the rest (see `stepping.piecesOnScreen`). [gridLines] say which of the song's sections and items
+ * draws each grid line ([gridLinePlacesOf]), by which the line a backing plays is found among them ([pieceOfGridLine]).
  */
 data class SongRows(
     val restingOffsets: List<Int> = emptyList(),
@@ -54,6 +55,7 @@ data class SongRows(
     val isAcross: Boolean = false,
     val readsLeftwards: Boolean = false,
     val pieces: List<SongPiece> = emptyList(),
+    val gridLines: Map<GridLineKey, GridLinePlace> = emptyMap(),
 ) {
     /**
      * These rows in the coordinates of a scroll that holds [topPadding] above them: everything that much further down,
@@ -78,6 +80,15 @@ data class SongRows(
      * read in rows, it is the scroll itself.
      */
     fun scrolledIntoRow(scroll: Int) = scroll - (restingOffsets.lastOrNull { it <= scroll } ?: 0)
+
+    /**
+     * The piece drawing the grid line [line] of the grid [environment], or its section's first where no piece holds its
+     * item (a folded run); null where no section draws it.
+     */
+    fun pieceOfGridLine(environment: Int, line: Int): SongPiece? {
+        val place = gridLines[GridLineKey(environment, line)] ?: return null
+        return pieces.firstOrNull { it.section == place.section && place.item in it.items } ?: pieces.firstOrNull { it.section == place.section }
+    }
 
     /** Whether the three lists that describe the pieces of a single column describe the same pieces. */
     val hasLines get() = lineTops.isNotEmpty() && lineBottoms.size == lineTops.size && lineSections.size == lineTops.size

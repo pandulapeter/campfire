@@ -268,8 +268,7 @@ internal fun SongDetailsPage(
             change = songChange,
         )
         val model = frame.model
-        val dockContent = frame.dockContent(metronomeTool)
-        SideEffect { onDockContent(dockContent) }
+        SideEffect { onDockContent(frame.dockContent(metronomeTool)) }
         if (model.song.blocks.isEmpty()) {
             // The file exists and could be read, it just has nothing in it yet - a newly created song, typically.
             CenteredInPage(contentPadding) {
@@ -285,6 +284,7 @@ internal fun SongDetailsPage(
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
         TimingEffect(model, flingBehavior, scrollState, headedOffset, onTimingChanged)
+        val gridBacking = rememberGridBacking(backing, model.song).also { BackingFollowEffect(it, scrollState, flingBehavior, isContinuous) }
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
         // scrolling: that is what decides how many columns they are flowed into.
@@ -337,7 +337,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides rememberGridBacking(backing, model.song)) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()
