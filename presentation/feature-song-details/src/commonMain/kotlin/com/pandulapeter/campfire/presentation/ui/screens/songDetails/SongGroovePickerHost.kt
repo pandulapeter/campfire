@@ -13,7 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingGrooves
+import com.pandulapeter.campfire.presentation.ui.backing.GrooveChoice
+import com.pandulapeter.campfire.presentation.ui.backing.GroovePickerTab
 import com.pandulapeter.campfire.presentation.ui.backing.SongSectionGrooves
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.groovePicker.GroovePickerSheet
 
 /**
@@ -37,10 +40,10 @@ internal fun SongGroovePickerHost(
         style = ownGroove?.style,
         origin = ownGroove?.origin,
         timeSignature = pick.timeSignature,
-        onPicked = { choice, tab -> sectionGrooves.pick(pick.fileName, pick.environments, choice, tab) },
+        onPicked = { choice, tab -> pick.picked(sectionGrooves, choice, tab) },
         onNewGroove = null,
         isSongsGroovePicked = ownGroove == null,
-        onSongsGroovePicked = { sectionGrooves.pick(pick.fileName, pick.environments, choice = null, tab = null) },
+        onSongsGroovePicked = { pick.picked(sectionGrooves, choice = null, tab = null) },
         onEditBacking = editBacking?.let { edit ->
             {
                 println("Edit backing from the groove picker")
@@ -49,4 +52,10 @@ internal fun SongGroovePickerHost(
         },
         onDismiss = { controls.pick = null },
     )
+}
+
+/** Writes [choice] (null for the song's groove, or a sung section's grid's) as the groove of the place picked for. */
+private fun SongGroovePick.picked(sectionGrooves: SongSectionGrooves, choice: GrooveChoice?, tab: GroovePickerTab?) = when (place) {
+    is BackingPlace.Grids -> sectionGrooves.pick(fileName, place.environments, choice, tab)
+    is BackingPlace.Sung -> sectionGrooves.pickSung(fileName, place.ordinal, choice, tab)
 }

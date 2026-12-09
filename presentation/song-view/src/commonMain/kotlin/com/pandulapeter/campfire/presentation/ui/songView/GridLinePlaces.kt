@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
+import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /** A grid line as the backing names it (`SongHeardBar`): its grid environment and its line there. */
 data class GridLineKey(val environment: Int, val line: Int)
@@ -40,9 +41,29 @@ internal fun gridLinePlacesOf(sections: List<RenderSection>): Map<GridLineKey, G
     return places
 }
 
-/** [onRowsPlaced] handed the rows with where [sections]' grid lines are drawn ([SongRows.gridLines]), worked out once per sections. */
+/**
+ * Where each line of a lyric section sung over a grid ([SungLine]) of [sections] is drawn, every place in the order they
+ * are drawn: a recalled chorus draws its lines again, and is heard again ([SongRows.pieceOfSungLine]).
+ */
+internal fun sungLinePlacesOf(sections: List<RenderSection>): Map<SungLine, List<GridLinePlace>> {
+    val places = mutableMapOf<SungLine, MutableList<GridLinePlace>>()
+    sections.forEachIndexed { section, rendered ->
+        if (rendered !is RenderSection.Lines) return@forEachIndexed
+        rendered.sectionItems.forEachIndexed { item, sectionItem ->
+            val sung = (sectionItem as? SectionItem.Line)?.sung ?: return@forEachIndexed
+            places.getOrPut(sung) { mutableListOf() } += GridLinePlace(section, item)
+        }
+    }
+    return places
+}
+
+/**
+ * [onRowsPlaced] handed the rows with where [sections]' grid lines and lines sung over a grid are drawn
+ * ([SongRows.gridLines], [SongRows.sungLines]), worked out once per sections.
+ */
 @Composable
 internal fun rememberRowsWithGridLines(sections: List<RenderSection>, onRowsPlaced: ((SongRows) -> Unit)?): (SongRows) -> Unit {
     val gridLines = remember(sections) { gridLinePlacesOf(sections) }
-    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines)) }
+    val sungLines = remember(sections) { sungLinePlacesOf(sections) }
+    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines)) }
 }

@@ -22,7 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +43,7 @@ import androidx.compose.ui.unit.em
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
+import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
 /**
@@ -48,17 +54,23 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * The chords are kept apart in the direction the line runs: a line whose content is right to left is drawn from the
  * right edge leftwards. Each chord hangs from its character in the direction of the run it lands in ([chordLeft]), so in
  * a right-to-left line a chord hangs to the left of a Hebrew letter and to the right of a Latin one.
+ *
+ * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
+ * bar is ([rememberSungChordLight]).
  */
 @Composable
 internal fun SongLineWithChords(
     line: ChordProLine.Lyrics,
     lyricsStyle: TextStyle,
     textMeasurements: SongTextMeasurements,
+    sung: SungLine? = null,
 ) {
     val density = LocalDensity.current
     val chordColor = LocalSecondAccentColor.current
     val annotationColor = MaterialTheme.colorScheme.onSurfaceVariant
     val background = MaterialTheme.colorScheme.surface
+    val litColor = MaterialTheme.colorScheme.secondaryContainer
+    val light = rememberSungChordLight(sung)
     // A song's own `{chordcolour}` stands in for the accent, as far from the theme's background as it takes to read on it.
     val writtenChordColors = remember(line.chords, background) {
         line.chords.mapNotNull { it.color }.distinct().associateWith { writtenColorOn(background, it) }
@@ -132,22 +144,15 @@ internal fun SongLineWithChords(
                         } else {
                             isRightToLeft
                         }
-                        // Where the run reads the paragraph's way, the caret position is the character's starting edge. Where
-                        // it reads the other way, the caret at a run boundary stands with the run before, so the character's
-                        // own box says where it starts.
-                        val anchor = if (isRunRightToLeft == isRightToLeft) {
-                            layout.getHorizontalPosition(offset, usePrimaryDirection = true)
-                        } else {
-                            layout.getBoundingBox(offset).let { if (isRunRightToLeft) it.right else it.left }
-                        }
                         val x = chordLeft(
-                            anchor = anchor,
+                            anchor = layout.chordAnchorOf(offset, isRunRightToLeft = isRunRightToLeft, isLineRightToLeft = isRightToLeft),
                             chordWidth = chordWidth.toFloat(),
                             rowWidth = size.width,
                             previousChordEdge = previousChordEdge,
                             isRunRightToLeft = isRunRightToLeft,
                             isLineRightToLeft = isRightToLeft,
                         )
+                        drawChordLight(litColor, Offset(x, layout.getLineTop(lineIndex)), chordLayout.size, (light?.alphaOf(index) ?: 0f) * chordAlpha)
                         drawText(
                             textLayoutResult = chordLayout,
                             color = if (chord.isAnnotation) annotationColor else chord.color?.let(writtenChordColors::get) ?: chordColor,
@@ -172,6 +177,30 @@ internal fun SongLineWithChords(
 }
 
 /**
+ * Where a chord hangs from the character at [offset]. Where the run reads the paragraph's way, the caret position is the
+ * character's starting edge. Where it reads the other way, the caret at a run boundary stands with the run before, so the
+ * character's own box says where it starts.
+ */
+private fun TextLayoutResult.chordAnchorOf(offset: Int, isRunRightToLeft: Boolean, isLineRightToLeft: Boolean) = if (isRunRightToLeft == isLineRightToLeft) {
+    getHorizontalPosition(offset, usePrimaryDirection = true)
+} else {
+    getBoundingBox(offset).let { if (isRunRightToLeft) it.right else it.left }
+}
+
+/** The light behind a chord drawn at [topLeft] in [size], as lit as [alpha] says (none at 0), as a grid's lit bar is. */
+private fun DrawScope.drawChordLight(color: Color, topLeft: Offset, size: IntSize, alpha: Float) {
+    if (alpha <= 0f) return
+    val margin = LIT_CHORD_MARGIN.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(topLeft.x - margin, topLeft.y),
+        size = Size(size.width + 2 * margin, size.height.toFloat()),
+        cornerRadius = CornerRadius(LIT_CHORD_CORNER.toPx()),
+        alpha = alpha,
+    )
+}
+
+/**
  * The line with each chord written into it in brackets, where it sits: "[Am]There is a [C]house". A chord row's mark is
  * written as the file has it, over the blank it left in the text: "[G] [C] x4".
  */
@@ -187,3 +216,5 @@ private fun ChordProLine.Lyrics.withChordsInline() = buildString {
 }
 
 private val CHORD_GAP = 4.dp
+private val LIT_CHORD_MARGIN = 2.dp
+private val LIT_CHORD_CORNER = 4.dp

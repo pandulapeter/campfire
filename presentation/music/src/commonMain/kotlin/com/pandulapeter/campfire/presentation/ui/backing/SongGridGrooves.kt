@@ -22,8 +22,8 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 /**
  * What a song's backing is on song details: the groove each of its grids plays ([grooves], by the grid's environment) and
  * each lyric section sung over a grid ([sungGrooves], by its directive's ordinal), the bars in the order the loop hears
- * them ([heard], by which the loop's bar is found among the drawn ones), and the meter the grooves are offered in
- * ([timeSignature]).
+ * them ([heard], by which the loop's bar is found among the drawn ones), the meter the grooves are offered in
+ * ([timeSignature]), and how the chords of each section sung over a grid are heard ([sungLines]).
  */
 @Immutable
 data class SongGridBacking(
@@ -31,6 +31,7 @@ data class SongGridBacking(
     val heard: List<SongHeardBar>,
     val timeSignature: TimeSignature,
     val sungGrooves: Map<Int, SongGridGroove> = emptyMap(),
+    val sungLines: SongSungLines = SongSungLines(emptyMap()),
 ) {
 
     /** The bar heard at the loop's bar [loopBar], or null where the loop holds none. */
@@ -55,9 +56,10 @@ data class SongGridBacking(
  * only where it is heard: where [sung] is null.
  *
  * @param index The bar's index among its play's heard bars (`PlayableGrid.bars`), which `SungBars` reads.
+ * @param occurrence Which of the plays of [sung] it is in, from 0: a recalled chorus sung over a grid plays it again.
  */
 @Immutable
-data class SongHeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val index: Int = 0)
+data class SongHeardBar(val environment: Int, val line: Int, val bar: Int, val sung: Int? = null, val index: Int = 0, val occurrence: Int = 0)
 
 /**
  * The groove one grid plays, as it plays it (`backingLoopOf`): its own where its start line names one that is there and
@@ -104,8 +106,11 @@ fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<Stri
     val gridGrooves = ChordProGrids.gridsOf(song).associate { grid -> grid.environment to resolved(sectionGrooves.getOrNull(grid.environment)) }
     return SongGridBacking(
         grooves = gridGrooves.mapValues { (_, groove) -> groove ?: songs },
-        heard = plays.flatMap { play ->
-            play.grid.bars.mapIndexed { index, bar -> SongHeardBar(play.grid.environment, bar.line, bar.bar, sung = play.sung, index = index) }
+        heard = plays.flatMapIndexed { playIndex, play ->
+            val occurrence = plays.subList(0, playIndex).count { it.sung != null && it.sung == play.sung }
+            play.grid.bars.mapIndexed { index, bar ->
+                SongHeardBar(play.grid.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence)
+            }
         },
         timeSignature = timeSignature,
         // A section sung over a grid plays its directive's groove as its own, else the grid's, else the song's.
@@ -113,5 +118,6 @@ fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<Stri
             val sung = play.sung ?: return@mapNotNull null
             sung to (resolved(play.groove) ?: gridGrooves[play.grid.environment]?.copy(isOwn = false) ?: songs)
         }.toMap(),
+        sungLines = SongSungLines.of(song, plays),
     )
 }

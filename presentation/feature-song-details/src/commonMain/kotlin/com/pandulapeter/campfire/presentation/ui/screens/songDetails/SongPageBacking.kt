@@ -33,7 +33,11 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
+import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
+import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
+import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
+import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.drop
@@ -56,13 +60,13 @@ internal class SongBackingControls(
 }
 
 /**
- * The groove picker of the grids [environments] of the song [fileName] (one heading's: a grid, or a section's lone rows),
- * the first of which plays [groove] in [timeSignature].
+ * The groove picker of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, or a lyric
+ * section sung over a grid), which plays [groove] in [timeSignature].
  */
 @Immutable
 internal data class SongGroovePick(
     val fileName: String,
-    val environments: List<Int>,
+    val place: BackingPlace,
     val groove: SongGridGroove,
     val timeSignature: TimeSignature,
 )
@@ -120,37 +124,50 @@ internal fun rememberGridBacking(page: SongPageBacking?, song: ChordProSong): Gr
 
         // A grid lights only where it is heard at its own place, never while a lyric section is sung over it.
         fun litBar() = heardBar()?.takeIf { it.sung == null }
-        fun playStateOf(environments: List<Int>) = songSectionPlayStateOf(
-            environments = environments,
+        fun heardSung(): SungHeard? {
+            val beat = heardBeatOfThisSong() ?: return null
+            val bar = beat.accompanimentBar?.let(grids::heardAt) ?: return null
+            return grids.sungLines.heardAt(bar, fraction = beatFractionOf(beat.beatIndex, grids.timeSignature.beats))
+        }
+        fun playStateOf(place: BackingPlace) = songSectionPlayStateOf(
+            environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
             isThisSong = playingSong.value == page.fileName,
             isPlaying = isPlaying.value,
             heardBeat = heardBeat.value,
             heard = heardBar(),
             pending = pending.value,
+            sung = (place as? BackingPlace.Sung)?.ordinal,
         )
+        fun grooveOf(place: BackingPlace) = when (place) {
+            is BackingPlace.Grids -> place.environments.firstOrNull()?.let(grids.grooves::get)
+            is BackingPlace.Sung -> grids.grooveOfSung(place.ordinal)
+        }
         GridBacking(
             playStateOf = ::playStateOf,
             litBar = ::litBar,
-            grooveOf = { environment -> grids.grooves[environment] },
-            onPlayStop = { environments ->
+            heardSung = ::heardSung,
+            grooveOf = ::grooveOf,
+            onPlayStop = { place ->
                 val current = currentPage
-                val firstBar = grids.firstBarOf(environments)
+                val section = backingSectionOf(grids, place)
                 when {
-                    playStateOf(environments).isStoppable -> controls.playback.stop(current.fileName)
-                    firstBar != null -> controls.playback.play(current.fileName, current.text, current.playback, SongBackingSection(environments, firstBar))
+                    playStateOf(place).isStoppable -> controls.playback.stop(current.fileName)
+                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, section)
                 }
             },
             onGrooveSelected = if (controls.canPickGrooves) {
-                { environments ->
-                    environments.firstOrNull()?.let(grids.grooves::get)?.let { groove ->
-                        controls.pick = SongGroovePick(page.fileName, environments, groove, grids.timeSignature)
-                    }
-                }
+                { place -> grooveOf(place)?.let { controls.pick = SongGroovePick(page.fileName, place, it, grids.timeSignature) } }
             } else {
                 null
             },
         )
     }
+}
+
+/** Where a play chip of [place] plays the song's backing [grids] from, or null where it plays nothing. */
+private fun backingSectionOf(grids: SongGridBacking, place: BackingPlace): SongBackingSection? = when (place) {
+    is BackingPlace.Grids -> grids.firstBarOf(place.environments)?.let { SongBackingSection(place.environments, it) }
+    is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)?.let { SongBackingSection(emptyList(), it, sung = place.ordinal) }
 }
 
 /** Stops a song's backing once the pager rests on another song: one song plays at a time, the one being read. */

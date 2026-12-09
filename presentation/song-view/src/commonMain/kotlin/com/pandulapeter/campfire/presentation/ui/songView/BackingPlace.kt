@@ -1,0 +1,25 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import androidx.compose.runtime.Immutable
+
+/** What a heading's backing chips play and pick the groove of ([GridBacking]): grids, or a lyric section sung over one. */
+@Immutable
+sealed interface BackingPlace {
+
+    /** The grids [environments] (one grid's heading, or every lone row of a section, [headedBackingPlace]). */
+    @Immutable
+    data class Grids(val environments: List<Int>) : BackingPlace
+
+    /** The lyric section whose `{x_campfire_bars}` has the ordinal [ordinal] (`SungOver.ordinal`). */
+    @Immutable
+    data class Sung(val ordinal: Int) : BackingPlace
+}

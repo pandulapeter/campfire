@@ -20,8 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 
 /**
- * The light on the bar of one grid line that the song's backing plays ([GridBacking.litBar]), which moves from bar to
- * bar as a short crossfade. Its state is read only by the line's drawing ([alphaOf]), so a bar heard redraws the line
+ * The light on the bar of one grid line that the song's backing plays ([GridBacking.litBar]), or on the chord of a lyric
+ * line sung over a grid ([rememberSungChordLight]), which moves from one to the next as a short crossfade. Its state is read only by the line's drawing ([alphaOf]), so a bar heard redraws the line
  * and recomposes nothing.
  */
 internal class GridBarLight {
@@ -29,7 +29,7 @@ internal class GridBarLight {
     private var previous by mutableStateOf<Int?>(null)
     private val progress = Animatable(1f)
 
-    /** How lit the bar at [index] of the line is, from 0 to 1. */
+    /** How lit the bar (or the chord) at [index] of the line is, from 0 to 1. */
     fun alphaOf(index: Int): Float = when (index) {
         current -> progress.value
         previous -> 1f - progress.value

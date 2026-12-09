@@ -20,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.heardLine
+import com.pandulapeter.campfire.presentation.ui.songView.pieceOf
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -29,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Keeps the grid line the song's [backing] plays in view while it plays, as [BackingFollow] and [backingFollowTargetOf]
+ * Keeps the line the song's [backing] plays in view while it plays (a grid line, or a lyric line sung over a grid), as [BackingFollow] and [backingFollowTargetOf]
  * decide: the page turned to it in pages, the column moved calmly in one column ([isContinuous]), each move animated as a
  * pedal's step is. The reader moving the song themselves (a drag, a fling, a wheel, a pedal or a key's step: any scroll
  * of [scrollState] but this one's own and a new layout being followed) suspends it until another section is heard; the
@@ -46,7 +48,7 @@ internal fun BackingFollowEffect(
     LaunchedEffect(backing, scrollState, flingBehavior, isContinuous) {
         var follow = BackingFollow()
         var isMoving by mutableStateOf(false)
-        fun heardSection() = backing.litBar()?.let { flingBehavior.rows.pieceOfGridLine(it.environment, it.line) }?.section
+        fun heardSection() = backing.heardLine()?.let(flingBehavior.rows::pieceOf)?.section
         launch {
             snapshotFlow { scrollState.isScrollInProgress && !isMoving && !flingBehavior.isFollowingLayout }
                 .distinctUntilChanged()
@@ -57,10 +59,10 @@ internal fun BackingFollowEffect(
                     follow = suspended
                 }
         }
-        snapshotFlow { backing.litBar()?.let { it.environment to it.line } }.collect { line ->
-            val (environment, gridLine) = line ?: return@collect
+        snapshotFlow { backing.heardLine() }.collect { line ->
+            line ?: return@collect
             snapshotFlow { flingBehavior.isFollowingLayout }.first { !it }
-            val played = flingBehavior.rows.pieceOfGridLine(environment, gridLine) ?: return@collect
+            val played = flingBehavior.rows.pieceOf(line) ?: return@collect
             val heard = follow.heard(played.section)
             if (heard != follow) println("Backing follow: resumed in another section")
             follow = heard

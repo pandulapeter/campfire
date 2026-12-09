@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -188,27 +187,7 @@ internal fun SongSectionContent(
                     is SectionPart.Lines -> Unit
                 }
 
-                is SectionItem.Line -> when (val line = sectionItem.line) {
-                    is ChordProLine.Lyrics -> if (line.chords.isEmpty()) {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = rememberFormattedText(line),
-                            style = lyricsStyle,
-                            color = lyricsColor(line),
-                        )
-                    } else {
-                        SongLineWithChords(
-                            line = line,
-                            lyricsStyle = lyricsStyle,
-                            textMeasurements = textMeasurements,
-                        )
-                    }
-
-                    // Never reached: tablature, grid, and verbatim lines are always part of a run of their own.
-                    is ChordProLine.Tab, is ChordProLine.Grid, is ChordProLine.Verbatim -> Unit
-
-                    ChordProLine.Blank -> Text(text = "", style = lyricsStyle)
-                }
+                is SectionItem.Line -> SectionLine(item = sectionItem, lyricsStyle = lyricsStyle, textMeasurements = textMeasurements)
 
                 is SectionItem.RunSlot -> {
                     // The slots of one run this chunk holds are drawn together, under the run's one toggle.
@@ -259,14 +238,14 @@ private fun SectionHeading(
 ) {
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
-    val gridEnvironments = section.headedGridEnvironments()
+    val backingPlace = section.headedBackingPlace()
     when {
         // A grid its backing plays is headed in read only mode too, its name alone, so that its play button has a place.
-        header == null || !isHeaderShown -> if (wholeSectionKind != null && (toggle != null || gridEnvironments.isNotEmpty())) HeadingWithPartPicker(
+        header == null || !isHeaderShown -> if (wholeSectionKind != null && (toggle != null || backingPlace != null)) HeadingWithPartPicker(
             modifier = if (isOnCard) Modifier.padding(start = CARD_PADDING, top = CARD_PADDING, end = CARD_PADDING) else Modifier,
             picker = partPicker,
             style = style,
-            gridEnvironments = gridEnvironments,
+            backingPlace = backingPlace,
         ) {
             FoldToggleRow(
                 kind = wholeSectionKind,
@@ -290,10 +269,10 @@ private fun SectionHeading(
             toggle = toggle,
             style = style,
             chevronSize = chevronSize,
-            gridEnvironments = gridEnvironments,
+            backingPlace = backingPlace,
         )
 
-        else -> HeadingWithPartPicker(picker = partPicker, style = style, gridEnvironments = gridEnvironments) {
+        else -> HeadingWithPartPicker(picker = partPicker, style = style, backingPlace = backingPlace) {
             SectionHeaderPill(
                 header = header,
                 toggle = toggle,
@@ -337,7 +316,11 @@ private fun SectionRun(
     val runModifier = if (!hasToggle || (foldedRuns == null && gridEnvironment == null)) {
         Modifier
     } else {
-        if (0 in shownSlots) HeadingWithPartPicker(picker = notations.partPickerOf(tune), style = headerStyle, gridEnvironments = listOfNotNull(gridEnvironment)) {
+        if (0 in shownSlots) HeadingWithPartPicker(
+            picker = notations.partPickerOf(tune),
+            style = headerStyle,
+            backingPlace = gridEnvironment?.let { BackingPlace.Grids(listOf(it)) },
+        ) {
             FoldToggleRow(
                 kind = kind,
                 label = run.first().environmentLabel ?: defaultLabels.labelOf(kind, run),
@@ -426,7 +409,7 @@ private fun SectionRun(
 /**
  * The title row of a section drawn on a card, which folds the section where it has anything to fold ([toggle]), pressed
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
- * card has no pill to press. The grids it plays ([gridEnvironments]) have their backing's controls after its name, kept
+ * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name, kept
  * to the name's line, so that the card is no taller with them.
  */
 @Composable
@@ -436,7 +419,7 @@ private fun CardTitleRow(
     toggle: FoldToggle?,
     style: TextStyle,
     chevronSize: Dp,
-    gridEnvironments: List<Int>,
+    backingPlace: BackingPlace?,
 ) = FoldGestures(toggle = toggle) { gestures, chevronGestures ->
     SectionTitle(
         modifier = Modifier
@@ -449,7 +432,7 @@ private fun CardTitleRow(
         chevronSize = chevronSize,
         isChevronAtEnd = true,
         chevronModifier = chevronGestures,
-        afterHeader = { GridBackingControls(environments = gridEnvironments, style = style, isTight = true) },
+        afterHeader = { GridBackingControls(place = backingPlace, style = style, isTight = true) },
     )
 }
 

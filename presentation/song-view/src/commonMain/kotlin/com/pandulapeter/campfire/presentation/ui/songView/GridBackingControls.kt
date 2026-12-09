@@ -55,24 +55,24 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongGridGroove
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 
 /**
- * What stands after a grid's heading on song details ([LocalGridBacking]): play of the song's backing from the heading's
- * section, or stop where that section is the one heard, its mark also the wait for the first bar (the count-in's beat), and the groove the grid's section plays, which opens its picker
+ * What stands after a grid's heading, or a lyric section's sung over a grid, on song details ([LocalGridBacking]): play
+ * of the song's backing from the heading's section, or stop where that section is the one heard, its mark also the wait for the first bar (the count-in's beat), and the groove the grid's section plays, which opens its picker
  * (not in read only mode). Both are chips no taller than the heading they stand beside, so the section is as tall with
  * them as without them and the song takes no page more; they come and go travelling sideways.
  *
- * @param environments The grids the heading plays ([headedGridEnvironments]), the first one's groove named; none for a
- *   heading of no grid, which shows nothing.
+ * @param place What the heading plays ([headedBackingPlace]), the groove of a grid's first one named; null for a heading
+ *   of nothing played, which shows nothing.
  * @param isTight Whether the heading is a line of text alone (a card's title), beside which the chips keep no padding of
  *   their own above and below, or they would make it taller.
  */
 @Composable
 internal fun GridBackingControls(
-    environments: List<Int>,
+    place: BackingPlace?,
     style: TextStyle,
     isTight: Boolean = false,
 ) {
     val backing = LocalGridBacking.current
-    val groove = environments.firstOrNull()?.let { backing?.grooveOf(it) }
+    val groove = place?.let { backing?.grooveOf(it) }
     val verticalPadding = if (isTight) 0.dp else CHIP_VERTICAL_PADDING
     AnimatedVisibility(
         visible = backing != null && groove != null,
@@ -82,15 +82,16 @@ internal fun GridBackingControls(
         // Kept while it leaves, so that it leaves as it was rather than as nothing.
         val shownBacking = remember { LastShown<GridBacking>() }.keep(backing) ?: return@AnimatedVisibility
         val shownGroove = remember { LastShown<SongGridGroove>() }.keep(groove) ?: return@AnimatedVisibility
+        val shownPlace = remember { LastShown<BackingPlace>() }.keep(place) ?: return@AnimatedVisibility
         Row(
             modifier = Modifier.padding(start = CHIP_GAP),
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayChip(backing = shownBacking, environments = environments, style = style, verticalPadding = verticalPadding)
+            PlayChip(backing = shownBacking, place = shownPlace, style = style, verticalPadding = verticalPadding)
             val onGrooveSelected = shownBacking.onGrooveSelected
             AnimatedVisibility(
-                visible = onGrooveSelected != null && environments.isNotEmpty(),
+                visible = onGrooveSelected != null && place != null,
                 enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
                 exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
             ) {
@@ -98,7 +99,7 @@ internal fun GridBackingControls(
                     groove = shownGroove,
                     style = style,
                     verticalPadding = verticalPadding,
-                    onClick = { if (environments.isNotEmpty()) onGrooveSelected?.invoke(environments) },
+                    onClick = { onGrooveSelected?.invoke(shownPlace) },
                 )
             }
         }
@@ -106,17 +107,17 @@ internal fun GridBackingControls(
 }
 
 /**
- * Play of the song's backing from the grids [environments], or stop, its mark read from the player only here, so a beat
+ * Play of the song's backing from [place], or stop, its mark read from the player only here, so a beat
  * recomposes nothing else.
  */
 @Composable
 private fun PlayChip(
     backing: GridBacking,
-    environments: List<Int>,
+    place: BackingPlace,
     style: TextStyle,
     verticalPadding: Dp,
 ) {
-    val playState by remember(backing, environments) { derivedStateOf { backing.playStateOf(environments) } }
+    val playState by remember(backing, place) { derivedStateOf { backing.playStateOf(place) } }
     val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
     CampfireTooltip(label = label) {
         // Pressed through its content rather than the surface's own click, which would grow it to the 48 dp touch target
@@ -129,7 +130,7 @@ private fun PlayChip(
             BackingPlayMark(
                 modifier = Modifier
                     .semantics { contentDescription = label }
-                    .clickable(role = Role.Button, onClick = { backing.onPlayStop(environments) })
+                    .clickable(role = Role.Button, onClick = { backing.onPlayStop(place) })
                     .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = verticalPadding),
                 state = playState,
                 size = lineHeightOf(style),
