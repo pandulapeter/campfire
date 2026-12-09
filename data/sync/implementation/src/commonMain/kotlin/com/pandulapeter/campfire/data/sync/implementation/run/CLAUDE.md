@@ -119,3 +119,6 @@
     either sends the picture back up instead.
   - Every file is held whole while it moves; one over 8 MiB on either side (`SyncPass.largeFiles`) moves alone, beside
     the other transfers, since six attachments at once are more than a phone's heap.
+- **Transfers go six at a time, downloads twelve** (`SyncEngine.CONCURRENT_DOWNLOADS`; Dropbox, 1,050 files measured
+  2026-12-09: 145 s at six, 70 s at twelve, no rate limiting of downloads at any setting, while uploads at six drew it on
+  a quarter of attempts). A large file takes its own single permit before either.

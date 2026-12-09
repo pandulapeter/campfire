@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncRemoteStorageFullException
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -214,6 +215,24 @@ class SyncEngineTest {
 
         assertEquals(200, assertIs<SyncEngine.Result.Completed>(result).summary.uploaded)
         assertEquals(local.files.keys, provider.files.keys)
+    }
+
+    @Test
+    fun `downloads go twelve at a time and uploads six`() = runTest {
+        var inFlight = 0
+        var mostInFlight = 0
+        val counting: suspend (SyncKey) -> Unit = {
+            inFlight++
+            mostInFlight = maxOf(mostInFlight, inFlight)
+            yield()
+            inFlight--
+        }
+
+        synchronize(FakeLibraryFileLocalSource(), FakeSyncProvider(files = librarySongs(30)).also { it.onDownload = counting }, SyncIndexDocument())
+        assertEquals(12, mostInFlight)
+        mostInFlight = 0
+        synchronize(FakeLibraryFileLocalSource(files = librarySongs(30)), FakeSyncProvider().also { it.onUpload = counting }, SyncIndexDocument())
+        assertEquals(6, mostInFlight)
     }
 
     @Test
