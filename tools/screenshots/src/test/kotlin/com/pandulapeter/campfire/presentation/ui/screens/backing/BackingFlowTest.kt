@@ -376,10 +376,11 @@ internal class BackingFlowTest {
         onAllNodes(isRoot())[0].performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Slash) } }
         val inSheet = hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.keyboard_shortcuts)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        val backingPlay = hasText(string(Res.string.shortcut_backing_play), substring = true)
-        onAllNodes(hasScrollToNodeAction() and inSheet)[0].performScrollToNode(backingPlay)
-        onAllNodes(backingPlay and inSheet)[0].assertExists()
-        onAllNodes(hasText(backing) and isHeading() and inSheet)[0].assertExists()
+        // A song's Space plays its backing too, so the line is found under the screen's own heading, not the first one.
+        val heading = hasText(backing) and isHeading()
+        onAllNodes(hasScrollToNodeAction() and inSheet)[0].performScrollToNode(heading)
+        onAllNodes(heading and inSheet)[0].assertExists()
+        onAllNodes(hasText(string(Res.string.shortcut_backing_play), substring = true) and inSheet)[0].assertExists()
     }
 
     @Test
