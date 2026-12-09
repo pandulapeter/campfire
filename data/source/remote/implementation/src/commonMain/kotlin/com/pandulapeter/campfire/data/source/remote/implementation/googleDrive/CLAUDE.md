@@ -11,7 +11,7 @@
 # googleDrive
 
 Google Drive behind `SyncProvider`, under `drive.file` alone (the app sees only what it made), designed in
-`documentation/plans/google-drive-sync.md` (D3–D7 of its full version at `c95eeaf34`). In `SyncProviders` only where the
+D3–D7 of its plan (`git show c95eeaf34:documentation/plans/google-drive-sync.md`). In `SyncProviders` only where the
 platform's keys are complete
 (the module's `CLAUDE.md`).
 

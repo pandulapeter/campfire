@@ -13,9 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## In progress
 - Check debug build Dropbox redirect on Android from the Onboarding screen (with process death too)
-- **Google Drive sync**, as a second provider beside Dropbox. Built and on `main`, offered by every build with its keys
-  (the next release ships it, with the website's `drive-links` branch); every live check done.
-  Plan: [google-drive-sync.md](plans/google-drive-sync.md)
 - **Page model retrained with Indian songs, and with more pages in every app language** (about 100 song pages each,
   Hungarian 150): both models gated over two seeds each (about 3 days on the GPU), shipped only if Ultimate Guitar and
   every language hold up and the Indian pages crop well.
