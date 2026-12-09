@@ -34,8 +34,8 @@ import kotlin.time.Instant
  * Layout: a visible `Campfire Sync` folder in My Drive (the name of Dropbox's app folder too), marked
  * `appProperties.campfire = library`, holding one folder per collection (named and marked by its id), `shared` for the
  * shared copies, and the folder documents. Folders are found by their mark, so one the user renamed or moved is still
- * found; two ways, since neither is promised to be current: the ids stored with the credentials, each confirmed by id,
- * and a search by the mark followed by a listing of each library found (a collection's folder neither finds, one moved
+ * found; two ways, since neither is promised to be current: the ids stored with the credentials, each confirmed by id
+ * unless the libraries' listing shows it, and a search by the mark followed by a listing of each library found (a collection's folder neither finds, one moved
  * out of the library, is searched by its mark too before one is made). A trashed library is no library: a new one is
  * made, its empty listing makes the engine ask before following, and the old one, restored, is a duplicate.
  *
@@ -69,27 +69,39 @@ internal class DriveFolders(
 
     suspend fun find(): DriveLibrary = coroutineScope {
         val stored = storedIds()
-        val confirmed = stored.map { (role, id) -> async { requests.get(id)?.takeIf { it.isLiveFolder && it.mark == markOf(role) }?.let { role to it } } }
+        val confirmedLibrary = stored.filter { it.first == DriveRole.Documents }.map { (role, id) -> async { confirmed(role, id) } }
         val searched = async { requests.foldersMarked(LIBRARY_MARK) }
-        val found = confirmed.awaitAll().filterNotNull()
-        var libraries = (found.filter { it.first == DriveRole.Documents }.map { it.second } + searched.await()).distinctBy { it.id }
+        var libraries = (confirmedLibrary.awaitAll().filterNotNull().map { it.second } + searched.await()).distinctBy { it.id }
         if (libraries.isEmpty()) {
             libraries = listOf(createFolder(DriveRole.Documents, name = LIBRARY_NAME, parentId = null))
         }
         val libraryChildren = libraries.map { library -> async { requests.children(library.id, trashed = false) } }.awaitAll().flatten()
+        // A stored folder the libraries' listing shows needs no request of its own: only one it lacks (moved out of the
+        // library, or a new folder a listing missed) is asked by id.
+        val listed = libraryChildren.mapTo(mutableSetOf()) { it.id }
+        val found = stored.filter { (role, id) -> role != DriveRole.Documents && id !in listed }
+            .map { (role, id) -> async { confirmed(role, id) } }
+            .awaitAll()
+            .filterNotNull()
         val folders = mutableMapOf<DriveRole, List<DriveFileResource>>(DriveRole.Documents to libraries.sortedWith(CREATION_ORDER))
-        roles.forEach { role ->
-            // A folder the user moved out of the library is still the role's: searched by its mark before one is made, or
-            // a device without its id would make another and sync without what it holds, and [tidy] moves it back.
-            val ofRole = (found.filter { it.first == role }.map { it.second } + libraryChildren.filter { it.isLiveFolder && it.mark == markOf(role) })
-                .distinctBy { it.id }
-                .ifEmpty { requests.foldersMarked(markOf(role)) }
+        roles.map { role ->
+            async {
+                // A folder the user moved out of the library is still the role's: searched by its mark before one is made,
+                // or a device without its id would make another and sync without what it holds, and [tidy] moves it back.
+                role to (found.filter { it.first == role }.map { it.second } + libraryChildren.filter { it.isLiveFolder && it.mark == markOf(role) })
+                    .distinctBy { it.id }
+                    .ifEmpty { requests.foldersMarked(markOf(role)) }
+            }
+        }.awaitAll().forEach { (role, ofRole) ->
             folders[role] = ofRole.ifEmpty {
                 listOf(createFolder(role, name = markOf(role), parentId = folders.getValue(DriveRole.Documents).first().id))
             }.sortedWith(CREATION_ORDER)
         }
         DriveLibrary(folders = folders, documents = libraryChildren.filterNot { it.isFolder }).also { store(it) }
     }
+
+    /** The folder stored for [role] under [id], where Drive still holds it live and marked as the role's. */
+    private suspend fun confirmed(role: DriveRole, id: String) = requests.get(id)?.takeIf { it.isLiveFolder && it.mark == markOf(role) }?.let { role to it }
 
     /**
      * Moves the children of every duplicate of a role into its oldest folder ([children] are the duplicates' listings, by

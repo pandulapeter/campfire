@@ -17,7 +17,8 @@ platform's keys are complete
 
 - **Folders are found by mark, never by name**: `appProperties.campfire` = `library`, a collection id, or `shared`, so
   the user may rename or move them. Their ids are kept in the credentials' `extras` (`googleDrive.folder.*`) and
-  confirmed by id first, since a search may miss a new folder. Duplicates (two devices connecting at once) are all
+  confirmed by id, since a search may miss a new folder: the library's always, a collection's only where the library's
+  listing lacks it (a no-op listing is 9 requests). Duplicates (two devices connecting at once) are all
   read; their files move into the oldest (a collection folder left in a duplicate library too, and one the user moved
   out of the library, which a device without its id finds by its mark, is moved back), and a duplicate a
   listing showed empty is trashed only once that listing saw a file made a day after it (Drive's times, never the

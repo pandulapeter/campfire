@@ -69,6 +69,17 @@ class GoogleDriveFoldersTest {
     }
 
     @Test
+    fun `a listing of an unchanged library asks for the library by id and each folder’s files once`() = runTest {
+        val device = drive.provider().also { it.list() }
+        written(device.upload(SONGS, "song.cho", "v1".encodeToByteArray(), expectedRevision = null))
+        device.list()
+        val before = drive.requests.size
+        assertEquals(expected = listOf("song.cho"), actual = device.list().files.map { it.name })
+        // The change feed's cursor, the library by id, the search by its mark, its children, and each of its five folders'.
+        assertEquals(expected = 9, actual = drive.requests.size - before)
+    }
+
+    @Test
     fun `one device listing twice at once on an empty Drive makes its folders once`() = runTest {
         drive.beforeRequest = { yield() }
         val device = drive.provider()
