@@ -66,8 +66,9 @@ The song renderer, drawn by song details and the editor's preview; `model/` buil
   A lone unnamed grid row among lyrics has no heading of its own (it would add a line per sung line): the section's
   heading plays it, its pill or its card's title, and its groove chip picks one groove for every such row of the section,
   so a verse charted a row over each line grooves as one verse; a lyric section sung over a grid is headed so too
-  (`headedBackingPlace`, a `BackingPlace`). A card's title keeps the chips to its line (`isTight`). Only the section
-  heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`).
+  (`headedBackingPlace`, a `BackingPlace`). The chips are alike beside every heading; a card's title row is as tall as
+  them (`backingChipHeight`) with or without them, its padding the less, so they never change what the song measures.
+  Only the section heard shows stop (`GridBacking.playStateOf`, `screens/songDetails`).
 - **Sung over a grid**: the chord heard is lit behind its name as a grid's bar is (`SungChordLight`, the same
   `GridBarLight`; `GridBacking.heardSung`), none where the section's chords do not match its grid's. A line is named
   as the backing names it (`model.SungLine`). The rows say where each grid line (`SongRows.gridLines`, a recalled

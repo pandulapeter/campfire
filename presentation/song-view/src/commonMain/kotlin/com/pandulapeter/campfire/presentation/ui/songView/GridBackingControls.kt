@@ -60,20 +60,19 @@ import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
  * (not in read only mode). Both are chips no taller than the heading they stand beside, so the section is as tall with
  * them as without them and the song takes no page more; they come and go travelling sideways.
  *
+ * The chips are the same beside every heading: a card's title, a line of text alone, keeps room for them
+ * ([backingChipHeight]) whether they are there or not.
+ *
  * @param place What the heading plays ([headedBackingPlace]), the groove of a grid's first one named; null for a heading
  *   of nothing played, which shows nothing.
- * @param isTight Whether the heading is a line of text alone (a card's title), beside which the chips keep no padding of
- *   their own above and below, or they would make it taller.
  */
 @Composable
 internal fun GridBackingControls(
     place: BackingPlace?,
     style: TextStyle,
-    isTight: Boolean = false,
 ) {
     val backing = LocalGridBacking.current
     val groove = place?.let { backing?.grooveOf(it) }
-    val verticalPadding = if (isTight) 0.dp else CHIP_VERTICAL_PADDING
     AnimatedVisibility(
         visible = backing != null && groove != null,
         enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
@@ -88,7 +87,7 @@ internal fun GridBackingControls(
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayChip(backing = shownBacking, place = shownPlace, style = style, verticalPadding = verticalPadding)
+            PlayChip(backing = shownBacking, place = shownPlace, style = style)
             val onGrooveSelected = shownBacking.onGrooveSelected
             AnimatedVisibility(
                 visible = onGrooveSelected != null && place != null,
@@ -98,7 +97,6 @@ internal fun GridBackingControls(
                 GrooveChip(
                     groove = shownGroove,
                     style = style,
-                    verticalPadding = verticalPadding,
                     onClick = { onGrooveSelected?.invoke(shownPlace) },
                 )
             }
@@ -115,7 +113,6 @@ private fun PlayChip(
     backing: GridBacking,
     place: BackingPlace,
     style: TextStyle,
-    verticalPadding: Dp,
 ) {
     val playState by remember(backing, place) { derivedStateOf { backing.playStateOf(place) } }
     val label = stringResource(if (playState.isStoppable) Res.string.song_details_backing_stop else Res.string.song_details_backing_play)
@@ -131,7 +128,7 @@ private fun PlayChip(
                 modifier = Modifier
                     .semantics { contentDescription = label }
                     .clickable(role = Role.Button, onClick = { backing.onPlayStop(place) })
-                    .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = verticalPadding),
+                    .padding(horizontal = PLAY_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
                 state = playState,
                 size = lineHeightOf(style),
             )
@@ -147,7 +144,6 @@ private fun PlayChip(
 private fun GrooveChip(
     groove: SongGridGroove,
     style: TextStyle,
-    verticalPadding: Dp,
     onClick: () -> Unit,
 ) {
     val name = groove.name ?: stringResource(Res.string.backing_groove_automatic)
@@ -169,7 +165,7 @@ private fun GrooveChip(
             transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { shown ->
             Text(
-                modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = verticalPadding),
+                modifier = Modifier.padding(horizontal = GROOVE_HORIZONTAL_PADDING, vertical = BACKING_CHIP_VERTICAL_PADDING),
                 text = shown,
                 style = style,
                 maxLines = 1,
@@ -178,6 +174,13 @@ private fun GrooveChip(
         }
     }
 }
+
+/**
+ * How tall the chips stand beside a heading in [style]: a heading lower than that (a card's title) is laid out this tall
+ * with them or without them, so that they never change what the song measures.
+ */
+@Composable
+internal fun backingChipHeight(style: TextStyle): Dp = lineHeightOf(style) + BACKING_CHIP_VERTICAL_PADDING * 2
 
 /** The height of a line of [style], which the play mark is drawn at so that its chip is as tall as the groove's. */
 @Composable
@@ -200,5 +203,5 @@ private val PLAY_HORIZONTAL_PADDING = 8.dp
 private val GROOVE_HORIZONTAL_PADDING = 12.dp
 
 /** The fold toggle row's own, so that the heading is as tall with the chips as without them. */
-private val CHIP_VERTICAL_PADDING = 4.dp
+internal val BACKING_CHIP_VERTICAL_PADDING = 4.dp
 private const val LINE_HEIGHT_FALLBACK = 1.25f

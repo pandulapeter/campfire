@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -258,12 +259,13 @@ private fun SectionHeading(
 
         isOnCard -> CardTitleRow(
             // The gap under the title belongs to the lines under it. A folded card is only its title, padded above and
-            // below as a header pill is, so that a folded chorus is as tall as the folded sections around it.
+            // below as a header pill is, so that a folded chorus is as tall as the folded sections around it. The row is
+            // as tall as the backing's chips, which take their padding out of the card's, so the card is as tall as ever.
             modifier = Modifier.padding(
                 start = CARD_PADDING,
-                top = if (hasBody) CARD_PADDING else HEADER_VERTICAL_PADDING,
+                top = (if (hasBody) CARD_PADDING else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
                 end = CARD_PADDING,
-                bottom = if (hasBody) HEADER_GAP else HEADER_VERTICAL_PADDING,
+                bottom = (if (hasBody) HEADER_GAP else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
             ),
             header = header,
             toggle = toggle,
@@ -409,8 +411,8 @@ private fun SectionRun(
 /**
  * The title row of a section drawn on a card, which folds the section where it has anything to fold ([toggle]), pressed
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
- * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name, kept
- * to the name's line, so that the card is no taller with them.
+ * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name, as they stand
+ * beside every heading; the row keeps their height with or without them, so that they never make the card taller.
  */
 @Composable
 private fun CardTitleRow(
@@ -425,14 +427,15 @@ private fun CardTitleRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(gestures)
-            .then(modifier),
+            .then(modifier)
+            .heightIn(min = backingChipHeight(style)),
         header = header,
         toggle = toggle,
         style = style,
         chevronSize = chevronSize,
         isChevronAtEnd = true,
         chevronModifier = chevronGestures,
-        afterHeader = { GridBackingControls(place = backingPlace, style = style, isTight = true) },
+        afterHeader = { GridBackingControls(place = backingPlace, style = style) },
     )
 }
 
